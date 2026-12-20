@@ -985,7 +985,7 @@ let forCall = fun filePath anchor typer baseClassPaths onHookRegistered callArgu
               tempString1 := __assign_248;
               __assign_248
             ));
-            let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (!tempString1 : string))) (Obj.magic (HxRuntime.hx_null)) false true) in let tempResult6 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+            let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (!tempString1 : string))) (Obj.magic (HxRuntime.hx_null)) false true (Obj.magic (HxRuntime.hx_null))) in let tempResult6 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
               ignore (try let __assign_256 = Obj.magic (MacroSyntaxExport.quotation (Obj.magic exporter) (Obj.magic parsed) position) in (
                 tempResult6 := __assign_256;
                 __assign_256

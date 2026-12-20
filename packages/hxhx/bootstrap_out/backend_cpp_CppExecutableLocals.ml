@@ -103,7 +103,7 @@ let requireIdentity = fun self (identity : TyLocalId.t) -> let tempMaybeTypedBac
   ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_54 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
     tempMaybeTypedBackendLocalProjection := __assign_54;
     __assign_54
-  ) else let __assign_55 = Obj.magic (Obj.magic (TypedBackendLocalCatalog.findByIdentity (Obj.magic ((Obj.magic self : t).catalog)) (TyLocalId.getCanonicalKey (Obj.magic identity) () : string))) in (
+  ) else let __assign_55 = Obj.magic (Obj.magic (let __call_arg_0_56 = Obj.magic ((Obj.magic self : t).catalog) in let __call_arg_1_57 = (TyLocalId.getCanonicalKey (Obj.magic identity) () : string) in TypedBackendLocalCatalog.findByIdentity __call_arg_0_56 __call_arg_1_57)) in (
     tempMaybeTypedBackendLocalProjection := __assign_55;
     __assign_55
   ));
@@ -114,12 +114,12 @@ let requireIdentity = fun self (identity : TyLocalId.t) -> let tempMaybeTypedBac
 )
 
 let symbol = fun self (transportName : string) -> let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if transportName == HxString.hx_null_string then let __assign_56 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempMaybeString := __assign_56;
-    __assign_56
-  ) else let _this = Obj.magic ((Obj.magic self : t).symbols) in let __assign_57 = Obj.magic (HxMap.get_string (Obj.magic _this) (transportName : string) : string) in (
-    tempMaybeString := __assign_57;
-    __assign_57
+  ignore (if transportName == HxString.hx_null_string then let __assign_58 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempMaybeString := __assign_58;
+    __assign_58
+  ) else let _this = Obj.magic ((Obj.magic self : t).symbols) in let __assign_59 = Obj.magic (HxMap.get_string (Obj.magic _this) (transportName : string) : string) in (
+    tempMaybeString := __assign_59;
+    __assign_59
   ));
   let symbol__local = (!tempMaybeString : string) in (
     ignore (if symbol__local == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("C++ local plan cannot find transport name " ^ HxString.toStdString transportName)) ["Dynamic"] else ());
@@ -127,29 +127,29 @@ let symbol = fun self (transportName : string) -> let tempMaybeString = ref (Obj
   )
 )
 
-let candidate = fun (name : string) -> (let buffer = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_58 = name in HxString.length __string_receiver_58 in (
-  ignore (while !_g < _g1 do ignore (let index = let __old_59 = !_g in let __new_60 = HxInt.add __old_59 1 in (
-    ignore (_g := __new_60);
-    __old_59
-  ) in let character = (let __string_receiver_61 = name in let __string_argument_0_62 = index in HxString.charAt __string_receiver_61 __string_argument_0_62 : string) in let valid = character >= "a" && character <= "z" || character >= "A" && character <= "Z" || (let __string_eq_left_63 = character in let __string_eq_right_64 = "_" in HxString.equals __string_eq_left_63 __string_eq_right_64) || index > 0 && character >= "0" && character <= "9" in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if valid then let __assign_65 = (character : string) in (
-      tempString := __assign_65;
-      __assign_65
-    ) else let __assign_66 = ("_" : string) in (
-      tempString := __assign_66;
-      __assign_66
+let candidate = fun (name : string) -> (let buffer = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_60 = name in HxString.length __string_receiver_60 in (
+  ignore (while !_g < _g1 do ignore (let index = let __old_61 = !_g in let __new_62 = HxInt.add __old_61 1 in (
+    ignore (_g := __new_62);
+    __old_61
+  ) in let character = (let __string_receiver_63 = name in let __string_argument_0_64 = index in HxString.charAt __string_receiver_63 __string_argument_0_64 : string) in let valid = character >= "a" && character <= "z" || character >= "A" && character <= "Z" || (let __string_eq_left_65 = character in let __string_eq_right_66 = "_" in HxString.equals __string_eq_left_65 __string_eq_right_66) || index > 0 && character >= "0" && character <= "9" in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if valid then let __assign_67 = (character : string) in (
+      tempString := __assign_67;
+      __assign_67
+    ) else let __assign_68 = ("_" : string) in (
+      tempString := __assign_68;
+      __assign_68
     ));
     StringBuf.add (Obj.magic buffer) (Obj.repr (!tempString))
   )) done);
   let escaped = (StringBuf.toString (Obj.magic buffer) () : string) in let tempResult = ref (HxString.hx_null_string : string) in (
     ignore (match escaped with
-      | "alignas" | "alignof" | "and" | "and_eq" | "asm" | "auto" | "bitand" | "bitor" | "bool" | "break" | "case" | "catch" | "char" | "char16_t" | "char32_t" | "class" | "compl" | "const" | "const_cast" | "constexpr" | "continue" | "decltype" | "default" | "delete" | "do" | "double" | "dynamic_cast" | "else" | "enum" | "explicit" | "export" | "extern" | "false" | "float" | "for" | "friend" | "goto" | "if" | "inline" | "int" | "long" | "mutable" | "namespace" | "new" | "noexcept" | "not" | "not_eq" | "nullptr" | "operator" | "or" | "or_eq" | "private" | "protected" | "public" | "register" | "reinterpret_cast" | "return" | "short" | "signed" | "sizeof" | "static" | "static_assert" | "static_cast" | "std" | "struct" | "switch" | "template" | "this" | "thread_local" | "throw" | "true" | "try" | "typedef" | "typeid" | "typename" | "union" | "unsigned" | "using" | "virtual" | "void" | "volatile" | "wchar_t" | "while" | "xor" | "xor_eq" -> let __assign_68 = (HxString.toStdString escaped ^ "_" : string) in (
-        tempResult := __assign_68;
-        __assign_68
+      | "alignas" | "alignof" | "and" | "and_eq" | "asm" | "auto" | "bitand" | "bitor" | "bool" | "break" | "case" | "catch" | "char" | "char16_t" | "char32_t" | "class" | "compl" | "const" | "const_cast" | "constexpr" | "continue" | "decltype" | "default" | "delete" | "do" | "double" | "dynamic_cast" | "else" | "enum" | "explicit" | "export" | "extern" | "false" | "float" | "for" | "friend" | "goto" | "if" | "inline" | "int" | "long" | "mutable" | "namespace" | "new" | "noexcept" | "not" | "not_eq" | "nullptr" | "operator" | "or" | "or_eq" | "private" | "protected" | "public" | "register" | "reinterpret_cast" | "return" | "short" | "signed" | "sizeof" | "static" | "static_assert" | "static_cast" | "std" | "struct" | "switch" | "template" | "this" | "thread_local" | "throw" | "true" | "try" | "typedef" | "typeid" | "typename" | "union" | "unsigned" | "using" | "virtual" | "void" | "volatile" | "wchar_t" | "while" | "xor" | "xor_eq" -> let __assign_70 = (HxString.toStdString escaped ^ "_" : string) in (
+        tempResult := __assign_70;
+        __assign_70
       )
-      | _ -> let __assign_67 = (escaped : string) in (
-        tempResult := __assign_67;
-        __assign_67
+      | _ -> let __assign_69 = (escaped : string) in (
+        tempResult := __assign_69;
+        __assign_69
       ));
     !tempResult
   )

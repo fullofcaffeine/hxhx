@@ -28,21 +28,21 @@ let find = fun hx_type providers -> let result = Obj.magic (HxArray.create ()) i
           let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let tempMaybeTypedClass = Obj.magic (HxMap.get_string (Obj.magic providers) (key : string)) in let owner = Obj.magic tempMaybeTypedClass in (
             ignore (if owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_22 = "quotation type has no exact program provider: " in let __string_part_23 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_22 ^ __string_part_23)) ["Dynamic"] else ());
             let info = Obj.magic (TypedClass.getSemanticInfo (Obj.magic owner) ()) in (
-              ignore (if info == Obj.magic (HxRuntime.hx_null) || not (TyNominalTypeId.equals (Obj.magic ((Obj.magic info : TyNominalInfo.t).getIdentity (Obj.magic info) ())) (Obj.magic identity)) then HxType.hx_throw_typed_rtti (Obj.repr "quotation type provider disagrees with its exact identity") ["Dynamic"] else ());
+              ignore (if info == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_24 = Obj.magic ((Obj.magic info : TyNominalInfo.t).getIdentity (Obj.magic info) ()) in let __call_arg_1_25 = Obj.magic identity in TyNominalTypeId.equals __call_arg_0_24 __call_arg_1_25) then HxType.hx_throw_typed_rtti (Obj.repr "quotation type provider disagrees with its exact identity") ["Dynamic"] else ());
               ignore (if not ((Obj.magic info : TyNominalInfo.t).getIsEnum (Obj.magic info) ()) || HxMap.exists_object (Obj.magic enums) owner then Stdlib.raise (HxRuntime.Hx_return_void) else ());
               ignore (HxMap.set_object (Obj.magic enums) owner (Obj.magic (HxRuntime.box_bool true)));
-              ignore (let __array_receiver_24 = Obj.magic result in let __array_arg_0_25 = Obj.magic owner in HxArray.push __array_receiver_24 __array_arg_0_25);
-              let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic info : TyNominalInfo.t).getDeclarations (Obj.magic info) ()) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_26 = _g1 in let __array_read_index_27 = !_g in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27) in (
-                ignore (let __old_28 = !_g in let __new_29 = HxInt.add __old_28 1 in (
-                  ignore (_g := __new_29);
-                  __new_29
+              ignore (let __array_receiver_26 = Obj.magic result in let __array_arg_0_27 = Obj.magic owner in HxArray.push __array_receiver_26 __array_arg_0_27);
+              let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic info : TyNominalInfo.t).getDeclarations (Obj.magic info) ()) in while !_g < HxArray.length _g1 do ignore (let declaration = Obj.magic (let __array_read_receiver_28 = _g1 in let __array_read_index_29 = !_g in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29) in (
+                ignore (let __old_30 = !_g in let __new_31 = HxInt.add __old_30 1 in (
+                  ignore (_g := __new_31);
+                  __new_31
                 ));
-                if TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then ignore (let _g2 = ref 0 in let _g3 = Obj.magic (TyFunSig.getArgs (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) ()) in while !_g2 < HxArray.length _g3 do ignore (let argument = Obj.magic (let __array_read_receiver_30 = _g3 in let __array_read_index_31 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31) in (
-                  ignore (let __old_32 = !_g2 in let __new_33 = HxInt.add __old_32 1 in (
-                    ignore (_g2 := __new_33);
-                    __new_33
+                if TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then ignore (let _g2 = ref 0 in let _g3 = Obj.magic (TyFunSig.getArgs (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) ()) in while !_g2 < HxArray.length _g3 do ignore (let argument = Obj.magic (let __array_read_receiver_32 = _g3 in let __array_read_index_33 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33) in (
+                  ignore (let __old_34 = !_g2 in let __new_35 = HxInt.add __old_34 1 in (
+                    ignore (_g2 := __new_35);
+                    __new_35
                   ));
-                  let __typed_function_34 = !visit in let __typed_argument_35 = Obj.magic argument in (let __callable_raw_36 = Obj.repr __typed_function_34 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __typed_function_34 else invalid_arg "Cannot call null") __typed_argument_35
+                  let __typed_function_36 = !visit in let __typed_argument_37 = Obj.magic argument in (let __callable_raw_38 = Obj.repr __typed_function_36 in if Obj.is_block __callable_raw_38 && (Obj.tag __callable_raw_38 = Obj.closure_tag || Obj.tag __callable_raw_38 = Obj.infix_tag) then __typed_function_36 else invalid_arg "Cannot call null") __typed_argument_37
                 )) done) else ()
               )) done
             )
@@ -55,6 +55,6 @@ let find = fun hx_type providers -> let result = Obj.magic (HxArray.create ()) i
     visit := __assign_1;
     __assign_1
   ));
-  ignore (let __typed_function_38 = !visit in let __typed_argument_39 = Obj.magic hx_type in (let __callable_raw_40 = Obj.repr __typed_function_38 in if Obj.is_block __callable_raw_40 && (Obj.tag __callable_raw_40 = Obj.closure_tag || Obj.tag __callable_raw_40 = Obj.infix_tag) then __typed_function_38 else invalid_arg "Cannot call null") __typed_argument_39);
+  ignore (let __typed_function_40 = !visit in let __typed_argument_41 = Obj.magic hx_type in (let __callable_raw_42 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_42 && (Obj.tag __callable_raw_42 = Obj.closure_tag || Obj.tag __callable_raw_42 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41);
   result
 )

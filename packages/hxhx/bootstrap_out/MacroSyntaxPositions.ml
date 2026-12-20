@@ -29,48 +29,63 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "MacroSyntaxPositi
 
 let getFile = fun self () -> (Obj.magic self : t).file
 
-let exportRange = fun self (range : HxSourceRange.t) -> (
-  ignore (if range == Obj.magic (HxRuntime.hx_null) || HxSourceRange.isUnknown (Obj.magic range) () then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax export: a source position was requested for syntax whose range is unknown") ["Dynamic"] else ());
-  let spanKey = let __string_part_10 = string_of_int ((Obj.magic range : HxSourceRange.t).min) in let __string_part_11 = ":" in let __string_part_12 = string_of_int ((Obj.magic range : HxSourceRange.t).max) in (__string_part_10 ^ __string_part_11) ^ __string_part_12 in let anchor = HxPos.create ((Obj.magic range : HxSourceRange.t).min) 1 1 in let this1 = (Obj.magic self : t).exported in let tempBool = HxMap.exists_string this1 (spanKey : string) in (
-    ignore (if not (tempBool) then ignore (let this1 = (Obj.magic self : t).exported in HxMap.set_string this1 (spanKey : string) (Obj.magic anchor)) else ());
-    ignore (if (Obj.magic self : t).first == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_13 = Obj.magic anchor in (
-      (Obj.magic self : t).first <- __assign_13;
-      __assign_13
-    )) else ());
-    let __anonymous_value_14 = HxAnon.create () in (
-      let __anonymous_field_value_15 = (Obj.magic range : HxSourceRange.t).file in ignore (HxAnon.set __anonymous_value_14 "file" (Obj.repr __anonymous_field_value_15));
-      let __anonymous_field_value_16 = (Obj.magic range : HxSourceRange.t).min in ignore (HxAnon.set __anonymous_value_14 "min" (Obj.repr __anonymous_field_value_16));
-      let __anonymous_field_value_17 = (Obj.magic range : HxSourceRange.t).max in ignore (HxAnon.set __anonymous_value_14 "max" (Obj.repr __anonymous_field_value_17));
-      __anonymous_value_14
-    )
-  )
+let record = fun self (span : Obj.t) (start : HxPos.t) -> let spanKey = let __string_part_5 = string_of_int (Obj.obj (HxAnon.get span "min")) in let __string_part_6 = ":" in let __string_part_7 = string_of_int (Obj.obj (HxAnon.get span "max")) in let __string_part_8 = ":" in let __string_part_9 = HxString.toStdString (Obj.obj (HxAnon.get span "file")) in (((__string_part_5 ^ __string_part_6) ^ __string_part_7) ^ __string_part_8) ^ __string_part_9 in let this1 = (Obj.magic self : t).exported in let tempBool = HxMap.exists_string this1 (spanKey : string) in (
+  ignore (if not (tempBool) then ignore (let this1 = (Obj.magic self : t).exported in HxMap.set_string this1 (spanKey : string) (Obj.magic start)) else ());
+  ignore (if (Obj.magic self : t).first == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_10 = Obj.magic start in (
+    (Obj.magic self : t).first <- __assign_10;
+    __assign_10
+  )) else ());
+  span
 )
 
-let resolve = fun self (position : Obj.t) -> (try (
-  ignore (if position == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_18 = Obj.obj (HxAnon.get position "file") in let __string_eq_right_19 = (Obj.magic self : t).file in not (HxString.equals __string_eq_left_18 __string_eq_right_19)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let this1 = (Obj.magic self : t).exported in let key__local = let __string_part_20 = string_of_int (Obj.obj (HxAnon.get position "min")) in let __string_part_21 = ":" in let __string_part_22 = string_of_int (Obj.obj (HxAnon.get position "max")) in (__string_part_20 ^ __string_part_21) ^ __string_part_22 in let tempResult = Obj.magic (HxMap.get_string this1 (key__local : string)) in tempResult
-) with
-  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : HxPos.t) : HxPos.t)
+let exportRange = fun self (range : HxSourceRange.t) -> (
+  ignore (if range == Obj.magic (HxRuntime.hx_null) || HxSourceRange.isUnknown (Obj.magic range) () then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax export: a source position was requested for syntax whose range is unknown") ["Dynamic"] else ());
+  let __call_arg_0_30 = Obj.magic self in let __call_arg_1_31 = let __anonymous_value_26 = HxAnon.create () in (
+    let __anonymous_field_value_27 = (Obj.magic range : HxSourceRange.t).file in ignore (HxAnon.set __anonymous_value_26 "file" (Obj.repr __anonymous_field_value_27));
+    let __anonymous_field_value_28 = (Obj.magic range : HxSourceRange.t).min in ignore (HxAnon.set __anonymous_value_26 "min" (Obj.repr __anonymous_field_value_28));
+    let __anonymous_field_value_29 = (Obj.magic range : HxSourceRange.t).max in ignore (HxAnon.set __anonymous_value_26 "max" (Obj.repr __anonymous_field_value_29));
+    __anonymous_value_26
+  ) in let __call_arg_2_32 = Obj.magic (HxPos.create ((Obj.magic range : HxSourceRange.t).min) 1 1) in record __call_arg_0_30 __call_arg_1_31 __call_arg_2_32
+)
+
+let resolve = fun self (position : Obj.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
+  ignore (if position == Obj.magic (HxRuntime.hx_null) then let __assign_33 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_33;
+    __assign_33
+  ) else let this1 = (Obj.magic self : t).exported in let key__local = let __string_part_34 = string_of_int (Obj.obj (HxAnon.get position "min")) in let __string_part_35 = ":" in let __string_part_36 = string_of_int (Obj.obj (HxAnon.get position "max")) in let __string_part_37 = ":" in let __string_part_38 = HxString.toStdString (Obj.obj (HxAnon.get position "file")) in (((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38 in let __assign_39 = Obj.magic (Obj.magic (HxMap.get_string this1 (key__local : string))) in (
+    tempResult := __assign_39;
+    __assign_39
+  ));
+  !tempResult
+)
 
 let getAnchor = fun self () -> (Obj.magic self : t).first
 
-let key = fun min max -> (string_of_int min ^ ":") ^ string_of_int max
+let key = fun position -> let __string_part_40 = string_of_int (Obj.obj (HxAnon.get position "min")) in let __string_part_41 = ":" in let __string_part_42 = string_of_int (Obj.obj (HxAnon.get position "max")) in let __string_part_43 = ":" in let __string_part_44 = HxString.toStdString (Obj.obj (HxAnon.get position "file")) in (((__string_part_40 ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44
+
+let importedStart = fun position -> (try (
+  ignore (if position == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get position "file") == HxString.hx_null_string || (let __string_receiver_45 = Obj.obj (HxAnon.get position "file") in HxString.length __string_receiver_45) = 0 || Obj.obj (HxAnon.get position "min") < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxPos.unknown ()))) else ());
+  HxPos.fromSourceRange (Obj.magic (HxSourceRange.create (Obj.obj (HxAnon.get position "file") : string) (Obj.obj (HxAnon.get position "min")) (Obj.obj (HxAnon.get position "max"))))
+) with
+  | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : HxPos.t) : HxPos.t)
 
 let isKnown = fun position -> position != Obj.magic (HxRuntime.hx_null) && HxPos.getLine (Obj.magic position) () > 0
 
-let export = fun self (position : HxPos.t) -> (
+let export = fun self (position : HxPos.t) -> (try (
   ignore (if not (isKnown (Obj.magic position)) then HxType.hx_throw_typed_rtti (Obj.repr "macro syntax export: a source position was requested for syntax whose start is unknown") ["Dynamic"] else ());
-  let index = HxPos.getIndex (Obj.magic position) () in let spanKey = (string_of_int index ^ ":") ^ string_of_int index in let this1 = (Obj.magic self : t).exported in let tempBool = HxMap.exists_string this1 (spanKey : string) in (
-    ignore (if not (tempBool) then ignore (let this1 = (Obj.magic self : t).exported in HxMap.set_string this1 (spanKey : string) (Obj.magic position)) else ());
-    ignore (if (Obj.magic self : t).first == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_5 = Obj.magic position in (
-      (Obj.magic self : t).first <- __assign_5;
-      __assign_5
-    )) else ());
-    let __anonymous_value_6 = HxAnon.create () in (
-      let __anonymous_field_value_7 = (Obj.magic self : t).file in ignore (HxAnon.set __anonymous_value_6 "file" (Obj.repr __anonymous_field_value_7));
-      let __anonymous_field_value_8 = index in ignore (HxAnon.set __anonymous_value_6 "min" (Obj.repr __anonymous_field_value_8));
-      let __anonymous_field_value_9 = index in ignore (HxAnon.set __anonymous_value_6 "max" (Obj.repr __anonymous_field_value_9));
-      __anonymous_value_6
-    )
+  let importedRange = Obj.magic (HxPos.getSourceRange (Obj.magic position) ()) in (
+    ignore (if importedRange != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_15 = Obj.magic self in let __call_arg_1_16 = let __anonymous_value_11 = HxAnon.create () in (
+      let __anonymous_field_value_12 = (Obj.magic importedRange : HxSourceRange.t).file in ignore (HxAnon.set __anonymous_value_11 "file" (Obj.repr __anonymous_field_value_12));
+      let __anonymous_field_value_13 = (Obj.magic importedRange : HxSourceRange.t).min in ignore (HxAnon.set __anonymous_value_11 "min" (Obj.repr __anonymous_field_value_13));
+      let __anonymous_field_value_14 = (Obj.magic importedRange : HxSourceRange.t).max in ignore (HxAnon.set __anonymous_value_11 "max" (Obj.repr __anonymous_field_value_14));
+      __anonymous_value_11
+    ) in let __call_arg_2_17 = Obj.magic position in record __call_arg_0_15 __call_arg_1_16 __call_arg_2_17))) else ());
+    let index = HxPos.getIndex (Obj.magic position) () in let __call_arg_0_22 = Obj.magic self in let __call_arg_1_23 = let __anonymous_value_18 = HxAnon.create () in (
+      let __anonymous_field_value_19 = (Obj.magic self : t).file in ignore (HxAnon.set __anonymous_value_18 "file" (Obj.repr __anonymous_field_value_19));
+      let __anonymous_field_value_20 = index in ignore (HxAnon.set __anonymous_value_18 "min" (Obj.repr __anonymous_field_value_20));
+      let __anonymous_field_value_21 = index in ignore (HxAnon.set __anonymous_value_18 "max" (Obj.repr __anonymous_field_value_21));
+      __anonymous_value_18
+    ) in let __call_arg_2_24 = Obj.magic position in record __call_arg_0_22 __call_arg_1_23 __call_arg_2_24
   )
-)
+) with
+  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : Obj.t) : Obj.t)

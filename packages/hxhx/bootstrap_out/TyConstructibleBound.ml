@@ -27,7 +27,7 @@ let accepts = fun index target actual fits -> (try Obj.repr (let identity = Obj.
           ));
           let declaration = Obj.magic ((Obj.magic owner : TyNominalInfo.t).declarationForSignature (Obj.magic owner) (Obj.magic signature)) in (
             ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsPublic (Obj.magic declaration) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-            let callable = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())) (Obj.magic bindings)) in let constructor = Obj.magic (TyType.withFunctionTypes (Obj.magic callable) (Obj.magic (TyType.getFunctionArguments (Obj.magic callable) ())) (Obj.magic (TyType.fromHintText ("Void" : string)))) in if let __typed_function_10 = fits in let __typed_argument_11 = Obj.magic expected in let __typed_argument_12 = Obj.magic constructor in (let __callable_raw_13 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_13 && (Obj.tag __callable_raw_13 = Obj.closure_tag || Obj.tag __callable_raw_13 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 __typed_argument_12 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+            let callable = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())) (Obj.magic bindings)) in let constructor = Obj.magic (let __call_arg_0_10 = Obj.magic callable in let __call_arg_1_11 = Obj.magic (TyType.getFunctionArguments (Obj.magic callable) ()) in let __call_arg_2_12 = Obj.magic (TyType.fromHintText ("Void" : string)) in TyType.withFunctionTypes __call_arg_0_10 __call_arg_1_11 __call_arg_2_12) in if let __typed_function_13 = fits in let __typed_argument_14 = Obj.magic expected in let __typed_argument_15 = Obj.magic constructor in (let __callable_raw_16 = Obj.repr __typed_function_13 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_13 else invalid_arg "Cannot call null") __typed_argument_14 __typed_argument_15 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
@@ -36,4 +36,4 @@ let accepts = fun index target actual fits -> (try Obj.repr (let identity = Obj.
     )
   )
 )) with
-  | HxRuntime.Hx_return __ret_14 -> (__ret_14 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_17 -> (__ret_17 : Obj.t) : Obj.t)

@@ -240,21 +240,21 @@ let rec statement = fun self (node : Obj.t) -> ignore (ignore (try ignore ((
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
-let ofFunction = fun projection ownsMethod2 -> let references = Obj.magic (create (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ())) (fun a0 -> TypedBackendFunctionProjection.findMethodUse projection a0) ownsMethod2) in let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic projection) ()) in let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic declaration)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_43 = _g1 in let __array_read_index_44 = !_g in HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44) in (
-    ignore (let __old_45 = !_g in let __new_46 = HxInt.add __old_45 1 in (
-      ignore (_g := __new_46);
-      __new_46
+let ofFunction = fun projection ownsMethod2 -> let references = Obj.magic (let __ctor_arg_0_43 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ()) in let __ctor_arg_1_44 = fun a0 -> TypedBackendFunctionProjection.findMethodUse projection a0 in let __ctor_arg_2_45 = ownsMethod2 in create __ctor_arg_0_43 __ctor_arg_1_44 __ctor_arg_2_45) in let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic projection) ()) in let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic declaration)) in (
+  ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_46 = _g1 in let __array_read_index_47 = !_g in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) in (
+    ignore (let __old_48 = !_g in let __new_49 = HxInt.add __old_48 1 in (
+      ignore (_g := __new_49);
+      __new_49
     ));
     let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic argument)) in match _g2 with
       | HxDefaultValue.NoDefault -> ignore ()
       | HxDefaultValue.Default _p0 -> ignore (let _g3 = Obj.magic _p0 in let value = Obj.magic _g3 in expression (Obj.magic references) (Obj.repr value))
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getBody (Obj.magic declaration)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let statement__local = Obj.magic (let __array_read_receiver_47 = _g1 in let __array_read_index_48 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48)))) in (
-      ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
-        ignore (_g := __new_50);
-        __new_50
+    ignore (while !_g < HxArray.length _g1 do ignore (let statement__local = Obj.magic (let __array_read_receiver_50 = _g1 in let __array_read_index_51 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51)))) in (
+      ignore (let __old_52 = !_g in let __new_53 = HxInt.add __old_52 1 in (
+        ignore (_g := __new_53);
+        __new_53
       ));
       statement (Obj.magic references) (Obj.repr statement__local)
     )) done);
@@ -263,15 +263,15 @@ let ofFunction = fun projection ownsMethod2 -> let references = Obj.magic (creat
 )
 
 let ofInitializer = fun value hx_initializer ownsMethod2 -> let tempOcamlPreludeReferences = ref (Obj.magic (HxRuntime.hx_null) : t) in (
-  ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_51 = Obj.magic (create (Obj.magic (Obj.magic (HxRuntime.hx_null))) (fun _hx -> (
+  ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_54 = Obj.magic (create (Obj.magic (Obj.magic (HxRuntime.hx_null))) (fun _hx -> (
     ignore _hx;
     Obj.magic (HxRuntime.hx_null)
   )) ownsMethod2) in (
-    tempOcamlPreludeReferences := __assign_51;
-    __assign_51
-  ) else let __assign_52 = Obj.magic (create (Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic hx_initializer) ())) (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse hx_initializer a0) ownsMethod2) in (
-    tempOcamlPreludeReferences := __assign_52;
-    __assign_52
+    tempOcamlPreludeReferences := __assign_54;
+    __assign_54
+  ) else let __assign_55 = Obj.magic (let __ctor_arg_0_56 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic hx_initializer) ()) in let __ctor_arg_1_57 = fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse hx_initializer a0 in let __ctor_arg_2_58 = ownsMethod2 in create __ctor_arg_0_56 __ctor_arg_1_57 __ctor_arg_2_58) in (
+    tempOcamlPreludeReferences := __assign_55;
+    __assign_55
   ));
   let references = Obj.magic (!tempOcamlPreludeReferences) in (
     ignore (expression (Obj.magic references) value);

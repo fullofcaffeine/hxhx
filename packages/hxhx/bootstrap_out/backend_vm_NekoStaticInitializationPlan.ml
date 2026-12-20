@@ -62,8 +62,8 @@ let getClasses = fun self () -> let result = Obj.magic (HxArray.create ()) in le
       __new_24
     ));
     let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic owner) ()) in (
-      ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireClass (Obj.magic ((Obj.magic self : t).program)) (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string)) != Obj.repr owner then HxType.hx_throw_typed_rtti (Obj.repr "Neko startup order belongs to another program projection") ["Dynamic"] else ());
-      if not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) then ignore (let __array_receiver_25 = Obj.magic result in let __array_arg_0_26 = Obj.magic owner in HxArray.push __array_receiver_25 __array_arg_0_26) else ()
+      ignore (if Obj.repr (let __call_arg_0_25 = Obj.magic ((Obj.magic self : t).program) in let __call_arg_1_26 = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in Backend_vm_NekoTypedProgramProjection.requireClass __call_arg_0_25 __call_arg_1_26) != Obj.repr owner then HxType.hx_throw_typed_rtti (Obj.repr "Neko startup order belongs to another program projection") ["Dynamic"] else ());
+      if not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) then ignore (let __array_receiver_27 = Obj.magic result in let __array_arg_0_28 = Obj.magic owner in HxArray.push __array_receiver_27 __array_arg_0_28) else ()
     )
   )) done);
   result
@@ -71,12 +71,12 @@ let getClasses = fun self () -> let result = Obj.magic (HxArray.create ()) in le
 
 let isEarlyFunction = fun self (hx_initializer : TypedBackendFieldInitializerProjection.t) -> (try (
   ignore (TypedBackendFieldInitializerProjection.assertCurrent (Obj.magic hx_initializer) ());
-  ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer (Obj.magic ((Obj.magic self : t).program)) (Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()))) != Obj.repr hx_initializer then HxType.hx_throw_typed_rtti (Obj.repr "Neko early initializer belongs to another program projection") ["Dynamic"] else ());
+  ignore (if Obj.repr (let __call_arg_0_29 = Obj.magic ((Obj.magic self : t).program) in let __call_arg_1_30 = Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer __call_arg_0_29 __call_arg_1_30) != Obj.repr hx_initializer then HxType.hx_throw_typed_rtti (Obj.repr "Neko early initializer belongs to another program projection") ["Dynamic"] else ());
   ignore (if not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic hx_initializer) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let body = TypedControlStatements.initializerBody (Obj.magic (TypedBackendFieldInitializerProjection.getExpression (Obj.magic hx_initializer) ())) (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic hx_initializer) () : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in (
-    ignore (if HxArray.length (Obj.obj (HxAnon.get body "statements")) <> 0 || (let __structural_receiver_27 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_27 "value"))) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let value = ref (let __structural_receiver_28 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_28 "value"))) in (
-      ignore (if Obj.magic (!value) == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_42 = Obj.magic (!value) in if __enum_idx_42 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_42 with
+    ignore (if HxArray.length (Obj.obj (HxAnon.get body "statements")) <> 0 || (let __structural_receiver_31 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_31 "value"))) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    let value = ref (let __structural_receiver_32 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_32 "value"))) in (
+      ignore (if Obj.magic (!value) == Obj.magic (HxRuntime.hx_null) then ignore () else ignore (match let __enum_idx_48 = Obj.magic (!value) in if __enum_idx_48 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_48 with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
         | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -126,30 +126,30 @@ let isEarlyFunction = fun self (hx_initializer : TypedBackendFieldInitializerPro
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _, _) -> 47 with
         | 33 -> ignore ((
-          ignore (let __enum_param_30 = Obj.magic (!value) in if __enum_param_30 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_30 with
-            | HxExpr.ECast (__enum_param_29, _, _) -> __enum_param_29
-            | _ -> failwith "Unexpected enum parameter");
-          ignore (let __enum_param_32 = Obj.magic (!value) in if __enum_param_32 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_32 with
-            | HxExpr.ECast (_, __enum_param_31, _) -> __enum_param_31
-            | _ -> failwith "Unexpected enum parameter");
           ignore (let __enum_param_34 = Obj.magic (!value) in if __enum_param_34 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_34 with
-            | HxExpr.ECast (_, _, __enum_param_33) -> __enum_param_33
+            | HxExpr.ECast (__enum_param_33, _, _) -> __enum_param_33
+            | _ -> failwith "Unexpected enum parameter");
+          ignore (let __enum_param_36 = Obj.magic (!value) in if __enum_param_36 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_36 with
+            | HxExpr.ECast (_, __enum_param_35, _) -> __enum_param_35
+            | _ -> failwith "Unexpected enum parameter");
+          ignore (let __enum_param_38 = Obj.magic (!value) in if __enum_param_38 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_38 with
+            | HxExpr.ECast (_, _, __enum_param_37) -> __enum_param_37
             | _ -> failwith "Unexpected enum parameter");
           ignore (if TypedBackendFieldInitializerProjection.findCast (Obj.magic hx_initializer) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.magic (!value)))) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-          let __assign_35 = Obj.magic (Obj.repr (TypedBackendCaptureCatalog.requireAscribedClosure (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic hx_initializer) ())) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.magic (!value)))))) in (
-            value := __assign_35;
-            __assign_35
+          let __assign_39 = Obj.magic (Obj.repr (let __call_arg_0_40 = Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic hx_initializer) ()) in let __call_arg_1_41 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.magic (!value))) in TypedBackendCaptureCatalog.requireAscribedClosure __call_arg_0_40 __call_arg_1_41)) in (
+            value := __assign_39;
+            __assign_39
           )
         ))
         | 34 -> (
-          ignore (let __enum_param_37 = Obj.magic (!value) in if __enum_param_37 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_37 with
-            | HxExpr.ECheckType (__enum_param_36, _, _) -> __enum_param_36
+          ignore (let __enum_param_43 = Obj.magic (!value) in if __enum_param_43 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_43 with
+            | HxExpr.ECheckType (__enum_param_42, _, _) -> __enum_param_42
             | _ -> failwith "Unexpected enum parameter");
-          ignore (let __enum_param_39 = Obj.magic (!value) in if __enum_param_39 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_39 with
-            | HxExpr.ECheckType (_, __enum_param_38, _) -> __enum_param_38
+          ignore (let __enum_param_45 = Obj.magic (!value) in if __enum_param_45 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_45 with
+            | HxExpr.ECheckType (_, __enum_param_44, _) -> __enum_param_44
             | _ -> failwith "Unexpected enum parameter");
-          ignore (let __enum_param_41 = Obj.magic (!value) in if __enum_param_41 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_41 with
-            | HxExpr.ECheckType (_, _, __enum_param_40) -> __enum_param_40
+          ignore (let __enum_param_47 = Obj.magic (!value) in if __enum_param_47 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_47 with
+            | HxExpr.ECheckType (_, _, __enum_param_46) -> __enum_param_46
             | _ -> failwith "Unexpected enum parameter");
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
         )
@@ -158,22 +158,22 @@ let isEarlyFunction = fun self (hx_initializer : TypedBackendFieldInitializerPro
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_43 -> (Obj.obj __ret_43 : bool) : bool)
+  | HxRuntime.Hx_return __ret_49 -> (Obj.obj __ret_49 : bool) : bool)
 
 let earlyNativeBinding = fun self (hx_initializer : TypedBackendFieldInitializerProjection.t) -> (try (
   ignore (TypedBackendFieldInitializerProjection.assertCurrent (Obj.magic hx_initializer) ());
-  ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer (Obj.magic ((Obj.magic self : t).program)) (Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()))) != Obj.repr hx_initializer then HxType.hx_throw_typed_rtti (Obj.repr "Neko native initializer belongs to another program projection") ["Dynamic"] else ());
+  ignore (if Obj.repr (let __call_arg_0_50 = Obj.magic ((Obj.magic self : t).program) in let __call_arg_1_51 = Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic hx_initializer) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer __call_arg_0_50 __call_arg_1_51) != Obj.repr hx_initializer then HxType.hx_throw_typed_rtti (Obj.repr "Neko native initializer belongs to another program projection") ["Dynamic"] else ());
   ignore (if not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic hx_initializer) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let field = Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic hx_initializer) ()) in let owner = Obj.magic (Backend_vm_NekoTypedProgramProjection.requireClass (Obj.magic ((Obj.magic self : t).program)) (TyNominalTypeId.getCanonicalName (Obj.magic (TyFieldInfo.getOwner (Obj.magic field) ())) () : string)) in let fieldType = Obj.magic (Obj.obj (HxAnon.get (TypedBackendClassSemanticFacts.requireField (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic owner) ())) (Obj.magic field)) "semanticType")) in (
+  let field = Obj.magic (TypedBackendFieldInitializerProjection.getField (Obj.magic hx_initializer) ()) in let owner = Obj.magic (let __call_arg_0_52 = Obj.magic ((Obj.magic self : t).program) in let __call_arg_1_53 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyFieldInfo.getOwner (Obj.magic field) ())) () : string) in Backend_vm_NekoTypedProgramProjection.requireClass __call_arg_0_52 __call_arg_1_53) in let fieldType = Obj.magic (Obj.obj (HxAnon.get (let __call_arg_0_54 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic owner) ()) in let __call_arg_1_55 = Obj.magic field in TypedBackendClassSemanticFacts.requireField __call_arg_0_54 __call_arg_1_55) "semanticType")) in (
     ignore (if not (TyType.isDynamic (Obj.magic fieldType) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let body = TypedControlStatements.initializerBody (Obj.magic (TypedBackendFieldInitializerProjection.getExpression (Obj.magic hx_initializer) ())) (TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic hx_initializer) () : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in (
-      ignore (if HxArray.length (Obj.obj (HxAnon.get body "statements")) <> 0 || (let __structural_receiver_44 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_44 "value"))) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      let selected = Obj.magic (Backend_vm_NekoExactStaticCallPlan.fromExpression (Obj.magic ((Obj.magic self : t).program)) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_45 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_45 "value")))))) in (
+      ignore (if HxArray.length (Obj.obj (HxAnon.get body "statements")) <> 0 || (let __structural_receiver_56 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_56 "value"))) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      let selected = Obj.magic (Backend_vm_NekoExactStaticCallPlan.fromExpression (Obj.magic ((Obj.magic self : t).program)) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (let __structural_receiver_57 = body in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get __structural_receiver_57 "value")))))) in (
         ignore (if selected == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let declaration = Obj.magic (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_vm_NekoExactStaticCallPlan.t).selected) "body"))) ()) in (
-          ignore (if (let __string_eq_left_46 = TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () in let __string_eq_right_47 = "neko.Lib" in not (HxString.equals __string_eq_left_46 __string_eq_right_47)) || (let __string_eq_left_48 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) () in let __string_eq_right_49 = "load" in not (HxString.equals __string_eq_left_48 __string_eq_right_49)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+          ignore (if (let __string_eq_left_58 = TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () in let __string_eq_right_59 = "neko.Lib" in not (HxString.equals __string_eq_left_58 __string_eq_right_59)) || (let __string_eq_left_60 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) () in let __string_eq_right_61 = "load" in not (HxString.equals __string_eq_left_60 __string_eq_right_61)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-            ignore (let _g = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_vm_NekoExactStaticCallPlan.t).call) "arguments")) in if HxArray.length _g = 3 then let _g1 = Obj.magic (let __array_read_receiver_50 = _g in let __array_read_index_51 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51)))) in let _g2 = Obj.magic (let __array_read_receiver_52 = _g in let __array_read_index_53 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53)))) in let _g3 = Obj.magic (let __array_read_receiver_54 = _g in let __array_read_index_55 = 2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55)))) in if (match _g1 with
+            ignore (let _g = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic selected : Backend_vm_NekoExactStaticCallPlan.t).call) "arguments")) in if HxArray.length _g = 3 then let _g1 = Obj.magic (let __array_read_receiver_62 = _g in let __array_read_index_63 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63)))) in let _g2 = Obj.magic (let __array_read_receiver_64 = _g in let __array_read_index_65 = 1 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65)))) in let _g3 = Obj.magic (let __array_read_receiver_66 = _g in let __array_read_index_67 = 2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67)))) in if (match _g1 with
               | HxExpr.EParenthesized (_, _) -> 0
               | HxExpr.ESourceTry (_, _, _) -> 1
               | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -222,13 +222,13 @@ let earlyNativeBinding = fun self (hx_initializer : TypedBackendFieldInitializer
               | HxExpr.ESourceFunction (_, _, _, _) -> 45
               | HxExpr.EPrivateAccess (_, _) -> 46
               | HxExpr.ERegexLiteral (_, _, _) -> 47) = 6 then let _g4 = (match _g1 with
-              | HxExpr.EString (__enum_param_56, _, _) -> __enum_param_56
+              | HxExpr.EString (__enum_param_68, _, _) -> __enum_param_68
               | _ -> failwith "Unexpected enum parameter" : string) in (
               ignore (match _g1 with
-                | HxExpr.EString (_, __enum_param_57, _) -> __enum_param_57
+                | HxExpr.EString (_, __enum_param_69, _) -> __enum_param_69
                 | _ -> failwith "Unexpected enum parameter");
               ignore (match _g1 with
-                | HxExpr.EString (_, _, __enum_param_58) -> __enum_param_58
+                | HxExpr.EString (_, _, __enum_param_70) -> __enum_param_70
                 | _ -> failwith "Unexpected enum parameter");
               if (match _g2 with
                 | HxExpr.EParenthesized (_, _) -> 0
@@ -279,13 +279,13 @@ let earlyNativeBinding = fun self (hx_initializer : TypedBackendFieldInitializer
                 | HxExpr.ESourceFunction (_, _, _, _) -> 45
                 | HxExpr.EPrivateAccess (_, _) -> 46
                 | HxExpr.ERegexLiteral (_, _, _) -> 47) = 6 then let _g7 = (match _g2 with
-                | HxExpr.EString (__enum_param_59, _, _) -> __enum_param_59
+                | HxExpr.EString (__enum_param_71, _, _) -> __enum_param_71
                 | _ -> failwith "Unexpected enum parameter" : string) in (
                 ignore (match _g2 with
-                  | HxExpr.EString (_, __enum_param_60, _) -> __enum_param_60
+                  | HxExpr.EString (_, __enum_param_72, _) -> __enum_param_72
                   | _ -> failwith "Unexpected enum parameter");
                 ignore (match _g2 with
-                  | HxExpr.EString (_, _, __enum_param_61) -> __enum_param_61
+                  | HxExpr.EString (_, _, __enum_param_73) -> __enum_param_73
                   | _ -> failwith "Unexpected enum parameter");
                 if (match _g3 with
                   | HxExpr.EParenthesized (_, _) -> 0
@@ -336,34 +336,34 @@ let earlyNativeBinding = fun self (hx_initializer : TypedBackendFieldInitializer
                   | HxExpr.ESourceFunction (_, _, _, _) -> 45
                   | HxExpr.EPrivateAccess (_, _) -> 46
                   | HxExpr.ERegexLiteral (_, _, _) -> 47) = 7 then let _g10 = match _g3 with
-                  | HxExpr.EInt (__enum_param_62, _) -> __enum_param_62
+                  | HxExpr.EInt (__enum_param_74, _) -> __enum_param_74
                   | _ -> failwith "Unexpected enum parameter" in (
                   ignore (match _g3 with
-                    | HxExpr.EInt (_, __enum_param_63) -> __enum_param_63
+                    | HxExpr.EInt (_, __enum_param_75) -> __enum_param_75
                     | _ -> failwith "Unexpected enum parameter");
-                  let arity = _g10 in let library = (_g4 : string) in let primitive = (_g7 : string) in let __assign_64 = Obj.magic (let __anonymous_value_65 = HxAnon.create () in (
-                    let __anonymous_field_value_66 = library in ignore (HxAnon.set __anonymous_value_65 "library" (Obj.repr __anonymous_field_value_66));
-                    let __anonymous_field_value_67 = primitive in ignore (HxAnon.set __anonymous_value_65 "primitive" (Obj.repr __anonymous_field_value_67));
-                    let __anonymous_field_value_68 = arity in ignore (HxAnon.set __anonymous_value_65 "arity" (Obj.repr __anonymous_field_value_68));
-                    __anonymous_value_65
+                  let arity = _g10 in let library = (_g4 : string) in let primitive = (_g7 : string) in let __assign_76 = Obj.magic (let __anonymous_value_77 = HxAnon.create () in (
+                    let __anonymous_field_value_78 = library in ignore (HxAnon.set __anonymous_value_77 "library" (Obj.repr __anonymous_field_value_78));
+                    let __anonymous_field_value_79 = primitive in ignore (HxAnon.set __anonymous_value_77 "primitive" (Obj.repr __anonymous_field_value_79));
+                    let __anonymous_field_value_80 = arity in ignore (HxAnon.set __anonymous_value_77 "arity" (Obj.repr __anonymous_field_value_80));
+                    __anonymous_value_77
                   )) in (
-                    tempResult := __assign_64;
-                    __assign_64
+                    tempResult := __assign_76;
+                    __assign_76
                   )
-                ) else let __assign_69 = Obj.magic (HxRuntime.hx_null) in (
-                  tempResult := __assign_69;
-                  __assign_69
+                ) else let __assign_81 = Obj.magic (HxRuntime.hx_null) in (
+                  tempResult := __assign_81;
+                  __assign_81
                 )
-              ) else let __assign_70 = Obj.magic (HxRuntime.hx_null) in (
-                tempResult := __assign_70;
-                __assign_70
+              ) else let __assign_82 = Obj.magic (HxRuntime.hx_null) in (
+                tempResult := __assign_82;
+                __assign_82
               )
-            ) else let __assign_71 = Obj.magic (HxRuntime.hx_null) in (
-              tempResult := __assign_71;
-              __assign_71
-            ) else let __assign_72 = Obj.magic (HxRuntime.hx_null) in (
-              tempResult := __assign_72;
-              __assign_72
+            ) else let __assign_83 = Obj.magic (HxRuntime.hx_null) in (
+              tempResult := __assign_83;
+              __assign_83
+            ) else let __assign_84 = Obj.magic (HxRuntime.hx_null) in (
+              tempResult := __assign_84;
+              __assign_84
             ));
             Obj.magic (!tempResult)
           )
@@ -372,4 +372,4 @@ let earlyNativeBinding = fun self (hx_initializer : TypedBackendFieldInitializer
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_73 -> (Obj.obj __ret_73 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_85 -> (Obj.obj __ret_85 : Obj.t) : Obj.t)

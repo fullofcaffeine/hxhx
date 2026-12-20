@@ -13,42 +13,42 @@ let getInputs = fun self () -> let __array_receiver_23 = Obj.magic ((Obj.magic s
 let getCanonicalIdentity = fun self () -> (Obj.magic self : t).canonicalIdentity
 
 let compareText = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_47 = -1 in (
-    tempResult := __assign_47;
-    __assign_47
-  ) else if left > right then let __assign_48 = 1 in (
-    tempResult := __assign_48;
-    __assign_48
-  ) else let __assign_49 = 0 in (
-    tempResult := __assign_49;
-    __assign_49
+  ignore (if left < right then let __assign_50 = -1 in (
+    tempResult := __assign_50;
+    __assign_50
+  ) else if left > right then let __assign_51 = 1 in (
+    tempResult := __assign_51;
+    __assign_51
+  ) else let __assign_52 = 0 in (
+    tempResult := __assign_52;
+    __assign_52
   ));
   !tempResult
 ) : int)
 
 let normalizeInputs = fun values -> let byAccess = Obj.magic (HxMap.create_string ()) in (
-  ignore (if values != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_25 = values in let __array_read_index_26 = !_g in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26) in (
-    ignore (let __old_27 = !_g in let __new_28 = HxInt.add __old_27 1 in (
-      ignore (_g := __new_28);
-      __new_28
+  ignore (if values != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_28 = values in let __array_read_index_29 = !_g in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29) in (
+    ignore (let __old_30 = !_g in let __new_31 = HxInt.add __old_30 1 in (
+      ignore (_g := __new_31);
+      __new_31
     ));
     ignore (if value == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "conditional-compilation decision contains a null definition input") ["Dynamic"] else ());
     let accessKey = (CompilerConditionalDefineInput.accessKey (Obj.magic value) () : string) in let previous = Obj.magic (HxMap.get_string (Obj.magic byAccess) (accessKey : string)) in (
-      ignore (if previous != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_29 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic previous) () in let __string_eq_right_30 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic value) () in not (HxString.equals __string_eq_left_29 __string_eq_right_30)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_31 = "conditional-compilation decision contains conflicting observations for definition: " in let __string_part_32 = HxString.toStdString ((Obj.magic value : CompilerConditionalDefineInput.t).name) in __string_part_31 ^ __string_part_32)) ["Dynamic"] else ());
+      ignore (if previous != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_32 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic previous) () in let __string_eq_right_33 = CompilerConditionalDefineInput.getObservedInputRevision (Obj.magic value) () in not (HxString.equals __string_eq_left_32 __string_eq_right_33)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_34 = "conditional-compilation decision contains conflicting observations for definition: " in let __string_part_35 = HxString.toStdString ((Obj.magic value : CompilerConditionalDefineInput.t).name) in __string_part_34 ^ __string_part_35)) ["Dynamic"] else ());
       HxMap.set_string (Obj.magic byAccess) (accessKey : string) (Obj.magic value)
     )
   )) done) else ());
-  let _g = Obj.magic (let __represented_array_33 = HxArray.create () in __represented_array_33) in let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic byAccess))) in (
-    ignore (while let __iterator_receiver_34 = key in HxIterator.hasNext __iterator_receiver_34 do ignore (let key2 = (let __iterator_receiver_35 = key in HxIterator.next __iterator_receiver_35 : string) in let __array_receiver_36 = Obj.magic _g in let __array_arg_0_37 = (key2 : string) in HxArray.push __array_receiver_36 __array_arg_0_37) done);
+  let _g = Obj.magic (let __represented_array_36 = HxArray.create () in __represented_array_36) in let key = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic byAccess))) in (
+    ignore (while let __iterator_receiver_37 = key in HxIterator.hasNext __iterator_receiver_37 do ignore (let key2 = (let __iterator_receiver_38 = key in HxIterator.next __iterator_receiver_38 : string) in let __array_receiver_39 = Obj.magic _g in let __array_arg_0_40 = (key2 : string) in HxArray.push __array_receiver_39 __array_arg_0_40) done);
     let tempArray = Obj.magic _g in let keys = Obj.magic tempArray in (
-      ignore (let __array_receiver_38 = Obj.magic keys in let __array_arg_0_39 = compareText in HxArray.sort __array_receiver_38 __array_arg_0_39);
-      let _g = Obj.magic (let __arr_40 = HxArray.create () in __arr_40) in let _g1 = ref 0 in (
-        ignore (while !_g1 < HxArray.length keys do ignore (let key = (let __array_read_receiver_41 = keys in let __array_read_index_42 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42 : string) in (
-          ignore (let __old_43 = !_g1 in let __new_44 = HxInt.add __old_43 1 in (
-            ignore (_g1 := __new_44);
-            __new_44
+      ignore (let __array_receiver_41 = Obj.magic keys in let __array_arg_0_42 = compareText in HxArray.sort __array_receiver_41 __array_arg_0_42);
+      let _g = Obj.magic (let __arr_43 = HxArray.create () in __arr_43) in let _g1 = ref 0 in (
+        ignore (while !_g1 < HxArray.length keys do ignore (let key = (let __array_read_receiver_44 = keys in let __array_read_index_45 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45 : string) in (
+          ignore (let __old_46 = !_g1 in let __new_47 = HxInt.add __old_46 1 in (
+            ignore (_g1 := __new_47);
+            __new_47
           ));
-          let __array_receiver_45 = Obj.magic _g in let __array_arg_0_46 = Obj.magic (HxMap.get_string (Obj.magic byAccess) (key : string)) in HxArray.push __array_receiver_45 __array_arg_0_46
+          let __array_receiver_48 = Obj.magic _g in let __array_arg_0_49 = Obj.magic (HxMap.get_string (Obj.magic byAccess) (key : string)) in HxArray.push __array_receiver_48 __array_arg_0_49
         )) done);
         let tempResult = Obj.magic _g in tempResult
       )
@@ -109,8 +109,8 @@ let create = fun expressionRevision2 result2 inputs2 -> let self = ({ __hx_type 
   self
 )
 
-let fromEvaluation = fun expression result2 inputs2 -> create (CompilerCacheIdentity.encode (Obj.magic (let __arr_24 = HxArray.create () in (
+let fromEvaluation = fun expression result2 inputs2 -> let __ctor_arg_0_25 = (CompilerCacheIdentity.encode (Obj.magic (let __arr_24 = HxArray.create () in (
   ignore (HxArray.push __arr_24 "conditional-expression-v1");
   ignore (HxArray.push __arr_24 expression);
   __arr_24
-))) : string) result2 (Obj.magic inputs2)
+))) : string) in let __ctor_arg_1_26 = result2 in let __ctor_arg_2_27 = Obj.magic inputs2 in create __ctor_arg_0_25 __ctor_arg_1_26 __ctor_arg_2_27

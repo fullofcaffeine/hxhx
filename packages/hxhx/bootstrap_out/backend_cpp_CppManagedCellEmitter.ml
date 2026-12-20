@@ -24,7 +24,7 @@ let create = fun plan2 binding2 -> let self = ({ __hx_type = HxType.instance_mar
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedCellEmitter"; plan = Obj.magic HxRuntime.hx_null; binding = Obj.magic HxRuntime.hx_null } : t)
 
-let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null) && EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string))) (value : string) : bool)
+let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_65 = Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string)) in let __call_arg_1_66 = (value : string) in EReg.hx_match __call_arg_0_65 __call_arg_1_66) : bool)
 
 let renderAllocation = fun self (heap : string) (destination : string) (event : TypedCaptureBinding.t) -> let cell = Obj.magic (let __method_receiver_6 = (Obj.magic self : t).plan in let __method_callable_7 = (Obj.obj (HxMethodDispatch.bind_structural (Obj.repr __method_receiver_6) "requireCell" "method-dispatch:874a265d31a582feca3476cebc7c35a2d9ac6b86332142755ef7fd8ec5b3c0d1") : TyLocalBinding.t -> Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t) in let __method_argument_8 = Obj.magic ((Obj.magic self : t).binding) in __method_callable_7 __method_argument_8) in (
   ignore (if Obj.repr event != Obj.repr ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) then HxType.hx_throw_typed_rtti (Obj.repr "managed cell allocation requires its exact source event") ["Dynamic"] else ());

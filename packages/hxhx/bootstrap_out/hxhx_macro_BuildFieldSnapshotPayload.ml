@@ -185,102 +185,102 @@ let encodeParsedModule = fun pm -> let decl = Obj.magic (ParsedModule.getDecl (O
         tempArray := __assign_18;
         __assign_18
       ));
-      let args = Obj.magic (!tempArray) in let __array_receiver_19 = Obj.magic items in let __array_arg_0_20 = Obj.magic (buildfieldpayloaditem_create (HxFunctionDecl.getName (Obj.magic fn) : string) ("fun" : string) (HxFunctionDecl.getIsStatic (Obj.magic fn)) (HxDynamic.toStdString (HxEnum.box_if_needed "HxVisibility" (Obj.repr (HxFunctionDecl.getVisibility (Obj.magic fn)))) : string) (Obj.magic (HxFunctionDecl.getMetadata (Obj.magic fn))) (HxPos.getIndex (Obj.magic (HxFunctionDecl.getPos (Obj.magic fn))) ()) (HxPos.getIndex (Obj.magic (HxFunctionDecl.getEndPos (Obj.magic fn))) ()) false ("" : string) ("" : string) ("" : string) ("" : string) (Obj.magic args) (HxFunctionDecl.getReturnTypeHint (Obj.magic fn) : string) (HxFunctionDecl.getBodyText (Obj.magic fn) : string)) in HxArray.push __array_receiver_19 __array_arg_0_20
+      let args = Obj.magic (!tempArray) in let __array_receiver_19 = Obj.magic items in let __array_arg_0_20 = Obj.magic (let __ctor_arg_0_21 = (HxFunctionDecl.getName (Obj.magic fn) : string) in let __ctor_arg_1_22 = ("fun" : string) in let __ctor_arg_2_23 = HxFunctionDecl.getIsStatic (Obj.magic fn) in let __ctor_arg_3_24 = (HxDynamic.toStdString (HxEnum.box_if_needed "HxVisibility" (Obj.repr (HxFunctionDecl.getVisibility (Obj.magic fn)))) : string) in let __ctor_arg_4_25 = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic fn)) in let __ctor_arg_5_26 = HxPos.getIndex (Obj.magic (HxFunctionDecl.getPos (Obj.magic fn))) () in let __ctor_arg_6_27 = HxPos.getIndex (Obj.magic (HxFunctionDecl.getEndPos (Obj.magic fn))) () in let __ctor_arg_7_28 = false in let __ctor_arg_8_29 = ("" : string) in let __ctor_arg_9_30 = ("" : string) in let __ctor_arg_10_31 = ("" : string) in let __ctor_arg_11_32 = ("" : string) in let __ctor_arg_12_33 = Obj.magic args in let __ctor_arg_13_34 = (HxFunctionDecl.getReturnTypeHint (Obj.magic fn) : string) in let __ctor_arg_14_35 = (HxFunctionDecl.getBodyText (Obj.magic fn) : string) in buildfieldpayloaditem_create __ctor_arg_0_21 __ctor_arg_1_22 __ctor_arg_2_23 __ctor_arg_3_24 __ctor_arg_4_25 __ctor_arg_5_26 __ctor_arg_6_27 __ctor_arg_7_28 __ctor_arg_8_29 __ctor_arg_9_30 __ctor_arg_10_31 __ctor_arg_11_32 __ctor_arg_12_33 __ctor_arg_13_34 __ctor_arg_14_35) in HxArray.push __array_receiver_19 __array_arg_0_20
     )
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic cls)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let f = Obj.magic (let __array_read_receiver_21 = _g1 in let __array_read_index_22 = !_g in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22) in (
-      ignore (let __old_23 = !_g in let __new_24 = HxInt.add __old_23 1 in (
-        ignore (_g := __new_24);
-        __new_24
+    ignore (while !_g < HxArray.length _g1 do ignore (let f = Obj.magic (let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
+      ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
+        ignore (_g := __new_39);
+        __new_39
       ));
       let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if (let __string_receiver_25 = HxFieldDecl.getPropertyGet (Obj.magic f) in HxString.length __string_receiver_25) > 0 || (let __string_receiver_26 = HxFieldDecl.getPropertySet (Obj.magic f) in HxString.length __string_receiver_26) > 0 then let __assign_27 = "prop" in (
-          tempString := __assign_27;
-          __assign_27
-        ) else let __assign_28 = "var" in (
-          tempString := __assign_28;
-          __assign_28
+        ignore (if (let __string_receiver_40 = HxFieldDecl.getPropertyGet (Obj.magic f) in HxString.length __string_receiver_40) > 0 || (let __string_receiver_41 = HxFieldDecl.getPropertySet (Obj.magic f) in HxString.length __string_receiver_41) > 0 then let __assign_42 = "prop" in (
+          tempString := __assign_42;
+          __assign_42
+        ) else let __assign_43 = "var" in (
+          tempString := __assign_43;
+          __assign_43
         ));
-        let kind = !tempString in let __array_receiver_29 = Obj.magic items in let __array_arg_0_30 = Obj.magic (buildfieldpayloaditem_create (HxFieldDecl.getName (Obj.magic f) : string) (kind : string) (HxFieldDecl.getIsStatic (Obj.magic f)) (HxDynamic.toStdString (HxEnum.box_if_needed "HxVisibility" (Obj.repr (HxFieldDecl.getVisibility (Obj.magic f)))) : string) (Obj.magic (HxFieldDecl.getMetadata (Obj.magic f))) (HxPos.getIndex (Obj.magic (HxFieldDecl.getPos (Obj.magic f))) ()) (HxPos.getIndex (Obj.magic (HxFieldDecl.getEndPos (Obj.magic f))) ()) (HxFieldDecl.getIsFinal (Obj.magic f)) (HxFieldDecl.getPropertyGet (Obj.magic f) : string) (HxFieldDecl.getPropertySet (Obj.magic f) : string) (HxFieldDecl.getTypeHint (Obj.magic f) : string) (HxFieldDecl.getInitText (Obj.magic f) : string) (Obj.magic (let __arr_31 = HxArray.create () in __arr_31)) ("" : string) ("" : string)) in HxArray.push __array_receiver_29 __array_arg_0_30
+        let kind = !tempString in let __array_receiver_44 = Obj.magic items in let __array_arg_0_45 = Obj.magic (let __ctor_arg_0_47 = (HxFieldDecl.getName (Obj.magic f) : string) in let __ctor_arg_1_48 = (kind : string) in let __ctor_arg_2_49 = HxFieldDecl.getIsStatic (Obj.magic f) in let __ctor_arg_3_50 = (HxDynamic.toStdString (HxEnum.box_if_needed "HxVisibility" (Obj.repr (HxFieldDecl.getVisibility (Obj.magic f)))) : string) in let __ctor_arg_4_51 = Obj.magic (HxFieldDecl.getMetadata (Obj.magic f)) in let __ctor_arg_5_52 = HxPos.getIndex (Obj.magic (HxFieldDecl.getPos (Obj.magic f))) () in let __ctor_arg_6_53 = HxPos.getIndex (Obj.magic (HxFieldDecl.getEndPos (Obj.magic f))) () in let __ctor_arg_7_54 = HxFieldDecl.getIsFinal (Obj.magic f) in let __ctor_arg_8_55 = (HxFieldDecl.getPropertyGet (Obj.magic f) : string) in let __ctor_arg_9_56 = (HxFieldDecl.getPropertySet (Obj.magic f) : string) in let __ctor_arg_10_57 = (HxFieldDecl.getTypeHint (Obj.magic f) : string) in let __ctor_arg_11_58 = (HxFieldDecl.getInitText (Obj.magic f) : string) in let __ctor_arg_12_59 = Obj.magic (let __arr_46 = HxArray.create () in __arr_46) in let __ctor_arg_13_60 = ("" : string) in let __ctor_arg_14_61 = ("" : string) in buildfieldpayloaditem_create __ctor_arg_0_47 __ctor_arg_1_48 __ctor_arg_2_49 __ctor_arg_3_50 __ctor_arg_4_51 __ctor_arg_5_52 __ctor_arg_6_53 __ctor_arg_7_54 __ctor_arg_8_55 __ctor_arg_9_56 __ctor_arg_10_57 __ctor_arg_11_58 __ctor_arg_12_59 __ctor_arg_13_60 __ctor_arg_14_61) in HxArray.push __array_receiver_44 __array_arg_0_45
       )
     )) done);
     let parts = Obj.magic (HxArray.create ()) in let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if filePath == HxString.hx_null_string then let __assign_32 = ("" : string) in (
-        tempString1 := __assign_32;
-        __assign_32
-      ) else let __assign_33 = (filePath : string) in (
-        tempString1 := __assign_33;
-        __assign_33
+      ignore (if filePath == HxString.hx_null_string then let __assign_62 = ("" : string) in (
+        tempString1 := __assign_62;
+        __assign_62
+      ) else let __assign_63 = (filePath : string) in (
+        tempString1 := __assign_63;
+        __assign_63
       ));
-      ignore (let __array_receiver_34 = Obj.magic parts in let __array_arg_0_35 = (let __call_arg_0_36 = "f" in let __call_arg_1_37 = !tempString1 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_36 __call_arg_1_37 : string) in HxArray.push __array_receiver_34 __array_arg_0_35);
-      ignore (let __array_receiver_38 = Obj.magic parts in let __array_arg_0_39 = (let __call_arg_0_40 = "c" in let __call_arg_1_41 = string_of_int (HxArray.length items) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_40 __call_arg_1_41 : string) in HxArray.push __array_receiver_38 __array_arg_0_39);
+      ignore (let __array_receiver_64 = Obj.magic parts in let __array_arg_0_65 = (let __call_arg_0_66 = "f" in let __call_arg_1_67 = !tempString1 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_66 __call_arg_1_67 : string) in HxArray.push __array_receiver_64 __array_arg_0_65);
+      ignore (let __array_receiver_68 = Obj.magic parts in let __array_arg_0_69 = (let __call_arg_0_70 = "c" in let __call_arg_1_71 = string_of_int (HxArray.length items) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_70 __call_arg_1_71 : string) in HxArray.push __array_receiver_68 __array_arg_0_69);
       let _g = ref 0 in let _g1 = HxArray.length items in (
-        ignore (while !_g < _g1 do ignore (let i = let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
-          ignore (_g := __new_43);
-          __old_42
-        ) in let it = Obj.magic (let __array_read_receiver_44 = items in let __array_read_index_45 = i in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45) in (
-          ignore (let __array_receiver_46 = Obj.magic parts in let __array_arg_0_47 = (let __call_arg_0_48 = "n" ^ string_of_int i in let __call_arg_1_49 = (Obj.magic it : buildfieldpayloaditem_t).name in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_48 __call_arg_1_49 : string) in HxArray.push __array_receiver_46 __array_arg_0_47);
-          ignore (let __array_receiver_50 = Obj.magic parts in let __array_arg_0_51 = (let __call_arg_0_52 = "k" ^ string_of_int i in let __call_arg_1_53 = (Obj.magic it : buildfieldpayloaditem_t).kind in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_52 __call_arg_1_53 : string) in HxArray.push __array_receiver_50 __array_arg_0_51);
+        ignore (while !_g < _g1 do ignore (let i = let __old_72 = !_g in let __new_73 = HxInt.add __old_72 1 in (
+          ignore (_g := __new_73);
+          __old_72
+        ) in let it = Obj.magic (let __array_read_receiver_74 = items in let __array_read_index_75 = i in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75) in (
+          ignore (let __array_receiver_76 = Obj.magic parts in let __array_arg_0_77 = (let __call_arg_0_78 = "n" ^ string_of_int i in let __call_arg_1_79 = (Obj.magic it : buildfieldpayloaditem_t).name in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_78 __call_arg_1_79 : string) in HxArray.push __array_receiver_76 __array_arg_0_77);
+          ignore (let __array_receiver_80 = Obj.magic parts in let __array_arg_0_81 = (let __call_arg_0_82 = "k" ^ string_of_int i in let __call_arg_1_83 = (Obj.magic it : buildfieldpayloaditem_t).kind in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_82 __call_arg_1_83 : string) in HxArray.push __array_receiver_80 __array_arg_0_81);
           let tempString2 = ref (HxString.hx_null_string : string) in (
-            ignore (if (Obj.magic it : buildfieldpayloaditem_t).isStatic then let __assign_54 = "1" in (
-              tempString2 := __assign_54;
-              __assign_54
-            ) else let __assign_55 = "0" in (
-              tempString2 := __assign_55;
-              __assign_55
+            ignore (if (Obj.magic it : buildfieldpayloaditem_t).isStatic then let __assign_84 = "1" in (
+              tempString2 := __assign_84;
+              __assign_84
+            ) else let __assign_85 = "0" in (
+              tempString2 := __assign_85;
+              __assign_85
             ));
-            ignore (let __array_receiver_56 = Obj.magic parts in let __array_arg_0_57 = (let __call_arg_0_58 = "s" ^ string_of_int i in let __call_arg_1_59 = !tempString2 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_58 __call_arg_1_59 : string) in HxArray.push __array_receiver_56 __array_arg_0_57);
-            ignore (let __array_receiver_60 = Obj.magic parts in let __array_arg_0_61 = (let __call_arg_0_62 = "v" ^ string_of_int i in let __call_arg_1_63 = (Obj.magic it : buildfieldpayloaditem_t).visibility in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_62 __call_arg_1_63 : string) in HxArray.push __array_receiver_60 __array_arg_0_61);
-            ignore (let __array_receiver_64 = Obj.magic parts in let __array_arg_0_65 = (let __call_arg_0_66 = "mn" ^ string_of_int i in let __call_arg_1_67 = string_of_int ((Obj.magic it : buildfieldpayloaditem_t).min) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_66 __call_arg_1_67 : string) in HxArray.push __array_receiver_64 __array_arg_0_65);
-            ignore (let __array_receiver_68 = Obj.magic parts in let __array_arg_0_69 = (let __call_arg_0_70 = "mx" ^ string_of_int i in let __call_arg_1_71 = string_of_int ((Obj.magic it : buildfieldpayloaditem_t).max) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_70 __call_arg_1_71 : string) in HxArray.push __array_receiver_68 __array_arg_0_69);
+            ignore (let __array_receiver_86 = Obj.magic parts in let __array_arg_0_87 = (let __call_arg_0_88 = "s" ^ string_of_int i in let __call_arg_1_89 = !tempString2 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_88 __call_arg_1_89 : string) in HxArray.push __array_receiver_86 __array_arg_0_87);
+            ignore (let __array_receiver_90 = Obj.magic parts in let __array_arg_0_91 = (let __call_arg_0_92 = "v" ^ string_of_int i in let __call_arg_1_93 = (Obj.magic it : buildfieldpayloaditem_t).visibility in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_92 __call_arg_1_93 : string) in HxArray.push __array_receiver_90 __array_arg_0_91);
+            ignore (let __array_receiver_94 = Obj.magic parts in let __array_arg_0_95 = (let __call_arg_0_96 = "mn" ^ string_of_int i in let __call_arg_1_97 = string_of_int ((Obj.magic it : buildfieldpayloaditem_t).min) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_96 __call_arg_1_97 : string) in HxArray.push __array_receiver_94 __array_arg_0_95);
+            ignore (let __array_receiver_98 = Obj.magic parts in let __array_arg_0_99 = (let __call_arg_0_100 = "mx" ^ string_of_int i in let __call_arg_1_101 = string_of_int ((Obj.magic it : buildfieldpayloaditem_t).max) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_100 __call_arg_1_101 : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
             let tempString3 = ref (HxString.hx_null_string : string) in (
-              ignore (if (Obj.magic it : buildfieldpayloaditem_t).isFinal then let __assign_72 = "1" in (
-                tempString3 := __assign_72;
-                __assign_72
-              ) else let __assign_73 = "0" in (
-                tempString3 := __assign_73;
-                __assign_73
+              ignore (if (Obj.magic it : buildfieldpayloaditem_t).isFinal then let __assign_102 = "1" in (
+                tempString3 := __assign_102;
+                __assign_102
+              ) else let __assign_103 = "0" in (
+                tempString3 := __assign_103;
+                __assign_103
               ));
-              ignore (let __array_receiver_74 = Obj.magic parts in let __array_arg_0_75 = (let __call_arg_0_76 = "fi" ^ string_of_int i in let __call_arg_1_77 = !tempString3 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_76 __call_arg_1_77 : string) in HxArray.push __array_receiver_74 __array_arg_0_75);
-              ignore (let __array_receiver_78 = Obj.magic parts in let __array_arg_0_79 = (let __call_arg_0_80 = "pg" ^ string_of_int i in let __call_arg_1_81 = (Obj.magic it : buildfieldpayloaditem_t).propertyGet in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_80 __call_arg_1_81 : string) in HxArray.push __array_receiver_78 __array_arg_0_79);
-              ignore (let __array_receiver_82 = Obj.magic parts in let __array_arg_0_83 = (let __call_arg_0_84 = "ps" ^ string_of_int i in let __call_arg_1_85 = (Obj.magic it : buildfieldpayloaditem_t).propertySet in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_84 __call_arg_1_85 : string) in HxArray.push __array_receiver_82 __array_arg_0_83);
-              ignore (let __array_receiver_86 = Obj.magic parts in let __array_arg_0_87 = (let __call_arg_0_88 = "th" ^ string_of_int i in let __call_arg_1_89 = (Obj.magic it : buildfieldpayloaditem_t).typeHint in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_88 __call_arg_1_89 : string) in HxArray.push __array_receiver_86 __array_arg_0_87);
-              ignore (let __array_receiver_90 = Obj.magic parts in let __array_arg_0_91 = (let __call_arg_0_92 = "ie" ^ string_of_int i in let __call_arg_1_93 = (Obj.magic it : buildfieldpayloaditem_t).initText in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_92 __call_arg_1_93 : string) in HxArray.push __array_receiver_90 __array_arg_0_91);
-              ignore (let __array_receiver_94 = Obj.magic parts in let __array_arg_0_95 = (let __call_arg_0_96 = "rt" ^ string_of_int i in let __call_arg_1_97 = (Obj.magic it : buildfieldpayloaditem_t).returnTypeHint in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_96 __call_arg_1_97 : string) in HxArray.push __array_receiver_94 __array_arg_0_95);
-              ignore (let __array_receiver_98 = Obj.magic parts in let __array_arg_0_99 = (let __call_arg_0_100 = "bd" ^ string_of_int i in let __call_arg_1_101 = (Obj.magic it : buildfieldpayloaditem_t).bodyText in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_100 __call_arg_1_101 : string) in HxArray.push __array_receiver_98 __array_arg_0_99);
-              ignore (let __array_receiver_102 = Obj.magic parts in let __array_arg_0_103 = (let __call_arg_0_104 = "mc" ^ string_of_int i in let __call_arg_1_105 = string_of_int (HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).metadata)) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_104 __call_arg_1_105 : string) in HxArray.push __array_receiver_102 __array_arg_0_103);
+              ignore (let __array_receiver_104 = Obj.magic parts in let __array_arg_0_105 = (let __call_arg_0_106 = "fi" ^ string_of_int i in let __call_arg_1_107 = !tempString3 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_106 __call_arg_1_107 : string) in HxArray.push __array_receiver_104 __array_arg_0_105);
+              ignore (let __array_receiver_108 = Obj.magic parts in let __array_arg_0_109 = (let __call_arg_0_110 = "pg" ^ string_of_int i in let __call_arg_1_111 = (Obj.magic it : buildfieldpayloaditem_t).propertyGet in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_110 __call_arg_1_111 : string) in HxArray.push __array_receiver_108 __array_arg_0_109);
+              ignore (let __array_receiver_112 = Obj.magic parts in let __array_arg_0_113 = (let __call_arg_0_114 = "ps" ^ string_of_int i in let __call_arg_1_115 = (Obj.magic it : buildfieldpayloaditem_t).propertySet in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_114 __call_arg_1_115 : string) in HxArray.push __array_receiver_112 __array_arg_0_113);
+              ignore (let __array_receiver_116 = Obj.magic parts in let __array_arg_0_117 = (let __call_arg_0_118 = "th" ^ string_of_int i in let __call_arg_1_119 = (Obj.magic it : buildfieldpayloaditem_t).typeHint in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_118 __call_arg_1_119 : string) in HxArray.push __array_receiver_116 __array_arg_0_117);
+              ignore (let __array_receiver_120 = Obj.magic parts in let __array_arg_0_121 = (let __call_arg_0_122 = "ie" ^ string_of_int i in let __call_arg_1_123 = (Obj.magic it : buildfieldpayloaditem_t).initText in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_122 __call_arg_1_123 : string) in HxArray.push __array_receiver_120 __array_arg_0_121);
+              ignore (let __array_receiver_124 = Obj.magic parts in let __array_arg_0_125 = (let __call_arg_0_126 = "rt" ^ string_of_int i in let __call_arg_1_127 = (Obj.magic it : buildfieldpayloaditem_t).returnTypeHint in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_126 __call_arg_1_127 : string) in HxArray.push __array_receiver_124 __array_arg_0_125);
+              ignore (let __array_receiver_128 = Obj.magic parts in let __array_arg_0_129 = (let __call_arg_0_130 = "bd" ^ string_of_int i in let __call_arg_1_131 = (Obj.magic it : buildfieldpayloaditem_t).bodyText in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_130 __call_arg_1_131 : string) in HxArray.push __array_receiver_128 __array_arg_0_129);
+              ignore (let __array_receiver_132 = Obj.magic parts in let __array_arg_0_133 = (let __call_arg_0_134 = "mc" ^ string_of_int i in let __call_arg_1_135 = string_of_int (HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).metadata)) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_134 __call_arg_1_135 : string) in HxArray.push __array_receiver_132 __array_arg_0_133);
               let _g2 = ref 0 in let _g3 = HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).metadata) in (
-                ignore (while !_g2 < _g3 do ignore (let j = let __old_106 = !_g2 in let __new_107 = HxInt.add __old_106 1 in (
-                  ignore (_g2 := __new_107);
-                  __old_106
-                ) in let __array_receiver_108 = Obj.magic parts in let __array_arg_0_109 = (let __call_arg_0_110 = (("m" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_111 = let __array_read_receiver_112 = (Obj.magic it : buildfieldpayloaditem_t).metadata in let __array_read_index_113 = j in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_110 __call_arg_1_111 : string) in HxArray.push __array_receiver_108 __array_arg_0_109) done);
-                ignore (let __array_receiver_114 = Obj.magic parts in let __array_arg_0_115 = (let __call_arg_0_116 = "ac" ^ string_of_int i in let __call_arg_1_117 = string_of_int (HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).args)) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_116 __call_arg_1_117 : string) in HxArray.push __array_receiver_114 __array_arg_0_115);
-                let _g2 = ref 0 in let _g3 = HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).args) in while !_g2 < _g3 do ignore (let j = let __old_118 = !_g2 in let __new_119 = HxInt.add __old_118 1 in (
-                  ignore (_g2 := __new_119);
-                  __old_118
-                ) in let arg = let __array_read_receiver_120 = (Obj.magic it : buildfieldpayloaditem_t).args in let __array_read_index_121 = j in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121 in (
-                  ignore (let __array_receiver_122 = Obj.magic parts in let __array_arg_0_123 = (let __call_arg_0_124 = (("an" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_125 = Obj.obj (HxAnon.get arg "name") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_124 __call_arg_1_125 : string) in HxArray.push __array_receiver_122 __array_arg_0_123);
+                ignore (while !_g2 < _g3 do ignore (let j = let __old_136 = !_g2 in let __new_137 = HxInt.add __old_136 1 in (
+                  ignore (_g2 := __new_137);
+                  __old_136
+                ) in let __array_receiver_138 = Obj.magic parts in let __array_arg_0_139 = (let __call_arg_0_140 = (("m" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_141 = let __array_read_receiver_142 = (Obj.magic it : buildfieldpayloaditem_t).metadata in let __array_read_index_143 = j in HxArray.get (Obj.magic __array_read_receiver_142) __array_read_index_143 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_140 __call_arg_1_141 : string) in HxArray.push __array_receiver_138 __array_arg_0_139) done);
+                ignore (let __array_receiver_144 = Obj.magic parts in let __array_arg_0_145 = (let __call_arg_0_146 = "ac" ^ string_of_int i in let __call_arg_1_147 = string_of_int (HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).args)) in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_146 __call_arg_1_147 : string) in HxArray.push __array_receiver_144 __array_arg_0_145);
+                let _g2 = ref 0 in let _g3 = HxArray.length ((Obj.magic it : buildfieldpayloaditem_t).args) in while !_g2 < _g3 do ignore (let j = let __old_148 = !_g2 in let __new_149 = HxInt.add __old_148 1 in (
+                  ignore (_g2 := __new_149);
+                  __old_148
+                ) in let arg = let __array_read_receiver_150 = (Obj.magic it : buildfieldpayloaditem_t).args in let __array_read_index_151 = j in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151 in (
+                  ignore (let __array_receiver_152 = Obj.magic parts in let __array_arg_0_153 = (let __call_arg_0_154 = (("an" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_155 = Obj.obj (HxAnon.get arg "name") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_154 __call_arg_1_155 : string) in HxArray.push __array_receiver_152 __array_arg_0_153);
                   let tempString4 = ref (HxString.hx_null_string : string) in (
-                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get arg "isOptional") then let __assign_126 = "1" in (
-                      tempString4 := __assign_126;
-                      __assign_126
-                    ) else let __assign_127 = "0" in (
-                      tempString4 := __assign_127;
-                      __assign_127
+                    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get arg "isOptional") then let __assign_156 = "1" in (
+                      tempString4 := __assign_156;
+                      __assign_156
+                    ) else let __assign_157 = "0" in (
+                      tempString4 := __assign_157;
+                      __assign_157
                     ));
-                    ignore (let __array_receiver_128 = Obj.magic parts in let __array_arg_0_129 = (let __call_arg_0_130 = (("ao" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_131 = !tempString4 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_130 __call_arg_1_131 : string) in HxArray.push __array_receiver_128 __array_arg_0_129);
+                    ignore (let __array_receiver_158 = Obj.magic parts in let __array_arg_0_159 = (let __call_arg_0_160 = (("ao" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_161 = !tempString4 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_160 __call_arg_1_161 : string) in HxArray.push __array_receiver_158 __array_arg_0_159);
                     let tempString5 = ref (HxString.hx_null_string : string) in (
-                      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get arg "isRest") then let __assign_132 = "1" in (
-                        tempString5 := __assign_132;
-                        __assign_132
-                      ) else let __assign_133 = "0" in (
-                        tempString5 := __assign_133;
-                        __assign_133
+                      ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get arg "isRest") then let __assign_162 = "1" in (
+                        tempString5 := __assign_162;
+                        __assign_162
+                      ) else let __assign_163 = "0" in (
+                        tempString5 := __assign_163;
+                        __assign_163
                       ));
-                      ignore (let __array_receiver_134 = Obj.magic parts in let __array_arg_0_135 = (let __call_arg_0_136 = (("ar" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_137 = !tempString5 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_136 __call_arg_1_137 : string) in HxArray.push __array_receiver_134 __array_arg_0_135);
-                      ignore (let __array_receiver_138 = Obj.magic parts in let __array_arg_0_139 = (let __call_arg_0_140 = (("at" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_141 = Obj.obj (HxAnon.get arg "typeHint") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_140 __call_arg_1_141 : string) in HxArray.push __array_receiver_138 __array_arg_0_139);
-                      let __array_receiver_142 = Obj.magic parts in let __array_arg_0_143 = (let __call_arg_0_144 = (("ad" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_145 = Obj.obj (HxAnon.get arg "defaultValueText") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_144 __call_arg_1_145 : string) in HxArray.push __array_receiver_142 __array_arg_0_143
+                      ignore (let __array_receiver_164 = Obj.magic parts in let __array_arg_0_165 = (let __call_arg_0_166 = (("ar" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_167 = !tempString5 in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_166 __call_arg_1_167 : string) in HxArray.push __array_receiver_164 __array_arg_0_165);
+                      ignore (let __array_receiver_168 = Obj.magic parts in let __array_arg_0_169 = (let __call_arg_0_170 = (("at" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_171 = Obj.obj (HxAnon.get arg "typeHint") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_170 __call_arg_1_171 : string) in HxArray.push __array_receiver_168 __array_arg_0_169);
+                      let __array_receiver_172 = Obj.magic parts in let __array_arg_0_173 = (let __call_arg_0_174 = (("ad" ^ string_of_int i) ^ "_") ^ string_of_int j in let __call_arg_1_175 = Obj.obj (HxAnon.get arg "defaultValueText") in Hxhx_macro_MacroProtocol.encodeLen __call_arg_0_174 __call_arg_1_175 : string) in HxArray.push __array_receiver_172 __array_arg_0_173
                     )
                   )
                 )) done

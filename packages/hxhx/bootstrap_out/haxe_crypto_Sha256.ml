@@ -504,77 +504,77 @@ let hex = fun self (a : int HxArray.t) -> (
   )
 )
 
-let str2blks = fun s -> let s2 = Obj.magic (let __bytes_producer_arg_0_241 = s in HxBytes.ofString __bytes_producer_arg_0_241 ()) in let nblk = HxInt.add (HxInt.shr (HxInt.add (let __bytes_receiver_242 = s2 in HxBytes.length __bytes_receiver_242) 8) 6) 1 in let blks = HxArray.create () in let _g = ref 0 in let _g1 = HxInt.mul nblk 16 in (
-  ignore (while !_g < _g1 do ignore (let i = let __old_243 = !_g in let __new_244 = HxInt.add __old_243 1 in (
-    ignore (_g := __new_244);
-    __old_243
-  ) in let __place_array_245 = blks in let __place_index_246 = i in let __place_rhs_247 = 0 in (
-    ignore (HxArray.set (__place_array_245 : int HxArray.t) (__place_index_246 : int) __place_rhs_247);
-    __place_rhs_247
+let str2blks = fun s -> let s2 = Obj.magic (let __bytes_producer_arg_0_247 = s in HxBytes.ofString __bytes_producer_arg_0_247 ()) in let nblk = HxInt.add (HxInt.shr (HxInt.add (let __bytes_receiver_248 = s2 in HxBytes.length __bytes_receiver_248) 8) 6) 1 in let blks = HxArray.create () in let _g = ref 0 in let _g1 = HxInt.mul nblk 16 in (
+  ignore (while !_g < _g1 do ignore (let i = let __old_249 = !_g in let __new_250 = HxInt.add __old_249 1 in (
+    ignore (_g := __new_250);
+    __old_249
+  ) in let __place_array_251 = blks in let __place_index_252 = i in let __place_rhs_253 = 0 in (
+    ignore (HxArray.set (__place_array_251 : int HxArray.t) (__place_index_252 : int) __place_rhs_253);
+    __place_rhs_253
   )) done);
-  let _g = ref 0 in let _g1 = let __bytes_receiver_248 = s2 in HxBytes.length __bytes_receiver_248 in (
-    ignore (while !_g < _g1 do ignore (let i = let __old_249 = !_g in let __new_250 = HxInt.add __old_249 1 in (
-      ignore (_g := __new_250);
-      __old_249
-    ) in let p = HxInt.shr i 2 in let __arr_251 = blks in let __idx_252 = p in HxArray.set __arr_251 __idx_252 (HxInt.logor (HxArray.get __arr_251 __idx_252) (HxInt.shl (let __bytes_access_receiver_253 = s2 in let __bytes_access_arg_0_254 = i in HxBytes.get __bytes_access_receiver_253 __bytes_access_arg_0_254) (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3))))) done);
-    let i = let __bytes_receiver_255 = s2 in HxBytes.length __bytes_receiver_255 in let p = HxInt.shr i 2 in (
-      ignore (let __arr_256 = blks in let __idx_257 = p in HxArray.set __arr_256 __idx_257 (HxInt.logor (HxArray.get __arr_256 __idx_257) (HxInt.shl 128 (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3)))));
-      ignore (let __place_array_258 = blks in let __place_index_259 = HxInt.sub (HxInt.mul nblk 16) 1 in let __place_rhs_260 = HxInt.mul (let __bytes_receiver_261 = s2 in HxBytes.length __bytes_receiver_261) 8 in (
-        ignore (HxArray.set (__place_array_258 : int HxArray.t) (__place_index_259 : int) __place_rhs_260);
-        __place_rhs_260
+  let _g = ref 0 in let _g1 = let __bytes_receiver_254 = s2 in HxBytes.length __bytes_receiver_254 in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_255 = !_g in let __new_256 = HxInt.add __old_255 1 in (
+      ignore (_g := __new_256);
+      __old_255
+    ) in let p = HxInt.shr i 2 in let __arr_257 = blks in let __idx_258 = p in HxArray.set __arr_257 __idx_258 (HxInt.logor (HxArray.get __arr_257 __idx_258) (HxInt.shl (let __bytes_access_receiver_259 = s2 in let __bytes_access_arg_0_260 = i in HxBytes.get __bytes_access_receiver_259 __bytes_access_arg_0_260) (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3))))) done);
+    let i = let __bytes_receiver_261 = s2 in HxBytes.length __bytes_receiver_261 in let p = HxInt.shr i 2 in (
+      ignore (let __arr_262 = blks in let __idx_263 = p in HxArray.set __arr_262 __idx_263 (HxInt.logor (HxArray.get __arr_262 __idx_263) (HxInt.shl 128 (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3)))));
+      ignore (let __place_array_264 = blks in let __place_index_265 = HxInt.sub (HxInt.mul nblk 16) 1 in let __place_rhs_266 = HxInt.mul (let __bytes_receiver_267 = s2 in HxBytes.length __bytes_receiver_267) 8 in (
+        ignore (HxArray.set (__place_array_264 : int HxArray.t) (__place_index_265 : int) __place_rhs_266);
+        __place_rhs_266
       ));
       blks
     )
   )
 )
 
-let encode = fun (s : string) -> (let sh = Obj.magic (create ()) in let h = doEncode (Obj.magic sh) (Obj.magic (str2blks (s : string))) (HxInt.mul (let __string_receiver_208 = s in HxString.length __string_receiver_208) 8) in hex (Obj.magic sh) (Obj.magic h) : string)
+let encode = fun (s : string) -> (let sh = Obj.magic (create ()) in let h = let __call_arg_0_209 = Obj.magic sh in let __call_arg_1_210 = Obj.magic (str2blks (s : string)) in let __call_arg_2_211 = HxInt.mul (let __string_receiver_208 = s in HxString.length __string_receiver_208) 8 in doEncode __call_arg_0_209 __call_arg_1_210 __call_arg_2_211 in hex (Obj.magic sh) (Obj.magic h) : string)
 
-let bytes2blks = fun b -> let nblk = HxInt.add (HxInt.shr (HxInt.add (let __bytes_receiver_262 = b in HxBytes.length __bytes_receiver_262) 8) 6) 1 in let blks = HxArray.create () in let _g = ref 0 in let _g1 = HxInt.mul nblk 16 in (
-  ignore (while !_g < _g1 do ignore (let i = let __old_263 = !_g in let __new_264 = HxInt.add __old_263 1 in (
-    ignore (_g := __new_264);
-    __old_263
-  ) in let __place_array_265 = blks in let __place_index_266 = i in let __place_rhs_267 = 0 in (
-    ignore (HxArray.set (__place_array_265 : int HxArray.t) (__place_index_266 : int) __place_rhs_267);
-    __place_rhs_267
+let bytes2blks = fun b -> let nblk = HxInt.add (HxInt.shr (HxInt.add (let __bytes_receiver_268 = b in HxBytes.length __bytes_receiver_268) 8) 6) 1 in let blks = HxArray.create () in let _g = ref 0 in let _g1 = HxInt.mul nblk 16 in (
+  ignore (while !_g < _g1 do ignore (let i = let __old_269 = !_g in let __new_270 = HxInt.add __old_269 1 in (
+    ignore (_g := __new_270);
+    __old_269
+  ) in let __place_array_271 = blks in let __place_index_272 = i in let __place_rhs_273 = 0 in (
+    ignore (HxArray.set (__place_array_271 : int HxArray.t) (__place_index_272 : int) __place_rhs_273);
+    __place_rhs_273
   )) done);
-  let _g = ref 0 in let _g1 = let __bytes_receiver_268 = b in HxBytes.length __bytes_receiver_268 in (
-    ignore (while !_g < _g1 do ignore (let i = let __old_269 = !_g in let __new_270 = HxInt.add __old_269 1 in (
-      ignore (_g := __new_270);
-      __old_269
-    ) in let p = HxInt.shr i 2 in let __arr_271 = blks in let __idx_272 = p in HxArray.set __arr_271 __idx_272 (HxInt.logor (HxArray.get __arr_271 __idx_272) (HxInt.shl (let __bytes_access_receiver_273 = b in let __bytes_access_arg_0_274 = i in HxBytes.get __bytes_access_receiver_273 __bytes_access_arg_0_274) (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3))))) done);
-    let i = let __bytes_receiver_275 = b in HxBytes.length __bytes_receiver_275 in let p = HxInt.shr i 2 in (
-      ignore (let __arr_276 = blks in let __idx_277 = p in HxArray.set __arr_276 __idx_277 (HxInt.logor (HxArray.get __arr_276 __idx_277) (HxInt.shl 128 (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3)))));
-      ignore (let __place_array_278 = blks in let __place_index_279 = HxInt.sub (HxInt.mul nblk 16) 1 in let __place_rhs_280 = HxInt.mul (let __bytes_receiver_281 = b in HxBytes.length __bytes_receiver_281) 8 in (
-        ignore (HxArray.set (__place_array_278 : int HxArray.t) (__place_index_279 : int) __place_rhs_280);
-        __place_rhs_280
+  let _g = ref 0 in let _g1 = let __bytes_receiver_274 = b in HxBytes.length __bytes_receiver_274 in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_275 = !_g in let __new_276 = HxInt.add __old_275 1 in (
+      ignore (_g := __new_276);
+      __old_275
+    ) in let p = HxInt.shr i 2 in let __arr_277 = blks in let __idx_278 = p in HxArray.set __arr_277 __idx_278 (HxInt.logor (HxArray.get __arr_277 __idx_278) (HxInt.shl (let __bytes_access_receiver_279 = b in let __bytes_access_arg_0_280 = i in HxBytes.get __bytes_access_receiver_279 __bytes_access_arg_0_280) (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3))))) done);
+    let i = let __bytes_receiver_281 = b in HxBytes.length __bytes_receiver_281 in let p = HxInt.shr i 2 in (
+      ignore (let __arr_282 = blks in let __idx_283 = p in HxArray.set __arr_282 __idx_283 (HxInt.logor (HxArray.get __arr_282 __idx_283) (HxInt.shl 128 (HxInt.sub 24 (HxInt.shl (HxInt.logand i 3) 3)))));
+      ignore (let __place_array_284 = blks in let __place_index_285 = HxInt.sub (HxInt.mul nblk 16) 1 in let __place_rhs_286 = HxInt.mul (let __bytes_receiver_287 = b in HxBytes.length __bytes_receiver_287) 8 in (
+        ignore (HxArray.set (__place_array_284 : int HxArray.t) (__place_index_285 : int) __place_rhs_286);
+        __place_rhs_286
       ));
       blks
     )
   )
 )
 
-let make = fun b -> let h = doEncode (Obj.magic (create ())) (Obj.magic (bytes2blks (Obj.magic b))) (HxInt.mul (let __bytes_receiver_209 = b in HxBytes.length __bytes_receiver_209) 8) in let out = Obj.magic (let __bytes_producer_arg_0_210 = 32 in HxBytes.alloc __bytes_producer_arg_0_210) in let p = ref 0 in let _g = ref 0 in (
-  ignore (while !_g < 8 do ignore (let i = let __old_211 = !_g in let __new_212 = HxInt.add __old_211 1 in (
-    ignore (_g := __new_212);
-    __old_211
+let make = fun b -> let h = let __call_arg_0_213 = Obj.magic (create ()) in let __call_arg_1_214 = Obj.magic (bytes2blks (Obj.magic b)) in let __call_arg_2_215 = HxInt.mul (let __bytes_receiver_212 = b in HxBytes.length __bytes_receiver_212) 8 in doEncode __call_arg_0_213 __call_arg_1_214 __call_arg_2_215 in let out = Obj.magic (let __bytes_producer_arg_0_216 = 32 in HxBytes.alloc __bytes_producer_arg_0_216) in let p = ref 0 in let _g = ref 0 in (
+  ignore (while !_g < 8 do ignore (let i = let __old_217 = !_g in let __new_218 = HxInt.add __old_217 1 in (
+    ignore (_g := __new_218);
+    __old_217
   ) in (
-    ignore (let __bytes_access_receiver_213 = out in let __bytes_access_arg_0_214 = let __old_215 = !p in let __new_216 = HxInt.add __old_215 1 in (
-      ignore (p := __new_216);
-      __old_215
-    ) in let __bytes_access_arg_1_217 = HxInt.ushr (let __array_read_receiver_218 = h in let __array_read_index_219 = i in HxArray.get_int __array_read_receiver_218 __array_read_index_219) 24 in HxBytes.set __bytes_access_receiver_213 __bytes_access_arg_0_214 __bytes_access_arg_1_217);
-    ignore (let __bytes_access_receiver_220 = out in let __bytes_access_arg_0_221 = let __old_222 = !p in let __new_223 = HxInt.add __old_222 1 in (
-      ignore (p := __new_223);
-      __old_222
-    ) in let __bytes_access_arg_1_224 = HxInt.logand (HxInt.shr (let __array_read_receiver_225 = h in let __array_read_index_226 = i in HxArray.get_int __array_read_receiver_225 __array_read_index_226) 16) 255 in HxBytes.set __bytes_access_receiver_220 __bytes_access_arg_0_221 __bytes_access_arg_1_224);
-    ignore (let __bytes_access_receiver_227 = out in let __bytes_access_arg_0_228 = let __old_229 = !p in let __new_230 = HxInt.add __old_229 1 in (
-      ignore (p := __new_230);
-      __old_229
-    ) in let __bytes_access_arg_1_231 = HxInt.logand (HxInt.shr (let __array_read_receiver_232 = h in let __array_read_index_233 = i in HxArray.get_int __array_read_receiver_232 __array_read_index_233) 8) 255 in HxBytes.set __bytes_access_receiver_227 __bytes_access_arg_0_228 __bytes_access_arg_1_231);
-    let __bytes_access_receiver_234 = out in let __bytes_access_arg_0_235 = let __old_236 = !p in let __new_237 = HxInt.add __old_236 1 in (
-      ignore (p := __new_237);
-      __old_236
-    ) in let __bytes_access_arg_1_238 = HxInt.logand (let __array_read_receiver_239 = h in let __array_read_index_240 = i in HxArray.get_int __array_read_receiver_239 __array_read_index_240) 255 in HxBytes.set __bytes_access_receiver_234 __bytes_access_arg_0_235 __bytes_access_arg_1_238
+    ignore (let __bytes_access_receiver_219 = out in let __bytes_access_arg_0_220 = let __old_221 = !p in let __new_222 = HxInt.add __old_221 1 in (
+      ignore (p := __new_222);
+      __old_221
+    ) in let __bytes_access_arg_1_223 = HxInt.ushr (let __array_read_receiver_224 = h in let __array_read_index_225 = i in HxArray.get_int __array_read_receiver_224 __array_read_index_225) 24 in HxBytes.set __bytes_access_receiver_219 __bytes_access_arg_0_220 __bytes_access_arg_1_223);
+    ignore (let __bytes_access_receiver_226 = out in let __bytes_access_arg_0_227 = let __old_228 = !p in let __new_229 = HxInt.add __old_228 1 in (
+      ignore (p := __new_229);
+      __old_228
+    ) in let __bytes_access_arg_1_230 = HxInt.logand (HxInt.shr (let __array_read_receiver_231 = h in let __array_read_index_232 = i in HxArray.get_int __array_read_receiver_231 __array_read_index_232) 16) 255 in HxBytes.set __bytes_access_receiver_226 __bytes_access_arg_0_227 __bytes_access_arg_1_230);
+    ignore (let __bytes_access_receiver_233 = out in let __bytes_access_arg_0_234 = let __old_235 = !p in let __new_236 = HxInt.add __old_235 1 in (
+      ignore (p := __new_236);
+      __old_235
+    ) in let __bytes_access_arg_1_237 = HxInt.logand (HxInt.shr (let __array_read_receiver_238 = h in let __array_read_index_239 = i in HxArray.get_int __array_read_receiver_238 __array_read_index_239) 8) 255 in HxBytes.set __bytes_access_receiver_233 __bytes_access_arg_0_234 __bytes_access_arg_1_237);
+    let __bytes_access_receiver_240 = out in let __bytes_access_arg_0_241 = let __old_242 = !p in let __new_243 = HxInt.add __old_242 1 in (
+      ignore (p := __new_243);
+      __old_242
+    ) in let __bytes_access_arg_1_244 = HxInt.logand (let __array_read_receiver_245 = h in let __array_read_index_246 = i in HxArray.get_int __array_read_receiver_245 __array_read_index_246) 255 in HxBytes.set __bytes_access_receiver_240 __bytes_access_arg_0_241 __bytes_access_arg_1_244
   )) done);
   out
 )

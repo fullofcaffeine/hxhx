@@ -13,13 +13,13 @@ let select = fun program -> let features = Obj.magic (MacroExpandedProgram.getSe
 let hostExpression = fun () -> ("typeof window != \"undefined\" ? window : typeof global != \"undefined\" ? global : typeof self != \"undefined\" ? self : this" : string)
 
 let hx_open = fun writer plan classic -> ignore ((
-  ignore (if classic then ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_8 = "var $global = " in let __string_part_9 = HxString.toStdString (hostExpression ()) in let __string_part_10 = ";" in (__string_part_8 ^ __string_part_9) ^ __string_part_10 : string)) else ()) else ignore (let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then let __assign_11 = "(function ($global) {" in (
-      tempString := __assign_11;
-      __assign_11
-    ) else let __assign_12 = "(function () {" in (
-      tempString := __assign_12;
-      __assign_12
+  ignore (if classic then ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then ignore (let __call_arg_0_11 = Obj.magic writer in let __call_arg_1_12 = (let __string_part_8 = "var $global = " in let __string_part_9 = HxString.toStdString (hostExpression ()) in let __string_part_10 = ";" in (__string_part_8 ^ __string_part_9) ^ __string_part_10 : string) in Backend_js_JsWriter.writeln __call_arg_0_11 __call_arg_1_12) else ()) else ignore (let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then let __assign_13 = "(function ($global) {" in (
+      tempString := __assign_13;
+      __assign_13
+    ) else let __assign_14 = "(function () {" in (
+      tempString := __assign_14;
+      __assign_14
     ));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (!tempString : string));
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -31,12 +31,12 @@ let hx_open = fun writer plan classic -> ignore ((
 let close = fun writer plan classic -> ignore (if not (classic) then ignore ((
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then let __assign_13 = let __string_part_14 = "})(" in let __string_part_15 = HxString.toStdString (hostExpression ()) in let __string_part_16 = ");" in (__string_part_14 ^ __string_part_15) ^ __string_part_16 in (
-      tempString := __assign_13;
-      __assign_13
-    ) else let __assign_17 = "})();" in (
-      tempString := __assign_17;
-      __assign_17
+    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get plan "needsGlobal") then let __assign_15 = let __string_part_16 = "})(" in let __string_part_17 = HxString.toStdString (hostExpression ()) in let __string_part_18 = ");" in (__string_part_16 ^ __string_part_17) ^ __string_part_18 in (
+      tempString := __assign_15;
+      __assign_15
+    ) else let __assign_19 = "})();" in (
+      tempString := __assign_19;
+      __assign_19
     ));
     Backend_js_JsWriter.writeln (Obj.magic writer) (!tempString : string)
   )

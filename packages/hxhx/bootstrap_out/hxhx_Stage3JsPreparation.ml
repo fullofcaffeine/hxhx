@@ -67,10 +67,10 @@ let prepare = fun input -> let sources = Obj.magic (TypedFeatureSourceCatalog.cr
       ignore (HxAnon.set __anon_22 "entryPoint" (Obj.repr (!entry)));
       ignore (HxAnon.set __anon_22 "mode" (Obj.repr mode));
       __anon_22
-    )) in let reachable = TypedFeatureMemberClosure.retain roots in let features = Obj.magic (TypedFeatureDiscovery.create reachable) in let retained = Obj.magic (TypedEmissionRetention.apply (Obj.magic (TypedEmissionRetention.create (let __anon_23 = HxAnon.create () in (
+    )) in let reachable = TypedFeatureMemberClosure.retain roots in let features = Obj.magic (TypedFeatureDiscovery.create reachable) in let retained = Obj.magic (let __call_arg_0_24 = Obj.magic (TypedEmissionRetention.create (let __anon_23 = HxAnon.create () in (
       ignore (HxAnon.set __anon_23 "reachable" reachable);
       ignore (HxAnon.set __anon_23 "mode" (Obj.repr mode));
       __anon_23
-    )))) (Obj.magic (Obj.obj (HxAnon.get input "program")))) in TypedFeatureSelection.lower (Obj.magic retained) (Obj.magic (TypedFeatureDiscovery.namesFor (Obj.magic features) (Obj.magic (Obj.obj (HxAnon.get input "program")))))
+    ))) in let __call_arg_1_25 = Obj.magic (Obj.obj (HxAnon.get input "program")) in TypedEmissionRetention.apply __call_arg_0_24 __call_arg_1_25) in TypedFeatureSelection.lower (Obj.magic retained) (Obj.magic (TypedFeatureDiscovery.namesFor (Obj.magic features) (Obj.magic (Obj.obj (HxAnon.get input "program")))))
   )
 )

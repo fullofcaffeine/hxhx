@@ -30,31 +30,31 @@ let render = fun program occurrence -> (try (
       let number = !tempNumber in (
         ignore (Backend_cpp_CppTypedProgramProjection.assertCurrent (Obj.magic program) ());
         ignore (Backend_cpp_CppTypedProgramProjection.requireFieldDeclaration (Obj.magic program) (Obj.magic field));
-        let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClass (Obj.magic program) (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("Math" : string))))) ()) in let declared = TypedBackendClassSemanticFacts.requireField (Obj.magic facts) (Obj.magic field) in let tempShortCircuit = ref (false : bool) in (
-          ignore (if not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) then let __assign_9 = true in (
-            tempShortCircuit := __assign_9;
-            __assign_9
+        let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (let __call_arg_0_9 = Obj.magic program in let __call_arg_1_10 = Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("Math" : string)) in Backend_cpp_CppTypedProgramProjection.requireClass __call_arg_0_9 __call_arg_1_10)) ()) in let declared = TypedBackendClassSemanticFacts.requireField (Obj.magic facts) (Obj.magic field) in let tempShortCircuit = ref (false : bool) in (
+          ignore (if not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) then let __assign_11 = true in (
+            tempShortCircuit := __assign_11;
+            __assign_11
           ) else let tempBool = ref (false : bool) in let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
             ignore (if (match _g with
               | TypedBackendClassSemanticFacts.ClassInstance -> 0
               | TypedBackendClassSemanticFacts.EnumValue -> 1
-              | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_10 = true in (
-              tempBool := __assign_10;
-              __assign_10
-            ) else let __assign_11 = false in (
-              tempBool := __assign_11;
-              __assign_11
-            ));
-            let __assign_12 = not (!tempBool) in (
-              tempShortCircuit := __assign_12;
+              | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_12 = true in (
+              tempBool := __assign_12;
               __assign_12
+            ) else let __assign_13 = false in (
+              tempBool := __assign_13;
+              __assign_13
+            ));
+            let __assign_14 = not (!tempBool) in (
+              tempShortCircuit := __assign_14;
+              __assign_14
             )
           ));
-          ignore (if !tempShortCircuit || HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ()) <> 0 || not (TyFieldInfo.getIsStatic (Obj.magic field) ()) || TyFieldInfo.getIsInline (Obj.magic field) () || TyFieldInfo.getHasInitializer (Obj.magic field) () || (let __string_eq_left_13 = TyFieldInfo.getPropertyGet (Obj.magic field) () in let __string_eq_right_14 = "default" in not (HxString.equals __string_eq_left_13 __string_eq_right_14)) || (let __string_eq_left_15 = TyFieldInfo.getPropertySet (Obj.magic field) () in let __string_eq_right_16 = "null" in not (HxString.equals __string_eq_left_15 __string_eq_right_16)) || (let __string_eq_left_17 = TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () in let __string_eq_right_18 = "primitive:Float" in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) || (let __string_eq_left_19 = Obj.obj (HxAnon.get declared "typeIdentity") in let __string_eq_right_20 = "primitive:Float" in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) || (let __string_eq_left_21 = TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) () in let __string_eq_right_22 = "primitive:Float" in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) || (let __enum_eq_left_23 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_24 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_23) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_24)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Math constant requires its exact extern Float field contract") ["Dynamic"] else ());
+          ignore (if !tempShortCircuit || HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ()) <> 0 || not (TyFieldInfo.getIsStatic (Obj.magic field) ()) || TyFieldInfo.getIsInline (Obj.magic field) () || TyFieldInfo.getHasInitializer (Obj.magic field) () || (let __string_eq_left_15 = TyFieldInfo.getPropertyGet (Obj.magic field) () in let __string_eq_right_16 = "default" in not (HxString.equals __string_eq_left_15 __string_eq_right_16)) || (let __string_eq_left_17 = TyFieldInfo.getPropertySet (Obj.magic field) () in let __string_eq_right_18 = "null" in not (HxString.equals __string_eq_left_17 __string_eq_right_18)) || (let __string_eq_left_19 = TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () in let __string_eq_right_20 = "primitive:Float" in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) || (let __string_eq_left_21 = Obj.obj (HxAnon.get declared "typeIdentity") in let __string_eq_right_22 = "primitive:Float" in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) || (let __string_eq_left_23 = TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) () in let __string_eq_right_24 = "primitive:Float" in not (HxString.equals __string_eq_left_23 __string_eq_right_24)) || (let __enum_eq_left_25 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_26 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_26)) then HxType.hx_throw_typed_rtti (Obj.repr "managed Math constant requires its exact extern Float field contract") ["Dynamic"] else ());
           Backend_cpp_CppManagedFloatLiteral.boxed number
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : string) : string)
+  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : string) : string)

@@ -199,32 +199,32 @@ let constrain = fun input -> ignore (try ignore (let tempShortCircuit = ref (fal
           tempHxExpr := __assign_13;
           __assign_13
         ));
-        TyFunctionInference.bindNullComparison (Obj.magic (TyFunctionEnv.getInference (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ())) (Obj.magic (!tempHxExpr)) (Obj.magic (Obj.obj (HxAnon.get input "scope")))
+        let __call_arg_0_14 = Obj.magic (TyFunctionEnv.getInference (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ()) in let __call_arg_1_15 = Obj.magic (!tempHxExpr) in let __call_arg_2_16 = Obj.magic (Obj.obj (HxAnon.get input "scope")) in TyFunctionInference.bindNullComparison __call_arg_0_14 __call_arg_1_15 __call_arg_2_16
       )) else ());
       Stdlib.raise (HxRuntime.Hx_return_void)
     )
   ) else ());
   let inference = Obj.magic (TyFunctionEnv.getInference (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ()) in let leftUnknown = TyType.isOpenValue (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) () && TyFunctionInference.canReceiveContext (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) in let rightUnknown = TyType.isOpenValue (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) () && TyFunctionInference.canReceiveContext (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) in let knownPeer = fun hx_type -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyType.isOpenValue (Obj.magic hx_type) () || TyType.hasUnknownComponent (Obj.magic hx_type) () || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) () then let __assign_14 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_14;
-      __assign_14
-    ) else let __assign_15 = Obj.magic (Obj.magic hx_type) in (
-      tempResult := __assign_15;
-      __assign_15
+    ignore (if TyType.isOpenValue (Obj.magic hx_type) () || TyType.hasUnknownComponent (Obj.magic hx_type) () || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) () then let __assign_17 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_17;
+      __assign_17
+    ) else let __assign_18 = Obj.magic (Obj.magic hx_type) in (
+      tempResult := __assign_18;
+      __assign_18
     ));
     !tempResult
   ) in let sources = Obj.magic (HxArray.create ()) in let expected = Obj.magic (HxArray.create ()) in (
     ignore (if leftUnknown && rightUnknown then ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get input "ordering") then ignore ((
-      ignore (let __array_receiver_16 = Obj.magic sources in let __array_arg_0_17 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_16 __array_arg_0_17);
-      ignore (let __array_receiver_18 = Obj.magic sources in let __array_arg_0_19 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_18 __array_arg_0_19);
-      ignore (let __array_receiver_20 = Obj.magic expected in let __array_arg_0_21 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_20 __array_arg_0_21);
-      let __array_receiver_22 = Obj.magic expected in let __array_arg_0_23 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_22 __array_arg_0_23
-    )) else ()) else ignore (if leftUnknown then ignore (let peer = Obj.magic (let __typed_function_24 = knownPeer in let __typed_argument_25 = Obj.magic (Obj.obj (HxAnon.get input "rightType")) in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (let __array_receiver_27 = Obj.magic sources in let __array_arg_0_28 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_27 __array_arg_0_28);
-      let __array_receiver_29 = Obj.magic expected in let __array_arg_0_30 = Obj.magic peer in HxArray.push __array_receiver_29 __array_arg_0_30
-    )) else ()) else ignore (if rightUnknown then ignore (let peer = Obj.magic (let __typed_function_31 = knownPeer in let __typed_argument_32 = Obj.magic (Obj.obj (HxAnon.get input "leftType")) in (let __callable_raw_33 = Obj.repr __typed_function_31 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_31 else invalid_arg "Cannot call null") __typed_argument_32) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (let __array_receiver_34 = Obj.magic sources in let __array_arg_0_35 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_34 __array_arg_0_35);
-      let __array_receiver_36 = Obj.magic expected in let __array_arg_0_37 = Obj.magic peer in HxArray.push __array_receiver_36 __array_arg_0_37
+      ignore (let __array_receiver_19 = Obj.magic sources in let __array_arg_0_20 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_19 __array_arg_0_20);
+      ignore (let __array_receiver_21 = Obj.magic sources in let __array_arg_0_22 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_21 __array_arg_0_22);
+      ignore (let __array_receiver_23 = Obj.magic expected in let __array_arg_0_24 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_23 __array_arg_0_24);
+      let __array_receiver_25 = Obj.magic expected in let __array_arg_0_26 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_25 __array_arg_0_26
+    )) else ()) else ignore (if leftUnknown then ignore (let peer = Obj.magic (let __typed_function_27 = knownPeer in let __typed_argument_28 = Obj.magic (Obj.obj (HxAnon.get input "rightType")) in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
+      ignore (let __array_receiver_30 = Obj.magic sources in let __array_arg_0_31 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_30 __array_arg_0_31);
+      let __array_receiver_32 = Obj.magic expected in let __array_arg_0_33 = Obj.magic peer in HxArray.push __array_receiver_32 __array_arg_0_33
+    )) else ()) else ignore (if rightUnknown then ignore (let peer = Obj.magic (let __typed_function_34 = knownPeer in let __typed_argument_35 = Obj.magic (Obj.obj (HxAnon.get input "leftType")) in (let __callable_raw_36 = Obj.repr __typed_function_34 in if Obj.is_block __callable_raw_36 && (Obj.tag __callable_raw_36 = Obj.closure_tag || Obj.tag __callable_raw_36 = Obj.infix_tag) then __typed_function_34 else invalid_arg "Cannot call null") __typed_argument_35) in if peer != Obj.magic (HxRuntime.hx_null) then ignore ((
+      ignore (let __array_receiver_37 = Obj.magic sources in let __array_arg_0_38 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_37 __array_arg_0_38);
+      let __array_receiver_39 = Obj.magic expected in let __array_arg_0_40 = Obj.magic peer in HxArray.push __array_receiver_39 __array_arg_0_40
     )) else ()) else ())));
     if HxArray.length sources <> 0 && not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic expected) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("comparison operands conflict with their inferred types" : string))) ["Dynamic"] else ()
   )

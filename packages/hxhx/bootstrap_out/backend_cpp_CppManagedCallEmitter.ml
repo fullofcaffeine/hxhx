@@ -24,7 +24,7 @@ let create = fun plan2 closure2 -> let self = ({ __hx_type = HxType.instance_mar
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedCallEmitter"; plan = Obj.magic HxRuntime.hx_null; closure = Obj.magic HxRuntime.hx_null } : t)
 
-let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null) && EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string))) (value : string) : bool)
+let identifier = fun (value : string) -> (value != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_120 = Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string)) in let __call_arg_1_121 = (value : string) in EReg.hx_match __call_arg_0_120 __call_arg_1_121) : bool)
 
 let renderAbi = fun abi operands -> (
   ignore (if abi == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed call requires an exact typed ABI") ["Dynamic"] else ());

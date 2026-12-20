@@ -59,7 +59,7 @@ let ocamlrawinjectionplan_validate = fun template argumentCount2 -> let template
     ignore (if HxArray.length privateNames > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_14 = (let __string_part_11 = "raw __ocaml__ text cannot name compiler-private runtime identifier " in let __string_part_12 = HxString.toStdString (let __array_read_receiver_9 = privateNames in let __array_read_index_10 = 0 in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in let __string_part_13 = "; use a typed Haxe expression or supported extern instead" in (__string_part_11 ^ __string_part_12) ^ __string_part_13 : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_14)))) else ());
     ignore (if argumentCount2 < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_15 = ("raw __ocaml__ interpolation received a negative typed-argument count" : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_15)))) else ());
     let referencedArguments = let __represented_array_16 = HxArray.create () in __represented_array_16 in let parts = Obj.magic (let __arr_17 = HxArray.create () in __arr_17) in let lastPosition = ref 0 in let invalidReason = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (EReg.map (Obj.magic (EReg.create ("{(\\d+)}" : string) ("g" : string))) (!template : string) (fun ereg -> let matchPosition = EReg.matchedPos (Obj.magic ereg) () in (
+      ignore (let __call_arg_0_61 = Obj.magic (EReg.create ("{(\\d+)}" : string) ("g" : string)) in let __call_arg_1_62 = (!template : string) in let __call_arg_2_63 = fun ereg -> let matchPosition = EReg.matchedPos (Obj.magic ereg) () in (
         ignore (if Obj.obj (HxAnon.get matchPosition "pos") > !lastPosition then ignore (let __array_receiver_18 = Obj.magic parts in let __array_arg_0_19 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlRawInterpolationPlanPart" (Obj.repr (Obj.magic (let __enum_arg_23 = (let __string_receiver_20 = !template in let __string_argument_0_21 = !lastPosition in let __string_argument_1_22 = Obj.obj (HxAnon.get matchPosition "pos") in HxString.substring __string_receiver_20 __string_argument_0_21 __string_argument_1_22 : string) in Reflaxe_ocaml_ast_OcamlRawInterpolationPlan.AuthoredText (Stdlib.Sys.opaque_identity __enum_arg_23))))) in HxArray.push __array_receiver_18 __array_arg_0_19) else ());
         let tempShortCircuit = ref (false : bool) in (
           ignore (if Obj.obj (HxAnon.get matchPosition "pos") > 0 then let tempNumber = ref (0 : int) in let index = HxInt.sub (Obj.obj (HxAnon.get matchPosition "pos")) 1 in let code = let __string_receiver_24 = !template in let __string_argument_0_25 = index in HxString.charCodeAt __string_receiver_24 __string_argument_0_25 in (
@@ -114,32 +114,32 @@ let ocamlrawinjectionplan_validate = fun template argumentCount2 -> let template
             )
           )
         )
-      )));
-      ignore (if !lastPosition < (let __string_receiver_61 = !template in HxString.length __string_receiver_61) then ignore (let __array_receiver_62 = Obj.magic parts in let __array_arg_0_63 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlRawInterpolationPlanPart" (Obj.repr (Obj.magic (let __enum_arg_66 = (let __string_receiver_64 = !template in let __string_argument_0_65 = !lastPosition in HxString.substring __string_receiver_64 __string_argument_0_65 (HxString.length __string_receiver_64) : string) in Reflaxe_ocaml_ast_OcamlRawInterpolationPlan.AuthoredText (Stdlib.Sys.opaque_identity __enum_arg_66))))) in HxArray.push __array_receiver_62 __array_arg_0_63) else ());
-      ignore (if !invalidReason != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_67 = (!invalidReason : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_67)))) else ());
+      ) in EReg.map __call_arg_0_61 __call_arg_1_62 __call_arg_2_63);
+      ignore (if !lastPosition < (let __string_receiver_64 = !template in HxString.length __string_receiver_64) then ignore (let __array_receiver_65 = Obj.magic parts in let __array_arg_0_66 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlRawInterpolationPlanPart" (Obj.repr (Obj.magic (let __enum_arg_69 = (let __string_receiver_67 = !template in let __string_argument_0_68 = !lastPosition in HxString.substring __string_receiver_67 __string_argument_0_68 (HxString.length __string_receiver_67) : string) in Reflaxe_ocaml_ast_OcamlRawInterpolationPlan.AuthoredText (Stdlib.Sys.opaque_identity __enum_arg_69))))) in HxArray.push __array_receiver_65 __array_arg_0_66) else ());
+      ignore (if !invalidReason != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_70 = (!invalidReason : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_70)))) else ());
       let _g = ref 0 in let _g1 = argumentCount2 in (
-        ignore (while !_g < _g1 do ignore (let index = let __old_68 = !_g in let __new_69 = HxInt.add __old_68 1 in (
-          ignore (_g := __new_69);
-          __old_68
+        ignore (while !_g < _g1 do ignore (let index = let __old_71 = !_g in let __new_72 = HxInt.add __old_71 1 in (
+          ignore (_g := __new_72);
+          __old_71
         ) in let count = ref 0 in let _g2 = ref 0 in (
-          ignore (while !_g2 < HxArray.length referencedArguments do ignore (let referencedArgument = let __array_read_receiver_70 = referencedArguments in let __array_read_index_71 = !_g2 in HxArray.get_int __array_read_receiver_70 __array_read_index_71 in (
-            ignore (let __old_72 = !_g2 in let __new_73 = HxInt.add __old_72 1 in (
-              ignore (_g2 := __new_73);
-              __new_73
+          ignore (while !_g2 < HxArray.length referencedArguments do ignore (let referencedArgument = let __array_read_receiver_73 = referencedArguments in let __array_read_index_74 = !_g2 in HxArray.get_int __array_read_receiver_73 __array_read_index_74 in (
+            ignore (let __old_75 = !_g2 in let __new_76 = HxInt.add __old_75 1 in (
+              ignore (_g2 := __new_76);
+              __new_76
             ));
-            if referencedArgument = index then ignore (let __old_74 = !count in let __new_75 = HxInt.add __old_74 1 in (
-              ignore (count := __new_75);
-              __old_74
+            if referencedArgument = index then ignore (let __old_77 = !count in let __new_78 = HxInt.add __old_77 1 in (
+              ignore (count := __new_78);
+              __old_77
             )) else ()
           )) done);
-          if !count <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_76 = (((("raw __ocaml__ typed argument " ^ string_of_int index) ^ " must appear exactly once; found ") ^ string_of_int (!count)) ^ " placeholders" : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_76)))) else ()
+          if !count <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_79 = (((("raw __ocaml__ typed argument " ^ string_of_int index) ^ " must appear exactly once; found ") ^ string_of_int (!count)) ^ " placeholders" : string) in PlanInvalid (Stdlib.Sys.opaque_identity __enum_arg_79)))) else ()
         )) done);
-        let __enum_arg_77 = Obj.repr (ocamlrawinjectionplan_create argumentCount2 (Obj.magic parts)) in PlanReady (Stdlib.Sys.opaque_identity __enum_arg_77)
+        let __enum_arg_80 = Obj.repr (ocamlrawinjectionplan_create argumentCount2 (Obj.magic parts)) in PlanReady (Stdlib.Sys.opaque_identity __enum_arg_80)
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_78 -> (Obj.obj __ret_78 : ocamlrawinjectionplan_t ocamlrawinjectionplanresult) : ocamlrawinjectionplan_t ocamlrawinjectionplanresult)
+  | HxRuntime.Hx_return __ret_81 -> (Obj.obj __ret_81 : ocamlrawinjectionplan_t ocamlrawinjectionplanresult) : ocamlrawinjectionplan_t ocamlrawinjectionplanresult)
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: reflaxe.ocaml.ast.OcamlRawInjection *)

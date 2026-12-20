@@ -22,8 +22,8 @@ let rootFirst = fun program mainModule -> (try (
     ignore (if !rootIndex = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr program)) else ());
     let root = Obj.magic (let __array_read_receiver_9 = let __array_receiver_11 = Obj.magic modules in let __array_arg_0_12 = !rootIndex in let __array_arg_1_13 = 1 in HxArray.splice __array_receiver_11 __array_arg_0_12 __array_arg_1_13 in let __array_read_index_10 = 0 in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in (
       ignore (let __array_receiver_14 = Obj.magic modules in let __array_arg_0_15 = Obj.magic root in HxArray.unshift __array_receiver_14 __array_arg_0_15);
-      MacroExpandedProgram.create (Obj.magic modules) ((Obj.magic program : MacroExpandedProgram.t).macroMode) (Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic program) ())) (Obj.magic (HxRuntime.hx_null))
+      let __ctor_arg_0_16 = Obj.magic modules in let __ctor_arg_1_17 = (Obj.magic program : MacroExpandedProgram.t).macroMode in let __ctor_arg_2_18 = Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic program) ()) in let __ctor_arg_3_19 = Obj.magic (HxRuntime.hx_null) in MacroExpandedProgram.create __ctor_arg_0_16 __ctor_arg_1_17 __ctor_arg_2_18 __ctor_arg_3_19
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : MacroExpandedProgram.t) : MacroExpandedProgram.t)
+  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : MacroExpandedProgram.t) : MacroExpandedProgram.t)

@@ -100,9 +100,9 @@ let repeat = fun self (event : unit -> unit) (intervalMs : int) -> let tempNumbe
     tempNumber := __assign_10;
     __assign_10
   ));
-  let intervalSeconds = !tempNumber in let regular = Obj.magic (regularevent_create event (HxSys.time () +. intervalSeconds) intervalSeconds) in (
+  let intervalSeconds = !tempNumber in let regular = Obj.magic (let __ctor_arg_0_11 = event in let __ctor_arg_1_12 = HxSys.time () +. intervalSeconds in let __ctor_arg_2_13 = intervalSeconds in regularevent_create __ctor_arg_0_11 __ctor_arg_1_12 __ctor_arg_2_13) in (
     ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-    ignore (let __array_receiver_11 = Obj.magic ((Obj.magic self : t).regularEvents) in let __array_arg_0_12 = Obj.magic regular in HxArray.push __array_receiver_11 __array_arg_0_12);
+    ignore (let __array_receiver_14 = Obj.magic ((Obj.magic self : t).regularEvents) in let __array_arg_0_15 = Obj.magic regular in HxArray.push __array_receiver_14 __array_arg_0_15);
     ignore (Sys_thread_Mutex.release (Obj.magic ((Obj.magic self : t).mutex)) ());
     ignore (Sys_thread_Lock.release (Obj.magic ((Obj.magic self : t).wakeLock)) ());
     eventhandler_create (Obj.magic regular)
@@ -110,18 +110,18 @@ let repeat = fun self (event : unit -> unit) (intervalMs : int) -> let tempNumbe
 )
 
 let cancel = fun self (eventHandler : eventhandler_t) -> ignore (ignore (let regular = Obj.magic ((Obj.magic eventHandler : eventhandler_t).regular) in (
-  ignore (let __place_receiver_13 = regular in let __place_rhs_14 = true in (
-    (__place_receiver_13 : regularevent_t).cancelled <- __place_rhs_14;
-    __place_rhs_14
+  ignore (let __place_receiver_16 = regular in let __place_rhs_17 = true in (
+    (__place_receiver_16 : regularevent_t).cancelled <- __place_rhs_17;
+    __place_rhs_17
   ));
   Sys_thread_Lock.release (Obj.magic ((Obj.magic self : t).wakeLock)) ()
 )))
 
 let promise = fun self () -> ignore (ignore ((
   ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-  ignore (let __place_receiver_15 = self in let __place_old_16 = (__place_receiver_15 : t).promisedEvents in let __place_new_17 = HxInt.add __place_old_16 1 in (
-    (__place_receiver_15 : t).promisedEvents <- __place_new_17;
-    __place_old_16
+  ignore (let __place_receiver_18 = self in let __place_old_19 = (__place_receiver_18 : t).promisedEvents in let __place_new_20 = HxInt.add __place_old_19 1 in (
+    (__place_receiver_18 : t).promisedEvents <- __place_new_20;
+    __place_old_19
   ));
   ignore (Sys_thread_Mutex.release (Obj.magic ((Obj.magic self : t).mutex)) ());
   Sys_thread_Lock.release (Obj.magic ((Obj.magic self : t).wakeLock)) ()
@@ -129,18 +129,18 @@ let promise = fun self () -> ignore (ignore ((
 
 let run = fun self (event : unit -> unit) -> ignore (ignore ((
   ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-  ignore (let __array_receiver_18 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in let __array_arg_0_19 = event in HxArray.push __array_receiver_18 __array_arg_0_19);
+  ignore (let __array_receiver_21 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in let __array_arg_0_22 = event in HxArray.push __array_receiver_21 __array_arg_0_22);
   ignore (Sys_thread_Mutex.release (Obj.magic ((Obj.magic self : t).mutex)) ());
   Sys_thread_Lock.release (Obj.magic ((Obj.magic self : t).wakeLock)) ()
 )))
 
 let runPromised = fun self (event : unit -> unit) -> ignore (ignore ((
   ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-  ignore (if (Obj.magic self : t).promisedEvents > 0 then ignore (let __place_receiver_20 = self in let __place_old_21 = (__place_receiver_20 : t).promisedEvents in let __place_new_22 = HxInt.add __place_old_21 (-1) in (
-    (__place_receiver_20 : t).promisedEvents <- __place_new_22;
-    __place_old_21
+  ignore (if (Obj.magic self : t).promisedEvents > 0 then ignore (let __place_receiver_23 = self in let __place_old_24 = (__place_receiver_23 : t).promisedEvents in let __place_new_25 = HxInt.add __place_old_24 (-1) in (
+    (__place_receiver_23 : t).promisedEvents <- __place_new_25;
+    __place_old_24
   )) else ());
-  ignore (let __array_receiver_23 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in let __array_arg_0_24 = event in HxArray.push __array_receiver_23 __array_arg_0_24);
+  ignore (let __array_receiver_26 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in let __array_arg_0_27 = event in HxArray.push __array_receiver_26 __array_arg_0_27);
   ignore (Sys_thread_Mutex.release (Obj.magic ((Obj.magic self : t).mutex)) ());
   Sys_thread_Lock.release (Obj.magic ((Obj.magic self : t).wakeLock)) ()
 )))
@@ -148,72 +148,72 @@ let runPromised = fun self (event : unit -> unit) -> ignore (ignore ((
 let waitForNext = fun self (next : nexteventtime) (timeout : Obj.t) -> ignore (ignore (match next with
   | Now -> ignore ()
   | Never -> ignore ()
-  | AnyTime _p0 -> ignore (let _g = _p0 in let nextTime = _g in if timeout == HxRuntime.hx_null then ignore (if nextTime == HxRuntime.hx_null then ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (HxRuntime.hx_null)) else ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr (Math.max 0.0 ((let __nullable_float_53 = nextTime in if __nullable_float_53 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_53 then float_of_int (Obj.obj __nullable_float_53) else Obj.obj __nullable_float_53) -. HxSys.time ()))))) else ignore (if nextTime == HxRuntime.hx_null then ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr (Math.max 0.0 (let __nullable_float_54 = timeout in if __nullable_float_54 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_54 then float_of_int (Obj.obj __nullable_float_54) else Obj.obj __nullable_float_54)))) else ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr (Math.min (Math.max 0.0 (let __nullable_float_55 = timeout in if __nullable_float_55 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_55 then float_of_int (Obj.obj __nullable_float_55) else Obj.obj __nullable_float_55)) (Math.max 0.0 ((let __nullable_float_56 = nextTime in if __nullable_float_56 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_56 then float_of_int (Obj.obj __nullable_float_56) else Obj.obj __nullable_float_56) -. HxSys.time ())))))))
-  | At _p0 -> ignore (let _g = _p0 in let nextTime = _g in let delay = Math.max 0.0 (nextTime -. HxSys.time ()) in if timeout == HxRuntime.hx_null then ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr delay)) else ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr (Math.min delay (Math.max 0.0 (let __nullable_float_57 = timeout in if __nullable_float_57 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_57 then float_of_int (Obj.obj __nullable_float_57) else Obj.obj __nullable_float_57))))))))
+  | AnyTime _p0 -> ignore (let _g = _p0 in let nextTime = _g in if timeout == HxRuntime.hx_null then ignore (if nextTime == HxRuntime.hx_null then ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (HxRuntime.hx_null)) else ignore (let __call_arg_0_57 = Obj.magic ((Obj.magic self : t).wakeLock) in let __call_arg_1_58 = Obj.repr (Math.max 0.0 ((let __nullable_float_56 = nextTime in if __nullable_float_56 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_56 then float_of_int (Obj.obj __nullable_float_56) else Obj.obj __nullable_float_56) -. HxSys.time ())) in Sys_thread_Lock.wait __call_arg_0_57 __call_arg_1_58)) else ignore (if nextTime == HxRuntime.hx_null then ignore (let __call_arg_0_60 = Obj.magic ((Obj.magic self : t).wakeLock) in let __call_arg_1_61 = Obj.repr (Math.max 0.0 (let __nullable_float_59 = timeout in if __nullable_float_59 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_59 then float_of_int (Obj.obj __nullable_float_59) else Obj.obj __nullable_float_59)) in Sys_thread_Lock.wait __call_arg_0_60 __call_arg_1_61) else ignore (let __call_arg_0_64 = Obj.magic ((Obj.magic self : t).wakeLock) in let __call_arg_1_65 = Obj.repr (Math.min (Math.max 0.0 (let __nullable_float_62 = timeout in if __nullable_float_62 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_62 then float_of_int (Obj.obj __nullable_float_62) else Obj.obj __nullable_float_62)) (Math.max 0.0 ((let __nullable_float_63 = nextTime in if __nullable_float_63 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_63 then float_of_int (Obj.obj __nullable_float_63) else Obj.obj __nullable_float_63) -. HxSys.time ()))) in Sys_thread_Lock.wait __call_arg_0_64 __call_arg_1_65)))
+  | At _p0 -> ignore (let _g = _p0 in let nextTime = _g in let delay = Math.max 0.0 (nextTime -. HxSys.time ()) in if timeout == HxRuntime.hx_null then ignore (Sys_thread_Lock.wait (Obj.magic ((Obj.magic self : t).wakeLock)) (Obj.repr delay)) else ignore (let __call_arg_0_67 = Obj.magic ((Obj.magic self : t).wakeLock) in let __call_arg_1_68 = Obj.repr (Math.min delay (Math.max 0.0 (let __nullable_float_66 = timeout in if __nullable_float_66 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_66 then float_of_int (Obj.obj __nullable_float_66) else Obj.obj __nullable_float_66))) in Sys_thread_Lock.wait __call_arg_0_67 __call_arg_1_68))))
 
-let invokeCallback = fun callback -> ignore (let __reflect_arg_0_65 = Obj.magic (HxRuntime.hx_null) in let __reflect_arg_1_66 = Obj.repr callback in let __reflect_arg_2_67 = let __arr_68 = HxArray.create () in __arr_68 in Obj.obj (HxReflect.callMethod __reflect_arg_0_65 __reflect_arg_1_66 __reflect_arg_2_67))
+let invokeCallback = fun callback -> ignore (let __reflect_arg_0_76 = Obj.magic (HxRuntime.hx_null) in let __reflect_arg_1_77 = Obj.repr callback in let __reflect_arg_2_78 = let __arr_79 = HxArray.create () in __arr_79 in Obj.obj (HxReflect.callMethod __reflect_arg_0_76 __reflect_arg_1_77 __reflect_arg_2_78))
 
-let progress = fun self () -> (try let ready = Obj.magic (let __arr_25 = HxArray.create () in __arr_25) in let hasAnyTime = ref false in let nextAt = ref (HxRuntime.hx_null : Obj.t) in (
+let progress = fun self () -> (try let ready = Obj.magic (let __arr_28 = HxArray.create () in __arr_28) in let hasAnyTime = ref false in let nextAt = ref (HxRuntime.hx_null : Obj.t) in (
   ignore (Sys_thread_Mutex.acquire (Obj.magic ((Obj.magic self : t).mutex)) ());
-  ignore (while HxArray.length ((Obj.magic self : t).oneTimeEvents) > 0 do ignore (let event = let __array_receiver_26 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in HxArray.shift __array_receiver_26 () in if event != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_27 = Obj.magic ready in let __array_arg_0_28 = (Obj.obj event : unit -> unit) in HxArray.push __array_receiver_27 __array_arg_0_28) else ()) done);
+  ignore (while HxArray.length ((Obj.magic self : t).oneTimeEvents) > 0 do ignore (let event = let __array_receiver_29 = Obj.magic ((Obj.magic self : t).oneTimeEvents) in HxArray.shift __array_receiver_29 () in if event != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_30 = Obj.magic ready in let __array_arg_0_31 = (Obj.obj event : unit -> unit) in HxArray.push __array_receiver_30 __array_arg_0_31) else ()) done);
   let now = HxSys.time () in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).regularEvents) in (
-    ignore (while !_g < HxArray.length _g1 do try ignore (let regular = Obj.magic (let __array_read_receiver_29 = _g1 in let __array_read_index_30 = !_g in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) in (
-      ignore (let __old_31 = !_g in let __new_32 = HxInt.add __old_31 1 in (
-        ignore (_g := __new_32);
-        __new_32
+    ignore (while !_g < HxArray.length _g1 do try ignore (let regular = Obj.magic (let __array_read_receiver_32 = _g1 in let __array_read_index_33 = !_g in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33) in (
+      ignore (let __old_34 = !_g in let __new_35 = HxInt.add __old_34 1 in (
+        ignore (_g := __new_35);
+        __new_35
       ));
       ignore (if regular == Obj.magic (HxRuntime.hx_null) || (Obj.magic regular : regularevent_t).cancelled then Stdlib.raise (HxRuntime.Hx_continue) else ());
       ignore (if (Obj.magic regular : regularevent_t).nextRunAt <= now then ignore ((
-        ignore (let __array_receiver_33 = Obj.magic ready in let __array_arg_0_34 = (Obj.magic regular : regularevent_t).callback in HxArray.push __array_receiver_33 __array_arg_0_34);
-        let __assign_35 = now +. (Obj.magic regular : regularevent_t).intervalSeconds in (
-          (Obj.magic regular : regularevent_t).nextRunAt <- __assign_35;
-          __assign_35
+        ignore (let __array_receiver_36 = Obj.magic ready in let __array_arg_0_37 = (Obj.magic regular : regularevent_t).callback in HxArray.push __array_receiver_36 __array_arg_0_37);
+        let __assign_38 = now +. (Obj.magic regular : regularevent_t).intervalSeconds in (
+          (Obj.magic regular : regularevent_t).nextRunAt <- __assign_38;
+          __assign_38
         )
       )) else ());
-      if Obj.magic (!nextAt) == HxRuntime.hx_null || (let __nullable_36 = (Obj.magic regular : regularevent_t).nextRunAt in let __nullable_37 = Obj.magic (!nextAt) in if __nullable_37 == HxRuntime.hx_null then false else __nullable_36 < Obj.obj __nullable_37) then ignore (let __assign_38 = Obj.magic (Obj.repr ((Obj.magic regular : regularevent_t).nextRunAt)) in (
-        nextAt := __assign_38;
-        __assign_38
+      if Obj.magic (!nextAt) == HxRuntime.hx_null || (let __nullable_39 = (Obj.magic regular : regularevent_t).nextRunAt in let __nullable_40 = Obj.magic (!nextAt) in if __nullable_40 == HxRuntime.hx_null then false else __nullable_39 < Obj.obj __nullable_40) then ignore (let __assign_41 = Obj.magic (Obj.repr ((Obj.magic regular : regularevent_t).nextRunAt)) in (
+        nextAt := __assign_41;
+        __assign_41
       )) else ()
     )) with
       | HxRuntime.Hx_continue -> () done);
-    ignore (if (Obj.magic self : t).promisedEvents > 0 then ignore (let __assign_39 = true in (
-      hasAnyTime := __assign_39;
-      __assign_39
+    ignore (if (Obj.magic self : t).promisedEvents > 0 then ignore (let __assign_42 = true in (
+      hasAnyTime := __assign_42;
+      __assign_42
     )) else ());
     ignore (Sys_thread_Mutex.release (Obj.magic ((Obj.magic self : t).mutex)) ());
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length ready do ignore (let event = let __array_read_receiver_40 = ready in let __array_read_index_41 = !_g in (HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41 : unit -> unit) in (
-        ignore (let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
-          ignore (_g := __new_43);
-          __new_43
+      ignore (while !_g < HxArray.length ready do ignore (let event = let __array_read_receiver_43 = ready in let __array_read_index_44 = !_g in (HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44 : unit -> unit) in (
+        ignore (let __old_45 = !_g in let __new_46 = HxInt.add __old_45 1 in (
+          ignore (_g := __new_46);
+          __new_46
         ));
         invokeCallback event
       )) done);
       ignore (if HxArray.length ready > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr Now)) else ());
       ignore (if Obj.magic (!nextAt) == HxRuntime.hx_null then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : nexteventtime) in (
-        ignore (if !hasAnyTime then let __assign_44 = Obj.magic (let __enum_arg_45 = HxRuntime.hx_null in AnyTime (Stdlib.Sys.opaque_identity __enum_arg_45)) in (
-          tempResult := __assign_44;
-          __assign_44
-        ) else let __assign_46 = Obj.magic Never in (
-          tempResult := __assign_46;
-          __assign_46
+        ignore (if !hasAnyTime then let __assign_47 = Obj.magic (let __enum_arg_48 = HxRuntime.hx_null in AnyTime (Stdlib.Sys.opaque_identity __enum_arg_48)) in (
+          tempResult := __assign_47;
+          __assign_47
+        ) else let __assign_49 = Obj.magic Never in (
+          tempResult := __assign_49;
+          __assign_49
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
       ) else ());
       let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : nexteventtime) in (
-        ignore (if !hasAnyTime then let __assign_47 = Obj.magic (let __enum_arg_48 = Obj.magic (!nextAt) in AnyTime (Stdlib.Sys.opaque_identity __enum_arg_48)) in (
-          tempResult1 := __assign_47;
-          __assign_47
-        ) else let __assign_49 = Obj.magic (let __enum_arg_51 = let __nullable_float_50 = Obj.magic (!nextAt) in if __nullable_float_50 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_50 then float_of_int (Obj.obj __nullable_float_50) else Obj.obj __nullable_float_50 in At (Stdlib.Sys.opaque_identity __enum_arg_51)) in (
-          tempResult1 := __assign_49;
-          __assign_49
+        ignore (if !hasAnyTime then let __assign_50 = Obj.magic (let __enum_arg_51 = Obj.magic (!nextAt) in AnyTime (Stdlib.Sys.opaque_identity __enum_arg_51)) in (
+          tempResult1 := __assign_50;
+          __assign_50
+        ) else let __assign_52 = Obj.magic (let __enum_arg_54 = let __nullable_float_53 = Obj.magic (!nextAt) in if __nullable_float_53 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_53 then float_of_int (Obj.obj __nullable_float_53) else Obj.obj __nullable_float_53 in At (Stdlib.Sys.opaque_identity __enum_arg_54)) in (
+          tempResult1 := __assign_52;
+          __assign_52
         ));
         !tempResult1
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_52 -> (Obj.obj __ret_52 : nexteventtime) : nexteventtime)
+  | HxRuntime.Hx_return __ret_55 -> (Obj.obj __ret_55 : nexteventtime) : nexteventtime)
 
 let wait = fun self (timeout : Obj.t) -> (try let next = Obj.magic (progress (Obj.magic self) ()) in match next with
   | Now -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
@@ -226,12 +226,12 @@ let wait = fun self (timeout : Obj.t) -> (try let next = Obj.magic (progress (Ob
         | Now -> 0
         | Never -> 1
         | AnyTime _ -> 2
-        | At _ -> 3) = 1 then let __assign_58 = false in (
-        tempResult := __assign_58;
-        __assign_58
-      ) else let __assign_59 = true in (
-        tempResult := __assign_59;
-        __assign_59
+        | At _ -> 3) = 1 then let __assign_69 = false in (
+        tempResult := __assign_69;
+        __assign_69
+      ) else let __assign_70 = true in (
+        tempResult := __assign_70;
+        __assign_70
       ));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
     )
@@ -244,19 +244,19 @@ let wait = fun self (timeout : Obj.t) -> (try let next = Obj.magic (progress (Ob
         | Now -> 0
         | Never -> 1
         | AnyTime _ -> 2
-        | At _ -> 3) = 1 then let __assign_60 = false in (
-        tempResult1 := __assign_60;
-        __assign_60
-      ) else let __assign_61 = true in (
-        tempResult1 := __assign_61;
-        __assign_61
+        | At _ -> 3) = 1 then let __assign_71 = false in (
+        tempResult1 := __assign_71;
+        __assign_71
+      ) else let __assign_72 = true in (
+        tempResult1 := __assign_72;
+        __assign_72
       ));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
     )
   ) with
-  | HxRuntime.Hx_return __ret_62 -> (Obj.obj __ret_62 : bool) : bool)
+  | HxRuntime.Hx_return __ret_73 -> (Obj.obj __ret_73 : bool) : bool)
 
-let loop = fun self () -> ignore (ignore (try ignore (let rec __while_loop_63 = fun () -> (
+let loop = fun self () -> ignore (ignore (try ignore (let rec __while_loop_74 = fun () -> (
   ignore (let next = Obj.magic (progress (Obj.magic self) ()) in match next with
     | Now -> ignore ()
     | Never -> Stdlib.raise (HxRuntime.Hx_return_void)
@@ -268,6 +268,6 @@ let loop = fun self () -> ignore (ignore (try ignore (let rec __while_loop_63 = 
       ignore _p0;
       waitForNext (Obj.magic self) (Obj.magic next) (HxRuntime.hx_null)
     )));
-  __while_loop_63 ()
-) in __while_loop_63 ()) with
+  __while_loop_74 ()
+) in __while_loop_74 ()) with
   | HxRuntime.Hx_return_void -> ()))

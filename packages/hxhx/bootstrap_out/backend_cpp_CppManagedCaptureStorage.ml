@@ -84,7 +84,7 @@ let __ctor = fun (self : t) catalog2 resolveType -> ignore (ignore ((
             )) done);
             let parameters = Obj.magic _g2 in (
               ignore (let __array_receiver_40 = Obj.magic parameters in let __array_arg_0_41 = fun left right -> HxInt.sub ((Obj.magic left : TypedCaptureBinding.t).slot) ((Obj.magic right : TypedCaptureBinding.t).slot) in HxArray.sort __array_receiver_40 __array_arg_0_41);
-              HxMap.set_string (Obj.magic ((Obj.magic self : t).closures)) ((Obj.magic fn : TypedCaptureFunction.t).identity : string) (Obj.magic (Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_create (Obj.magic fn) (Obj.magic environment) (Obj.magic (let __typed_function_42 = resolveType in let __typed_argument_43 = Obj.magic (TypedBackendCaptureCatalog.requireCallableType (Obj.magic catalog2) (Obj.magic expression)) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43)) (Obj.magic parameters) (Obj.magic (HxRuntime.hx_null)) (Obj.repr resolveType)))
+              HxMap.set_string (Obj.magic ((Obj.magic self : t).closures)) ((Obj.magic fn : TypedCaptureFunction.t).identity : string) (Obj.magic (let __ctor_arg_0_45 = Obj.magic fn in let __ctor_arg_1_46 = Obj.magic environment in let __ctor_arg_2_47 = Obj.magic (let __typed_function_42 = resolveType in let __typed_argument_43 = Obj.magic (TypedBackendCaptureCatalog.requireCallableType (Obj.magic catalog2) (Obj.magic expression)) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43) in let __ctor_arg_3_48 = Obj.magic parameters in let __ctor_arg_4_49 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_5_50 = Obj.repr resolveType in Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_create __ctor_arg_0_45 __ctor_arg_1_46 __ctor_arg_2_47 __ctor_arg_3_48 __ctor_arg_4_49 __ctor_arg_5_50))
             )
           )
         )
@@ -95,21 +95,21 @@ let __ctor = fun (self : t) catalog2 resolveType -> ignore (ignore ((
 
 let getCells__impl = fun (self : t) () -> (
   ignore (TypedBackendCaptureCatalog.assertCurrent (Obj.magic ((Obj.magic self : t).catalog)) ());
-  let __array_receiver_45 = Obj.magic ((Obj.magic self : t).cells) in HxArray.copy __array_receiver_45
+  let __array_receiver_51 = Obj.magic ((Obj.magic self : t).cells) in HxArray.copy __array_receiver_51
 )
 
 let requireCell__impl = fun (self : t) (binding : TyLocalBinding.t) -> (try (
   ignore (TypedBackendCaptureCatalog.assertCurrent (Obj.magic ((Obj.magic self : t).catalog)) ());
-  ignore (if binding != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).cells) in while !_g < HxArray.length _g1 do ignore (let cell = Obj.magic (let __array_read_receiver_46 = _g1 in let __array_read_index_47 = !_g in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) in (
-    ignore (let __old_48 = !_g in let __new_49 = HxInt.add __old_48 1 in (
-      ignore (_g := __new_49);
-      __new_49
+  ignore (if binding != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).cells) in while !_g < HxArray.length _g1 do ignore (let cell = Obj.magic (let __array_read_receiver_52 = _g1 in let __array_read_index_53 = !_g in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
+    ignore (let __old_54 = !_g in let __new_55 = HxInt.add __old_54 1 in (
+      ignore (_g := __new_55);
+      __new_55
     ));
     if Obj.repr ((Obj.magic ((Obj.magic cell : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t).source) : TypedCaptureBinding.t).binding) == Obj.repr binding then Stdlib.raise (HxRuntime.Hx_return (Obj.repr cell)) else ()
   )) done) else ());
   HxType.hx_throw_typed_rtti (Obj.repr "managed storage does not promote this binding") ["Dynamic"]
 ) with
-  | HxRuntime.Hx_return __ret_50 -> (Obj.obj __ret_50 : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t) : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t)
+  | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t) : Backend_cpp_CppManagedStoragePlan.cppmanagedcellplan_t)
 
 let requireClosure__impl = fun (self : t) (expression : HxExpr.hxexpr) -> let facts = Obj.magic (TypedBackendCaptureCatalog.require (Obj.magic ((Obj.magic self : t).catalog)) (Obj.magic expression)) in let _this = Obj.magic ((Obj.magic self : t).closures) in let key = ((Obj.magic facts : TypedCaptureFunction.t).identity : string) in let tempMaybeCppManagedFunctionPlan = Obj.magic (HxMap.get_string (Obj.magic _this) (key : string)) in let closure = Obj.magic tempMaybeCppManagedFunctionPlan in (
   ignore (if closure == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "managed storage lacks a cataloged closure") ["Dynamic"] else ());
@@ -122,9 +122,9 @@ let requireFunction__impl = fun (self : t) (owner : Backend_cpp_CppManagedFuncti
       ignore _p0;
       HxType.hx_throw_typed_rtti (Obj.repr "capture storage cannot select a method root") ["Dynamic"]
     )
-    | Backend_cpp_CppManagedFunctionOwner.Closure _p0 -> let _g = Obj.magic _p0 in let expression = Obj.magic _g in let __assign_51 = Obj.magic ((Obj.magic self : t).requireClosure (Obj.magic self) (Obj.magic expression)) in (
-      tempResult := __assign_51;
-      __assign_51
+    | Backend_cpp_CppManagedFunctionOwner.Closure _p0 -> let _g = Obj.magic _p0 in let expression = Obj.magic _g in let __assign_57 = Obj.magic ((Obj.magic self : t).requireClosure (Obj.magic self) (Obj.magic expression)) in (
+      tempResult := __assign_57;
+      __assign_57
     ));
   !tempResult
 )
@@ -198,7 +198,7 @@ let create = fun catalog2 resolveType -> let self = ({ __hx_type = HxType.instan
               )) done);
               let parameters = Obj.magic _g2 in (
                 ignore (let __array_receiver_40 = Obj.magic parameters in let __array_arg_0_41 = fun left right -> HxInt.sub ((Obj.magic left : TypedCaptureBinding.t).slot) ((Obj.magic right : TypedCaptureBinding.t).slot) in HxArray.sort __array_receiver_40 __array_arg_0_41);
-                HxMap.set_string (Obj.magic ((Obj.magic self : t).closures)) ((Obj.magic fn : TypedCaptureFunction.t).identity : string) (Obj.magic (Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_create (Obj.magic fn) (Obj.magic environment) (Obj.magic (let __typed_function_42 = resolveType in let __typed_argument_43 = Obj.magic (TypedBackendCaptureCatalog.requireCallableType (Obj.magic catalog2) (Obj.magic expression)) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43)) (Obj.magic parameters) (Obj.magic (HxRuntime.hx_null)) (Obj.repr resolveType)))
+                HxMap.set_string (Obj.magic ((Obj.magic self : t).closures)) ((Obj.magic fn : TypedCaptureFunction.t).identity : string) (Obj.magic (let __ctor_arg_0_45 = Obj.magic fn in let __ctor_arg_1_46 = Obj.magic environment in let __ctor_arg_2_47 = Obj.magic (let __typed_function_42 = resolveType in let __typed_argument_43 = Obj.magic (TypedBackendCaptureCatalog.requireCallableType (Obj.magic catalog2) (Obj.magic expression)) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43) in let __ctor_arg_3_48 = Obj.magic parameters in let __ctor_arg_4_49 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_5_50 = Obj.repr resolveType in Backend_cpp_CppManagedStoragePlan.cppmanagedfunctionplan_create __ctor_arg_0_45 __ctor_arg_1_46 __ctor_arg_2_47 __ctor_arg_3_48 __ctor_arg_4_49 __ctor_arg_5_50))
               )
             )
           )
@@ -292,31 +292,31 @@ let cppmanagedfunctionplan_create = fun facts2 cells2 signature parameters2 rece
       (Obj.magic self : cppmanagedfunctionplan_t).facts <- __assign_1;
       __assign_1
     ));
-    ignore (let __assign_2 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic signature) ((Obj.magic facts2 : TypedCaptureFunction.t).parentIdentity != Obj.magic (HxRuntime.hx_null)) receiver) in (
+    ignore (let __assign_2 = Obj.magic (let __ctor_arg_0_3 = Obj.magic signature in let __ctor_arg_1_4 = (Obj.magic facts2 : TypedCaptureFunction.t).parentIdentity != Obj.magic (HxRuntime.hx_null) in let __ctor_arg_2_5 = receiver in Backend_cpp_CppManagedClosureAbi.create __ctor_arg_0_3 __ctor_arg_1_4 __ctor_arg_2_5) in (
       (Obj.magic self : cppmanagedfunctionplan_t).abi <- __assign_2;
       __assign_2
     ));
-    ignore (let __assign_3 = Obj.magic (let __array_receiver_4 = Obj.magic cells2 in HxArray.copy __array_receiver_4) in (
-      (Obj.magic self : cppmanagedfunctionplan_t).cells <- __assign_3;
-      __assign_3
+    ignore (let __assign_6 = Obj.magic (let __array_receiver_7 = Obj.magic cells2 in HxArray.copy __array_receiver_7) in (
+      (Obj.magic self : cppmanagedfunctionplan_t).cells <- __assign_6;
+      __assign_6
     ));
-    ignore (let __assign_5 = Obj.magic (let __array_receiver_6 = Obj.magic parameters2 in HxArray.copy __array_receiver_6) in (
-      (Obj.magic self : cppmanagedfunctionplan_t).parameters <- __assign_5;
-      __assign_5
+    ignore (let __assign_8 = Obj.magic (let __array_receiver_9 = Obj.magic parameters2 in HxArray.copy __array_receiver_9) in (
+      (Obj.magic self : cppmanagedfunctionplan_t).parameters <- __assign_8;
+      __assign_8
     ));
     ignore (if HxArray.length parameters2 <> HxArray.length (Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).abi)) ()) then HxType.hx_throw_typed_rtti (Obj.repr "managed closure parameters disagree with its signature") ["Dynamic"] else ());
-    let _g = ref 0 in let _g1 = HxArray.length parameters2 in while !_g < _g1 do ignore (let index = let __old_7 = !_g in let __new_8 = HxInt.add __old_7 1 in (
-      ignore (_g := __new_8);
-      __old_7
+    let _g = ref 0 in let _g1 = HxArray.length parameters2 in while !_g < _g1 do ignore (let index = let __old_10 = !_g in let __new_11 = HxInt.add __old_10 1 in (
+      ignore (_g := __new_11);
+      __old_10
     ) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if resolveType__local == Obj.magic (HxRuntime.hx_null) then let __assign_9 = Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic (let __array_read_receiver_10 = parameters2 in let __array_read_index_11 = index in HxArray.get (Obj.magic __array_read_receiver_10) __array_read_index_11) : TypedCaptureBinding.t).binding)) ()) in (
-        tempTyType := __assign_9;
-        __assign_9
-      ) else let __assign_12 = Obj.magic (let __nullable_function_15 = resolveType__local in let __nullable_argument_16 = Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic (let __array_read_receiver_13 = parameters2 in let __array_read_index_14 = index in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14) : TypedCaptureBinding.t).binding)) ()) in (let __nullable_callee_17 = __nullable_function_15 in if Obj.is_block __nullable_callee_17 && (Obj.tag __nullable_callee_17 = Obj.closure_tag || Obj.tag __nullable_callee_17 = Obj.infix_tag) then (Obj.obj __nullable_callee_17 : TyType.t -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_16) in (
+      ignore (if resolveType__local == Obj.magic (HxRuntime.hx_null) then let __assign_12 = Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic (let __array_read_receiver_13 = parameters2 in let __array_read_index_14 = index in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14) : TypedCaptureBinding.t).binding)) ()) in (
         tempTyType := __assign_12;
         __assign_12
+      ) else let __assign_15 = Obj.magic (let __nullable_function_18 = resolveType__local in let __nullable_argument_19 = Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic (let __array_read_receiver_16 = parameters2 in let __array_read_index_17 = index in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17) : TypedCaptureBinding.t).binding)) ()) in (let __nullable_callee_20 = __nullable_function_18 in if Obj.is_block __nullable_callee_20 && (Obj.tag __nullable_callee_20 = Obj.closure_tag || Obj.tag __nullable_callee_20 = Obj.infix_tag) then (Obj.obj __nullable_callee_20 : TyType.t -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_19) in (
+        tempTyType := __assign_15;
+        __assign_15
       ));
-      let bindingType = Obj.magic (!tempTyType) in let parameter = let __array_read_receiver_18 = Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).abi)) () in let __array_read_index_19 = index in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in let nullableEntry = HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_20 = TyType.getFunctionParameters (Obj.magic signature) () in let __array_read_index_21 = index in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21) "isOptional") && (let __enum_eq_left_22 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_23 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_22) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_23)) && TyType.getNullableInner (Obj.magic bindingType) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_24 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic bindingType) ())) () in let __string_eq_right_25 = TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) () in HxString.equals __string_eq_left_24 __string_eq_right_25) in if (Obj.magic (let __array_read_receiver_26 = parameters2 in let __array_read_index_27 = index in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27) : TypedCaptureBinding.t).slot <> index || (let __string_eq_left_28 = (Obj.magic (let __array_read_receiver_30 = parameters2 in let __array_read_index_31 = index in HxArray.get (Obj.magic __array_read_receiver_30) __array_read_index_31) : TypedCaptureBinding.t).functionIdentity in let __string_eq_right_29 = (Obj.magic facts2 : TypedCaptureFunction.t).identity in not (HxString.equals __string_eq_left_28 __string_eq_right_29)) || (let __enum_eq_left_32 = (Obj.magic (let __array_read_receiver_34 = parameters2 in let __array_read_index_35 = index in HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35) : TypedCaptureBinding.t).creation in let __enum_eq_right_33 = TypedCaptureBinding.FunctionEntry in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_32) != HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_33)) || (let __string_eq_left_36 = TyType.getSemanticKey (Obj.magic bindingType) () in let __string_eq_right_37 = TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) () in not (HxString.equals __string_eq_left_36 __string_eq_right_37)) && not (nullableEntry) then HxType.hx_throw_typed_rtti (Obj.repr "managed closure lacks exact ordered parameter identities") ["Dynamic"] else ()
+      let bindingType = Obj.magic (!tempTyType) in let parameter = let __array_read_receiver_21 = Backend_cpp_CppManagedClosureAbi.getParameters (Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).abi)) () in let __array_read_index_22 = index in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22 in let nullableEntry = HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_23 = TyType.getFunctionParameters (Obj.magic signature) () in let __array_read_index_24 = index in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24) "isOptional") && (let __enum_eq_left_25 = Obj.obj (HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (HxAnon.get parameter "storage")) in let __enum_eq_right_26 = Backend_cpp_CppManagedClosureAbi.RootedParameter in HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "backend.cpp.CppManagedParameterStorage" (Obj.repr __enum_eq_right_26)) && TyType.getNullableInner (Obj.magic bindingType) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_27 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic bindingType) ())) () in let __string_eq_right_28 = TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) () in HxString.equals __string_eq_left_27 __string_eq_right_28) in if (Obj.magic (let __array_read_receiver_29 = parameters2 in let __array_read_index_30 = index in HxArray.get (Obj.magic __array_read_receiver_29) __array_read_index_30) : TypedCaptureBinding.t).slot <> index || (let __string_eq_left_31 = (Obj.magic (let __array_read_receiver_33 = parameters2 in let __array_read_index_34 = index in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34) : TypedCaptureBinding.t).functionIdentity in let __string_eq_right_32 = (Obj.magic facts2 : TypedCaptureFunction.t).identity in not (HxString.equals __string_eq_left_31 __string_eq_right_32)) || (let __enum_eq_left_35 = (Obj.magic (let __array_read_receiver_37 = parameters2 in let __array_read_index_38 = index in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38) : TypedCaptureBinding.t).creation in let __enum_eq_right_36 = TypedCaptureBinding.FunctionEntry in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_35) != HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_36)) || (let __string_eq_left_39 = TyType.getSemanticKey (Obj.magic bindingType) () in let __string_eq_right_40 = TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get parameter "type"))) () in not (HxString.equals __string_eq_left_39 __string_eq_right_40)) && not (nullableEntry) then HxType.hx_throw_typed_rtti (Obj.repr "managed closure lacks exact ordered parameter identities") ["Dynamic"] else ()
     )) done
   )));
   self
@@ -324,9 +324,9 @@ let cppmanagedfunctionplan_create = fun facts2 cells2 signature parameters2 rece
 
 let cppmanagedfunctionplan___empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedFunctionPlan"; facts = Obj.magic HxRuntime.hx_null; abi = Obj.magic HxRuntime.hx_null; cells = Obj.magic HxRuntime.hx_null; parameters = Obj.magic HxRuntime.hx_null } : cppmanagedfunctionplan_t)
 
-let cppmanagedfunctionplan_getParameters = fun self () -> let __array_receiver_38 = Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).parameters) in HxArray.copy __array_receiver_38
+let cppmanagedfunctionplan_getParameters = fun self () -> let __array_receiver_41 = Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).parameters) in HxArray.copy __array_receiver_41
 
-let cppmanagedfunctionplan_getCells = fun self () -> let __array_receiver_39 = Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).cells) in HxArray.copy __array_receiver_39
+let cppmanagedfunctionplan_getCells = fun self () -> let __array_receiver_42 = Obj.magic ((Obj.magic self : cppmanagedfunctionplan_t).cells) in HxArray.copy __array_receiver_42
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: backend.cpp.CppManagedStoragePlan *)
@@ -344,40 +344,40 @@ let assertUninitializedLocal = fun self (binding : TyLocalBinding.t) -> ignore (
 )))
 
 let resolveType = fun self (hx_type : TyType.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if (Obj.magic self : t).application == Obj.magic (HxRuntime.hx_null) then let __assign_42 = Obj.magic hx_type in (
-    tempResult := __assign_42;
-    __assign_42
-  ) else let __assign_43 = Obj.magic (Backend_cpp_CppManagedFunctionApplication.resolveStorageType (Obj.magic ((Obj.magic self : t).application)) (Obj.magic hx_type)) in (
-    tempResult := __assign_43;
-    __assign_43
+  ignore (if (Obj.magic self : t).application == Obj.magic (HxRuntime.hx_null) then let __assign_48 = Obj.magic hx_type in (
+    tempResult := __assign_48;
+    __assign_48
+  ) else let __assign_49 = Obj.magic (Backend_cpp_CppManagedFunctionApplication.resolveStorageType (Obj.magic ((Obj.magic self : t).application)) (Obj.magic hx_type)) in (
+    tempResult := __assign_49;
+    __assign_49
   ));
   !tempResult
 )
 
 let resolveSemanticType = fun self (hx_type : TyType.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if (Obj.magic self : t).application == Obj.magic (HxRuntime.hx_null) then let __assign_44 = Obj.magic hx_type in (
-    tempResult := __assign_44;
-    __assign_44
-  ) else let __assign_45 = Obj.magic (Backend_cpp_CppManagedFunctionApplication.resolveType (Obj.magic ((Obj.magic self : t).application)) (Obj.magic hx_type)) in (
-    tempResult := __assign_45;
-    __assign_45
+  ignore (if (Obj.magic self : t).application == Obj.magic (HxRuntime.hx_null) then let __assign_50 = Obj.magic hx_type in (
+    tempResult := __assign_50;
+    __assign_50
+  ) else let __assign_51 = Obj.magic (Backend_cpp_CppManagedFunctionApplication.resolveType (Obj.magic ((Obj.magic self : t).application)) (Obj.magic hx_type)) in (
+    tempResult := __assign_51;
+    __assign_51
   ));
   !tempResult
 )
 
 let getCells = fun self () -> (
   ignore (assertCurrent (Obj.magic self) ());
-  let __obj_46 = (Obj.magic self : t).captures in (Obj.magic __obj_46 : Backend_cpp_CppManagedCaptureStorage.t).getCells (Obj.magic __obj_46) ()
+  let __obj_52 = (Obj.magic self : t).captures in (Obj.magic __obj_52 : Backend_cpp_CppManagedCaptureStorage.t).getCells (Obj.magic __obj_52) ()
 )
 
 let requireCell = fun self (binding : TyLocalBinding.t) -> (
   ignore (assertCurrent (Obj.magic self) ());
-  let __obj_64 = (Obj.magic self : t).captures in (Obj.magic __obj_64 : Backend_cpp_CppManagedCaptureStorage.t).requireCell (Obj.magic __obj_64) (Obj.magic binding)
+  let __obj_70 = (Obj.magic self : t).captures in (Obj.magic __obj_70 : Backend_cpp_CppManagedCaptureStorage.t).requireCell (Obj.magic __obj_70) (Obj.magic binding)
 )
 
 let requireAscribedClosure = fun self (expression : HxExpr.hxexpr) -> TypedBackendCaptureCatalog.requireAscribedClosure (Obj.magic ((Obj.magic self : t).catalog)) (Obj.magic expression)
 
-let requireClosure = fun self (expression : HxExpr.hxexpr) -> let __obj_65 = (Obj.magic self : t).captures in (Obj.magic __obj_65 : Backend_cpp_CppManagedCaptureStorage.t).requireClosure (Obj.magic __obj_65) (Obj.magic expression)
+let requireClosure = fun self (expression : HxExpr.hxexpr) -> let __obj_71 = (Obj.magic self : t).captures in (Obj.magic __obj_71 : Backend_cpp_CppManagedCaptureStorage.t).requireClosure (Obj.magic __obj_71) (Obj.magic expression)
 
 let requireFunction = fun self (owner : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (
   ignore (assertCurrent (Obj.magic self) ());
@@ -385,32 +385,32 @@ let requireFunction = fun self (owner : Backend_cpp_CppManagedFunctionOwner.cppm
     ignore (match owner with
       | Backend_cpp_CppManagedFunctionOwner.Root _p0 -> let _g = Obj.magic _p0 in let selected = Obj.magic _g in (
         ignore (if Obj.repr selected != Obj.repr ((Obj.magic self : t).projection) then HxType.hx_throw_typed_rtti (Obj.repr "managed root requires its exact projection object") ["Dynamic"] else ());
-        let __assign_40 = Obj.magic ((Obj.magic self : t).root) in (
-          tempResult := __assign_40;
-          __assign_40
+        let __assign_46 = Obj.magic ((Obj.magic self : t).root) in (
+          tempResult := __assign_46;
+          __assign_46
         )
       )
-      | Backend_cpp_CppManagedFunctionOwner.Closure _p0 -> let _g = Obj.magic _p0 in let expression = Obj.magic _g in let __assign_41 = Obj.magic (requireClosure (Obj.magic self) (Obj.magic expression)) in (
-        tempResult := __assign_41;
-        __assign_41
+      | Backend_cpp_CppManagedFunctionOwner.Closure _p0 -> let _g = Obj.magic _p0 in let expression = Obj.magic _g in let __assign_47 = Obj.magic (requireClosure (Obj.magic self) (Obj.magic expression)) in (
+        tempResult := __assign_47;
+        __assign_47
       ));
     !tempResult
   )
 )
 
-let getDeclarations = fun self (functionOwner : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> let owner = ((Obj.magic ((Obj.magic (requireFunction (Obj.magic self) (Obj.magic functionOwner)) : cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity : string) in let _g = Obj.magic (let __arr_47 = HxArray.create () in __arr_47) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCapturePlan.getBindings (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic ((Obj.magic self : t).catalog)) ())) ()) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_48 = _g2 in let __array_read_index_49 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in (
-    ignore (let __old_50 = !_g1 in let __new_51 = HxInt.add __old_50 1 in (
-      ignore (_g1 := __new_51);
-      __new_51
+let getDeclarations = fun self (functionOwner : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> let owner = ((Obj.magic ((Obj.magic (requireFunction (Obj.magic self) (Obj.magic functionOwner)) : cppmanagedfunctionplan_t).facts) : TypedCaptureFunction.t).identity : string) in let _g = Obj.magic (let __arr_53 = HxArray.create () in __arr_53) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCapturePlan.getBindings (Obj.magic (TypedBackendCaptureCatalog.getPlan (Obj.magic ((Obj.magic self : t).catalog)) ())) ()) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_54 = _g2 in let __array_read_index_55 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55) in (
+    ignore (let __old_56 = !_g1 in let __new_57 = HxInt.add __old_56 1 in (
+      ignore (_g1 := __new_57);
+      __new_57
     ));
-    if (let __string_eq_left_52 = (Obj.magic binding : TypedCaptureBinding.t).functionIdentity in let __string_eq_right_53 = owner in HxString.equals __string_eq_left_52 __string_eq_right_53) && ((let __enum_eq_left_54 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_55 = TypedCaptureBinding.Declaration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_54) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_55)) || (let __enum_eq_left_56 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_57 = TypedCaptureBinding.LoopIteration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_56) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_57)) || (let __enum_eq_left_58 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_59 = TypedCaptureBinding.CatchEntry in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_58) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_59)) || (let __enum_eq_left_60 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_61 = TypedCaptureBinding.PatternMatch in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_60) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_61))) then ignore (let __array_receiver_62 = Obj.magic _g in let __array_arg_0_63 = Obj.magic binding in HxArray.push __array_receiver_62 __array_arg_0_63) else ()
+    if (let __string_eq_left_58 = (Obj.magic binding : TypedCaptureBinding.t).functionIdentity in let __string_eq_right_59 = owner in HxString.equals __string_eq_left_58 __string_eq_right_59) && ((let __enum_eq_left_60 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_61 = TypedCaptureBinding.Declaration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_60) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_61)) || (let __enum_eq_left_62 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_63 = TypedCaptureBinding.LoopIteration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_62) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_63)) || (let __enum_eq_left_64 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_65 = TypedCaptureBinding.CatchEntry in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_64) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_65)) || (let __enum_eq_left_66 = (Obj.magic binding : TypedCaptureBinding.t).creation in let __enum_eq_right_67 = TypedCaptureBinding.PatternMatch in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_66) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_67))) then ignore (let __array_receiver_68 = Obj.magic _g in let __array_arg_0_69 = Obj.magic binding in HxArray.push __array_receiver_68 __array_arg_0_69) else ()
   )) done);
   _g
 )
 
 let create = fun projection2 classes application2 -> let self = let __hx_method_class = HxType.instance_marker "backend.cpp.CppManagedStoragePlan" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:cee3b319f1f9a4e119dbe9130f72b5e1958b361d2bbc2b7b2af65d87a0a18383" 7 (fun () -> [("method-dispatch:02c3961ec2ecc96f3f18db3de52ec2d336f18a7f46eb197a2f71482e4fadcd56", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (getCells __hx_method_self () : cppmanagedcellplan_t HxArray.t)))); ("method-dispatch:04af31523576da49f5ff81aeb908de1ebda48843a24452d9accae8937d007565", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireClosure __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:1e566c2552d4ad023babded5eadd949f2d2794d9da25d109570bf58eaa3515be", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (requireFunction __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:3de4b8555f6b8a163cb8bb60ebd0e959fc05b3629e94dbd2a41124496a3e3f8a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (assertUninitializedLocal __hx_method_self __hx_method_arg0 : unit)))); ("method-dispatch:473fb7bbf7fb5cbf5254cafe5b3075aed44a23e043ab0a3e6276422d536cc8f9", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (assertCurrent __hx_method_self () : unit)))); ("method-dispatch:6536af4f7ffe2dcc748958faaf49edbf47531bf45ed8b54a9862e584f59bb040", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:874a265d31a582feca3476cebc7c35a2d9ac6b86332142755ef7fd8ec5b3c0d1", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (requireCell __hx_method_self __hx_method_arg0 : cppmanagedcellplan_t)))); ("method-dispatch:cd3f0533e8441feaed3210ea0704ef2c1d7949e17f05be7dea62ac5c94254ecf", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveSemanticType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:d1075a320da5d5f1fc66f4d85b745fd3563139edb04ed94cf4332bffb8d14e2a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (getDeclarations __hx_method_self __hx_method_arg0 : TypedCaptureBinding.t HxArray.t)))); ("method-dispatch:f21b5ee8c40af910eaa68dbc982bb7b90e6c1f5a6934e398d8f5464ae328c945", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireAscribedClosure __hx_method_self __hx_method_arg0 : HxExpr.hxexpr))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:94fff65a1fc78c683f8ffd2e3c5255dabc761a44de4ca0fa99855af53ece6f5b" 7 (fun () -> [("method-dispatch:02c3961ec2ecc96f3f18db3de52ec2d336f18a7f46eb197a2f71482e4fadcd56", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (getCells __hx_method_self () : cppmanagedcellplan_t HxArray.t)))); ("method-dispatch:04af31523576da49f5ff81aeb908de1ebda48843a24452d9accae8937d007565", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireClosure __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:1e566c2552d4ad023babded5eadd949f2d2794d9da25d109570bf58eaa3515be", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (requireFunction __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:3de4b8555f6b8a163cb8bb60ebd0e959fc05b3629e94dbd2a41124496a3e3f8a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (assertUninitializedLocal __hx_method_self __hx_method_arg0 : unit)))); ("method-dispatch:473fb7bbf7fb5cbf5254cafe5b3075aed44a23e043ab0a3e6276422d536cc8f9", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (assertCurrent __hx_method_self () : unit)))); ("method-dispatch:6536af4f7ffe2dcc748958faaf49edbf47531bf45ed8b54a9862e584f59bb040", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:874a265d31a582feca3476cebc7c35a2d9ac6b86332142755ef7fd8ec5b3c0d1", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (requireCell __hx_method_self __hx_method_arg0 : cppmanagedcellplan_t)))); ("method-dispatch:cd3f0533e8441feaed3210ea0704ef2c1d7949e17f05be7dea62ac5c94254ecf", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveSemanticType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:d1075a320da5d5f1fc66f4d85b745fd3563139edb04ed94cf4332bffb8d14e2a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (getDeclarations __hx_method_self __hx_method_arg0 : TypedCaptureBinding.t HxArray.t)))); ("method-dispatch:f21b5ee8c40af910eaa68dbc982bb7b90e6c1f5a6934e398d8f5464ae328c945", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireAscribedClosure __hx_method_self __hx_method_arg0 : HxExpr.hxexpr))))]);
   ({ __hx_type = __hx_method_class; abstractReceiverType = Obj.magic HxRuntime.hx_null; projection = Obj.magic HxRuntime.hx_null; catalog = Obj.magic HxRuntime.hx_null; captures = Obj.magic HxRuntime.hx_null; root = Obj.magic HxRuntime.hx_null; application = Obj.magic HxRuntime.hx_null } : t)
 ) in (
   ignore (ignore ((
@@ -484,7 +484,7 @@ let create = fun projection2 classes application2 -> let self = let __hx_method_
                       tempMaybeCppManagedHiddenParameter := __assign_37;
                       __assign_37
                     ));
-                    let __assign_38 = Obj.magic (cppmanagedfunctionplan_create (Obj.magic rootFacts) (Obj.magic (let __arr_39 = HxArray.create () in __arr_39)) (Obj.magic callable) (Obj.magic rootParameters) (Obj.magic (!tempMaybeCppManagedHiddenParameter)) (Obj.repr (fun a0 -> resolveType self a0))) in (
+                    let __assign_38 = Obj.magic (let __ctor_arg_0_40 = Obj.magic rootFacts in let __ctor_arg_1_41 = Obj.magic (let __arr_39 = HxArray.create () in __arr_39) in let __ctor_arg_2_42 = Obj.magic callable in let __ctor_arg_3_43 = Obj.magic rootParameters in let __ctor_arg_4_44 = Obj.magic (!tempMaybeCppManagedHiddenParameter) in let __ctor_arg_5_45 = Obj.repr (fun a0 -> resolveType self a0) in cppmanagedfunctionplan_create __ctor_arg_0_40 __ctor_arg_1_41 __ctor_arg_2_42 __ctor_arg_3_43 __ctor_arg_4_44 __ctor_arg_5_45) in (
                       (Obj.magic self : t).root <- __assign_38;
                       __assign_38
                     )
@@ -501,7 +501,7 @@ let create = fun projection2 classes application2 -> let self = let __hx_method_
 )
 
 let __empty = fun () -> let __hx_method_class = HxType.instance_marker "backend.cpp.CppManagedStoragePlan" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:cee3b319f1f9a4e119dbe9130f72b5e1958b361d2bbc2b7b2af65d87a0a18383" 7 (fun () -> [("method-dispatch:02c3961ec2ecc96f3f18db3de52ec2d336f18a7f46eb197a2f71482e4fadcd56", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (getCells __hx_method_self () : cppmanagedcellplan_t HxArray.t)))); ("method-dispatch:04af31523576da49f5ff81aeb908de1ebda48843a24452d9accae8937d007565", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireClosure __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:1e566c2552d4ad023babded5eadd949f2d2794d9da25d109570bf58eaa3515be", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (requireFunction __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:3de4b8555f6b8a163cb8bb60ebd0e959fc05b3629e94dbd2a41124496a3e3f8a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (assertUninitializedLocal __hx_method_self __hx_method_arg0 : unit)))); ("method-dispatch:473fb7bbf7fb5cbf5254cafe5b3075aed44a23e043ab0a3e6276422d536cc8f9", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (assertCurrent __hx_method_self () : unit)))); ("method-dispatch:6536af4f7ffe2dcc748958faaf49edbf47531bf45ed8b54a9862e584f59bb040", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:874a265d31a582feca3476cebc7c35a2d9ac6b86332142755ef7fd8ec5b3c0d1", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (requireCell __hx_method_self __hx_method_arg0 : cppmanagedcellplan_t)))); ("method-dispatch:cd3f0533e8441feaed3210ea0704ef2c1d7949e17f05be7dea62ac5c94254ecf", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveSemanticType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:d1075a320da5d5f1fc66f4d85b745fd3563139edb04ed94cf4332bffb8d14e2a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (getDeclarations __hx_method_self __hx_method_arg0 : TypedCaptureBinding.t HxArray.t)))); ("method-dispatch:f21b5ee8c40af910eaa68dbc982bb7b90e6c1f5a6934e398d8f5464ae328c945", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireAscribedClosure __hx_method_self __hx_method_arg0 : HxExpr.hxexpr))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:94fff65a1fc78c683f8ffd2e3c5255dabc761a44de4ca0fa99855af53ece6f5b" 7 (fun () -> [("method-dispatch:02c3961ec2ecc96f3f18db3de52ec2d336f18a7f46eb197a2f71482e4fadcd56", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (getCells __hx_method_self () : cppmanagedcellplan_t HxArray.t)))); ("method-dispatch:04af31523576da49f5ff81aeb908de1ebda48843a24452d9accae8937d007565", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireClosure __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:1e566c2552d4ad023babded5eadd949f2d2794d9da25d109570bf58eaa3515be", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (requireFunction __hx_method_self __hx_method_arg0 : cppmanagedfunctionplan_t)))); ("method-dispatch:3de4b8555f6b8a163cb8bb60ebd0e959fc05b3629e94dbd2a41124496a3e3f8a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (assertUninitializedLocal __hx_method_self __hx_method_arg0 : unit)))); ("method-dispatch:473fb7bbf7fb5cbf5254cafe5b3075aed44a23e043ab0a3e6276422d536cc8f9", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (assertCurrent __hx_method_self () : unit)))); ("method-dispatch:6536af4f7ffe2dcc748958faaf49edbf47531bf45ed8b54a9862e584f59bb040", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:874a265d31a582feca3476cebc7c35a2d9ac6b86332142755ef7fd8ec5b3c0d1", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyLocalBinding.t) -> (requireCell __hx_method_self __hx_method_arg0 : cppmanagedcellplan_t)))); ("method-dispatch:cd3f0533e8441feaed3210ea0704ef2c1d7949e17f05be7dea62ac5c94254ecf", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : TyType.t) -> (resolveSemanticType __hx_method_self __hx_method_arg0 : TyType.t)))); ("method-dispatch:d1075a320da5d5f1fc66f4d85b745fd3563139edb04ed94cf4332bffb8d14e2a", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : Backend_cpp_CppManagedFunctionOwner.cppmanagedfunctionowner) -> (getDeclarations __hx_method_self __hx_method_arg0 : TypedCaptureBinding.t HxArray.t)))); ("method-dispatch:f21b5ee8c40af910eaa68dbc982bb7b90e6c1f5a6934e398d8f5464ae328c945", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : HxExpr.hxexpr) -> (requireAscribedClosure __hx_method_self __hx_method_arg0 : HxExpr.hxexpr))))]);
   ({ __hx_type = __hx_method_class; abstractReceiverType = Obj.magic HxRuntime.hx_null; projection = Obj.magic HxRuntime.hx_null; catalog = Obj.magic HxRuntime.hx_null; captures = Obj.magic HxRuntime.hx_null; root = Obj.magic HxRuntime.hx_null; application = Obj.magic HxRuntime.hx_null } : t)
 )
 end

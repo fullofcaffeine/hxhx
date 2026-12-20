@@ -10,22 +10,22 @@ let create = fun programRenderer2 programFacts2 moduleFacts2 plan2 -> let self =
   ignore (ignore ((
     ignore (if programRenderer2 == Obj.magic (HxRuntime.hx_null) || programFacts2 == Obj.magic (HxRuntime.hx_null) || moduleFacts2 == Obj.magic (HxRuntime.hx_null) || plan2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP function body renderer requires complete immutable facts") ["Dynamic"] else ());
     ignore (if (let __string_eq_left_1 = Backend_source_PhpProgramRenderFacts.getProgramRevision (Obj.magic programFacts2) () in let __string_eq_right_2 = Backend_source_PhpFunctionLoweringPlan.getProgramRevision (Obj.magic plan2) () in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) || (let __string_eq_left_3 = Backend_source_PhpModuleRenderFacts.getProgramRevision (Obj.magic moduleFacts2) () in let __string_eq_right_4 = Backend_source_PhpFunctionLoweringPlan.getProgramRevision (Obj.magic plan2) () in not (HxString.equals __string_eq_left_3 __string_eq_right_4)) || (let __string_eq_left_5 = Backend_source_PhpModuleRenderFacts.getModuleRevision (Obj.magic moduleFacts2) () in let __string_eq_right_6 = Backend_source_PhpFunctionLoweringPlan.getModuleRevision (Obj.magic plan2) () in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) || (let __string_eq_left_7 = Backend_source_PhpModuleRenderFacts.getModuleIdentity (Obj.magic moduleFacts2) () in let __string_eq_right_8 = Backend_source_PhpFunctionLoweringPlan.getModuleIdentity (Obj.magic plan2) () in not (HxString.equals __string_eq_left_7 __string_eq_right_8)) then HxType.hx_throw_typed_rtti (Obj.repr "PHP function body renderer received facts from different program or module revisions") ["Dynamic"] else ());
-    ignore (if (let __string_eq_left_9 = Backend_source_PhpProgramRenderFacts.getCanonicalIdentity (Obj.magic (Backend_source_PhpProgramBodyRenderer.getProgramFacts (Obj.magic programRenderer2) ())) () in let __string_eq_right_10 = Backend_source_PhpProgramRenderFacts.getCanonicalIdentity (Obj.magic programFacts2) () in not (HxString.equals __string_eq_left_9 __string_eq_right_10)) || (let __string_eq_left_11 = Backend_source_PhpModuleRenderFacts.getCanonicalIdentity (Obj.magic (Backend_source_PhpProgramBodyRenderer.requireModuleFacts (Obj.magic programRenderer2) (Backend_source_PhpModuleRenderFacts.getModuleIdentity (Obj.magic moduleFacts2) () : string))) () in let __string_eq_right_12 = Backend_source_PhpModuleRenderFacts.getCanonicalIdentity (Obj.magic moduleFacts2) () in not (HxString.equals __string_eq_left_11 __string_eq_right_12)) then HxType.hx_throw_typed_rtti (Obj.repr "PHP function body renderer received a program renderer from different sealed facts") ["Dynamic"] else ());
-    ignore (let __assign_13 = Obj.magic programRenderer2 in (
-      (Obj.magic self : t).programRenderer <- __assign_13;
-      __assign_13
-    ));
-    ignore (let __assign_14 = Obj.magic programFacts2 in (
-      (Obj.magic self : t).programFacts <- __assign_14;
-      __assign_14
-    ));
-    ignore (let __assign_15 = Obj.magic moduleFacts2 in (
-      (Obj.magic self : t).moduleFacts <- __assign_15;
+    ignore (if (let __string_eq_left_9 = Backend_source_PhpProgramRenderFacts.getCanonicalIdentity (Obj.magic (Backend_source_PhpProgramBodyRenderer.getProgramFacts (Obj.magic programRenderer2) ())) () in let __string_eq_right_10 = Backend_source_PhpProgramRenderFacts.getCanonicalIdentity (Obj.magic programFacts2) () in not (HxString.equals __string_eq_left_9 __string_eq_right_10)) || (let __string_eq_left_11 = Backend_source_PhpModuleRenderFacts.getCanonicalIdentity (Obj.magic (let __call_arg_0_13 = Obj.magic programRenderer2 in let __call_arg_1_14 = (Backend_source_PhpModuleRenderFacts.getModuleIdentity (Obj.magic moduleFacts2) () : string) in Backend_source_PhpProgramBodyRenderer.requireModuleFacts __call_arg_0_13 __call_arg_1_14)) () in let __string_eq_right_12 = Backend_source_PhpModuleRenderFacts.getCanonicalIdentity (Obj.magic moduleFacts2) () in not (HxString.equals __string_eq_left_11 __string_eq_right_12)) then HxType.hx_throw_typed_rtti (Obj.repr "PHP function body renderer received a program renderer from different sealed facts") ["Dynamic"] else ());
+    ignore (let __assign_15 = Obj.magic programRenderer2 in (
+      (Obj.magic self : t).programRenderer <- __assign_15;
       __assign_15
     ));
-    let __assign_16 = Obj.magic plan2 in (
-      (Obj.magic self : t).plan <- __assign_16;
+    ignore (let __assign_16 = Obj.magic programFacts2 in (
+      (Obj.magic self : t).programFacts <- __assign_16;
       __assign_16
+    ));
+    ignore (let __assign_17 = Obj.magic moduleFacts2 in (
+      (Obj.magic self : t).moduleFacts <- __assign_17;
+      __assign_17
+    ));
+    let __assign_18 = Obj.magic plan2 in (
+      (Obj.magic self : t).plan <- __assign_18;
+      __assign_18
     )
   )));
   self
@@ -92,10 +92,10 @@ let requireExactEnumConstructor = fun self (ownerIdentity : string) (modulePath 
 let findEnumOwnerIdentity = fun self (hx_type : TyType.t) -> Backend_source_PhpFunctionLoweringPlan.findEnumOwnerIdentity (Obj.magic ((Obj.magic self : t).plan)) (Obj.magic hx_type)
 
 let copyLocalTypeHints = fun self () -> let out = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (Backend_source_PhpFunctionLoweringPlan.copyLocals (Obj.magic ((Obj.magic self : t).plan)) ()) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let local = let __array_read_receiver_17 = _g1 in let __array_read_index_18 = !_g in HxArray.get (Obj.magic __array_read_receiver_17) __array_read_index_18 in (
-    ignore (let __old_19 = !_g in let __new_20 = HxInt.add __old_19 1 in (
-      ignore (_g := __new_20);
-      __new_20
+  ignore (while !_g < HxArray.length _g1 do ignore (let local = let __array_read_receiver_19 = _g1 in let __array_read_index_20 = !_g in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20 in (
+    ignore (let __old_21 = !_g in let __new_22 = HxInt.add __old_21 1 in (
+      ignore (_g := __new_22);
+      __new_22
     ));
     let key = (Obj.obj (HxAnon.get local "targetName") : string) in let value = (Obj.obj (HxAnon.get local "targetTypeHint") : string) in HxMap.set_string (Obj.magic out) (key : string) (value : string)
   )) done);

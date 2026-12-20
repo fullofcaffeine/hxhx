@@ -26,18 +26,18 @@ let create = fun input2 -> let self = ({ __hx_type = HxType.instance_marker "hxh
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.CompilerJsonParser"; input = HxString.hx_null_string; length = 0; index = 0 } : t)
 
-let skipWhitespace = fun self () -> ignore (ignore (try ignore (while (self : t).index < (self : t).length do ignore (let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_215 = s in let __string_argument_0_216 = index2 in HxString.charCodeAt __string_receiver_215 __string_argument_0_216 in (
-  ignore (if code == HxRuntime.hx_null then let __assign_217 = -1 in (
-    tempNumber := __assign_217;
-    __assign_217
-  ) else let __assign_218 = let __nullable_int_219 = code in if __nullable_int_219 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_219 in (
-    tempNumber := __assign_218;
-    __assign_218
+let skipWhitespace = fun self () -> ignore (ignore (try ignore (while (self : t).index < (self : t).length do ignore (let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_217 = s in let __string_argument_0_218 = index2 in HxString.charCodeAt __string_receiver_217 __string_argument_0_218 in (
+  ignore (if code == HxRuntime.hx_null then let __assign_219 = -1 in (
+    tempNumber := __assign_219;
+    __assign_219
+  ) else let __assign_220 = let __nullable_int_221 = code in if __nullable_int_221 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_221 in (
+    tempNumber := __assign_220;
+    __assign_220
   ));
   let code = !tempNumber in match code with
-    | 9 | 10 | 13 | 32 -> ignore (let __place_receiver_220 = self in let __place_old_221 = (__place_receiver_220 : t).index in let __place_new_222 = HxInt.add __place_old_221 1 in (
-      (__place_receiver_220 : t).index <- __place_new_222;
-      __place_old_221
+    | 9 | 10 | 13 | 32 -> ignore (let __place_receiver_222 = self in let __place_old_223 = (__place_receiver_222 : t).index in let __place_new_224 = HxInt.add __place_old_223 1 in (
+      (__place_receiver_222 : t).index <- __place_new_224;
+      __place_old_223
     ))
     | _ -> Stdlib.raise (HxRuntime.Hx_return_void)
 )) done) with
@@ -45,106 +45,106 @@ let skipWhitespace = fun self () -> ignore (ignore (try ignore (while (self : t)
 
 let isEof = fun self () -> (self : t).index >= (self : t).length
 
-let peekCode = fun self () -> let tempResult = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_224 = s in let __string_argument_0_225 = index2 in HxString.charCodeAt __string_receiver_224 __string_argument_0_225 in (
-  ignore (if code == HxRuntime.hx_null then let __assign_226 = -1 in (
-    tempResult := __assign_226;
-    __assign_226
-  ) else let __assign_227 = let __nullable_int_228 = code in if __nullable_int_228 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_228 in (
-    tempResult := __assign_227;
-    __assign_227
+let peekCode = fun self () -> let tempResult = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_226 = s in let __string_argument_0_227 = index2 in HxString.charCodeAt __string_receiver_226 __string_argument_0_227 in (
+  ignore (if code == HxRuntime.hx_null then let __assign_228 = -1 in (
+    tempResult := __assign_228;
+    __assign_228
+  ) else let __assign_229 = let __nullable_int_230 = code in if __nullable_int_230 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_230 in (
+    tempResult := __assign_229;
+    __assign_229
   ));
   !tempResult
 )
 
-let nextCode = fun self () -> let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_229 = s in let __string_argument_0_230 = index2 in HxString.charCodeAt __string_receiver_229 __string_argument_0_230 in (
-  ignore (if code == HxRuntime.hx_null then let __assign_231 = -1 in (
-    tempNumber := __assign_231;
-    __assign_231
-  ) else let __assign_232 = let __nullable_int_233 = code in if __nullable_int_233 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_233 in (
-    tempNumber := __assign_232;
-    __assign_232
+let nextCode = fun self () -> let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_231 = s in let __string_argument_0_232 = index2 in HxString.charCodeAt __string_receiver_231 __string_argument_0_232 in (
+  ignore (if code == HxRuntime.hx_null then let __assign_233 = -1 in (
+    tempNumber := __assign_233;
+    __assign_233
+  ) else let __assign_234 = let __nullable_int_235 = code in if __nullable_int_235 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_235 in (
+    tempNumber := __assign_234;
+    __assign_234
   ));
   let code = !tempNumber in (
-    ignore (let __place_receiver_234 = self in let __place_old_235 = (__place_receiver_234 : t).index in let __place_new_236 = HxInt.add __place_old_235 1 in (
-      (__place_receiver_234 : t).index <- __place_new_236;
-      __place_old_235
+    ignore (let __place_receiver_236 = self in let __place_old_237 = (__place_receiver_236 : t).index in let __place_new_238 = HxInt.add __place_old_237 1 in (
+      (__place_receiver_236 : t).index <- __place_new_238;
+      __place_old_237
     ));
     code
   )
 )
 
 let consumeIf = fun self (expected : int) -> (try let tempShortCircuit = ref (false : bool) in (
-  ignore (if (self : t).index >= (self : t).length then let __assign_237 = true in (
-    tempShortCircuit := __assign_237;
-    __assign_237
-  ) else let tempLeft = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_238 = s in let __string_argument_0_239 = index2 in HxString.charCodeAt __string_receiver_238 __string_argument_0_239 in (
-    ignore (if code == HxRuntime.hx_null then let __assign_240 = -1 in (
-      tempLeft := __assign_240;
-      __assign_240
-    ) else let __assign_241 = let __nullable_int_242 = code in if __nullable_int_242 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_242 in (
-      tempLeft := __assign_241;
-      __assign_241
-    ));
-    let __assign_243 = !tempLeft <> expected in (
-      tempShortCircuit := __assign_243;
+  ignore (if (self : t).index >= (self : t).length then let __assign_239 = true in (
+    tempShortCircuit := __assign_239;
+    __assign_239
+  ) else let tempLeft = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_240 = s in let __string_argument_0_241 = index2 in HxString.charCodeAt __string_receiver_240 __string_argument_0_241 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_242 = -1 in (
+      tempLeft := __assign_242;
+      __assign_242
+    ) else let __assign_243 = let __nullable_int_244 = code in if __nullable_int_244 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_244 in (
+      tempLeft := __assign_243;
       __assign_243
+    ));
+    let __assign_245 = !tempLeft <> expected in (
+      tempShortCircuit := __assign_245;
+      __assign_245
     )
   ));
   ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (let __place_receiver_244 = self in let __place_old_245 = (__place_receiver_244 : t).index in let __place_new_246 = HxInt.add __place_old_245 1 in (
-    (__place_receiver_244 : t).index <- __place_new_246;
-    __place_old_245
+  ignore (let __place_receiver_246 = self in let __place_old_247 = (__place_receiver_246 : t).index in let __place_new_248 = HxInt.add __place_old_247 1 in (
+    (__place_receiver_246 : t).index <- __place_new_248;
+    __place_old_247
   ));
   true
 ) with
-  | HxRuntime.Hx_return __ret_247 -> (Obj.obj __ret_247 : bool) : bool)
+  | HxRuntime.Hx_return __ret_249 -> (Obj.obj __ret_249 : bool) : bool)
 
-let fail = fun self (message : string) -> ignore (ignore (HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_260 = HxString.toStdString message in let __string_part_261 = " at position " in let __string_part_262 = string_of_int ((self : t).index) in (__string_part_260 ^ __string_part_261) ^ __string_part_262)) ["Dynamic"]))
+let fail = fun self (message : string) -> ignore (ignore (HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_262 = HxString.toStdString message in let __string_part_263 = " at position " in let __string_part_264 = string_of_int ((self : t).index) in (__string_part_262 ^ __string_part_263) ^ __string_part_264)) ["Dynamic"]))
 
 let parseUnicodeEscape = fun self () -> (let value = ref 0 in let _g = ref 0 in (
   ignore (while !_g < 4 do ignore ((
-    ignore (let __old_106 = !_g in let __new_107 = HxInt.add __old_106 1 in (
-      ignore (_g := __new_107);
-      __old_106
+    ignore (let __old_108 = !_g in let __new_109 = HxInt.add __old_108 1 in (
+      ignore (_g := __new_109);
+      __old_108
     ));
-    ignore (if (self : t).index >= (self : t).length then ignore (let __call_receiver_108 = self in let __call_arg_0_109 = "invalid unicode escape" in fail __call_receiver_108 __call_arg_0_109) else ());
-    let tempNumber = ref (0 : int) in let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_110 = s in let __string_argument_0_111 = index2 in HxString.charCodeAt __string_receiver_110 __string_argument_0_111 in (
-      ignore (if code == HxRuntime.hx_null then let __assign_112 = -1 in (
-        tempNumber1 := __assign_112;
-        __assign_112
-      ) else let __assign_113 = let __nullable_int_114 = code in if __nullable_int_114 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_114 in (
-        tempNumber1 := __assign_113;
-        __assign_113
+    ignore (if (self : t).index >= (self : t).length then ignore (let __call_receiver_110 = self in let __call_arg_0_111 = "invalid unicode escape" in fail __call_receiver_110 __call_arg_0_111) else ());
+    let tempNumber = ref (0 : int) in let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_112 = s in let __string_argument_0_113 = index2 in HxString.charCodeAt __string_receiver_112 __string_argument_0_113 in (
+      ignore (if code == HxRuntime.hx_null then let __assign_114 = -1 in (
+        tempNumber1 := __assign_114;
+        __assign_114
+      ) else let __assign_115 = let __nullable_int_116 = code in if __nullable_int_116 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_116 in (
+        tempNumber1 := __assign_115;
+        __assign_115
       ));
       let code = !tempNumber1 in (
-        ignore (let __place_receiver_115 = self in let __place_old_116 = (__place_receiver_115 : t).index in let __place_new_117 = HxInt.add __place_old_116 1 in (
-          (__place_receiver_115 : t).index <- __place_new_117;
-          __place_old_116
+        ignore (let __place_receiver_117 = self in let __place_old_118 = (__place_receiver_117 : t).index in let __place_new_119 = HxInt.add __place_old_118 1 in (
+          (__place_receiver_117 : t).index <- __place_new_119;
+          __place_old_118
         ));
-        ignore (let __assign_118 = code in (
-          tempNumber := __assign_118;
-          __assign_118
+        ignore (let __assign_120 = code in (
+          tempNumber := __assign_120;
+          __assign_120
         ));
         let code = !tempNumber in let tempNumber2 = ref (0 : int) in (
-          ignore (let c = code in if c >= 48 && c <= 57 then let __assign_119 = HxInt.sub c 48 in (
-            tempNumber2 := __assign_119;
-            __assign_119
-          ) else let c2 = code in if c2 >= 97 && c2 <= 102 then let __assign_120 = HxInt.add (HxInt.sub c2 97) 10 in (
-            tempNumber2 := __assign_120;
-            __assign_120
-          ) else let c3 = code in if c3 >= 65 && c3 <= 70 then let __assign_121 = HxInt.add (HxInt.sub c3 65) 10 in (
+          ignore (let c = code in if c >= 48 && c <= 57 then let __assign_121 = HxInt.sub c 48 in (
             tempNumber2 := __assign_121;
             __assign_121
+          ) else let c2 = code in if c2 >= 97 && c2 <= 102 then let __assign_122 = HxInt.add (HxInt.sub c2 97) 10 in (
+            tempNumber2 := __assign_122;
+            __assign_122
+          ) else let c3 = code in if c3 >= 65 && c3 <= 70 then let __assign_123 = HxInt.add (HxInt.sub c3 65) 10 in (
+            tempNumber2 := __assign_123;
+            __assign_123
           ) else (
-            ignore (let __call_receiver_122 = self in let __call_arg_0_123 = "invalid unicode escape" in fail __call_receiver_122 __call_arg_0_123);
-            let __assign_124 = 0 in (
-              tempNumber2 := __assign_124;
-              __assign_124
+            ignore (let __call_receiver_124 = self in let __call_arg_0_125 = "invalid unicode escape" in fail __call_receiver_124 __call_arg_0_125);
+            let __assign_126 = 0 in (
+              tempNumber2 := __assign_126;
+              __assign_126
             )
           ));
-          let digit = !tempNumber2 in let __assign_125 = HxInt.logor (HxInt.shl (!value) 4) digit in (
-            value := __assign_125;
-            __assign_125
+          let digit = !tempNumber2 in let __assign_127 = HxInt.logor (HxInt.shl (!value) 4) digit in (
+            value := __assign_127;
+            __assign_127
           )
         )
       )
@@ -154,202 +154,202 @@ let parseUnicodeEscape = fun self () -> (let value = ref 0 in let _g = ref 0 in 
 ) : int)
 
 let parseDigits = fun self (requireAtLeastOne : bool) -> ignore (ignore (let count = ref 0 in (
-  ignore (try while (self : t).index < (self : t).length do ignore (let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_177 = s in let __string_argument_0_178 = index2 in HxString.charCodeAt __string_receiver_177 __string_argument_0_178 in (
-    ignore (if code == HxRuntime.hx_null then let __assign_179 = -1 in (
-      tempNumber := __assign_179;
-      __assign_179
-    ) else let __assign_180 = let __nullable_int_181 = code in if __nullable_int_181 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_181 in (
-      tempNumber := __assign_180;
-      __assign_180
+  ignore (try while (self : t).index < (self : t).length do ignore (let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_179 = s in let __string_argument_0_180 = index2 in HxString.charCodeAt __string_receiver_179 __string_argument_0_180 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_181 = -1 in (
+      tempNumber := __assign_181;
+      __assign_181
+    ) else let __assign_182 = let __nullable_int_183 = code in if __nullable_int_183 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_183 in (
+      tempNumber := __assign_182;
+      __assign_182
     ));
     let code = !tempNumber in (
       ignore (if code < 48 || code > 57 then Stdlib.raise (HxRuntime.Hx_break) else ());
-      let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code2 = let __string_receiver_182 = s in let __string_argument_0_183 = index2 in HxString.charCodeAt __string_receiver_182 __string_argument_0_183 in (
-        ignore (if code2 == HxRuntime.hx_null then let __assign_184 = -1 in (
-          tempNumber1 := __assign_184;
-          __assign_184
-        ) else let __assign_185 = let __nullable_int_186 = code2 in if __nullable_int_186 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_186 in (
-          tempNumber1 := __assign_185;
-          __assign_185
+      let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code2 = let __string_receiver_184 = s in let __string_argument_0_185 = index2 in HxString.charCodeAt __string_receiver_184 __string_argument_0_185 in (
+        ignore (if code2 == HxRuntime.hx_null then let __assign_186 = -1 in (
+          tempNumber1 := __assign_186;
+          __assign_186
+        ) else let __assign_187 = let __nullable_int_188 = code2 in if __nullable_int_188 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_188 in (
+          tempNumber1 := __assign_187;
+          __assign_187
         ));
         ignore (!tempNumber1);
-        ignore (let __place_receiver_187 = self in let __place_old_188 = (__place_receiver_187 : t).index in let __place_new_189 = HxInt.add __place_old_188 1 in (
-          (__place_receiver_187 : t).index <- __place_new_189;
-          __place_old_188
+        ignore (let __place_receiver_189 = self in let __place_old_190 = (__place_receiver_189 : t).index in let __place_new_191 = HxInt.add __place_old_190 1 in (
+          (__place_receiver_189 : t).index <- __place_new_191;
+          __place_old_190
         ));
-        let __old_190 = !count in let __new_191 = HxInt.add __old_190 1 in (
-          ignore (count := __new_191);
-          __old_190
+        let __old_192 = !count in let __new_193 = HxInt.add __old_192 1 in (
+          ignore (count := __new_193);
+          __old_192
         )
       )
     )
   )) done with
     | HxRuntime.Hx_break -> ());
-  if requireAtLeastOne && !count = 0 then ignore (let __call_receiver_192 = self in let __call_arg_0_193 = "expected digit" in fail __call_receiver_192 __call_arg_0_193) else ()
+  if requireAtLeastOne && !count = 0 then ignore (let __call_receiver_194 = self in let __call_arg_0_195 = "expected digit" in fail __call_receiver_194 __call_arg_0_195) else ()
 )))
 
 let parseNumber = fun self () -> (try let start = (self : t).index in (
-  ignore (let __call_receiver_126 = self in let __call_arg_0_127 = 45 in consumeIf __call_receiver_126 __call_arg_0_127);
-  ignore (let __call_receiver_128 = self in let __call_arg_0_129 = false in parseDigits __call_receiver_128 __call_arg_0_129);
+  ignore (let __call_receiver_128 = self in let __call_arg_0_129 = 45 in consumeIf __call_receiver_128 __call_arg_0_129);
+  ignore (let __call_receiver_130 = self in let __call_arg_0_131 = false in parseDigits __call_receiver_130 __call_arg_0_131);
   let isFloat = ref false in (
-    ignore (if let __call_receiver_130 = self in let __call_arg_0_131 = 46 in consumeIf __call_receiver_130 __call_arg_0_131 then ignore ((
-      ignore (let __assign_132 = true in (
-        isFloat := __assign_132;
-        __assign_132
+    ignore (if let __call_receiver_132 = self in let __call_arg_0_133 = 46 in consumeIf __call_receiver_132 __call_arg_0_133 then ignore ((
+      ignore (let __assign_134 = true in (
+        isFloat := __assign_134;
+        __assign_134
       ));
-      let __call_receiver_133 = self in let __call_arg_0_134 = true in parseDigits __call_receiver_133 __call_arg_0_134
+      let __call_receiver_135 = self in let __call_arg_0_136 = true in parseDigits __call_receiver_135 __call_arg_0_136
     )) else ());
     let tempNumber = ref (0 : int) in (
-      ignore (if (self : t).index >= (self : t).length then let __assign_135 = -1 in (
-        tempNumber := __assign_135;
-        __assign_135
-      ) else let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_136 = s in let __string_argument_0_137 = index2 in HxString.charCodeAt __string_receiver_136 __string_argument_0_137 in if code == HxRuntime.hx_null then let __assign_138 = -1 in (
-        tempNumber := __assign_138;
-        __assign_138
-      ) else let __assign_139 = let __nullable_int_140 = code in if __nullable_int_140 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_140 in (
-        tempNumber := __assign_139;
-        __assign_139
+      ignore (if (self : t).index >= (self : t).length then let __assign_137 = -1 in (
+        tempNumber := __assign_137;
+        __assign_137
+      ) else let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_138 = s in let __string_argument_0_139 = index2 in HxString.charCodeAt __string_receiver_138 __string_argument_0_139 in if code == HxRuntime.hx_null then let __assign_140 = -1 in (
+        tempNumber := __assign_140;
+        __assign_140
+      ) else let __assign_141 = let __nullable_int_142 = code in if __nullable_int_142 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_142 in (
+        tempNumber := __assign_141;
+        __assign_141
       ));
       let exponentCode = !tempNumber in (
         ignore (if exponentCode = 101 || exponentCode = 69 then ignore ((
-          ignore (let __assign_141 = true in (
-            isFloat := __assign_141;
-            __assign_141
+          ignore (let __assign_143 = true in (
+            isFloat := __assign_143;
+            __assign_143
           ));
-          let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_142 = s in let __string_argument_0_143 = index2 in HxString.charCodeAt __string_receiver_142 __string_argument_0_143 in (
-            ignore (if code == HxRuntime.hx_null then let __assign_144 = -1 in (
-              tempNumber1 := __assign_144;
-              __assign_144
-            ) else let __assign_145 = let __nullable_int_146 = code in if __nullable_int_146 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_146 in (
-              tempNumber1 := __assign_145;
-              __assign_145
+          let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_144 = s in let __string_argument_0_145 = index2 in HxString.charCodeAt __string_receiver_144 __string_argument_0_145 in (
+            ignore (if code == HxRuntime.hx_null then let __assign_146 = -1 in (
+              tempNumber1 := __assign_146;
+              __assign_146
+            ) else let __assign_147 = let __nullable_int_148 = code in if __nullable_int_148 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_148 in (
+              tempNumber1 := __assign_147;
+              __assign_147
             ));
             ignore (!tempNumber1);
-            ignore (let __place_receiver_147 = self in let __place_old_148 = (__place_receiver_147 : t).index in let __place_new_149 = HxInt.add __place_old_148 1 in (
-              (__place_receiver_147 : t).index <- __place_new_149;
-              __place_old_148
+            ignore (let __place_receiver_149 = self in let __place_old_150 = (__place_receiver_149 : t).index in let __place_new_151 = HxInt.add __place_old_150 1 in (
+              (__place_receiver_149 : t).index <- __place_new_151;
+              __place_old_150
             ));
             let tempNumber2 = ref (0 : int) in (
-              ignore (if (self : t).index >= (self : t).length then let __assign_150 = -1 in (
-                tempNumber2 := __assign_150;
-                __assign_150
-              ) else let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_151 = s in let __string_argument_0_152 = index2 in HxString.charCodeAt __string_receiver_151 __string_argument_0_152 in if code == HxRuntime.hx_null then let __assign_153 = -1 in (
-                tempNumber2 := __assign_153;
-                __assign_153
-              ) else let __assign_154 = let __nullable_int_155 = code in if __nullable_int_155 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_155 in (
-                tempNumber2 := __assign_154;
-                __assign_154
+              ignore (if (self : t).index >= (self : t).length then let __assign_152 = -1 in (
+                tempNumber2 := __assign_152;
+                __assign_152
+              ) else let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_153 = s in let __string_argument_0_154 = index2 in HxString.charCodeAt __string_receiver_153 __string_argument_0_154 in if code == HxRuntime.hx_null then let __assign_155 = -1 in (
+                tempNumber2 := __assign_155;
+                __assign_155
+              ) else let __assign_156 = let __nullable_int_157 = code in if __nullable_int_157 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_157 in (
+                tempNumber2 := __assign_156;
+                __assign_156
               ));
               let signCode = !tempNumber2 in (
-                ignore (if signCode = 43 || signCode = 45 then ignore (let tempNumber3 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_156 = s in let __string_argument_0_157 = index2 in HxString.charCodeAt __string_receiver_156 __string_argument_0_157 in (
-                  ignore (if code == HxRuntime.hx_null then let __assign_158 = -1 in (
-                    tempNumber3 := __assign_158;
-                    __assign_158
-                  ) else let __assign_159 = let __nullable_int_160 = code in if __nullable_int_160 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_160 in (
-                    tempNumber3 := __assign_159;
-                    __assign_159
+                ignore (if signCode = 43 || signCode = 45 then ignore (let tempNumber3 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_158 = s in let __string_argument_0_159 = index2 in HxString.charCodeAt __string_receiver_158 __string_argument_0_159 in (
+                  ignore (if code == HxRuntime.hx_null then let __assign_160 = -1 in (
+                    tempNumber3 := __assign_160;
+                    __assign_160
+                  ) else let __assign_161 = let __nullable_int_162 = code in if __nullable_int_162 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_162 in (
+                    tempNumber3 := __assign_161;
+                    __assign_161
                   ));
                   let code = !tempNumber3 in (
-                    ignore (let __place_receiver_161 = self in let __place_old_162 = (__place_receiver_161 : t).index in let __place_new_163 = HxInt.add __place_old_162 1 in (
-                      (__place_receiver_161 : t).index <- __place_new_163;
-                      __place_old_162
+                    ignore (let __place_receiver_163 = self in let __place_old_164 = (__place_receiver_163 : t).index in let __place_new_165 = HxInt.add __place_old_164 1 in (
+                      (__place_receiver_163 : t).index <- __place_new_165;
+                      __place_old_164
                     ));
                     code
                   )
                 )) else ());
-                let __call_receiver_164 = self in let __call_arg_0_165 = true in parseDigits __call_receiver_164 __call_arg_0_165
+                let __call_receiver_166 = self in let __call_arg_0_167 = true in parseDigits __call_receiver_166 __call_arg_0_167
               )
             )
           )
         )) else ());
-        let token = (let __string_receiver_166 = (self : t).input in let __string_argument_0_167 = start in let __string_argument_1_168 = HxInt.sub ((self : t).index) start in HxString.substr __string_receiver_166 __string_argument_0_167 __string_argument_1_168 : string) in (
+        let token = (let __string_receiver_168 = (self : t).input in let __string_argument_0_169 = start in let __string_argument_1_170 = HxInt.sub ((self : t).index) start in HxString.substr __string_receiver_168 __string_argument_0_169 __string_argument_1_170 : string) in (
           ignore (if !isFloat then let parsedFloat = Std.parseFloat (token : string) in (
-            ignore (if Math.isNaN parsedFloat then ignore (let __call_receiver_169 = self in let __call_arg_0_170 = "invalid float literal" in fail __call_receiver_169 __call_arg_0_170) else ());
-            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_171 = parsedFloat in Hxhx_CompilerJsonValue.JsonFloat (Stdlib.Sys.opaque_identity __enum_arg_171))))
+            ignore (if Math.isNaN parsedFloat then ignore (let __call_receiver_171 = self in let __call_arg_0_172 = "invalid float literal" in fail __call_receiver_171 __call_arg_0_172) else ());
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_173 = parsedFloat in Hxhx_CompilerJsonValue.JsonFloat (Stdlib.Sys.opaque_identity __enum_arg_173))))
           ) else ());
           let parsedInt = Std.parseInt (token : string) in (
-            ignore (if parsedInt == HxRuntime.hx_null then ignore (let __call_receiver_172 = self in let __call_arg_0_173 = "invalid int literal" in fail __call_receiver_172 __call_arg_0_173) else ());
-            let __enum_arg_175 = let __nullable_int_174 = parsedInt in if __nullable_int_174 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_174 in Hxhx_CompilerJsonValue.JsonInt (Stdlib.Sys.opaque_identity __enum_arg_175)
+            ignore (if parsedInt == HxRuntime.hx_null then ignore (let __call_receiver_174 = self in let __call_arg_0_175 = "invalid int literal" in fail __call_receiver_174 __call_arg_0_175) else ());
+            let __enum_arg_177 = let __nullable_int_176 = parsedInt in if __nullable_int_176 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_176 in Hxhx_CompilerJsonValue.JsonInt (Stdlib.Sys.opaque_identity __enum_arg_177)
           )
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_176 -> (Obj.obj __ret_176 : Hxhx_CompilerJsonValue.compilerjsonvalue) : Hxhx_CompilerJsonValue.compilerjsonvalue)
+  | HxRuntime.Hx_return __ret_178 -> (Obj.obj __ret_178 : Hxhx_CompilerJsonValue.compilerjsonvalue) : Hxhx_CompilerJsonValue.compilerjsonvalue)
 
-let expectKeyword = fun self (keyword : string) -> ignore (ignore (let _g = ref 0 in let _g1 = let __string_receiver_194 = keyword in HxString.length __string_receiver_194 in while !_g < _g1 do ignore (let i = let __old_195 = !_g in let __new_196 = HxInt.add __old_195 1 in (
-  ignore (_g := __new_196);
-  __old_195
+let expectKeyword = fun self (keyword : string) -> ignore (ignore (let _g = ref 0 in let _g1 = let __string_receiver_196 = keyword in HxString.length __string_receiver_196 in while !_g < _g1 do ignore (let i = let __old_197 = !_g in let __new_198 = HxInt.add __old_197 1 in (
+  ignore (_g := __new_198);
+  __old_197
 ) in let tempShortCircuit = ref (false : bool) in (
-  ignore (if (self : t).index >= (self : t).length then let __assign_197 = true in (
-    tempShortCircuit := __assign_197;
-    __assign_197
-  ) else let tempLeft = ref (0 : int) in let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_198 = s in let __string_argument_0_199 = index2 in HxString.charCodeAt __string_receiver_198 __string_argument_0_199 in (
-    ignore (if code == HxRuntime.hx_null then let __assign_200 = -1 in (
-      tempNumber := __assign_200;
-      __assign_200
-    ) else let __assign_201 = let __nullable_int_202 = code in if __nullable_int_202 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_202 in (
-      tempNumber := __assign_201;
-      __assign_201
+  ignore (if (self : t).index >= (self : t).length then let __assign_199 = true in (
+    tempShortCircuit := __assign_199;
+    __assign_199
+  ) else let tempLeft = ref (0 : int) in let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_200 = s in let __string_argument_0_201 = index2 in HxString.charCodeAt __string_receiver_200 __string_argument_0_201 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_202 = -1 in (
+      tempNumber := __assign_202;
+      __assign_202
+    ) else let __assign_203 = let __nullable_int_204 = code in if __nullable_int_204 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_204 in (
+      tempNumber := __assign_203;
+      __assign_203
     ));
     let code = !tempNumber in (
-      ignore (let __place_receiver_203 = self in let __place_old_204 = (__place_receiver_203 : t).index in let __place_new_205 = HxInt.add __place_old_204 1 in (
-        (__place_receiver_203 : t).index <- __place_new_205;
-        __place_old_204
+      ignore (let __place_receiver_205 = self in let __place_old_206 = (__place_receiver_205 : t).index in let __place_new_207 = HxInt.add __place_old_206 1 in (
+        (__place_receiver_205 : t).index <- __place_new_207;
+        __place_old_206
       ));
-      ignore (let __assign_206 = code in (
-        tempLeft := __assign_206;
-        __assign_206
+      ignore (let __assign_208 = code in (
+        tempLeft := __assign_208;
+        __assign_208
       ));
-      let tempRight = ref (0 : int) in let code = let __string_receiver_207 = keyword in let __string_argument_0_208 = i in HxString.charCodeAt __string_receiver_207 __string_argument_0_208 in (
-        ignore (if code == HxRuntime.hx_null then let __assign_209 = -1 in (
-          tempRight := __assign_209;
-          __assign_209
-        ) else let __assign_210 = let __nullable_int_211 = code in if __nullable_int_211 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_211 in (
-          tempRight := __assign_210;
-          __assign_210
-        ));
-        let __assign_212 = !tempLeft <> !tempRight in (
-          tempShortCircuit := __assign_212;
+      let tempRight = ref (0 : int) in let code = let __string_receiver_209 = keyword in let __string_argument_0_210 = i in HxString.charCodeAt __string_receiver_209 __string_argument_0_210 in (
+        ignore (if code == HxRuntime.hx_null then let __assign_211 = -1 in (
+          tempRight := __assign_211;
+          __assign_211
+        ) else let __assign_212 = let __nullable_int_213 = code in if __nullable_int_213 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_213 in (
+          tempRight := __assign_212;
           __assign_212
+        ));
+        let __assign_214 = !tempLeft <> !tempRight in (
+          tempShortCircuit := __assign_214;
+          __assign_214
         )
       )
     )
   ));
-  if !tempShortCircuit then ignore (let __call_receiver_213 = self in let __call_arg_0_214 = "invalid keyword" in fail __call_receiver_213 __call_arg_0_214) else ()
+  if !tempShortCircuit then ignore (let __call_receiver_215 = self in let __call_arg_0_216 = "invalid keyword" in fail __call_receiver_215 __call_arg_0_216) else ()
 )) done))
 
 let expectCode = fun self (expected : int) -> ignore (ignore (let tempShortCircuit = ref (false : bool) in (
-  ignore (if (self : t).index >= (self : t).length then let __assign_248 = true in (
-    tempShortCircuit := __assign_248;
-    __assign_248
-  ) else let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_249 = s in let __string_argument_0_250 = index2 in HxString.charCodeAt __string_receiver_249 __string_argument_0_250 in (
-    ignore (if code == HxRuntime.hx_null then let __assign_251 = -1 in (
-      tempNumber := __assign_251;
-      __assign_251
-    ) else let __assign_252 = let __nullable_int_253 = code in if __nullable_int_253 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_253 in (
-      tempNumber := __assign_252;
-      __assign_252
+  ignore (if (self : t).index >= (self : t).length then let __assign_250 = true in (
+    tempShortCircuit := __assign_250;
+    __assign_250
+  ) else let tempNumber = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_251 = s in let __string_argument_0_252 = index2 in HxString.charCodeAt __string_receiver_251 __string_argument_0_252 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_253 = -1 in (
+      tempNumber := __assign_253;
+      __assign_253
+    ) else let __assign_254 = let __nullable_int_255 = code in if __nullable_int_255 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_255 in (
+      tempNumber := __assign_254;
+      __assign_254
     ));
     let code = !tempNumber in (
-      ignore (let __place_receiver_254 = self in let __place_old_255 = (__place_receiver_254 : t).index in let __place_new_256 = HxInt.add __place_old_255 1 in (
-        (__place_receiver_254 : t).index <- __place_new_256;
-        __place_old_255
+      ignore (let __place_receiver_256 = self in let __place_old_257 = (__place_receiver_256 : t).index in let __place_new_258 = HxInt.add __place_old_257 1 in (
+        (__place_receiver_256 : t).index <- __place_new_258;
+        __place_old_257
       ));
-      let tempLeft = code in let __assign_257 = tempLeft <> expected in (
-        tempShortCircuit := __assign_257;
-        __assign_257
+      let tempLeft = code in let __assign_259 = tempLeft <> expected in (
+        tempShortCircuit := __assign_259;
+        __assign_259
       )
     )
   ));
-  if !tempShortCircuit then ignore (let __call_receiver_258 = self in let __call_arg_0_259 = "unexpected token" in fail __call_receiver_258 __call_arg_0_259) else ()
+  if !tempShortCircuit then ignore (let __call_receiver_260 = self in let __call_arg_0_261 = "unexpected token" in fail __call_receiver_260 __call_arg_0_261) else ()
 )))
 
 let parseString = fun self () -> (try (
   ignore (let __call_receiver_77 = self in let __call_arg_0_78 = 34 in expectCode __call_receiver_77 __call_arg_0_78);
   let buffer = Obj.magic (StringBuf.create ()) in (
-    ignore (let rec __while_loop_104 = fun () -> (
+    ignore (let rec __while_loop_106 = fun () -> (
       ignore ((
         ignore (if (self : t).index >= (self : t).length then ignore (let __call_receiver_79 = self in let __call_arg_0_80 = "unclosed string literal" in fail __call_receiver_79 __call_arg_0_80) else ());
         let tempNumber = ref (0 : int) in let tempNumber1 = ref (0 : int) in let s = ((self : t).input : string) in let index2 = (self : t).index in let code = let __string_receiver_81 = s in let __string_argument_0_82 = index2 in HxString.charCodeAt __string_receiver_81 __string_argument_0_82 in (
@@ -397,7 +397,7 @@ let parseString = fun self () -> (try (
                       | 110 -> ignore (StringBuf.addChar (Obj.magic buffer) 10)
                       | 114 -> ignore (StringBuf.addChar (Obj.magic buffer) 13)
                       | 116 -> ignore (StringBuf.addChar (Obj.magic buffer) 9)
-                      | 117 -> ignore (StringBuf.addChar (Obj.magic buffer) (let __call_receiver_103 = self in parseUnicodeEscape __call_receiver_103 ()))
+                      | 117 -> ignore (let __call_arg_0_104 = Obj.magic buffer in let __call_arg_1_105 = let __call_receiver_103 = self in parseUnicodeEscape __call_receiver_103 () in StringBuf.addChar __call_arg_0_104 __call_arg_1_105)
                       | _ -> ignore (let __call_receiver_101 = self in let __call_arg_0_102 = "invalid escape sequence" in fail __call_receiver_101 __call_arg_0_102)
                   )
                 )
@@ -406,12 +406,12 @@ let parseString = fun self () -> (try (
           )
         )
       ));
-      __while_loop_104 ()
-    ) in __while_loop_104 ());
+      __while_loop_106 ()
+    ) in __while_loop_106 ());
     ""
   )
 ) with
-  | HxRuntime.Hx_return __ret_105 -> (Obj.obj __ret_105 : string) : string)
+  | HxRuntime.Hx_return __ret_107 -> (Obj.obj __ret_107 : string) : string)
 
 let rec parseValue = fun self () -> (try (
   ignore (if (self : t).index >= (self : t).length then ignore (let __call_receiver_12 = self in let __call_arg_0_13 = "unexpected EOF" in fail __call_receiver_12 __call_arg_0_13) else ());
@@ -493,4 +493,4 @@ let parseDocument = fun self () -> ((
   )
 ) : Hxhx_CompilerJsonValue.compilerjsonvalue)
 
-let parse = fun (content : string) -> (let __call_receiver_263 = create (content : string) in parseDocument __call_receiver_263 () : Hxhx_CompilerJsonValue.compilerjsonvalue)
+let parse = fun (content : string) -> (let __call_receiver_265 = create (content : string) in parseDocument __call_receiver_265 () : Hxhx_CompilerJsonValue.compilerjsonvalue)

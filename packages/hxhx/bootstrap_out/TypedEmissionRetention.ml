@@ -226,19 +226,19 @@ let apply = fun self (ownerProgram : MacroExpandedProgram.t) -> (try (
                       __assign_84
                     )) else ());
                     let tempTypedClass = ref (Obj.magic (HxRuntime.hx_null) : TypedClass.t) in (
-                      ignore (if classChanged then let __assign_85 = Obj.magic (TypedClass.withMembers (Obj.magic owner) (let __anon_86 = HxAnon.create () in (
+                      ignore (if classChanged then let __assign_85 = Obj.magic (let __call_arg_0_87 = Obj.magic owner in let __call_arg_1_88 = let __anon_86 = HxAnon.create () in (
                         ignore (HxAnon.set __anon_86 "functions" (Obj.repr retainedFunctions));
                         ignore (HxAnon.set __anon_86 "fields" (Obj.repr retainedFields));
                         ignore (HxAnon.set __anon_86 "initializers" (Obj.repr retainedInitializers));
                         __anon_86
-                      ))) in (
+                      ) in TypedClass.withMembers __call_arg_0_87 __call_arg_1_88) in (
                         tempTypedClass := __assign_85;
                         __assign_85
-                      ) else let __assign_87 = Obj.magic owner in (
-                        tempTypedClass := __assign_87;
-                        __assign_87
+                      ) else let __assign_89 = Obj.magic owner in (
+                        tempTypedClass := __assign_89;
+                        __assign_89
                       ));
-                      let __array_receiver_88 = Obj.magic retainedClasses in let __array_arg_0_89 = Obj.magic (!tempTypedClass) in HxArray.push __array_receiver_88 __array_arg_0_89
+                      let __array_receiver_90 = Obj.magic retainedClasses in let __array_arg_0_91 = Obj.magic (!tempTypedClass) in HxArray.push __array_receiver_90 __array_arg_0_91
                     )
                   )
                 )
@@ -247,32 +247,32 @@ let apply = fun self (ownerProgram : MacroExpandedProgram.t) -> (try (
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
-        ignore (if !moduleChanged then ignore (let __assign_90 = true in (
-          changed := __assign_90;
-          __assign_90
+        ignore (if !moduleChanged then ignore (let __assign_92 = true in (
+          changed := __assign_92;
+          __assign_92
         )) else ());
         let tempTypedModule = ref (Obj.magic (HxRuntime.hx_null) : TypedModule.t) in (
-          ignore (if !moduleChanged then let __assign_91 = Obj.magic (TypedModule.withTypedClasses (Obj.magic hx_module) (Obj.magic retainedClasses)) in (
-            tempTypedModule := __assign_91;
-            __assign_91
-          ) else let __assign_92 = Obj.magic hx_module in (
-            tempTypedModule := __assign_92;
-            __assign_92
+          ignore (if !moduleChanged then let __assign_93 = Obj.magic (TypedModule.withTypedClasses (Obj.magic hx_module) (Obj.magic retainedClasses)) in (
+            tempTypedModule := __assign_93;
+            __assign_93
+          ) else let __assign_94 = Obj.magic hx_module in (
+            tempTypedModule := __assign_94;
+            __assign_94
           ));
-          let __array_receiver_93 = Obj.magic modules in let __array_arg_0_94 = Obj.magic (!tempTypedModule) in HxArray.push __array_receiver_93 __array_arg_0_94
+          let __array_receiver_95 = Obj.magic modules in let __array_arg_0_96 = Obj.magic (!tempTypedModule) in HxArray.push __array_receiver_95 __array_arg_0_96
         )
       )
     )) done);
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : MacroExpandedProgram.t) in (
-      ignore (if !changed then let __assign_95 = Obj.magic (MacroExpandedProgram.create (Obj.magic modules) ((Obj.magic ((Obj.magic self : t).program) : MacroExpandedProgram.t).macroMode) (Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic ((Obj.magic self : t).program)) ())) (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_95;
-        __assign_95
-      ) else let __assign_96 = Obj.magic ((Obj.magic self : t).program) in (
-        tempResult := __assign_96;
-        __assign_96
+      ignore (if !changed then let __assign_97 = Obj.magic (let __ctor_arg_0_98 = Obj.magic modules in let __ctor_arg_1_99 = (Obj.magic ((Obj.magic self : t).program) : MacroExpandedProgram.t).macroMode in let __ctor_arg_2_100 = Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic ((Obj.magic self : t).program)) ()) in let __ctor_arg_3_101 = Obj.magic (HxRuntime.hx_null) in MacroExpandedProgram.create __ctor_arg_0_98 __ctor_arg_1_99 __ctor_arg_2_100 __ctor_arg_3_101) in (
+        tempResult := __assign_97;
+        __assign_97
+      ) else let __assign_102 = Obj.magic ((Obj.magic self : t).program) in (
+        tempResult := __assign_102;
+        __assign_102
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_97 -> (Obj.obj __ret_97 : MacroExpandedProgram.t) : MacroExpandedProgram.t)
+  | HxRuntime.Hx_return __ret_103 -> (Obj.obj __ret_103 : MacroExpandedProgram.t) : MacroExpandedProgram.t)

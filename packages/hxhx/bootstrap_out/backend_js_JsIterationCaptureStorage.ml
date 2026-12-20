@@ -79,18 +79,18 @@ let isCaptured = fun self (name : string) -> (
 
 let captures = fun self (expression : HxExpr.hxexpr) -> (
   ignore (prepare (Obj.magic self) ());
-  let _g = Obj.magic (let __represented_array_32 = HxArray.create () in __represented_array_32) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCaptureFunction.getCaptures (Obj.magic (TypedBackendCaptureCatalog.require (Obj.magic (let __typed_function_33 = (Obj.magic self : t).catalog in let __typed_argument_34 = () in (let __callable_raw_35 = Obj.repr __typed_function_33 in if Obj.is_block __callable_raw_35 && (Obj.tag __callable_raw_35 = Obj.closure_tag || Obj.tag __callable_raw_35 = Obj.infix_tag) then __typed_function_33 else invalid_arg "Cannot call null") __typed_argument_34)) (Obj.magic expression))) ()) in (
-    ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_36 = _g2 in let __array_read_index_37 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
-      ignore (let __old_38 = !_g1 in let __new_39 = HxInt.add __old_38 1 in (
-        ignore (_g1 := __new_39);
-        __new_39
+  let _g = Obj.magic (let __represented_array_32 = HxArray.create () in __represented_array_32) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCaptureFunction.getCaptures (Obj.magic (let __call_arg_0_36 = Obj.magic (let __typed_function_33 = (Obj.magic self : t).catalog in let __typed_argument_34 = () in (let __callable_raw_35 = Obj.repr __typed_function_33 in if Obj.is_block __callable_raw_35 && (Obj.tag __callable_raw_35 = Obj.closure_tag || Obj.tag __callable_raw_35 = Obj.infix_tag) then __typed_function_33 else invalid_arg "Cannot call null") __typed_argument_34) in let __call_arg_1_37 = Obj.magic expression in TypedBackendCaptureCatalog.require __call_arg_0_36 __call_arg_1_37)) ()) in (
+    ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_38 = _g2 in let __array_read_index_39 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_38) __array_read_index_39) in (
+      ignore (let __old_40 = !_g1 in let __new_41 = HxInt.add __old_40 1 in (
+        ignore (_g1 := __new_41);
+        __new_41
       ));
       let name = (TypedBackendLocalCatalog.projectedName (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic binding) : string) in let tempBool = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).names) in (
-        ignore (let __assign_40 = HxMap.exists_string (Obj.magic _this) (name : string) in (
-          tempBool := __assign_40;
-          __assign_40
+        ignore (let __assign_42 = HxMap.exists_string (Obj.magic _this) (name : string) in (
+          tempBool := __assign_42;
+          __assign_42
         ));
-        if !tempBool then ignore (let __array_receiver_41 = Obj.magic _g in let __array_arg_0_42 = (name : string) in HxArray.push __array_receiver_41 __array_arg_0_42) else ()
+        if !tempBool then ignore (let __array_receiver_43 = Obj.magic _g in let __array_arg_0_44 = (name : string) in HxArray.push __array_receiver_43 __array_arg_0_44) else ()
       )
     )) done);
     _g

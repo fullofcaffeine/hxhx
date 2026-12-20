@@ -64,7 +64,7 @@ let fromProgram = fun program mainModuleId -> (
           )) with
             | HxRuntime.Hx_continue -> () done
         )) done);
-        Reflaxe_ocaml_target_OcamlTargetProgramRequest.create (CompilerTypedProgramRevision.getCanonicalIdentity (Obj.magic (MacroExpandedProgram.getTypedProgramRevision (Obj.magic program) ())) () : string) (mainModuleId : string) (Obj.magic declarations) (Obj.magic fieldInitializers) (Obj.magic functions)
+        let __ctor_arg_0_32 = (CompilerTypedProgramRevision.getCanonicalIdentity (Obj.magic (MacroExpandedProgram.getTypedProgramRevision (Obj.magic program) ())) () : string) in let __ctor_arg_1_33 = (mainModuleId : string) in let __ctor_arg_2_34 = Obj.magic declarations in let __ctor_arg_3_35 = Obj.magic fieldInitializers in let __ctor_arg_4_36 = Obj.magic functions in Reflaxe_ocaml_target_OcamlTargetProgramRequest.create __ctor_arg_0_32 __ctor_arg_1_33 __ctor_arg_2_34 __ctor_arg_3_35 __ctor_arg_4_36
       )
     )
   )

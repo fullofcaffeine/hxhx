@@ -19,4 +19,4 @@ let element = fun index receiver -> (try let actual = Obj.magic (TyAliasExpansio
 ) with
   | HxRuntime.Hx_return __ret_5 -> (Obj.obj __ret_5 : TyType.t) : TyType.t)
 
-let isClass = fun index receiver -> let actual = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic receiver)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic actual) ()) in identity != Obj.magic (HxRuntime.hx_null) && (let __isOfTypeValue_6 = Obj.repr (TyperIndex.getByFullName (Obj.magic index) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string)) in HxType.isOfType __isOfTypeValue_6 (HxType.class_ "TyClassInfo"))
+let isClass = fun index receiver -> let actual = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic receiver)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic actual) ()) in identity != Obj.magic (HxRuntime.hx_null) && (let __isOfTypeValue_8 = Obj.repr (let __call_arg_0_6 = Obj.magic index in let __call_arg_1_7 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_6 __call_arg_1_7) in HxType.isOfType __isOfTypeValue_8 (HxType.class_ "TyClassInfo"))

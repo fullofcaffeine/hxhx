@@ -87,10 +87,10 @@ let isEligible = fun cls typeParams -> (try (
   | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : bool) : bool)
 
 let isIdentifierChar = fun (ch : string) -> (try (
-  ignore (if ch == HxString.hx_null_string || (let __string_receiver_114 = ch in HxString.length __string_receiver_114) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let code = let __string_receiver_115 = ch in let __string_argument_0_116 = 0 in HxString.charCodeAt __string_receiver_115 __string_argument_0_116 in (let __nullable_117 = code in let __nullable_118 = 65 in if __nullable_117 == HxRuntime.hx_null then false else Obj.obj __nullable_117 >= __nullable_118) && (let __nullable_119 = code in let __nullable_120 = 90 in if __nullable_119 == HxRuntime.hx_null then false else Obj.obj __nullable_119 <= __nullable_120) || (let __nullable_121 = code in let __nullable_122 = 97 in if __nullable_121 == HxRuntime.hx_null then false else Obj.obj __nullable_121 >= __nullable_122) && (let __nullable_123 = code in let __nullable_124 = 122 in if __nullable_123 == HxRuntime.hx_null then false else Obj.obj __nullable_123 <= __nullable_124) || (let __nullable_125 = code in let __nullable_126 = 48 in if __nullable_125 == HxRuntime.hx_null then false else Obj.obj __nullable_125 >= __nullable_126) && (let __nullable_127 = code in let __nullable_128 = 57 in if __nullable_127 == HxRuntime.hx_null then false else Obj.obj __nullable_127 <= __nullable_128) || (let __string_eq_left_129 = ch in let __string_eq_right_130 = "_" in HxString.equals __string_eq_left_129 __string_eq_right_130)
+  ignore (if ch == HxString.hx_null_string || (let __string_receiver_116 = ch in HxString.length __string_receiver_116) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let code = let __string_receiver_117 = ch in let __string_argument_0_118 = 0 in HxString.charCodeAt __string_receiver_117 __string_argument_0_118 in (let __nullable_119 = code in let __nullable_120 = 65 in if __nullable_119 == HxRuntime.hx_null then false else Obj.obj __nullable_119 >= __nullable_120) && (let __nullable_121 = code in let __nullable_122 = 90 in if __nullable_121 == HxRuntime.hx_null then false else Obj.obj __nullable_121 <= __nullable_122) || (let __nullable_123 = code in let __nullable_124 = 97 in if __nullable_123 == HxRuntime.hx_null then false else Obj.obj __nullable_123 >= __nullable_124) && (let __nullable_125 = code in let __nullable_126 = 122 in if __nullable_125 == HxRuntime.hx_null then false else Obj.obj __nullable_125 <= __nullable_126) || (let __nullable_127 = code in let __nullable_128 = 48 in if __nullable_127 == HxRuntime.hx_null then false else Obj.obj __nullable_127 >= __nullable_128) && (let __nullable_129 = code in let __nullable_130 = 57 in if __nullable_129 == HxRuntime.hx_null then false else Obj.obj __nullable_129 <= __nullable_130) || (let __string_eq_left_131 = ch in let __string_eq_right_132 = "_" in HxString.equals __string_eq_left_131 __string_eq_right_132)
 ) with
-  | HxRuntime.Hx_return __ret_131 -> (Obj.obj __ret_131 : bool) : bool)
+  | HxRuntime.Hx_return __ret_133 -> (Obj.obj __ret_133 : bool) : bool)
 
 let replaceTypeParamToken = fun (typeHint : string) (param : string) (replacement : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
   ignore (if param == HxString.hx_null_string then let __assign_89 = ("" : string) in (
@@ -107,17 +107,17 @@ let replaceTypeParamToken = fun (typeHint : string) (param : string) (replacemen
         ignore (StringBuf.add (Obj.magic out) (Obj.repr replacement));
         i := HxInt.add (!i) (let __string_receiver_108 = clean in HxString.length __string_receiver_108)
       )) else ignore ((
-        ignore (StringBuf.add (Obj.magic out) (Obj.repr (let __string_receiver_109 = typeHint in let __string_argument_0_110 = !i in HxString.charAt __string_receiver_109 __string_argument_0_110)));
-        let __old_111 = !i in let __new_112 = HxInt.add __old_111 1 in (
-          ignore (i := __new_112);
-          __old_111
+        ignore (let __call_arg_0_111 = Obj.magic out in let __call_arg_1_112 = Obj.repr (let __string_receiver_109 = typeHint in let __string_argument_0_110 = !i in HxString.charAt __string_receiver_109 __string_argument_0_110) in StringBuf.add __call_arg_0_111 __call_arg_1_112);
+        let __old_113 = !i in let __new_114 = HxInt.add __old_113 1 in (
+          ignore (i := __new_114);
+          __old_113
         )
       ))) done);
       StringBuf.toString (Obj.magic out) ()
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_113 -> (Obj.obj __ret_113 : string) : string)
+  | HxRuntime.Hx_return __ret_115 -> (Obj.obj __ret_115 : string) : string)
 
 let substituteTypeParams = fun typeHint typeParams typeArgs -> let tempString = ref (HxString.hx_null_string : string) in (
   ignore (if typeHint == HxString.hx_null_string then let __assign_75 = ("" : string) in (

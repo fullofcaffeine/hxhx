@@ -107,9 +107,9 @@ let dependencyObservationEnabled = fun self () -> (Obj.magic self : t).dependenc
 
 let enableBaselineReport = fun self () -> ignore (ignore ((
   ignore (if (Obj.magic self : t).closed then HxType.hx_throw_typed_rtti (Obj.repr "compiler request context is already closed") ["Dynamic"] else ());
-  let __place_receiver_32 = self in let __place_rhs_33 = true in (
-    (__place_receiver_32 : t).baselineReportEnabled <- __place_rhs_33;
-    __place_rhs_33
+  let __place_receiver_34 = self in let __place_rhs_35 = true in (
+    (__place_receiver_34 : t).baselineReportEnabled <- __place_rhs_35;
+    __place_rhs_35
   )
 )))
 
@@ -117,13 +117,13 @@ let isCancelled = fun self () -> (Obj.magic self : t).cancellationReason != Obj.
 
 let registerCleanup = fun self (name : string) (action : unit -> unit) -> ignore (ignore ((
   ignore (if (Obj.magic self : t).closed then HxType.hx_throw_typed_rtti (Obj.repr "compiler request context is already closed") ["Dynamic"] else ());
-  ignore (if name == HxString.hx_null_string || (let __string_receiver_57 = let __call_arg_0_58 = name in StringTools.trim __call_arg_0_58 in HxString.length __string_receiver_57) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler request cleanup name is required") ["Dynamic"] else ());
+  ignore (if name == HxString.hx_null_string || (let __string_receiver_61 = let __call_arg_0_62 = name in StringTools.trim __call_arg_0_62 in HxString.length __string_receiver_61) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler request cleanup name is required") ["Dynamic"] else ());
   ignore (if action == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "compiler request cleanup action is required") ["Dynamic"] else ());
-  let __array_receiver_59 = Obj.magic ((Obj.magic self : t).cleanupActions) in let __array_arg_0_60 = let __anon_61 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_61 "name" (Obj.repr (let __call_arg_0_62 = name in StringTools.trim __call_arg_0_62)));
-    ignore (HxAnon.set __anon_61 "action" (Obj.repr action));
-    __anon_61
-  ) in HxArray.push __array_receiver_59 __array_arg_0_60
+  let __array_receiver_63 = Obj.magic ((Obj.magic self : t).cleanupActions) in let __array_arg_0_64 = let __anon_65 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_65 "name" (Obj.repr (let __call_arg_0_66 = name in StringTools.trim __call_arg_0_66)));
+    ignore (HxAnon.set __anon_65 "action" (Obj.repr action));
+    __anon_65
+  ) in HxArray.push __array_receiver_63 __array_arg_0_64
 )))
 
 let isClosed = fun self () -> (Obj.magic self : t).closed
@@ -132,7 +132,7 @@ let ensureOpen = fun self () -> ignore (ignore (if (Obj.magic self : t).closed t
 
 let recordDependencySnapshot = fun self (modules : TypedModule.t HxArray.t) (index : TyperIndex.t) (backendId : string) (defines : string HxMap.string_map) (macroFileDependencies : CompilerMacroFileDependencyObservation.t HxMap.string_map) -> ignore (ignore ((
   ignore (ensureOpen (Obj.magic self) ());
-  if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (Hxhx_CompilationServerDependencyRequest.record (Obj.magic ((Obj.magic self : t).dependencyRequest)) (Obj.magic (CompilerDependencyCollector.collect (Obj.magic modules) (Obj.magic index) (Obj.magic (CompilerProgramConfigurationObservation.fromTargetAndDefines (backendId : string) (Obj.magic defines))) (Obj.magic macroFileDependencies)))) else ()
+  if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_32 = Obj.magic ((Obj.magic self : t).dependencyRequest) in let __call_arg_1_33 = Obj.magic (CompilerDependencyCollector.collect (Obj.magic modules) (Obj.magic index) (Obj.magic (CompilerProgramConfigurationObservation.fromTargetAndDefines (backendId : string) (Obj.magic defines))) (Obj.magic macroFileDependencies)) in Hxhx_CompilationServerDependencyRequest.record __call_arg_0_32 __call_arg_1_33) else ()
 )))
 
 let requireDependencySnapshot = fun self () -> ignore (ignore ((
@@ -143,9 +143,9 @@ let requireDependencySnapshot = fun self () -> ignore (ignore ((
 let configureTimeoutMs = fun self (timeoutMs : int) -> ignore (ignore ((
   ignore (ensureOpen (Obj.magic self) ());
   ignore (if timeoutMs < 0 || timeoutMs > 86400000 then HxType.hx_throw_typed_rtti (Obj.repr "compiler request timeout is outside the supported range") ["Dynamic"] else ());
-  let __assign_34 = Obj.magic (Obj.repr ((Obj.magic self : t).startedAtSeconds +. float_of_int timeoutMs /. 1000.0)) in (
-    (Obj.magic self : t).deadlineAtSeconds <- __assign_34;
-    __assign_34
+  let __assign_36 = Obj.magic (Obj.repr ((Obj.magic self : t).startedAtSeconds +. float_of_int timeoutMs /. 1000.0)) in (
+    (Obj.magic self : t).deadlineAtSeconds <- __assign_36;
+    __assign_36
   )
 )))
 
@@ -154,270 +154,270 @@ let prepareOutput = fun self (outDir : string) (backendOutputDir : string) (outp
   ignore (if not ((Obj.magic self : t).isServerRequest) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Hxhx_CompilationRequestOutputPaths.direct (outDir : string) (backendOutputDir : string) (outputFileHint : string)))) else ());
   ignore (if (Obj.magic self : t).outputTransaction != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "compiler request output transaction is already prepared") ["Dynamic"] else ());
   let transaction = Obj.magic (Hxhx_CompilationRequestOutputTransaction.create ((Obj.magic self : t).requestId) (outDir : string) (backendOutputDir : string) (outputFileHint : string)) in (
-    ignore (let __assign_53 = Obj.magic transaction in (
-      (Obj.magic self : t).outputTransaction <- __assign_53;
-      __assign_53
+    ignore (let __assign_57 = Obj.magic transaction in (
+      (Obj.magic self : t).outputTransaction <- __assign_57;
+      __assign_57
     ));
     Hxhx_CompilationRequestOutputTransaction.outputPaths (Obj.magic transaction) ()
   )
 ) with
-  | HxRuntime.Hx_return __ret_54 -> (Obj.obj __ret_54 : Hxhx_CompilationRequestOutputPaths.t) : Hxhx_CompilationRequestOutputPaths.t)
+  | HxRuntime.Hx_return __ret_58 -> (Obj.obj __ret_58 : Hxhx_CompilationRequestOutputPaths.t) : Hxhx_CompilationRequestOutputPaths.t)
 
 let sealOutput = fun self (result : Backend_EmitResult.t) -> (try (
   ignore (ensureOpen (Obj.magic self) ());
   ignore (if (Obj.magic self : t).outputTransaction == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr result)) else ());
   ignore (if (Obj.magic self : t).stagedEmitResult != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "compiler request output is already sealed") ["Dynamic"] else ());
-  ignore (let __assign_55 = Obj.magic result in (
-    (Obj.magic self : t).stagedEmitResult <- __assign_55;
-    __assign_55
+  ignore (let __assign_59 = Obj.magic result in (
+    (Obj.magic self : t).stagedEmitResult <- __assign_59;
+    __assign_59
   ));
   Hxhx_CompilationRequestOutputTransaction.finalEmitResult (Obj.magic ((Obj.magic self : t).outputTransaction)) (Obj.magic result)
 ) with
-  | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : Backend_EmitResult.t) : Backend_EmitResult.t)
+  | HxRuntime.Hx_return __ret_60 -> (Obj.obj __ret_60 : Backend_EmitResult.t) : Backend_EmitResult.t)
 
 let reportCleanupFailure = fun self (name : string) (message : string) -> ignore (ignore ((
-  ignore (let __place_receiver_122 = self in let __place_rhs_123 = false in (
-    (__place_receiver_122 : t).cleanupSucceeded <- __place_rhs_123;
-    __place_rhs_123
+  ignore (let __place_receiver_137 = self in let __place_rhs_138 = false in (
+    (__place_receiver_137 : t).cleanupSucceeded <- __place_rhs_138;
+    __place_rhs_138
   ));
-  Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic self : t).output)) ((("hxhx(stage3): request cleanup failed [" ^ HxString.toStdString name) ^ "]: ") ^ HxString.toStdString message : string)
+  let __call_arg_0_139 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_140 = ((("hxhx(stage3): request cleanup failed [" ^ HxString.toStdString name) ^ "]: ") ^ HxString.toStdString message : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_139 __call_arg_1_140
 )))
 
 let recordActivePhase = fun self (now : float) -> ignore (ignore (let elapsed = Math.max (float_of_int 0) (now -. (Obj.magic self : t).activePhaseStartedAtSeconds) in let _this = Obj.magic ((Obj.magic self : t).phaseElapsedSeconds) in let key = ((Obj.magic self : t).activePhase : string) in let tempMaybeNumber = HxMap.get_string (Obj.magic _this) (key : string) in let previous = tempMaybeNumber in (
-  ignore (if previous == HxRuntime.hx_null then ignore (let __array_receiver_131 = Obj.magic ((Obj.magic self : t).phaseOrder) in let __array_arg_0_132 = ((Obj.magic self : t).activePhase : string) in HxArray.push __array_receiver_131 __array_arg_0_132) else ());
+  ignore (if previous == HxRuntime.hx_null then ignore (let __array_receiver_148 = Obj.magic ((Obj.magic self : t).phaseOrder) in let __array_arg_0_149 = ((Obj.magic self : t).activePhase : string) in HxArray.push __array_receiver_148 __array_arg_0_149) else ());
   let _this = Obj.magic ((Obj.magic self : t).phaseElapsedSeconds) in let key = ((Obj.magic self : t).activePhase : string) in let tempMaybeNumber1 = ref (HxRuntime.hx_null : Obj.t) in (
-    ignore (if previous == HxRuntime.hx_null then let __assign_133 = Obj.magic (Obj.repr 0.0) in (
-      tempMaybeNumber1 := __assign_133;
-      __assign_133
-    ) else let __assign_134 = Obj.magic previous in (
-      tempMaybeNumber1 := __assign_134;
-      __assign_134
+    ignore (if previous == HxRuntime.hx_null then let __assign_150 = Obj.magic (Obj.repr 0.0) in (
+      tempMaybeNumber1 := __assign_150;
+      __assign_150
+    ) else let __assign_151 = Obj.magic previous in (
+      tempMaybeNumber1 := __assign_151;
+      __assign_151
     ));
-    HxMap.set_string (Obj.magic _this) (key : string) ((let __nullable_float_135 = Obj.magic (!tempMaybeNumber1) in if __nullable_float_135 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_135 then float_of_int (Obj.obj __nullable_float_135) else Obj.obj __nullable_float_135) +. elapsed)
+    HxMap.set_string (Obj.magic _this) (key : string) ((let __nullable_float_152 = Obj.magic (!tempMaybeNumber1) in if __nullable_float_152 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_152 then float_of_int (Obj.obj __nullable_float_152) else Obj.obj __nullable_float_152) +. elapsed)
   )
 )))
 
 let finishActivePhase = fun self () -> ignore (ignore (let now = HxSys.time () in (
   ignore (recordActivePhase (Obj.magic self) now);
-  let __assign_130 = now in (
-    (Obj.magic self : t).activePhaseStartedAtSeconds <- __assign_130;
-    __assign_130
+  let __assign_147 = now in (
+    (Obj.magic self : t).activePhaseStartedAtSeconds <- __assign_147;
+    __assign_147
   )
 )))
 
 let emitBaselineReport = fun self () -> ignore (ignore (let elapsedMs = Stdlib.Int32.to_int (Stdlib.Int32.of_int (int_of_float (Math.max (float_of_int 0) ((HxSys.time () -. (Obj.magic self : t).startedAtSeconds) *. float_of_int 1000)))) in let sourceReport = Obj.magic (CompilerSourceProvider.report (Obj.magic ((Obj.magic self : t).sourceProvider)) ()) in (
-  ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_136 = "hxhx_server_report.request_id=" in let __string_part_137 = string_of_int ((Obj.magic self : t).requestId) in __string_part_136 ^ __string_part_137 : string));
+  ignore (let __call_arg_0_155 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_156 = (let __string_part_153 = "hxhx_server_report.request_id=" in let __string_part_154 = string_of_int ((Obj.magic self : t).requestId) in __string_part_153 ^ __string_part_154 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_155 __call_arg_1_156);
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if (Obj.magic self : t).isServerRequest then let __assign_138 = "1" in (
-      tempString := __assign_138;
-      __assign_138
-    ) else let __assign_139 = "0" in (
-      tempString := __assign_139;
-      __assign_139
+    ignore (if (Obj.magic self : t).isServerRequest then let __assign_157 = "1" in (
+      tempString := __assign_157;
+      __assign_157
+    ) else let __assign_158 = "0" in (
+      tempString := __assign_158;
+      __assign_158
     ));
-    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.server_request=" ^ HxString.toStdString (!tempString) : string));
+    ignore (let __call_arg_0_159 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_160 = ("hxhx_server_report.server_request=" ^ HxString.toStdString (!tempString) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_159 __call_arg_1_160);
     let tempString1 = ref (HxString.hx_null_string : string) in (
-      ignore (if (Obj.magic sourceReport : CompilerSourceProviderReport.t).cacheEnabled then let __assign_140 = "source-resolution-parser" in (
-        tempString1 := __assign_140;
-        __assign_140
-      ) else let __assign_141 = "disabled" in (
-        tempString1 := __assign_141;
-        __assign_141
+      ignore (if (Obj.magic sourceReport : CompilerSourceProviderReport.t).cacheEnabled then let __assign_161 = "source-resolution-parser" in (
+        tempString1 := __assign_161;
+        __assign_161
+      ) else let __assign_162 = "disabled" in (
+        tempString1 := __assign_162;
+        __assign_162
       ));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.semantic_cache=" ^ HxString.toStdString (!tempString1) : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_142 = "hxhx_server_report.semantic_cache_hits=" in let __string_part_143 = string_of_int (CompilerSourceProviderReport.totalHits (Obj.magic sourceReport) ()) in __string_part_142 ^ __string_part_143 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_144 = "hxhx_server_report.semantic_cache_misses=" in let __string_part_145 = string_of_int (CompilerSourceProviderReport.totalMisses (Obj.magic sourceReport) ()) in __string_part_144 ^ __string_part_145 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_146 = "hxhx_server_report.semantic_cache_entries=" in let __string_part_147 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).retainedEntries) in __string_part_146 ^ __string_part_147 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_148 = "hxhx_server_report.semantic_cache_bytes_estimate=" in let __string_part_149 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).retainedBytesEstimate) in __string_part_148 ^ __string_part_149 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_150 = "hxhx_server_report.source_hits=" in let __string_part_151 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceHits) in __string_part_150 ^ __string_part_151 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_152 = "hxhx_server_report.source_misses=" in let __string_part_153 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceMisses) in __string_part_152 ^ __string_part_153 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_154 = "hxhx_server_report.source_bytes_read=" in let __string_part_155 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceBytesRead) in __string_part_154 ^ __string_part_155 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_156 = "hxhx_server_report.resolution_hits=" in let __string_part_157 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).resolutionHits) in __string_part_156 ^ __string_part_157 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_158 = "hxhx_server_report.resolution_misses=" in let __string_part_159 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).resolutionMisses) in __string_part_158 ^ __string_part_159 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_160 = "hxhx_server_report.parser_hits=" in let __string_part_161 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).parserHits) in __string_part_160 ^ __string_part_161 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_162 = "hxhx_server_report.parser_misses=" in let __string_part_163 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).parserMisses) in __string_part_162 ^ __string_part_163 : string));
-      ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_164 = "hxhx_server_report.cache_evictions=" in let __string_part_165 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).evictions) in __string_part_164 ^ __string_part_165 : string));
+      ignore (let __call_arg_0_163 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_164 = ("hxhx_server_report.semantic_cache=" ^ HxString.toStdString (!tempString1) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_163 __call_arg_1_164);
+      ignore (let __call_arg_0_167 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_168 = (let __string_part_165 = "hxhx_server_report.semantic_cache_hits=" in let __string_part_166 = string_of_int (CompilerSourceProviderReport.totalHits (Obj.magic sourceReport) ()) in __string_part_165 ^ __string_part_166 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_167 __call_arg_1_168);
+      ignore (let __call_arg_0_171 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_172 = (let __string_part_169 = "hxhx_server_report.semantic_cache_misses=" in let __string_part_170 = string_of_int (CompilerSourceProviderReport.totalMisses (Obj.magic sourceReport) ()) in __string_part_169 ^ __string_part_170 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_171 __call_arg_1_172);
+      ignore (let __call_arg_0_175 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_176 = (let __string_part_173 = "hxhx_server_report.semantic_cache_entries=" in let __string_part_174 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).retainedEntries) in __string_part_173 ^ __string_part_174 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_175 __call_arg_1_176);
+      ignore (let __call_arg_0_179 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_180 = (let __string_part_177 = "hxhx_server_report.semantic_cache_bytes_estimate=" in let __string_part_178 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).retainedBytesEstimate) in __string_part_177 ^ __string_part_178 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_179 __call_arg_1_180);
+      ignore (let __call_arg_0_183 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_184 = (let __string_part_181 = "hxhx_server_report.source_hits=" in let __string_part_182 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceHits) in __string_part_181 ^ __string_part_182 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_183 __call_arg_1_184);
+      ignore (let __call_arg_0_187 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_188 = (let __string_part_185 = "hxhx_server_report.source_misses=" in let __string_part_186 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceMisses) in __string_part_185 ^ __string_part_186 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_187 __call_arg_1_188);
+      ignore (let __call_arg_0_191 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_192 = (let __string_part_189 = "hxhx_server_report.source_bytes_read=" in let __string_part_190 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).sourceBytesRead) in __string_part_189 ^ __string_part_190 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_191 __call_arg_1_192);
+      ignore (let __call_arg_0_195 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_196 = (let __string_part_193 = "hxhx_server_report.resolution_hits=" in let __string_part_194 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).resolutionHits) in __string_part_193 ^ __string_part_194 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_195 __call_arg_1_196);
+      ignore (let __call_arg_0_199 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_200 = (let __string_part_197 = "hxhx_server_report.resolution_misses=" in let __string_part_198 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).resolutionMisses) in __string_part_197 ^ __string_part_198 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_199 __call_arg_1_200);
+      ignore (let __call_arg_0_203 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_204 = (let __string_part_201 = "hxhx_server_report.parser_hits=" in let __string_part_202 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).parserHits) in __string_part_201 ^ __string_part_202 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_203 __call_arg_1_204);
+      ignore (let __call_arg_0_207 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_208 = (let __string_part_205 = "hxhx_server_report.parser_misses=" in let __string_part_206 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).parserMisses) in __string_part_205 ^ __string_part_206 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_207 __call_arg_1_208);
+      ignore (let __call_arg_0_211 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_212 = (let __string_part_209 = "hxhx_server_report.cache_evictions=" in let __string_part_210 = string_of_int ((Obj.magic sourceReport : CompilerSourceProviderReport.t).evictions) in __string_part_209 ^ __string_part_210 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_211 __call_arg_1_212);
       let tempCompilationServerDependencyReport = ref (Obj.magic (HxRuntime.hx_null) : Hxhx_CompilationServerDependencyReport.t) in (
-        ignore (if (Obj.magic self : t).dependencyRequest == Obj.magic (HxRuntime.hx_null) then let __assign_166 = Obj.magic (Hxhx_CompilationServerDependencyReport.create false) in (
-          tempCompilationServerDependencyReport := __assign_166;
-          __assign_166
-        ) else let __assign_167 = Obj.magic (Hxhx_CompilationServerDependencyRequest.report (Obj.magic ((Obj.magic self : t).dependencyRequest)) ()) in (
-          tempCompilationServerDependencyReport := __assign_167;
-          __assign_167
+        ignore (if (Obj.magic self : t).dependencyRequest == Obj.magic (HxRuntime.hx_null) then let __assign_213 = Obj.magic (Hxhx_CompilationServerDependencyReport.create false) in (
+          tempCompilationServerDependencyReport := __assign_213;
+          __assign_213
+        ) else let __assign_214 = Obj.magic (Hxhx_CompilationServerDependencyRequest.report (Obj.magic ((Obj.magic self : t).dependencyRequest)) ()) in (
+          tempCompilationServerDependencyReport := __assign_214;
+          __assign_214
         ));
         let dependencyReport = Obj.magic (!tempCompilationServerDependencyReport) in let tempString2 = ref (HxString.hx_null_string : string) in (
-          ignore (if (Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).enabled then let __assign_168 = "enabled" in (
-            tempString2 := __assign_168;
-            __assign_168
-          ) else let __assign_169 = "disabled" in (
-            tempString2 := __assign_169;
-            __assign_169
+          ignore (if (Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).enabled then let __assign_215 = "enabled" in (
+            tempString2 := __assign_215;
+            __assign_215
+          ) else let __assign_216 = "disabled" in (
+            tempString2 := __assign_216;
+            __assign_216
           ));
-          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.dependency_observation=" ^ HxString.toStdString (!tempString2) : string));
+          ignore (let __call_arg_0_217 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_218 = ("hxhx_server_report.dependency_observation=" ^ HxString.toStdString (!tempString2) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_217 __call_arg_1_218);
           let tempString3 = ref (HxString.hx_null_string : string) in (
-            ignore (if (Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).hasPrevious then let __assign_170 = "1" in (
-              tempString3 := __assign_170;
-              __assign_170
-            ) else let __assign_171 = "0" in (
-              tempString3 := __assign_171;
-              __assign_171
+            ignore (if (Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).hasPrevious then let __assign_219 = "1" in (
+              tempString3 := __assign_219;
+              __assign_219
+            ) else let __assign_220 = "0" in (
+              tempString3 := __assign_220;
+              __assign_220
             ));
-            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.dependency_previous_snapshot=" ^ HxString.toStdString (!tempString3) : string));
-            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_172 = "hxhx_server_report.dependency_modules=" in let __string_part_173 = string_of_int ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).moduleCount) in __string_part_172 ^ __string_part_173 : string));
-            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_174 = "hxhx_server_report.dependency_edges=" in let __string_part_175 = string_of_int ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).edgeCount) in __string_part_174 ^ __string_part_175 : string));
-            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_176 = "hxhx_server_report.dependency_snapshot=" in let __string_part_177 = HxString.toStdString ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).snapshotFingerprint) in __string_part_176 ^ __string_part_177 : string));
+            ignore (let __call_arg_0_221 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_222 = ("hxhx_server_report.dependency_previous_snapshot=" ^ HxString.toStdString (!tempString3) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_221 __call_arg_1_222);
+            ignore (let __call_arg_0_225 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_226 = (let __string_part_223 = "hxhx_server_report.dependency_modules=" in let __string_part_224 = string_of_int ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).moduleCount) in __string_part_223 ^ __string_part_224 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_225 __call_arg_1_226);
+            ignore (let __call_arg_0_229 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_230 = (let __string_part_227 = "hxhx_server_report.dependency_edges=" in let __string_part_228 = string_of_int ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).edgeCount) in __string_part_227 ^ __string_part_228 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_229 __call_arg_1_230);
+            ignore (let __call_arg_0_233 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_234 = (let __string_part_231 = "hxhx_server_report.dependency_snapshot=" in let __string_part_232 = HxString.toStdString ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).snapshotFingerprint) in __string_part_231 ^ __string_part_232 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_233 __call_arg_1_234);
             let dependencyComparison = Obj.magic ((Obj.magic dependencyReport : Hxhx_CompilationServerDependencyReport.t).comparison) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-              ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_178 = Obj.magic (let __represented_array_179 = HxArray.create () in __represented_array_179) in (
-                tempArray := __assign_178;
-                __assign_178
-              ) else let __assign_180 = Obj.magic (CompilerDependencyComparison.getProgramConfigurationChanges (Obj.magic dependencyComparison) ()) in (
-                tempArray := __assign_180;
-                __assign_180
+              ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_235 = Obj.magic (let __represented_array_236 = HxArray.create () in __represented_array_236) in (
+                tempArray := __assign_235;
+                __assign_235
+              ) else let __assign_237 = Obj.magic (CompilerDependencyComparison.getProgramConfigurationChanges (Obj.magic dependencyComparison) ()) in (
+                tempArray := __assign_237;
+                __assign_237
               ));
               let programConfigurationChanges = Obj.magic (!tempArray) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_181 = Obj.magic (let __represented_array_182 = HxArray.create () in __represented_array_182) in (
-                  tempArray1 := __assign_181;
-                  __assign_181
-                ) else let __assign_183 = Obj.magic (CompilerDependencyComparison.getSourceOriginChanges (Obj.magic dependencyComparison) ()) in (
-                  tempArray1 := __assign_183;
-                  __assign_183
+                ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_238 = Obj.magic (let __represented_array_239 = HxArray.create () in __represented_array_239) in (
+                  tempArray1 := __assign_238;
+                  __assign_238
+                ) else let __assign_240 = Obj.magic (CompilerDependencyComparison.getSourceOriginChanges (Obj.magic dependencyComparison) ()) in (
+                  tempArray1 := __assign_240;
+                  __assign_240
                 ));
                 let sourceOriginChanges = Obj.magic (!tempArray1) in let tempArray2 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                  ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_184 = Obj.magic (let __represented_array_185 = HxArray.create () in __represented_array_185) in (
-                    tempArray2 := __assign_184;
-                    __assign_184
-                  ) else let __assign_186 = Obj.magic (CompilerDependencyComparison.getConditionalCompilationChanges (Obj.magic dependencyComparison) ()) in (
-                    tempArray2 := __assign_186;
-                    __assign_186
+                  ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_241 = Obj.magic (let __represented_array_242 = HxArray.create () in __represented_array_242) in (
+                    tempArray2 := __assign_241;
+                    __assign_241
+                  ) else let __assign_243 = Obj.magic (CompilerDependencyComparison.getConditionalCompilationChanges (Obj.magic dependencyComparison) ()) in (
+                    tempArray2 := __assign_243;
+                    __assign_243
                   ));
                   let conditionalCompilationChanges = Obj.magic (!tempArray2) in let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                    ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_187 = Obj.magic (let __represented_array_188 = HxArray.create () in __represented_array_188) in (
-                      tempArray3 := __assign_187;
-                      __assign_187
-                    ) else let __assign_189 = Obj.magic (CompilerDependencyComparison.getGeneratedDeclarationChanges (Obj.magic dependencyComparison) ()) in (
-                      tempArray3 := __assign_189;
-                      __assign_189
+                    ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_244 = Obj.magic (let __represented_array_245 = HxArray.create () in __represented_array_245) in (
+                      tempArray3 := __assign_244;
+                      __assign_244
+                    ) else let __assign_246 = Obj.magic (CompilerDependencyComparison.getGeneratedDeclarationChanges (Obj.magic dependencyComparison) ()) in (
+                      tempArray3 := __assign_246;
+                      __assign_246
                     ));
                     let generatedDeclarationChanges = Obj.magic (!tempArray3) in let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                      ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_190 = Obj.magic (let __represented_array_191 = HxArray.create () in __represented_array_191) in (
-                        tempArray4 := __assign_190;
-                        __assign_190
-                      ) else let __assign_192 = Obj.magic (CompilerDependencyComparison.getMacroFileDependencyChanges (Obj.magic dependencyComparison) ()) in (
-                        tempArray4 := __assign_192;
-                        __assign_192
+                      ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_247 = Obj.magic (let __represented_array_248 = HxArray.create () in __represented_array_248) in (
+                        tempArray4 := __assign_247;
+                        __assign_247
+                      ) else let __assign_249 = Obj.magic (CompilerDependencyComparison.getMacroFileDependencyChanges (Obj.magic dependencyComparison) ()) in (
+                        tempArray4 := __assign_249;
+                        __assign_249
                       ));
                       let macroFileDependencyChanges = Obj.magic (!tempArray4) in let tempArray5 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                        ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_193 = Obj.magic (let __represented_array_194 = HxArray.create () in __represented_array_194) in (
-                          tempArray5 := __assign_193;
-                          __assign_193
-                        ) else let __assign_195 = Obj.magic (CompilerDependencyComparison.getPublicInterfaceChanges (Obj.magic dependencyComparison) ()) in (
-                          tempArray5 := __assign_195;
-                          __assign_195
+                        ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_250 = Obj.magic (let __represented_array_251 = HxArray.create () in __represented_array_251) in (
+                          tempArray5 := __assign_250;
+                          __assign_250
+                        ) else let __assign_252 = Obj.magic (CompilerDependencyComparison.getPublicInterfaceChanges (Obj.magic dependencyComparison) ()) in (
+                          tempArray5 := __assign_252;
+                          __assign_252
                         ));
                         let publicChanges = Obj.magic (!tempArray5) in let tempArray6 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                          ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_196 = Obj.magic (let __represented_array_197 = HxArray.create () in __represented_array_197) in (
-                            tempArray6 := __assign_196;
-                            __assign_196
-                          ) else let __assign_198 = Obj.magic (CompilerDependencyComparison.getImplementationChanges (Obj.magic dependencyComparison) ()) in (
-                            tempArray6 := __assign_198;
-                            __assign_198
+                          ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_253 = Obj.magic (let __represented_array_254 = HxArray.create () in __represented_array_254) in (
+                            tempArray6 := __assign_253;
+                            __assign_253
+                          ) else let __assign_255 = Obj.magic (CompilerDependencyComparison.getImplementationChanges (Obj.magic dependencyComparison) ()) in (
+                            tempArray6 := __assign_255;
+                            __assign_255
                           ));
                           let implementationChanges = Obj.magic (!tempArray6) in let tempArray7 = ref (Obj.magic (HxRuntime.hx_null) : CompilerDependencyInvalidation.t HxArray.t) in (
-                            ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_199 = Obj.magic (let __arr_200 = HxArray.create () in __arr_200) in (
-                              tempArray7 := __assign_199;
-                              __assign_199
-                            ) else let __assign_201 = Obj.magic (CompilerDependencyComparison.getInvalidations (Obj.magic dependencyComparison) ()) in (
-                              tempArray7 := __assign_201;
-                              __assign_201
+                            ignore (if dependencyComparison == Obj.magic (HxRuntime.hx_null) then let __assign_256 = Obj.magic (let __arr_257 = HxArray.create () in __arr_257) in (
+                              tempArray7 := __assign_256;
+                              __assign_256
+                            ) else let __assign_258 = Obj.magic (CompilerDependencyComparison.getInvalidations (Obj.magic dependencyComparison) ()) in (
+                              tempArray7 := __assign_258;
+                              __assign_258
                             ));
                             let invalidations = Obj.magic (!tempArray7) in (
-                              ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_202 = "hxhx_server_report.dependency_program_configuration_changes=" in let __string_part_203 = string_of_int (HxArray.length programConfigurationChanges) in __string_part_202 ^ __string_part_203 : string));
+                              ignore (let __call_arg_0_261 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_262 = (let __string_part_259 = "hxhx_server_report.dependency_program_configuration_changes=" in let __string_part_260 = string_of_int (HxArray.length programConfigurationChanges) in __string_part_259 ^ __string_part_260 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_261 __call_arg_1_262);
                               let _g = ref 0 in let _g1 = HxArray.length programConfigurationChanges in (
-                                ignore (while !_g < _g1 do ignore (let index = let __old_204 = !_g in let __new_205 = HxInt.add __old_204 1 in (
-                                  ignore (_g := __new_205);
-                                  __old_204
-                                ) in Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_208 = "hxhx_server_report.dependency_program_configuration_change[" in let __string_part_209 = string_of_int index in let __string_part_210 = "].name=" in let __string_part_211 = HxString.toStdString (let __array_read_receiver_206 = programConfigurationChanges in let __array_read_index_207 = index in HxArray.get (Obj.magic __array_read_receiver_206) __array_read_index_207) in ((__string_part_208 ^ __string_part_209) ^ __string_part_210) ^ __string_part_211 : string)) done);
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_212 = "hxhx_server_report.dependency_source_origin_changes=" in let __string_part_213 = string_of_int (HxArray.length sourceOriginChanges) in __string_part_212 ^ __string_part_213 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_214 = "hxhx_server_report.dependency_conditional_compilation_changes=" in let __string_part_215 = string_of_int (HxArray.length conditionalCompilationChanges) in __string_part_214 ^ __string_part_215 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_216 = "hxhx_server_report.dependency_generated_declaration_changes=" in let __string_part_217 = string_of_int (HxArray.length generatedDeclarationChanges) in __string_part_216 ^ __string_part_217 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_218 = "hxhx_server_report.dependency_macro_file_changes=" in let __string_part_219 = string_of_int (HxArray.length macroFileDependencyChanges) in __string_part_218 ^ __string_part_219 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_220 = "hxhx_server_report.dependency_public_changes=" in let __string_part_221 = string_of_int (HxArray.length publicChanges) in __string_part_220 ^ __string_part_221 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_222 = "hxhx_server_report.dependency_implementation_changes=" in let __string_part_223 = string_of_int (HxArray.length implementationChanges) in __string_part_222 ^ __string_part_223 : string));
-                                ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_224 = "hxhx_server_report.dependency_predicted_invalidations=" in let __string_part_225 = string_of_int (HxArray.length invalidations) in __string_part_224 ^ __string_part_225 : string));
+                                ignore (while !_g < _g1 do ignore (let index = let __old_263 = !_g in let __new_264 = HxInt.add __old_263 1 in (
+                                  ignore (_g := __new_264);
+                                  __old_263
+                                ) in let __call_arg_0_271 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_272 = (let __string_part_267 = "hxhx_server_report.dependency_program_configuration_change[" in let __string_part_268 = string_of_int index in let __string_part_269 = "].name=" in let __string_part_270 = HxString.toStdString (let __array_read_receiver_265 = programConfigurationChanges in let __array_read_index_266 = index in HxArray.get (Obj.magic __array_read_receiver_265) __array_read_index_266) in ((__string_part_267 ^ __string_part_268) ^ __string_part_269) ^ __string_part_270 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_271 __call_arg_1_272) done);
+                                ignore (let __call_arg_0_275 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_276 = (let __string_part_273 = "hxhx_server_report.dependency_source_origin_changes=" in let __string_part_274 = string_of_int (HxArray.length sourceOriginChanges) in __string_part_273 ^ __string_part_274 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_275 __call_arg_1_276);
+                                ignore (let __call_arg_0_279 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_280 = (let __string_part_277 = "hxhx_server_report.dependency_conditional_compilation_changes=" in let __string_part_278 = string_of_int (HxArray.length conditionalCompilationChanges) in __string_part_277 ^ __string_part_278 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_279 __call_arg_1_280);
+                                ignore (let __call_arg_0_283 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_284 = (let __string_part_281 = "hxhx_server_report.dependency_generated_declaration_changes=" in let __string_part_282 = string_of_int (HxArray.length generatedDeclarationChanges) in __string_part_281 ^ __string_part_282 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_283 __call_arg_1_284);
+                                ignore (let __call_arg_0_287 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_288 = (let __string_part_285 = "hxhx_server_report.dependency_macro_file_changes=" in let __string_part_286 = string_of_int (HxArray.length macroFileDependencyChanges) in __string_part_285 ^ __string_part_286 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_287 __call_arg_1_288);
+                                ignore (let __call_arg_0_291 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_292 = (let __string_part_289 = "hxhx_server_report.dependency_public_changes=" in let __string_part_290 = string_of_int (HxArray.length publicChanges) in __string_part_289 ^ __string_part_290 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_291 __call_arg_1_292);
+                                ignore (let __call_arg_0_295 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_296 = (let __string_part_293 = "hxhx_server_report.dependency_implementation_changes=" in let __string_part_294 = string_of_int (HxArray.length implementationChanges) in __string_part_293 ^ __string_part_294 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_295 __call_arg_1_296);
+                                ignore (let __call_arg_0_299 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_300 = (let __string_part_297 = "hxhx_server_report.dependency_predicted_invalidations=" in let __string_part_298 = string_of_int (HxArray.length invalidations) in __string_part_297 ^ __string_part_298 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_299 __call_arg_1_300);
                                 let _g = ref 0 in let _g1 = HxArray.length invalidations in (
-                                  ignore (while !_g < _g1 do ignore (let index = let __old_226 = !_g in let __new_227 = HxInt.add __old_226 1 in (
-                                    ignore (_g := __new_227);
-                                    __old_226
-                                  ) in let invalidation = Obj.magic (let __array_read_receiver_228 = invalidations in let __array_read_index_229 = index in HxArray.get (Obj.magic __array_read_receiver_228) __array_read_index_229) in (
-                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_230 = "hxhx_server_report.dependency_invalidation[" in let __string_part_231 = string_of_int index in let __string_part_232 = "].module=" in let __string_part_233 = HxString.toStdString ((Obj.magic invalidation : CompilerDependencyInvalidation.t).modulePath) in ((__string_part_230 ^ __string_part_231) ^ __string_part_232) ^ __string_part_233 : string));
-                                    Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_234 = "hxhx_server_report.dependency_invalidation[" in let __string_part_235 = string_of_int index in let __string_part_236 = "].reason=" in let __string_part_237 = HxString.toStdString (HxArray.join ((Obj.magic invalidation : CompilerDependencyInvalidation.t).reasonPath) " -> " (HxString.toStdString)) in ((__string_part_234 ^ __string_part_235) ^ __string_part_236) ^ __string_part_237 : string)
+                                  ignore (while !_g < _g1 do ignore (let index = let __old_301 = !_g in let __new_302 = HxInt.add __old_301 1 in (
+                                    ignore (_g := __new_302);
+                                    __old_301
+                                  ) in let invalidation = Obj.magic (let __array_read_receiver_303 = invalidations in let __array_read_index_304 = index in HxArray.get (Obj.magic __array_read_receiver_303) __array_read_index_304) in (
+                                    ignore (let __call_arg_0_309 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_310 = (let __string_part_305 = "hxhx_server_report.dependency_invalidation[" in let __string_part_306 = string_of_int index in let __string_part_307 = "].module=" in let __string_part_308 = HxString.toStdString ((Obj.magic invalidation : CompilerDependencyInvalidation.t).modulePath) in ((__string_part_305 ^ __string_part_306) ^ __string_part_307) ^ __string_part_308 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_309 __call_arg_1_310);
+                                    let __call_arg_0_315 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_316 = (let __string_part_311 = "hxhx_server_report.dependency_invalidation[" in let __string_part_312 = string_of_int index in let __string_part_313 = "].reason=" in let __string_part_314 = HxString.toStdString (HxArray.join ((Obj.magic invalidation : CompilerDependencyInvalidation.t).reasonPath) " -> " (HxString.toStdString)) in ((__string_part_311 ^ __string_part_312) ^ __string_part_313) ^ __string_part_314 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_315 __call_arg_1_316
                                   )) done);
                                   let missReasons = Obj.magic (CompilerSourceProviderReport.sortedMissReasons (Obj.magic sourceReport) ()) in (
-                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_238 = "hxhx_server_report.cache_miss_reason_count=" in let __string_part_239 = string_of_int (HxArray.length missReasons) in __string_part_238 ^ __string_part_239 : string));
+                                    ignore (let __call_arg_0_319 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_320 = (let __string_part_317 = "hxhx_server_report.cache_miss_reason_count=" in let __string_part_318 = string_of_int (HxArray.length missReasons) in __string_part_317 ^ __string_part_318 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_319 __call_arg_1_320);
                                     let _g = ref 0 in let _g1 = HxArray.length missReasons in (
-                                      ignore (while !_g < _g1 do ignore (let index = let __old_240 = !_g in let __new_241 = HxInt.add __old_240 1 in (
-                                        ignore (_g := __new_241);
-                                        __old_240
-                                      ) in let reason = (let __array_read_receiver_242 = missReasons in let __array_read_index_243 = index in HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243 : string) in (
-                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ((("hxhx_server_report.cache_miss_reason[" ^ string_of_int index) ^ "].name=") ^ HxString.toStdString reason : string));
-                                        Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_244 = "hxhx_server_report.cache_miss_reason[" in let __string_part_245 = string_of_int index in let __string_part_246 = "].count=" in let __string_part_247 = string_of_int (CompilerSourceProviderReport.missReasonCount (Obj.magic sourceReport) (reason : string)) in ((__string_part_244 ^ __string_part_245) ^ __string_part_246) ^ __string_part_247 : string)
+                                      ignore (while !_g < _g1 do ignore (let index = let __old_321 = !_g in let __new_322 = HxInt.add __old_321 1 in (
+                                        ignore (_g := __new_322);
+                                        __old_321
+                                      ) in let reason = (let __array_read_receiver_323 = missReasons in let __array_read_index_324 = index in HxArray.get (Obj.magic __array_read_receiver_323) __array_read_index_324 : string) in (
+                                        ignore (let __call_arg_0_325 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_326 = ((("hxhx_server_report.cache_miss_reason[" ^ string_of_int index) ^ "].name=") ^ HxString.toStdString reason : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_325 __call_arg_1_326);
+                                        let __call_arg_0_331 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_332 = (let __string_part_327 = "hxhx_server_report.cache_miss_reason[" in let __string_part_328 = string_of_int index in let __string_part_329 = "].count=" in let __string_part_330 = string_of_int (CompilerSourceProviderReport.missReasonCount (Obj.magic sourceReport) (reason : string)) in ((__string_part_327 ^ __string_part_328) ^ __string_part_329) ^ __string_part_330 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_331 __call_arg_1_332
                                       )) done);
                                       let tempString4 = ref (HxString.hx_null_string : string) in (
-                                        ignore (if isCancelled (Obj.magic self) () then let __assign_248 = "1" in (
-                                          tempString4 := __assign_248;
-                                          __assign_248
-                                        ) else let __assign_249 = "0" in (
-                                          tempString4 := __assign_249;
-                                          __assign_249
+                                        ignore (if isCancelled (Obj.magic self) () then let __assign_333 = "1" in (
+                                          tempString4 := __assign_333;
+                                          __assign_333
+                                        ) else let __assign_334 = "0" in (
+                                          tempString4 := __assign_334;
+                                          __assign_334
                                         ));
-                                        ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.cancelled=" ^ HxString.toStdString (!tempString4) : string));
+                                        ignore (let __call_arg_0_335 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_336 = ("hxhx_server_report.cancelled=" ^ HxString.toStdString (!tempString4) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_335 __call_arg_1_336);
                                         ignore (if (Obj.magic self : t).cancellationReason != Obj.magic (HxRuntime.hx_null) then ignore ((
-                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_250 = "hxhx_server_report.cancellation_reason=" in let __string_part_251 = HxString.toStdString ((Obj.magic self : t).cancellationReason) in __string_part_250 ^ __string_part_251 : string));
-                                          Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_252 = "hxhx_server_report.cancellation_stage=" in let __string_part_253 = HxString.toStdString ((Obj.magic self : t).cancellationStage) in __string_part_252 ^ __string_part_253 : string)
+                                          ignore (let __call_arg_0_339 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_340 = (let __string_part_337 = "hxhx_server_report.cancellation_reason=" in let __string_part_338 = HxString.toStdString ((Obj.magic self : t).cancellationReason) in __string_part_337 ^ __string_part_338 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_339 __call_arg_1_340);
+                                          let __call_arg_0_343 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_344 = (let __string_part_341 = "hxhx_server_report.cancellation_stage=" in let __string_part_342 = HxString.toStdString ((Obj.magic self : t).cancellationStage) in __string_part_341 ^ __string_part_342 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_343 __call_arg_1_344
                                         )) else ());
                                         let tempString5 = ref (HxString.hx_null_string : string) in (
-                                          ignore (if (Obj.magic self : t).outputTransaction == Obj.magic (HxRuntime.hx_null) then let __assign_254 = ("not_started" : string) in (
-                                            tempString5 := __assign_254;
-                                            __assign_254
-                                          ) else let __assign_255 = (Hxhx_CompilationRequestOutputTransaction.status (Obj.magic ((Obj.magic self : t).outputTransaction)) () : string) in (
-                                            tempString5 := __assign_255;
-                                            __assign_255
+                                          ignore (if (Obj.magic self : t).outputTransaction == Obj.magic (HxRuntime.hx_null) then let __assign_345 = ("not_started" : string) in (
+                                            tempString5 := __assign_345;
+                                            __assign_345
+                                          ) else let __assign_346 = (Hxhx_CompilationRequestOutputTransaction.status (Obj.magic ((Obj.magic self : t).outputTransaction)) () : string) in (
+                                            tempString5 := __assign_346;
+                                            __assign_346
                                           ));
-                                          ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.output_transaction=" ^ HxString.toStdString (!tempString5) : string));
+                                          ignore (let __call_arg_0_347 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_348 = ("hxhx_server_report.output_transaction=" ^ HxString.toStdString (!tempString5) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_347 __call_arg_1_348);
                                           let tempString6 = ref (HxString.hx_null_string : string) in (
-                                            ignore (if (Obj.magic self : t).cleanupSucceeded then let __assign_256 = "ok" in (
-                                              tempString6 := __assign_256;
-                                              __assign_256
-                                            ) else let __assign_257 = "failed" in (
-                                              tempString6 := __assign_257;
-                                              __assign_257
+                                            ignore (if (Obj.magic self : t).cleanupSucceeded then let __assign_349 = "ok" in (
+                                              tempString6 := __assign_349;
+                                              __assign_349
+                                            ) else let __assign_350 = "failed" in (
+                                              tempString6 := __assign_350;
+                                              __assign_350
                                             ));
-                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.cleanup=" ^ HxString.toStdString (!tempString6) : string));
-                                            ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_258 = "hxhx_server_report.phase_count=" in let __string_part_259 = string_of_int (HxArray.length ((Obj.magic self : t).phaseOrder)) in __string_part_258 ^ __string_part_259 : string));
+                                            ignore (let __call_arg_0_351 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_352 = ("hxhx_server_report.cleanup=" ^ HxString.toStdString (!tempString6) : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_351 __call_arg_1_352);
+                                            ignore (let __call_arg_0_355 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_356 = (let __string_part_353 = "hxhx_server_report.phase_count=" in let __string_part_354 = string_of_int (HxArray.length ((Obj.magic self : t).phaseOrder)) in __string_part_353 ^ __string_part_354 : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_355 __call_arg_1_356);
                                             let _g = ref 0 in let _g1 = HxArray.length ((Obj.magic self : t).phaseOrder) in (
-                                              ignore (while !_g < _g1 do ignore (let index = let __old_260 = !_g in let __new_261 = HxInt.add __old_260 1 in (
-                                                ignore (_g := __new_261);
-                                                __old_260
-                                              ) in let phase = (let __array_read_receiver_262 = (Obj.magic self : t).phaseOrder in let __array_read_index_263 = index in HxArray.get (Obj.magic __array_read_receiver_262) __array_read_index_263 : string) in let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).phaseElapsedSeconds) in (
-                                                ignore (let __assign_264 = Obj.magic (HxMap.get_string (Obj.magic _this) (phase : string)) in (
-                                                  tempMaybeNumber := __assign_264;
-                                                  __assign_264
+                                              ignore (while !_g < _g1 do ignore (let index = let __old_357 = !_g in let __new_358 = HxInt.add __old_357 1 in (
+                                                ignore (_g := __new_358);
+                                                __old_357
+                                              ) in let phase = (let __array_read_receiver_359 = (Obj.magic self : t).phaseOrder in let __array_read_index_360 = index in HxArray.get (Obj.magic __array_read_receiver_359) __array_read_index_360 : string) in let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).phaseElapsedSeconds) in (
+                                                ignore (let __assign_361 = Obj.magic (HxMap.get_string (Obj.magic _this) (phase : string)) in (
+                                                  tempMaybeNumber := __assign_361;
+                                                  __assign_361
                                                 ));
                                                 let seconds = Obj.magic (!tempMaybeNumber) in let tempMaybeNumber1 = ref (HxRuntime.hx_null : Obj.t) in (
-                                                  ignore (if seconds == HxRuntime.hx_null then let __assign_265 = Obj.magic (Obj.repr 0.0) in (
-                                                    tempMaybeNumber1 := __assign_265;
-                                                    __assign_265
-                                                  ) else let __assign_266 = Obj.magic seconds in (
-                                                    tempMaybeNumber1 := __assign_266;
-                                                    __assign_266
+                                                  ignore (if seconds == HxRuntime.hx_null then let __assign_362 = Obj.magic (Obj.repr 0.0) in (
+                                                    tempMaybeNumber1 := __assign_362;
+                                                    __assign_362
+                                                  ) else let __assign_363 = Obj.magic seconds in (
+                                                    tempMaybeNumber1 := __assign_363;
+                                                    __assign_363
                                                   ));
-                                                  let phaseMs = Stdlib.Int32.to_int (Stdlib.Int32.of_int (int_of_float (Math.max (float_of_int 0) ((let __nullable_float_267 = Obj.magic (!tempMaybeNumber1) in if __nullable_float_267 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_267 then float_of_int (Obj.obj __nullable_float_267) else Obj.obj __nullable_float_267) *. float_of_int 1000)))) in (
-                                                    ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ((("hxhx_server_report.phase[" ^ string_of_int index) ^ "].name=") ^ HxString.toStdString phase : string));
-                                                    Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ((("hxhx_server_report.phase[" ^ string_of_int index) ^ "].elapsed_ms=") ^ string_of_int phaseMs : string)
+                                                  let phaseMs = Stdlib.Int32.to_int (Stdlib.Int32.of_int (int_of_float (Math.max (float_of_int 0) ((let __nullable_float_364 = Obj.magic (!tempMaybeNumber1) in if __nullable_float_364 == HxRuntime.hx_null then 0. else if Obj.is_int __nullable_float_364 then float_of_int (Obj.obj __nullable_float_364) else Obj.obj __nullable_float_364) *. float_of_int 1000)))) in (
+                                                    ignore (let __call_arg_0_365 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_366 = ((("hxhx_server_report.phase[" ^ string_of_int index) ^ "].name=") ^ HxString.toStdString phase : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_365 __call_arg_1_366);
+                                                    let __call_arg_0_367 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_368 = ((("hxhx_server_report.phase[" ^ string_of_int index) ^ "].elapsed_ms=") ^ string_of_int phaseMs : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_367 __call_arg_1_368
                                                   )
                                                 )
                                               )) done);
-                                              Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic self : t).output)) ("hxhx_server_report.elapsed_ms=" ^ string_of_int elapsedMs : string)
+                                              let __call_arg_0_369 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_370 = ("hxhx_server_report.elapsed_ms=" ^ string_of_int elapsedMs : string) in Hxhx_CompilationRequestOutput.stdoutLine __call_arg_0_369 __call_arg_1_370
                                             )
                                           )
                                         )
@@ -448,18 +448,18 @@ let server = fun requestId2 sourceProvider2 dependencyRequest2 -> create request
 
 let normalizeLabel = fun (value : string) -> (try (
   ignore (if value == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  HxArray.join (let __string_receiver_268 = HxArray.join (let __string_receiver_270 = let __call_arg_0_272 = value in StringTools.trim __call_arg_0_272 in let __string_argument_0_271 = "\r" in HxString.split __string_receiver_270 __string_argument_0_271) " " (HxString.toStdString) in let __string_argument_0_269 = "\n" in HxString.split __string_receiver_268 __string_argument_0_269) " " (HxString.toStdString)
+  HxArray.join (let __string_receiver_371 = HxArray.join (let __string_receiver_373 = let __call_arg_0_375 = value in StringTools.trim __call_arg_0_375 in let __string_argument_0_374 = "\r" in HxString.split __string_receiver_373 __string_argument_0_374) " " (HxString.toStdString) in let __string_argument_0_372 = "\n" in HxString.split __string_receiver_371 __string_argument_0_372) " " (HxString.toStdString)
 ) with
-  | HxRuntime.Hx_return __ret_273 -> (Obj.obj __ret_273 : string) : string)
+  | HxRuntime.Hx_return __ret_376 -> (Obj.obj __ret_376 : string) : string)
 
 let requestCancellation = fun self (reason : string) -> ignore (ignore (try ignore ((
   ignore (ensureOpen (Obj.magic self) ());
   ignore (if (Obj.magic self : t).cancellationReason != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let normalized = let __call_arg_0_35 = reason in normalizeLabel __call_arg_0_35 in (
-    ignore (if (let __string_receiver_36 = normalized in HxString.length __string_receiver_36) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler request cancellation reason is required") ["Dynamic"] else ());
-    let __assign_37 = (normalized : string) in (
-      (Obj.magic self : t).cancellationReason <- __assign_37;
-      __assign_37
+  let normalized = let __call_arg_0_37 = reason in normalizeLabel __call_arg_0_37 in (
+    ignore (if (let __string_receiver_38 = normalized in HxString.length __string_receiver_38) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler request cancellation reason is required") ["Dynamic"] else ());
+    let __assign_39 = (normalized : string) in (
+      (Obj.magic self : t).cancellationReason <- __assign_39;
+      __assign_39
     )
   )
 )) with
@@ -467,21 +467,21 @@ let requestCancellation = fun self (reason : string) -> ignore (ignore (try igno
 
 let beginPhase = fun self (name : string) -> ignore (ignore (let now = HxSys.time () in (
   ignore (recordActivePhase (Obj.magic self) now);
-  let normalized = let __call_arg_0_124 = name in normalizeLabel __call_arg_0_124 in let tempRight = ref (HxString.hx_null_string : string) in (
-    ignore (if (let __string_receiver_125 = normalized in HxString.length __string_receiver_125) = 0 then let __assign_126 = "unspecified" in (
-      tempRight := __assign_126;
-      __assign_126
-    ) else let __assign_127 = normalized in (
-      tempRight := __assign_127;
-      __assign_127
+  let normalized = let __call_arg_0_141 = name in normalizeLabel __call_arg_0_141 in let tempRight = ref (HxString.hx_null_string : string) in (
+    ignore (if (let __string_receiver_142 = normalized in HxString.length __string_receiver_142) = 0 then let __assign_143 = "unspecified" in (
+      tempRight := __assign_143;
+      __assign_143
+    ) else let __assign_144 = normalized in (
+      tempRight := __assign_144;
+      __assign_144
     ));
-    ignore (let __assign_128 = (!tempRight : string) in (
-      (Obj.magic self : t).activePhase <- __assign_128;
-      __assign_128
+    ignore (let __assign_145 = (!tempRight : string) in (
+      (Obj.magic self : t).activePhase <- __assign_145;
+      __assign_145
     ));
-    let __assign_129 = now in (
-      (Obj.magic self : t).activePhaseStartedAtSeconds <- __assign_129;
-      __assign_129
+    let __assign_146 = now in (
+      (Obj.magic self : t).activePhaseStartedAtSeconds <- __assign_146;
+      __assign_146
     )
   )
 )))
@@ -489,207 +489,207 @@ let beginPhase = fun self (name : string) -> ignore (ignore (let now = HxSys.tim
 let checkpoint = fun self (stage : string) -> (try (
   ignore (ensureOpen (Obj.magic self) ());
   ignore (beginPhase (Obj.magic self) (stage : string));
-  ignore (if (Obj.magic self : t).cancellationReason == Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).deadlineAtSeconds != HxRuntime.hx_null && (let __nullable_39 = HxSys.time () in let __nullable_40 = (Obj.magic self : t).deadlineAtSeconds in if __nullable_40 == HxRuntime.hx_null then false else __nullable_39 >= Obj.obj __nullable_40) then ignore (requestCancellation (Obj.magic self) ("deadline-exceeded" : string)) else ());
+  ignore (if (Obj.magic self : t).cancellationReason == Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).deadlineAtSeconds != HxRuntime.hx_null && (let __nullable_41 = HxSys.time () in let __nullable_42 = (Obj.magic self : t).deadlineAtSeconds in if __nullable_42 == HxRuntime.hx_null then false else __nullable_41 >= Obj.obj __nullable_42) then ignore (requestCancellation (Obj.magic self) ("deadline-exceeded" : string)) else ());
   ignore (if (Obj.magic self : t).cancellationReason == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if (Obj.magic self : t).cancellationStage == Obj.magic (HxRuntime.hx_null) then ignore (let normalizedStage = let __call_arg_0_41 = stage in normalizeLabel __call_arg_0_41 in let tempRight = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if (let __string_receiver_42 = normalizedStage in HxString.length __string_receiver_42) = 0 then let __assign_43 = Obj.magic ("unspecified" : string) in (
-      tempRight := __assign_43;
-      __assign_43
-    ) else let __assign_44 = Obj.magic (normalizedStage : string) in (
-      tempRight := __assign_44;
-      __assign_44
-    ));
-    let __assign_45 = (!tempRight : string) in (
-      (Obj.magic self : t).cancellationStage <- __assign_45;
+  ignore (if (Obj.magic self : t).cancellationStage == Obj.magic (HxRuntime.hx_null) then ignore (let normalizedStage = let __call_arg_0_43 = stage in normalizeLabel __call_arg_0_43 in let tempRight = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if (let __string_receiver_44 = normalizedStage in HxString.length __string_receiver_44) = 0 then let __assign_45 = Obj.magic ("unspecified" : string) in (
+      tempRight := __assign_45;
       __assign_45
+    ) else let __assign_46 = Obj.magic (normalizedStage : string) in (
+      tempRight := __assign_46;
+      __assign_46
+    ));
+    let __assign_47 = (!tempRight : string) in (
+      (Obj.magic self : t).cancellationStage <- __assign_47;
+      __assign_47
     )
   )) else ());
   ignore (if not ((Obj.magic self : t).cancellationReported) then ignore ((
-    ignore (let __place_receiver_46 = self in let __place_rhs_47 = true in (
-      (__place_receiver_46 : t).cancellationReported <- __place_rhs_47;
-      __place_rhs_47
+    ignore (let __place_receiver_48 = self in let __place_rhs_49 = true in (
+      (__place_receiver_48 : t).cancellationReported <- __place_rhs_49;
+      __place_rhs_49
     ));
-    Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic self : t).output)) (let __string_part_48 = "hxhx(stage3): request cancelled [" in let __string_part_49 = HxString.toStdString ((Obj.magic self : t).cancellationReason) in let __string_part_50 = "] at " in let __string_part_51 = HxString.toStdString ((Obj.magic self : t).cancellationStage) in ((__string_part_48 ^ __string_part_49) ^ __string_part_50) ^ __string_part_51 : string)
+    let __call_arg_0_54 = Obj.magic ((Obj.magic self : t).output) in let __call_arg_1_55 = (let __string_part_50 = "hxhx(stage3): request cancelled [" in let __string_part_51 = HxString.toStdString ((Obj.magic self : t).cancellationReason) in let __string_part_52 = "] at " in let __string_part_53 = HxString.toStdString ((Obj.magic self : t).cancellationStage) in ((__string_part_50 ^ __string_part_51) ^ __string_part_52) ^ __string_part_53 : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_54 __call_arg_1_55
   )) else ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_52 -> (Obj.obj __ret_52 : bool) : bool)
+  | HxRuntime.Hx_return __ret_56 -> (Obj.obj __ret_56 : bool) : bool)
 
 let close = fun self (requestSucceeded : bool) -> let requestSucceeded = if Obj.repr requestSucceeded == HxRuntime.hx_null then true else requestSucceeded in (try (
   ignore (if (Obj.magic self : t).closed then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ((Obj.magic self : t).cleanupSucceeded))) else ());
   ignore (beginPhase (Obj.magic self) ("cleanup" : string));
-  ignore (let __place_receiver_63 = self in let __place_rhs_64 = true in (
-    (__place_receiver_63 : t).closed <- __place_rhs_64;
-    __place_rhs_64
+  ignore (let __place_receiver_67 = self in let __place_rhs_68 = true in (
+    (__place_receiver_67 : t).closed <- __place_rhs_68;
+    __place_rhs_68
   ));
   let index = ref (HxArray.length ((Obj.magic self : t).cleanupActions)) in (
     ignore (while !index > 0 do ignore ((
       ignore (index := HxInt.sub (!index) 1);
-      let cleanup = let __array_read_receiver_65 = (Obj.magic self : t).cleanupActions in let __array_read_index_66 = !index in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66 in try ignore (let __typed_function_74 = (Obj.obj (HxAnon.get cleanup "action") : unit -> _) in let __typed_argument_75 = () in (let __callable_raw_76 = Obj.repr __typed_function_74 in if Obj.is_block __callable_raw_76 && (Obj.tag __callable_raw_76 = Obj.closure_tag || Obj.tag __callable_raw_76 = Obj.infix_tag) then __typed_function_74 else invalid_arg "Cannot call null") __typed_argument_75) with
+      let cleanup = let __array_read_receiver_69 = (Obj.magic self : t).cleanupActions in let __array_read_index_70 = !index in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70 in try ignore (let __typed_function_81 = (Obj.obj (HxAnon.get cleanup "action") : unit -> _) in let __typed_argument_82 = () in (let __callable_raw_83 = Obj.repr __typed_function_81 in if Obj.is_block __callable_raw_83 && (Obj.tag __callable_raw_83 = Obj.closure_tag || Obj.tag __callable_raw_83 = Obj.infix_tag) then __typed_function_81 else invalid_arg "Cannot call null") __typed_argument_82) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_67 -> Stdlib.raise (HxRuntime.Hx_return __ret_67)
+        | HxRuntime.Hx_return __ret_74 -> Stdlib.raise (HxRuntime.Hx_return __ret_74)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_68, __exn_tags_69) -> let __exn_is_value_exn_70 = HxRuntime.tags_has __exn_tags_69 "haxe.ValueException" in let __exn_unwrapped_v_71 = if __exn_is_value_exn_70 then (Obj.obj __exn_v_68 : Haxe_ValueException.t).value else __exn_v_68 in let __exn_unwrapped_tags_72 = if __exn_is_value_exn_70 then HxType.tags_for_value __exn_unwrapped_v_71 else __exn_tags_69 in if true then let error = (if HxRuntime.tags_has __exn_tags_69 "haxe.Exception" then Obj.obj __exn_v_68 else Obj.magic (Haxe_ValueException.create __exn_v_68 (Obj.magic (HxRuntime.hx_null)) __exn_v_68) : Haxe_Exception.t) in (
+        | HxRuntime.Hx_exception (__exn_v_75, __exn_tags_76) -> let __exn_is_value_exn_77 = HxRuntime.tags_has __exn_tags_76 "haxe.ValueException" in let __exn_unwrapped_v_78 = if __exn_is_value_exn_77 then (Obj.obj __exn_v_75 : Haxe_ValueException.t).value else __exn_v_75 in let __exn_unwrapped_tags_79 = if __exn_is_value_exn_77 then HxType.tags_for_value __exn_unwrapped_v_78 else __exn_tags_76 in if true then let error = (if HxRuntime.tags_has __exn_tags_76 "haxe.Exception" then Obj.obj __exn_v_75 else Obj.magic (Haxe_ValueException.create __exn_v_75 (Obj.magic (HxRuntime.hx_null)) __exn_v_75) : Haxe_Exception.t) in (
           ignore error;
-          ignore (reportCleanupFailure (Obj.magic self) (Obj.obj (HxAnon.get cleanup "name") : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has __exn_unwrapped_tags_72 "String" then let error = (Obj.obj __exn_unwrapped_v_71 : string) in (
-          ignore error;
-          ignore (reportCleanupFailure (Obj.magic self) (Obj.obj (HxAnon.get cleanup "name") : string) (error : string))
-        ) else HxRuntime.hx_throw_typed __exn_v_68 __exn_tags_69
-        | __exn_73 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_73) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_73) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_73)) : Haxe_Exception.t) in (
-          ignore error;
-          ignore (reportCleanupFailure (Obj.magic self) (Obj.obj (HxAnon.get cleanup "name") : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_73) : string) in (
+          ignore (let __call_arg_0_71 = Obj.magic self in let __call_arg_1_72 = (Obj.obj (HxAnon.get cleanup "name") : string) in let __call_arg_2_73 = ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) in reportCleanupFailure __call_arg_0_71 __call_arg_1_72 __call_arg_2_73)
+        ) else if HxRuntime.tags_has __exn_unwrapped_tags_79 "String" then let error = (Obj.obj __exn_unwrapped_v_78 : string) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) (Obj.obj (HxAnon.get cleanup "name") : string) (error : string))
-        ) else Stdlib.raise (__exn_73)
+        ) else HxRuntime.hx_throw_typed __exn_v_75 __exn_tags_76
+        | __exn_80 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_80) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_80) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_80)) : Haxe_Exception.t) in (
+          ignore error;
+          ignore (let __call_arg_0_71 = Obj.magic self in let __call_arg_1_72 = (Obj.obj (HxAnon.get cleanup "name") : string) in let __call_arg_2_73 = ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) in reportCleanupFailure __call_arg_0_71 __call_arg_1_72 __call_arg_2_73)
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_80) : string) in (
+          ignore error;
+          ignore (reportCleanupFailure (Obj.magic self) (Obj.obj (HxAnon.get cleanup "name") : string) (error : string))
+        ) else Stdlib.raise (__exn_80)
     )) done);
-    ignore (let __array_receiver_77 = Obj.magic ((Obj.magic self : t).cleanupActions) in let __array_arg_0_78 = 0 in HxArray.resize __array_receiver_77 __array_arg_0_78);
-    ignore (try ignore (CompilerSourceProvider.prepareFinish (Obj.magic ((Obj.magic self : t).sourceProvider)) (requestSucceeded && (Obj.magic self : t).cleanupSucceeded)) with
-      | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-      | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_79 -> Stdlib.raise (HxRuntime.Hx_return __ret_79)
-      | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_80, __exn_tags_81) -> let __exn_is_value_exn_82 = HxRuntime.tags_has __exn_tags_81 "haxe.ValueException" in let __exn_unwrapped_v_83 = if __exn_is_value_exn_82 then (Obj.obj __exn_v_80 : Haxe_ValueException.t).value else __exn_v_80 in let __exn_unwrapped_tags_84 = if __exn_is_value_exn_82 then HxType.tags_for_value __exn_unwrapped_v_83 else __exn_tags_81 in if HxRuntime.tags_has __exn_unwrapped_tags_84 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_83) : Haxe_io_Error.error) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_81 "haxe.Exception" then Obj.obj __exn_v_80 else Obj.magic (Haxe_ValueException.create __exn_v_80 (Obj.magic (HxRuntime.hx_null)) __exn_v_80) : Haxe_Exception.t) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has __exn_unwrapped_tags_84 "String" then let error = (Obj.obj __exn_unwrapped_v_83 : string) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (error : string))
-      ) else HxRuntime.hx_throw_typed __exn_v_80 __exn_tags_81
-      | __exn_85 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_85)) : Haxe_io_Error.error) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_85) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_85) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_85)) : Haxe_Exception.t) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_85) : string) in (
-        ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (error : string))
-      ) else Stdlib.raise (__exn_85));
-    ignore (if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (try ignore (Hxhx_CompilationServerDependencyRequest.prepareFinish (Obj.magic ((Obj.magic self : t).dependencyRequest)) (requestSucceeded && (Obj.magic self : t).cleanupSucceeded)) with
+    ignore (let __array_receiver_84 = Obj.magic ((Obj.magic self : t).cleanupActions) in let __array_arg_0_85 = 0 in HxArray.resize __array_receiver_84 __array_arg_0_85);
+    ignore (try ignore (let __call_arg_0_93 = Obj.magic ((Obj.magic self : t).sourceProvider) in let __call_arg_1_94 = requestSucceeded && (Obj.magic self : t).cleanupSucceeded in CompilerSourceProvider.prepareFinish __call_arg_0_93 __call_arg_1_94) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_86 -> Stdlib.raise (HxRuntime.Hx_return __ret_86)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_87, __exn_tags_88) -> let __exn_is_value_exn_89 = HxRuntime.tags_has __exn_tags_88 "haxe.ValueException" in let __exn_unwrapped_v_90 = if __exn_is_value_exn_89 then (Obj.obj __exn_v_87 : Haxe_ValueException.t).value else __exn_v_87 in let __exn_unwrapped_tags_91 = if __exn_is_value_exn_89 then HxType.tags_for_value __exn_unwrapped_v_90 else __exn_tags_88 in if true then let error = (if HxRuntime.tags_has __exn_tags_88 "haxe.Exception" then Obj.obj __exn_v_87 else Obj.magic (Haxe_ValueException.create __exn_v_87 (Obj.magic (HxRuntime.hx_null)) __exn_v_87) : Haxe_Exception.t) in (
+      | HxRuntime.Hx_exception (__exn_v_87, __exn_tags_88) -> let __exn_is_value_exn_89 = HxRuntime.tags_has __exn_tags_88 "haxe.ValueException" in let __exn_unwrapped_v_90 = if __exn_is_value_exn_89 then (Obj.obj __exn_v_87 : Haxe_ValueException.t).value else __exn_v_87 in let __exn_unwrapped_tags_91 = if __exn_is_value_exn_89 then HxType.tags_for_value __exn_unwrapped_v_90 else __exn_tags_88 in if HxRuntime.tags_has __exn_unwrapped_tags_91 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_90) : Haxe_io_Error.error) in (
         ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
+      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_88 "haxe.Exception" then Obj.obj __exn_v_87 else Obj.magic (Haxe_ValueException.create __exn_v_87 (Obj.magic (HxRuntime.hx_null)) __exn_v_87) : Haxe_Exception.t) in (
+        ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
       ) else if HxRuntime.tags_has __exn_unwrapped_tags_91 "String" then let error = (Obj.obj __exn_unwrapped_v_90 : string) in (
         ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) (error : string))
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (error : string))
       ) else HxRuntime.hx_throw_typed __exn_v_87 __exn_tags_88
-      | __exn_92 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_92) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_92) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_92)) : Haxe_Exception.t) in (
+      | __exn_92 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_92)) : Haxe_io_Error.error) in (
         ignore error;
-        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
+      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_92) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_92) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_92)) : Haxe_Exception.t) in (
+        ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
       ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_92) : string) in (
         ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("source-provider-validation" : string) (error : string))
+      ) else Stdlib.raise (__exn_92));
+    ignore (if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (try ignore (let __call_arg_0_102 = Obj.magic ((Obj.magic self : t).dependencyRequest) in let __call_arg_1_103 = requestSucceeded && (Obj.magic self : t).cleanupSucceeded in Hxhx_CompilationServerDependencyRequest.prepareFinish __call_arg_0_102 __call_arg_1_103) with
+      | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+      | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+      | HxRuntime.Hx_return __ret_95 -> Stdlib.raise (HxRuntime.Hx_return __ret_95)
+      | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+      | HxRuntime.Hx_exception (__exn_v_96, __exn_tags_97) -> let __exn_is_value_exn_98 = HxRuntime.tags_has __exn_tags_97 "haxe.ValueException" in let __exn_unwrapped_v_99 = if __exn_is_value_exn_98 then (Obj.obj __exn_v_96 : Haxe_ValueException.t).value else __exn_v_96 in let __exn_unwrapped_tags_100 = if __exn_is_value_exn_98 then HxType.tags_for_value __exn_unwrapped_v_99 else __exn_tags_97 in if true then let error = (if HxRuntime.tags_has __exn_tags_97 "haxe.Exception" then Obj.obj __exn_v_96 else Obj.magic (Haxe_ValueException.create __exn_v_96 (Obj.magic (HxRuntime.hx_null)) __exn_v_96) : Haxe_Exception.t) in (
+        ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
+      ) else if HxRuntime.tags_has __exn_unwrapped_tags_100 "String" then let error = (Obj.obj __exn_unwrapped_v_99 : string) in (
+        ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) (error : string))
-      ) else Stdlib.raise (__exn_92)) else ());
+      ) else HxRuntime.hx_throw_typed __exn_v_96 __exn_tags_97
+      | __exn_101 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_101) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_101) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_101)) : Haxe_Exception.t) in (
+        ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
+      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_101) : string) in (
+        ignore error;
+        ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-validation" : string) (error : string))
+      ) else Stdlib.raise (__exn_101)) else ());
     ignore (if (Obj.magic self : t).outputTransaction != Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (if requestSucceeded && (Obj.magic self : t).cleanupSucceeded && (Obj.magic self : t).stagedEmitResult != Obj.magic (HxRuntime.hx_null) then ignore (try ignore (Hxhx_CompilationRequestOutputTransaction.publish (Obj.magic ((Obj.magic self : t).outputTransaction)) ()) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_93 -> Stdlib.raise (HxRuntime.Hx_return __ret_93)
+        | HxRuntime.Hx_return __ret_104 -> Stdlib.raise (HxRuntime.Hx_return __ret_104)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_94, __exn_tags_95) -> let __exn_is_value_exn_96 = HxRuntime.tags_has __exn_tags_95 "haxe.ValueException" in let __exn_unwrapped_v_97 = if __exn_is_value_exn_96 then (Obj.obj __exn_v_94 : Haxe_ValueException.t).value else __exn_v_94 in let __exn_unwrapped_tags_98 = if __exn_is_value_exn_96 then HxType.tags_for_value __exn_unwrapped_v_97 else __exn_tags_95 in if HxRuntime.tags_has __exn_unwrapped_tags_98 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_97) : Haxe_io_Error.error) in (
+        | HxRuntime.Hx_exception (__exn_v_105, __exn_tags_106) -> let __exn_is_value_exn_107 = HxRuntime.tags_has __exn_tags_106 "haxe.ValueException" in let __exn_unwrapped_v_108 = if __exn_is_value_exn_107 then (Obj.obj __exn_v_105 : Haxe_ValueException.t).value else __exn_v_105 in let __exn_unwrapped_tags_109 = if __exn_is_value_exn_107 then HxType.tags_for_value __exn_unwrapped_v_108 else __exn_tags_106 in if HxRuntime.tags_has __exn_unwrapped_tags_109 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_108) : Haxe_io_Error.error) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_95 "haxe.Exception" then Obj.obj __exn_v_94 else Obj.magic (Haxe_ValueException.create __exn_v_94 (Obj.magic (HxRuntime.hx_null)) __exn_v_94) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_106 "haxe.Exception" then Obj.obj __exn_v_105 else Obj.magic (Haxe_ValueException.create __exn_v_105 (Obj.magic (HxRuntime.hx_null)) __exn_v_105) : Haxe_Exception.t) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has __exn_unwrapped_tags_98 "String" then let error = (Obj.obj __exn_unwrapped_v_97 : string) in (
+        ) else if HxRuntime.tags_has __exn_unwrapped_tags_109 "String" then let error = (Obj.obj __exn_unwrapped_v_108 : string) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) (error : string))
-        ) else HxRuntime.hx_throw_typed __exn_v_94 __exn_tags_95
-        | __exn_99 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_99)) : Haxe_io_Error.error) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_105 __exn_tags_106
+        | __exn_110 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_110)) : Haxe_io_Error.error) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_99) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_99) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_99)) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_110) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_110) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_110)) : Haxe_Exception.t) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_99) : string) in (
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_110) : string) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-publication" : string) (error : string))
-        ) else Stdlib.raise (__exn_99)) else ());
+        ) else Stdlib.raise (__exn_110)) else ());
       try ignore (Hxhx_CompilationRequestOutputTransaction.close (Obj.magic ((Obj.magic self : t).outputTransaction)) ()) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_100 -> Stdlib.raise (HxRuntime.Hx_return __ret_100)
+        | HxRuntime.Hx_return __ret_111 -> Stdlib.raise (HxRuntime.Hx_return __ret_111)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_101, __exn_tags_102) -> let __exn_is_value_exn_103 = HxRuntime.tags_has __exn_tags_102 "haxe.ValueException" in let __exn_unwrapped_v_104 = if __exn_is_value_exn_103 then (Obj.obj __exn_v_101 : Haxe_ValueException.t).value else __exn_v_101 in let __exn_unwrapped_tags_105 = if __exn_is_value_exn_103 then HxType.tags_for_value __exn_unwrapped_v_104 else __exn_tags_102 in if HxRuntime.tags_has __exn_unwrapped_tags_105 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_104) : Haxe_io_Error.error) in (
+        | HxRuntime.Hx_exception (__exn_v_112, __exn_tags_113) -> let __exn_is_value_exn_114 = HxRuntime.tags_has __exn_tags_113 "haxe.ValueException" in let __exn_unwrapped_v_115 = if __exn_is_value_exn_114 then (Obj.obj __exn_v_112 : Haxe_ValueException.t).value else __exn_v_112 in let __exn_unwrapped_tags_116 = if __exn_is_value_exn_114 then HxType.tags_for_value __exn_unwrapped_v_115 else __exn_tags_113 in if HxRuntime.tags_has __exn_unwrapped_tags_116 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_115) : Haxe_io_Error.error) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_102 "haxe.Exception" then Obj.obj __exn_v_101 else Obj.magic (Haxe_ValueException.create __exn_v_101 (Obj.magic (HxRuntime.hx_null)) __exn_v_101) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_113 "haxe.Exception" then Obj.obj __exn_v_112 else Obj.magic (Haxe_ValueException.create __exn_v_112 (Obj.magic (HxRuntime.hx_null)) __exn_v_112) : Haxe_Exception.t) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has __exn_unwrapped_tags_105 "String" then let error = (Obj.obj __exn_unwrapped_v_104 : string) in (
+        ) else if HxRuntime.tags_has __exn_unwrapped_tags_116 "String" then let error = (Obj.obj __exn_unwrapped_v_115 : string) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) (error : string))
-        ) else HxRuntime.hx_throw_typed __exn_v_101 __exn_tags_102
-        | __exn_106 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_106)) : Haxe_io_Error.error) in (
+        ) else HxRuntime.hx_throw_typed __exn_v_112 __exn_tags_113
+        | __exn_117 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_117)) : Haxe_io_Error.error) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_106) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_106) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_106)) : Haxe_Exception.t) in (
+        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_117) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_117) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_117)) : Haxe_Exception.t) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_106) : string) in (
+        ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_117) : string) in (
           ignore error;
           ignore (reportCleanupFailure (Obj.magic self) ("output-transaction" : string) (error : string))
-        ) else Stdlib.raise (__exn_106)
+        ) else Stdlib.raise (__exn_117)
     )) else ());
-    ignore (try ignore (CompilerSourceProvider.finish (Obj.magic ((Obj.magic self : t).sourceProvider)) (requestSucceeded && (Obj.magic self : t).cleanupSucceeded)) with
+    ignore (try ignore (let __call_arg_0_125 = Obj.magic ((Obj.magic self : t).sourceProvider) in let __call_arg_1_126 = requestSucceeded && (Obj.magic self : t).cleanupSucceeded in CompilerSourceProvider.finish __call_arg_0_125 __call_arg_1_126) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_107 -> Stdlib.raise (HxRuntime.Hx_return __ret_107)
+      | HxRuntime.Hx_return __ret_118 -> Stdlib.raise (HxRuntime.Hx_return __ret_118)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_108, __exn_tags_109) -> let __exn_is_value_exn_110 = HxRuntime.tags_has __exn_tags_109 "haxe.ValueException" in let __exn_unwrapped_v_111 = if __exn_is_value_exn_110 then (Obj.obj __exn_v_108 : Haxe_ValueException.t).value else __exn_v_108 in let __exn_unwrapped_tags_112 = if __exn_is_value_exn_110 then HxType.tags_for_value __exn_unwrapped_v_111 else __exn_tags_109 in if HxRuntime.tags_has __exn_unwrapped_tags_112 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_111) : Haxe_io_Error.error) in (
+      | HxRuntime.Hx_exception (__exn_v_119, __exn_tags_120) -> let __exn_is_value_exn_121 = HxRuntime.tags_has __exn_tags_120 "haxe.ValueException" in let __exn_unwrapped_v_122 = if __exn_is_value_exn_121 then (Obj.obj __exn_v_119 : Haxe_ValueException.t).value else __exn_v_119 in let __exn_unwrapped_tags_123 = if __exn_is_value_exn_121 then HxType.tags_for_value __exn_unwrapped_v_122 else __exn_tags_120 in if HxRuntime.tags_has __exn_unwrapped_tags_123 "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" __exn_unwrapped_v_122) : Haxe_io_Error.error) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_109 "haxe.Exception" then Obj.obj __exn_v_108 else Obj.magic (Haxe_ValueException.create __exn_v_108 (Obj.magic (HxRuntime.hx_null)) __exn_v_108) : Haxe_Exception.t) in (
+      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_120 "haxe.Exception" then Obj.obj __exn_v_119 else Obj.magic (Haxe_ValueException.create __exn_v_119 (Obj.magic (HxRuntime.hx_null)) __exn_v_119) : Haxe_Exception.t) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has __exn_unwrapped_tags_112 "String" then let error = (Obj.obj __exn_unwrapped_v_111 : string) in (
+      ) else if HxRuntime.tags_has __exn_unwrapped_tags_123 "String" then let error = (Obj.obj __exn_unwrapped_v_122 : string) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) (error : string))
-      ) else HxRuntime.hx_throw_typed __exn_v_108 __exn_tags_109
-      | __exn_113 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_113)) : Haxe_io_Error.error) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_119 __exn_tags_120
+      | __exn_124 -> if HxRuntime.tags_has ["OcamlExn"] "haxe.io.Error" then let error = (Obj.obj (HxEnum.unbox_or_obj "haxe.io.Error" (Obj.repr __exn_124)) : Haxe_io_Error.error) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) (HxDynamic.toStdString (HxEnum.box_if_needed "haxe.io.Error" (Obj.repr error)) : string))
-      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_113) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_113) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_113)) : Haxe_Exception.t) in (
+      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_124) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_124) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_124)) : Haxe_Exception.t) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_113) : string) in (
+      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_124) : string) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("source-provider-publication" : string) (error : string))
-      ) else Stdlib.raise (__exn_113));
-    ignore (if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (try ignore (Hxhx_CompilationServerDependencyRequest.finish (Obj.magic ((Obj.magic self : t).dependencyRequest)) (requestSucceeded && (Obj.magic self : t).cleanupSucceeded)) with
+      ) else Stdlib.raise (__exn_124));
+    ignore (if (Obj.magic self : t).dependencyRequest != Obj.magic (HxRuntime.hx_null) then ignore (try ignore (let __call_arg_0_134 = Obj.magic ((Obj.magic self : t).dependencyRequest) in let __call_arg_1_135 = requestSucceeded && (Obj.magic self : t).cleanupSucceeded in Hxhx_CompilationServerDependencyRequest.finish __call_arg_0_134 __call_arg_1_135) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_114 -> Stdlib.raise (HxRuntime.Hx_return __ret_114)
+      | HxRuntime.Hx_return __ret_127 -> Stdlib.raise (HxRuntime.Hx_return __ret_127)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_115, __exn_tags_116) -> let __exn_is_value_exn_117 = HxRuntime.tags_has __exn_tags_116 "haxe.ValueException" in let __exn_unwrapped_v_118 = if __exn_is_value_exn_117 then (Obj.obj __exn_v_115 : Haxe_ValueException.t).value else __exn_v_115 in let __exn_unwrapped_tags_119 = if __exn_is_value_exn_117 then HxType.tags_for_value __exn_unwrapped_v_118 else __exn_tags_116 in if true then let error = (if HxRuntime.tags_has __exn_tags_116 "haxe.Exception" then Obj.obj __exn_v_115 else Obj.magic (Haxe_ValueException.create __exn_v_115 (Obj.magic (HxRuntime.hx_null)) __exn_v_115) : Haxe_Exception.t) in (
+      | HxRuntime.Hx_exception (__exn_v_128, __exn_tags_129) -> let __exn_is_value_exn_130 = HxRuntime.tags_has __exn_tags_129 "haxe.ValueException" in let __exn_unwrapped_v_131 = if __exn_is_value_exn_130 then (Obj.obj __exn_v_128 : Haxe_ValueException.t).value else __exn_v_128 in let __exn_unwrapped_tags_132 = if __exn_is_value_exn_130 then HxType.tags_for_value __exn_unwrapped_v_131 else __exn_tags_129 in if true then let error = (if HxRuntime.tags_has __exn_tags_129 "haxe.Exception" then Obj.obj __exn_v_128 else Obj.magic (Haxe_ValueException.create __exn_v_128 (Obj.magic (HxRuntime.hx_null)) __exn_v_128) : Haxe_Exception.t) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has __exn_unwrapped_tags_119 "String" then let error = (Obj.obj __exn_unwrapped_v_118 : string) in (
+      ) else if HxRuntime.tags_has __exn_unwrapped_tags_132 "String" then let error = (Obj.obj __exn_unwrapped_v_131 : string) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-publication" : string) (error : string))
-      ) else HxRuntime.hx_throw_typed __exn_v_115 __exn_tags_116
-      | __exn_120 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_120) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_120) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_120)) : Haxe_Exception.t) in (
+      ) else HxRuntime.hx_throw_typed __exn_v_128 __exn_tags_129
+      | __exn_133 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_133) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_133) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_133)) : Haxe_Exception.t) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-publication" : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string))
-      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_120) : string) in (
+      ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_133) : string) in (
         ignore error;
         ignore (reportCleanupFailure (Obj.magic self) ("dependency-observation-publication" : string) (error : string))
-      ) else Stdlib.raise (__exn_120)) else ());
+      ) else Stdlib.raise (__exn_133)) else ());
     ignore (finishActivePhase (Obj.magic self) ());
     ignore (if (Obj.magic self : t).baselineReportEnabled then ignore (emitBaselineReport (Obj.magic self) ()) else ());
     ignore (Hxhx_CompilationRequestOutput.close (Obj.magic ((Obj.magic self : t).output)) ());
     (Obj.magic self : t).cleanupSucceeded
   )
 ) with
-  | HxRuntime.Hx_return __ret_121 -> (Obj.obj __ret_121 : bool) : bool)
+  | HxRuntime.Hx_return __ret_136 -> (Obj.obj __ret_136 : bool) : bool)

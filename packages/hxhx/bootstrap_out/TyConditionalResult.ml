@@ -13,7 +13,7 @@ let converts = fun source target index -> (try (
 ) with
   | HxRuntime.Hx_return __ret_8 -> (Obj.obj __ret_8 : bool) : bool)
 
-let join = fun left right expected index -> (try let selected = ref (Obj.magic (TyType.unify (Obj.magic left) (Obj.magic right))) in (
+let join = fun left right expected index -> (try let selected = ref (Obj.magic (TyType.unifyMin (Obj.magic left) (Obj.magic right))) in (
   ignore (if (!selected == Obj.magic (HxRuntime.hx_null) || TyType.isDynamic (Obj.magic (!selected)) ()) && expected != Obj.magic (HxRuntime.hx_null) && index != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic expected) ()) && not (TyType.isDynamic (Obj.magic expected) ()) && not (TyType.isVoid (Obj.magic expected) ()) && converts (Obj.magic left) (Obj.magic expected) (Obj.magic index) && converts (Obj.magic right) (Obj.magic expected) (Obj.magic index) then ignore (let __assign_1 = Obj.magic (Obj.magic expected) in (
     selected := __assign_1;
     __assign_1

@@ -20,52 +20,52 @@ let fromExpression = fun context expression writing -> let writing = if Obj.repr
     ))
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let tempMaybeTypedBackendFieldOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldOccurrence.t) in (
-    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_7 = _g in if __enum_idx_7 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_7 with
+    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_11 = _g in if __enum_idx_11 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_11 with
       | Backend_vm_NekoExecutableProjection.FunctionBody _ -> 0
       | Backend_vm_NekoExecutableProjection.FieldInitializer _ -> 1 with
       | 0 -> let _g2 = let __enum_param_2 = _g in if __enum_param_2 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_2 with
         | Backend_vm_NekoExecutableProjection.FunctionBody __enum_param_1 -> __enum_param_1
-        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ())) in (
+        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = let __call_arg_0_3 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_4 = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction __call_arg_0_3 __call_arg_1_4 in (
         ignore (if Obj.repr (Obj.obj (HxAnon.get current "body")) != Obj.repr (Obj.obj (HxAnon.get selected "body")) || Obj.repr (Obj.obj (HxAnon.get current "owner")) != Obj.repr (Obj.obj (HxAnon.get selected "owner")) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static field access belongs to another function projection") ["Dynamic"] else ());
-        let __assign_3 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.findField (Obj.magic (Obj.obj (HxAnon.get selected "body"))) (Obj.magic expression))) in (
-          tempMaybeTypedBackendFieldOccurrence := __assign_3;
-          __assign_3
+        let __assign_5 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.findField (Obj.magic (Obj.obj (HxAnon.get selected "body"))) (Obj.magic expression))) in (
+          tempMaybeTypedBackendFieldOccurrence := __assign_5;
+          __assign_5
         )
       )
-      | 1 -> let _g2 = Obj.magic (let __enum_param_5 = _g in if __enum_param_5 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_5 with
-        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_4 -> __enum_param_4
+      | 1 -> let _g2 = Obj.magic (let __enum_param_7 = _g in if __enum_param_7 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_7 with
+        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_6 -> __enum_param_6
         | _ -> failwith "Unexpected enum parameter") in let selected = Obj.magic _g2 in (
-        ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()))) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko static field access belongs to another initializer projection") ["Dynamic"] else ());
-        let __assign_6 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findField (Obj.magic selected) (Obj.magic expression))) in (
-          tempMaybeTypedBackendFieldOccurrence := __assign_6;
-          __assign_6
+        ignore (if Obj.repr (let __call_arg_0_8 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_9 = Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer __call_arg_0_8 __call_arg_1_9) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko static field access belongs to another initializer projection") ["Dynamic"] else ());
+        let __assign_10 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findField (Obj.magic selected) (Obj.magic expression))) in (
+          tempMaybeTypedBackendFieldOccurrence := __assign_10;
+          __assign_10
         )
       )
       | _ -> failwith "Non-exhaustive switch");
     let occurrence = Obj.magic (!tempMaybeTypedBackendFieldOccurrence) in (
       ignore (if occurrence == Obj.magic (HxRuntime.hx_null) || not (TyFieldInfo.getIsStatic (Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ())) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      let field = Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ()) in let owner = Obj.magic (Backend_vm_NekoTypedProgramProjection.requireClass (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (TyNominalTypeId.getCanonicalName (Obj.magic (TyFieldInfo.getOwner (Obj.magic field) ())) () : string)) in let declared = TypedBackendClassSemanticFacts.requireField (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic owner) ())) (Obj.magic field) in (
-        ignore (if declared == Obj.magic (HxRuntime.hx_null) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get declared "isStatic")) || (let __string_eq_left_8 = Obj.obj (HxAnon.get declared "typeIdentity") in let __string_eq_right_9 = TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) () in not (HxString.equals __string_eq_left_8 __string_eq_right_9)) || HxRuntime.unbox_bool_or_obj (HxAnon.get declared "isFinal") <> TyFieldInfo.getIsFinal (Obj.magic field) () || (let __string_eq_left_10 = Obj.obj (HxAnon.get declared "propertyGet") in let __string_eq_right_11 = TyFieldInfo.getPropertyGet (Obj.magic field) () in not (HxString.equals __string_eq_left_10 __string_eq_right_11)) || (let __string_eq_left_12 = Obj.obj (HxAnon.get declared "propertySet") in let __string_eq_right_13 = TyFieldInfo.getPropertySet (Obj.magic field) () in not (HxString.equals __string_eq_left_12 __string_eq_right_13)) then let tempString = ref (HxString.hx_null_string : string) in (
-          ignore (if declared == Obj.magic (HxRuntime.hx_null) then let __assign_14 = ("missing" : string) in (
-            tempString := __assign_14;
-            __assign_14
-          ) else let __assign_15 = (Obj.obj (HxAnon.get declared "typeIdentity") : string) in (
-            tempString := __assign_15;
-            __assign_15
+      let field = Obj.magic (TypedBackendFieldOccurrence.getField (Obj.magic occurrence) ()) in let owner = Obj.magic (let __call_arg_0_12 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_13 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyFieldInfo.getOwner (Obj.magic field) ())) () : string) in Backend_vm_NekoTypedProgramProjection.requireClass __call_arg_0_12 __call_arg_1_13) in let declared = let __call_arg_0_14 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic owner) ()) in let __call_arg_1_15 = Obj.magic field in TypedBackendClassSemanticFacts.requireField __call_arg_0_14 __call_arg_1_15 in (
+        ignore (if declared == Obj.magic (HxRuntime.hx_null) || not (HxRuntime.unbox_bool_or_obj (HxAnon.get declared "isStatic")) || (let __string_eq_left_16 = Obj.obj (HxAnon.get declared "typeIdentity") in let __string_eq_right_17 = TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) () in not (HxString.equals __string_eq_left_16 __string_eq_right_17)) || HxRuntime.unbox_bool_or_obj (HxAnon.get declared "isFinal") <> TyFieldInfo.getIsFinal (Obj.magic field) () || (let __string_eq_left_18 = Obj.obj (HxAnon.get declared "propertyGet") in let __string_eq_right_19 = TyFieldInfo.getPropertyGet (Obj.magic field) () in not (HxString.equals __string_eq_left_18 __string_eq_right_19)) || (let __string_eq_left_20 = Obj.obj (HxAnon.get declared "propertySet") in let __string_eq_right_21 = TyFieldInfo.getPropertySet (Obj.magic field) () in not (HxString.equals __string_eq_left_20 __string_eq_right_21)) then let tempString = ref (HxString.hx_null_string : string) in (
+          ignore (if declared == Obj.magic (HxRuntime.hx_null) then let __assign_22 = ("missing" : string) in (
+            tempString := __assign_22;
+            __assign_22
+          ) else let __assign_23 = (Obj.obj (HxAnon.get declared "typeIdentity") : string) in (
+            tempString := __assign_23;
+            __assign_23
           ));
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_16 = "Neko static field occurrence conflicts with its exact declaration: " in let __string_part_17 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic field) ()) in let __string_part_18 = " declared=" in let __string_part_19 = HxString.toStdString (!tempString) in let __string_part_20 = " selected=" in let __string_part_21 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) ()) in let __string_part_22 = " result=" in let __string_part_23 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) ()) in ((((((__string_part_16 ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23)) ["Dynamic"]
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_24 = "Neko static field occurrence conflicts with its exact declaration: " in let __string_part_25 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic field) ()) in let __string_part_26 = " declared=" in let __string_part_27 = HxString.toStdString (!tempString) in let __string_part_28 = " selected=" in let __string_part_29 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) ()) in let __string_part_30 = " result=" in let __string_part_31 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TypedBackendFieldOccurrence.getType (Obj.magic occurrence) ())) ()) in ((((((__string_part_24 ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30) ^ __string_part_31)) ["Dynamic"]
         ) else ());
-        ignore (if let __enum_eq_left_24 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_25 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_24) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_25) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static field access requires an effect-free type qualifier") ["Dynamic"] else ());
+        ignore (if let __enum_eq_left_32 = TypedBackendFieldOccurrence.getReceiver (Obj.magic occurrence) () in let __enum_eq_right_33 = TypedBackendFieldOccurrence.ValueReceiver in HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_left_32) == HxEnum.unbox_or_obj "TypedBackendFieldReceiver" (Obj.repr __enum_eq_right_33) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static field access requires an effect-free type qualifier") ["Dynamic"] else ());
         let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if writing then let __assign_26 = (TyFieldInfo.getPropertySet (Obj.magic field) () : string) in (
-            tempString1 := __assign_26;
-            __assign_26
-          ) else let __assign_27 = (TyFieldInfo.getPropertyGet (Obj.magic field) () : string) in (
-            tempString1 := __assign_27;
-            __assign_27
+          ignore (if writing then let __assign_34 = (TyFieldInfo.getPropertySet (Obj.magic field) () : string) in (
+            tempString1 := __assign_34;
+            __assign_34
+          ) else let __assign_35 = (TyFieldInfo.getPropertyGet (Obj.magic field) () : string) in (
+            tempString1 := __assign_35;
+            __assign_35
           ));
           let access = (!tempString1 : string) in (
-            ignore (if writing && TyFieldInfo.getIsFinal (Obj.magic field) () || (let __string_eq_left_28 = access in let __string_eq_right_29 = "" in not (HxString.equals __string_eq_left_28 __string_eq_right_29)) && (let __string_eq_left_30 = access in let __string_eq_right_31 = "default" in not (HxString.equals __string_eq_left_30 __string_eq_right_31)) && (let __string_eq_left_32 = access in let __string_eq_right_33 = "null" in not (HxString.equals __string_eq_left_32 __string_eq_right_33)) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static property access requires explicit shared accessor lowering") ["Dynamic"] else ());
+            ignore (if writing && TyFieldInfo.getIsFinal (Obj.magic field) () || (let __string_eq_left_36 = access in let __string_eq_right_37 = "" in not (HxString.equals __string_eq_left_36 __string_eq_right_37)) && (let __string_eq_left_38 = access in let __string_eq_right_39 = "default" in not (HxString.equals __string_eq_left_38 __string_eq_right_39)) && (let __string_eq_left_40 = access in let __string_eq_right_41 = "null" in not (HxString.equals __string_eq_left_40 __string_eq_right_41)) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static property access requires explicit shared accessor lowering") ["Dynamic"] else ());
             field
           )
         )
@@ -73,4 +73,4 @@ let fromExpression = fun context expression writing -> let writing = if Obj.repr
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_34 -> (Obj.obj __ret_34 : TyFieldInfo.t) : TyFieldInfo.t)
+  | HxRuntime.Hx_return __ret_42 -> (Obj.obj __ret_42 : TyFieldInfo.t) : TyFieldInfo.t)

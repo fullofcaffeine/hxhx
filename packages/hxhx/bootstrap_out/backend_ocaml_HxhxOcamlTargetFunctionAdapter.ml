@@ -17,52 +17,52 @@ let fromFunction = fun owner fn -> (try (
   ignore (if owner == Obj.magic (HxRuntime.hx_null) || fn == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "native OCaml target function adapter requires complete typed facts") ["Dynamic"] else ());
   ignore (if TypedFunction.isBodyOmitted (Obj.magic fn) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let declaration = Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ()) in (
-    ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyNominalTypeId.equals (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) (Obj.magic ((Obj.magic owner : TyNominalInfo.t).getIdentity (Obj.magic owner) ()))) || (let __string_eq_left_1 = TyDeclarationInfo.getModulePath (Obj.magic declaration) () in let __string_eq_right_2 = (Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_1 = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ()) in let __call_arg_1_2 = Obj.magic ((Obj.magic owner : TyNominalInfo.t).getIdentity (Obj.magic owner) ()) in TyNominalTypeId.equals __call_arg_0_1 __call_arg_1_2) || (let __string_eq_left_3 = TyDeclarationInfo.getModulePath (Obj.magic declaration) () in let __string_eq_right_4 = (Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () in not (HxString.equals __string_eq_left_3 __string_eq_right_4)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let returnType = (TyType.getCanonicalDisplay (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) () : string) in (
-      ignore (if (let __string_eq_left_3 = TyFunSig.getName (Obj.magic signature) () in let __string_eq_right_4 = "new" in HxString.equals __string_eq_left_3 __string_eq_right_4) || not (let __call_arg_0_5 = returnType in Reflaxe_ocaml_target_OcamlTargetFunctionFact.admitsResult __call_arg_0_5) || HxArray.length (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) <> 0 || HxArray.length (TypedFunction.getDefaults (Obj.magic fn) ()) <> 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      let _g = Obj.magic (let __represented_array_6 = HxArray.create () in __represented_array_6) in let _g1 = ref 0 in let _g2 = Obj.magic (TyFunSig.getArgs (Obj.magic signature) ()) in (
-        ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_7 = _g2 in let __array_read_index_8 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_7) __array_read_index_8) in (
-          ignore (let __old_9 = !_g1 in let __new_10 = HxInt.add __old_9 1 in (
-            ignore (_g1 := __new_10);
-            __new_10
+      ignore (if (let __string_eq_left_5 = TyFunSig.getName (Obj.magic signature) () in let __string_eq_right_6 = "new" in HxString.equals __string_eq_left_5 __string_eq_right_6) || not (let __call_arg_0_7 = returnType in Reflaxe_ocaml_target_OcamlTargetFunctionFact.admitsResult __call_arg_0_7) || HxArray.length (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) <> 0 || HxArray.length (TypedFunction.getDefaults (Obj.magic fn) ()) <> 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      let _g = Obj.magic (let __represented_array_8 = HxArray.create () in __represented_array_8) in let _g1 = ref 0 in let _g2 = Obj.magic (TyFunSig.getArgs (Obj.magic signature) ()) in (
+        ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_9 = _g2 in let __array_read_index_10 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in (
+          ignore (let __old_11 = !_g1 in let __new_12 = HxInt.add __old_11 1 in (
+            ignore (_g1 := __new_12);
+            __new_12
           ));
-          let __array_receiver_11 = Obj.magic _g in let __array_arg_0_12 = (TyType.getCanonicalDisplay (Obj.magic hx_type) () : string) in HxArray.push __array_receiver_11 __array_arg_0_12
+          let __array_receiver_13 = Obj.magic _g in let __array_arg_0_14 = (TyType.getCanonicalDisplay (Obj.magic hx_type) () : string) in HxArray.push __array_receiver_13 __array_arg_0_14
         )) done);
         let tempArray = Obj.magic _g in let argumentTypes = Obj.magic tempArray in let _g = ref 0 in let _g1 = HxArray.length argumentTypes in (
-          ignore (while !_g < _g1 do ignore (let index = let __old_13 = !_g in let __new_14 = HxInt.add __old_13 1 in (
-            ignore (_g := __new_14);
-            __old_13
-          ) in if not (let __call_arg_0_15 = let __array_read_receiver_16 = argumentTypes in let __array_read_index_17 = index in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17 in Reflaxe_ocaml_target_OcamlTargetFunctionFact.admitsValue __call_arg_0_15) || (let __array_read_receiver_18 = TyFunSig.getArgOptional (Obj.magic signature) () in let __array_read_index_19 = index in HxArray.get_bool (Obj.magic __array_read_receiver_18) __array_read_index_19) || (let __array_read_receiver_20 = TyFunSig.getArgRest (Obj.magic signature) () in let __array_read_index_21 = index in HxArray.get_bool (Obj.magic __array_read_receiver_20) __array_read_index_21) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()) done);
+          ignore (while !_g < _g1 do ignore (let index = let __old_15 = !_g in let __new_16 = HxInt.add __old_15 1 in (
+            ignore (_g := __new_16);
+            __old_15
+          ) in if not (let __call_arg_0_17 = let __array_read_receiver_18 = argumentTypes in let __array_read_index_19 = index in HxArray.get (Obj.magic __array_read_receiver_18) __array_read_index_19 in Reflaxe_ocaml_target_OcamlTargetFunctionFact.admitsValue __call_arg_0_17) || (let __array_read_receiver_20 = TyFunSig.getArgOptional (Obj.magic signature) () in let __array_read_index_21 = index in HxArray.get_bool (Obj.magic __array_read_receiver_20) __array_read_index_21) || (let __array_read_receiver_22 = TyFunSig.getArgRest (Obj.magic signature) () in let __array_read_index_23 = index in HxArray.get_bool (Obj.magic __array_read_receiver_22) __array_read_index_23) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()) done);
           ignore (TypedFunction.assertParsedBodyCurrent (Obj.magic fn) ());
           let tempOcamlTargetFunctionRole = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_target_OcamlTargetFunctionFact.ocamltargetfunctionrole) in (
-            ignore (if TyFunSig.getIsStatic (Obj.magic signature) () then let __assign_22 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.StaticFunction) in (
-              tempOcamlTargetFunctionRole := __assign_22;
-              __assign_22
-            ) else let __assign_23 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.InstanceMethod) in (
-              tempOcamlTargetFunctionRole := __assign_23;
-              __assign_23
+            ignore (if TyFunSig.getIsStatic (Obj.magic signature) () then let __assign_24 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.StaticFunction) in (
+              tempOcamlTargetFunctionRole := __assign_24;
+              __assign_24
+            ) else let __assign_25 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.InstanceMethod) in (
+              tempOcamlTargetFunctionRole := __assign_25;
+              __assign_25
             ));
-            let targetSignature = let __anon_24 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_24 "moduleId" (Obj.repr ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) ())));
-              ignore (HxAnon.set __anon_24 "sourceTypeName" (Obj.repr ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ())));
-              ignore (HxAnon.set __anon_24 "sourceFunctionName" (Obj.repr (TyFunSig.getName (Obj.magic signature) ())));
-              ignore (HxAnon.set __anon_24 "role" (HxEnum.box_if_needed "reflaxe.ocaml.target.OcamlTargetFunctionRole" (Obj.repr (!tempOcamlTargetFunctionRole))));
-              ignore (HxAnon.set __anon_24 "argumentTypeDisplays" (Obj.repr argumentTypes));
-              ignore (HxAnon.set __anon_24 "returnTypeDisplay" (Obj.repr returnType));
-              __anon_24
-            ) in let identity = (Reflaxe_ocaml_target_OcamlTargetFunctionFact.identityFor targetSignature : string) in let _g = Obj.magic (let __arr_25 = HxArray.create () in __arr_25) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedBackendFunctionProjection.getParameters (Obj.magic (TypedBodySource.functionProjection (Obj.magic fn))) ()) in (
-              ignore (while !_g1 < HxArray.length _g2 do ignore (let parameter = Obj.magic (let __array_read_receiver_26 = _g2 in let __array_read_index_27 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_26) __array_read_index_27) in (
-                ignore (let __old_28 = !_g1 in let __new_29 = HxInt.add __old_28 1 in (
-                  ignore (_g1 := __new_29);
-                  __new_29
+            let targetSignature = let __anon_26 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_26 "moduleId" (Obj.repr ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) ())));
+              ignore (HxAnon.set __anon_26 "sourceTypeName" (Obj.repr ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ())));
+              ignore (HxAnon.set __anon_26 "sourceFunctionName" (Obj.repr (TyFunSig.getName (Obj.magic signature) ())));
+              ignore (HxAnon.set __anon_26 "role" (HxEnum.box_if_needed "reflaxe.ocaml.target.OcamlTargetFunctionRole" (Obj.repr (!tempOcamlTargetFunctionRole))));
+              ignore (HxAnon.set __anon_26 "argumentTypeDisplays" (Obj.repr argumentTypes));
+              ignore (HxAnon.set __anon_26 "returnTypeDisplay" (Obj.repr returnType));
+              __anon_26
+            ) in let identity = (Reflaxe_ocaml_target_OcamlTargetFunctionFact.identityFor targetSignature : string) in let _g = Obj.magic (let __arr_27 = HxArray.create () in __arr_27) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedBackendFunctionProjection.getParameters (Obj.magic (TypedBodySource.functionProjection (Obj.magic fn))) ()) in (
+              ignore (while !_g1 < HxArray.length _g2 do ignore (let parameter = Obj.magic (let __array_read_receiver_28 = _g2 in let __array_read_index_29 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29) in (
+                ignore (let __old_30 = !_g1 in let __new_31 = HxInt.add __old_30 1 in (
+                  ignore (_g1 := __new_31);
+                  __new_31
                 ));
-                let __array_receiver_30 = Obj.magic _g in let __array_arg_0_31 = Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic parameter) ()) in HxArray.push __array_receiver_30 __array_arg_0_31
+                let __array_receiver_32 = Obj.magic _g in let __array_arg_0_33 = Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic parameter) ()) in HxArray.push __array_receiver_32 __array_arg_0_33
               )) done);
-              let tempArray1 = Obj.magic _g in let nativeParameters = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_32 = HxArray.create () in __arr_32) in let _g1 = ref 0 in let _g2 = HxArray.length nativeParameters in (
-                ignore (while !_g1 < _g2 do ignore (let index = let __old_33 = !_g1 in let __new_34 = HxInt.add __old_33 1 in (
-                  ignore (_g1 := __new_34);
-                  __old_33
-                ) in let __array_receiver_35 = Obj.magic _g in let __array_arg_0_36 = Obj.magic (Backend_ocaml_HxhxOcamlTargetBindingAdapter.fromBinding (identity : string) (Obj.magic (let __array_read_receiver_37 = nativeParameters in let __array_read_index_38 = index in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38)) (let __call_arg_0_39 = "root" in let __call_arg_1_40 = "parameter" in let __call_arg_2_41 = index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_39 __call_arg_1_40 __call_arg_2_41 : string)) in HxArray.push __array_receiver_35 __array_arg_0_36) done);
+              let tempArray1 = Obj.magic _g in let nativeParameters = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_34 = HxArray.create () in __arr_34) in let _g1 = ref 0 in let _g2 = HxArray.length nativeParameters in (
+                ignore (while !_g1 < _g2 do ignore (let index = let __old_35 = !_g1 in let __new_36 = HxInt.add __old_35 1 in (
+                  ignore (_g1 := __new_36);
+                  __old_35
+                ) in let __array_receiver_37 = Obj.magic _g in let __array_arg_0_38 = Obj.magic (Backend_ocaml_HxhxOcamlTargetBindingAdapter.fromBinding (identity : string) (Obj.magic (let __array_read_receiver_39 = nativeParameters in let __array_read_index_40 = index in HxArray.get (Obj.magic __array_read_receiver_39) __array_read_index_40)) (let __call_arg_0_41 = "root" in let __call_arg_1_42 = "parameter" in let __call_arg_2_43 = index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_41 __call_arg_1_42 __call_arg_2_43 : string)) in HxArray.push __array_receiver_37 __array_arg_0_38) done);
                 let tempArray2 = Obj.magic _g in let parameters = Obj.magic tempArray2 in let body = Obj.magic (Backend_ocaml_HxhxOcamlTargetExpressionAdapter.fromFunctionBody (identity : string) (TypedFunction.getStableIdentity (Obj.magic fn) () : string) (Obj.magic (TypedFunction.getBody (Obj.magic fn) ())) (Obj.magic owner) (Obj.magic nativeParameters) (Obj.magic parameters) (returnType : string)) in (
                   ignore (if body == Obj.magic (HxRuntime.hx_null) || not (Reflaxe_ocaml_target_OcamlTargetStatementFact.admitsFunctionResult (Obj.magic body) (returnType : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
                   Reflaxe_ocaml_target_OcamlTargetFunctionFact.create targetSignature (Obj.magic body) (Obj.magic parameters)
@@ -75,4 +75,4 @@ let fromFunction = fun owner fn -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_42 -> (Obj.obj __ret_42 : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t) : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t)
+  | HxRuntime.Hx_return __ret_44 -> (Obj.obj __ret_44 : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t) : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t)

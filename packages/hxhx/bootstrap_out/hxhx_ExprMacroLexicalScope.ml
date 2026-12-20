@@ -92,124 +92,124 @@ let spawn = fun self (bindings : string HxArray.t) (frame : lexicalscopeframenod
     tempArray := __assign_26;
     __assign_26
   ));
-  create ((Obj.magic self : t).isStaticContext) (Obj.magic (let __array_receiver_27 = Obj.magic ((Obj.magic self : t).names) in let __array_arg_0_28 = Obj.magic (!tempArray) in HxArray.concat __array_receiver_27 __array_arg_0_28)) (Obj.magic ((Obj.magic self : t).gaps)) ((Obj.magic self : t).unavailableReason : string) ((Obj.magic self : t).owner) (Obj.magic self) (Obj.repr frame)
+  let __ctor_arg_0_29 = (Obj.magic self : t).isStaticContext in let __ctor_arg_1_30 = Obj.magic (let __array_receiver_27 = Obj.magic ((Obj.magic self : t).names) in let __array_arg_0_28 = Obj.magic (!tempArray) in HxArray.concat __array_receiver_27 __array_arg_0_28) in let __ctor_arg_2_31 = Obj.magic ((Obj.magic self : t).gaps) in let __ctor_arg_3_32 = ((Obj.magic self : t).unavailableReason : string) in let __ctor_arg_4_33 = (Obj.magic self : t).owner in let __ctor_arg_5_34 = Obj.magic self in let __ctor_arg_6_35 = Obj.repr frame in create __ctor_arg_0_29 __ctor_arg_1_30 __ctor_arg_2_31 __ctor_arg_3_32 __ctor_arg_4_33 __ctor_arg_5_34 __ctor_arg_6_35
 )
 
 let child = fun self (bindings : string HxArray.t) -> spawn (Obj.magic self) (Obj.magic bindings) (Obj.magic NoFrame)
 
-let childStatements = fun self (bindings : string HxArray.t) -> spawn (Obj.magic self) (Obj.magic bindings) (Obj.magic (let __enum_arg_30 = Obj.magic (let __arr_29 = HxArray.create () in __arr_29) in BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_30)))
+let childStatements = fun self (bindings : string HxArray.t) -> let __call_arg_0_38 = Obj.magic self in let __call_arg_1_39 = Obj.magic bindings in let __call_arg_2_40 = Obj.magic (let __enum_arg_37 = Obj.magic (let __arr_36 = HxArray.create () in __arr_36) in BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_37)) in spawn __call_arg_0_38 __call_arg_1_39 __call_arg_2_40
 
-let childExprBlock = fun self (bindings : string HxArray.t) -> spawn (Obj.magic self) (Obj.magic bindings) (Obj.magic (let __enum_arg_32 = Obj.magic (let __arr_31 = HxArray.create () in __arr_31) in ExprBlock (Stdlib.Sys.opaque_identity __enum_arg_32)))
+let childExprBlock = fun self (bindings : string HxArray.t) -> let __call_arg_0_43 = Obj.magic self in let __call_arg_1_44 = Obj.magic bindings in let __call_arg_2_45 = Obj.magic (let __enum_arg_42 = Obj.magic (let __arr_41 = HxArray.create () in __arr_41) in ExprBlock (Stdlib.Sys.opaque_identity __enum_arg_42)) in spawn __call_arg_0_43 __call_arg_1_44 __call_arg_2_45
 
-let childExprPrefix = fun self (expressions : HxExpr.hxexpr HxArray.t) (bindings : string HxArray.t) -> spawn (Obj.magic self) (Obj.magic bindings) (Obj.magic (let __enum_arg_34 = Obj.magic (let __array_receiver_33 = Obj.magic expressions in HxArray.copy __array_receiver_33) in ExprPrefix (Stdlib.Sys.opaque_identity __enum_arg_34)))
+let childExprPrefix = fun self (expressions : HxExpr.hxexpr HxArray.t) (bindings : string HxArray.t) -> let __call_arg_0_48 = Obj.magic self in let __call_arg_1_49 = Obj.magic bindings in let __call_arg_2_50 = Obj.magic (let __enum_arg_47 = Obj.magic (let __array_receiver_46 = Obj.magic expressions in HxArray.copy __array_receiver_46) in ExprPrefix (Stdlib.Sys.opaque_identity __enum_arg_47)) in spawn __call_arg_0_48 __call_arg_1_49 __call_arg_2_50
 
-let childForIn = fun self (name : string) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (let __represented_array_35 = HxArray.create () in let __represented_array_element_0_36 = name in (
-  ignore (HxArray.push __represented_array_35 __represented_array_element_0_36);
-  __represented_array_35
-))) (Obj.magic (let __enum_arg_40 = Obj.magic (let __enum_arg_37 = (name : string) in let __enum_arg_38 = Obj.magic iterable in let __enum_arg_39 = Obj.magic position in TyMacroCallSiteScope.ForIn (Stdlib.Sys.opaque_identity __enum_arg_37, __enum_arg_38, __enum_arg_39)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_40)))
+let childForIn = fun self (name : string) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> let __call_arg_0_57 = Obj.magic self in let __call_arg_1_58 = Obj.magic (let __represented_array_51 = HxArray.create () in let __represented_array_element_0_52 = name in (
+  ignore (HxArray.push __represented_array_51 __represented_array_element_0_52);
+  __represented_array_51
+)) in let __call_arg_2_59 = Obj.magic (let __enum_arg_56 = Obj.magic (let __enum_arg_53 = (name : string) in let __enum_arg_54 = Obj.magic iterable in let __enum_arg_55 = Obj.magic position in TyMacroCallSiteScope.ForIn (Stdlib.Sys.opaque_identity __enum_arg_53, __enum_arg_54, __enum_arg_55)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_56)) in spawn __call_arg_0_57 __call_arg_1_58 __call_arg_2_59
 
-let childForKeyValue = fun self (keyName : string) (valueName : string) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (let __represented_array_41 = HxArray.create () in let __represented_array_element_0_42 = keyName in (
-  ignore (HxArray.push __represented_array_41 __represented_array_element_0_42);
-  let __represented_array_element_1_43 = valueName in (
-    ignore (HxArray.push __represented_array_41 __represented_array_element_1_43);
-    __represented_array_41
+let childForKeyValue = fun self (keyName : string) (valueName : string) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> let __call_arg_0_68 = Obj.magic self in let __call_arg_1_69 = Obj.magic (let __represented_array_60 = HxArray.create () in let __represented_array_element_0_61 = keyName in (
+  ignore (HxArray.push __represented_array_60 __represented_array_element_0_61);
+  let __represented_array_element_1_62 = valueName in (
+    ignore (HxArray.push __represented_array_60 __represented_array_element_1_62);
+    __represented_array_60
   )
-))) (Obj.magic (let __enum_arg_48 = Obj.magic (let __enum_arg_44 = (keyName : string) in let __enum_arg_45 = (valueName : string) in let __enum_arg_46 = Obj.magic iterable in let __enum_arg_47 = Obj.magic position in TyMacroCallSiteScope.ForKeyValue (Stdlib.Sys.opaque_identity __enum_arg_44, __enum_arg_45, __enum_arg_46, __enum_arg_47)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_48)))
+)) in let __call_arg_2_70 = Obj.magic (let __enum_arg_67 = Obj.magic (let __enum_arg_63 = (keyName : string) in let __enum_arg_64 = (valueName : string) in let __enum_arg_65 = Obj.magic iterable in let __enum_arg_66 = Obj.magic position in TyMacroCallSiteScope.ForKeyValue (Stdlib.Sys.opaque_identity __enum_arg_63, __enum_arg_64, __enum_arg_65, __enum_arg_66)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_67)) in spawn __call_arg_0_68 __call_arg_1_69 __call_arg_2_70
 
-let childCatch = fun self (name : string) (typeHint : string) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (let __represented_array_49 = HxArray.create () in let __represented_array_element_0_50 = name in (
-  ignore (HxArray.push __represented_array_49 __represented_array_element_0_50);
-  __represented_array_49
-))) (Obj.magic (let __enum_arg_54 = Obj.magic (let __enum_arg_51 = (name : string) in let __enum_arg_52 = (typeHint : string) in let __enum_arg_53 = Obj.magic position in TyMacroCallSiteScope.Catch (Stdlib.Sys.opaque_identity __enum_arg_51, __enum_arg_52, __enum_arg_53)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_54)))
+let childCatch = fun self (name : string) (typeHint : string) (position : HxPos.t) -> let __call_arg_0_77 = Obj.magic self in let __call_arg_1_78 = Obj.magic (let __represented_array_71 = HxArray.create () in let __represented_array_element_0_72 = name in (
+  ignore (HxArray.push __represented_array_71 __represented_array_element_0_72);
+  __represented_array_71
+)) in let __call_arg_2_79 = Obj.magic (let __enum_arg_76 = Obj.magic (let __enum_arg_73 = (name : string) in let __enum_arg_74 = (typeHint : string) in let __enum_arg_75 = Obj.magic position in TyMacroCallSiteScope.Catch (Stdlib.Sys.opaque_identity __enum_arg_73, __enum_arg_74, __enum_arg_75)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_76)) in spawn __call_arg_0_77 __call_arg_1_78 __call_arg_2_79
 
-let childSwitchCase = fun self (scrutinee : HxExpr.hxexpr) (pattern : HxSwitchPattern.hxswitchpattern) (position : HxPos.t) (bindings : string HxArray.t) -> spawn (Obj.magic self) (Obj.magic bindings) (Obj.magic (let __enum_arg_58 = Obj.magic (let __enum_arg_55 = Obj.magic scrutinee in let __enum_arg_56 = Obj.magic pattern in let __enum_arg_57 = Obj.magic position in TyMacroCallSiteScope.SwitchCase (Stdlib.Sys.opaque_identity __enum_arg_55, __enum_arg_56, __enum_arg_57)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_58)))
+let childSwitchCase = fun self (scrutinee : HxExpr.hxexpr) (pattern : HxSwitchPattern.hxswitchpattern) (position : HxPos.t) (bindings : string HxArray.t) -> let __call_arg_0_84 = Obj.magic self in let __call_arg_1_85 = Obj.magic bindings in let __call_arg_2_86 = Obj.magic (let __enum_arg_83 = Obj.magic (let __enum_arg_80 = Obj.magic scrutinee in let __enum_arg_81 = Obj.magic pattern in let __enum_arg_82 = Obj.magic position in TyMacroCallSiteScope.SwitchCase (Stdlib.Sys.opaque_identity __enum_arg_80, __enum_arg_81, __enum_arg_82)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_83)) in spawn __call_arg_0_84 __call_arg_1_85 __call_arg_2_86
 
-let childSourceFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (HxForBinding.names (Obj.magic binding))) (Obj.magic (let __enum_arg_62 = Obj.magic (let __enum_arg_59 = Obj.magic binding in let __enum_arg_60 = Obj.magic iterable in let __enum_arg_61 = Obj.magic position in TyMacroCallSiteScope.SourceFor (Stdlib.Sys.opaque_identity __enum_arg_59, __enum_arg_60, __enum_arg_61)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_62)))
+let childSourceFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExpr.hxexpr) (position : HxPos.t) -> let __call_arg_0_91 = Obj.magic self in let __call_arg_1_92 = Obj.magic (HxForBinding.names (Obj.magic binding)) in let __call_arg_2_93 = Obj.magic (let __enum_arg_90 = Obj.magic (let __enum_arg_87 = Obj.magic binding in let __enum_arg_88 = Obj.magic iterable in let __enum_arg_89 = Obj.magic position in TyMacroCallSiteScope.SourceFor (Stdlib.Sys.opaque_identity __enum_arg_87, __enum_arg_88, __enum_arg_89)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_90)) in spawn __call_arg_0_91 __call_arg_1_92 __call_arg_2_93
 
-let childLocalFunction = fun self (facts : HxSourceFunction.t) (defaults : HxExpr.hxexpr HxArray.t) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (HxSourceFunction.getArguments (Obj.magic facts) ())) (Obj.magic (let __enum_arg_67 = Obj.magic (let __enum_arg_64 = Obj.magic facts in let __enum_arg_65 = Obj.magic (let __array_receiver_63 = Obj.magic defaults in HxArray.copy __array_receiver_63) in let __enum_arg_66 = Obj.magic position in TyMacroCallSiteScope.LocalFunction (Stdlib.Sys.opaque_identity __enum_arg_64, __enum_arg_65, __enum_arg_66)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_67)))
+let childLocalFunction = fun self (facts : HxSourceFunction.t) (defaults : HxExpr.hxexpr HxArray.t) (position : HxPos.t) -> let __call_arg_0_99 = Obj.magic self in let __call_arg_1_100 = Obj.magic (HxSourceFunction.getArguments (Obj.magic facts) ()) in let __call_arg_2_101 = Obj.magic (let __enum_arg_98 = Obj.magic (let __enum_arg_95 = Obj.magic facts in let __enum_arg_96 = Obj.magic (let __array_receiver_94 = Obj.magic defaults in HxArray.copy __array_receiver_94) in let __enum_arg_97 = Obj.magic position in TyMacroCallSiteScope.LocalFunction (Stdlib.Sys.opaque_identity __enum_arg_95, __enum_arg_96, __enum_arg_97)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_98)) in spawn __call_arg_0_99 __call_arg_1_100 __call_arg_2_101
 
-let childLambda = fun self (arguments : string HxArray.t) (signature : HxLambdaSignature.t) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic arguments) (Obj.magic (let __enum_arg_72 = Obj.magic (let __enum_arg_69 = Obj.magic (let __array_receiver_68 = Obj.magic arguments in HxArray.copy __array_receiver_68) in let __enum_arg_70 = Obj.magic signature in let __enum_arg_71 = Obj.magic position in TyMacroCallSiteScope.Lambda (Stdlib.Sys.opaque_identity __enum_arg_69, __enum_arg_70, __enum_arg_71)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_72)))
+let childLambda = fun self (arguments : string HxArray.t) (signature : HxLambdaSignature.t) (position : HxPos.t) -> let __call_arg_0_107 = Obj.magic self in let __call_arg_1_108 = Obj.magic arguments in let __call_arg_2_109 = Obj.magic (let __enum_arg_106 = Obj.magic (let __enum_arg_103 = Obj.magic (let __array_receiver_102 = Obj.magic arguments in HxArray.copy __array_receiver_102) in let __enum_arg_104 = Obj.magic signature in let __enum_arg_105 = Obj.magic position in TyMacroCallSiteScope.Lambda (Stdlib.Sys.opaque_identity __enum_arg_103, __enum_arg_104, __enum_arg_105)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_106)) in spawn __call_arg_0_107 __call_arg_1_108 __call_arg_2_109
 
-let childArrayComprehension = fun self (name : string) (iterable : HxExpr.hxexpr) (guardExpr : Obj.t) (position : HxPos.t) -> spawn (Obj.magic self) (Obj.magic (let __represented_array_73 = HxArray.create () in let __represented_array_element_0_74 = name in (
-  ignore (HxArray.push __represented_array_73 __represented_array_element_0_74);
-  __represented_array_73
-))) (Obj.magic (let __enum_arg_79 = Obj.magic (let __enum_arg_75 = (name : string) in let __enum_arg_76 = Obj.magic iterable in let __enum_arg_77 = guardExpr in let __enum_arg_78 = Obj.magic position in TyMacroCallSiteScope.ArrayComprehension (Stdlib.Sys.opaque_identity __enum_arg_75, __enum_arg_76, __enum_arg_77, __enum_arg_78)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_79)))
+let childArrayComprehension = fun self (name : string) (iterable : HxExpr.hxexpr) (guardExpr : Obj.t) (position : HxPos.t) -> let __call_arg_0_117 = Obj.magic self in let __call_arg_1_118 = Obj.magic (let __represented_array_110 = HxArray.create () in let __represented_array_element_0_111 = name in (
+  ignore (HxArray.push __represented_array_110 __represented_array_element_0_111);
+  __represented_array_110
+)) in let __call_arg_2_119 = Obj.magic (let __enum_arg_116 = Obj.magic (let __enum_arg_112 = (name : string) in let __enum_arg_113 = Obj.magic iterable in let __enum_arg_114 = guardExpr in let __enum_arg_115 = Obj.magic position in TyMacroCallSiteScope.ArrayComprehension (Stdlib.Sys.opaque_identity __enum_arg_112, __enum_arg_113, __enum_arg_114, __enum_arg_115)) in Fixed (Stdlib.Sys.opaque_identity __enum_arg_116)) in spawn __call_arg_0_117 __call_arg_1_118 __call_arg_2_119
 
 let appendStatement = fun self (statement : HxStmt.hxstmt) -> ignore (ignore (let _g = Obj.magic ((Obj.magic self : t).frameNode) in match _g with
-  | RootStatements _p0 -> ignore (let _g2 = Obj.magic _p0 in let statements = Obj.magic _g2 in let __array_receiver_80 = Obj.magic statements in let __array_arg_0_81 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement))) in HxArray.push __array_receiver_80 __array_arg_0_81)
-  | BlockStatements _p0 -> ignore (let _g2 = Obj.magic _p0 in let statements = Obj.magic _g2 in let __array_receiver_82 = Obj.magic statements in let __array_arg_0_83 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement))) in HxArray.push __array_receiver_82 __array_arg_0_83)
+  | RootStatements _p0 -> ignore (let _g2 = Obj.magic _p0 in let statements = Obj.magic _g2 in let __array_receiver_120 = Obj.magic statements in let __array_arg_0_121 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement))) in HxArray.push __array_receiver_120 __array_arg_0_121)
+  | BlockStatements _p0 -> ignore (let _g2 = Obj.magic _p0 in let statements = Obj.magic _g2 in let __array_receiver_122 = Obj.magic statements in let __array_arg_0_123 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement))) in HxArray.push __array_receiver_122 __array_arg_0_123)
   | _ -> ignore ()))
 
 let appendExpression = fun self (expression : HxExpr.hxexpr) -> ignore (ignore (let _g = Obj.magic ((Obj.magic self : t).frameNode) in match _g with
-  | ExprBlock _p0 -> ignore (let _g2 = Obj.magic _p0 in let expressions = Obj.magic _g2 in let __array_receiver_84 = Obj.magic expressions in let __array_arg_0_85 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic expression))) in HxArray.push __array_receiver_84 __array_arg_0_85)
-  | ExprPrefix _p0 -> ignore (let _g2 = Obj.magic _p0 in let expressions = Obj.magic _g2 in let __array_receiver_86 = Obj.magic expressions in let __array_arg_0_87 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic expression))) in HxArray.push __array_receiver_86 __array_arg_0_87)
+  | ExprBlock _p0 -> ignore (let _g2 = Obj.magic _p0 in let expressions = Obj.magic _g2 in let __array_receiver_124 = Obj.magic expressions in let __array_arg_0_125 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic expression))) in HxArray.push __array_receiver_124 __array_arg_0_125)
+  | ExprPrefix _p0 -> ignore (let _g2 = Obj.magic _p0 in let expressions = Obj.magic _g2 in let __array_receiver_126 = Obj.magic expressions in let __array_arg_0_127 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic expression))) in HxArray.push __array_receiver_126 __array_arg_0_127)
   | _ -> ignore ()))
 
 let markUnavailable = fun self (filePath : string) (reason : string) -> ignore (ignore ((
-  ignore (let __assign_88 = (reason : string) in (
-    (Obj.magic self : t).unavailableReason <- __assign_88;
-    __assign_88
+  ignore (let __assign_128 = (reason : string) in (
+    (Obj.magic self : t).unavailableReason <- __assign_128;
+    __assign_128
   ));
-  let __array_receiver_89 = Obj.magic ((Obj.magic self : t).gaps) in let __array_arg_0_90 = let __anonymous_value_91 = HxAnon.create () in (
-    let __anonymous_field_value_92 = filePath in ignore (HxAnon.set __anonymous_value_91 "filePath" (Obj.repr __anonymous_field_value_92));
-    let __anonymous_field_value_93 = reason in ignore (HxAnon.set __anonymous_value_91 "reason" (Obj.repr __anonymous_field_value_93));
-    __anonymous_value_91
-  ) in HxArray.push __array_receiver_89 __array_arg_0_90
+  let __array_receiver_129 = Obj.magic ((Obj.magic self : t).gaps) in let __array_arg_0_130 = let __anonymous_value_131 = HxAnon.create () in (
+    let __anonymous_field_value_132 = filePath in ignore (HxAnon.set __anonymous_value_131 "filePath" (Obj.repr __anonymous_field_value_132));
+    let __anonymous_field_value_133 = reason in ignore (HxAnon.set __anonymous_value_131 "reason" (Obj.repr __anonymous_field_value_133));
+    __anonymous_value_131
+  ) in HxArray.push __array_receiver_129 __array_arg_0_130
 )))
 
-let declare = fun self (name : string) -> ignore (ignore (let __array_receiver_94 = Obj.magic ((Obj.magic self : t).names) in let __array_arg_0_95 = (name : string) in HxArray.push __array_receiver_94 __array_arg_0_95))
+let declare = fun self (name : string) -> ignore (ignore (let __array_receiver_134 = Obj.magic ((Obj.magic self : t).names) in let __array_arg_0_135 = (name : string) in HxArray.push __array_receiver_134 __array_arg_0_135))
 
 let snapshotCallSite = fun self () -> (try (
   ignore (if (Obj.magic self : t).owner == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let chain = Obj.magic (HxArray.create ()) in let cursor = ref (Obj.magic self) in (
     ignore (while !cursor != Obj.magic (HxRuntime.hx_null) do ignore ((
-      ignore (let __array_receiver_96 = Obj.magic chain in let __array_arg_0_97 = Obj.magic (!cursor) in HxArray.push __array_receiver_96 __array_arg_0_97);
-      let __assign_98 = Obj.magic (Obj.magic ((Obj.magic (!cursor) : t).parent)) in (
-        cursor := __assign_98;
-        __assign_98
+      ignore (let __array_receiver_136 = Obj.magic chain in let __array_arg_0_137 = Obj.magic (!cursor) in HxArray.push __array_receiver_136 __array_arg_0_137);
+      let __assign_138 = Obj.magic (Obj.magic ((Obj.magic (!cursor) : t).parent)) in (
+        cursor := __assign_138;
+        __assign_138
       )
     )) done);
-    ignore (let __array_receiver_99 = Obj.magic chain in HxArray.reverse __array_receiver_99 ());
+    ignore (let __array_receiver_139 = Obj.magic chain in HxArray.reverse __array_receiver_139 ());
     let frames = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-      ignore (while !_g < HxArray.length chain do ignore (let node = Obj.magic (let __array_read_receiver_100 = chain in let __array_read_index_101 = !_g in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101) in (
-        ignore (let __old_102 = !_g in let __new_103 = HxInt.add __old_102 1 in (
-          ignore (_g := __new_103);
-          __new_103
+      ignore (while !_g < HxArray.length chain do ignore (let node = Obj.magic (let __array_read_receiver_140 = chain in let __array_read_index_141 = !_g in HxArray.get (Obj.magic __array_read_receiver_140) __array_read_index_141) in (
+        ignore (let __old_142 = !_g in let __new_143 = HxInt.add __old_142 1 in (
+          ignore (_g := __new_143);
+          __new_143
         ));
         let _g2 = Obj.magic ((Obj.magic node : t).frameNode) in match _g2 with
-          | RootStatements _p0 -> ignore (let _g3 = Obj.magic _p0 in let statements = Obj.magic _g3 in if HxArray.length statements > 0 then ignore (let __array_receiver_104 = Obj.magic frames in let __array_arg_0_105 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_107 = Obj.magic (let __array_receiver_106 = Obj.magic statements in HxArray.copy __array_receiver_106) in TyMacroCallSiteScope.BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_107))))) in HxArray.push __array_receiver_104 __array_arg_0_105) else ())
-          | BlockStatements _p0 -> ignore (let _g3 = Obj.magic _p0 in let statements = Obj.magic _g3 in if HxArray.length statements > 0 then ignore (let __array_receiver_108 = Obj.magic frames in let __array_arg_0_109 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_111 = Obj.magic (let __array_receiver_110 = Obj.magic statements in HxArray.copy __array_receiver_110) in TyMacroCallSiteScope.BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_111))))) in HxArray.push __array_receiver_108 __array_arg_0_109) else ())
-          | ExprBlock _p0 -> ignore (let _g3 = Obj.magic _p0 in let expressions = Obj.magic _g3 in if HxArray.length expressions > 0 then ignore (let __array_receiver_112 = Obj.magic frames in let __array_arg_0_113 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_115 = Obj.magic (let __array_receiver_114 = Obj.magic expressions in HxArray.copy __array_receiver_114) in TyMacroCallSiteScope.ExprBlock (Stdlib.Sys.opaque_identity __enum_arg_115))))) in HxArray.push __array_receiver_112 __array_arg_0_113) else ())
-          | ExprPrefix _p0 -> ignore (let _g3 = Obj.magic _p0 in let expressions = Obj.magic _g3 in if HxArray.length expressions > 0 then ignore (let __array_receiver_116 = Obj.magic frames in let __array_arg_0_117 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_119 = Obj.magic (let __array_receiver_118 = Obj.magic expressions in HxArray.copy __array_receiver_118) in TyMacroCallSiteScope.ExprPrefix (Stdlib.Sys.opaque_identity __enum_arg_119))))) in HxArray.push __array_receiver_116 __array_arg_0_117) else ())
-          | Fixed _p0 -> ignore (let _g3 = Obj.magic _p0 in let frame = Obj.magic _g3 in let __array_receiver_120 = Obj.magic frames in let __array_arg_0_121 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic frame))) in HxArray.push __array_receiver_120 __array_arg_0_121)
+          | RootStatements _p0 -> ignore (let _g3 = Obj.magic _p0 in let statements = Obj.magic _g3 in if HxArray.length statements > 0 then ignore (let __array_receiver_144 = Obj.magic frames in let __array_arg_0_145 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_147 = Obj.magic (let __array_receiver_146 = Obj.magic statements in HxArray.copy __array_receiver_146) in TyMacroCallSiteScope.BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_147))))) in HxArray.push __array_receiver_144 __array_arg_0_145) else ())
+          | BlockStatements _p0 -> ignore (let _g3 = Obj.magic _p0 in let statements = Obj.magic _g3 in if HxArray.length statements > 0 then ignore (let __array_receiver_148 = Obj.magic frames in let __array_arg_0_149 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_151 = Obj.magic (let __array_receiver_150 = Obj.magic statements in HxArray.copy __array_receiver_150) in TyMacroCallSiteScope.BlockStatements (Stdlib.Sys.opaque_identity __enum_arg_151))))) in HxArray.push __array_receiver_148 __array_arg_0_149) else ())
+          | ExprBlock _p0 -> ignore (let _g3 = Obj.magic _p0 in let expressions = Obj.magic _g3 in if HxArray.length expressions > 0 then ignore (let __array_receiver_152 = Obj.magic frames in let __array_arg_0_153 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_155 = Obj.magic (let __array_receiver_154 = Obj.magic expressions in HxArray.copy __array_receiver_154) in TyMacroCallSiteScope.ExprBlock (Stdlib.Sys.opaque_identity __enum_arg_155))))) in HxArray.push __array_receiver_152 __array_arg_0_153) else ())
+          | ExprPrefix _p0 -> ignore (let _g3 = Obj.magic _p0 in let expressions = Obj.magic _g3 in if HxArray.length expressions > 0 then ignore (let __array_receiver_156 = Obj.magic frames in let __array_arg_0_157 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic (let __enum_arg_159 = Obj.magic (let __array_receiver_158 = Obj.magic expressions in HxArray.copy __array_receiver_158) in TyMacroCallSiteScope.ExprPrefix (Stdlib.Sys.opaque_identity __enum_arg_159))))) in HxArray.push __array_receiver_156 __array_arg_0_157) else ())
+          | Fixed _p0 -> ignore (let _g3 = Obj.magic _p0 in let frame = Obj.magic _g3 in let __array_receiver_160 = Obj.magic frames in let __array_arg_0_161 = Obj.magic (HxEnum.box_if_needed "TyMacroScopeFrame" (Obj.repr (Obj.magic frame))) in HxArray.push __array_receiver_160 __array_arg_0_161)
           | NoFrame -> ignore ()
       )) done);
       TyMacroCallSiteScope.create (Obj.obj (HxEnum.unbox_or_obj "TyMacroCallSiteOwner" ((Obj.magic self : t).owner))) (Obj.magic frames)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_122 -> (Obj.obj __ret_122 : TyMacroCallSiteScope.t) : TyMacroCallSiteScope.t)
+  | HxRuntime.Hx_return __ret_162 -> (Obj.obj __ret_162 : TyMacroCallSiteScope.t) : TyMacroCallSiteScope.t)
 
 let snapshot = fun self () -> let tempExprMacroScopeVisibility = ref (Obj.magic (HxRuntime.hx_null) : Hxhx_ExprMacroScopeVisibility.exprmacroscopevisibility) in (
-  ignore (if (Obj.magic self : t).unavailableReason == Obj.magic (HxRuntime.hx_null) then let __assign_123 = Obj.magic (let __enum_arg_125 = Obj.magic (let __array_receiver_124 = Obj.magic ((Obj.magic self : t).names) in HxArray.copy __array_receiver_124) in Hxhx_ExprMacroScopeVisibility.Known (Stdlib.Sys.opaque_identity __enum_arg_125)) in (
-    tempExprMacroScopeVisibility := __assign_123;
-    __assign_123
-  ) else let __assign_126 = Obj.magic (let __enum_arg_127 = ((Obj.magic self : t).unavailableReason : string) in Hxhx_ExprMacroScopeVisibility.Unavailable (Stdlib.Sys.opaque_identity __enum_arg_127)) in (
-    tempExprMacroScopeVisibility := __assign_126;
-    __assign_126
+  ignore (if (Obj.magic self : t).unavailableReason == Obj.magic (HxRuntime.hx_null) then let __assign_163 = Obj.magic (let __enum_arg_165 = Obj.magic (let __array_receiver_164 = Obj.magic ((Obj.magic self : t).names) in HxArray.copy __array_receiver_164) in Hxhx_ExprMacroScopeVisibility.Known (Stdlib.Sys.opaque_identity __enum_arg_165)) in (
+    tempExprMacroScopeVisibility := __assign_163;
+    __assign_163
+  ) else let __assign_166 = Obj.magic (let __enum_arg_167 = ((Obj.magic self : t).unavailableReason : string) in Hxhx_ExprMacroScopeVisibility.Unavailable (Stdlib.Sys.opaque_identity __enum_arg_167)) in (
+    tempExprMacroScopeVisibility := __assign_166;
+    __assign_166
   ));
   let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if (Obj.magic self : t).owner == Obj.magic (HxRuntime.hx_null) then let __assign_128 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeFunction := __assign_128;
-      __assign_128
-    ) else let __assign_129 = Obj.magic (Obj.magic (Obj.repr (fun () -> snapshotCallSite self ()))) in (
-      tempMaybeFunction := __assign_129;
-      __assign_129
+    ignore (if (Obj.magic self : t).owner == Obj.magic (HxRuntime.hx_null) then let __assign_168 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeFunction := __assign_168;
+      __assign_168
+    ) else let __assign_169 = Obj.magic (Obj.magic (Obj.repr (fun () -> snapshotCallSite self ()))) in (
+      tempMaybeFunction := __assign_169;
+      __assign_169
     ));
-    let __anon_130 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_130 "visibility" (HxEnum.box_if_needed "hxhx.ExprMacroScopeVisibility" (Obj.repr (!tempExprMacroScopeVisibility))));
-      ignore (HxAnon.set __anon_130 "isStaticContext" (HxRuntime.box_bool ((Obj.magic self : t).isStaticContext)));
-      ignore (HxAnon.set __anon_130 "snapshotCallSite" (Obj.magic (!tempMaybeFunction)));
-      __anon_130
+    let __anon_170 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_170 "visibility" (HxEnum.box_if_needed "hxhx.ExprMacroScopeVisibility" (Obj.repr (!tempExprMacroScopeVisibility))));
+      ignore (HxAnon.set __anon_170 "isStaticContext" (HxRuntime.box_bool ((Obj.magic self : t).isStaticContext)));
+      ignore (HxAnon.set __anon_170 "snapshotCallSite" (Obj.magic (!tempMaybeFunction)));
+      __anon_170
     )
   )
 )

@@ -4,4 +4,5 @@ module Ast = Reflaxe_ocaml_ast
 module Lowered = Reflaxe_ocaml_lowered
 module Runtimegen = Reflaxe_ocaml_runtimegen
 module Target = Reflaxe_ocaml_target
+module Util = Reflaxe_ocaml_util
 module OcamlNameTools = Reflaxe_ocaml_OcamlNameTools

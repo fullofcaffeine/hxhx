@@ -175,7 +175,7 @@ let forFunction = fun projection -> let hasClosures = ref false in let _g = ref 
       tempMaybeTypedBackendCaptureCatalog := __assign_41;
       __assign_41
     ));
-    create (Obj.magic (!tempMaybeTypedBackendCaptureCatalog)) (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ()))
+    let __ctor_arg_0_42 = Obj.magic (!tempMaybeTypedBackendCaptureCatalog) in let __ctor_arg_1_43 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ()) in create __ctor_arg_0_42 __ctor_arg_1_43
   )
 )
 
@@ -231,35 +231,35 @@ let forInitializer = fun projection -> let hasClosures = ref false in (
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _, _) -> 47) = 18 then (
       ignore (match expression with
-        | HxExpr.ELambda (__enum_param_42, _, _) -> __enum_param_42
+        | HxExpr.ELambda (__enum_param_44, _, _) -> __enum_param_44
         | _ -> failwith "Unexpected enum parameter");
       ignore (match expression with
-        | HxExpr.ELambda (_, __enum_param_43, _) -> __enum_param_43
+        | HxExpr.ELambda (_, __enum_param_45, _) -> __enum_param_45
         | _ -> failwith "Unexpected enum parameter");
       ignore (match expression with
-        | HxExpr.ELambda (_, _, __enum_param_44) -> __enum_param_44
+        | HxExpr.ELambda (_, _, __enum_param_46) -> __enum_param_46
         | _ -> failwith "Unexpected enum parameter");
-      let __assign_45 = true in (
-        tempBool := __assign_45;
-        __assign_45
+      let __assign_47 = true in (
+        tempBool := __assign_47;
+        __assign_47
       )
-    ) else let __assign_46 = false in (
-      tempBool := __assign_46;
-      __assign_46
+    ) else let __assign_48 = false in (
+      tempBool := __assign_48;
+      __assign_48
     ));
-    if !tempBool then ignore (let __assign_47 = true in (
-      hasClosures := __assign_47;
-      __assign_47
+    if !tempBool then ignore (let __assign_49 = true in (
+      hasClosures := __assign_49;
+      __assign_49
     )) else ()
   ))));
   let tempMaybeTypedBackendCaptureCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendCaptureCatalog.t) in (
-    ignore (if !hasClosures then let __assign_48 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) in (
-      tempMaybeTypedBackendCaptureCatalog := __assign_48;
-      __assign_48
-    ) else let __assign_49 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTypedBackendCaptureCatalog := __assign_49;
-      __assign_49
+    ignore (if !hasClosures then let __assign_50 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic projection) ())) in (
+      tempMaybeTypedBackendCaptureCatalog := __assign_50;
+      __assign_50
+    ) else let __assign_51 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTypedBackendCaptureCatalog := __assign_51;
+      __assign_51
     ));
-    create (Obj.magic (!tempMaybeTypedBackendCaptureCatalog)) (Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()))
+    let __ctor_arg_0_52 = Obj.magic (!tempMaybeTypedBackendCaptureCatalog) in let __ctor_arg_1_53 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()) in create __ctor_arg_0_52 __ctor_arg_1_53
   )
 )

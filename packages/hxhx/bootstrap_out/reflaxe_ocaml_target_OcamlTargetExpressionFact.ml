@@ -109,250 +109,250 @@ let getCanonicalIdentity = fun self () -> (Obj.magic self : t).canonicalIdentity
 
 let isDirectLiteral = fun value -> let tempResult = ref (false : bool) in (
   ignore (let _g = Obj.magic ((Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).kind) in match _g with
-    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.NullValue | Reflaxe_ocaml_target_OcamlTargetLiteralFact.ThisValue | Reflaxe_ocaml_target_OcamlTargetLiteralFact.SuperValue -> let __assign_180 = false in (
-      tempResult := __assign_180;
-      __assign_180
+    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.NullValue | Reflaxe_ocaml_target_OcamlTargetLiteralFact.ThisValue | Reflaxe_ocaml_target_OcamlTargetLiteralFact.SuperValue -> let __assign_243 = false in (
+      tempResult := __assign_243;
+      __assign_243
     )
-    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.BoolValue -> let __assign_181 = let __string_eq_left_182 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_183 = "Bool" in HxString.equals __string_eq_left_182 __string_eq_right_183 in (
-      tempResult := __assign_181;
-      __assign_181
+    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.BoolValue -> let __assign_244 = let __string_eq_left_245 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_246 = "Bool" in HxString.equals __string_eq_left_245 __string_eq_right_246 in (
+      tempResult := __assign_244;
+      __assign_244
     )
-    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.IntValue -> let __assign_184 = let __string_eq_left_185 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_186 = "Int" in HxString.equals __string_eq_left_185 __string_eq_right_186 in (
-      tempResult := __assign_184;
-      __assign_184
+    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.IntValue -> let __assign_247 = let __string_eq_left_248 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_249 = "Int" in HxString.equals __string_eq_left_248 __string_eq_right_249 in (
+      tempResult := __assign_247;
+      __assign_247
     )
-    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.StringValue -> let __assign_187 = let __string_eq_left_188 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_189 = "String" in HxString.equals __string_eq_left_188 __string_eq_right_189 in (
-      tempResult := __assign_187;
-      __assign_187
+    | Reflaxe_ocaml_target_OcamlTargetLiteralFact.StringValue -> let __assign_250 = let __string_eq_left_251 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay in let __string_eq_right_252 = "String" in HxString.equals __string_eq_left_251 __string_eq_right_252 in (
+      tempResult := __assign_250;
+      __assign_250
     ));
   !tempResult
 )
 
 let kindName = fun kind2 -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match kind2 with
-    | LiteralExpression -> let __assign_218 = "LiteralExpression" in (
-      tempResult := __assign_218;
-      __assign_218
+    | LiteralExpression -> let __assign_281 = "LiteralExpression" in (
+      tempResult := __assign_281;
+      __assign_281
     )
-    | LocalReadExpression -> let __assign_219 = "LocalReadExpression" in (
-      tempResult := __assign_219;
-      __assign_219
+    | LocalReadExpression -> let __assign_282 = "LocalReadExpression" in (
+      tempResult := __assign_282;
+      __assign_282
     )
-    | VariableDeclarationExpression -> let __assign_220 = "VariableDeclarationExpression" in (
-      tempResult := __assign_220;
-      __assign_220
+    | VariableDeclarationExpression -> let __assign_283 = "VariableDeclarationExpression" in (
+      tempResult := __assign_283;
+      __assign_283
     )
-    | BlockExpression -> let __assign_221 = "BlockExpression" in (
-      tempResult := __assign_221;
-      __assign_221
+    | BlockExpression -> let __assign_284 = "BlockExpression" in (
+      tempResult := __assign_284;
+      __assign_284
     )
-    | StaticCallExpression -> let __assign_222 = "StaticCallExpression" in (
-      tempResult := __assign_222;
-      __assign_222
+    | StaticCallExpression -> let __assign_285 = "StaticCallExpression" in (
+      tempResult := __assign_285;
+      __assign_285
     )
-    | ConditionalExpression -> let __assign_223 = "ConditionalExpression" in (
-      tempResult := __assign_223;
-      __assign_223
+    | ConditionalExpression -> let __assign_286 = "ConditionalExpression" in (
+      tempResult := __assign_286;
+      __assign_286
     )
-    | NullableIntNullExpression -> let __assign_224 = "NullableIntNullExpression" in (
-      tempResult := __assign_224;
-      __assign_224
+    | NullableIntNullExpression -> let __assign_287 = "NullableIntNullExpression" in (
+      tempResult := __assign_287;
+      __assign_287
     )
-    | BoxNullableIntExpression -> let __assign_225 = "BoxNullableIntExpression" in (
-      tempResult := __assign_225;
-      __assign_225
+    | BoxNullableIntExpression -> let __assign_288 = "BoxNullableIntExpression" in (
+      tempResult := __assign_288;
+      __assign_288
     )
-    | UnwrapNullableIntExpression -> let __assign_226 = "UnwrapNullableIntExpression" in (
-      tempResult := __assign_226;
-      __assign_226
+    | UnwrapNullableIntExpression -> let __assign_289 = "UnwrapNullableIntExpression" in (
+      tempResult := __assign_289;
+      __assign_289
     )
-    | TestNullableIntNullExpression -> let __assign_227 = "TestNullableIntNullExpression" in (
-      tempResult := __assign_227;
-      __assign_227
+    | TestNullableIntNullExpression -> let __assign_290 = "TestNullableIntNullExpression" in (
+      tempResult := __assign_290;
+      __assign_290
     )
     | BinaryExpression _p0 -> (let _g = Obj.magic _p0 in let operation = Obj.magic _g in match operation with
-      | IntEqual -> let __assign_228 = "IntEqualExpression" in (
-        tempResult := __assign_228;
-        __assign_228
+      | IntEqual -> let __assign_291 = "IntEqualExpression" in (
+        tempResult := __assign_291;
+        __assign_291
       )
-      | IntNotEqual -> let __assign_229 = "IntNotEqualExpression" in (
-        tempResult := __assign_229;
-        __assign_229
+      | IntNotEqual -> let __assign_292 = "IntNotEqualExpression" in (
+        tempResult := __assign_292;
+        __assign_292
       )
-      | BooleanAnd -> let __assign_230 = "BooleanAndExpression" in (
-        tempResult := __assign_230;
-        __assign_230
+      | BooleanAnd -> let __assign_293 = "BooleanAndExpression" in (
+        tempResult := __assign_293;
+        __assign_293
       )
-      | BooleanOr -> let __assign_231 = "BooleanOrExpression" in (
-        tempResult := __assign_231;
-        __assign_231
+      | BooleanOr -> let __assign_294 = "BooleanOrExpression" in (
+        tempResult := __assign_294;
+        __assign_294
       )));
   !tempResult
 )
 
 let isVisible = fun identity scopes -> (try let _g = ref 0 in (
-  ignore (while !_g < HxArray.length scopes do ignore (let scope = let __array_read_receiver_253 = scopes in let __array_read_index_254 = !_g in HxArray.get (Obj.magic __array_read_receiver_253) __array_read_index_254 in (
-    ignore (let __old_255 = !_g in let __new_256 = HxInt.add __old_255 1 in (
-      ignore (_g := __new_256);
-      __new_256
+  ignore (while !_g < HxArray.length scopes do ignore (let scope = let __array_read_receiver_316 = scopes in let __array_read_index_317 = !_g in HxArray.get (Obj.magic __array_read_receiver_316) __array_read_index_317 in (
+    ignore (let __old_318 = !_g in let __new_319 = HxInt.add __old_318 1 in (
+      ignore (_g := __new_319);
+      __new_319
     ));
     if HxMap.exists_string (Obj.magic scope) (identity : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_257 -> (Obj.obj __ret_257 : bool) : bool)
+  | HxRuntime.Hx_return __ret_320 -> (Obj.obj __ret_320 : bool) : bool)
 
 let currentScope = fun scopes -> let current = ref (HxRuntime.hx_null : Obj.t) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length scopes do ignore (let scope = let __array_read_receiver_258 = scopes in let __array_read_index_259 = !_g in HxArray.get (Obj.magic __array_read_receiver_258) __array_read_index_259 in (
-    ignore (let __old_260 = !_g in let __new_261 = HxInt.add __old_260 1 in (
-      ignore (_g := __new_261);
-      __new_261
+  ignore (while !_g < HxArray.length scopes do ignore (let scope = let __array_read_receiver_321 = scopes in let __array_read_index_322 = !_g in HxArray.get (Obj.magic __array_read_receiver_321) __array_read_index_322 in (
+    ignore (let __old_323 = !_g in let __new_324 = HxInt.add __old_323 1 in (
+      ignore (_g := __new_324);
+      __new_324
     ));
-    let __assign_262 = Obj.magic (Obj.repr scope) in (
-      current := __assign_262;
-      __assign_262
+    let __assign_325 = Obj.magic (Obj.repr scope) in (
+      current := __assign_325;
+      __assign_325
     )
   )) done);
-  ignore (if let __map_eq_left_263 = Obj.magic (!current) in let __map_eq_right_264 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_263 == Obj.repr __map_eq_right_264 then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration requires a lexical block") ["Dynamic"] else ());
+  ignore (if let __map_eq_left_326 = Obj.magic (!current) in let __map_eq_right_327 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_326 == Obj.repr __map_eq_right_327 then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration requires a lexical block") ["Dynamic"] else ());
   Obj.obj (Obj.magic (!current))
 )
 
 let invalidShape = fun (label : string) -> ignore (HxType.hx_throw_typed_rtti (Obj.repr (("OCaml target expression has an invalid " ^ HxString.toStdString label) ^ " shape")) ["Dynamic"])
 
 let onlyChild = fun children2 label -> let selected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : t) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_265 = children2 in let __array_read_index_266 = !_g in HxArray.get (Obj.magic __array_read_receiver_265) __array_read_index_266) in (
-    ignore (let __old_267 = !_g in let __new_268 = HxInt.add __old_267 1 in (
-      ignore (_g := __new_268);
-      __new_268
+  ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_328 = children2 in let __array_read_index_329 = !_g in HxArray.get (Obj.magic __array_read_receiver_328) __array_read_index_329) in (
+    ignore (let __old_330 = !_g in let __new_331 = HxInt.add __old_330 1 in (
+      ignore (_g := __new_331);
+      __new_331
     ));
-    ignore (if !selected != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_269 = label in invalidShape __call_arg_0_269) else ());
-    let __assign_270 = Obj.magic (Obj.magic child) in (
-      selected := __assign_270;
-      __assign_270
+    ignore (if !selected != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_332 = label in invalidShape __call_arg_0_332) else ());
+    let __assign_333 = Obj.magic (Obj.magic child) in (
+      selected := __assign_333;
+      __assign_333
     )
   )) done);
-  ignore (if !selected == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_271 = label in invalidShape __call_arg_0_271) else ());
+  ignore (if !selected == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_334 = label in invalidShape __call_arg_0_334) else ());
   !selected
 )
 
 let validateShape = fun path2 kind2 semanticTypeDisplay2 literal2 binding2 children2 -> ignore (match kind2 with
-  | LiteralExpression -> ignore (if literal2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_59 = "literal" in invalidShape __call_arg_0_59) else ignore ((
-    ignore (if binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 then ignore (let __call_arg_0_60 = "literal" in invalidShape __call_arg_0_60) else ());
+  | LiteralExpression -> ignore (if literal2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_122 = "literal" in invalidShape __call_arg_0_122) else ignore ((
+    ignore (if binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 then ignore (let __call_arg_0_123 = "literal" in invalidShape __call_arg_0_123) else ());
     if not (isDirectLiteral (Obj.magic literal2)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression revision 1 requires an exact direct literal type") ["Dynamic"] else ()
   )))
-  | LocalReadExpression -> ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_61 = "local read" in invalidShape __call_arg_0_61) else ignore ((
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 then ignore (let __call_arg_0_62 = "local read" in invalidShape __call_arg_0_62) else ());
-    if let __string_eq_left_63 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in let __string_eq_right_64 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_63 __string_eq_right_64) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression revision 1 does not admit local-read conversions") ["Dynamic"] else ()
+  | LocalReadExpression -> ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_124 = "local read" in invalidShape __call_arg_0_124) else ignore ((
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 then ignore (let __call_arg_0_125 = "local read" in invalidShape __call_arg_0_125) else ());
+    if let __string_eq_left_126 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in let __string_eq_right_127 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_126 __string_eq_right_127) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression revision 1 does not admit local-read conversions") ["Dynamic"] else ()
   )))
-  | VariableDeclarationExpression -> ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_65 = "variable declaration" in invalidShape __call_arg_0_65) else ignore ((
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 1 then ignore (let __call_arg_0_66 = "variable declaration" in invalidShape __call_arg_0_66) else ());
-    ignore (if let __string_eq_left_67 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).declarationPath in let __string_eq_right_68 = let __call_arg_0_69 = path2 in let __call_arg_1_70 = "binding" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_69 __call_arg_1_70 in not (HxString.equals __string_eq_left_67 __string_eq_right_68) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable binding path does not match its declaration") ["Dynamic"] else ());
+  | VariableDeclarationExpression -> ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_128 = "variable declaration" in invalidShape __call_arg_0_128) else ignore ((
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 1 then ignore (let __call_arg_0_129 = "variable declaration" in invalidShape __call_arg_0_129) else ());
+    ignore (if let __string_eq_left_130 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).declarationPath in let __string_eq_right_131 = let __call_arg_0_132 = path2 in let __call_arg_1_133 = "binding" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_132 __call_arg_1_133 in not (HxString.equals __string_eq_left_130 __string_eq_right_131) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable binding path does not match its declaration") ["Dynamic"] else ());
     let hx_initializer = Obj.magic (onlyChild (Obj.magic children2) ("variable declaration" : string)) in (
-      ignore (if let __string_eq_left_71 = (Obj.magic hx_initializer : t).path in let __string_eq_right_72 = let __call_arg_0_73 = path2 in let __call_arg_1_74 = "initializer" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_73 __call_arg_1_74 in not (HxString.equals __string_eq_left_71 __string_eq_right_72) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable initializer path does not match its declaration") ["Dynamic"] else ());
-      if let __string_eq_left_75 = (Obj.magic hx_initializer : t).semanticTypeDisplay in let __string_eq_right_76 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in not (HxString.equals __string_eq_left_75 __string_eq_right_76) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression revision 1 does not admit local-initializer conversions") ["Dynamic"] else ()
+      ignore (if let __string_eq_left_134 = (Obj.magic hx_initializer : t).path in let __string_eq_right_135 = let __call_arg_0_136 = path2 in let __call_arg_1_137 = "initializer" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_136 __call_arg_1_137 in not (HxString.equals __string_eq_left_134 __string_eq_right_135) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable initializer path does not match its declaration") ["Dynamic"] else ());
+      if let __string_eq_left_138 = (Obj.magic hx_initializer : t).semanticTypeDisplay in let __string_eq_right_139 = (Obj.magic binding2 : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in not (HxString.equals __string_eq_left_138 __string_eq_right_139) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression revision 1 does not admit local-initializer conversions") ["Dynamic"] else ()
     )
   )))
   | BlockExpression -> ignore ((
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_77 = "block" in invalidShape __call_arg_0_77) else ());
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_140 = "block" in invalidShape __call_arg_0_140) else ());
     let index = ref 0 in let resultType = ref ("Void" : string) in let _g = ref 0 in (
-      ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_78 = children2 in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
-        ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
-          ignore (_g := __new_81);
-          __new_81
+      ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_141 = children2 in let __array_read_index_142 = !_g in HxArray.get (Obj.magic __array_read_receiver_141) __array_read_index_142) in (
+        ignore (let __old_143 = !_g in let __new_144 = HxInt.add __old_143 1 in (
+          ignore (_g := __new_144);
+          __new_144
         ));
-        ignore (if let __string_eq_left_82 = (Obj.magic child : t).path in let __string_eq_right_83 = let __call_arg_0_84 = path2 in let __call_arg_1_85 = "block-item" in let __call_arg_2_86 = !index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_84 __call_arg_1_85 __call_arg_2_86 in not (HxString.equals __string_eq_left_82 __string_eq_right_83) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target block child path does not match its source order") ["Dynamic"] else ());
-        ignore (let __assign_87 = ((Obj.magic child : t).semanticTypeDisplay : string) in (
-          resultType := __assign_87;
-          __assign_87
+        ignore (if let __string_eq_left_145 = (Obj.magic child : t).path in let __string_eq_right_146 = let __call_arg_0_147 = path2 in let __call_arg_1_148 = "block-item" in let __call_arg_2_149 = !index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_147 __call_arg_1_148 __call_arg_2_149 in not (HxString.equals __string_eq_left_145 __string_eq_right_146) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target block child path does not match its source order") ["Dynamic"] else ());
+        ignore (let __assign_150 = ((Obj.magic child : t).semanticTypeDisplay : string) in (
+          resultType := __assign_150;
+          __assign_150
         ));
-        let __old_88 = !index in let __new_89 = HxInt.add __old_88 1 in (
-          ignore (index := __new_89);
-          __old_88
+        let __old_151 = !index in let __new_152 = HxInt.add __old_151 1 in (
+          ignore (index := __new_152);
+          __old_151
         )
       )) done);
-      if let __string_eq_left_90 = semanticTypeDisplay2 in let __string_eq_right_91 = !resultType in not (HxString.equals __string_eq_left_90 __string_eq_right_91) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression block result does not match its final child") ["Dynamic"] else ()
+      if let __string_eq_left_153 = semanticTypeDisplay2 in let __string_eq_right_154 = !resultType in not (HxString.equals __string_eq_left_153 __string_eq_right_154) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression block result does not match its final child") ["Dynamic"] else ()
     )
   ))
-  | StaticCallExpression -> ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_92 = "static call" in invalidShape __call_arg_0_92) else ())
+  | StaticCallExpression -> ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_155 = "static call" in invalidShape __call_arg_0_155) else ())
   | ConditionalExpression -> ignore ((
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 3 then ignore (let __call_arg_0_93 = "conditional" in invalidShape __call_arg_0_93) else ());
-    let roles = Obj.magic (let __represented_array_94 = HxArray.create () in let __represented_array_element_0_95 = "condition" in (
-      ignore (HxArray.push __represented_array_94 __represented_array_element_0_95);
-      let __represented_array_element_1_96 = "then" in (
-        ignore (HxArray.push __represented_array_94 __represented_array_element_1_96);
-        let __represented_array_element_2_97 = "else" in (
-          ignore (HxArray.push __represented_array_94 __represented_array_element_2_97);
-          __represented_array_94
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 3 then ignore (let __call_arg_0_156 = "conditional" in invalidShape __call_arg_0_156) else ());
+    let roles = Obj.magic (let __represented_array_157 = HxArray.create () in let __represented_array_element_0_158 = "condition" in (
+      ignore (HxArray.push __represented_array_157 __represented_array_element_0_158);
+      let __represented_array_element_1_159 = "then" in (
+        ignore (HxArray.push __represented_array_157 __represented_array_element_1_159);
+        let __represented_array_element_2_160 = "else" in (
+          ignore (HxArray.push __represented_array_157 __represented_array_element_2_160);
+          __represented_array_157
         )
       )
     )) in let _g = ref 0 in let _g1 = HxArray.length children2 in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_98 = !_g in let __new_99 = HxInt.add __old_98 1 in (
-        ignore (_g := __new_99);
-        __old_98
-      ) in if let __string_eq_left_100 = (Obj.magic (let __array_read_receiver_102 = children2 in let __array_read_index_103 = index in HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103) : t).path in let __string_eq_right_101 = let __call_arg_0_104 = path2 in let __call_arg_1_105 = let __array_read_receiver_106 = roles in let __array_read_index_107 = index in HxArray.get (Obj.magic __array_read_receiver_106) __array_read_index_107 in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_104 __call_arg_1_105 in not (HxString.equals __string_eq_left_100 __string_eq_right_101) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional child path does not match its role") ["Dynamic"] else ()) done);
-      ignore (if (let __string_eq_left_108 = (Obj.magic (let __array_read_receiver_110 = children2 in let __array_read_index_111 = 0 in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111) : t).semanticTypeDisplay in let __string_eq_right_109 = "Bool" in not (HxString.equals __string_eq_left_108 __string_eq_right_109)) || (let __string_eq_left_112 = (Obj.magic (let __array_read_receiver_114 = children2 in let __array_read_index_115 = 1 in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115) : t).semanticTypeDisplay in let __string_eq_right_113 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_112 __string_eq_right_113)) || (let __string_eq_left_116 = (Obj.magic (let __array_read_receiver_118 = children2 in let __array_read_index_119 = 2 in HxArray.get (Obj.magic __array_read_receiver_118) __array_read_index_119) : t).semanticTypeDisplay in let __string_eq_right_117 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_116 __string_eq_right_117)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional requires a Boolean condition and exact branch result types") ["Dynamic"] else ());
-      if (let __enum_eq_left_120 = (Obj.magic (let __array_read_receiver_122 = children2 in let __array_read_index_123 = 1 in HxArray.get (Obj.magic __array_read_receiver_122) __array_read_index_123) : t).kind in let __enum_eq_right_121 = BlockExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_120) != HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_121)) || (let __enum_eq_left_124 = (Obj.magic (let __array_read_receiver_126 = children2 in let __array_read_index_127 = 2 in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127) : t).kind in let __enum_eq_right_125 = BlockExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_124) != HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_125)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional requires scoped branches") ["Dynamic"] else ()
+      ignore (while !_g < _g1 do ignore (let index = let __old_161 = !_g in let __new_162 = HxInt.add __old_161 1 in (
+        ignore (_g := __new_162);
+        __old_161
+      ) in if let __string_eq_left_163 = (Obj.magic (let __array_read_receiver_165 = children2 in let __array_read_index_166 = index in HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166) : t).path in let __string_eq_right_164 = let __call_arg_0_167 = path2 in let __call_arg_1_168 = let __array_read_receiver_169 = roles in let __array_read_index_170 = index in HxArray.get (Obj.magic __array_read_receiver_169) __array_read_index_170 in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_167 __call_arg_1_168 in not (HxString.equals __string_eq_left_163 __string_eq_right_164) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional child path does not match its role") ["Dynamic"] else ()) done);
+      ignore (if (let __string_eq_left_171 = (Obj.magic (let __array_read_receiver_173 = children2 in let __array_read_index_174 = 0 in HxArray.get (Obj.magic __array_read_receiver_173) __array_read_index_174) : t).semanticTypeDisplay in let __string_eq_right_172 = "Bool" in not (HxString.equals __string_eq_left_171 __string_eq_right_172)) || (let __string_eq_left_175 = (Obj.magic (let __array_read_receiver_177 = children2 in let __array_read_index_178 = 1 in HxArray.get (Obj.magic __array_read_receiver_177) __array_read_index_178) : t).semanticTypeDisplay in let __string_eq_right_176 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_175 __string_eq_right_176)) || (let __string_eq_left_179 = (Obj.magic (let __array_read_receiver_181 = children2 in let __array_read_index_182 = 2 in HxArray.get (Obj.magic __array_read_receiver_181) __array_read_index_182) : t).semanticTypeDisplay in let __string_eq_right_180 = semanticTypeDisplay2 in not (HxString.equals __string_eq_left_179 __string_eq_right_180)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional requires a Boolean condition and exact branch result types") ["Dynamic"] else ());
+      if (let __enum_eq_left_183 = (Obj.magic (let __array_read_receiver_185 = children2 in let __array_read_index_186 = 1 in HxArray.get (Obj.magic __array_read_receiver_185) __array_read_index_186) : t).kind in let __enum_eq_right_184 = BlockExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_183) != HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_184)) || (let __enum_eq_left_187 = (Obj.magic (let __array_read_receiver_189 = children2 in let __array_read_index_190 = 2 in HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190) : t).kind in let __enum_eq_right_188 = BlockExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_187) != HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_188)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional requires scoped branches") ["Dynamic"] else ()
     )
   ))
-  | NullableIntNullExpression -> ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 || (let __string_eq_left_128 = semanticTypeDisplay2 in let __string_eq_right_129 = "Null<Int>" in not (HxString.equals __string_eq_left_128 __string_eq_right_129)) then ignore (let __call_arg_0_130 = "nullable Int null" in invalidShape __call_arg_0_130) else ())
+  | NullableIntNullExpression -> ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 0 || (let __string_eq_left_191 = semanticTypeDisplay2 in let __string_eq_right_192 = "Null<Int>" in not (HxString.equals __string_eq_left_191 __string_eq_right_192)) then ignore (let __call_arg_0_193 = "nullable Int null" in invalidShape __call_arg_0_193) else ())
   | BoxNullableIntExpression | UnwrapNullableIntExpression | TestNullableIntNullExpression -> ignore ((
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 1 || (let __array_read_receiver_131 = children2 in let __array_read_index_132 = 0 in HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132) == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_133 = "nullable Int operation" in invalidShape __call_arg_0_133) else ());
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 1 || (let __array_read_receiver_194 = children2 in let __array_read_index_195 = 0 in HxArray.get (Obj.magic __array_read_receiver_194) __array_read_index_195) == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_196 = "nullable Int operation" in invalidShape __call_arg_0_196) else ());
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if let __enum_eq_left_134 = kind2 in let __enum_eq_right_135 = BoxNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_134) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_135) then let __assign_136 = "Int" in (
-        tempString := __assign_136;
-        __assign_136
-      ) else let __assign_137 = "Null<Int>" in (
-        tempString := __assign_137;
-        __assign_137
+      ignore (if let __enum_eq_left_197 = kind2 in let __enum_eq_right_198 = BoxNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_197) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_198) then let __assign_199 = "Int" in (
+        tempString := __assign_199;
+        __assign_199
+      ) else let __assign_200 = "Null<Int>" in (
+        tempString := __assign_200;
+        __assign_200
       ));
       let inputType = !tempString in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if let __enum_eq_left_138 = kind2 in let __enum_eq_right_139 = BoxNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_138) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_139) then let __assign_140 = "Null<Int>" in (
-          tempString1 := __assign_140;
-          __assign_140
-        ) else if let __enum_eq_left_141 = kind2 in let __enum_eq_right_142 = UnwrapNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_141) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_142) then let __assign_143 = "Int" in (
-          tempString1 := __assign_143;
-          __assign_143
-        ) else let __assign_144 = "Bool" in (
-          tempString1 := __assign_144;
-          __assign_144
+        ignore (if let __enum_eq_left_201 = kind2 in let __enum_eq_right_202 = BoxNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_201) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_202) then let __assign_203 = "Null<Int>" in (
+          tempString1 := __assign_203;
+          __assign_203
+        ) else if let __enum_eq_left_204 = kind2 in let __enum_eq_right_205 = UnwrapNullableIntExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_204) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_205) then let __assign_206 = "Int" in (
+          tempString1 := __assign_206;
+          __assign_206
+        ) else let __assign_207 = "Bool" in (
+          tempString1 := __assign_207;
+          __assign_207
         ));
-        let resultType = !tempString1 in if (let __string_eq_left_145 = (Obj.magic (let __array_read_receiver_147 = children2 in let __array_read_index_148 = 0 in HxArray.get (Obj.magic __array_read_receiver_147) __array_read_index_148) : t).path in let __string_eq_right_146 = let __call_arg_0_149 = path2 in let __call_arg_1_150 = "operand" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_149 __call_arg_1_150 in not (HxString.equals __string_eq_left_145 __string_eq_right_146)) || (let __string_eq_left_151 = (Obj.magic (let __array_read_receiver_153 = children2 in let __array_read_index_154 = 0 in HxArray.get (Obj.magic __array_read_receiver_153) __array_read_index_154) : t).semanticTypeDisplay in let __string_eq_right_152 = inputType in not (HxString.equals __string_eq_left_151 __string_eq_right_152)) || (let __string_eq_left_155 = semanticTypeDisplay2 in let __string_eq_right_156 = resultType in not (HxString.equals __string_eq_left_155 __string_eq_right_156)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target nullable Int operation requires its exact operand path and types") ["Dynamic"] else ()
+        let resultType = !tempString1 in if (let __string_eq_left_208 = (Obj.magic (let __array_read_receiver_210 = children2 in let __array_read_index_211 = 0 in HxArray.get (Obj.magic __array_read_receiver_210) __array_read_index_211) : t).path in let __string_eq_right_209 = let __call_arg_0_212 = path2 in let __call_arg_1_213 = "operand" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_212 __call_arg_1_213 in not (HxString.equals __string_eq_left_208 __string_eq_right_209)) || (let __string_eq_left_214 = (Obj.magic (let __array_read_receiver_216 = children2 in let __array_read_index_217 = 0 in HxArray.get (Obj.magic __array_read_receiver_216) __array_read_index_217) : t).semanticTypeDisplay in let __string_eq_right_215 = inputType in not (HxString.equals __string_eq_left_214 __string_eq_right_215)) || (let __string_eq_left_218 = semanticTypeDisplay2 in let __string_eq_right_219 = resultType in not (HxString.equals __string_eq_left_218 __string_eq_right_219)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target nullable Int operation requires its exact operand path and types") ["Dynamic"] else ()
       )
     )
   ))
   | BinaryExpression _p0 -> ignore (let _g = Obj.magic _p0 in let operation = Obj.magic _g in (
-    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 2 || (let __string_eq_left_157 = semanticTypeDisplay2 in let __string_eq_right_158 = "Bool" in not (HxString.equals __string_eq_left_157 __string_eq_right_158)) then ignore (let __call_arg_0_159 = "binary operation" in invalidShape __call_arg_0_159) else ());
+    ignore (if literal2 != Obj.magic (HxRuntime.hx_null) || binding2 != Obj.magic (HxRuntime.hx_null) || HxArray.length children2 <> 2 || (let __string_eq_left_220 = semanticTypeDisplay2 in let __string_eq_right_221 = "Bool" in not (HxString.equals __string_eq_left_220 __string_eq_right_221)) then ignore (let __call_arg_0_222 = "binary operation" in invalidShape __call_arg_0_222) else ());
     let tempString2 = ref (HxString.hx_null_string : string) in (
       ignore (match operation with
-        | IntEqual | IntNotEqual -> let __assign_160 = "Int" in (
-          tempString2 := __assign_160;
-          __assign_160
+        | IntEqual | IntNotEqual -> let __assign_223 = "Int" in (
+          tempString2 := __assign_223;
+          __assign_223
         )
-        | BooleanAnd | BooleanOr -> let __assign_161 = "Bool" in (
-          tempString2 := __assign_161;
-          __assign_161
+        | BooleanAnd | BooleanOr -> let __assign_224 = "Bool" in (
+          tempString2 := __assign_224;
+          __assign_224
         ));
-      let operandType = !tempString2 in let _g2 = ref 0 in let _g1 = HxArray.length children2 in while !_g2 < _g1 do ignore (let index = let __old_162 = !_g2 in let __new_163 = HxInt.add __old_162 1 in (
-        ignore (_g2 := __new_163);
-        __old_162
+      let operandType = !tempString2 in let _g2 = ref 0 in let _g1 = HxArray.length children2 in while !_g2 < _g1 do ignore (let index = let __old_225 = !_g2 in let __new_226 = HxInt.add __old_225 1 in (
+        ignore (_g2 := __new_226);
+        __old_225
       ) in let tempShortCircuit = ref (false : bool) in (
-        ignore (if (let __array_read_receiver_164 = children2 in let __array_read_index_165 = index in HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165) == Obj.magic (HxRuntime.hx_null) then let __assign_166 = true in (
-          tempShortCircuit := __assign_166;
-          __assign_166
+        ignore (if (let __array_read_receiver_227 = children2 in let __array_read_index_228 = index in HxArray.get (Obj.magic __array_read_receiver_227) __array_read_index_228) == Obj.magic (HxRuntime.hx_null) then let __assign_229 = true in (
+          tempShortCircuit := __assign_229;
+          __assign_229
         ) else let tempString3 = ref (HxString.hx_null_string : string) in (
-          ignore (if index = 0 then let __assign_167 = "left" in (
-            tempString3 := __assign_167;
-            __assign_167
-          ) else let __assign_168 = "right" in (
-            tempString3 := __assign_168;
-            __assign_168
+          ignore (if index = 0 then let __assign_230 = "left" in (
+            tempString3 := __assign_230;
+            __assign_230
+          ) else let __assign_231 = "right" in (
+            tempString3 := __assign_231;
+            __assign_231
           ));
-          let __assign_169 = let __string_eq_left_170 = (Obj.magic (let __array_read_receiver_172 = children2 in let __array_read_index_173 = index in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) : t).path in let __string_eq_right_171 = let __call_arg_0_174 = path2 in let __call_arg_1_175 = !tempString3 in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_174 __call_arg_1_175 in not (HxString.equals __string_eq_left_170 __string_eq_right_171) in (
-            tempShortCircuit := __assign_169;
-            __assign_169
+          let __assign_232 = let __string_eq_left_233 = (Obj.magic (let __array_read_receiver_235 = children2 in let __array_read_index_236 = index in HxArray.get (Obj.magic __array_read_receiver_235) __array_read_index_236) : t).path in let __string_eq_right_234 = let __call_arg_0_237 = path2 in let __call_arg_1_238 = !tempString3 in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_237 __call_arg_1_238 in not (HxString.equals __string_eq_left_233 __string_eq_right_234) in (
+            tempShortCircuit := __assign_232;
+            __assign_232
           )
         ));
-        if !tempShortCircuit || (let __string_eq_left_176 = (Obj.magic (let __array_read_receiver_178 = children2 in let __array_read_index_179 = index in HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179) : t).semanticTypeDisplay in let __string_eq_right_177 = operandType in not (HxString.equals __string_eq_left_176 __string_eq_right_177)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target binary operation requires exact operand paths and types") ["Dynamic"] else ()
+        if !tempShortCircuit || (let __string_eq_left_239 = (Obj.magic (let __array_read_receiver_241 = children2 in let __array_read_index_242 = index in HxArray.get (Obj.magic __array_read_receiver_241) __array_read_index_242) : t).semanticTypeDisplay in let __string_eq_right_240 = operandType in not (HxString.equals __string_eq_left_239 __string_eq_right_240)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target binary operation requires exact operand paths and types") ["Dynamic"] else ()
       )) done
     )
   )))
@@ -372,53 +372,53 @@ let rec validateNode = fun node scopes identities -> ignore (let _g = Obj.magic 
     )
   ))
   | BlockExpression -> ignore ((
-    ignore (let __array_receiver_232 = Obj.magic scopes in let __array_arg_0_233 = HxMap.create_string () in HxArray.push __array_receiver_232 __array_arg_0_233);
+    ignore (let __array_receiver_295 = Obj.magic scopes in let __array_arg_0_296 = HxMap.create_string () in HxArray.push __array_receiver_295 __array_arg_0_296);
     let _g2 = ref 0 in let _g1 = Obj.magic ((Obj.magic node : t).children) in (
-      ignore (while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_234 = _g1 in let __array_read_index_235 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_234) __array_read_index_235) in (
-        ignore (let __old_236 = !_g2 in let __new_237 = HxInt.add __old_236 1 in (
-          ignore (_g2 := __new_237);
-          __new_237
+      ignore (while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_297 = _g1 in let __array_read_index_298 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_297) __array_read_index_298) in (
+        ignore (let __old_299 = !_g2 in let __new_300 = HxInt.add __old_299 1 in (
+          ignore (_g2 := __new_300);
+          __new_300
         ));
         validateNode (Obj.magic child) (Obj.magic scopes) identities
       )) done);
-      let __array_receiver_238 = Obj.magic scopes in HxArray.pop __array_receiver_238 ()
+      let __array_receiver_301 = Obj.magic scopes in HxArray.pop __array_receiver_301 ()
     )
   ))
   | LiteralExpression | NullableIntNullExpression -> ignore ()
-  | StaticCallExpression | ConditionalExpression | BoxNullableIntExpression | UnwrapNullableIntExpression | TestNullableIntNullExpression -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic ((Obj.magic node : t).children) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_239 = _g1 in let __array_read_index_240 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_239) __array_read_index_240) in (
-    ignore (let __old_241 = !_g2 in let __new_242 = HxInt.add __old_241 1 in (
-      ignore (_g2 := __new_242);
-      __new_242
+  | StaticCallExpression | ConditionalExpression | BoxNullableIntExpression | UnwrapNullableIntExpression | TestNullableIntNullExpression -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic ((Obj.magic node : t).children) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_302 = _g1 in let __array_read_index_303 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_302) __array_read_index_303) in (
+    ignore (let __old_304 = !_g2 in let __new_305 = HxInt.add __old_304 1 in (
+      ignore (_g2 := __new_305);
+      __new_305
     ));
-    ignore (let __array_receiver_243 = Obj.magic scopes in let __array_arg_0_244 = HxMap.create_string () in HxArray.push __array_receiver_243 __array_arg_0_244);
+    ignore (let __array_receiver_306 = Obj.magic scopes in let __array_arg_0_307 = HxMap.create_string () in HxArray.push __array_receiver_306 __array_arg_0_307);
     ignore (validateNode (Obj.magic child) (Obj.magic scopes) identities);
-    let __array_receiver_245 = Obj.magic scopes in HxArray.pop __array_receiver_245 ()
+    let __array_receiver_308 = Obj.magic scopes in HxArray.pop __array_receiver_308 ()
   )) done)
   | BinaryExpression _p0 -> ignore ((
     ignore _p0;
-    let _g3 = ref 0 in let _g1 = Obj.magic ((Obj.magic node : t).children) in while !_g3 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_246 = _g1 in let __array_read_index_247 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247) in (
-      ignore (let __old_248 = !_g3 in let __new_249 = HxInt.add __old_248 1 in (
-        ignore (_g3 := __new_249);
-        __new_249
+    let _g3 = ref 0 in let _g1 = Obj.magic ((Obj.magic node : t).children) in while !_g3 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_309 = _g1 in let __array_read_index_310 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_309) __array_read_index_310) in (
+      ignore (let __old_311 = !_g3 in let __new_312 = HxInt.add __old_311 1 in (
+        ignore (_g3 := __new_312);
+        __new_312
       ));
-      ignore (let __array_receiver_250 = Obj.magic scopes in let __array_arg_0_251 = HxMap.create_string () in HxArray.push __array_receiver_250 __array_arg_0_251);
+      ignore (let __array_receiver_313 = Obj.magic scopes in let __array_arg_0_314 = HxMap.create_string () in HxArray.push __array_receiver_313 __array_arg_0_314);
       ignore (validateNode (Obj.magic child) (Obj.magic scopes) identities);
-      let __array_receiver_252 = Obj.magic scopes in HxArray.pop __array_receiver_252 ()
+      let __array_receiver_315 = Obj.magic scopes in HxArray.pop __array_receiver_315 ()
     )) done
   )))
 
 let validateClosedBindings = fun self () -> ignore (ignore (let scopes = Obj.magic (HxArray.create ()) in let identities = HxMap.create_string () in validateNode (Obj.magic self) (Obj.magic scopes) identities))
 
 let required = fun (value : string) (label : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_272 = "" in (
-    tempString := __assign_272;
-    __assign_272
-  ) else let __assign_273 = let __call_arg_0_274 = value in StringTools.trim __call_arg_0_274 in (
-    tempString := __assign_273;
-    __assign_273
+  ignore (if value == HxString.hx_null_string then let __assign_335 = "" in (
+    tempString := __assign_335;
+    __assign_335
+  ) else let __assign_336 = let __call_arg_0_337 = value in StringTools.trim __call_arg_0_337 in (
+    tempString := __assign_336;
+    __assign_336
   ));
   let normalized = !tempString in (
-    ignore (if (let __string_receiver_275 = normalized in HxString.length __string_receiver_275) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("OCaml target expression requires " ^ HxString.toStdString label)) ["Dynamic"] else ());
+    ignore (if (let __string_receiver_338 = normalized in HxString.length __string_receiver_338) = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("OCaml target expression requires " ^ HxString.toStdString label)) ["Dynamic"] else ());
     normalized
   )
 ) : string)
@@ -426,45 +426,45 @@ let required = fun (value : string) (label : string) -> (let tempString = ref (H
 let hx_SCHEMA_REVISION = "reflaxe-ocaml-target-expression-v6"
 
 let identityParts = fun path2 kind2 semanticTypeDisplay2 literal2 binding2 children2 staticCall2 -> let parts = Obj.magic (HxArray.create ()) in (
-  ignore (let __array_receiver_190 = Obj.magic parts in let __array_arg_0_191 = (hx_SCHEMA_REVISION : string) in HxArray.push __array_receiver_190 __array_arg_0_191);
-  ignore (let __array_receiver_192 = Obj.magic parts in let __array_arg_0_193 = (path2 : string) in HxArray.push __array_receiver_192 __array_arg_0_193);
-  ignore (let __array_receiver_194 = Obj.magic parts in let __array_arg_0_195 = (kindName (Obj.magic kind2) : string) in HxArray.push __array_receiver_194 __array_arg_0_195);
-  ignore (let __array_receiver_196 = Obj.magic parts in let __array_arg_0_197 = (semanticTypeDisplay2 : string) in HxArray.push __array_receiver_196 __array_arg_0_197);
+  ignore (let __array_receiver_253 = Obj.magic parts in let __array_arg_0_254 = (hx_SCHEMA_REVISION : string) in HxArray.push __array_receiver_253 __array_arg_0_254);
+  ignore (let __array_receiver_255 = Obj.magic parts in let __array_arg_0_256 = (path2 : string) in HxArray.push __array_receiver_255 __array_arg_0_256);
+  ignore (let __array_receiver_257 = Obj.magic parts in let __array_arg_0_258 = (kindName (Obj.magic kind2) : string) in HxArray.push __array_receiver_257 __array_arg_0_258);
+  ignore (let __array_receiver_259 = Obj.magic parts in let __array_arg_0_260 = (semanticTypeDisplay2 : string) in HxArray.push __array_receiver_259 __array_arg_0_260);
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if literal2 == Obj.magic (HxRuntime.hx_null) then let __assign_198 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempMaybeString := __assign_198;
-      __assign_198
-    ) else let __assign_199 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralFact.getCanonicalIdentity (Obj.magic literal2) () : string) in (
-      tempMaybeString := __assign_199;
-      __assign_199
+    ignore (if literal2 == Obj.magic (HxRuntime.hx_null) then let __assign_261 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempMaybeString := __assign_261;
+      __assign_261
+    ) else let __assign_262 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralFact.getCanonicalIdentity (Obj.magic literal2) () : string) in (
+      tempMaybeString := __assign_262;
+      __assign_262
     ));
-    ignore (let __array_receiver_200 = Obj.magic parts in let __array_arg_0_201 = (!tempMaybeString : string) in HxArray.push __array_receiver_200 __array_arg_0_201);
+    ignore (let __array_receiver_263 = Obj.magic parts in let __array_arg_0_264 = (!tempMaybeString : string) in HxArray.push __array_receiver_263 __array_arg_0_264);
     let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then let __assign_202 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempMaybeString1 := __assign_202;
-        __assign_202
-      ) else let __assign_203 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic binding2) () : string) in (
-        tempMaybeString1 := __assign_203;
-        __assign_203
+      ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then let __assign_265 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempMaybeString1 := __assign_265;
+        __assign_265
+      ) else let __assign_266 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic binding2) () : string) in (
+        tempMaybeString1 := __assign_266;
+        __assign_266
       ));
-      ignore (let __array_receiver_204 = Obj.magic parts in let __array_arg_0_205 = (!tempMaybeString1 : string) in HxArray.push __array_receiver_204 __array_arg_0_205);
+      ignore (let __array_receiver_267 = Obj.magic parts in let __array_arg_0_268 = (!tempMaybeString1 : string) in HxArray.push __array_receiver_267 __array_arg_0_268);
       let tempMaybeString2 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if staticCall2 == Obj.magic (HxRuntime.hx_null) then let __assign_206 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempMaybeString2 := __assign_206;
-          __assign_206
-        ) else let __assign_207 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStaticCallFact.getCanonicalIdentity (Obj.magic staticCall2) () : string) in (
-          tempMaybeString2 := __assign_207;
-          __assign_207
+        ignore (if staticCall2 == Obj.magic (HxRuntime.hx_null) then let __assign_269 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempMaybeString2 := __assign_269;
+          __assign_269
+        ) else let __assign_270 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStaticCallFact.getCanonicalIdentity (Obj.magic staticCall2) () : string) in (
+          tempMaybeString2 := __assign_270;
+          __assign_270
         ));
-        ignore (let __array_receiver_208 = Obj.magic parts in let __array_arg_0_209 = (!tempMaybeString2 : string) in HxArray.push __array_receiver_208 __array_arg_0_209);
-        ignore (let __array_receiver_210 = Obj.magic parts in let __array_arg_0_211 = (string_of_int (HxArray.length children2) : string) in HxArray.push __array_receiver_210 __array_arg_0_211);
+        ignore (let __array_receiver_271 = Obj.magic parts in let __array_arg_0_272 = (!tempMaybeString2 : string) in HxArray.push __array_receiver_271 __array_arg_0_272);
+        ignore (let __array_receiver_273 = Obj.magic parts in let __array_arg_0_274 = (string_of_int (HxArray.length children2) : string) in HxArray.push __array_receiver_273 __array_arg_0_274);
         let _g = ref 0 in (
-          ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_212 = children2 in let __array_read_index_213 = !_g in HxArray.get (Obj.magic __array_read_receiver_212) __array_read_index_213) in (
-            ignore (let __old_214 = !_g in let __new_215 = HxInt.add __old_214 1 in (
-              ignore (_g := __new_215);
-              __new_215
+          ignore (while !_g < HxArray.length children2 do ignore (let child = Obj.magic (let __array_read_receiver_275 = children2 in let __array_read_index_276 = !_g in HxArray.get (Obj.magic __array_read_receiver_275) __array_read_index_276) in (
+            ignore (let __old_277 = !_g in let __new_278 = HxInt.add __old_277 1 in (
+              ignore (_g := __new_278);
+              __new_278
             ));
-            let __array_receiver_216 = Obj.magic parts in let __array_arg_0_217 = (getCanonicalIdentity (Obj.magic child) () : string) in HxArray.push __array_receiver_216 __array_arg_0_217
+            let __array_receiver_279 = Obj.magic parts in let __array_arg_0_280 = (getCanonicalIdentity (Obj.magic child) () : string) in HxArray.push __array_receiver_279 __array_arg_0_280
           )) done);
           parts
         )
@@ -525,67 +525,67 @@ let create = fun path2 kind2 semanticTypeDisplay2 literal2 binding2 children2 st
 
 let literalExpression = fun path2 literal2 -> (
   ignore (if literal2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target literal expression requires a literal fact") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic LiteralExpression) ((Obj.magic literal2 : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay : string) (Obj.magic literal2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_32 = HxArray.create () in __arr_32)) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_33 = (path2 : string) in let __ctor_arg_1_34 = Obj.magic LiteralExpression in let __ctor_arg_2_35 = ((Obj.magic literal2 : Reflaxe_ocaml_target_OcamlTargetLiteralFact.t).semanticTypeDisplay : string) in let __ctor_arg_3_36 = Obj.magic literal2 in let __ctor_arg_4_37 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_38 = Obj.magic (let __arr_32 = HxArray.create () in __arr_32) in let __ctor_arg_6_39 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_33 __ctor_arg_1_34 __ctor_arg_2_35 __ctor_arg_3_36 __ctor_arg_4_37 __ctor_arg_5_38 __ctor_arg_6_39
 )
 
 let localRead = fun path2 semanticTypeDisplay2 binding2 -> (
   ignore (if binding2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target local read requires a binding fact") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic LocalReadExpression) (semanticTypeDisplay2 : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic binding2) (Obj.magic (let __arr_33 = HxArray.create () in __arr_33)) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_41 = (path2 : string) in let __ctor_arg_1_42 = Obj.magic LocalReadExpression in let __ctor_arg_2_43 = (semanticTypeDisplay2 : string) in let __ctor_arg_3_44 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_45 = Obj.magic binding2 in let __ctor_arg_5_46 = Obj.magic (let __arr_40 = HxArray.create () in __arr_40) in let __ctor_arg_6_47 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_41 __ctor_arg_1_42 __ctor_arg_2_43 __ctor_arg_3_44 __ctor_arg_4_45 __ctor_arg_5_46 __ctor_arg_6_47
 )
 
 let variableDeclaration = fun path2 binding2 hx_initializer -> (
   ignore (if binding2 == Obj.magic (HxRuntime.hx_null) || hx_initializer == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration revision 1 requires a binding and initializer") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic VariableDeclarationExpression) ("Void" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic binding2) (Obj.magic (let __arr_34 = HxArray.create () in (
-    ignore (HxArray.push __arr_34 hx_initializer);
-    __arr_34
-  ))) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_49 = (path2 : string) in let __ctor_arg_1_50 = Obj.magic VariableDeclarationExpression in let __ctor_arg_2_51 = ("Void" : string) in let __ctor_arg_3_52 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_53 = Obj.magic binding2 in let __ctor_arg_5_54 = Obj.magic (let __arr_48 = HxArray.create () in (
+    ignore (HxArray.push __arr_48 hx_initializer);
+    __arr_48
+  )) in let __ctor_arg_6_55 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_49 __ctor_arg_1_50 __ctor_arg_2_51 __ctor_arg_3_52 __ctor_arg_4_53 __ctor_arg_5_54 __ctor_arg_6_55
 )
 
 let block = fun path2 semanticTypeDisplay2 children2 -> create (path2 : string) (Obj.magic BlockExpression) (semanticTypeDisplay2 : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic children2) (Obj.magic (HxRuntime.hx_null))
 
-let nullableIntNull = fun path2 -> create (path2 : string) (Obj.magic NullableIntNullExpression) ("Null<Int>" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_35 = HxArray.create () in __arr_35)) (Obj.magic (HxRuntime.hx_null))
+let nullableIntNull = fun path2 -> let __ctor_arg_0_57 = (path2 : string) in let __ctor_arg_1_58 = Obj.magic NullableIntNullExpression in let __ctor_arg_2_59 = ("Null<Int>" : string) in let __ctor_arg_3_60 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_61 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_62 = Obj.magic (let __arr_56 = HxArray.create () in __arr_56) in let __ctor_arg_6_63 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_57 __ctor_arg_1_58 __ctor_arg_2_59 __ctor_arg_3_60 __ctor_arg_4_61 __ctor_arg_5_62 __ctor_arg_6_63
 
-let boxNullableInt = fun path2 operand -> create (path2 : string) (Obj.magic BoxNullableIntExpression) ("Null<Int>" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_36 = HxArray.create () in (
-  ignore (HxArray.push __arr_36 operand);
-  __arr_36
-))) (Obj.magic (HxRuntime.hx_null))
+let boxNullableInt = fun path2 operand -> let __ctor_arg_0_65 = (path2 : string) in let __ctor_arg_1_66 = Obj.magic BoxNullableIntExpression in let __ctor_arg_2_67 = ("Null<Int>" : string) in let __ctor_arg_3_68 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_69 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_70 = Obj.magic (let __arr_64 = HxArray.create () in (
+  ignore (HxArray.push __arr_64 operand);
+  __arr_64
+)) in let __ctor_arg_6_71 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_65 __ctor_arg_1_66 __ctor_arg_2_67 __ctor_arg_3_68 __ctor_arg_4_69 __ctor_arg_5_70 __ctor_arg_6_71
 
-let unwrapNullableInt = fun path2 operand -> create (path2 : string) (Obj.magic UnwrapNullableIntExpression) ("Int" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_37 = HxArray.create () in (
-  ignore (HxArray.push __arr_37 operand);
-  __arr_37
-))) (Obj.magic (HxRuntime.hx_null))
+let unwrapNullableInt = fun path2 operand -> let __ctor_arg_0_73 = (path2 : string) in let __ctor_arg_1_74 = Obj.magic UnwrapNullableIntExpression in let __ctor_arg_2_75 = ("Int" : string) in let __ctor_arg_3_76 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_77 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_78 = Obj.magic (let __arr_72 = HxArray.create () in (
+  ignore (HxArray.push __arr_72 operand);
+  __arr_72
+)) in let __ctor_arg_6_79 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_73 __ctor_arg_1_74 __ctor_arg_2_75 __ctor_arg_3_76 __ctor_arg_4_77 __ctor_arg_5_78 __ctor_arg_6_79
 
-let testNullableIntNull = fun path2 operand -> create (path2 : string) (Obj.magic TestNullableIntNullExpression) ("Bool" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_38 = HxArray.create () in (
-  ignore (HxArray.push __arr_38 operand);
-  __arr_38
-))) (Obj.magic (HxRuntime.hx_null))
+let testNullableIntNull = fun path2 operand -> let __ctor_arg_0_81 = (path2 : string) in let __ctor_arg_1_82 = Obj.magic TestNullableIntNullExpression in let __ctor_arg_2_83 = ("Bool" : string) in let __ctor_arg_3_84 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_85 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_86 = Obj.magic (let __arr_80 = HxArray.create () in (
+  ignore (HxArray.push __arr_80 operand);
+  __arr_80
+)) in let __ctor_arg_6_87 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_81 __ctor_arg_1_82 __ctor_arg_2_83 __ctor_arg_3_84 __ctor_arg_4_85 __ctor_arg_5_86 __ctor_arg_6_87
 
 let binary = fun path2 operation left right -> (
   ignore (if operation == Obj.magic (HxRuntime.hx_null) || left == Obj.magic (HxRuntime.hx_null) || right == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target binary expression requires an operation and both operands") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic (let __enum_arg_39 = Obj.magic operation in BinaryExpression (Stdlib.Sys.opaque_identity __enum_arg_39))) ("Bool" : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_40 = HxArray.create () in (
-    ignore (HxArray.push __arr_40 left);
-    ignore (HxArray.push __arr_40 right);
-    __arr_40
-  ))) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_90 = (path2 : string) in let __ctor_arg_1_91 = Obj.magic (let __enum_arg_88 = Obj.magic operation in BinaryExpression (Stdlib.Sys.opaque_identity __enum_arg_88)) in let __ctor_arg_2_92 = ("Bool" : string) in let __ctor_arg_3_93 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_94 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_95 = Obj.magic (let __arr_89 = HxArray.create () in (
+    ignore (HxArray.push __arr_89 left);
+    ignore (HxArray.push __arr_89 right);
+    __arr_89
+  )) in let __ctor_arg_6_96 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_90 __ctor_arg_1_91 __ctor_arg_2_92 __ctor_arg_3_93 __ctor_arg_4_94 __ctor_arg_5_95 __ctor_arg_6_96
 )
 
 let conditional = fun path2 semanticTypeDisplay2 condition whenTrue whenFalse -> (
   ignore (if condition == Obj.magic (HxRuntime.hx_null) || whenTrue == Obj.magic (HxRuntime.hx_null) || whenFalse == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target conditional requires a condition and both branches") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic ConditionalExpression) (semanticTypeDisplay2 : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (let __arr_41 = HxArray.create () in (
-    ignore (HxArray.push __arr_41 condition);
-    ignore (HxArray.push __arr_41 whenTrue);
-    ignore (HxArray.push __arr_41 whenFalse);
-    __arr_41
-  ))) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_98 = (path2 : string) in let __ctor_arg_1_99 = Obj.magic ConditionalExpression in let __ctor_arg_2_100 = (semanticTypeDisplay2 : string) in let __ctor_arg_3_101 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_102 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_103 = Obj.magic (let __arr_97 = HxArray.create () in (
+    ignore (HxArray.push __arr_97 condition);
+    ignore (HxArray.push __arr_97 whenTrue);
+    ignore (HxArray.push __arr_97 whenFalse);
+    __arr_97
+  )) in let __ctor_arg_6_104 = Obj.magic (HxRuntime.hx_null) in create __ctor_arg_0_98 __ctor_arg_1_99 __ctor_arg_2_100 __ctor_arg_3_101 __ctor_arg_4_102 __ctor_arg_5_103 __ctor_arg_6_104
 )
 
 let directStaticCall = fun path2 call arguments -> (
   ignore (if call == Obj.magic (HxRuntime.hx_null) || arguments == Obj.magic (HxRuntime.hx_null) || HxArray.length arguments <> HxArray.length (Reflaxe_ocaml_target_OcamlTargetStaticCallFact.copyArgumentTypeDisplays (Obj.magic call) ()) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target static call arguments do not match its declaration") ["Dynamic"] else ());
   let types = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStaticCallFact.copyArgumentTypeDisplays (Obj.magic call) ()) in let _g = ref 0 in let _g1 = HxArray.length arguments in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
-      ignore (_g := __new_43);
-      __old_42
-    ) in if (let __array_read_receiver_44 = arguments in let __array_read_index_45 = index in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45) == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_46 = (Obj.magic (let __array_read_receiver_48 = arguments in let __array_read_index_49 = index in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) : t).semanticTypeDisplay in let __string_eq_right_47 = let __array_read_receiver_50 = types in let __array_read_index_51 = index in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51 in not (HxString.equals __string_eq_left_46 __string_eq_right_47)) || (let __string_eq_left_52 = (Obj.magic (let __array_read_receiver_54 = arguments in let __array_read_index_55 = index in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55) : t).path in let __string_eq_right_53 = let __call_arg_0_56 = path2 in let __call_arg_1_57 = "argument" in let __call_arg_2_58 = index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_56 __call_arg_1_57 __call_arg_2_58 in not (HxString.equals __string_eq_left_52 __string_eq_right_53)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target static call requires exact ordered argument facts") ["Dynamic"] else ()) done);
+    ignore (while !_g < _g1 do ignore (let index = let __old_105 = !_g in let __new_106 = HxInt.add __old_105 1 in (
+      ignore (_g := __new_106);
+      __old_105
+    ) in if (let __array_read_receiver_107 = arguments in let __array_read_index_108 = index in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108) == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_109 = (Obj.magic (let __array_read_receiver_111 = arguments in let __array_read_index_112 = index in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112) : t).semanticTypeDisplay in let __string_eq_right_110 = let __array_read_receiver_113 = types in let __array_read_index_114 = index in HxArray.get (Obj.magic __array_read_receiver_113) __array_read_index_114 in not (HxString.equals __string_eq_left_109 __string_eq_right_110)) || (let __string_eq_left_115 = (Obj.magic (let __array_read_receiver_117 = arguments in let __array_read_index_118 = index in HxArray.get (Obj.magic __array_read_receiver_117) __array_read_index_118) : t).path in let __string_eq_right_116 = let __call_arg_0_119 = path2 in let __call_arg_1_120 = "argument" in let __call_arg_2_121 = index in Reflaxe_ocaml_target_OcamlTargetExpressionPath.indexed __call_arg_0_119 __call_arg_1_120 __call_arg_2_121 in not (HxString.equals __string_eq_left_115 __string_eq_right_116)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target static call requires exact ordered argument facts") ["Dynamic"] else ()) done);
     create (path2 : string) (Obj.magic StaticCallExpression) ((Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).returnTypeDisplay : string) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic arguments) (Obj.magic call)
   )
 )
@@ -965,13 +965,13 @@ let rec admitsFlow = fun self (resultType : string) (terminal : bool) -> let tem
       ignore (while !_g2 < _g1 do ignore (let index = let __old_51 = !_g2 in let __new_52 = HxInt.add __old_51 1 in (
         ignore (_g2 := __new_52);
         __old_51
-      ) in if not (admitsFlow (Obj.magic (let __array_read_receiver_53 = (Obj.magic self : t).children in let __array_read_index_54 = index in HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54)) (resultType : string) (terminal && index = HxInt.sub (HxArray.length ((Obj.magic self : t).children)) 1)) then ignore (let __assign_55 = false in (
-        valid := __assign_55;
-        __assign_55
+      ) in if not (let __call_arg_0_55 = Obj.magic (let __array_read_receiver_53 = (Obj.magic self : t).children in let __array_read_index_54 = index in HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54) in let __call_arg_1_56 = (resultType : string) in let __call_arg_2_57 = terminal && index = HxInt.sub (HxArray.length ((Obj.magic self : t).children)) 1 in admitsFlow __call_arg_0_55 __call_arg_1_56 __call_arg_2_57) then ignore (let __assign_58 = false in (
+        valid := __assign_58;
+        __assign_58
       )) else ()) done);
-      let __assign_56 = !valid in (
-        tempResult := __assign_56;
-        __assign_56
+      let __assign_59 = !valid in (
+        tempResult := __assign_59;
+        __assign_59
       )
     ));
   !tempResult
@@ -979,17 +979,17 @@ let rec admitsFlow = fun self (resultType : string) (terminal : bool) -> let tem
 
 let rec endsInReturn = fun self () -> let tempResult = ref (false : bool) in (
   ignore (let _g = Obj.magic ((Obj.magic self : t).kind) in match _g with
-    | ExpressionStatement -> let __assign_57 = false in (
-      tempResult := __assign_57;
-      __assign_57
+    | ExpressionStatement -> let __assign_60 = false in (
+      tempResult := __assign_60;
+      __assign_60
     )
-    | ReturnStatement -> let __assign_58 = true in (
-      tempResult := __assign_58;
-      __assign_58
+    | ReturnStatement -> let __assign_61 = true in (
+      tempResult := __assign_61;
+      __assign_61
     )
-    | BlockStatement -> let __assign_59 = HxArray.length ((Obj.magic self : t).children) > 0 && endsInReturn (Obj.magic (let __array_read_receiver_60 = (Obj.magic self : t).children in let __array_read_index_61 = HxInt.sub (HxArray.length ((Obj.magic self : t).children)) 1 in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61)) () in (
-      tempResult := __assign_59;
-      __assign_59
+    | BlockStatement -> let __assign_62 = HxArray.length ((Obj.magic self : t).children) > 0 && endsInReturn (Obj.magic (let __array_read_receiver_63 = (Obj.magic self : t).children in let __array_read_index_64 = HxInt.sub (HxArray.length ((Obj.magic self : t).children)) 1 in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64)) () in (
+      tempResult := __assign_62;
+      __assign_62
     ));
   !tempResult
 )
@@ -998,22 +998,22 @@ let admitsFunctionResult = fun self (resultType : string) -> admitsFlow (Obj.mag
 
 let evaluate = fun expression2 -> (
   ignore (if expression2 == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression statement requires a value expression") ["Dynamic"] else ());
-  create ((Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).path : string) (Obj.magic ExpressionStatement) (Obj.magic expression2) (Obj.magic (let __arr_76 = HxArray.create () in __arr_76))
+  let __ctor_arg_0_84 = ((Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).path : string) in let __ctor_arg_1_85 = Obj.magic ExpressionStatement in let __ctor_arg_2_86 = Obj.magic expression2 in let __ctor_arg_3_87 = Obj.magic (let __arr_83 = HxArray.create () in __arr_83) in create __ctor_arg_0_84 __ctor_arg_1_85 __ctor_arg_2_86 __ctor_arg_3_87
 )
 
 let returnValue = fun path2 value -> (
-  ignore (if value != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_77 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).path in let __string_eq_right_78 = let __call_arg_0_79 = path2 in let __call_arg_1_80 = "return-value" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_79 __call_arg_1_80 in not (HxString.equals __string_eq_left_77 __string_eq_right_78)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target return payload path does not match its statement") ["Dynamic"] else ());
-  create (path2 : string) (Obj.magic ReturnStatement) (Obj.magic value) (Obj.magic (let __arr_81 = HxArray.create () in __arr_81))
+  ignore (if value != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_88 = (Obj.magic value : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).path in let __string_eq_right_89 = let __call_arg_0_90 = path2 in let __call_arg_1_91 = "return-value" in Reflaxe_ocaml_target_OcamlTargetExpressionPath.child __call_arg_0_90 __call_arg_1_91 in not (HxString.equals __string_eq_left_88 __string_eq_right_89)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target return payload path does not match its statement") ["Dynamic"] else ());
+  let __ctor_arg_0_93 = (path2 : string) in let __ctor_arg_1_94 = Obj.magic ReturnStatement in let __ctor_arg_2_95 = Obj.magic value in let __ctor_arg_3_96 = Obj.magic (let __arr_92 = HxArray.create () in __arr_92) in create __ctor_arg_0_93 __ctor_arg_1_94 __ctor_arg_2_95 __ctor_arg_3_96
 )
 
 let block = fun path2 children2 -> create (path2 : string) (Obj.magic BlockStatement) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic children2)
 
 let rec validateOwner = fun expression2 ownerIdentity -> ignore ((
-  ignore (if (Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).binding != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_82 = (Obj.magic ((Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).binding) : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).ownerIdentity in let __string_eq_right_83 = ownerIdentity in not (HxString.equals __string_eq_left_82 __string_eq_right_83)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function contains a binding from another owner") ["Dynamic"] else ());
-  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression2) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_84 = _g1 in let __array_read_index_85 = !_g in HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85) in (
-    ignore (let __old_86 = !_g in let __new_87 = HxInt.add __old_86 1 in (
-      ignore (_g := __new_87);
-      __new_87
+  ignore (if (Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).binding != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_97 = (Obj.magic ((Obj.magic expression2 : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).binding) : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).ownerIdentity in let __string_eq_right_98 = ownerIdentity in not (HxString.equals __string_eq_left_97 __string_eq_right_98)) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function contains a binding from another owner") ["Dynamic"] else ());
+  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression2) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_99 = _g1 in let __array_read_index_100 = !_g in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100) in (
+    ignore (let __old_101 = !_g in let __new_102 = HxInt.add __old_101 1 in (
+      ignore (_g := __new_102);
+      __new_102
     ));
     validateOwner (Obj.magic child) (ownerIdentity : string)
   )) done
@@ -1024,26 +1024,26 @@ let rec validateNode = fun self (ownerIdentity : string) (scopes : bool HxMap.st
     ignore (validateOwner (Obj.magic ((Obj.magic self : t).expression)) (ownerIdentity : string));
     Reflaxe_ocaml_target_OcamlTargetExpressionFact.validateNode (Obj.magic ((Obj.magic self : t).expression)) (Obj.magic scopes) identities
   )) else ());
-  if let __enum_eq_left_67 = (Obj.magic self : t).kind in let __enum_eq_right_68 = BlockStatement in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_left_67) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_right_68) then ignore ((
-    ignore (let __array_receiver_69 = Obj.magic scopes in let __array_arg_0_70 = HxMap.create_string () in HxArray.push __array_receiver_69 __array_arg_0_70);
+  if let __enum_eq_left_74 = (Obj.magic self : t).kind in let __enum_eq_right_75 = BlockStatement in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_left_74) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_right_75) then ignore ((
+    ignore (let __array_receiver_76 = Obj.magic scopes in let __array_arg_0_77 = HxMap.create_string () in HxArray.push __array_receiver_76 __array_arg_0_77);
     let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).children) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_71 = _g1 in let __array_read_index_72 = !_g in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72) in (
-        ignore (let __old_73 = !_g in let __new_74 = HxInt.add __old_73 1 in (
-          ignore (_g := __new_74);
-          __new_74
+      ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_78 = _g1 in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
+        ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
+          ignore (_g := __new_81);
+          __new_81
         ));
         validateNode (Obj.magic child) (ownerIdentity : string) (Obj.magic scopes) identities
       )) done);
-      let __array_receiver_75 = Obj.magic scopes in HxArray.pop __array_receiver_75 ()
+      let __array_receiver_82 = Obj.magic scopes in HxArray.pop __array_receiver_82 ()
     )
   )) else ()
 )))
 
 let validateBindings = fun self (ownerIdentity : string) (parameters : Reflaxe_ocaml_target_OcamlTargetBindingFact.t HxArray.t) -> ignore (ignore (let scope = HxMap.create_string () in let identities = HxMap.create_string () in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_62 = parameters in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
-    ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
-      ignore (_g := __new_65);
-      __new_65
+  ignore (while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_65 = parameters in let __array_read_index_66 = !_g in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66) in (
+    ignore (let __old_67 = !_g in let __new_68 = HxInt.add __old_67 1 in (
+      ignore (_g := __new_68);
+      __new_68
     ));
     let identity = (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic parameter) () : string) in (
       ignore (if HxMap.exists_string (Obj.magic identities) (identity : string) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function contains a duplicate parameter binding") ["Dynamic"] else ());
@@ -1051,10 +1051,10 @@ let validateBindings = fun self (ownerIdentity : string) (parameters : Reflaxe_o
       HxMap.set_string (Obj.magic identities) (identity : string) (Obj.magic (HxRuntime.box_bool true))
     )
   )) done);
-  validateNode (Obj.magic self) (ownerIdentity : string) (Obj.magic (let __arr_66 = HxArray.create () in (
-    ignore (HxArray.push __arr_66 scope);
-    __arr_66
-  ))) identities
+  let __call_arg_0_70 = Obj.magic self in let __call_arg_1_71 = (ownerIdentity : string) in let __call_arg_2_72 = Obj.magic (let __arr_69 = HxArray.create () in (
+    ignore (HxArray.push __arr_69 scope);
+    __arr_69
+  )) in let __call_arg_3_73 = identities in validateNode __call_arg_0_70 __call_arg_1_71 __call_arg_2_72 __call_arg_3_73
 )))
 end
 and Reflaxe_ocaml_target_OcamlTargetStaticCallFact : sig

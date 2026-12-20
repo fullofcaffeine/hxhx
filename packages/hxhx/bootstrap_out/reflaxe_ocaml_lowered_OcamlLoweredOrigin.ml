@@ -13,83 +13,113 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.lowered.OcamlLoweredOrigin" } : t)
 
-let normalizeSourcePath = fun (path : string) -> (try (
-  ignore (if path == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let normalized = ref (let __call_arg_0_1 = path in let __call_arg_1_2 = "\\" in let __call_arg_2_3 = "/" in StringTools.replace __call_arg_0_1 __call_arg_1_2 __call_arg_2_3 : string) in (
-    ignore (while (let __string_receiver_4 = !normalized in let __string_argument_0_5 = "//" in HxString.indexOf __string_receiver_4 __string_argument_0_5 0) >= 0 do ignore (let __assign_6 = (let __call_arg_0_7 = !normalized in let __call_arg_1_8 = "//" in let __call_arg_2_9 = "/" in StringTools.replace __call_arg_0_7 __call_arg_1_8 __call_arg_2_9 : string) in (
-      normalized := __assign_6;
-      __assign_6
+let isTargetLibrarySource = fun span -> (let __call_arg_0_98 = Obj.obj (HxAnon.get span "file") in let __call_arg_1_99 = "packages/reflaxe.ocaml/std/" in StringTools.startsWith __call_arg_0_98 __call_arg_1_99) || (let __string_receiver_100 = Obj.obj (HxAnon.get span "file") in let __string_argument_0_101 = "/packages/reflaxe.ocaml/std/" in HxString.indexOf __string_receiver_100 __string_argument_0_101 0) >= 0 || (let __string_receiver_102 = Obj.obj (HxAnon.get span "file") in let __string_argument_0_103 = "/std/ocaml/_std/" in HxString.indexOf __string_receiver_102 __string_argument_0_103 0) >= 0
+
+let placeId = fun (functionId : string) (ordinal : int) -> (let seed = (HxString.toStdString functionId ^ "|") ^ string_of_int ordinal in let __string_part_108 = "place:" in let __string_part_109 = HxString.toStdString (let __string_receiver_104 = let __call_arg_0_107 = seed in Haxe_crypto_Sha256.encode __call_arg_0_107 in let __string_argument_0_105 = 0 in let __string_argument_1_106 = 24 in HxString.substr __string_receiver_104 __string_argument_0_105 __string_argument_1_106) in __string_part_108 ^ __string_part_109 : string)
+
+let cachedCwdRaw = ref (Obj.magic HxRuntime.hx_null : string)
+
+let cachedCwdNormalized = ref ("" : string)
+
+let normalizedSourcePathCache = HxMap.create_string ()
+
+let windowsDriveRegex = Obj.magic (Obj.magic (EReg.create ("^[A-Za-z]:/" : string) ("" : string)))
+
+let computeNormalizedSourcePath = fun (path : string) (cwd : string) -> (try let normalized = ref (let __call_arg_0_19 = path in let __call_arg_1_20 = "\\" in let __call_arg_2_21 = "/" in StringTools.replace __call_arg_0_19 __call_arg_1_20 __call_arg_2_21 : string) in (
+  ignore (while (let __string_receiver_22 = !normalized in let __string_argument_0_23 = "//" in HxString.indexOf __string_receiver_22 __string_argument_0_23 0) >= 0 do ignore (let __assign_24 = (let __call_arg_0_25 = !normalized in let __call_arg_1_26 = "//" in let __call_arg_2_27 = "/" in StringTools.replace __call_arg_0_25 __call_arg_1_26 __call_arg_2_27 : string) in (
+    normalized := __assign_24;
+    __assign_24
+  )) done);
+  ignore (if let __string_eq_left_28 = !normalized in let __string_eq_right_29 = cwd in HxString.equals __string_eq_left_28 __string_eq_right_29 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ".")) else ());
+  ignore (if let __call_arg_0_30 = !normalized in let __call_arg_1_31 = HxString.toStdString cwd ^ "/" in StringTools.startsWith __call_arg_0_30 __call_arg_1_31 then ignore ((
+    ignore (let __assign_32 = (let __string_receiver_33 = !normalized in let __string_argument_0_34 = let __string_receiver_35 = cwd in HxString.length __string_receiver_35 in HxString.substr __string_receiver_33 __string_argument_0_34 (-1) : string) in (
+      normalized := __assign_32;
+      __assign_32
+    ));
+    if let __call_arg_0_36 = !normalized in let __call_arg_1_37 = "/" in StringTools.startsWith __call_arg_0_36 __call_arg_1_37 then ignore (let __assign_38 = (let __string_receiver_39 = !normalized in let __string_argument_0_40 = 1 in HxString.substr __string_receiver_39 __string_argument_0_40 (-1) : string) in (
+      normalized := __assign_38;
+      __assign_38
+    )) else ()
+  )) else ());
+  let repositoryMarkers = Obj.magic (let __represented_array_41 = HxArray.create () in let __represented_array_element_0_42 = "/packages/reflaxe.ocaml/" in (
+    ignore (HxArray.push __represented_array_41 __represented_array_element_0_42);
+    let __represented_array_element_1_43 = "/test/" in (
+      ignore (HxArray.push __represented_array_41 __represented_array_element_1_43);
+      let __represented_array_element_2_44 = "/examples/" in (
+        ignore (HxArray.push __represented_array_41 __represented_array_element_2_44);
+        __represented_array_41
+      )
+    )
+  )) in let _g = ref 0 in (
+    ignore (while !_g < HxArray.length repositoryMarkers do ignore (let marker = (let __array_read_receiver_45 = repositoryMarkers in let __array_read_index_46 = !_g in HxArray.get (Obj.magic __array_read_receiver_45) __array_read_index_46 : string) in (
+      ignore (let __old_47 = !_g in let __new_48 = HxInt.add __old_47 1 in (
+        ignore (_g := __new_48);
+        __new_48
+      ));
+      let markerIndex = let __string_receiver_49 = !normalized in let __string_argument_0_50 = marker in HxString.indexOf __string_receiver_49 __string_argument_0_50 0 in if markerIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_51 = !normalized in let __string_argument_0_52 = HxInt.add markerIndex 1 in HxString.substr __string_receiver_51 __string_argument_0_52 (-1)))) else ()
     )) done);
-    let cwd = ref (let __call_arg_0_10 = HxSys.getCwd () in let __call_arg_1_11 = "\\" in let __call_arg_2_12 = "/" in StringTools.replace __call_arg_0_10 __call_arg_1_11 __call_arg_2_12 : string) in (
-      ignore (while (let __string_receiver_13 = !cwd in HxString.length __string_receiver_13) > 1 && (let __call_arg_0_14 = !cwd in let __call_arg_1_15 = "/" in StringTools.endsWith __call_arg_0_14 __call_arg_1_15) do ignore (let __assign_16 = (let __string_receiver_17 = !cwd in let __string_argument_0_18 = 0 in let __string_argument_1_19 = HxInt.sub (let __string_receiver_20 = !cwd in HxString.length __string_receiver_20) 1 in HxString.substr __string_receiver_17 __string_argument_0_18 __string_argument_1_19 : string) in (
-        cwd := __assign_16;
-        __assign_16
-      )) done);
-      ignore (if let __string_eq_left_21 = !normalized in let __string_eq_right_22 = !cwd in HxString.equals __string_eq_left_21 __string_eq_right_22 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr ".")) else ());
-      ignore (if let __call_arg_0_23 = !normalized in let __call_arg_1_24 = HxString.toStdString (!cwd) ^ "/" in StringTools.startsWith __call_arg_0_23 __call_arg_1_24 then ignore ((
-        ignore (let __assign_25 = (let __string_receiver_26 = !normalized in let __string_argument_0_27 = let __string_receiver_28 = !cwd in HxString.length __string_receiver_28 in HxString.substr __string_receiver_26 __string_argument_0_27 (-1) : string) in (
-          normalized := __assign_25;
-          __assign_25
-        ));
-        if let __call_arg_0_29 = !normalized in let __call_arg_1_30 = "/" in StringTools.startsWith __call_arg_0_29 __call_arg_1_30 then ignore (let __assign_31 = (let __string_receiver_32 = !normalized in let __string_argument_0_33 = 1 in HxString.substr __string_receiver_32 __string_argument_0_33 (-1) : string) in (
-          normalized := __assign_31;
-          __assign_31
-        )) else ()
-      )) else ());
-      let repositoryMarkers = Obj.magic (let __represented_array_34 = HxArray.create () in let __represented_array_element_0_35 = "/packages/reflaxe.ocaml/" in (
-        ignore (HxArray.push __represented_array_34 __represented_array_element_0_35);
-        let __represented_array_element_1_36 = "/test/" in (
-          ignore (HxArray.push __represented_array_34 __represented_array_element_1_36);
-          let __represented_array_element_2_37 = "/examples/" in (
-            ignore (HxArray.push __represented_array_34 __represented_array_element_2_37);
-            __represented_array_34
+    let absolute = (let __call_arg_0_53 = !normalized in let __call_arg_1_54 = "/" in StringTools.startsWith __call_arg_0_53 __call_arg_1_54) || EReg.hx_match (Obj.magic windowsDriveRegex) (!normalized : string) in (
+      ignore (if absolute then let stdMarker = "/std/" in let stdIndex = let __string_receiver_55 = !normalized in let __string_argument_0_56 = stdMarker in HxString.lastIndexOf __string_receiver_55 __string_argument_0_56 (HxString.length __string_receiver_55) in (
+        ignore (if stdIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_60 = "haxe-stdlib/" in let __string_part_61 = HxString.toStdString (let __string_receiver_57 = !normalized in let __string_argument_0_58 = HxInt.add stdIndex (let __string_receiver_59 = stdMarker in HxString.length __string_receiver_59) in HxString.substr __string_receiver_57 __string_argument_0_58 (-1)) in __string_part_60 ^ __string_part_61))) else ());
+        let sourceMarker = "/src/" in let sourceIndex = let __string_receiver_62 = !normalized in let __string_argument_0_63 = sourceMarker in HxString.lastIndexOf __string_receiver_62 __string_argument_0_63 (HxString.length __string_receiver_62) in (
+          ignore (if sourceIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_67 = "external-source/" in let __string_part_68 = HxString.toStdString (let __string_receiver_64 = !normalized in let __string_argument_0_65 = HxInt.add sourceIndex (let __string_receiver_66 = sourceMarker in HxString.length __string_receiver_66) in HxString.substr __string_receiver_64 __string_argument_0_65 (-1)) in __string_part_67 ^ __string_part_68))) else ());
+          let parts = Obj.magic (let __array_receiver_69 = Obj.magic (let __string_receiver_70 = !normalized in let __string_argument_0_71 = "/" in HxString.split __string_receiver_70 __string_argument_0_71) in let __array_arg_0_72 = fun part -> (let __string_receiver_73 = part in HxString.length __string_receiver_73) > 0 in HxArray.filter __array_receiver_69 __array_arg_0_72) in let tempNumber = ref (0 : int) in (
+            ignore (if HxArray.length parts > 1 then let __assign_74 = HxInt.sub (HxArray.length parts) 2 in (
+              tempNumber := __assign_74;
+              __assign_74
+            ) else let __assign_75 = 0 in (
+              tempNumber := __assign_75;
+              __assign_75
+            ));
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_78 = "external-source/" in let __string_part_79 = HxString.toStdString (HxArray.join (let __array_receiver_76 = Obj.magic parts in let __array_arg_0_77 = !tempNumber in HxArray.slice_default __array_receiver_76 __array_arg_0_77) "/" (HxString.toStdString)) in __string_part_78 ^ __string_part_79)))
           )
         )
-      )) in let _g = ref 0 in (
-        ignore (while !_g < HxArray.length repositoryMarkers do ignore (let marker = (let __array_read_receiver_38 = repositoryMarkers in let __array_read_index_39 = !_g in HxArray.get (Obj.magic __array_read_receiver_38) __array_read_index_39 : string) in (
-          ignore (let __old_40 = !_g in let __new_41 = HxInt.add __old_40 1 in (
-            ignore (_g := __new_41);
-            __new_41
+      ) else ());
+      let relativeParts = Obj.magic (let __string_receiver_80 = !normalized in let __string_argument_0_81 = "/" in HxString.split __string_receiver_80 __string_argument_0_81) in (
+        ignore (if let __array_receiver_82 = Obj.magic relativeParts in let __array_arg_0_83 = (".." : string) in HxArray.contains __array_receiver_82 __array_arg_0_83 then let usefulParts = Obj.magic (let __array_receiver_84 = Obj.magic relativeParts in let __array_arg_0_85 = fun part -> (let __string_receiver_86 = part in HxString.length __string_receiver_86) > 0 && (let __string_eq_left_87 = part in let __string_eq_right_88 = "." in not (HxString.equals __string_eq_left_87 __string_eq_right_88)) && (let __string_eq_left_89 = part in let __string_eq_right_90 = ".." in not (HxString.equals __string_eq_left_89 __string_eq_right_90)) in HxArray.filter __array_receiver_84 __array_arg_0_85) in let tempNumber1 = ref (0 : int) in (
+          ignore (if HxArray.length usefulParts > 1 then let __assign_91 = HxInt.sub (HxArray.length usefulParts) 2 in (
+            tempNumber1 := __assign_91;
+            __assign_91
+          ) else let __assign_92 = 0 in (
+            tempNumber1 := __assign_92;
+            __assign_92
           ));
-          let markerIndex = let __string_receiver_42 = !normalized in let __string_argument_0_43 = marker in HxString.indexOf __string_receiver_42 __string_argument_0_43 0 in if markerIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_receiver_44 = !normalized in let __string_argument_0_45 = HxInt.add markerIndex 1 in HxString.substr __string_receiver_44 __string_argument_0_45 (-1)))) else ()
-        )) done);
-        let absolute = (let __call_arg_0_46 = !normalized in let __call_arg_1_47 = "/" in StringTools.startsWith __call_arg_0_46 __call_arg_1_47) || EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z]:/" : string) ("" : string))) (!normalized : string) in (
-          ignore (if absolute then let stdMarker = "/std/" in let stdIndex = let __string_receiver_48 = !normalized in let __string_argument_0_49 = stdMarker in HxString.lastIndexOf __string_receiver_48 __string_argument_0_49 (HxString.length __string_receiver_48) in (
-            ignore (if stdIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_53 = "haxe-stdlib/" in let __string_part_54 = HxString.toStdString (let __string_receiver_50 = !normalized in let __string_argument_0_51 = HxInt.add stdIndex (let __string_receiver_52 = stdMarker in HxString.length __string_receiver_52) in HxString.substr __string_receiver_50 __string_argument_0_51 (-1)) in __string_part_53 ^ __string_part_54))) else ());
-            let sourceMarker = "/src/" in let sourceIndex = let __string_receiver_55 = !normalized in let __string_argument_0_56 = sourceMarker in HxString.lastIndexOf __string_receiver_55 __string_argument_0_56 (HxString.length __string_receiver_55) in (
-              ignore (if sourceIndex >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_60 = "external-source/" in let __string_part_61 = HxString.toStdString (let __string_receiver_57 = !normalized in let __string_argument_0_58 = HxInt.add sourceIndex (let __string_receiver_59 = sourceMarker in HxString.length __string_receiver_59) in HxString.substr __string_receiver_57 __string_argument_0_58 (-1)) in __string_part_60 ^ __string_part_61))) else ());
-              let parts = Obj.magic (let __array_receiver_62 = Obj.magic (let __string_receiver_63 = !normalized in let __string_argument_0_64 = "/" in HxString.split __string_receiver_63 __string_argument_0_64) in let __array_arg_0_65 = fun part -> (let __string_receiver_66 = part in HxString.length __string_receiver_66) > 0 in HxArray.filter __array_receiver_62 __array_arg_0_65) in let tempNumber = ref (0 : int) in (
-                ignore (if HxArray.length parts > 1 then let __assign_67 = HxInt.sub (HxArray.length parts) 2 in (
-                  tempNumber := __assign_67;
-                  __assign_67
-                ) else let __assign_68 = 0 in (
-                  tempNumber := __assign_68;
-                  __assign_68
-                ));
-                Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_71 = "external-source/" in let __string_part_72 = HxString.toStdString (HxArray.join (let __array_receiver_69 = Obj.magic parts in let __array_arg_0_70 = !tempNumber in HxArray.slice_default __array_receiver_69 __array_arg_0_70) "/" (HxString.toStdString)) in __string_part_71 ^ __string_part_72)))
-              )
-            )
-          ) else ());
-          let relativeParts = Obj.magic (let __string_receiver_73 = !normalized in let __string_argument_0_74 = "/" in HxString.split __string_receiver_73 __string_argument_0_74) in (
-            ignore (if let __array_receiver_75 = Obj.magic relativeParts in let __array_arg_0_76 = (".." : string) in HxArray.contains __array_receiver_75 __array_arg_0_76 then let usefulParts = Obj.magic (let __array_receiver_77 = Obj.magic relativeParts in let __array_arg_0_78 = fun part -> (let __string_receiver_79 = part in HxString.length __string_receiver_79) > 0 && (let __string_eq_left_80 = part in let __string_eq_right_81 = "." in not (HxString.equals __string_eq_left_80 __string_eq_right_81)) && (let __string_eq_left_82 = part in let __string_eq_right_83 = ".." in not (HxString.equals __string_eq_left_82 __string_eq_right_83)) in HxArray.filter __array_receiver_77 __array_arg_0_78) in let tempNumber1 = ref (0 : int) in (
-              ignore (if HxArray.length usefulParts > 1 then let __assign_84 = HxInt.sub (HxArray.length usefulParts) 2 in (
-                tempNumber1 := __assign_84;
-                __assign_84
-              ) else let __assign_85 = 0 in (
-                tempNumber1 := __assign_85;
-                __assign_85
-              ));
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_88 = "external-source/" in let __string_part_89 = HxString.toStdString (HxArray.join (let __array_receiver_86 = Obj.magic usefulParts in let __array_arg_0_87 = !tempNumber1 in HxArray.slice_default __array_receiver_86 __array_arg_0_87) "/" (HxString.toStdString)) in __string_part_88 ^ __string_part_89)))
-            ) else ());
-            !normalized
-          )
-        )
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_part_95 = "external-source/" in let __string_part_96 = HxString.toStdString (HxArray.join (let __array_receiver_93 = Obj.magic usefulParts in let __array_arg_0_94 = !tempNumber1 in HxArray.slice_default __array_receiver_93 __array_arg_0_94) "/" (HxString.toStdString)) in __string_part_95 ^ __string_part_96)))
+        ) else ());
+        !normalized
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_90 -> (Obj.obj __ret_90 : string) : string)
+  | HxRuntime.Hx_return __ret_97 -> (Obj.obj __ret_97 : string) : string)
 
-let isTargetLibrarySource = fun span -> (let __call_arg_0_91 = Obj.obj (HxAnon.get span "file") in let __call_arg_1_92 = "packages/reflaxe.ocaml/std/" in StringTools.startsWith __call_arg_0_91 __call_arg_1_92) || (let __string_receiver_93 = Obj.obj (HxAnon.get span "file") in let __string_argument_0_94 = "/packages/reflaxe.ocaml/std/" in HxString.indexOf __string_receiver_93 __string_argument_0_94 0) >= 0 || (let __string_receiver_95 = Obj.obj (HxAnon.get span "file") in let __string_argument_0_96 = "/std/ocaml/_std/" in HxString.indexOf __string_receiver_95 __string_argument_0_96 0) >= 0
-
-let placeId = fun (functionId : string) (ordinal : int) -> (let seed = (HxString.toStdString functionId ^ "|") ^ string_of_int ordinal in let __string_part_101 = "place:" in let __string_part_102 = HxString.toStdString (let __string_receiver_97 = let __call_arg_0_100 = seed in Haxe_crypto_Sha256.encode __call_arg_0_100 in let __string_argument_0_98 = 0 in let __string_argument_1_99 = 24 in HxString.substr __string_receiver_97 __string_argument_0_98 __string_argument_1_99) in __string_part_101 ^ __string_part_102 : string)
+let normalizeSourcePath = fun (path : string) -> (try (
+  ignore (if path == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let rawCwd = (HxSys.getCwd () : string) in (
+    ignore (if let __string_eq_left_1 = !cachedCwdRaw in let __string_eq_right_2 = rawCwd in not (HxString.equals __string_eq_left_1 __string_eq_right_2) then ignore ((
+      ignore (let __assign_3 = (rawCwd : string) in (
+        cachedCwdRaw := __assign_3;
+        __assign_3
+      ));
+      let normalizedCwd = ref (let __call_arg_0_4 = rawCwd in let __call_arg_1_5 = "\\" in let __call_arg_2_6 = "/" in StringTools.replace __call_arg_0_4 __call_arg_1_5 __call_arg_2_6 : string) in (
+        ignore (while (let __string_receiver_7 = !normalizedCwd in HxString.length __string_receiver_7) > 1 && (let __call_arg_0_8 = !normalizedCwd in let __call_arg_1_9 = "/" in StringTools.endsWith __call_arg_0_8 __call_arg_1_9) do ignore (let __assign_10 = (let __string_receiver_11 = !normalizedCwd in let __string_argument_0_12 = 0 in let __string_argument_1_13 = HxInt.sub (let __string_receiver_14 = !normalizedCwd in HxString.length __string_receiver_14) 1 in HxString.substr __string_receiver_11 __string_argument_0_12 __string_argument_1_13 : string) in (
+          normalizedCwd := __assign_10;
+          __assign_10
+        )) done);
+        ignore (let __assign_15 = (!normalizedCwd : string) in (
+          cachedCwdNormalized := __assign_15;
+          __assign_15
+        ));
+        HxMap.clear_string (Obj.magic normalizedSourcePathCache)
+      )
+    )) else ());
+    let cached = (HxMap.get_string (Obj.magic normalizedSourcePathCache) (path : string) : string) in (
+      ignore (if cached != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr cached)) else ());
+      let computed = let __call_arg_0_16 = path in let __call_arg_1_17 = !cachedCwdNormalized in computeNormalizedSourcePath __call_arg_0_16 __call_arg_1_17 in (
+        ignore (HxMap.set_string (Obj.magic normalizedSourcePathCache) (path : string) (computed : string));
+        computed
+      )
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : string) : string)

@@ -10,7 +10,7 @@ let quotedBytes = fun value -> let bytes = Obj.magic (let __bytes_producer_arg_0
     ignore (while !_g < _g1 do ignore (let index = let __old_10 = !_g in let __new_11 = HxInt.add __old_10 1 in (
       ignore (_g := __new_11);
       __old_10
-    ) in let byte = let __bytes_access_receiver_12 = bytes in let __bytes_access_arg_0_13 = index in HxBytes.get __bytes_access_receiver_12 __bytes_access_arg_0_13 in StringBuf.add (Obj.magic out) (Obj.repr (let __string_part_14 = "\\" in let __string_part_15 = string_of_int (HxInt.shr byte 6) in let __string_part_16 = string_of_int (HxInt.logand (HxInt.shr byte 3) 7) in let __string_part_17 = string_of_int (HxInt.logand byte 7) in ((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17))) done);
+    ) in let byte = let __bytes_access_receiver_12 = bytes in let __bytes_access_arg_0_13 = index in HxBytes.get __bytes_access_receiver_12 __bytes_access_arg_0_13 in let __call_arg_0_18 = Obj.magic out in let __call_arg_1_19 = Obj.repr (let __string_part_14 = "\\" in let __string_part_15 = string_of_int (HxInt.shr byte 6) in let __string_part_16 = string_of_int (HxInt.logand (HxInt.shr byte 3) 7) in let __string_part_17 = string_of_int (HxInt.logand byte 7) in ((__string_part_14 ^ __string_part_15) ^ __string_part_16) ^ __string_part_17) in StringBuf.add __call_arg_0_18 __call_arg_1_19) done);
     ignore (StringBuf.add (Obj.magic out) (Obj.repr "\""));
     StringBuf.toString (Obj.magic out) ()
   )

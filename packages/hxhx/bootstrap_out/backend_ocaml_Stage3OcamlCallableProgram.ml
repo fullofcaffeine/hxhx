@@ -45,25 +45,25 @@ let stage3ocamlcallablefunction_create = fun program2 projection2 names2 -> let 
 let stage3ocamlcallablefunction___empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.ocaml.Stage3OcamlCallableFunction"; program = Obj.magic HxRuntime.hx_null; projection = Obj.magic HxRuntime.hx_null; catalog = Obj.magic HxRuntime.hx_null; names = Obj.magic HxRuntime.hx_null; printer = Obj.magic HxRuntime.hx_null; generated = Obj.magic HxRuntime.hx_null; next = 0 } : stage3ocamlcallablefunction_t)
 
 let stage3ocamlcallablefunction_fresh = fun self (role : string) -> let name = ref (HxString.hx_null_string : string) in (
-  ignore (try let rec __do_while_loop_18 = fun () -> (
+  ignore (try let rec __do_while_loop_20 = fun () -> (
     ignore ((
-      ignore (let __assign_9 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).names)) (let __string_part_13 = "__hx_view_" in let __string_part_14 = HxString.toStdString role in let __string_part_15 = "_" in let __string_part_16 = string_of_int (let __place_receiver_10 = self in let __place_old_11 = (__place_receiver_10 : stage3ocamlcallablefunction_t).next in let __place_new_12 = HxInt.add __place_old_11 1 in (
+      ignore (let __assign_9 = (let __call_arg_0_17 = Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).names) in let __call_arg_1_18 = (let __string_part_13 = "__hx_view_" in let __string_part_14 = HxString.toStdString role in let __string_part_15 = "_" in let __string_part_16 = string_of_int (let __place_receiver_10 = self in let __place_old_11 = (__place_receiver_10 : stage3ocamlcallablefunction_t).next in let __place_new_12 = HxInt.add __place_old_11 1 in (
         (__place_receiver_10 : stage3ocamlcallablefunction_t).next <- __place_new_12;
         __place_old_11
-      )) in ((__string_part_13 ^ __string_part_14) ^ __string_part_15) ^ __string_part_16 : string) : string) in (
+      )) in ((__string_part_13 ^ __string_part_14) ^ __string_part_15) ^ __string_part_16 : string) in Backend_ocaml_Stage3OcamlLocalNames.internalName __call_arg_0_17 __call_arg_1_18 : string) in (
         name := __assign_9;
         __assign_9
       ));
       let tempBool = ref (false : bool) in let this1 = (Obj.magic self : stage3ocamlcallablefunction_t).generated in (
-        ignore (let __assign_17 = HxMap.exists_string this1 (!name : string) in (
-          tempBool := __assign_17;
-          __assign_17
+        ignore (let __assign_19 = HxMap.exists_string this1 (!name : string) in (
+          tempBool := __assign_19;
+          __assign_19
         ));
         if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempBool))) then Stdlib.raise (HxRuntime.Hx_break) else ()
       )
     ));
-    if true then __do_while_loop_18 () else ()
-  ) in __do_while_loop_18 () with
+    if true then __do_while_loop_20 () else ()
+  ) in __do_while_loop_20 () with
     | HxRuntime.Hx_break -> ());
   let this1 = (Obj.magic self : stage3ocamlcallablefunction_t).generated in (
     ignore (HxMap.set_string this1 (!name : string) (Obj.magic (HxRuntime.box_bool true)));
@@ -71,32 +71,32 @@ let stage3ocamlcallablefunction_fresh = fun self (role : string) -> let name = r
   )
 )
 
-let stage3ocamlcallablefunction_bindValues = fun self (values : string HxArray.t) (body : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr HxArray.t -> Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> let _g = Obj.magic (let __represented_array_45 = HxArray.create () in __represented_array_45) in let _g1 = ref 0 in (
+let stage3ocamlcallablefunction_bindValues = fun self (values : string HxArray.t) (body : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr HxArray.t -> Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> let _g = Obj.magic (let __represented_array_49 = HxArray.create () in __represented_array_49) in let _g1 = ref 0 in (
   ignore (while !_g1 < HxArray.length values do ignore ((
-    ignore (let __array_read_receiver_46 = values in let __array_read_index_47 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47);
-    ignore (let __old_48 = !_g1 in let __new_49 = HxInt.add __old_48 1 in (
-      ignore (_g1 := __new_49);
-      __new_49
+    ignore (let __array_read_receiver_50 = values in let __array_read_index_51 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51);
+    ignore (let __old_52 = !_g1 in let __new_53 = HxInt.add __old_52 1 in (
+      ignore (_g1 := __new_53);
+      __new_53
     ));
-    let __array_receiver_50 = Obj.magic _g in let __array_arg_0_51 = (stage3ocamlcallablefunction_fresh (Obj.magic self) ("operand" : string) : string) in HxArray.push __array_receiver_50 __array_arg_0_51
+    let __array_receiver_54 = Obj.magic _g in let __array_arg_0_55 = (stage3ocamlcallablefunction_fresh (Obj.magic self) ("operand" : string) : string) in HxArray.push __array_receiver_54 __array_arg_0_55
   )) done);
-  let tempArray = Obj.magic _g in let locals = Obj.magic tempArray in let _g = Obj.magic (let __arr_52 = HxArray.create () in __arr_52) in let _g1 = ref 0 in (
-    ignore (while !_g1 < HxArray.length locals do ignore (let name = (let __array_read_receiver_53 = locals in let __array_read_index_54 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_53) __array_read_index_54 : string) in (
-      ignore (let __old_55 = !_g1 in let __new_56 = HxInt.add __old_55 1 in (
-        ignore (_g1 := __new_56);
-        __new_56
+  let tempArray = Obj.magic _g in let locals = Obj.magic tempArray in let _g = Obj.magic (let __arr_56 = HxArray.create () in __arr_56) in let _g1 = ref 0 in (
+    ignore (while !_g1 < HxArray.length locals do ignore (let name = (let __array_read_receiver_57 = locals in let __array_read_index_58 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_57) __array_read_index_58 : string) in (
+      ignore (let __old_59 = !_g1 in let __new_60 = HxInt.add __old_59 1 in (
+        ignore (_g1 := __new_60);
+        __new_60
       ));
-      let __array_receiver_57 = Obj.magic _g in let __array_arg_0_58 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_59 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_59))))) in HxArray.push __array_receiver_57 __array_arg_0_58
+      let __array_receiver_61 = Obj.magic _g in let __array_arg_0_62 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_63 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_63))))) in HxArray.push __array_receiver_61 __array_arg_0_62
     )) done);
-    let tempArray1 = Obj.magic _g in let output = ref (Reflaxe_ocaml_ast_OcamlASTPrinter.printExpr (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).printer)) (Obj.magic (let __typed_function_60 = body in let __typed_argument_61 = Obj.magic tempArray1 in (let __callable_raw_62 = Obj.repr __typed_function_60 in if Obj.is_block __callable_raw_62 && (Obj.tag __callable_raw_62 = Obj.closure_tag || Obj.tag __callable_raw_62 = Obj.infix_tag) then __typed_function_60 else invalid_arg "Cannot call null") __typed_argument_61)) : string) in let index = ref (HxArray.length values) in (
+    let tempArray1 = Obj.magic _g in let output = ref (let __call_arg_0_67 = Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).printer) in let __call_arg_1_68 = Obj.magic (let __typed_function_64 = body in let __typed_argument_65 = Obj.magic tempArray1 in (let __callable_raw_66 = Obj.repr __typed_function_64 in if Obj.is_block __callable_raw_66 && (Obj.tag __callable_raw_66 = Obj.closure_tag || Obj.tag __callable_raw_66 = Obj.infix_tag) then __typed_function_64 else invalid_arg "Cannot call null") __typed_argument_65) in Reflaxe_ocaml_ast_OcamlASTPrinter.printExpr __call_arg_0_67 __call_arg_1_68 : string) in let index = ref (HxArray.length values) in (
       ignore (try while true do ignore ((
-        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_63 = !index in let __new_64 = HxInt.add __old_63 (-1) in (
-          ignore (index := __new_64);
-          __old_63
+        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_69 = !index in let __new_70 = HxInt.add __old_69 (-1) in (
+          ignore (index := __new_70);
+          __old_69
         )) > 0))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let __assign_65 = (let __string_part_70 = "(let " in let __string_part_71 = HxString.toStdString (let __array_read_receiver_66 = locals in let __array_read_index_67 = !index in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67) in let __string_part_72 = " = (" in let __string_part_73 = HxString.toStdString (let __array_read_receiver_68 = values in let __array_read_index_69 = !index in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in let __string_part_74 = ") in " in let __string_part_75 = HxString.toStdString (!output) in let __string_part_76 = ")" in (((((__string_part_70 ^ __string_part_71) ^ __string_part_72) ^ __string_part_73) ^ __string_part_74) ^ __string_part_75) ^ __string_part_76 : string) in (
-          output := __assign_65;
-          __assign_65
+        let __assign_71 = (let __string_part_76 = "(let " in let __string_part_77 = HxString.toStdString (let __array_read_receiver_72 = locals in let __array_read_index_73 = !index in HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73) in let __string_part_78 = " = (" in let __string_part_79 = HxString.toStdString (let __array_read_receiver_74 = values in let __array_read_index_75 = !index in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75) in let __string_part_80 = ") in " in let __string_part_81 = HxString.toStdString (!output) in let __string_part_82 = ")" in (((((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80) ^ __string_part_81) ^ __string_part_82 : string) in (
+          output := __assign_71;
+          __assign_71
         )
       )) done with
         | HxRuntime.Hx_break -> ());
@@ -192,25 +192,25 @@ let stage3ocamlcallablefunction_source = fun self (expression : HxExpr.hxexpr) -
 )
 
 let stage3ocamlcallablefunction_staticCallee = fun self (expression : HxExpr.hxexpr) -> let fact = ref (Obj.magic (stage3ocamlcallablefunction_source (Obj.magic self) (Obj.magic expression))) in (
-  ignore (while !fact != Obj.magic (HxRuntime.hx_null) && ((let __enum_eq_left_115 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_116 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_115) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_116)) || (let __enum_eq_left_117 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_118 = TypedExpr.CheckType in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_117) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_118))) do ignore (let __assign_119 = Obj.magic (Obj.magic (let __array_read_receiver_120 = TypedExpr.getExpressions (Obj.magic (!fact)) () in let __array_read_index_121 = 0 in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121)) in (
-    fact := __assign_119;
-    __assign_119
+  ignore (while !fact != Obj.magic (HxRuntime.hx_null) && ((let __enum_eq_left_129 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_130 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_129) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_130)) || (let __enum_eq_left_131 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_132 = TypedExpr.CheckType in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_131) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_132))) do ignore (let __assign_133 = Obj.magic (Obj.magic (let __array_read_receiver_134 = TypedExpr.getExpressions (Obj.magic (!fact)) () in let __array_read_index_135 = 0 in HxArray.get (Obj.magic __array_read_receiver_134) __array_read_index_135)) in (
+    fact := __assign_133;
+    __assign_133
   )) done);
   let tempMaybeTyDeclarationInfo = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
-    ignore (if !fact == Obj.magic (HxRuntime.hx_null) then let __assign_122 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTyDeclarationInfo := __assign_122;
-      __assign_122
-    ) else let __assign_123 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic (!fact)) ())) in (
-      tempMaybeTyDeclarationInfo := __assign_123;
-      __assign_123
+    ignore (if !fact == Obj.magic (HxRuntime.hx_null) then let __assign_136 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTyDeclarationInfo := __assign_136;
+      __assign_136
+    ) else let __assign_137 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic (!fact)) ())) in (
+      tempMaybeTyDeclarationInfo := __assign_137;
+      __assign_137
     ));
     let declaration = Obj.magic (!tempMaybeTyDeclarationInfo) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
-      ignore (if !fact != Obj.magic (HxRuntime.hx_null) && ((let __enum_eq_left_124 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_125 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_124) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_125)) || (let __enum_eq_left_126 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_127 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_126) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_127))) && declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsStatic (Obj.magic declaration) () then let __assign_128 = Obj.magic (Obj.magic declaration) in (
-        tempResult := __assign_128;
-        __assign_128
-      ) else let __assign_129 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_129;
-        __assign_129
+      ignore (if !fact != Obj.magic (HxRuntime.hx_null) && ((let __enum_eq_left_138 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_139 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_138) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_139)) || (let __enum_eq_left_140 = TypedExpr.getTag (Obj.magic (!fact)) () in let __enum_eq_right_141 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_140) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_141))) && declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsStatic (Obj.magic declaration) () then let __assign_142 = Obj.magic (Obj.magic declaration) in (
+        tempResult := __assign_142;
+        __assign_142
+      ) else let __assign_143 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_143;
+        __assign_143
       ));
       !tempResult
     )
@@ -225,23 +225,23 @@ let bind = fun self (projection : TypedBackendFunctionProjection.t) (names : Bac
   ignore (assertCurrent (Obj.magic self) ());
   ignore (if Obj.repr (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic projection) ()) != Obj.repr (TypedFunction.getDeclaration (Obj.magic fn) ()) || (let __string_eq_left_37 = TypedBackendFunctionProjection.getBodyRevision (Obj.magic projection) () in let __string_eq_right_38 = CompilerTypedTreeRevision.functionBody (Obj.magic fn) in not (HxString.equals __string_eq_left_37 __string_eq_right_38)) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback projection belongs to another typed owner") ["Dynamic"] else ());
   ignore (TypedBackendFunctionProjection.requireCaptureCatalog (Obj.magic projection) ());
-  ignore (Backend_ocaml_Stage3OcamlLocalNames.requireOwner (Obj.magic names) (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ())));
+  ignore (let __call_arg_0_39 = Obj.magic names in let __call_arg_1_40 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic projection) ()) in Backend_ocaml_Stage3OcamlLocalNames.requireOwner __call_arg_0_39 __call_arg_1_40);
   stage3ocamlcallablefunction_create (Obj.magic self) (Obj.magic projection) (Obj.magic names)
 ) with
-  | HxRuntime.Hx_return __ret_39 -> (Obj.obj __ret_39 : stage3ocamlcallablefunction_t) : stage3ocamlcallablefunction_t)
+  | HxRuntime.Hx_return __ret_41 -> (Obj.obj __ret_41 : stage3ocamlcallablefunction_t) : stage3ocamlcallablefunction_t)
 
-let carrier = fun self (shape : Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ocamlgenericvalueshape) -> let selected2 = Reflaxe_ocaml_lowered_OcamlRepresentationRegistry.selectCallableView (Obj.magic ((Obj.magic self : t).registry)) (Obj.magic shape) ("internal-value" : string) in let descriptor = Reflaxe_ocaml_lowered_OcamlRepresentationRegistry.requireCallableView (Obj.magic ((Obj.magic self : t).registry)) (Obj.obj (HxAnon.get selected2 "id") : string) (Obj.obj (HxAnon.get selected2 "revision") : string) ((Obj.magic self : t).revision : string) in Reflaxe_ocaml_ast_OcamlASTPrinter.printType (Obj.magic (Reflaxe_ocaml_ast_OcamlASTPrinter.create ())) (Obj.magic (Reflaxe_ocaml_lowered_OcamlCallableViewRepresentation.typeExpr descriptor))
+let carrier = fun self (shape : Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ocamlgenericvalueshape) -> let selected2 = Reflaxe_ocaml_lowered_OcamlRepresentationRegistry.selectCallableView (Obj.magic ((Obj.magic self : t).registry)) (Obj.magic shape) ("internal-value" : string) in let descriptor = Reflaxe_ocaml_lowered_OcamlRepresentationRegistry.requireCallableView (Obj.magic ((Obj.magic self : t).registry)) (Obj.obj (HxAnon.get selected2 "id") : string) (Obj.obj (HxAnon.get selected2 "revision") : string) ((Obj.magic self : t).revision : string) in let __call_arg_0_42 = Obj.magic (Reflaxe_ocaml_ast_OcamlASTPrinter.create ()) in let __call_arg_1_43 = Obj.magic (Reflaxe_ocaml_lowered_OcamlCallableViewRepresentation.typeExpr descriptor) in Reflaxe_ocaml_ast_OcamlASTPrinter.printType __call_arg_0_42 __call_arg_1_43
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: backend.ocaml.Stage3OcamlCallableFunction *)
 
 let stage3ocamlcallablefunction_shape = fun self (hx_type : TyType.t) -> let selected = Backend_ocaml_Stage3OcamlCallableSelection.valueShape (Obj.magic hx_type) in (
-  ignore (if selected == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_19 = "Native callback occurrence has an unsupported value type: " in let __string_part_20 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_19 ^ __string_part_20)) ["Dynamic"] else ());
+  ignore (if selected == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_21 = "Native callback occurrence has an unsupported value type: " in let __string_part_22 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_21 ^ __string_part_22)) ["Dynamic"] else ());
   let tempBool = ref (false : bool) in (
-    ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_21 = false in (
-      tempBool := __assign_21;
-      __assign_21
-    ) else if (let __enum_idx_22 = selected in if __enum_idx_22 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_22 with
+    ignore (if selected == Obj.magic (HxRuntime.hx_null) then let __assign_23 = false in (
+      tempBool := __assign_23;
+      __assign_23
+    ) else if (let __enum_idx_24 = selected in if __enum_idx_24 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_24 with
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Erased _ -> 0
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.DynamicValue -> 1
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.Integer -> 2
@@ -255,19 +255,19 @@ let stage3ocamlcallablefunction_shape = fun self (hx_type : TyType.t) -> let sel
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ArrayValue _ -> 10
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, _) -> 11
       | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.EffectOnly -> 12) = 11 then (
-      ignore (let __enum_param_24 = selected in if __enum_param_24 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_24 with
-        | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_23, _) -> __enum_param_23
-        | _ -> failwith "Unexpected enum parameter");
       ignore (let __enum_param_26 = selected in if __enum_param_26 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_26 with
-        | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_25) -> __enum_param_25
+        | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (__enum_param_25, _) -> __enum_param_25
         | _ -> failwith "Unexpected enum parameter");
-      let __assign_27 = true in (
-        tempBool := __assign_27;
-        __assign_27
+      ignore (let __enum_param_28 = selected in if __enum_param_28 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_28 with
+        | Reflaxe_ocaml_lowered_OcamlGenericCallConversion.FunctionValue (_, __enum_param_27) -> __enum_param_27
+        | _ -> failwith "Unexpected enum parameter");
+      let __assign_29 = true in (
+        tempBool := __assign_29;
+        __assign_29
       )
-    ) else let __assign_28 = false in (
-      tempBool := __assign_28;
-      __assign_28
+    ) else let __assign_30 = false in (
+      tempBool := __assign_30;
+      __assign_30
     ));
     ignore (if !tempBool then ignore (carrier (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).program)) (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" selected))) else ());
     Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueShape" selected)
@@ -277,12 +277,12 @@ let stage3ocamlcallablefunction_shape = fun self (hx_type : TyType.t) -> let sel
 let stage3ocamlcallablefunction_type = fun self (hx_type : TyType.t) -> (
   ignore (stage3ocamlcallablefunction_current (Obj.magic self) ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type))) () then let __assign_29 = Obj.magic (carrier (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).program)) (Obj.magic (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic hx_type))) : string) in (
-      tempResult := __assign_29;
-      __assign_29
-    ) else let __assign_30 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_30;
-      __assign_30
+    ignore (if TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type))) () then let __assign_31 = Obj.magic (let __call_arg_0_32 = Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).program) in let __call_arg_1_33 = Obj.magic (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic hx_type)) in carrier __call_arg_0_32 __call_arg_1_33 : string) in (
+      tempResult := __assign_31;
+      __assign_31
+    ) else let __assign_34 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_34;
+      __assign_34
     ));
     !tempResult
   )
@@ -291,64 +291,64 @@ let stage3ocamlcallablefunction_type = fun self (hx_type : TyType.t) -> (
 let stage3ocamlcallablefunction_convert = fun self (actual : TyType.t) (expected : TyType.t) (value : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) -> (try (
   ignore (if TyType.isNullLiteral (Obj.magic actual) () && TyType.isDynamic (Obj.magic expected) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
   let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if TyType.isNullLiteral (Obj.magic actual) () then let __assign_31 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.concreteDestination (Obj.magic expected) false : string) in (
-      tempMaybeString := __assign_31;
-      __assign_31
-    ) else let __assign_32 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempMaybeString := __assign_32;
-      __assign_32
+    ignore (if TyType.isNullLiteral (Obj.magic actual) () then let __assign_35 = Obj.magic (Backend_ocaml_Stage3OcamlNullablePrimitive.concreteDestination (Obj.magic expected) false : string) in (
+      tempMaybeString := __assign_35;
+      __assign_35
+    ) else let __assign_36 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempMaybeString := __assign_36;
+      __assign_36
     ));
     let concrete = (!tempMaybeString : string) in (
       ignore (if concrete != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_ocaml_Stage3OcamlNullablePrimitive.nullLiteralArgumentSyntax (concrete : string)))) else ());
       let conversion = Reflaxe_ocaml_lowered_OcamlGenericCallConversion.crossing (Obj.magic (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic actual))) (Obj.magic (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic expected))) in (
         ignore (if conversion == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback occurrence lacks a selected conversion") ["Dynamic"] else ());
         let helpers = Obj.magic (Reflaxe_ocaml_lowered_OcamlGenericCallConversion.runtimeHelpers (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" conversion)) ("native-callback" : string)) in Reflaxe_ocaml_ast_OcamlGenericCallEmitter.convertView (Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.lowered.OcamlGenericValueConversion" conversion)) (Obj.magic value) ("native-callback" : string) (fun a0 -> stage3ocamlcallablefunction_fresh self a0) (fun role symbol -> (
-          ignore (if not (Lambda.exists (let __struct_obj_33 = helpers in let __struct_anon_34 = HxAnon.create () in (
-            ignore (HxAnon.set __struct_anon_34 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_33)));
-            __struct_anon_34
-          )) (let __generic_cb_39 = fun helper -> (let __string_eq_left_35 = Obj.obj (HxAnon.get helper "role") in let __string_eq_right_36 = role in HxString.equals __string_eq_left_35 __string_eq_right_36) && (let __string_eq_left_37 = Obj.obj (HxAnon.get helper "symbol") in let __string_eq_right_38 = symbol in HxString.equals __string_eq_left_37 __string_eq_right_38) in fun __cb_p_0_40 -> let __cb_arg_0_41 = __cb_p_0_40 in let __cb_res_42 = __generic_cb_39 __cb_arg_0_41 in __cb_res_42)) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback syntax requested an unplanned runtime helper") ["Dynamic"] else ());
-          let __enum_arg_43 = (symbol : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_43)
+          ignore (if not (Lambda.exists (let __struct_obj_37 = helpers in let __struct_anon_38 = HxAnon.create () in (
+            ignore (HxAnon.set __struct_anon_38 "iterator" (Obj.repr (fun () -> HxIterator.of_array __struct_obj_37)));
+            __struct_anon_38
+          )) (let __generic_cb_43 = fun helper -> (let __string_eq_left_39 = Obj.obj (HxAnon.get helper "role") in let __string_eq_right_40 = role in HxString.equals __string_eq_left_39 __string_eq_right_40) && (let __string_eq_left_41 = Obj.obj (HxAnon.get helper "symbol") in let __string_eq_right_42 = symbol in HxString.equals __string_eq_left_41 __string_eq_right_42) in fun __cb_p_0_44 -> let __cb_arg_0_45 = __cb_p_0_44 in let __cb_res_46 = __generic_cb_43 __cb_arg_0_45 in __cb_res_46)) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback syntax requested an unplanned runtime helper") ["Dynamic"] else ());
+          let __enum_arg_47 = (symbol : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_47)
         ))
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_44 -> (Obj.obj __ret_44 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
+  | HxRuntime.Hx_return __ret_48 -> (Obj.obj __ret_48 : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr)
 
 let stage3ocamlcallablefunction_local = fun self (name : string) (expression : HxExpr.hxexpr) (rendered : string) -> (try let _gthis = Obj.magic self in let destination = Obj.magic (Backend_ocaml_Stage3OcamlLocalNames.findType (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).names)) (name : string)) in (
   ignore (if destination == Obj.magic (HxRuntime.hx_null) || not (TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic destination))) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (stage3ocamlcallablefunction_current (Obj.magic self) ());
-  let write = Obj.magic (TypedBackendFunctionProjection.requireLocalWrite (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) (name : string) (Obj.magic expression)) in stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_77 = HxArray.create () in let __represented_array_element_0_78 = rendered in (
-    ignore (HxArray.push __represented_array_77 __represented_array_element_0_78);
-    __represented_array_77
-  ))) (fun values -> stage3ocamlcallablefunction_convert (Obj.magic _gthis) (Obj.magic ((Obj.magic write : TypedBackendLocalWrite.t).sourceType)) (Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic write : TypedBackendLocalWrite.t).binding)) ())) (Obj.magic (let __array_read_receiver_79 = values in let __array_read_index_80 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80))))))
+  let write = Obj.magic (TypedBackendFunctionProjection.requireLocalWrite (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) (name : string) (Obj.magic expression)) in stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_83 = HxArray.create () in let __represented_array_element_0_84 = rendered in (
+    ignore (HxArray.push __represented_array_83 __represented_array_element_0_84);
+    __represented_array_83
+  ))) (fun values -> let __call_arg_0_87 = Obj.magic _gthis in let __call_arg_1_88 = Obj.magic ((Obj.magic write : TypedBackendLocalWrite.t).sourceType) in let __call_arg_2_89 = Obj.magic (TyLocalBinding.getType (Obj.magic ((Obj.magic write : TypedBackendLocalWrite.t).binding)) ()) in let __call_arg_3_90 = Obj.magic (let __array_read_receiver_85 = values in let __array_read_index_86 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86)))) in stage3ocamlcallablefunction_convert __call_arg_0_87 __call_arg_1_88 __call_arg_2_89 __call_arg_3_90)
 ) with
-  | HxRuntime.Hx_return __ret_81 -> (Obj.obj __ret_81 : string) : string)
+  | HxRuntime.Hx_return __ret_91 -> (Obj.obj __ret_91 : string) : string)
 
 let stage3ocamlcallablefunction_returned = fun self (statement : HxStmt.hxstmt) (rendered : string) -> (try let _gthis = Obj.magic self in (
   ignore (if not (TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedBackendFunctionProjection.getReturnType (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) ())))) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (stage3ocamlcallablefunction_current (Obj.magic self) ());
   let present = ref false in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxStmt.hxstmt -> unit) in (
-    ignore (let __assign_82 = Obj.magic (fun value -> ignore ((
-      ignore (if let __enum_eq_left_83 = value in let __enum_eq_right_84 = statement in HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_left_83) == HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_right_84) then ignore (let __assign_85 = true in (
-        present := __assign_85;
-        __assign_85
+    ignore (let __assign_92 = Obj.magic (fun value -> ignore ((
+      ignore (if let __enum_eq_left_93 = value in let __enum_eq_right_94 = statement in HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_left_93) == HxEnum.unbox_or_obj "HxStmt" (Obj.repr __enum_eq_right_94) then ignore (let __assign_95 = true in (
+        present := __assign_95;
+        __assign_95
       )) else ());
       TypedBackendSourceWalk.statementChildren (Obj.magic value) (fun _hx -> (
         ignore _hx;
         ignore ()
       )) (!visit)
     ))) in (
-      visit := __assign_82;
-      __assign_82
+      visit := __assign_92;
+      __assign_92
     ));
     let _g = ref 0 in let _g1 = Obj.magic (TypedBackendFunctionProjection.getBody (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let value = Obj.magic (let __array_read_receiver_86 = _g1 in let __array_read_index_87 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87)))) in (
-        ignore (let __old_88 = !_g in let __new_89 = HxInt.add __old_88 1 in (
-          ignore (_g := __new_89);
-          __new_89
+      ignore (while !_g < HxArray.length _g1 do ignore (let value = Obj.magic (let __array_read_receiver_96 = _g1 in let __array_read_index_97 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97)))) in (
+        ignore (let __old_98 = !_g in let __new_99 = HxInt.add __old_98 1 in (
+          ignore (_g := __new_99);
+          __new_99
         ));
-        let __typed_function_90 = !visit in let __typed_argument_91 = Obj.magic value in (let __callable_raw_92 = Obj.repr __typed_function_90 in if Obj.is_block __callable_raw_92 && (Obj.tag __callable_raw_92 = Obj.closure_tag || Obj.tag __callable_raw_92 = Obj.infix_tag) then __typed_function_90 else invalid_arg "Cannot call null") __typed_argument_91
+        let __typed_function_100 = !visit in let __typed_argument_101 = Obj.magic value in (let __callable_raw_102 = Obj.repr __typed_function_100 in if Obj.is_block __callable_raw_102 && (Obj.tag __callable_raw_102 = Obj.closure_tag || Obj.tag __callable_raw_102 = Obj.infix_tag) then __typed_function_100 else invalid_arg "Cannot call null") __typed_argument_101
       )) done);
       ignore (if not (!present) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback return belongs to another statement owner") ["Dynamic"] else ());
       let tempHxExpr = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
@@ -370,34 +370,34 @@ let stage3ocamlcallablefunction_returned = fun self (statement : HxStmt.hxstmt) 
           | HxStmt.SReturn (_, _) -> 14
           | HxStmt.SExpr (_, _) -> 15
           | HxStmt.STargetScope (_, _, _) -> 16) = 14 then let _g = Obj.magic (match statement with
-          | HxStmt.SReturn (__enum_param_93, _) -> __enum_param_93
+          | HxStmt.SReturn (__enum_param_103, _) -> __enum_param_103
           | _ -> failwith "Unexpected enum parameter") in (
           ignore (match statement with
-            | HxStmt.SReturn (_, __enum_param_94) -> __enum_param_94
+            | HxStmt.SReturn (_, __enum_param_104) -> __enum_param_104
             | _ -> failwith "Unexpected enum parameter");
-          let value = Obj.magic _g in let __assign_95 = Obj.magic value in (
-            tempHxExpr := __assign_95;
-            __assign_95
+          let value = Obj.magic _g in let __assign_105 = Obj.magic value in (
+            tempHxExpr := __assign_105;
+            __assign_105
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "Native callback return requires a value return") ["Dynamic"]);
         let expression = Obj.magic (!tempHxExpr) in let fact = Obj.magic (stage3ocamlcallablefunction_source (Obj.magic self) (Obj.magic expression)) in (
           ignore (if fact == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback return lacks its exact typed occurrence") ["Dynamic"] else ());
-          stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_96 = HxArray.create () in let __represented_array_element_0_97 = rendered in (
-            ignore (HxArray.push __represented_array_96 __represented_array_element_0_97);
-            __represented_array_96
-          ))) (fun values -> stage3ocamlcallablefunction_convert (Obj.magic _gthis) (Obj.magic (TypedExpr.getType (Obj.magic fact) ())) (Obj.magic (TypedBackendFunctionProjection.getReturnType (Obj.magic ((Obj.magic _gthis : stage3ocamlcallablefunction_t).projection)) ())) (Obj.magic (let __array_read_receiver_98 = values in let __array_read_index_99 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99))))))
+          stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_106 = HxArray.create () in let __represented_array_element_0_107 = rendered in (
+            ignore (HxArray.push __represented_array_106 __represented_array_element_0_107);
+            __represented_array_106
+          ))) (fun values -> let __call_arg_0_110 = Obj.magic _gthis in let __call_arg_1_111 = Obj.magic (TypedExpr.getType (Obj.magic fact) ()) in let __call_arg_2_112 = Obj.magic (TypedBackendFunctionProjection.getReturnType (Obj.magic ((Obj.magic _gthis : stage3ocamlcallablefunction_t).projection)) ()) in let __call_arg_3_113 = Obj.magic (let __array_read_receiver_108 = values in let __array_read_index_109 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_108) __array_read_index_109)))) in stage3ocamlcallablefunction_convert __call_arg_0_110 __call_arg_1_111 __call_arg_2_112 __call_arg_3_113)
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_100 -> (Obj.obj __ret_100 : string) : string)
+  | HxRuntime.Hx_return __ret_114 -> (Obj.obj __ret_114 : string) : string)
 
 let stage3ocamlcallablefunction_returnedExpression = fun self (expression : HxExpr.hxexpr) (rendered : string) -> (try (
   ignore (if not (TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedBackendFunctionProjection.getReturnType (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) ())))) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (stage3ocamlcallablefunction_current (Obj.magic self) ());
   let found = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxStmt.hxstmt -> unit) in (
-    ignore (let __assign_101 = Obj.magic (fun statement -> ignore ((
+    ignore (let __assign_115 = Obj.magic (fun statement -> ignore ((
       ignore (if (match statement with
         | HxStmt.SBlock (_, _, _) -> 0
         | HxStmt.SVar (_, _, _, _, _) -> 1
@@ -416,14 +416,14 @@ let stage3ocamlcallablefunction_returnedExpression = fun self (expression : HxEx
         | HxStmt.SReturn (_, _) -> 14
         | HxStmt.SExpr (_, _) -> 15
         | HxStmt.STargetScope (_, _, _) -> 16) = 14 then ignore (let _g = Obj.magic (match statement with
-        | HxStmt.SReturn (__enum_param_102, _) -> __enum_param_102
+        | HxStmt.SReturn (__enum_param_116, _) -> __enum_param_116
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match statement with
-          | HxStmt.SReturn (_, __enum_param_103) -> __enum_param_103
+          | HxStmt.SReturn (_, __enum_param_117) -> __enum_param_117
           | _ -> failwith "Unexpected enum parameter");
-        let value = Obj.magic _g in if let __enum_eq_left_104 = value in let __enum_eq_right_105 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_104) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_105) then ignore (let __assign_106 = Obj.magic (Obj.repr statement) in (
-          found := __assign_106;
-          __assign_106
+        let value = Obj.magic _g in if let __enum_eq_left_118 = value in let __enum_eq_right_119 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_118) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_119) then ignore (let __assign_120 = Obj.magic (Obj.repr statement) in (
+          found := __assign_120;
+          __assign_120
         )) else ignore ()
       )) else ignore ());
       TypedBackendSourceWalk.statementChildren (Obj.magic statement) (fun _hx -> (
@@ -431,42 +431,42 @@ let stage3ocamlcallablefunction_returnedExpression = fun self (expression : HxEx
         ignore ()
       )) (!visit)
     ))) in (
-      visit := __assign_101;
-      __assign_101
+      visit := __assign_115;
+      __assign_115
     ));
     let _g = ref 0 in let _g1 = Obj.magic (TypedBackendFunctionProjection.getBody (Obj.magic ((Obj.magic self : stage3ocamlcallablefunction_t).projection)) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let statement = Obj.magic (let __array_read_receiver_107 = _g1 in let __array_read_index_108 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108)))) in (
-        ignore (let __old_109 = !_g in let __new_110 = HxInt.add __old_109 1 in (
-          ignore (_g := __new_110);
-          __new_110
+      ignore (while !_g < HxArray.length _g1 do ignore (let statement = Obj.magic (let __array_read_receiver_121 = _g1 in let __array_read_index_122 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122)))) in (
+        ignore (let __old_123 = !_g in let __new_124 = HxInt.add __old_123 1 in (
+          ignore (_g := __new_124);
+          __new_124
         ));
-        let __typed_function_111 = !visit in let __typed_argument_112 = Obj.magic statement in (let __callable_raw_113 = Obj.repr __typed_function_111 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_111 else invalid_arg "Cannot call null") __typed_argument_112
+        let __typed_function_125 = !visit in let __typed_argument_126 = Obj.magic statement in (let __callable_raw_127 = Obj.repr __typed_function_125 in if Obj.is_block __callable_raw_127 && (Obj.tag __callable_raw_127 = Obj.closure_tag || Obj.tag __callable_raw_127 = Obj.infix_tag) then __typed_function_125 else invalid_arg "Cannot call null") __typed_argument_126
       )) done);
       ignore (if Obj.magic (!found) == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback return belongs to another expression owner") ["Dynamic"] else ());
       stage3ocamlcallablefunction_returned (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.magic (!found)))) (rendered : string)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_114 -> (Obj.obj __ret_114 : string) : string)
+  | HxRuntime.Hx_return __ret_128 -> (Obj.obj __ret_128 : string) : string)
 
-let stage3ocamlcallablefunction_call = fun self (expression : HxExpr.hxexpr) (fact : TypedExpr.t) (emit : HxExpr.hxexpr -> string) (reference : TyDeclarationInfo.t -> string) -> (try let _gthis = Obj.magic self in let children = Obj.magic (TypedExpr.getExpressions (Obj.magic fact) ()) in let callee = ref (Obj.magic (let __array_read_receiver_194 = children in let __array_read_index_195 = 0 in HxArray.get (Obj.magic __array_read_receiver_194) __array_read_index_195)) in (
-  ignore (while (let __enum_eq_left_196 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_197 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_196) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_197)) || (let __enum_eq_left_198 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_199 = TypedExpr.CheckType in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_198) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_199)) do ignore (let __assign_200 = Obj.magic (let __array_read_receiver_201 = TypedExpr.getExpressions (Obj.magic (!callee)) () in let __array_read_index_202 = 0 in HxArray.get (Obj.magic __array_read_receiver_201) __array_read_index_202) in (
-    callee := __assign_200;
-    __assign_200
+let stage3ocamlcallablefunction_call = fun self (expression : HxExpr.hxexpr) (fact : TypedExpr.t) (emit : HxExpr.hxexpr -> string) (reference : TyDeclarationInfo.t -> string) -> (try let _gthis = Obj.magic self in let children = Obj.magic (TypedExpr.getExpressions (Obj.magic fact) ()) in let callee = ref (Obj.magic (let __array_read_receiver_212 = children in let __array_read_index_213 = 0 in HxArray.get (Obj.magic __array_read_receiver_212) __array_read_index_213)) in (
+  ignore (while (let __enum_eq_left_214 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_215 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_214) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_215)) || (let __enum_eq_left_216 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_217 = TypedExpr.CheckType in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_216) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_217)) do ignore (let __assign_218 = Obj.magic (let __array_read_receiver_219 = TypedExpr.getExpressions (Obj.magic (!callee)) () in let __array_read_index_220 = 0 in HxArray.get (Obj.magic __array_read_receiver_219) __array_read_index_220) in (
+    callee := __assign_218;
+    __assign_218
   )) done);
   let signature = Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedExpr.getType (Obj.magic (!callee)) ()))) in (
     ignore (if not (TyType.isFunction (Obj.magic signature) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let declaration = Obj.magic (TypedExpr.getDeclaration (Obj.magic (!callee)) ()) in let direct = ((let __enum_eq_left_203 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_204 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_203) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_204)) || (let __enum_eq_left_205 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_206 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_205) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_206))) && declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsStatic (Obj.magic declaration) () in (
+    let declaration = Obj.magic (TypedExpr.getDeclaration (Obj.magic (!callee)) ()) in let direct = ((let __enum_eq_left_221 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_222 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_221) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_222)) || (let __enum_eq_left_223 = TypedExpr.getTag (Obj.magic (!callee)) () in let __enum_eq_right_224 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_223) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_224))) && declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsStatic (Obj.magic declaration) () in (
       ignore (if direct && not (Reflaxe_ocaml_lowered_OcamlCallableProgramAdmission.needsBoundary (Backend_ocaml_Stage3OcamlCallableSelection.declarationShape (Obj.magic declaration))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       ignore (if TypedExactCallSource.decodeInstance (Obj.magic expression) != Obj.magic (HxRuntime.hx_null) && declaration != Obj.magic (HxRuntime.hx_null) && not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) && not (Reflaxe_ocaml_lowered_OcamlCallableProgramAdmission.needsBoundary (Backend_ocaml_Stage3OcamlCallableSelection.declarationShape (Obj.magic declaration))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let exact = TypedExactStaticCallSource.decode (Obj.magic expression) in let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if exact != Obj.magic (HxRuntime.hx_null) then let __assign_207 = Obj.magic (let __anon_208 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_208 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "callee"))))));
-          ignore (HxAnon.set __anon_208 "arguments" (Obj.repr (Obj.obj (HxAnon.get exact "arguments"))));
-          __anon_208
+        ignore (if exact != Obj.magic (HxRuntime.hx_null) then let __assign_225 = Obj.magic (let __anon_226 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_226 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exact "callee"))))));
+          ignore (HxAnon.set __anon_226 "arguments" (Obj.repr (Obj.obj (HxAnon.get exact "arguments"))));
+          __anon_226
         )) in (
-          tempStruct := __assign_207;
-          __assign_207
+          tempStruct := __assign_225;
+          __assign_225
         ) else if (match expression with
           | HxExpr.EParenthesized (_, _) -> 0
           | HxExpr.ESourceTry (_, _, _) -> 1
@@ -516,84 +516,84 @@ let stage3ocamlcallablefunction_call = fun self (expression : HxExpr.hxexpr) (fa
           | HxExpr.ESourceFunction (_, _, _, _) -> 45
           | HxExpr.EPrivateAccess (_, _) -> 46
           | HxExpr.ERegexLiteral (_, _, _) -> 47) = 15 then let _g = Obj.magic (match expression with
-          | HxExpr.ECall (__enum_param_209, _, _) -> __enum_param_209
+          | HxExpr.ECall (__enum_param_227, _, _) -> __enum_param_227
           | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match expression with
-          | HxExpr.ECall (_, __enum_param_210, _) -> __enum_param_210
+          | HxExpr.ECall (_, __enum_param_228, _) -> __enum_param_228
           | _ -> failwith "Unexpected enum parameter") in (
           ignore (match expression with
-            | HxExpr.ECall (_, _, __enum_param_211) -> __enum_param_211
+            | HxExpr.ECall (_, _, __enum_param_229) -> __enum_param_229
             | _ -> failwith "Unexpected enum parameter");
-          let target = Obj.magic _g in let arguments = Obj.magic _g1 in let __assign_212 = Obj.magic (let __anon_213 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_213 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
-            ignore (HxAnon.set __anon_213 "arguments" (Obj.repr arguments));
-            __anon_213
+          let target = Obj.magic _g in let arguments = Obj.magic _g1 in let __assign_230 = Obj.magic (let __anon_231 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_231 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr target)));
+            ignore (HxAnon.set __anon_231 "arguments" (Obj.repr arguments));
+            __anon_231
           )) in (
-            tempStruct := __assign_212;
-            __assign_212
+            tempStruct := __assign_230;
+            __assign_230
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "Native callback call lost its exact projected arguments") ["Dynamic"]);
         let projected = Obj.magic (!tempStruct) in let parameters = Obj.magic (TyType.getFunctionParameters (Obj.magic signature) ()) in (
           ignore (if HxArray.length (Obj.obj (HxAnon.get projected "arguments")) <> HxArray.length parameters || HxArray.length children <> HxInt.add (HxArray.length parameters) 1 then HxType.hx_throw_typed_rtti (Obj.repr "Native callback call lost its fixed argument mapping") ["Dynamic"] else ());
           let tempString = ref (HxString.hx_null_string : string) in (
-            ignore (if direct then let __assign_214 = (let __typed_function_215 = reference in let __typed_argument_216 = Obj.magic declaration in (let __callable_raw_217 = Obj.repr __typed_function_215 in if Obj.is_block __callable_raw_217 && (Obj.tag __callable_raw_217 = Obj.closure_tag || Obj.tag __callable_raw_217 = Obj.infix_tag) then __typed_function_215 else invalid_arg "Cannot call null") __typed_argument_216 : string) in (
-              tempString := __assign_214;
-              __assign_214
-            ) else let __assign_218 = (let __typed_function_219 = emit in let __typed_argument_220 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get projected "callee"))) in (let __callable_raw_221 = Obj.repr __typed_function_219 in if Obj.is_block __callable_raw_221 && (Obj.tag __callable_raw_221 = Obj.closure_tag || Obj.tag __callable_raw_221 = Obj.infix_tag) then __typed_function_219 else invalid_arg "Cannot call null") __typed_argument_220 : string) in (
-              tempString := __assign_218;
-              __assign_218
+            ignore (if direct then let __assign_232 = (let __typed_function_233 = reference in let __typed_argument_234 = Obj.magic declaration in (let __callable_raw_235 = Obj.repr __typed_function_233 in if Obj.is_block __callable_raw_235 && (Obj.tag __callable_raw_235 = Obj.closure_tag || Obj.tag __callable_raw_235 = Obj.infix_tag) then __typed_function_233 else invalid_arg "Cannot call null") __typed_argument_234 : string) in (
+              tempString := __assign_232;
+              __assign_232
+            ) else let __assign_236 = (let __typed_function_237 = emit in let __typed_argument_238 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get projected "callee"))) in (let __callable_raw_239 = Obj.repr __typed_function_237 in if Obj.is_block __callable_raw_239 && (Obj.tag __callable_raw_239 = Obj.closure_tag || Obj.tag __callable_raw_239 = Obj.infix_tag) then __typed_function_237 else invalid_arg "Cannot call null") __typed_argument_238 : string) in (
+              tempString := __assign_236;
+              __assign_236
             ));
-            let operands = Obj.magic (let __represented_array_222 = HxArray.create () in let __represented_array_element_0_223 = !tempString in (
-              ignore (HxArray.push __represented_array_222 __represented_array_element_0_223);
-              __represented_array_222
+            let operands = Obj.magic (let __represented_array_240 = HxArray.create () in let __represented_array_element_0_241 = !tempString in (
+              ignore (HxArray.push __represented_array_240 __represented_array_element_0_241);
+              __represented_array_240
             )) in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get projected "arguments")) in (
-              ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_224 = _g1 in let __array_read_index_225 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_224) __array_read_index_225)))) in (
-                ignore (let __old_226 = !_g in let __new_227 = HxInt.add __old_226 1 in (
-                  ignore (_g := __new_227);
-                  __new_227
+              ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_242 = _g1 in let __array_read_index_243 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243)))) in (
+                ignore (let __old_244 = !_g in let __new_245 = HxInt.add __old_244 1 in (
+                  ignore (_g := __new_245);
+                  __new_245
                 ));
-                let __array_receiver_228 = Obj.magic operands in let __array_arg_0_229 = (let __typed_function_230 = emit in let __typed_argument_231 = Obj.magic argument in (let __callable_raw_232 = Obj.repr __typed_function_230 in if Obj.is_block __callable_raw_232 && (Obj.tag __callable_raw_232 = Obj.closure_tag || Obj.tag __callable_raw_232 = Obj.infix_tag) then __typed_function_230 else invalid_arg "Cannot call null") __typed_argument_231 : string) in HxArray.push __array_receiver_228 __array_arg_0_229
+                let __array_receiver_246 = Obj.magic operands in let __array_arg_0_247 = (let __typed_function_248 = emit in let __typed_argument_249 = Obj.magic argument in (let __callable_raw_250 = Obj.repr __typed_function_248 in if Obj.is_block __callable_raw_250 && (Obj.tag __callable_raw_250 = Obj.closure_tag || Obj.tag __callable_raw_250 = Obj.infix_tag) then __typed_function_248 else invalid_arg "Cannot call null") __typed_argument_249 : string) in HxArray.push __array_receiver_246 __array_arg_0_247
               )) done);
-              stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic operands) (fun values -> let _g = Obj.magic (let __arr_233 = HxArray.create () in __arr_233) in let _g1 = ref 0 in let _g2 = HxArray.length parameters in (
-                ignore (while !_g1 < _g2 do ignore (let index = let __old_234 = !_g1 in let __new_235 = HxInt.add __old_234 1 in (
-                  ignore (_g1 := __new_235);
-                  __old_234
-                ) in let __array_receiver_236 = Obj.magic _g in let __array_arg_0_237 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (stage3ocamlcallablefunction_convert (Obj.magic _gthis) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_238 = children in let __array_read_index_239 = HxInt.add index 1 in HxArray.get (Obj.magic __array_read_receiver_238) __array_read_index_239)) ())) (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_240 = parameters in let __array_read_index_241 = index in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241) "type"))) (Obj.magic (let __array_read_receiver_242 = values in let __array_read_index_243 = HxInt.add index 1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243))))))))) in HxArray.push __array_receiver_236 __array_arg_0_237) done);
-                let tempArray = Obj.magic _g in let arguments = Obj.magic tempArray in let _g = Obj.magic (let __arr_244 = HxArray.create () in __arr_244) in let _g1 = ref 0 in (
+              stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic operands) (fun values -> let _g = Obj.magic (let __arr_251 = HxArray.create () in __arr_251) in let _g1 = ref 0 in let _g2 = HxArray.length parameters in (
+                ignore (while !_g1 < _g2 do ignore (let index = let __old_252 = !_g1 in let __new_253 = HxInt.add __old_252 1 in (
+                  ignore (_g1 := __new_253);
+                  __old_252
+                ) in let __array_receiver_254 = Obj.magic _g in let __array_arg_0_255 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __call_arg_0_262 = Obj.magic _gthis in let __call_arg_1_263 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_256 = children in let __array_read_index_257 = HxInt.add index 1 in HxArray.get (Obj.magic __array_read_receiver_256) __array_read_index_257)) ()) in let __call_arg_2_264 = Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_258 = parameters in let __array_read_index_259 = index in HxArray.get (Obj.magic __array_read_receiver_258) __array_read_index_259) "type")) in let __call_arg_3_265 = Obj.magic (let __array_read_receiver_260 = values in let __array_read_index_261 = HxInt.add index 1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_260) __array_read_index_261)))) in stage3ocamlcallablefunction_convert __call_arg_0_262 __call_arg_1_263 __call_arg_2_264 __call_arg_3_265)))) in HxArray.push __array_receiver_254 __array_arg_0_255) done);
+                let tempArray = Obj.magic _g in let arguments = Obj.magic tempArray in let _g = Obj.magic (let __arr_266 = HxArray.create () in __arr_266) in let _g1 = ref 0 in (
                   ignore (while !_g1 < HxArray.length arguments do ignore ((
-                    ignore (let __array_read_receiver_245 = arguments in let __array_read_index_246 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_245) __array_read_index_246))));
-                    ignore (let __old_247 = !_g1 in let __new_248 = HxInt.add __old_247 1 in (
-                      ignore (_g1 := __new_248);
-                      __new_248
+                    ignore (let __array_read_receiver_267 = arguments in let __array_read_index_268 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_267) __array_read_index_268))));
+                    ignore (let __old_269 = !_g1 in let __new_270 = HxInt.add __old_269 1 in (
+                      ignore (_g1 := __new_270);
+                      __new_270
                     ));
-                    let __array_receiver_249 = Obj.magic _g in let __array_arg_0_250 = (stage3ocamlcallablefunction_fresh (Obj.magic _gthis) ("argument" : string) : string) in HxArray.push __array_receiver_249 __array_arg_0_250
+                    let __array_receiver_271 = Obj.magic _g in let __array_arg_0_272 = (stage3ocamlcallablefunction_fresh (Obj.magic _gthis) ("argument" : string) : string) in HxArray.push __array_receiver_271 __array_arg_0_272
                   )) done);
-                  let tempArray1 = Obj.magic _g in let argumentNames = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_251 = HxArray.create () in __arr_251) in let _g1 = ref 0 in (
-                    ignore (while !_g1 < HxArray.length argumentNames do ignore (let name = (let __array_read_receiver_252 = argumentNames in let __array_read_index_253 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_252) __array_read_index_253 : string) in (
-                      ignore (let __old_254 = !_g1 in let __new_255 = HxInt.add __old_254 1 in (
-                        ignore (_g1 := __new_255);
-                        __new_255
+                  let tempArray1 = Obj.magic _g in let argumentNames = Obj.magic tempArray1 in let _g = Obj.magic (let __arr_273 = HxArray.create () in __arr_273) in let _g1 = ref 0 in (
+                    ignore (while !_g1 < HxArray.length argumentNames do ignore (let name = (let __array_read_receiver_274 = argumentNames in let __array_read_index_275 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_274) __array_read_index_275 : string) in (
+                      ignore (let __old_276 = !_g1 in let __new_277 = HxInt.add __old_276 1 in (
+                        ignore (_g1 := __new_277);
+                        __new_277
                       ));
-                      let __array_receiver_256 = Obj.magic _g in let __array_arg_0_257 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_258 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_258))))) in HxArray.push __array_receiver_256 __array_arg_0_257
+                      let __array_receiver_278 = Obj.magic _g in let __array_arg_0_279 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_280 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_280))))) in HxArray.push __array_receiver_278 __array_arg_0_279
                     )) done);
                     let tempArray2 = Obj.magic _g in let inputs = Obj.magic tempArray2 in (
-                      ignore (if HxArray.length inputs = 0 then ignore (let __array_receiver_259 = Obj.magic inputs in let __array_arg_0_260 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_261 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_261))))) in HxArray.push __array_receiver_259 __array_arg_0_260) else ());
+                      ignore (if HxArray.length inputs = 0 then ignore (let __array_receiver_281 = Obj.magic inputs in let __array_arg_0_282 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_283 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_283))))) in HxArray.push __array_receiver_281 __array_arg_0_282) else ());
                       let tempOcamlExpr = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr) in (
-                        ignore (if direct then let __assign_262 = Obj.magic (let __array_read_receiver_263 = values in let __array_read_index_264 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_263) __array_read_index_264)))) in (
-                          tempOcamlExpr := __assign_262;
-                          __assign_262
-                        ) else let __assign_265 = Obj.magic (Reflaxe_ocaml_ast_OcamlCallableViewSyntax.invocation (Obj.magic (let __array_read_receiver_266 = values in let __array_read_index_267 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_266) __array_read_index_267)))))) in (
-                          tempOcamlExpr := __assign_265;
-                          __assign_265
+                        ignore (if direct then let __assign_284 = Obj.magic (let __array_read_receiver_285 = values in let __array_read_index_286 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286)))) in (
+                          tempOcamlExpr := __assign_284;
+                          __assign_284
+                        ) else let __assign_287 = Obj.magic (Reflaxe_ocaml_ast_OcamlCallableViewSyntax.invocation (Obj.magic (let __array_read_receiver_288 = values in let __array_read_index_289 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_288) __array_read_index_289)))))) in (
+                          tempOcamlExpr := __assign_287;
+                          __assign_287
                         ));
-                        let invocation = Obj.magic (!tempOcamlExpr) in let output = ref (Obj.magic (stage3ocamlcallablefunction_convert (Obj.magic _gthis) (Obj.magic (TyType.getFunctionReturn (Obj.magic signature) ())) (Obj.magic (TypedExpr.getType (Obj.magic fact) ())) (Obj.magic (let __enum_arg_268 = Obj.magic invocation in let __enum_arg_269 = Obj.magic inputs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_268, __enum_arg_269))))) in let index = ref (HxArray.length arguments) in (
+                        let invocation = Obj.magic (!tempOcamlExpr) in let output = ref (Obj.magic (let __call_arg_0_292 = Obj.magic _gthis in let __call_arg_1_293 = Obj.magic (TyType.getFunctionReturn (Obj.magic signature) ()) in let __call_arg_2_294 = Obj.magic (TypedExpr.getType (Obj.magic fact) ()) in let __call_arg_3_295 = Obj.magic (let __enum_arg_290 = Obj.magic invocation in let __enum_arg_291 = Obj.magic inputs in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_290, __enum_arg_291)) in stage3ocamlcallablefunction_convert __call_arg_0_292 __call_arg_1_293 __call_arg_2_294 __call_arg_3_295)) in let index = ref (HxArray.length arguments) in (
                           ignore (try while true do ignore ((
-                            ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_270 = !index in let __new_271 = HxInt.add __old_270 (-1) in (
-                              ignore (index := __new_271);
-                              __old_270
+                            ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_296 = !index in let __new_297 = HxInt.add __old_296 (-1) in (
+                              ignore (index := __new_297);
+                              __old_296
                             )) > 0))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-                            let __assign_272 = Obj.magic (let __enum_arg_277 = (let __array_read_receiver_273 = argumentNames in let __array_read_index_274 = !index in HxArray.get (Obj.magic __array_read_receiver_273) __array_read_index_274 : string) in let __enum_arg_278 = Obj.magic (let __array_read_receiver_275 = arguments in let __array_read_index_276 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_275) __array_read_index_276)))) in let __enum_arg_279 = Obj.magic (!output) in let __enum_arg_280 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_277, __enum_arg_278, __enum_arg_279, __enum_arg_280)) in (
-                              output := __assign_272;
-                              __assign_272
+                            let __assign_298 = Obj.magic (let __enum_arg_303 = (let __array_read_receiver_299 = argumentNames in let __array_read_index_300 = !index in HxArray.get (Obj.magic __array_read_receiver_299) __array_read_index_300 : string) in let __enum_arg_304 = Obj.magic (let __array_read_receiver_301 = arguments in let __array_read_index_302 = !index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_301) __array_read_index_302)))) in let __enum_arg_305 = Obj.magic (!output) in let __enum_arg_306 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_303, __enum_arg_304, __enum_arg_305, __enum_arg_306)) in (
+                              output := __assign_298;
+                              __assign_298
                             )
                           )) done with
                             | HxRuntime.Hx_break -> ());
@@ -611,7 +611,7 @@ let stage3ocamlcallablefunction_call = fun self (expression : HxExpr.hxexpr) (fa
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_281 -> (Obj.obj __ret_281 : string) : string)
+  | HxRuntime.Hx_return __ret_307 -> (Obj.obj __ret_307 : string) : string)
 
 let stage3ocamlcallablefunction_render = fun self (expression : HxExpr.hxexpr) (emit : HxExpr.hxexpr -> string) (raw : HxExpr.hxexpr -> string) (reference : TyDeclarationInfo.t -> string) -> (try let _gthis = Obj.magic self in let fact = Obj.magic (stage3ocamlcallablefunction_source (Obj.magic self) (Obj.magic expression)) in (
   ignore (if fact == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -619,13 +619,13 @@ let stage3ocamlcallablefunction_render = fun self (expression : HxExpr.hxexpr) (
     | TypedExpr.NameRead | TypedExpr.FieldRead -> if TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedExpr.getType (Obj.magic fact) ())))) () then let declaration = Obj.magic (TypedExpr.getDeclaration (Obj.magic fact) ()) in (
       ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) then HxType.hx_throw_typed_rtti (Obj.repr "Native callback origin lacks its selected static declaration") ["Dynamic"] else ());
       ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic fact) ())));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_130 = HxArray.create () in let __represented_array_element_0_131 = let __typed_function_132 = reference in let __typed_argument_133 = Obj.magic declaration in (let __callable_raw_134 = Obj.repr __typed_function_132 in if Obj.is_block __callable_raw_134 && (Obj.tag __callable_raw_134 = Obj.closure_tag || Obj.tag __callable_raw_134 = Obj.infix_tag) then __typed_function_132 else invalid_arg "Cannot call null") __typed_argument_133 in (
-        ignore (HxArray.push __represented_array_130 __represented_array_element_0_131);
-        __represented_array_130
-      ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.produce (Obj.magic (let __enum_arg_135 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in Reflaxe_ocaml_lowered_OcamlCallableOriginKind.StaticDeclaration (Stdlib.Sys.opaque_identity __enum_arg_135))) (Obj.magic (let __array_read_receiver_136 = values in let __array_read_index_137 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_136) __array_read_index_137))))) (fun a0 -> stage3ocamlcallablefunction_fresh _gthis a0)))))
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_144 = HxArray.create () in let __represented_array_element_0_145 = let __typed_function_146 = reference in let __typed_argument_147 = Obj.magic declaration in (let __callable_raw_148 = Obj.repr __typed_function_146 in if Obj.is_block __callable_raw_148 && (Obj.tag __callable_raw_148 = Obj.closure_tag || Obj.tag __callable_raw_148 = Obj.infix_tag) then __typed_function_146 else invalid_arg "Cannot call null") __typed_argument_147 in (
+        ignore (HxArray.push __represented_array_144 __represented_array_element_0_145);
+        __represented_array_144
+      ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.produce (Obj.magic (let __enum_arg_149 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in Reflaxe_ocaml_lowered_OcamlCallableOriginKind.StaticDeclaration (Stdlib.Sys.opaque_identity __enum_arg_149))) (Obj.magic (let __array_read_receiver_150 = values in let __array_read_index_151 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151))))) (fun a0 -> stage3ocamlcallablefunction_fresh _gthis a0)))))
     ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
     | TypedExpr.Call -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_call (Obj.magic self) (Obj.magic expression) (Obj.magic fact) emit reference)))
-    | TypedExpr.Binary -> if HxArray.length children = 2 && TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_138 = children in let __array_read_index_139 = 0 in HxArray.get (Obj.magic __array_read_receiver_138) __array_read_index_139)) ())))) () then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    | TypedExpr.Binary -> if HxArray.length children = 2 && TyType.isFunction (Obj.magic (TyAliasExpansion.reveal (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_152 = children in let __array_read_index_153 = 0 in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153)) ())))) () then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
       ignore (if (match expression with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
@@ -675,36 +675,36 @@ let stage3ocamlcallablefunction_render = fun self (expression : HxExpr.hxexpr) (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _, _) -> 47) = 24 then let _g2 = (match expression with
-        | HxExpr.EBinop (__enum_param_140, _, _, _) -> __enum_param_140
+        | HxExpr.EBinop (__enum_param_154, _, _, _) -> __enum_param_154
         | _ -> failwith "Unexpected enum parameter" : string) in let _g1 = Obj.magic (match expression with
-        | HxExpr.EBinop (_, __enum_param_141, _, _) -> __enum_param_141
+        | HxExpr.EBinop (_, __enum_param_155, _, _) -> __enum_param_155
         | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (match expression with
-        | HxExpr.EBinop (_, _, __enum_param_142, _) -> __enum_param_142
+        | HxExpr.EBinop (_, _, __enum_param_156, _) -> __enum_param_156
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match expression with
-          | HxExpr.EBinop (_, _, _, __enum_param_143) -> __enum_param_143
+          | HxExpr.EBinop (_, _, _, __enum_param_157) -> __enum_param_157
           | _ -> failwith "Unexpected enum parameter");
-        let op = (_g2 : string) in let left = Obj.magic _g1 in let right = Obj.magic _g3 in if (let __string_eq_left_144 = op in let __string_eq_right_145 = "==" in HxString.equals __string_eq_left_144 __string_eq_right_145) || (let __string_eq_left_146 = op in let __string_eq_right_147 = "!=" in HxString.equals __string_eq_left_146 __string_eq_right_147) then (
-          ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_148 = children in let __array_read_index_149 = 0 in HxArray.get (Obj.magic __array_read_receiver_148) __array_read_index_149)) ())));
-          ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_150 = children in let __array_read_index_151 = 1 in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151)) ())));
-          let __assign_152 = Obj.magic (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_153 = HxArray.create () in let __represented_array_element_0_154 = let __typed_function_155 = emit in let __typed_argument_156 = Obj.magic left in (let __callable_raw_157 = Obj.repr __typed_function_155 in if Obj.is_block __callable_raw_157 && (Obj.tag __callable_raw_157 = Obj.closure_tag || Obj.tag __callable_raw_157 = Obj.infix_tag) then __typed_function_155 else invalid_arg "Cannot call null") __typed_argument_156 in (
-            ignore (HxArray.push __represented_array_153 __represented_array_element_0_154);
-            let __represented_array_element_1_158 = let __typed_function_159 = emit in let __typed_argument_160 = Obj.magic right in (let __callable_raw_161 = Obj.repr __typed_function_159 in if Obj.is_block __callable_raw_161 && (Obj.tag __callable_raw_161 = Obj.closure_tag || Obj.tag __callable_raw_161 = Obj.infix_tag) then __typed_function_159 else invalid_arg "Cannot call null") __typed_argument_160 in (
-              ignore (HxArray.push __represented_array_153 __represented_array_element_1_158);
-              __represented_array_153
+        let op = (_g2 : string) in let left = Obj.magic _g1 in let right = Obj.magic _g3 in if (let __string_eq_left_158 = op in let __string_eq_right_159 = "==" in HxString.equals __string_eq_left_158 __string_eq_right_159) || (let __string_eq_left_160 = op in let __string_eq_right_161 = "!=" in HxString.equals __string_eq_left_160 __string_eq_right_161) then (
+          ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_162 = children in let __array_read_index_163 = 0 in HxArray.get (Obj.magic __array_read_receiver_162) __array_read_index_163)) ())));
+          ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_164 = children in let __array_read_index_165 = 1 in HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165)) ())));
+          let __assign_166 = Obj.magic (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_167 = HxArray.create () in let __represented_array_element_0_168 = let __typed_function_169 = emit in let __typed_argument_170 = Obj.magic left in (let __callable_raw_171 = Obj.repr __typed_function_169 in if Obj.is_block __callable_raw_171 && (Obj.tag __callable_raw_171 = Obj.closure_tag || Obj.tag __callable_raw_171 = Obj.infix_tag) then __typed_function_169 else invalid_arg "Cannot call null") __typed_argument_170 in (
+            ignore (HxArray.push __represented_array_167 __represented_array_element_0_168);
+            let __represented_array_element_1_172 = let __typed_function_173 = emit in let __typed_argument_174 = Obj.magic right in (let __callable_raw_175 = Obj.repr __typed_function_173 in if Obj.is_block __callable_raw_175 && (Obj.tag __callable_raw_175 = Obj.closure_tag || Obj.tag __callable_raw_175 = Obj.infix_tag) then __typed_function_173 else invalid_arg "Cannot call null") __typed_argument_174 in (
+              ignore (HxArray.push __represented_array_167 __represented_array_element_1_172);
+              __represented_array_167
             )
-          ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.compare (Obj.magic (let __array_read_receiver_162 = values in let __array_read_index_163 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_162) __array_read_index_163))))) (Obj.magic (let __array_read_receiver_164 = values in let __array_read_index_165 = 1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165))))) (fun left right -> let tempOcamlBinop = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlbinop) in (
-            ignore (if let __string_eq_left_166 = op in let __string_eq_right_167 = "==" in HxString.equals __string_eq_left_166 __string_eq_right_167 then let __assign_168 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.PhysEq) in (
-              tempOcamlBinop := __assign_168;
-              __assign_168
-            ) else let __assign_169 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.PhysNeq) in (
-              tempOcamlBinop := __assign_169;
-              __assign_169
+          ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.compare (Obj.magic (let __array_read_receiver_176 = values in let __array_read_index_177 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_176) __array_read_index_177))))) (Obj.magic (let __array_read_receiver_178 = values in let __array_read_index_179 = 1 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179))))) (fun left right -> let tempOcamlBinop = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlbinop) in (
+            ignore (if let __string_eq_left_180 = op in let __string_eq_right_181 = "==" in HxString.equals __string_eq_left_180 __string_eq_right_181 then let __assign_182 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.PhysEq) in (
+              tempOcamlBinop := __assign_182;
+              __assign_182
+            ) else let __assign_183 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.PhysNeq) in (
+              tempOcamlBinop := __assign_183;
+              __assign_183
             ));
-            let __enum_arg_170 = Obj.magic (!tempOcamlBinop) in let __enum_arg_171 = Obj.magic left in let __enum_arg_172 = Obj.magic right in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_170, __enum_arg_171, __enum_arg_172)
+            let __enum_arg_184 = Obj.magic (!tempOcamlBinop) in let __enum_arg_185 = Obj.magic left in let __enum_arg_186 = Obj.magic right in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_184, __enum_arg_185, __enum_arg_186)
           )) (fun a0 -> stage3ocamlcallablefunction_fresh _gthis a0)) : string) in (
-            tempResult := __assign_152;
-            __assign_152
+            tempResult := __assign_166;
+            __assign_166
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "Native callback comparison lost its exact operands") ["Dynamic"]
       ) else HxType.hx_throw_typed_rtti (Obj.repr "Native callback comparison lost its exact operands") ["Dynamic"]);
@@ -760,31 +760,31 @@ let stage3ocamlcallablefunction_render = fun self (expression : HxExpr.hxexpr) (
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _, _) -> 47) = 34 then let _g2 = Obj.magic (match expression with
-        | HxExpr.ECheckType (__enum_param_173, _, _) -> __enum_param_173
+        | HxExpr.ECheckType (__enum_param_187, _, _) -> __enum_param_187
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match expression with
-          | HxExpr.ECheckType (_, __enum_param_174, _) -> __enum_param_174
+          | HxExpr.ECheckType (_, __enum_param_188, _) -> __enum_param_188
           | _ -> failwith "Unexpected enum parameter");
         ignore (match expression with
-          | HxExpr.ECheckType (_, _, __enum_param_175) -> __enum_param_175
+          | HxExpr.ECheckType (_, _, __enum_param_189) -> __enum_param_189
           | _ -> failwith "Unexpected enum parameter");
-        let inner = Obj.magic _g2 in let __assign_176 = Obj.magic inner in (
-          tempHxExpr := __assign_176;
-          __assign_176
+        let inner = Obj.magic _g2 in let __assign_190 = Obj.magic inner in (
+          tempHxExpr := __assign_190;
+          __assign_190
         )
       ) else HxType.hx_throw_typed_rtti (Obj.repr "Native callback annotation lost its projected operand") ["Dynamic"]);
-      let operand = Obj.magic (!tempHxExpr) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_177 = HxArray.create () in let __represented_array_element_0_178 = let __typed_function_179 = emit in let __typed_argument_180 = Obj.magic operand in (let __callable_raw_181 = Obj.repr __typed_function_179 in if Obj.is_block __callable_raw_181 && (Obj.tag __callable_raw_181 = Obj.closure_tag || Obj.tag __callable_raw_181 = Obj.infix_tag) then __typed_function_179 else invalid_arg "Cannot call null") __typed_argument_180 in (
-        ignore (HxArray.push __represented_array_177 __represented_array_element_0_178);
-        __represented_array_177
-      ))) (fun values -> stage3ocamlcallablefunction_convert (Obj.magic _gthis) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_182 = children in let __array_read_index_183 = 0 in HxArray.get (Obj.magic __array_read_receiver_182) __array_read_index_183)) ())) (Obj.magic (TypedExpr.getType (Obj.magic fact) ())) (Obj.magic (let __array_read_receiver_184 = values in let __array_read_index_185 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185)))))))))
+      let operand = Obj.magic (!tempHxExpr) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_191 = HxArray.create () in let __represented_array_element_0_192 = let __typed_function_193 = emit in let __typed_argument_194 = Obj.magic operand in (let __callable_raw_195 = Obj.repr __typed_function_193 in if Obj.is_block __callable_raw_195 && (Obj.tag __callable_raw_195 = Obj.closure_tag || Obj.tag __callable_raw_195 = Obj.infix_tag) then __typed_function_193 else invalid_arg "Cannot call null") __typed_argument_194 in (
+        ignore (HxArray.push __represented_array_191 __represented_array_element_0_192);
+        __represented_array_191
+      ))) (fun values -> let __call_arg_0_200 = Obj.magic _gthis in let __call_arg_1_201 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_196 = children in let __array_read_index_197 = 0 in HxArray.get (Obj.magic __array_read_receiver_196) __array_read_index_197)) ()) in let __call_arg_2_202 = Obj.magic (TypedExpr.getType (Obj.magic fact) ()) in let __call_arg_3_203 = Obj.magic (let __array_read_receiver_198 = values in let __array_read_index_199 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_198) __array_read_index_199)))) in stage3ocamlcallablefunction_convert __call_arg_0_200 __call_arg_1_201 __call_arg_2_202 __call_arg_3_203))))
     ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
     | TypedExpr.Lambda | TypedExpr.SourceFunction -> (
       ignore (stage3ocamlcallablefunction_shape (Obj.magic self) (Obj.magic (TypedExpr.getType (Obj.magic fact) ())));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_186 = HxArray.create () in let __represented_array_element_0_187 = let __typed_function_188 = raw in let __typed_argument_189 = Obj.magic expression in (let __callable_raw_190 = Obj.repr __typed_function_188 in if Obj.is_block __callable_raw_190 && (Obj.tag __callable_raw_190 = Obj.closure_tag || Obj.tag __callable_raw_190 = Obj.infix_tag) then __typed_function_188 else invalid_arg "Cannot call null") __typed_argument_189 in (
-        ignore (HxArray.push __represented_array_186 __represented_array_element_0_187);
-        __represented_array_186
-      ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.produce (Obj.magic (Reflaxe_ocaml_lowered_OcamlCallableOriginKind.FreshLiteral)) (Obj.magic (let __array_read_receiver_191 = values in let __array_read_index_192 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_191) __array_read_index_192))))) (fun a0 -> stage3ocamlcallablefunction_fresh _gthis a0)))))
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlcallablefunction_bindValues (Obj.magic self) (Obj.magic (let __represented_array_204 = HxArray.create () in let __represented_array_element_0_205 = let __typed_function_206 = raw in let __typed_argument_207 = Obj.magic expression in (let __callable_raw_208 = Obj.repr __typed_function_206 in if Obj.is_block __callable_raw_208 && (Obj.tag __callable_raw_208 = Obj.closure_tag || Obj.tag __callable_raw_208 = Obj.infix_tag) then __typed_function_206 else invalid_arg "Cannot call null") __typed_argument_207 in (
+        ignore (HxArray.push __represented_array_204 __represented_array_element_0_205);
+        __represented_array_204
+      ))) (fun values -> Reflaxe_ocaml_ast_OcamlCallableViewSyntax.produce (Obj.magic (Reflaxe_ocaml_lowered_OcamlCallableOriginKind.FreshLiteral)) (Obj.magic (let __array_read_receiver_209 = values in let __array_read_index_210 = 0 in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_209) __array_read_index_210))))) (fun a0 -> stage3ocamlcallablefunction_fresh _gthis a0)))))
     )
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
 ) with
-  | HxRuntime.Hx_return __ret_193 -> (Obj.obj __ret_193 : string) : string)
+  | HxRuntime.Hx_return __ret_211 -> (Obj.obj __ret_211 : string) : string)

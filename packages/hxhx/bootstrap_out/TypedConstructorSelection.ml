@@ -25,36 +25,36 @@ let select = fun index constructed arguments sources score -> (try (
               __new_8
             ));
             let declaration = Obj.magic ((Obj.magic owner : TyNominalInfo.t).declarationForSignature (Obj.magic owner) (Obj.magic signature)) in (
-              ignore (if declaration == Obj.magic (HxRuntime.hx_null) || TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || not (TyNominalTypeId.equals (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) (Obj.magic identity)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              ignore (if declaration == Obj.magic (HxRuntime.hx_null) || TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || not (let __call_arg_0_9 = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ()) in let __call_arg_1_10 = Obj.magic identity in TyNominalTypeId.equals __call_arg_0_9 __call_arg_1_10) then Stdlib.raise (HxRuntime.Hx_continue) else ());
               let applied = Obj.magic (TyNominalApplication.signature (Obj.magic index) (Obj.magic owner) (Obj.magic appliedOwner) (Obj.magic signature)) in let alignment = Obj.magic (TyCallbackArgumentContext.align (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic applied))) (Obj.magic sources) (Obj.magic arguments) (Obj.magic index)) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
                 ignore (match alignment with
-                  | TyCallAlignment.Aligned _p0 -> let _g2 = Obj.magic _p0 in let slots = Obj.magic _g2 in let __assign_9 = Obj.magic (TyMethodArgumentOrder.rankSelectedSlots (Obj.magic slots) (Obj.magic arguments)) in (
-                    tempArray1 := __assign_9;
-                    __assign_9
+                  | TyCallAlignment.Aligned _p0 -> let _g2 = Obj.magic _p0 in let slots = Obj.magic _g2 in let __assign_11 = Obj.magic (TyMethodArgumentOrder.rankSelectedSlots (Obj.magic slots) (Obj.magic arguments)) in (
+                    tempArray1 := __assign_11;
+                    __assign_11
                   )
                   | TyCallAlignment.Rejected _p0 -> (
                     ignore _p0;
                     Stdlib.raise (HxRuntime.Hx_continue)
                   ));
-                let ranked = Obj.magic (!tempArray1) in let candidateScore = let __typed_function_10 = score in let __typed_argument_11 = Obj.magic applied in let __typed_argument_12 = Obj.magic ranked in let __typed_argument_13 = Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration)) in (let __callable_raw_14 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_14 && (Obj.tag __callable_raw_14 = Obj.closure_tag || Obj.tag __callable_raw_14 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 __typed_argument_12 __typed_argument_13 in (
+                let ranked = Obj.magic (!tempArray1) in let candidateScore = let __typed_function_12 = score in let __typed_argument_13 = Obj.magic applied in let __typed_argument_14 = Obj.magic ranked in let __typed_argument_15 = Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration)) in (let __callable_raw_16 = Obj.repr __typed_function_12 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_12 else invalid_arg "Cannot call null") __typed_argument_13 __typed_argument_14 __typed_argument_15 in (
                   ignore (if candidateScore < 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   ignore (if not (TyMetadataOverloadOrder.accept (Obj.magic declaration) (Obj.magic selectedGroups)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   if candidateScore > !bestScore then ignore ((
-                    ignore (let __assign_15 = candidateScore in (
-                      bestScore := __assign_15;
-                      __assign_15
-                    ));
-                    ignore (let __assign_16 = Obj.magic (Obj.magic declaration) in (
-                      best := __assign_16;
-                      __assign_16
-                    ));
-                    let __assign_17 = false in (
-                      tied := __assign_17;
+                    ignore (let __assign_17 = candidateScore in (
+                      bestScore := __assign_17;
                       __assign_17
+                    ));
+                    ignore (let __assign_18 = Obj.magic (Obj.magic declaration) in (
+                      best := __assign_18;
+                      __assign_18
+                    ));
+                    let __assign_19 = false in (
+                      tied := __assign_19;
+                      __assign_19
                     )
-                  )) else ignore (if candidateScore = !bestScore then ignore (let __assign_18 = true in (
-                    tied := __assign_18;
-                    __assign_18
+                  )) else ignore (if candidateScore = !bestScore then ignore (let __assign_20 = true in (
+                    tied := __assign_20;
+                    __assign_20
                   )) else ())
                 )
               )
@@ -62,17 +62,17 @@ let select = fun index constructed arguments sources score -> (try (
           )) with
             | HxRuntime.Hx_continue -> () done);
           let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedConstructorApplication.t) in (
-            ignore (if !tied || !best == Obj.magic (HxRuntime.hx_null) then let __assign_19 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempResult := __assign_19;
-              __assign_19
-            ) else let __assign_20 = Obj.magic (Obj.magic (TypedConstructorApplication.create (Obj.magic owner) (Obj.magic (!best)) (Obj.magic constructed) (let __anon_21 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_21 "index" (Obj.repr index));
-              ignore (HxAnon.set __anon_21 "arguments" (Obj.repr sources));
-              ignore (HxAnon.set __anon_21 "types" (Obj.repr arguments));
-              __anon_21
-            )) (Obj.magic path))) in (
-              tempResult := __assign_20;
-              __assign_20
+            ignore (if !tied || !best == Obj.magic (HxRuntime.hx_null) then let __assign_21 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempResult := __assign_21;
+              __assign_21
+            ) else let __assign_22 = Obj.magic (Obj.magic (let __ctor_arg_0_24 = Obj.magic owner in let __ctor_arg_1_25 = Obj.magic (!best) in let __ctor_arg_2_26 = Obj.magic constructed in let __ctor_arg_3_27 = let __anon_23 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_23 "index" (Obj.repr index));
+              ignore (HxAnon.set __anon_23 "arguments" (Obj.repr sources));
+              ignore (HxAnon.set __anon_23 "types" (Obj.repr arguments));
+              __anon_23
+            ) in let __ctor_arg_4_28 = Obj.magic path in TypedConstructorApplication.create __ctor_arg_0_24 __ctor_arg_1_25 __ctor_arg_2_26 __ctor_arg_3_27 __ctor_arg_4_28)) in (
+              tempResult := __assign_22;
+              __assign_22
             ));
             !tempResult
           )
@@ -81,4 +81,4 @@ let select = fun index constructed arguments sources score -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : TypedConstructorApplication.t) : TypedConstructorApplication.t)
+  | HxRuntime.Hx_return __ret_29 -> (Obj.obj __ret_29 : TypedConstructorApplication.t) : TypedConstructorApplication.t)

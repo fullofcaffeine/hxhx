@@ -1514,7 +1514,7 @@ let formatDynamicException = fun (error : Obj.t) -> (try (
         )
       ) else Stdlib.raise (__exn_626));
     let reflectedMessage = Obj.repr (Obj.magic (!tempMaybeVar)) in (
-      ignore (if reflectedMessage != Obj.magic (HxRuntime.hx_null) then ignore (let message = ("<unsupported>" : string) in if (let __string_receiver_630 = message in HxString.length __string_receiver_630) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr message)) else ()) else ());
+      ignore (if reflectedMessage != Obj.magic (HxRuntime.hx_null) then ignore (let message = (HxDynamic.toStdString (Obj.repr reflectedMessage) : string) in if (let __string_receiver_630 = message in HxString.length __string_receiver_630) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr message)) else ()) else ());
       HxDynamic.toStdString error
     )
   )

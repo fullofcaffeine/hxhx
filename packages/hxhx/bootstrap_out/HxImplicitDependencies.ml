@@ -139,14 +139,14 @@ let maskCommentsAndMetadata = fun source -> (try (
             ));
             Stdlib.raise (HxRuntime.Hx_continue)
           )) else ());
-          ignore (StringBuf.add (Obj.magic out) (Obj.repr (let __string_receiver_97 = source in let __string_argument_0_98 = start in let __string_argument_1_99 = hx_end in HxString.substring __string_receiver_97 __string_argument_0_98 __string_argument_1_99)));
-          ignore (let __assign_100 = hx_end in (
-            copied := __assign_100;
-            __assign_100
+          ignore (let __call_arg_0_100 = Obj.magic out in let __call_arg_1_101 = Obj.repr (let __string_receiver_97 = source in let __string_argument_0_98 = start in let __string_argument_1_99 = hx_end in HxString.substring __string_receiver_97 __string_argument_0_98 __string_argument_1_99) in StringBuf.add __call_arg_0_100 __call_arg_1_101);
+          ignore (let __assign_102 = hx_end in (
+            copied := __assign_102;
+            __assign_102
           ));
-          let __old_101 = !idx in let __new_102 = HxInt.add __old_101 1 in (
-            ignore (idx := __new_102);
-            __old_101
+          let __old_103 = !idx in let __new_104 = HxInt.add __old_103 1 in (
+            ignore (idx := __new_104);
+            __old_103
           )
         )
       )
@@ -155,32 +155,32 @@ let maskCommentsAndMetadata = fun source -> (try (
     StringBuf.toString (Obj.magic out) ()
   )
 ) with
-  | HxRuntime.Hx_return __ret_103 -> (Obj.obj __ret_103 : string) : string)
+  | HxRuntime.Hx_return __ret_105 -> (Obj.obj __ret_105 : string) : string)
 
 let qualifiedTypePaths = fun source defines -> (try (
-  ignore (if source == HxString.hx_null_string || (let __string_receiver_104 = source in HxString.length __string_receiver_104) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_105 = HxArray.create () in __represented_array_105))) else ());
+  ignore (if source == HxString.hx_null_string || (let __string_receiver_106 = source in HxString.length __string_receiver_106) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_107 = HxArray.create () in __represented_array_107))) else ());
   let text = (maskCommentsAndMetadata (source : string) : string) in let candidates = Obj.magic (HxMap.create_string ()) in let paths = Obj.magic (EReg.create ("\\b(([A-Za-z_][A-Za-z0-9_]*\\s*\\.\\s*)+[A-Z][A-Za-z0-9_]*)\\b" : string) ("g" : string)) in let whitespace = Obj.magic (EReg.create ("\\s+" : string) ("g" : string)) in (
-    ignore (EReg.map (Obj.magic paths) (text : string) (fun matched -> let dep = (EReg.replace (Obj.magic whitespace) (EReg.matched (Obj.magic matched) 1 : string) ("" : string) : string) in (
+    ignore (EReg.map (Obj.magic paths) (text : string) (fun matched -> let dep = (let __call_arg_0_108 = Obj.magic whitespace in let __call_arg_1_109 = (EReg.matched (Obj.magic matched) 1 : string) in let __call_arg_2_110 = ("" : string) in EReg.replace __call_arg_0_108 __call_arg_1_109 __call_arg_2_110 : string) in (
       ignore (if not (HxConditionalCompilation.isInactiveTargetQualifiedTypePath (dep : string) (Obj.obj defines)) then ignore (HxMap.set_string (Obj.magic candidates) (dep : string) (Obj.magic (HxRuntime.box_bool true))) else ());
       EReg.matched (Obj.magic matched) 0
     )));
-    let _g = Obj.magic (let __represented_array_106 = HxArray.create () in __represented_array_106) in let dep = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic candidates))) in (
-      ignore (while let __iterator_receiver_107 = dep in HxIterator.hasNext __iterator_receiver_107 do ignore (let dep2 = (let __iterator_receiver_108 = dep in HxIterator.next __iterator_receiver_108 : string) in let __array_receiver_109 = Obj.magic _g in let __array_arg_0_110 = (dep2 : string) in HxArray.push __array_receiver_109 __array_arg_0_110) done);
-      ignore (let __array_receiver_111 = Obj.magic _g in let __array_arg_0_112 = fun a b -> let tempResult1 = ref (0 : int) in (
-        ignore (if a < b then let __assign_113 = -1 in (
-          tempResult1 := __assign_113;
-          __assign_113
-        ) else if a > b then let __assign_114 = 1 in (
-          tempResult1 := __assign_114;
-          __assign_114
-        ) else let __assign_115 = 0 in (
-          tempResult1 := __assign_115;
-          __assign_115
+    let _g = Obj.magic (let __represented_array_111 = HxArray.create () in __represented_array_111) in let dep = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic candidates))) in (
+      ignore (while let __iterator_receiver_112 = dep in HxIterator.hasNext __iterator_receiver_112 do ignore (let dep2 = (let __iterator_receiver_113 = dep in HxIterator.next __iterator_receiver_113 : string) in let __array_receiver_114 = Obj.magic _g in let __array_arg_0_115 = (dep2 : string) in HxArray.push __array_receiver_114 __array_arg_0_115) done);
+      ignore (let __array_receiver_116 = Obj.magic _g in let __array_arg_0_117 = fun a b -> let tempResult1 = ref (0 : int) in (
+        ignore (if a < b then let __assign_118 = -1 in (
+          tempResult1 := __assign_118;
+          __assign_118
+        ) else if a > b then let __assign_119 = 1 in (
+          tempResult1 := __assign_119;
+          __assign_119
+        ) else let __assign_120 = 0 in (
+          tempResult1 := __assign_120;
+          __assign_120
         ));
         !tempResult1
-      ) in HxArray.sort __array_receiver_111 __array_arg_0_112);
+      ) in HxArray.sort __array_receiver_116 __array_arg_0_117);
       _g
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_116 -> (Obj.obj __ret_116 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_121 -> (Obj.obj __ret_121 : string HxArray.t) : string HxArray.t)

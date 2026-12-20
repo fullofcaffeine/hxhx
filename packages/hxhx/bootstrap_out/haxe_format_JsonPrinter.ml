@@ -45,7 +45,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "haxe.format.JsonP
 
 let appendIndent = fun self () -> ignore (ignore (try ignore ((
   ignore (if not ((Obj.magic self : t).pretty) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (let __call_arg_0_11 = "" in let __call_arg_1_12 = (Obj.magic self : t).indentUnit in let __call_arg_2_13 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_14 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_14) in StringTools.lpad __call_arg_0_11 __call_arg_1_12 __call_arg_2_13))
+  let __call_arg_0_15 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_16 = Obj.repr (let __call_arg_0_11 = "" in let __call_arg_1_12 = (Obj.magic self : t).indentUnit in let __call_arg_2_13 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_14 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_14) in StringTools.lpad __call_arg_0_11 __call_arg_1_12 __call_arg_2_13) in StringBuf.add __call_arg_0_15 __call_arg_1_16
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
@@ -54,13 +54,13 @@ let appendNewline = fun self () -> ignore (ignore (if (Obj.magic self : t).prett
 let quote = fun self (text : string) -> ignore (ignore ((
   ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 34);
   let index = ref 0 in (
-    ignore (while !index < (let __string_receiver_95 = text in HxString.length __string_receiver_95) do ignore (let tempNumber = ref (0 : int) in let code = let __string_receiver_96 = text in let __string_argument_0_97 = !index in HxString.charCodeAt __string_receiver_96 __string_argument_0_97 in (
-      ignore (if code == HxRuntime.hx_null then let __assign_98 = -1 in (
-        tempNumber := __assign_98;
-        __assign_98
-      ) else let __assign_99 = let __nullable_int_100 = code in if __nullable_int_100 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_100 in (
-        tempNumber := __assign_99;
-        __assign_99
+    ignore (while !index < (let __string_receiver_118 = text in HxString.length __string_receiver_118) do ignore (let tempNumber = ref (0 : int) in let code = let __string_receiver_119 = text in let __string_argument_0_120 = !index in HxString.charCodeAt __string_receiver_119 __string_argument_0_120 in (
+      ignore (if code == HxRuntime.hx_null then let __assign_121 = -1 in (
+        tempNumber := __assign_121;
+        __assign_121
+      ) else let __assign_122 = let __nullable_int_123 = code in if __nullable_int_123 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_123 in (
+        tempNumber := __assign_122;
+        __assign_122
       ));
       let code = !tempNumber in (
         ignore (index := HxInt.add (!index) 1);
@@ -72,7 +72,7 @@ let quote = fun self (text : string) -> ignore (ignore ((
           | 13 -> ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr "\\r"))
           | 34 -> ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr "\\\""))
           | 92 -> ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr "\\\\"))
-          | _ -> ignore (let value = code in if value >= 0 && value < 32 then ignore (let hex = let __call_arg_0_101 = value in let __call_arg_1_102 = Obj.repr 4 in StringTools.hex __call_arg_0_101 __call_arg_1_102 in StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr ("\\u" ^ HxString.toStdString hex))) else ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) code))
+          | _ -> ignore (let value = code in if value >= 0 && value < 32 then ignore (let hex = let __call_arg_0_124 = value in let __call_arg_1_125 = Obj.repr 4 in StringTools.hex __call_arg_0_124 __call_arg_1_125 in let __call_arg_0_126 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_127 = Obj.repr ("\\u" ^ HxString.toStdString hex) in StringBuf.add __call_arg_0_126 __call_arg_1_127) else ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) code))
       )
     )) done);
     StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 34
@@ -80,72 +80,72 @@ let quote = fun self (text : string) -> ignore (ignore ((
 )))
 
 let rec writeValue = fun self (key : Obj.t) (value : Obj.t) -> ignore (ignore (try ignore (let resolved = ref value in (
-  ignore (if (Obj.magic self : t).replacer != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_16 = Obj.magic (let __reflect_arg_0_17 = Obj.magic (HxRuntime.hx_null) in let __reflect_arg_1_18 = (Obj.magic self : t).replacer in let __reflect_arg_2_19 = let __arr_20 = HxArray.create () in (
-    ignore (HxArray.push __arr_20 key);
-    ignore (HxArray.push __arr_20 value);
-    __arr_20
-  ) in Obj.obj (HxReflect.callMethod __reflect_arg_0_17 __reflect_arg_1_18 __reflect_arg_2_19)) in (
-    resolved := __assign_16;
-    __assign_16
+  ignore (if (Obj.magic self : t).replacer != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_18 = Obj.magic (let __reflect_arg_0_19 = Obj.magic (HxRuntime.hx_null) in let __reflect_arg_1_20 = (Obj.magic self : t).replacer in let __reflect_arg_2_21 = let __arr_22 = HxArray.create () in (
+    ignore (HxArray.push __arr_22 key);
+    ignore (HxArray.push __arr_22 value);
+    __arr_22
+  ) in Obj.obj (HxReflect.callMethod __reflect_arg_0_19 __reflect_arg_1_20 __reflect_arg_2_21)) in (
+    resolved := __assign_18;
+    __assign_18
   )) else ());
   ignore (if Obj.magic (!resolved) == Obj.magic (HxRuntime.hx_null) then (
     ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr "null"));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __reflect_arg_0_21 = Obj.magic (!resolved) in HxReflect.isFunction __reflect_arg_0_21 then (
+  ignore (if let __reflect_arg_0_23 = Obj.magic (!resolved) in HxReflect.isFunction __reflect_arg_0_23 then (
     ignore (quote (Obj.magic self) ("<fun>" : string));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_22 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_22 (HxType.class_ "String") then (
+  ignore (if let __isOfTypeValue_24 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_24 (HxType.class_ "String") then (
     ignore (quote (Obj.magic self) (HxDynamic.toStdString (Obj.magic (!resolved)) : string));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_23 = Obj.magic (!resolved) in if __isOfTypeValue_23 == HxRuntime.hx_null then false else HxRuntime.is_boxed_bool __isOfTypeValue_23 then let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if HxRuntime.dynamic_equals (Obj.magic (!resolved)) (HxRuntime.box_bool true) then let __assign_24 = "true" in (
-      tempString := __assign_24;
-      __assign_24
-    ) else let __assign_25 = "false" in (
-      tempString := __assign_25;
-      __assign_25
+  ignore (if let __isOfTypeValue_25 = Obj.magic (!resolved) in if __isOfTypeValue_25 == HxRuntime.hx_null then false else HxRuntime.is_boxed_bool __isOfTypeValue_25 then let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if HxRuntime.dynamic_equals (Obj.magic (!resolved)) (HxRuntime.box_bool true) then let __assign_26 = "true" in (
+      tempString := __assign_26;
+      __assign_26
+    ) else let __assign_27 = "false" in (
+      tempString := __assign_27;
+      __assign_27
     ));
     ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (!tempString)));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_26 = Obj.magic (!resolved) in if __isOfTypeValue_26 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_26 && not (HxRuntime.is_boxed_bool __isOfTypeValue_26) then (
-    ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (HxDynamic.toStdString (Obj.magic (!resolved)))));
+  ignore (if let __isOfTypeValue_28 = Obj.magic (!resolved) in if __isOfTypeValue_28 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_28 && not (HxRuntime.is_boxed_bool __isOfTypeValue_28) then (
+    ignore (let __call_arg_0_29 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_30 = Obj.repr (HxDynamic.toStdString (Obj.magic (!resolved))) in StringBuf.add __call_arg_0_29 __call_arg_1_30);
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_27 = Obj.magic (!resolved) in if __isOfTypeValue_27 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_27 && not (HxRuntime.is_boxed_bool __isOfTypeValue_27) || Obj.tag __isOfTypeValue_27 = Obj.double_tag then let floatValue = Std.parseFloat (HxDynamic.toStdString (Obj.magic (!resolved)) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if Math.isFinite floatValue then let __assign_28 = (HxRuntime.float_toStdString floatValue : string) in (
-      tempString1 := __assign_28;
-      __assign_28
-    ) else let __assign_29 = ("null" : string) in (
-      tempString1 := __assign_29;
-      __assign_29
+  ignore (if let __isOfTypeValue_31 = Obj.magic (!resolved) in if __isOfTypeValue_31 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_31 && not (HxRuntime.is_boxed_bool __isOfTypeValue_31) || Obj.tag __isOfTypeValue_31 = Obj.double_tag then let floatValue = Std.parseFloat (HxDynamic.toStdString (Obj.magic (!resolved)) : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if Math.isFinite floatValue then let __assign_32 = (HxRuntime.float_toStdString floatValue : string) in (
+      tempString1 := __assign_32;
+      __assign_32
+    ) else let __assign_33 = ("null" : string) in (
+      tempString1 := __assign_33;
+      __assign_33
     ));
     ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (!tempString1)));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_30 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_30 (HxType.class_ "Array") then let arrayValue = Obj.magic (Obj.obj (Obj.magic (!resolved))) in (
+  ignore (if let __isOfTypeValue_34 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_34 (HxType.class_ "Array") then let arrayValue = Obj.magic (Obj.obj (Obj.magic (!resolved))) in (
     ignore (writeArray (Obj.magic self) (Obj.magic arrayValue));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (if let __isOfTypeValue_31 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_31 (HxType.class_ "HxMap") then let mapValue = Obj.magic (Obj.obj (Obj.magic (!resolved))) in let objectValue = let __anon_32 = HxAnon.create () in __anon_32 in let field = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic mapValue))) in (
-    ignore (while let __iterator_receiver_33 = field in HxIterator.hasNext __iterator_receiver_33 do ignore (let field2 = (let __iterator_receiver_34 = field in HxIterator.next __iterator_receiver_34 : string) in let __reflect_arg_0_35 = objectValue in let __reflect_arg_1_36 = HxString.toStdString field2 in let __reflect_arg_2_37 = HxMap.get_string (Obj.magic mapValue) (field2 : string) in HxAnon.set __reflect_arg_0_35 __reflect_arg_1_36 __reflect_arg_2_37) done);
-    ignore (writeObject (Obj.magic self) objectValue (Obj.magic (let __reflect_arg_0_38 = objectValue in HxAnon.fields __reflect_arg_0_38)));
+  ignore (if let __isOfTypeValue_35 = Obj.magic (!resolved) in HxType.isOfType __isOfTypeValue_35 (HxType.class_ "HxMap") then let mapValue = Obj.magic (Obj.obj (Obj.magic (!resolved))) in let objectValue = let __anon_36 = HxAnon.create () in __anon_36 in let field = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic mapValue))) in (
+    ignore (while let __iterator_receiver_37 = field in HxIterator.hasNext __iterator_receiver_37 do ignore (let field2 = (let __iterator_receiver_38 = field in HxIterator.next __iterator_receiver_38 : string) in let __reflect_arg_0_39 = objectValue in let __reflect_arg_1_40 = HxString.toStdString field2 in let __reflect_arg_2_41 = HxMap.get_string (Obj.magic mapValue) (field2 : string) in HxAnon.set __reflect_arg_0_39 __reflect_arg_1_40 __reflect_arg_2_41) done);
+    ignore (let __call_arg_0_43 = Obj.magic self in let __call_arg_1_44 = objectValue in let __call_arg_2_45 = Obj.magic (let __reflect_arg_0_42 = objectValue in HxAnon.fields __reflect_arg_0_42) in writeObject __call_arg_0_43 __call_arg_1_44 __call_arg_2_45);
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
   let className = (HxType.getClassName (HxType.getClass (Obj.magic (!resolved))) : string) in (
-    ignore (if let __string_eq_left_39 = className in let __string_eq_right_40 = "Date" in HxString.equals __string_eq_left_39 __string_eq_right_40 then (
+    ignore (if let __string_eq_left_46 = className in let __string_eq_right_47 = "Date" in HxString.equals __string_eq_left_46 __string_eq_right_47 then (
       ignore (quote (Obj.magic self) (HxDynamic.toStdString (Obj.magic (!resolved)) : string));
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ());
-    ignore (if let __reflect_arg_0_41 = Obj.magic (!resolved) in HxReflect.isEnumValue __reflect_arg_0_41 then (
-      ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (string_of_int (HxType.enumIndex (Obj.repr (Obj.magic (!resolved)))))));
+    ignore (if let __reflect_arg_0_48 = Obj.magic (!resolved) in HxReflect.isEnumValue __reflect_arg_0_48 then (
+      ignore (let __call_arg_0_49 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_50 = Obj.repr (string_of_int (HxType.enumIndex (Obj.repr (Obj.magic (!resolved))))) in StringBuf.add __call_arg_0_49 __call_arg_1_50);
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ());
-    ignore (if let __reflect_arg_0_42 = Obj.magic (!resolved) in HxReflect.isObject __reflect_arg_0_42 then (
-      ignore (writeObject (Obj.magic self) (Obj.magic (!resolved)) (Obj.magic (let __reflect_arg_0_43 = Obj.magic (!resolved) in HxAnon.fields __reflect_arg_0_43)));
+    ignore (if let __reflect_arg_0_51 = Obj.magic (!resolved) in HxReflect.isObject __reflect_arg_0_51 then (
+      ignore (let __call_arg_0_53 = Obj.magic self in let __call_arg_1_54 = Obj.magic (!resolved) in let __call_arg_2_55 = Obj.magic (let __reflect_arg_0_52 = Obj.magic (!resolved) in HxAnon.fields __reflect_arg_0_52) in writeObject __call_arg_0_53 __call_arg_1_54 __call_arg_2_55);
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ());
     quote (Obj.magic self) ("???" : string)
@@ -158,61 +158,61 @@ and writeArray = fun self (values : Obj.t HxArray.t) -> ignore (ignore (try igno
     ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 93);
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
-  ignore (let __place_receiver_45 = self in let __place_old_46 = (__place_receiver_45 : t).depth in let __place_rhs_47 = 1 in let __place_new_48 = HxInt.add __place_old_46 __place_rhs_47 in (
-    (__place_receiver_45 : t).depth <- __place_new_48;
-    __place_new_48
+  ignore (let __place_receiver_57 = self in let __place_old_58 = (__place_receiver_57 : t).depth in let __place_rhs_59 = 1 in let __place_new_60 = HxInt.add __place_old_58 __place_rhs_59 in (
+    (__place_receiver_57 : t).depth <- __place_new_60;
+    __place_new_60
   ));
   let _g = ref 0 in let _g1 = HxArray.length values in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
-      ignore (_g := __new_50);
-      __old_49
+    ignore (while !_g < _g1 do ignore (let index = let __old_61 = !_g in let __new_62 = HxInt.add __old_61 1 in (
+      ignore (_g := __new_62);
+      __old_61
     ) in (
       ignore (if index > 0 then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 44) else ());
       ignore (if (Obj.magic self : t).pretty then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 10) else ());
-      ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (let __call_arg_0_51 = "" in let __call_arg_1_52 = (Obj.magic self : t).indentUnit in let __call_arg_2_53 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_54 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_54) in StringTools.lpad __call_arg_0_51 __call_arg_1_52 __call_arg_2_53))));
-      writeValue (Obj.magic self) (Obj.repr index) (let __array_read_receiver_55 = values in let __array_read_index_56 = index in HxArray.get (Obj.magic __array_read_receiver_55) __array_read_index_56)
+      ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let __call_arg_0_67 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_68 = Obj.repr (let __call_arg_0_63 = "" in let __call_arg_1_64 = (Obj.magic self : t).indentUnit in let __call_arg_2_65 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_66 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_66) in StringTools.lpad __call_arg_0_63 __call_arg_1_64 __call_arg_2_65) in StringBuf.add __call_arg_0_67 __call_arg_1_68));
+      writeValue (Obj.magic self) (Obj.repr index) (let __array_read_receiver_69 = values in let __array_read_index_70 = index in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70)
     )) done);
-    ignore (let __recv_57 = self in let __recv_typed_58 = (Obj.magic __recv_57 : t) in __recv_typed_58.depth <- HxInt.sub (__recv_typed_58.depth) 1);
+    ignore (let __recv_71 = self in let __recv_typed_72 = (Obj.magic __recv_71 : t) in __recv_typed_72.depth <- HxInt.sub (__recv_typed_72.depth) 1);
     ignore (if (Obj.magic self : t).pretty then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 10) else ());
-    ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (let __call_arg_0_59 = "" in let __call_arg_1_60 = (Obj.magic self : t).indentUnit in let __call_arg_2_61 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_62 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_62) in StringTools.lpad __call_arg_0_59 __call_arg_1_60 __call_arg_2_61))));
+    ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let __call_arg_0_77 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_78 = Obj.repr (let __call_arg_0_73 = "" in let __call_arg_1_74 = (Obj.magic self : t).indentUnit in let __call_arg_2_75 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_76 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_76) in StringTools.lpad __call_arg_0_73 __call_arg_1_74 __call_arg_2_75) in StringBuf.add __call_arg_0_77 __call_arg_1_78));
     StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 93
   )
 )) with
   | HxRuntime.Hx_return_void -> ()))
 and writeObject = fun self (value : Obj.t) (fields : string HxArray.t) -> ignore (ignore (try ignore ((
   ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 123);
-  let printableFields = Obj.magic (let __represented_array_64 = HxArray.create () in __represented_array_64) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length fields do ignore (let field = (let __array_read_receiver_65 = fields in let __array_read_index_66 = !_g in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66 : string) in (
-      ignore (let __old_67 = !_g in let __new_68 = HxInt.add __old_67 1 in (
-        ignore (_g := __new_68);
-        __new_68
+  let printableFields = Obj.magic (let __represented_array_80 = HxArray.create () in __represented_array_80) in let _g = ref 0 in (
+    ignore (while !_g < HxArray.length fields do ignore (let field = (let __array_read_receiver_81 = fields in let __array_read_index_82 = !_g in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82 : string) in (
+      ignore (let __old_83 = !_g in let __new_84 = HxInt.add __old_83 1 in (
+        ignore (_g := __new_84);
+        __new_84
       ));
-      let current = let __reflect_arg_0_69 = value in let __reflect_arg_1_70 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_69 __reflect_arg_1_70) in if not (let __reflect_arg_0_71 = current in HxReflect.isFunction __reflect_arg_0_71) then ignore (let __array_receiver_72 = Obj.magic printableFields in let __array_arg_0_73 = (field : string) in HxArray.push __array_receiver_72 __array_arg_0_73) else ()
+      let current = let __reflect_arg_0_85 = value in let __reflect_arg_1_86 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_85 __reflect_arg_1_86) in if not (let __reflect_arg_0_87 = current in HxReflect.isFunction __reflect_arg_0_87) then ignore (let __array_receiver_88 = Obj.magic printableFields in let __array_arg_0_89 = (field : string) in HxArray.push __array_receiver_88 __array_arg_0_89) else ()
     )) done);
     ignore (if HxArray.length printableFields = 0 then (
       ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 125);
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ());
-    ignore (let __place_receiver_74 = self in let __place_old_75 = (__place_receiver_74 : t).depth in let __place_rhs_76 = 1 in let __place_new_77 = HxInt.add __place_old_75 __place_rhs_76 in (
-      (__place_receiver_74 : t).depth <- __place_new_77;
-      __place_new_77
+    ignore (let __place_receiver_90 = self in let __place_old_91 = (__place_receiver_90 : t).depth in let __place_rhs_92 = 1 in let __place_new_93 = HxInt.add __place_old_91 __place_rhs_92 in (
+      (__place_receiver_90 : t).depth <- __place_new_93;
+      __place_new_93
     ));
     let _g = ref 0 in let _g1 = HxArray.length printableFields in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_78 = !_g in let __new_79 = HxInt.add __old_78 1 in (
-        ignore (_g := __new_79);
-        __old_78
-      ) in let field = (let __array_read_receiver_80 = printableFields in let __array_read_index_81 = index in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 : string) in (
+      ignore (while !_g < _g1 do ignore (let index = let __old_94 = !_g in let __new_95 = HxInt.add __old_94 1 in (
+        ignore (_g := __new_95);
+        __old_94
+      ) in let field = (let __array_read_receiver_96 = printableFields in let __array_read_index_97 = index in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 : string) in (
         ignore (if index > 0 then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 44) else ());
         ignore (if (Obj.magic self : t).pretty then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 10) else ());
-        ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (let __call_arg_0_82 = "" in let __call_arg_1_83 = (Obj.magic self : t).indentUnit in let __call_arg_2_84 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_85 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_85) in StringTools.lpad __call_arg_0_82 __call_arg_1_83 __call_arg_2_84))));
+        ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let __call_arg_0_102 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_103 = Obj.repr (let __call_arg_0_98 = "" in let __call_arg_1_99 = (Obj.magic self : t).indentUnit in let __call_arg_2_100 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_101 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_101) in StringTools.lpad __call_arg_0_98 __call_arg_1_99 __call_arg_2_100) in StringBuf.add __call_arg_0_102 __call_arg_1_103));
         ignore (quote (Obj.magic self) (field : string));
         ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 58);
         ignore (if (Obj.magic self : t).pretty then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 32) else ());
-        writeValue (Obj.magic self) (Obj.repr field) (let __reflect_arg_0_86 = value in let __reflect_arg_1_87 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_86 __reflect_arg_1_87))
+        let __call_arg_0_106 = Obj.magic self in let __call_arg_1_107 = Obj.repr field in let __call_arg_2_108 = let __reflect_arg_0_104 = value in let __reflect_arg_1_105 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_104 __reflect_arg_1_105) in writeValue __call_arg_0_106 __call_arg_1_107 __call_arg_2_108
       )) done);
-      ignore (let __recv_88 = self in let __recv_typed_89 = (Obj.magic __recv_88 : t) in __recv_typed_89.depth <- HxInt.sub (__recv_typed_89.depth) 1);
+      ignore (let __recv_109 = self in let __recv_typed_110 = (Obj.magic __recv_109 : t) in __recv_typed_110.depth <- HxInt.sub (__recv_typed_110.depth) 1);
       ignore (if (Obj.magic self : t).pretty then ignore (StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 10) else ());
-      ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (StringBuf.add (Obj.magic ((Obj.magic self : t).buffer)) (Obj.repr (let __call_arg_0_90 = "" in let __call_arg_1_91 = (Obj.magic self : t).indentUnit in let __call_arg_2_92 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_93 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_93) in StringTools.lpad __call_arg_0_90 __call_arg_1_91 __call_arg_2_92))));
+      ignore (if not ((Obj.magic self : t).pretty) then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let __call_arg_0_115 = Obj.magic ((Obj.magic self : t).buffer) in let __call_arg_1_116 = Obj.repr (let __call_arg_0_111 = "" in let __call_arg_1_112 = (Obj.magic self : t).indentUnit in let __call_arg_2_113 = HxInt.mul ((Obj.magic self : t).depth) (let __string_receiver_114 = (Obj.magic self : t).indentUnit in HxString.length __string_receiver_114) in StringTools.lpad __call_arg_0_111 __call_arg_1_112 __call_arg_2_113) in StringBuf.add __call_arg_0_115 __call_arg_1_116));
       StringBuf.addChar (Obj.magic ((Obj.magic self : t).buffer)) 125
     )
   )

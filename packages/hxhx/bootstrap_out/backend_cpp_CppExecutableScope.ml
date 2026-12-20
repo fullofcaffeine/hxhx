@@ -68,25 +68,25 @@ let temporarySymbol = fun scope preferred -> (try (
 
 let findLocal = fun scope name -> (try (
   ignore (if scope == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  ignore (if Obj.obj (HxAnon.get scope "functionProjection") != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedBackendLocalCatalog.findByProjectedName (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic (Obj.obj (HxAnon.get scope "functionProjection"))) ())) (name : string)))) else ());
+  ignore (if Obj.obj (HxAnon.get scope "functionProjection") != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_15 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic (Obj.obj (HxAnon.get scope "functionProjection"))) ()) in let __call_arg_1_16 = (name : string) in TypedBackendLocalCatalog.findByProjectedName __call_arg_0_15 __call_arg_1_16))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalProjection.t) in (
-    ignore (if Obj.obj (HxAnon.get scope "executableLocals") == Obj.magic (HxRuntime.hx_null) then let __assign_15 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_15;
-      __assign_15
-    ) else let __assign_16 = Obj.magic (Obj.magic (Backend_cpp_CppExecutableLocals.findLocal (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string))) in (
-      tempResult := __assign_16;
-      __assign_16
+    ignore (if Obj.obj (HxAnon.get scope "executableLocals") == Obj.magic (HxRuntime.hx_null) then let __assign_17 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_17;
+      __assign_17
+    ) else let __assign_18 = Obj.magic (Obj.magic (Backend_cpp_CppExecutableLocals.findLocal (Obj.magic (Obj.obj (HxAnon.get scope "executableLocals"))) (name : string))) in (
+      tempResult := __assign_18;
+      __assign_18
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : TypedBackendLocalProjection.t) : TypedBackendLocalProjection.t)
+  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : TypedBackendLocalProjection.t) : TypedBackendLocalProjection.t)
 
 let hasSelectedCallable = fun scope name -> (try let selected = Obj.magic (findLocal scope (name : string)) in (
   ignore (if selected == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let hx_type = Obj.magic (TyLocalBinding.getType (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic selected) ())) ()) in TyType.isFunction (Obj.magic hx_type) () && not (TyType.hasUnknownComponent (Obj.magic hx_type) ())
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : bool) : bool)
+  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : bool) : bool)
 
 let hasCatalog = fun scope -> scope != Obj.magic (HxRuntime.hx_null) && (Obj.obj (HxAnon.get scope "functionProjection") != Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get scope "executableLocals") != Obj.magic (HxRuntime.hx_null))
 

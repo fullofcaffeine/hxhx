@@ -73,11 +73,11 @@ let encodeReply = fun reply -> let out = Obj.magic (StringBuf.create ()) in let 
     ));
     if (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).isErrorStream then ignore (StringBuf.add (Obj.magic out) (Obj.repr ((Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text))) else ignore ((
       ignore (StringBuf.addChar (Obj.magic out) 1);
-      ignore (StringBuf.add (Obj.magic out) (Obj.repr (HxArray.join (let __string_receiver_46 = (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text in let __string_argument_0_47 = "\n" in HxString.split __string_receiver_46 __string_argument_0_47) "" (HxString.toStdString))));
+      ignore (let __call_arg_0_48 = Obj.magic out in let __call_arg_1_49 = Obj.repr (HxArray.join (let __string_receiver_46 = (Obj.magic event : Hxhx_CompilationRequestOutputEvent.t).text in let __string_argument_0_47 = "\n" in HxString.split __string_receiver_46 __string_argument_0_47) "" (HxString.toStdString)) in StringBuf.add __call_arg_0_48 __call_arg_1_49);
       StringBuf.add (Obj.magic out) (Obj.repr "\n")
     ))
   )) done);
-  ignore (if (Obj.magic reply : Hxhx_CompilationServerReply.t).isError then ignore (StringBuf.add (Obj.magic out) (Obj.repr ("" ^ "\n"))) else ());
+  ignore (if (Obj.magic reply : Hxhx_CompilationServerReply.t).isError then ignore (let __call_arg_0_50 = Obj.magic out in let __call_arg_1_51 = Obj.repr ("" ^ "\n") in StringBuf.add __call_arg_0_50 __call_arg_1_51) else ());
   StringBuf.toString (Obj.magic out) ()
 )
 

@@ -4,7 +4,7 @@
 
 let __reflaxe_ocaml__ = ()
 
-let observer = fun context -> fun source statement -> ignore (Backend_vm_NekoCatchCatalog.recordAdaptation (Obj.magic (Backend_vm_NekoTypedProgramProjection.requireCatchCatalog (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable"))))) (Obj.magic source) (Obj.magic statement))
+let observer = fun context -> fun source statement -> ignore (let __call_arg_0_24 = Obj.magic (Backend_vm_NekoTypedProgramProjection.requireCatchCatalog (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")))) in let __call_arg_1_25 = Obj.magic source in let __call_arg_2_26 = Obj.magic statement in Backend_vm_NekoCatchCatalog.recordAdaptation __call_arg_0_24 __call_arg_1_25 __call_arg_2_26)
 
 let project = fun input context -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (if (match input with

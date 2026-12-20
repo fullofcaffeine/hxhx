@@ -348,16 +348,11 @@ let buildProviderDefines = fun allDefines -> let providerDefines = Obj.magic (le
   providerDefines
 )
 
-let retainNativeCall = fun selected -> let cpp = Backend_cpp_CppNativeCallPolicy.forBackend selected in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if cpp != Obj.magic (HxRuntime.hx_null) then let __assign_181 = Obj.magic (Obj.magic cpp) in (
-    tempResult := __assign_181;
-    __assign_181
-  ) else let __assign_182 = Obj.magic (Obj.magic (Backend_ocaml_Stage3OcamlNativeCallPolicy.forBackend selected)) in (
-    tempResult := __assign_182;
-    __assign_182
-  ));
-  Obj.magic (!tempResult)
-)
+let retainNativeCall = fun selected -> (try let cpp = Backend_cpp_CppNativeCallPolicy.forBackend selected in (
+  ignore (if cpp != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr cpp)) else ());
+  Backend_ocaml_Stage3OcamlNativeCallPolicy.forBackend selected
+) with
+  | HxRuntime.Hx_return __ret_181 -> (Obj.obj __ret_181 : Obj.t) : Obj.t)
 
 let selectBackend = fun backendId providerDefines output -> (
   ignore (try ignore ((

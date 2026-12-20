@@ -30,47 +30,47 @@ let construct = fun owner name arguments -> (try (
   | HxRuntime.Hx_return __ret_29 -> (Obj.obj __ret_29 : string) : string)
 
 let emit = fun writer input -> ignore (let reference = (Obj.obj (HxAnon.get input "reference") : string) in let name = let __call_arg_0_30 = Obj.obj (HxAnon.get input "runtimeName") in Backend_js_JsNameMangler.quoteString __call_arg_0_30 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var " ^ HxString.toStdString reference) ^ " = {__ename__: ") ^ HxString.toStdString name) ^ "};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("$hxEnums[" ^ HxString.toStdString name) ^ "] = ") ^ HxString.toStdString reference) ^ ";" : string));
+  ignore (let __call_arg_0_31 = Obj.magic writer in let __call_arg_1_32 = (((("var " ^ HxString.toStdString reference) ^ " = {__ename__: ") ^ HxString.toStdString name) ^ "};" : string) in Backend_js_JsWriter.writeln __call_arg_0_31 __call_arg_1_32);
+  ignore (let __call_arg_0_33 = Obj.magic writer in let __call_arg_1_34 = (((("$hxEnums[" ^ HxString.toStdString name) ^ "] = ") ^ HxString.toStdString reference) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_33 __call_arg_1_34);
   let constructors = Obj.magic (HxArray.create ()) in let empty = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get input "constructors")) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let constructor = let __array_read_receiver_31 = _g1 in let __array_read_index_32 = !_g in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32 in (
-      ignore (let __old_33 = !_g in let __new_34 = HxInt.add __old_33 1 in (
-        ignore (_g := __new_34);
-        __new_34
+    ignore (while !_g < HxArray.length _g1 do ignore (let constructor = let __array_read_receiver_35 = _g1 in let __array_read_index_36 = !_g in HxArray.get (Obj.magic __array_read_receiver_35) __array_read_index_36 in (
+      ignore (let __old_37 = !_g in let __new_38 = HxInt.add __old_37 1 in (
+        ignore (_g := __new_38);
+        __new_38
       ));
-      let member = let __string_part_36 = HxString.toStdString reference in let __string_part_37 = HxString.toStdString (let __call_arg_0_35 = Obj.obj (HxAnon.get constructor "name") in Backend_js_JsNameMangler.propertySuffix __call_arg_0_35) in __string_part_36 ^ __string_part_37 in let fields = Obj.magic (let __represented_array_38 = HxArray.create () in let __represented_array_element_0_39 = "__enum__: " ^ HxString.toStdString name in (
-        ignore (HxArray.push __represented_array_38 __represented_array_element_0_39);
-        let __represented_array_element_1_40 = let __string_part_41 = "_hx_index: " in let __string_part_42 = string_of_int (Obj.obj (HxAnon.get constructor "index")) in __string_part_41 ^ __string_part_42 in (
-          ignore (HxArray.push __represented_array_38 __represented_array_element_1_40);
-          __represented_array_38
+      let member = let __string_part_40 = HxString.toStdString reference in let __string_part_41 = HxString.toStdString (let __call_arg_0_39 = Obj.obj (HxAnon.get constructor "name") in Backend_js_JsNameMangler.propertySuffix __call_arg_0_39) in __string_part_40 ^ __string_part_41 in let fields = Obj.magic (let __represented_array_42 = HxArray.create () in let __represented_array_element_0_43 = "__enum__: " ^ HxString.toStdString name in (
+        ignore (HxArray.push __represented_array_42 __represented_array_element_0_43);
+        let __represented_array_element_1_44 = let __string_part_45 = "_hx_index: " in let __string_part_46 = string_of_int (Obj.obj (HxAnon.get constructor "index")) in __string_part_45 ^ __string_part_46 in (
+          ignore (HxArray.push __represented_array_42 __represented_array_element_1_44);
+          __represented_array_42
         )
       )) in (
         ignore (let _g2 = Obj.magic (Obj.obj (HxAnon.get constructor "parameters")) in if _g2 == Obj.magic (HxRuntime.hx_null) then ignore ((
-          ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_43 = HxString.toStdString member in let __string_part_44 = " = {" in let __string_part_45 = HxString.toStdString (HxArray.join fields ", " (HxString.toStdString)) in let __string_part_46 = "};" in ((__string_part_43 ^ __string_part_44) ^ __string_part_45) ^ __string_part_46 : string));
-          let __array_receiver_47 = Obj.magic empty in let __array_arg_0_48 = (member : string) in HxArray.push __array_receiver_47 __array_arg_0_48
-        )) else ignore (let parameters = Obj.magic _g2 in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let _g3 = Obj.magic (let __represented_array_49 = HxArray.create () in __represented_array_49) in let _g4 = ref 0 in let _g5 = HxArray.length parameters in (
-          ignore (while !_g4 < _g5 do ignore (let index = let __old_50 = !_g4 in let __new_51 = HxInt.add __old_50 1 in (
-            ignore (_g4 := __new_51);
-            __old_50
-          ) in let __array_receiver_52 = Obj.magic _g3 in let __array_arg_0_53 = ("$arg" ^ string_of_int index : string) in HxArray.push __array_receiver_52 __array_arg_0_53) done);
-          ignore (let __assign_54 = Obj.magic _g3 in (
-            tempArray := __assign_54;
-            __assign_54
+          ignore (let __call_arg_0_51 = Obj.magic writer in let __call_arg_1_52 = (let __string_part_47 = HxString.toStdString member in let __string_part_48 = " = {" in let __string_part_49 = HxString.toStdString (HxArray.join fields ", " (HxString.toStdString)) in let __string_part_50 = "};" in ((__string_part_47 ^ __string_part_48) ^ __string_part_49) ^ __string_part_50 : string) in Backend_js_JsWriter.writeln __call_arg_0_51 __call_arg_1_52);
+          let __array_receiver_53 = Obj.magic empty in let __array_arg_0_54 = (member : string) in HxArray.push __array_receiver_53 __array_arg_0_54
+        )) else ignore (let parameters = Obj.magic _g2 in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let _g3 = Obj.magic (let __represented_array_55 = HxArray.create () in __represented_array_55) in let _g4 = ref 0 in let _g5 = HxArray.length parameters in (
+          ignore (while !_g4 < _g5 do ignore (let index = let __old_56 = !_g4 in let __new_57 = HxInt.add __old_56 1 in (
+            ignore (_g4 := __new_57);
+            __old_56
+          ) in let __array_receiver_58 = Obj.magic _g3 in let __array_arg_0_59 = ("$arg" ^ string_of_int index : string) in HxArray.push __array_receiver_58 __array_arg_0_59) done);
+          ignore (let __assign_60 = Obj.magic _g3 in (
+            tempArray := __assign_60;
+            __assign_60
           ));
           let arguments = Obj.magic (!tempArray) in let _g3 = ref 0 in let _g4 = HxArray.length parameters in (
-            ignore (while !_g3 < _g4 do ignore (let index = let __old_55 = !_g3 in let __new_56 = HxInt.add __old_55 1 in (
-              ignore (_g3 := __new_56);
-              __old_55
-            ) in let __array_receiver_57 = Obj.magic fields in let __array_arg_0_58 = (let __string_part_64 = HxString.toStdString (let __call_arg_0_59 = let __array_read_receiver_60 = parameters in let __array_read_index_61 = index in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61 in Backend_js_JsNameMangler.quoteString __call_arg_0_59) in let __string_part_65 = ": " in let __string_part_66 = HxString.toStdString (let __array_read_receiver_62 = arguments in let __array_read_index_63 = index in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (__string_part_64 ^ __string_part_65) ^ __string_part_66 : string) in HxArray.push __array_receiver_57 __array_arg_0_58) done);
-            ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_67 = HxString.toStdString member in let __string_part_68 = " = function(" in let __string_part_69 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_70 = ") { return {" in let __string_part_71 = HxString.toStdString (HxArray.join fields ", " (HxString.toStdString)) in let __string_part_72 = "}; };" in ((((__string_part_67 ^ __string_part_68) ^ __string_part_69) ^ __string_part_70) ^ __string_part_71) ^ __string_part_72 : string));
-            Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_75 = HxString.toStdString member in let __string_part_76 = ".__params__ = [" in let __string_part_77 = HxString.toStdString (HxArray.join (let __array_receiver_73 = Obj.magic parameters in let __array_arg_0_74 = Backend_js_JsNameMangler.quoteString in HxArray.map __array_receiver_73 __array_arg_0_74) ", " (HxString.toStdString)) in let __string_part_78 = "];" in ((__string_part_75 ^ __string_part_76) ^ __string_part_77) ^ __string_part_78 : string)
+            ignore (while !_g3 < _g4 do ignore (let index = let __old_61 = !_g3 in let __new_62 = HxInt.add __old_61 1 in (
+              ignore (_g3 := __new_62);
+              __old_61
+            ) in let __array_receiver_63 = Obj.magic fields in let __array_arg_0_64 = (let __string_part_70 = HxString.toStdString (let __call_arg_0_65 = let __array_read_receiver_66 = parameters in let __array_read_index_67 = index in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67 in Backend_js_JsNameMangler.quoteString __call_arg_0_65) in let __string_part_71 = ": " in let __string_part_72 = HxString.toStdString (let __array_read_receiver_68 = arguments in let __array_read_index_69 = index in HxArray.get (Obj.magic __array_read_receiver_68) __array_read_index_69) in (__string_part_70 ^ __string_part_71) ^ __string_part_72 : string) in HxArray.push __array_receiver_63 __array_arg_0_64) done);
+            ignore (let __call_arg_0_79 = Obj.magic writer in let __call_arg_1_80 = (let __string_part_73 = HxString.toStdString member in let __string_part_74 = " = function(" in let __string_part_75 = HxString.toStdString (HxArray.join arguments ", " (HxString.toStdString)) in let __string_part_76 = ") { return {" in let __string_part_77 = HxString.toStdString (HxArray.join fields ", " (HxString.toStdString)) in let __string_part_78 = "}; };" in ((((__string_part_73 ^ __string_part_74) ^ __string_part_75) ^ __string_part_76) ^ __string_part_77) ^ __string_part_78 : string) in Backend_js_JsWriter.writeln __call_arg_0_79 __call_arg_1_80);
+            let __call_arg_0_87 = Obj.magic writer in let __call_arg_1_88 = (let __string_part_83 = HxString.toStdString member in let __string_part_84 = ".__params__ = [" in let __string_part_85 = HxString.toStdString (HxArray.join (let __array_receiver_81 = Obj.magic parameters in let __array_arg_0_82 = Backend_js_JsNameMangler.quoteString in HxArray.map __array_receiver_81 __array_arg_0_82) ", " (HxString.toStdString)) in let __string_part_86 = "];" in ((__string_part_83 ^ __string_part_84) ^ __string_part_85) ^ __string_part_86 : string) in Backend_js_JsWriter.writeln __call_arg_0_87 __call_arg_1_88
           )
         )));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_80 = HxString.toStdString member in let __string_part_81 = "._hx_name = " in let __string_part_82 = HxString.toStdString (let __call_arg_0_79 = Obj.obj (HxAnon.get constructor "name") in Backend_js_JsNameMangler.quoteString __call_arg_0_79) in let __string_part_83 = ";" in ((__string_part_80 ^ __string_part_81) ^ __string_part_82) ^ __string_part_83 : string));
-        let __array_receiver_84 = Obj.magic constructors in let __array_arg_0_85 = (member : string) in HxArray.push __array_receiver_84 __array_arg_0_85
+        ignore (let __call_arg_0_94 = Obj.magic writer in let __call_arg_1_95 = (let __string_part_90 = HxString.toStdString member in let __string_part_91 = "._hx_name = " in let __string_part_92 = HxString.toStdString (let __call_arg_0_89 = Obj.obj (HxAnon.get constructor "name") in Backend_js_JsNameMangler.quoteString __call_arg_0_89) in let __string_part_93 = ";" in ((__string_part_90 ^ __string_part_91) ^ __string_part_92) ^ __string_part_93 : string) in Backend_js_JsWriter.writeln __call_arg_0_94 __call_arg_1_95);
+        let __array_receiver_96 = Obj.magic constructors in let __array_arg_0_97 = (member : string) in HxArray.push __array_receiver_96 __array_arg_0_97
       )
     )) done);
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_86 = HxString.toStdString reference in let __string_part_87 = ".__constructs__ = [" in let __string_part_88 = HxString.toStdString (HxArray.join constructors ", " (HxString.toStdString)) in let __string_part_89 = "];" in ((__string_part_86 ^ __string_part_87) ^ __string_part_88) ^ __string_part_89 : string));
-    Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_90 = HxString.toStdString reference in let __string_part_91 = ".__empty_constructs__ = [" in let __string_part_92 = HxString.toStdString (HxArray.join empty ", " (HxString.toStdString)) in let __string_part_93 = "];" in ((__string_part_90 ^ __string_part_91) ^ __string_part_92) ^ __string_part_93 : string)
+    ignore (let __call_arg_0_102 = Obj.magic writer in let __call_arg_1_103 = (let __string_part_98 = HxString.toStdString reference in let __string_part_99 = ".__constructs__ = [" in let __string_part_100 = HxString.toStdString (HxArray.join constructors ", " (HxString.toStdString)) in let __string_part_101 = "];" in ((__string_part_98 ^ __string_part_99) ^ __string_part_100) ^ __string_part_101 : string) in Backend_js_JsWriter.writeln __call_arg_0_102 __call_arg_1_103);
+    let __call_arg_0_108 = Obj.magic writer in let __call_arg_1_109 = (let __string_part_104 = HxString.toStdString reference in let __string_part_105 = ".__empty_constructs__ = [" in let __string_part_106 = HxString.toStdString (HxArray.join empty ", " (HxString.toStdString)) in let __string_part_107 = "];" in ((__string_part_104 ^ __string_part_105) ^ __string_part_106) ^ __string_part_107 : string) in Backend_js_JsWriter.writeln __call_arg_0_108 __call_arg_1_109
   )
 ))

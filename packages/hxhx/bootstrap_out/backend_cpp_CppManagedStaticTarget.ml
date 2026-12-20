@@ -24,47 +24,47 @@ let abi = fun target -> (
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Backend_cpp_CppManagedClosureAbi.t) in (
     ignore (match target with
       | Source (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in let projection = Obj.magic _g in let symbol = (_g1 : string) in (
-        ignore (if projection == Obj.magic (HxRuntime.hx_null) || symbol == HxString.hx_null_string || not (EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string))) (symbol : string)) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call requires an exact allocated target") ["Dynamic"] else ());
+        ignore (if projection == Obj.magic (HxRuntime.hx_null) || symbol == HxString.hx_null_string || not (let __call_arg_0_1 = Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string)) in let __call_arg_1_2 = (symbol : string) in EReg.hx_match __call_arg_0_1 __call_arg_1_2) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call requires an exact allocated target") ["Dynamic"] else ());
         ignore (TypedBackendCaptureCatalog.assertCurrent (Obj.magic (TypedBackendFunctionProjection.requireCaptureCatalog (Obj.magic projection) ())) ());
         ignore (if not (HxFunctionDecl.getIsStatic (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic projection) ()))) then HxType.hx_throw_typed_rtti (Obj.repr "managed static call cannot select an instance declaration") ["Dynamic"] else ());
-        let __assign_1 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (Backend_cpp_CppManagedFunctionSignature.resolve (Obj.magic projection) (fun hx_type -> hx_type))) false (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_1;
-          __assign_1
-        )
-      )
-      | Output _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
-        ignore (Backend_cpp_CppManagedOutput.requireDeclaration (Obj.magic declaration));
-        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_2 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_2;
-          __assign_2
-        )
-      )
-      | RuntimePredicate _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
-        ignore (Backend_cpp_CppManagedRuntimePredicate.requireDeclaration (Obj.magic declaration));
-        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_3 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
+        let __assign_3 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (Backend_cpp_CppManagedFunctionSignature.resolve (Obj.magic projection) (fun hx_type -> hx_type))) false (Obj.magic (HxRuntime.hx_null))) in (
           tempResult := __assign_3;
           __assign_3
         )
       )
-      | StandardString _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
-        ignore (Backend_cpp_CppManagedStandardString.requireDeclaration (Obj.magic declaration));
+      | Output _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
+        ignore (Backend_cpp_CppManagedOutput.requireDeclaration (Obj.magic declaration));
         let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_4 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
           tempResult := __assign_4;
           __assign_4
         )
       )
-      | StandardInt _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
-        ignore (Backend_cpp_CppManagedStandardInt.requireDeclaration (Obj.magic declaration));
+      | RuntimePredicate _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
+        ignore (Backend_cpp_CppManagedRuntimePredicate.requireDeclaration (Obj.magic declaration));
         let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_5 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
           tempResult := __assign_5;
           __assign_5
         )
       )
-      | Int64Box _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
-        ignore (Backend_cpp_CppManagedInt64Box.requireDeclaration (Obj.magic declaration));
+      | StandardString _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
+        ignore (Backend_cpp_CppManagedStandardString.requireDeclaration (Obj.magic declaration));
         let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_6 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
           tempResult := __assign_6;
           __assign_6
+        )
+      )
+      | StandardInt _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
+        ignore (Backend_cpp_CppManagedStandardInt.requireDeclaration (Obj.magic declaration));
+        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_7 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
+          tempResult := __assign_7;
+          __assign_7
+        )
+      )
+      | Int64Box _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in (
+        ignore (Backend_cpp_CppManagedInt64Box.requireDeclaration (Obj.magic declaration));
+        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_8 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
+          tempResult := __assign_8;
+          __assign_8
         )
       )
       | Downcast _p0 -> (
@@ -79,9 +79,9 @@ let abi = fun target -> (
       | NativeStack (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let declaration = Obj.magic _g in let storage = Obj.magic _g1 in (
         ignore (Backend_cpp_CppManagedNativeStack.requireDeclaration (Obj.magic declaration));
         ignore (Backend_cpp_CppManagedStaticStorage.stackAccess (Obj.magic storage) ("hxhx_heap" : string));
-        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_7 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_7;
-          __assign_7
+        let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let __assign_9 = Obj.magic (Backend_cpp_CppManagedClosureAbi.create (Obj.magic (TyType.functionType (Obj.magic (TyFunSig.getArgs (Obj.magic signature) ())) (Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ())) (Obj.magic (HxRuntime.hx_null)))) false (Obj.magic (HxRuntime.hx_null))) in (
+          tempResult := __assign_9;
+          __assign_9
         )
       ));
     !tempResult
@@ -99,47 +99,47 @@ let identity = fun target -> (
     ignore (match target with
       | Source (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let projection = Obj.magic _g in let __assign_8 = (TypedBackendFunctionProjection.getStableIdentity (Obj.magic projection) () : string) in (
-          tempResult := __assign_8;
-          __assign_8
+        let projection = Obj.magic _g in let __assign_10 = (TypedBackendFunctionProjection.getStableIdentity (Obj.magic projection) () : string) in (
+          tempResult := __assign_10;
+          __assign_10
         )
       )
-      | Output _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_9 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
-        tempResult := __assign_9;
-        __assign_9
-      )
-      | RuntimePredicate _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_10 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
-        tempResult := __assign_10;
-        __assign_10
-      )
-      | StandardString _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_11 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+      | Output _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_11 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
         tempResult := __assign_11;
         __assign_11
       )
-      | StandardInt _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_12 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+      | RuntimePredicate _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_12 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
         tempResult := __assign_12;
         __assign_12
       )
-      | Int64Box _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_13 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+      | StandardString _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_13 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
         tempResult := __assign_13;
         __assign_13
       )
-      | Downcast _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_14 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+      | StandardInt _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_14 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
         tempResult := __assign_14;
         __assign_14
       )
+      | Int64Box _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_15 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+        tempResult := __assign_15;
+        __assign_15
+      )
+      | Downcast _p0 -> let _g = Obj.magic _p0 in let declaration = Obj.magic _g in let __assign_16 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+        tempResult := __assign_16;
+        __assign_16
+      )
       | Reflection (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let declaration = Obj.magic _g in let __assign_15 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
-          tempResult := __assign_15;
-          __assign_15
+        let declaration = Obj.magic _g in let __assign_17 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+          tempResult := __assign_17;
+          __assign_17
         )
       )
       | NativeStack (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let declaration = Obj.magic _g in let __assign_16 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
-          tempResult := __assign_16;
-          __assign_16
+        let declaration = Obj.magic _g in let __assign_18 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in (
+          tempResult := __assign_18;
+          __assign_18
         )
       ));
     !tempResult
@@ -150,9 +150,9 @@ let sourceSymbol = fun target -> let tempResult = ref (HxString.hx_null_string :
   ignore (match target with
     | Source (_p0, _p1) -> (
       ignore _p0;
-      let _g2 = (_p1 : string) in let symbol = (_g2 : string) in let __assign_17 = (symbol : string) in (
-        tempResult := __assign_17;
-        __assign_17
+      let _g2 = (_p1 : string) in let symbol = (_g2 : string) in let __assign_19 = (symbol : string) in (
+        tempResult := __assign_19;
+        __assign_19
       )
     )
     | Output _p0 -> (

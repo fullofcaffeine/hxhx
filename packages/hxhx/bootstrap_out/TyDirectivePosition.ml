@@ -14,33 +14,33 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "TyDirec
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "TyDirectivePosition" } : t)
 
 let mask = fun (source : string) -> (let out = Obj.magic (StringBuf.create ()) in let index = ref 0 in (
-  ignore (while !index < (let __string_receiver_16 = source in HxString.length __string_receiver_16) do ignore (if let __call_arg_0_17 = let __string_receiver_18 = source in let __string_argument_0_19 = !index in let __string_argument_1_20 = 2 in HxString.substr __string_receiver_18 __string_argument_0_19 __string_argument_1_20 in let __call_arg_1_21 = "//" in StringTools.startsWith __call_arg_0_17 __call_arg_1_21 then ignore (while !index < (let __string_receiver_22 = source in HxString.length __string_receiver_22) && (let __string_eq_left_23 = let __string_receiver_25 = source in let __string_argument_0_26 = !index in HxString.charAt __string_receiver_25 __string_argument_0_26 in let __string_eq_right_24 = "\n" in not (HxString.equals __string_eq_left_23 __string_eq_right_24)) do ignore ((
+  ignore (while !index < (let __string_receiver_14 = source in HxString.length __string_receiver_14) do ignore (if let __call_arg_0_15 = let __string_receiver_16 = source in let __string_argument_0_17 = !index in let __string_argument_1_18 = 2 in HxString.substr __string_receiver_16 __string_argument_0_17 __string_argument_1_18 in let __call_arg_1_19 = "//" in StringTools.startsWith __call_arg_0_15 __call_arg_1_19 then ignore (while !index < (let __string_receiver_20 = source in HxString.length __string_receiver_20) && (let __string_eq_left_21 = let __string_receiver_23 = source in let __string_argument_0_24 = !index in HxString.charAt __string_receiver_23 __string_argument_0_24 in let __string_eq_right_22 = "\n" in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) do ignore ((
     ignore (StringBuf.add (Obj.magic out) (Obj.repr " "));
-    let __old_27 = !index in let __new_28 = HxInt.add __old_27 1 in (
-      ignore (index := __new_28);
-      __old_27
+    let __old_25 = !index in let __new_26 = HxInt.add __old_25 1 in (
+      ignore (index := __new_26);
+      __old_25
     )
-  )) done) else ignore (if let __call_arg_0_29 = let __string_receiver_30 = source in let __string_argument_0_31 = !index in let __string_argument_1_32 = 2 in HxString.substr __string_receiver_30 __string_argument_0_31 __string_argument_1_32 in let __call_arg_1_33 = "/*" in StringTools.startsWith __call_arg_0_29 __call_arg_1_33 then ignore ((
-    ignore (while !index < (let __string_receiver_34 = source in HxString.length __string_receiver_34) && not (let __call_arg_0_35 = let __string_receiver_36 = source in let __string_argument_0_37 = !index in let __string_argument_1_38 = 2 in HxString.substr __string_receiver_36 __string_argument_0_37 __string_argument_1_38 in let __call_arg_1_39 = "*/" in StringTools.startsWith __call_arg_0_35 __call_arg_1_39) do ignore (let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if let __string_eq_left_40 = let __string_receiver_42 = source in let __string_argument_0_43 = !index in HxString.charAt __string_receiver_42 __string_argument_0_43 in let __string_eq_right_41 = "\n" in HxString.equals __string_eq_left_40 __string_eq_right_41 then let __assign_44 = "\n" in (
-        tempString := __assign_44;
-        __assign_44
-      ) else let __assign_45 = " " in (
-        tempString := __assign_45;
-        __assign_45
+  )) done) else ignore (if let __call_arg_0_27 = let __string_receiver_28 = source in let __string_argument_0_29 = !index in let __string_argument_1_30 = 2 in HxString.substr __string_receiver_28 __string_argument_0_29 __string_argument_1_30 in let __call_arg_1_31 = "/*" in StringTools.startsWith __call_arg_0_27 __call_arg_1_31 then ignore ((
+    ignore (while !index < (let __string_receiver_32 = source in HxString.length __string_receiver_32) && not (let __call_arg_0_33 = let __string_receiver_34 = source in let __string_argument_0_35 = !index in let __string_argument_1_36 = 2 in HxString.substr __string_receiver_34 __string_argument_0_35 __string_argument_1_36 in let __call_arg_1_37 = "*/" in StringTools.startsWith __call_arg_0_33 __call_arg_1_37) do ignore (let tempString = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_38 = let __string_receiver_40 = source in let __string_argument_0_41 = !index in HxString.charAt __string_receiver_40 __string_argument_0_41 in let __string_eq_right_39 = "\n" in HxString.equals __string_eq_left_38 __string_eq_right_39 then let __assign_42 = "\n" in (
+        tempString := __assign_42;
+        __assign_42
+      ) else let __assign_43 = " " in (
+        tempString := __assign_43;
+        __assign_43
       ));
       ignore (StringBuf.add (Obj.magic out) (Obj.repr (!tempString)));
-      let __old_46 = !index in let __new_47 = HxInt.add __old_46 1 in (
-        ignore (index := __new_47);
-        __old_46
+      let __old_44 = !index in let __new_45 = HxInt.add __old_44 1 in (
+        ignore (index := __new_45);
+        __old_44
       )
     )) done);
-    if !index < (let __string_receiver_48 = source in HxString.length __string_receiver_48) then ignore ((
+    if !index < (let __string_receiver_46 = source in HxString.length __string_receiver_46) then ignore ((
       ignore (StringBuf.add (Obj.magic out) (Obj.repr "  "));
       index := HxInt.add (!index) 2
     )) else ()
   )) else ignore ((
-    ignore (StringBuf.add (Obj.magic out) (Obj.repr (let __string_receiver_49 = source in let __string_argument_0_50 = !index in HxString.charAt __string_receiver_49 __string_argument_0_50)));
+    ignore (let __call_arg_0_49 = Obj.magic out in let __call_arg_1_50 = Obj.repr (let __string_receiver_47 = source in let __string_argument_0_48 = !index in HxString.charAt __string_receiver_47 __string_argument_0_48) in StringBuf.add __call_arg_0_49 __call_arg_1_50);
     let __old_51 = !index in let __new_52 = HxInt.add __old_51 1 in (
       ignore (index := __new_52);
       __old_51
@@ -49,7 +49,7 @@ let mask = fun (source : string) -> (let out = Obj.magic (StringBuf.create ()) i
   StringBuf.toString (Obj.magic out) ()
 ) : string)
 
-let position = fun (source : string) (index : int) -> (let line = ref 1 in let column = ref 1 in let _g = ref 0 in let _g1 = index in (
+let position = fun source index -> let line = ref 1 in let column = ref 1 in let _g = ref 0 in let _g1 = index in (
   ignore (while !_g < _g1 do ignore (let offset = let __old_53 = !_g in let __new_54 = HxInt.add __old_53 1 in (
     ignore (_g := __new_54);
     __old_53
@@ -67,13 +67,13 @@ let position = fun (source : string) (index : int) -> (let line = ref 1 in let c
     __old_61
   ))) done);
   HxPos.create index (!line) (!column)
-) : HxPos.t)
+)
 
-let find = fun (source : string) (path : string) -> (try (
+let find = fun source path -> (try (
   ignore (if source == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxPos.unknown ()))) else ());
   let pattern = Obj.magic (EReg.create (let __string_part_4 = "\\b(import|using)\\s+(" in let __string_part_5 = HxString.toStdString (let __call_arg_0_1 = path in let __call_arg_1_2 = "." in let __call_arg_2_3 = "\\s*\\.\\s*" in StringTools.replace __call_arg_0_1 __call_arg_1_2 __call_arg_2_3) in let __string_part_6 = ")\\b" in (__string_part_4 ^ __string_part_5) ^ __string_part_6 : string) ("" : string)) in let offset = 0 in let masked = let __call_arg_0_7 = source in mask __call_arg_0_7 in (
-    ignore (while EReg.matchSub (Obj.magic pattern) (masked : string) offset (Obj.magic (HxRuntime.hx_null)) do ignore (let at = EReg.matchedPos (Obj.magic pattern) () in let start = HxInt.add (Obj.obj (HxAnon.get at "pos")) (let __string_receiver_8 = let __string_receiver_10 = masked in let __string_argument_0_11 = Obj.obj (HxAnon.get at "pos") in let __string_argument_1_12 = Obj.obj (HxAnon.get at "len") in HxString.substr __string_receiver_10 __string_argument_0_11 __string_argument_1_12 in let __string_argument_0_9 = EReg.matched (Obj.magic pattern) 2 in HxString.indexOf __string_receiver_8 __string_argument_0_9 0) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_13 = source in let __call_arg_1_14 = start in position __call_arg_0_13 __call_arg_1_14)))) done);
+    ignore (while EReg.matchSub (Obj.magic pattern) (masked : string) offset (Obj.magic (HxRuntime.hx_null)) do ignore (let at = EReg.matchedPos (Obj.magic pattern) () in let start = HxInt.add (Obj.obj (HxAnon.get at "pos")) (let __string_receiver_8 = let __string_receiver_10 = masked in let __string_argument_0_11 = Obj.obj (HxAnon.get at "pos") in let __string_argument_1_12 = Obj.obj (HxAnon.get at "len") in HxString.substr __string_receiver_10 __string_argument_0_11 __string_argument_1_12 in let __string_argument_0_9 = EReg.matched (Obj.magic pattern) 2 in HxString.indexOf __string_receiver_8 __string_argument_0_9 0) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (position (source : string) start)))) done);
     HxPos.unknown ()
   )
 ) with
-  | HxRuntime.Hx_return __ret_15 -> (Obj.obj __ret_15 : HxPos.t) : HxPos.t)
+  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : HxPos.t) : HxPos.t)

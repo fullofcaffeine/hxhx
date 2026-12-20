@@ -13,7 +13,7 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "hxhx.Co
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.CompilationServerRequestDispatcher" } : t)
 
-let finish = fun context isError stopServer -> let stopServer = if Obj.repr stopServer == HxRuntime.hx_null then false else stopServer in let cleanupSucceeded = Hxhx_CompilationRequestContext.close (Obj.magic context) (not (isError)) in let events = Obj.magic (Hxhx_CompilationRequestOutput.events (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ()) in Hxhx_CompilationServerReply.create (Obj.magic events) (isError || not (cleanupSucceeded)) (stopServer && cleanupSucceeded)
+let finish = fun context isError stopServer -> let stopServer = if Obj.repr stopServer == HxRuntime.hx_null then false else stopServer in let cleanupSucceeded = let __call_arg_0_42 = Obj.magic context in let __call_arg_1_43 = not (isError) in Hxhx_CompilationRequestContext.close __call_arg_0_42 __call_arg_1_43 in let events = Obj.magic (Hxhx_CompilationRequestOutput.events (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ()) in let __ctor_arg_0_44 = Obj.magic events in let __ctor_arg_1_45 = isError || not (cleanupSucceeded) in let __ctor_arg_2_46 = stopServer && cleanupSucceeded in Hxhx_CompilationServerReply.create __ctor_arg_0_44 __ctor_arg_1_45 __ctor_arg_2_46
 
 let dispatch = fun request runOne serverCache dependencyCatalog -> (try let reportEnabled = Hxhx_CompilationServerRequest.hasInvocationFlag (Obj.magic request) ("--hxhx-server-report" : string) in let tempMaybeCompilerSourceProvider = ref (Obj.magic (HxRuntime.hx_null) : CompilerSourceProvider.t) in (
   ignore (if serverCache == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
@@ -27,26 +27,26 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
     ignore (if dependencyCatalog == Obj.magic (HxRuntime.hx_null) || not (reportEnabled) then let __assign_3 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
       tempMaybeCompilationServerDependencyRequest := __assign_3;
       __assign_3
-    ) else let __assign_4 = Obj.magic (Obj.magic (Hxhx_CompilationServerDependencyCatalog.openRequest (Obj.magic dependencyCatalog) (Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ())))) in (
+    ) else let __assign_4 = Obj.magic (Obj.magic (let __call_arg_0_5 = Obj.magic dependencyCatalog in let __call_arg_1_6 = Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ()) in Hxhx_CompilationServerDependencyCatalog.openRequest __call_arg_0_5 __call_arg_1_6)) in (
       tempMaybeCompilationServerDependencyRequest := __assign_4;
       __assign_4
     ));
     let context = Obj.magic (Hxhx_CompilationRequestContext.server ((Obj.magic request : Hxhx_CompilationServerRequest.t).requestId) (Obj.magic (!tempMaybeCompilerSourceProvider)) (Obj.magic (!tempMaybeCompilationServerDependencyRequest))) in (
       ignore (if reportEnabled then ignore (Hxhx_CompilationRequestContext.enableBaselineReport (Obj.magic context) ()) else ());
-      ignore (if Hxhx_CompilationServerRequest.hasRequestFlag (Obj.magic request) ("--hxhx-server-timeout-ms" : string) then ignore (let timeoutText = (Hxhx_CompilationServerRequest.findFlagValue (Obj.magic request) ("--hxhx-server-timeout-ms" : string) : string) in let timeoutMs = let __call_arg_0_5 = timeoutText in Hxhx_CompilationServerProtocol.parseRequestTimeoutMs __call_arg_0_5 in (
+      ignore (if Hxhx_CompilationServerRequest.hasRequestFlag (Obj.magic request) ("--hxhx-server-timeout-ms" : string) then ignore (let timeoutText = (Hxhx_CompilationServerRequest.findFlagValue (Obj.magic request) ("--hxhx-server-timeout-ms" : string) : string) in let timeoutMs = let __call_arg_0_7 = timeoutText in Hxhx_CompilationServerProtocol.parseRequestTimeoutMs __call_arg_0_7 in (
         ignore (if timeoutMs == HxRuntime.hx_null then (
-          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ((("hxhx(stage3): " ^ "--hxhx-server-timeout-ms") ^ " must be a decimal integer from 0 to ") ^ string_of_int 86400000 : string));
+          ignore (let __call_arg_0_8 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_9 = ((("hxhx(stage3): " ^ "--hxhx-server-timeout-ms") ^ " must be a decimal integer from 0 to ") ^ string_of_int 86400000 : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_8 __call_arg_1_9);
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) true (Obj.magic (HxRuntime.hx_null)))))
         ) else ());
-        Hxhx_CompilationRequestContext.configureTimeoutMs (Obj.magic context) (let __nullable_int_6 = timeoutMs in if __nullable_int_6 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_6)
+        Hxhx_CompilationRequestContext.configureTimeoutMs (Obj.magic context) (let __nullable_int_10 = timeoutMs in if __nullable_int_10 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_10)
       )) else ());
       ignore (if not (Hxhx_CompilationRequestContext.checkpoint (Obj.magic context) ("request-dispatch" : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) true (Obj.magic (HxRuntime.hx_null))))) else ());
       ignore (if Hxhx_CompilationServerRequest.hasRequestFlag (Obj.magic request) ("--hxhx-server-control" : string) then let control = (Hxhx_CompilationServerRequest.findFlagValue (Obj.magic request) ("--hxhx-server-control" : string) : string) in (
-        ignore (if let __string_eq_left_7 = control in let __string_eq_right_8 = "shutdown" in HxString.equals __string_eq_left_7 __string_eq_right_8 then (
+        ignore (if let __string_eq_left_11 = control in let __string_eq_right_12 = "shutdown" in HxString.equals __string_eq_left_11 __string_eq_right_12 then (
           ignore (Hxhx_CompilationRequestOutput.stdoutLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ("hxhx_server_control.shutdown=ok" : string));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) false true)))
         ) else ());
-        ignore (if let __string_eq_left_9 = control in let __string_eq_right_10 = "reset" in HxString.equals __string_eq_left_9 __string_eq_right_10 then (
+        ignore (if let __string_eq_left_13 = control in let __string_eq_right_14 = "reset" in HxString.equals __string_eq_left_13 __string_eq_right_14 then (
           ignore (if serverCache == Obj.magic (HxRuntime.hx_null) && dependencyCatalog == Obj.magic (HxRuntime.hx_null) then (
             ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ("hxhx(stage3): cache reset is unavailable because this server has no reusable compiler state" : string));
             Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) true (Obj.magic (HxRuntime.hx_null)))))
@@ -57,12 +57,12 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) false (Obj.magic (HxRuntime.hx_null)))))
         ) else ());
         let tempString = ref (HxString.hx_null_string : string) in (
-          ignore (if control == Obj.magic (HxRuntime.hx_null) then let __assign_11 = "hxhx(stage3): missing value after --hxhx-server-control" in (
-            tempString := __assign_11;
-            __assign_11
-          ) else let __assign_12 = ("hxhx(stage3): unsupported server control \"" ^ HxString.toStdString control) ^ "\"" in (
-            tempString := __assign_12;
-            __assign_12
+          ignore (if control == Obj.magic (HxRuntime.hx_null) then let __assign_15 = "hxhx(stage3): missing value after --hxhx-server-control" in (
+            tempString := __assign_15;
+            __assign_15
+          ) else let __assign_16 = ("hxhx(stage3): unsupported server control \"" ^ HxString.toStdString control) ^ "\"" in (
+            tempString := __assign_16;
+            __assign_16
           ));
           ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) (!tempString : string));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) true (Obj.magic (HxRuntime.hx_null)))))
@@ -70,56 +70,56 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
       ) else ());
       let displayRequest = (Hxhx_CompilationServerRequest.findFlagValue (Obj.magic request) ("--display" : string) : string) in (
         ignore (if displayRequest != Obj.magic (HxRuntime.hx_null) then let displaySource = (Hxhx_DisplayResponseSynthesizer.readDisplaySource (displayRequest : string) (Obj.magic (Hxhx_CompilationServerRequest.stdinBytes (Obj.magic request) ())) : string) in (
-          ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) (let __call_arg_0_13 = displayRequest in let __call_arg_1_14 = displaySource in Hxhx_DisplayResponseSynthesizer.synthesize __call_arg_0_13 __call_arg_1_14 : string));
+          ignore (let __call_arg_0_19 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_20 = (let __call_arg_0_17 = displayRequest in let __call_arg_1_18 = displaySource in Hxhx_DisplayResponseSynthesizer.synthesize __call_arg_0_17 __call_arg_1_18 : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_19 __call_arg_1_20);
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (finish (Obj.magic context) false (Obj.magic (HxRuntime.hx_null)))))
         ) else ());
         let tempNumber = ref (0 : int) in (
-          ignore (try let __assign_26 = let __typed_function_27 = runOne in let __typed_argument_28 = Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ()) in let __typed_argument_29 = Obj.magic context in (let __callable_raw_30 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_30 && (Obj.tag __callable_raw_30 = Obj.closure_tag || Obj.tag __callable_raw_30 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28 __typed_argument_29 in (
-            tempNumber := __assign_26;
-            __assign_26
+          ignore (try let __assign_36 = let __typed_function_37 = runOne in let __typed_argument_38 = Obj.magic (Hxhx_CompilationServerRequest.compilerArgs (Obj.magic request) ()) in let __typed_argument_39 = Obj.magic context in (let __callable_raw_40 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_40 && (Obj.tag __callable_raw_40 = Obj.closure_tag || Obj.tag __callable_raw_40 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38 __typed_argument_39 in (
+            tempNumber := __assign_36;
+            __assign_36
           ) with
             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-            | HxRuntime.Hx_return __ret_19 -> Stdlib.raise (HxRuntime.Hx_return __ret_19)
+            | HxRuntime.Hx_return __ret_29 -> Stdlib.raise (HxRuntime.Hx_return __ret_29)
             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-            | HxRuntime.Hx_exception (__exn_v_20, __exn_tags_21) -> let __exn_is_value_exn_22 = HxRuntime.tags_has __exn_tags_21 "haxe.ValueException" in let __exn_unwrapped_v_23 = if __exn_is_value_exn_22 then (Obj.obj __exn_v_20 : Haxe_ValueException.t).value else __exn_v_20 in let __exn_unwrapped_tags_24 = if __exn_is_value_exn_22 then HxType.tags_for_value __exn_unwrapped_v_23 else __exn_tags_21 in if true then let error = (if HxRuntime.tags_has __exn_tags_21 "haxe.Exception" then Obj.obj __exn_v_20 else Obj.magic (Haxe_ValueException.create __exn_v_20 (Obj.magic (HxRuntime.hx_null)) __exn_v_20) : Haxe_Exception.t) in (
+            | HxRuntime.Hx_exception (__exn_v_30, __exn_tags_31) -> let __exn_is_value_exn_32 = HxRuntime.tags_has __exn_tags_31 "haxe.ValueException" in let __exn_unwrapped_v_33 = if __exn_is_value_exn_32 then (Obj.obj __exn_v_30 : Haxe_ValueException.t).value else __exn_v_30 in let __exn_unwrapped_tags_34 = if __exn_is_value_exn_32 then HxType.tags_for_value __exn_unwrapped_v_33 else __exn_tags_31 in if true then let error = (if HxRuntime.tags_has __exn_tags_31 "haxe.Exception" then Obj.obj __exn_v_30 else Obj.magic (Haxe_ValueException.create __exn_v_30 (Obj.magic (HxRuntime.hx_null)) __exn_v_30) : Haxe_Exception.t) in (
               ignore error;
               (
-                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) (let __string_part_15 = "hxhx(stage3): server request handler failed: " in let __string_part_16 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_15 ^ __string_part_16 : string));
-                let __assign_17 = 2 in (
-                  tempNumber := __assign_17;
-                  __assign_17
+                ignore (let __call_arg_0_23 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_24 = (let __string_part_21 = "hxhx(stage3): server request handler failed: " in let __string_part_22 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_21 ^ __string_part_22 : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_23 __call_arg_1_24);
+                let __assign_25 = 2 in (
+                  tempNumber := __assign_25;
+                  __assign_25
                 )
               )
-            ) else if HxRuntime.tags_has __exn_unwrapped_tags_24 "String" then let error = (Obj.obj __exn_unwrapped_v_23 : string) in (
+            ) else if HxRuntime.tags_has __exn_unwrapped_tags_34 "String" then let error = (Obj.obj __exn_unwrapped_v_33 : string) in (
               ignore error;
               (
-                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ("hxhx(stage3): server request handler failed: " ^ HxString.toStdString error : string));
-                let __assign_18 = 2 in (
-                  tempNumber := __assign_18;
-                  __assign_18
+                ignore (let __call_arg_0_26 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_27 = ("hxhx(stage3): server request handler failed: " ^ HxString.toStdString error : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_26 __call_arg_1_27);
+                let __assign_28 = 2 in (
+                  tempNumber := __assign_28;
+                  __assign_28
                 )
               )
-            ) else HxRuntime.hx_throw_typed __exn_v_20 __exn_tags_21
-            | __exn_25 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_25) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_25) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_25)) : Haxe_Exception.t) in (
+            ) else HxRuntime.hx_throw_typed __exn_v_30 __exn_tags_31
+            | __exn_35 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_35) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_35) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_35)) : Haxe_Exception.t) in (
               ignore error;
               (
-                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) (let __string_part_15 = "hxhx(stage3): server request handler failed: " in let __string_part_16 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_15 ^ __string_part_16 : string));
-                let __assign_17 = 2 in (
-                  tempNumber := __assign_17;
-                  __assign_17
+                ignore (let __call_arg_0_23 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_24 = (let __string_part_21 = "hxhx(stage3): server request handler failed: " in let __string_part_22 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in __string_part_21 ^ __string_part_22 : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_23 __call_arg_1_24);
+                let __assign_25 = 2 in (
+                  tempNumber := __assign_25;
+                  __assign_25
                 )
               )
-            ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_25) : string) in (
+            ) else if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_35) : string) in (
               ignore error;
               (
-                ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ("hxhx(stage3): server request handler failed: " ^ HxString.toStdString error : string));
-                let __assign_18 = 2 in (
-                  tempNumber := __assign_18;
-                  __assign_18
+                ignore (let __call_arg_0_26 = Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output) in let __call_arg_1_27 = ("hxhx(stage3): server request handler failed: " ^ HxString.toStdString error : string) in Hxhx_CompilationRequestOutput.stderrLine __call_arg_0_26 __call_arg_1_27);
+                let __assign_28 = 2 in (
+                  tempNumber := __assign_28;
+                  __assign_28
                 )
               )
-            ) else Stdlib.raise (__exn_25));
+            ) else Stdlib.raise (__exn_35));
           let code = !tempNumber in let completedWithinDeadline = Hxhx_CompilationRequestContext.checkpoint (Obj.magic context) ("request-complete" : string) in (
             ignore (if code <> 0 && HxArray.length (Hxhx_CompilationRequestOutput.events (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ()) = 0 then ignore (Hxhx_CompilationRequestOutput.stderrLine (Obj.magic ((Obj.magic context : Hxhx_CompilationRequestContext.t).output)) ("hxhx(stage3): server request failed" : string)) else ());
             finish (Obj.magic context) (code <> 0 || not (completedWithinDeadline)) (Obj.magic (HxRuntime.hx_null))
@@ -129,4 +129,4 @@ let dispatch = fun request runOne serverCache dependencyCatalog -> (try let repo
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_31 -> (Obj.obj __ret_31 : Hxhx_CompilationServerReply.t) : Hxhx_CompilationServerReply.t)
+  | HxRuntime.Hx_return __ret_41 -> (Obj.obj __ret_41 : Hxhx_CompilationServerReply.t) : Hxhx_CompilationServerReply.t)

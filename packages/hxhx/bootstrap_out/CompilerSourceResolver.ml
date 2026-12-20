@@ -14,53 +14,53 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "Compile
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "CompilerSourceResolver" } : t)
 
 let sourceFileKey = fun (path : string) -> (try (
-  ignore (if path == HxString.hx_null_string || (let __string_receiver_61 = path in HxString.length __string_receiver_61) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  ignore (if path == HxString.hx_null_string || (let __string_receiver_71 = path in HxString.length __string_receiver_71) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   ignore (if CompilerBundledSources.owns (path : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr path)) else ());
-  let __call_arg_0_62 = HxFileSystem.absolutePath (path : string) in Haxe_io_Path.normalize __call_arg_0_62
+  let __call_arg_0_72 = HxFileSystem.absolutePath (path : string) in Haxe_io_Path.normalize __call_arg_0_72
 ) with
-  | HxRuntime.Hx_return __ret_63 -> (Obj.obj __ret_63 : string) : string)
+  | HxRuntime.Hx_return __ret_73 -> (Obj.obj __ret_73 : string) : string)
 
 let contains = fun values expected -> (try let _g = ref 0 in (
-  ignore (while !_g < HxArray.length values do ignore (let value = (let __array_read_receiver_64 = values in let __array_read_index_65 = !_g in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65 : string) in (
-    ignore (let __old_66 = !_g in let __new_67 = HxInt.add __old_66 1 in (
-      ignore (_g := __new_67);
-      __new_67
+  ignore (while !_g < HxArray.length values do ignore (let value = (let __array_read_receiver_74 = values in let __array_read_index_75 = !_g in HxArray.get (Obj.magic __array_read_receiver_74) __array_read_index_75 : string) in (
+    ignore (let __old_76 = !_g in let __new_77 = HxInt.add __old_76 1 in (
+      ignore (_g := __new_77);
+      __new_77
     ));
-    if let __string_eq_left_68 = value in let __string_eq_right_69 = expected in HxString.equals __string_eq_left_68 __string_eq_right_69 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+    if let __string_eq_left_78 = value in let __string_eq_right_79 = expected in HxString.equals __string_eq_left_78 __string_eq_right_79 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_70 -> (Obj.obj __ret_70 : bool) : bool)
+  | HxRuntime.Hx_return __ret_80 -> (Obj.obj __ret_80 : bool) : bool)
 
 let observationRevision = fun observations -> let values = Obj.magic (HxArray.create ()) in (
-  ignore (let __array_receiver_71 = Obj.magic values in let __array_arg_0_72 = ("module-observations-v1" : string) in HxArray.push __array_receiver_71 __array_arg_0_72);
+  ignore (let __array_receiver_81 = Obj.magic values in let __array_arg_0_82 = ("module-observations-v1" : string) in HxArray.push __array_receiver_81 __array_arg_0_82);
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length observations do ignore (let observation = (let __array_read_receiver_73 = observations in let __array_read_index_74 = !_g in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74 : string) in (
-      ignore (let __old_75 = !_g in let __new_76 = HxInt.add __old_75 1 in (
-        ignore (_g := __new_76);
-        __new_76
+    ignore (while !_g < HxArray.length observations do ignore (let observation = (let __array_read_receiver_83 = observations in let __array_read_index_84 = !_g in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84 : string) in (
+      ignore (let __old_85 = !_g in let __new_86 = HxInt.add __old_85 1 in (
+        ignore (_g := __new_86);
+        __new_86
       ));
-      let __array_receiver_77 = Obj.magic values in let __array_arg_0_78 = (observation : string) in HxArray.push __array_receiver_77 __array_arg_0_78
+      let __array_receiver_87 = Obj.magic values in let __array_arg_0_88 = (observation : string) in HxArray.push __array_receiver_87 __array_arg_0_88
     )) done);
     CompilerCacheIdentity.encode (Obj.magic values)
   )
 )
 
 let missing = fun lookupIdentity observations -> (
-  ignore (let __array_receiver_59 = Obj.magic observations in let __array_arg_0_60 = ("selected=<missing>" : string) in HxArray.push __array_receiver_59 __array_arg_0_60);
-  CompilerModuleResolution.create (lookupIdentity : string) (observationRevision (Obj.magic observations) : string) (Obj.magic (HxRuntime.hx_null)) (-1) false
+  ignore (let __array_receiver_64 = Obj.magic observations in let __array_arg_0_65 = ("selected=<missing>" : string) in HxArray.push __array_receiver_64 __array_arg_0_65);
+  let __ctor_arg_0_66 = (lookupIdentity : string) in let __ctor_arg_1_67 = (observationRevision (Obj.magic observations) : string) in let __ctor_arg_2_68 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_69 = -1 in let __ctor_arg_4_70 = false in CompilerModuleResolution.create __ctor_arg_0_66 __ctor_arg_1_67 __ctor_arg_2_68 __ctor_arg_3_69 __ctor_arg_4_70
 )
 
 let compareStrings = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_79 = -1 in (
-    tempResult := __assign_79;
-    __assign_79
-  ) else if left > right then let __assign_80 = 1 in (
-    tempResult := __assign_80;
-    __assign_80
-  ) else let __assign_81 = 0 in (
-    tempResult := __assign_81;
-    __assign_81
+  ignore (if left < right then let __assign_89 = -1 in (
+    tempResult := __assign_89;
+    __assign_89
+  ) else if left > right then let __assign_90 = 1 in (
+    tempResult := __assign_90;
+    __assign_90
+  ) else let __assign_91 = 0 in (
+    tempResult := __assign_91;
+    __assign_91
   ));
   !tempResult
 ) : int)
@@ -110,7 +110,7 @@ let find = fun readDirectory isFile classPaths relativePath usedFallback lookupI
           ignore (if not (candidateIsFile) then Stdlib.raise (HxRuntime.Hx_continue) else ());
           ignore (let __array_receiver_51 = Obj.magic observations in let __array_arg_0_52 = (let __string_part_54 = "selected-normalized=" in let __string_part_55 = HxString.toStdString (let __call_arg_0_53 = candidate in sourceFileKey __call_arg_0_53) in __string_part_54 ^ __string_part_55 : string) in HxArray.push __array_receiver_51 __array_arg_0_52);
           ignore (let __array_receiver_56 = Obj.magic observations in let __array_arg_0_57 = ("selected-path=" ^ HxString.toStdString candidate : string) in HxArray.push __array_receiver_56 __array_arg_0_57);
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (CompilerModuleResolution.create (lookupIdentity : string) (observationRevision (Obj.magic observations) : string) (candidate : string) index usedFallback)))
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __ctor_arg_0_58 = (lookupIdentity : string) in let __ctor_arg_1_59 = (observationRevision (Obj.magic observations) : string) in let __ctor_arg_2_60 = (candidate : string) in let __ctor_arg_3_61 = index in let __ctor_arg_4_62 = usedFallback in CompilerModuleResolution.create __ctor_arg_0_58 __ctor_arg_1_59 __ctor_arg_2_60 __ctor_arg_3_61 __ctor_arg_4_62)))
         )
       )
     )
@@ -118,7 +118,7 @@ let find = fun readDirectory isFile classPaths relativePath usedFallback lookupI
     | HxRuntime.Hx_continue -> () done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_58 -> (Obj.obj __ret_58 : CompilerModuleResolution.t) : CompilerModuleResolution.t)
+  | HxRuntime.Hx_return __ret_63 -> (Obj.obj __ret_63 : CompilerModuleResolution.t) : CompilerModuleResolution.t)
 
 let resolve = fun readDirectory isFile classPaths modulePath -> (try let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
   ignore (if classPaths == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (let __represented_array_2 = HxArray.create () in __represented_array_2) in (

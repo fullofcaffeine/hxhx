@@ -1686,7 +1686,7 @@ let markupClosingTagAt = fun self () -> (try let tempLeft = ref (0 : int) in let
 
 let readMarkupLiteral = fun self (start : int) -> (try (
   ignore (let __call_receiver_1305 = self in let __call_arg_0_1306 = start in moveTo __call_receiver_1305 __call_arg_0_1306);
-  let startPos = HxPos.create ((self : t).index) ((self : t).line) ((self : t).column) in let tempNumber = ref (0 : int) in let i = (self : t).index in (
+  let startPos = Obj.magic (HxPos.create ((self : t).index) ((self : t).line) ((self : t).column)) in let tempNumber = ref (0 : int) in let i = (self : t).index in (
     ignore (if i >= (let __string_receiver_1307 = (self : t).src in HxString.length __string_receiver_1307) then let __assign_1308 = -1 in (
       tempNumber := __assign_1308;
       __assign_1308
@@ -1942,14 +1942,14 @@ let isNumericSeparator = fun (c : int) -> (let hx_left = c in let hx_right = 95 
 let isNumericSuffixStart = fun (c : int) -> (if if if if if let hx_left = c in let hx_right = 105 in hx_left = hx_right then true else let hx_left_2 = c in let hx_right_2 = 73 in hx_left_2 = hx_right_2 then true else let hx_left_3 = c in let hx_right_3 = 117 in hx_left_3 = hx_right_3 then true else let hx_left_4 = c in let hx_right_4 = 85 in hx_left_4 = hx_right_4 then true else let hx_left_5 = c in let hx_right_5 = 102 in hx_left_5 = hx_right_5 then true else let hx_left_6 = c in let hx_right_6 = 70 in hx_left_6 = hx_right_6 : bool)
 
 let normalizeNumberText = fun (text : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if text == HxString.hx_null_string then let __assign_1776 = ("" : string) in (
-    tempString := __assign_1776;
-    __assign_1776
-  ) else let __assign_1777 = (text : string) in (
-    tempString := __assign_1777;
-    __assign_1777
+  ignore (if text == HxString.hx_null_string then let __assign_1778 = ("" : string) in (
+    tempString := __assign_1778;
+    __assign_1778
+  ) else let __assign_1779 = (text : string) in (
+    tempString := __assign_1779;
+    __assign_1779
   ));
-  let __call_arg_0_1778 = !tempString in let __call_arg_1_1779 = "_" in let __call_arg_2_1780 = "" in StringTools.replace __call_arg_0_1778 __call_arg_1_1779 __call_arg_2_1780
+  let __call_arg_0_1780 = !tempString in let __call_arg_1_1781 = "_" in let __call_arg_2_1782 = "" in StringTools.replace __call_arg_0_1780 __call_arg_1_1781 __call_arg_2_1782
 ) : string)
 
 let readNumber = fun self (startPos : HxPos.t) -> (try let start = (self : t).index in (
@@ -2862,7 +2862,7 @@ let readLeadingDotNumber = fun self (startPos : HxPos.t) -> let start = (self : 
 
 let next = fun self () -> (try (
   ignore (let __call_receiver_1536 = self in skipWhitespaceAndComments __call_receiver_1536 ());
-  let p = HxPos.create ((self : t).index) ((self : t).line) ((self : t).column) in (
+  let p = Obj.magic (HxPos.create ((self : t).index) ((self : t).line) ((self : t).column)) in (
     ignore (if (self : t).index >= (let __string_receiver_1537 = (self : t).src in HxString.length __string_receiver_1537) then let numericText = (Obj.magic (HxRuntime.hx_null) : string) in let numericSuffix = (Obj.magic (HxRuntime.hx_null) : string) in let tempResult = Obj.magic (HxToken.create (Obj.magic (HxTokenKind.TEof)) (Obj.magic p) (numericText : string) (numericSuffix : string) (Obj.repr ((self : t).index))) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult)) else ());
     let tempNumber = ref (0 : int) in let i = (self : t).index in (
       ignore (if i >= (let __string_receiver_1538 = (self : t).src in HxString.length __string_receiver_1538) then let __assign_1539 = -1 in (
@@ -3245,7 +3245,7 @@ let next = fun self () -> (try (
 ) with
   | HxRuntime.Hx_return __ret_1749 -> (Obj.obj __ret_1749 : HxToken.t) : HxToken.t)
 
-let maskComments = fun (source : string) -> (try let lexer = create (source : string) in let out = Obj.magic (StringBuf.create ()) in let copied = ref 0 in let rec __while_loop_1768 = fun () -> (
+let maskComments = fun (source : string) -> (try let lexer = create (source : string) in let out = Obj.magic (StringBuf.create ()) in let copied = ref 0 in let rec __while_loop_1770 = fun () -> (
   ignore (let token__local = Obj.magic (next (Obj.magic lexer) ()) in let _g = ref (!copied) in let _g1 = (Obj.magic ((Obj.magic token__local : HxToken.t).pos) : HxPos.t).index in (
     ignore (while !_g < _g1 do ignore (let i = let __old_1750 = !_g in let __new_1751 = HxInt.add __old_1750 1 in (
       ignore (_g := __new_1751);
@@ -3260,25 +3260,25 @@ let maskComments = fun (source : string) -> (try let lexer = create (source : st
       ));
       StringBuf.add (Obj.magic out) (Obj.repr (!tempString))
     )) done);
-    ignore (StringBuf.add (Obj.magic out) (Obj.repr (let __string_receiver_1762 = source in let __string_argument_0_1763 = (Obj.magic ((Obj.magic token__local : HxToken.t).pos) : HxPos.t).index in let __string_argument_1_1764 = (lexer : t).index in HxString.substring __string_receiver_1762 __string_argument_0_1763 __string_argument_1_1764)));
-    ignore (let __assign_1765 = (lexer : t).index in (
-      copied := __assign_1765;
-      __assign_1765
+    ignore (let __call_arg_0_1765 = Obj.magic out in let __call_arg_1_1766 = Obj.repr (let __string_receiver_1762 = source in let __string_argument_0_1763 = (Obj.magic ((Obj.magic token__local : HxToken.t).pos) : HxPos.t).index in let __string_argument_1_1764 = (lexer : t).index in HxString.substring __string_receiver_1762 __string_argument_0_1763 __string_argument_1_1764) in StringBuf.add __call_arg_0_1765 __call_arg_1_1766);
+    ignore (let __assign_1767 = (lexer : t).index in (
+      copied := __assign_1767;
+      __assign_1767
     ));
-    if let __enum_eq_left_1766 = (Obj.magic token__local : HxToken.t).kind in let __enum_eq_right_1767 = HxTokenKind.TEof in HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_left_1766) == HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_right_1767) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (StringBuf.toString (Obj.magic out) ()))) else ()
+    if let __enum_eq_left_1768 = (Obj.magic token__local : HxToken.t).kind in let __enum_eq_right_1769 = HxTokenKind.TEof in HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_left_1768) == HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_right_1769) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (StringBuf.toString (Obj.magic out) ()))) else ()
   ));
-  __while_loop_1768 ()
-) in __while_loop_1768 () with
-  | HxRuntime.Hx_return __ret_1769 -> (Obj.obj __ret_1769 : string) : string)
+  __while_loop_1770 ()
+) in __while_loop_1770 () with
+  | HxRuntime.Hx_return __ret_1771 -> (Obj.obj __ret_1771 : string) : string)
 
-let tokenize = fun source -> (try let lexer = create (source : string) in let tokens = Obj.magic (HxArray.create ()) in let rec __while_loop_1774 = fun () -> (
+let tokenize = fun source -> (try let lexer = create (source : string) in let tokens = Obj.magic (HxArray.create ()) in let rec __while_loop_1776 = fun () -> (
   ignore (let token__local = Obj.magic (next (Obj.magic lexer) ()) in (
-    ignore (let __array_receiver_1770 = Obj.magic tokens in let __array_arg_0_1771 = Obj.magic token__local in HxArray.push __array_receiver_1770 __array_arg_0_1771);
-    if let __enum_eq_left_1772 = (Obj.magic token__local : HxToken.t).kind in let __enum_eq_right_1773 = HxTokenKind.TEof in HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_left_1772) == HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_right_1773) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr tokens)) else ()
+    ignore (let __array_receiver_1772 = Obj.magic tokens in let __array_arg_0_1773 = Obj.magic token__local in HxArray.push __array_receiver_1772 __array_arg_0_1773);
+    if let __enum_eq_left_1774 = (Obj.magic token__local : HxToken.t).kind in let __enum_eq_right_1775 = HxTokenKind.TEof in HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_left_1774) == HxEnum.unbox_or_obj "HxTokenKind" (Obj.repr __enum_eq_right_1775) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr tokens)) else ()
   ));
-  __while_loop_1774 ()
-) in __while_loop_1774 () with
-  | HxRuntime.Hx_return __ret_1775 -> (Obj.obj __ret_1775 : HxToken.t HxArray.t) : HxToken.t HxArray.t)
+  __while_loop_1776 ()
+) in __while_loop_1776 () with
+  | HxRuntime.Hx_return __ret_1777 -> (Obj.obj __ret_1777 : HxToken.t HxArray.t) : HxToken.t HxArray.t)
 
 let isMarkupNameStart = fun c -> c >= 65 && c <= 90 || c >= 97 && c <= 122 || c = 95 || c = 36 || c = 58 || c >= 128
 

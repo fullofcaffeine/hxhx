@@ -77,6 +77,11 @@ and tysignaturedependencies_fields__visitSyntax = fun hx_type bound paths -> ign
     tysignaturedependencies_fields__visitSyntax (Obj.magic result) (Obj.magic bound) (Obj.magic paths)
   ))
   | HxTypeSyntax.GroupedType _p0 -> ignore (let _g2 = Obj.magic _p0 in let inner = Obj.magic _g2 in tysignaturedependencies_fields__visitSyntax (Obj.magic inner) (Obj.magic bound) (Obj.magic paths))
+  | HxTypeSyntax.OptionalType _p0 -> ignore (let _g2 = Obj.magic _p0 in let inner = Obj.magic _g2 in tysignaturedependencies_fields__visitSyntax (Obj.magic inner) (Obj.magic bound) (Obj.magic paths))
+  | HxTypeSyntax.NamedType (_p0, _p1) -> ignore ((
+    ignore _p0;
+    let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in tysignaturedependencies_fields__visitSyntax (Obj.magic inner) (Obj.magic bound) (Obj.magic paths)
+  ))
   | HxTypeSyntax.IntersectionType _p0 -> ignore (let _g2 = Obj.magic _p0 in let members = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length members do ignore (let member = Obj.magic (let __array_read_receiver_193 = members in let __array_read_index_194 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_193) __array_read_index_194) in (
     ignore (let __old_195 = !_g3 in let __new_196 = HxInt.add __old_195 1 in (
       ignore (_g3 := __new_196);

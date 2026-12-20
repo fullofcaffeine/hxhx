@@ -227,24 +227,24 @@ let reference = fun declaration -> (try (
                     ignore (_g2 := __new_52);
                     __new_52
                   ));
-                  if not (EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_$][A-Za-z0-9_$]*$" : string) ("" : string))) (part : string)) then HxType.hx_throw_typed_rtti (Obj.repr ("Unsupported JavaScript extern native path: " ^ HxString.toStdString path)) ["Dynamic"] else ()
+                  if not (let __call_arg_0_53 = Obj.magic (EReg.create ("^[A-Za-z_$][A-Za-z0-9_$]*$" : string) ("" : string)) in let __call_arg_1_54 = (part : string) in EReg.hx_match __call_arg_0_53 __call_arg_1_54) then HxType.hx_throw_typed_rtti (Obj.repr ("Unsupported JavaScript extern native path: " ^ HxString.toStdString path)) ["Dynamic"] else ()
                 )) done);
-                let rootName = let __call_arg_0_53 = let __array_read_receiver_54 = parts in let __array_read_index_55 = 0 in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55 in let __call_arg_1_56 = "$" in let __call_arg_2_57 = "_" in StringTools.replace __call_arg_0_53 __call_arg_1_56 __call_arg_2_57 in (
-                  ignore (if let __string_eq_left_58 = let __call_arg_0_60 = rootName in Backend_js_JsNameMangler.identifier __call_arg_0_60 in let __string_eq_right_59 = rootName in not (HxString.equals __string_eq_left_58 __string_eq_right_59) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_63 = "Unsupported JavaScript extern native root: " in let __string_part_64 = HxString.toStdString (let __array_read_receiver_61 = parts in let __array_read_index_62 = 0 in HxArray.get (Obj.magic __array_read_receiver_61) __array_read_index_62) in __string_part_63 ^ __string_part_64)) ["Dynamic"] else ());
-                  let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let _g2 = Obj.magic (let __represented_array_65 = HxArray.create () in __represented_array_65) in let _g3 = ref 1 in let _g4 = HxArray.length parts in (
-                    ignore (while !_g3 < _g4 do ignore (let index = let __old_66 = !_g3 in let __new_67 = HxInt.add __old_66 1 in (
-                      ignore (_g3 := __new_67);
-                      __old_66
-                    ) in let __array_receiver_68 = Obj.magic _g2 in let __array_arg_0_69 = (let __string_part_73 = "[" in let __string_part_74 = HxString.toStdString (let __call_arg_0_70 = let __array_read_receiver_71 = parts in let __array_read_index_72 = index in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72 in Backend_js_JsNameMangler.quoteString __call_arg_0_70) in let __string_part_75 = "]" in (__string_part_73 ^ __string_part_74) ^ __string_part_75 : string) in HxArray.push __array_receiver_68 __array_arg_0_69) done);
-                    ignore (let __assign_76 = Obj.magic _g2 in (
-                      tempArray := __assign_76;
-                      __assign_76
+                let rootName = let __call_arg_0_55 = let __array_read_receiver_56 = parts in let __array_read_index_57 = 0 in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57 in let __call_arg_1_58 = "$" in let __call_arg_2_59 = "_" in StringTools.replace __call_arg_0_55 __call_arg_1_58 __call_arg_2_59 in (
+                  ignore (if let __string_eq_left_60 = let __call_arg_0_62 = rootName in Backend_js_JsNameMangler.identifier __call_arg_0_62 in let __string_eq_right_61 = rootName in not (HxString.equals __string_eq_left_60 __string_eq_right_61) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_65 = "Unsupported JavaScript extern native root: " in let __string_part_66 = HxString.toStdString (let __array_read_receiver_63 = parts in let __array_read_index_64 = 0 in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64) in __string_part_65 ^ __string_part_66)) ["Dynamic"] else ());
+                  let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in let _g2 = Obj.magic (let __represented_array_67 = HxArray.create () in __represented_array_67) in let _g3 = ref 1 in let _g4 = HxArray.length parts in (
+                    ignore (while !_g3 < _g4 do ignore (let index = let __old_68 = !_g3 in let __new_69 = HxInt.add __old_68 1 in (
+                      ignore (_g3 := __new_69);
+                      __old_68
+                    ) in let __array_receiver_70 = Obj.magic _g2 in let __array_arg_0_71 = (let __string_part_75 = "[" in let __string_part_76 = HxString.toStdString (let __call_arg_0_72 = let __array_read_receiver_73 = parts in let __array_read_index_74 = index in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74 in Backend_js_JsNameMangler.quoteString __call_arg_0_72) in let __string_part_77 = "]" in (__string_part_75 ^ __string_part_76) ^ __string_part_77 : string) in HxArray.push __array_receiver_70 __array_arg_0_71) done);
+                    ignore (let __assign_78 = Obj.magic _g2 in (
+                      tempArray := __assign_78;
+                      __assign_78
                     ));
-                    let expression = let __string_part_79 = HxString.toStdString (let __array_read_receiver_77 = parts in let __array_read_index_78 = 0 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78) in let __string_part_80 = HxString.toStdString (HxArray.join (!tempArray) "" (HxString.toStdString)) in __string_part_79 ^ __string_part_80 in (
-                      ignore (if !result != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_81 = !result in let __string_eq_right_82 = expression in not (HxString.equals __string_eq_left_81 __string_eq_right_82)) then HxType.hx_throw_typed_rtti (Obj.repr "Conflicting JavaScript extern native paths") ["Dynamic"] else ());
-                      let __assign_83 = Obj.magic (expression : string) in (
-                        result := __assign_83;
-                        __assign_83
+                    let expression = let __string_part_81 = HxString.toStdString (let __array_read_receiver_79 = parts in let __array_read_index_80 = 0 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in let __string_part_82 = HxString.toStdString (HxArray.join (!tempArray) "" (HxString.toStdString)) in __string_part_81 ^ __string_part_82 in (
+                      ignore (if !result != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_83 = !result in let __string_eq_right_84 = expression in not (HxString.equals __string_eq_left_83 __string_eq_right_84)) then HxType.hx_throw_typed_rtti (Obj.repr "Conflicting JavaScript extern native paths") ["Dynamic"] else ());
+                      let __assign_85 = Obj.magic (expression : string) in (
+                        result := __assign_85;
+                        __assign_85
                       )
                     )
                   )
@@ -259,7 +259,7 @@ let reference = fun declaration -> (try (
     !result
   )
 ) with
-  | HxRuntime.Hx_return __ret_84 -> (Obj.obj __ret_84 : string) : string)
+  | HxRuntime.Hx_return __ret_86 -> (Obj.obj __ret_86 : string) : string)
 
 let defaultReference = fun declaration fullName -> (try (
   ignore (if not (HxClassDecl.getIsExtern (Obj.magic declaration)) || reference (Obj.magic declaration) != Obj.magic (HxRuntime.hx_null) || Backend_js_JsBuiltinExternBinding.owns (fullName : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());

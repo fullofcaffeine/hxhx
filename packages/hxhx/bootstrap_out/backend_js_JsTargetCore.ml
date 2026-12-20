@@ -19,87 +19,87 @@ let coreId__impl = fun (self : t) () -> (
 let emitBridge = fun core program context -> (Obj.magic core : t).emit (Obj.magic core) (Obj.magic program) (Obj.magic context)
 
 let rec ensureDirectory = fun (path : string) -> ignore (try ignore ((
-  ignore (if path == HxString.hx_null_string || (let __string_receiver_55 = path in HxString.length __string_receiver_55) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  ignore (if path == HxString.hx_null_string || (let __string_receiver_62 = path in HxString.length __string_receiver_62) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (if HxFileSystem.exists (path : string) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let parent = let __call_arg_0_56 = path in Haxe_io_Path.directory __call_arg_0_56 in (
-    ignore (if parent != HxString.hx_null_string && (let __string_receiver_57 = parent in HxString.length __string_receiver_57) > 0 && (let __string_eq_left_58 = parent in let __string_eq_right_59 = path in not (HxString.equals __string_eq_left_58 __string_eq_right_59)) then ignore (let __call_arg_0_60 = parent in ensureDirectory __call_arg_0_60) else ());
+  let parent = let __call_arg_0_63 = path in Haxe_io_Path.directory __call_arg_0_63 in (
+    ignore (if parent != HxString.hx_null_string && (let __string_receiver_64 = parent in HxString.length __string_receiver_64) > 0 && (let __string_eq_left_65 = parent in let __string_eq_right_66 = path in not (HxString.equals __string_eq_left_65 __string_eq_right_66)) then ignore (let __call_arg_0_67 = parent in ensureDirectory __call_arg_0_67) else ());
     HxFileSystem.createDirectory (path : string)
   )
 )) with
   | HxRuntime.Hx_return_void -> ())
 
 let resolveStaticInitTypePath = fun typePath byFullName bySimpleFullName -> (try (
-  ignore (if typePath == HxString.hx_null_string || (let __string_receiver_207 = typePath in HxString.length __string_receiver_207) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let genericStart = let __string_receiver_208 = typePath in let __string_argument_0_209 = "<" in HxString.indexOf __string_receiver_208 __string_argument_0_209 0 in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if genericStart < 0 then let __assign_210 = (typePath : string) in (
-      tempString := __assign_210;
-      __assign_210
-    ) else let __assign_211 = (let __string_receiver_212 = typePath in let __string_argument_0_213 = 0 in let __string_argument_1_214 = genericStart in HxString.substr __string_receiver_212 __string_argument_0_213 __string_argument_1_214 : string) in (
-      tempString := __assign_211;
-      __assign_211
+  ignore (if typePath == HxString.hx_null_string || (let __string_receiver_214 = typePath in HxString.length __string_receiver_214) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  let genericStart = let __string_receiver_215 = typePath in let __string_argument_0_216 = "<" in HxString.indexOf __string_receiver_215 __string_argument_0_216 0 in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if genericStart < 0 then let __assign_217 = (typePath : string) in (
+      tempString := __assign_217;
+      __assign_217
+    ) else let __assign_218 = (let __string_receiver_219 = typePath in let __string_argument_0_220 = 0 in let __string_argument_1_221 = genericStart in HxString.substr __string_receiver_219 __string_argument_0_220 __string_argument_1_221 : string) in (
+      tempString := __assign_218;
+      __assign_218
     ));
-    let base = let __call_arg_0_215 = !tempString in StringTools.trim __call_arg_0_215 in (
-      ignore (if (let __string_receiver_216 = base in HxString.length __string_receiver_216) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let base = let __call_arg_0_222 = !tempString in StringTools.trim __call_arg_0_222 in (
+      ignore (if (let __string_receiver_223 = base in HxString.length __string_receiver_223) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       ignore (if HxMap.exists_string (Obj.magic byFullName) (base : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr base)) else ());
-      ignore (if (let __string_receiver_217 = base in let __string_argument_0_218 = "." in HxString.indexOf __string_receiver_217 __string_argument_0_218 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      ignore (if (let __string_receiver_224 = base in let __string_argument_0_225 = "." in HxString.indexOf __string_receiver_224 __string_argument_0_225 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let fullName = (HxMap.get_string (Obj.magic bySimpleFullName) (base : string) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if fullName == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_219 = fullName in HxString.length __string_receiver_219) = 0 then let __assign_220 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_220;
-          __assign_220
-        ) else let __assign_221 = Obj.magic (fullName : string) in (
-          tempResult := __assign_221;
-          __assign_221
+        ignore (if fullName == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_226 = fullName in HxString.length __string_receiver_226) = 0 then let __assign_227 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_227;
+          __assign_227
+        ) else let __assign_228 = Obj.magic (fullName : string) in (
+          tempResult := __assign_228;
+          __assign_228
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_222 -> (Obj.obj __ret_222 : string) : string)
+  | HxRuntime.Hx_return __ret_229 -> (Obj.obj __ret_229 : string) : string)
 
 let rec staticInitExprTypePath = fun expr -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match expr with
     | HxExpr.EEnumValue (_p0, _p1) -> let _g = (_p0 : string) in (
       ignore _p1;
-      let name = (_g : string) in let __assign_224 = Obj.magic (name : string) in (
-        tempResult := __assign_224;
-        __assign_224
+      let name = (_g : string) in let __assign_231 = Obj.magic (name : string) in (
+        tempResult := __assign_231;
+        __assign_231
       )
     )
     | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
       ignore _p1;
-      let name = (_g : string) in let __assign_225 = Obj.magic (name : string) in (
-        tempResult := __assign_225;
-        __assign_225
+      let name = (_g : string) in let __assign_232 = Obj.magic (name : string) in (
+        tempResult := __assign_232;
+        __assign_232
       )
     )
     | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
       ignore _p2;
-      let owner = Obj.magic _g in let field = (_g1 : string) in let prefix = (staticInitExprTypePath (Obj.magic owner) : string) in if prefix == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_226 = prefix in HxString.length __string_receiver_226) = 0 then let __assign_227 = Obj.magic (field : string) in (
-        tempResult := __assign_227;
-        __assign_227
-      ) else let __assign_228 = Obj.magic ((HxString.toStdString prefix ^ ".") ^ HxString.toStdString field : string) in (
-        tempResult := __assign_228;
-        __assign_228
+      let owner = Obj.magic _g in let field = (_g1 : string) in let prefix = (staticInitExprTypePath (Obj.magic owner) : string) in if prefix == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_233 = prefix in HxString.length __string_receiver_233) = 0 then let __assign_234 = Obj.magic (field : string) in (
+        tempResult := __assign_234;
+        __assign_234
+      ) else let __assign_235 = Obj.magic ((HxString.toStdString prefix ^ ".") ^ HxString.toStdString field : string) in (
+        tempResult := __assign_235;
+        __assign_235
       )
     )
-    | _ -> let __assign_223 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_223;
-      __assign_223
+    | _ -> let __assign_230 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_230;
+      __assign_230
     ));
   !tempResult
 )
 
 let resolveStaticInitPath = fun rawPath byFullName bySimpleFullName -> (try (
-  ignore (if rawPath == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_229 = rawPath in HxString.length __string_receiver_229) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if rawPath == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_236 = rawPath in HxString.length __string_receiver_236) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let candidate = ref (rawPath : string) in (
-    ignore (try while (let __string_receiver_230 = !candidate in HxString.length __string_receiver_230) > 0 do ignore ((
+    ignore (try while (let __string_receiver_237 = !candidate in HxString.length __string_receiver_237) > 0 do ignore ((
       ignore (if HxMap.exists_string (Obj.magic byFullName) (!candidate : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!candidate))) else ());
-      let dot = let __string_receiver_231 = !candidate in let __string_argument_0_232 = "." in HxString.lastIndexOf __string_receiver_231 __string_argument_0_232 (HxString.length __string_receiver_231) in (
+      let dot = let __string_receiver_238 = !candidate in let __string_argument_0_239 = "." in HxString.lastIndexOf __string_receiver_238 __string_argument_0_239 (HxString.length __string_receiver_238) in (
         ignore (if dot < 0 then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let __assign_233 = Obj.magic (let __string_receiver_234 = !candidate in let __string_argument_0_235 = 0 in let __string_argument_1_236 = dot in HxString.substr __string_receiver_234 __string_argument_0_235 __string_argument_1_236 : string) in (
-          candidate := __assign_233;
-          __assign_233
+        let __assign_240 = Obj.magic (let __string_receiver_241 = !candidate in let __string_argument_0_242 = 0 in let __string_argument_1_243 = dot in HxString.substr __string_receiver_241 __string_argument_0_242 __string_argument_1_243 : string) in (
+          candidate := __assign_240;
+          __assign_240
         )
       )
     )) done with
@@ -107,7 +107,7 @@ let resolveStaticInitPath = fun rawPath byFullName bySimpleFullName -> (try (
     resolveStaticInitTypePath (rawPath : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
   )
 ) with
-  | HxRuntime.Hx_return __ret_237 -> (Obj.obj __ret_237 : string) : string)
+  | HxRuntime.Hx_return __ret_244 -> (Obj.obj __ret_244 : string) : string)
 
 let resolveStaticInitValuePath = fun expr byFullName bySimpleFullName -> resolveStaticInitPath (staticInitExprTypePath (Obj.magic expr) : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
 
@@ -122,10 +122,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       ignore _p0;
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
-        let values = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_128 = values in let __array_read_index_129 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129)))) in (
-          ignore (let __old_130 = !_g3 in let __new_131 = HxInt.add __old_130 1 in (
-            ignore (_g3 := __new_131);
-            __new_131
+        let values = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_135 = values in let __array_read_index_136 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_135) __array_read_index_136)))) in (
+          ignore (let __old_137 = !_g3 in let __new_138 = HxInt.add __old_137 1 in (
+            ignore (_g3 := __new_138);
+            __new_138
           ));
           collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
         )) done
@@ -150,26 +150,26 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
           | HxLoweredControlKind.Switch (_p0, _p1) -> ignore (let _g4 = Obj.magic _p0 in (
             ignore _p1;
             let patterns = Obj.magic _g4 in let values = Obj.magic _g2 in let _g6 = ref 0 in (
-              ignore (while !_g6 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_136 = patterns in let __array_read_index_137 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_136) __array_read_index_137)))) in (
-                ignore (let __old_138 = !_g6 in let __new_139 = HxInt.add __old_138 1 in (
-                  ignore (_g6 := __new_139);
-                  __new_139
+              ignore (while !_g6 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_143 = patterns in let __array_read_index_144 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_143) __array_read_index_144)))) in (
+                ignore (let __old_145 = !_g6 in let __new_146 = HxInt.add __old_145 1 in (
+                  ignore (_g6 := __new_146);
+                  __new_146
                 ));
                 let guard = TypedSwitchGuards.condition (Obj.magic pattern) in if guard != Obj.magic (HxRuntime.hx_null) then ignore (collectStaticInitClassDeps (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guard)) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)) else ()
               )) done);
-              let _g6 = ref 0 in while !_g6 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_140 = values in let __array_read_index_141 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_140) __array_read_index_141)))) in (
-                ignore (let __old_142 = !_g6 in let __new_143 = HxInt.add __old_142 1 in (
-                  ignore (_g6 := __new_143);
-                  __new_143
+              let _g6 = ref 0 in while !_g6 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_147 = values in let __array_read_index_148 = !_g6 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_147) __array_read_index_148)))) in (
+                ignore (let __old_149 = !_g6 in let __new_150 = HxInt.add __old_149 1 in (
+                  ignore (_g6 := __new_150);
+                  __new_150
                 ));
                 collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
               )) done
             )
           ))
-          | _ -> ignore (let values = Obj.magic _g2 in let _g4 = ref 0 in while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_132 = values in let __array_read_index_133 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133)))) in (
-            ignore (let __old_134 = !_g4 in let __new_135 = HxInt.add __old_134 1 in (
-              ignore (_g4 := __new_135);
-              __new_135
+          | _ -> ignore (let values = Obj.magic _g2 in let _g4 = ref 0 in while !_g4 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_139 = values in let __array_read_index_140 = !_g4 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_139) __array_read_index_140)))) in (
+            ignore (let __old_141 = !_g4 in let __new_142 = HxInt.add __old_141 1 in (
+              ignore (_g4 := __new_142);
+              __new_142
             ));
             collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
           )) done)
@@ -199,19 +199,19 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
     | HxExpr.EEnumValue (_p0, _p1) -> ignore ((
       ignore _p0;
       ignore _p1;
-      let dep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_144 = Obj.magic deps in let __array_arg_0_145 = (dep : string) in HxArray.push __array_receiver_144 __array_arg_0_145) else ()
+      let dep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_151 = Obj.magic deps in let __array_arg_0_152 = (dep : string) in HxArray.push __array_receiver_151 __array_arg_0_152) else ()
     ))
     | HxExpr.ENull | HxExpr.EThis | HxExpr.ESuper -> ignore ()
     | HxExpr.EIdent (_p0, _p1) -> ignore ((
       ignore _p0;
       ignore _p1;
-      let dep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_146 = Obj.magic deps in let __array_arg_0_147 = (dep : string) in HxArray.push __array_receiver_146 __array_arg_0_147) else ()
+      let dep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_153 = Obj.magic deps in let __array_arg_0_154 = (dep : string) in HxArray.push __array_receiver_153 __array_arg_0_154) else ()
     ))
     | HxExpr.EField (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
       ignore _p2;
       let obj = Obj.magic _g in let objDep = (resolveStaticInitValuePath (Obj.magic obj) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in (
-        ignore (if objDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_148 = Obj.magic deps in let __array_arg_0_149 = (objDep : string) in HxArray.push __array_receiver_148 __array_arg_0_149) else ignore (let exprDep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if exprDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_150 = Obj.magic deps in let __array_arg_0_151 = (exprDep : string) in HxArray.push __array_receiver_150 __array_arg_0_151) else ()));
+        ignore (if objDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_155 = Obj.magic deps in let __array_arg_0_156 = (objDep : string) in HxArray.push __array_receiver_155 __array_arg_0_156) else ignore (let exprDep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if exprDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_157 = Obj.magic deps in let __array_arg_0_158 = (exprDep : string) in HxArray.push __array_receiver_157 __array_arg_0_158) else ()));
         collectStaticInitClassDeps (Obj.magic obj) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
       )
     ))
@@ -219,7 +219,7 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       ignore _p1;
       ignore _p2;
       let obj = Obj.magic _g in let objDep = (resolveStaticInitValuePath (Obj.magic obj) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in (
-        ignore (if objDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_152 = Obj.magic deps in let __array_arg_0_153 = (objDep : string) in HxArray.push __array_receiver_152 __array_arg_0_153) else ignore (let exprDep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if exprDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_154 = Obj.magic deps in let __array_arg_0_155 = (exprDep : string) in HxArray.push __array_receiver_154 __array_arg_0_155) else ()));
+        ignore (if objDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_159 = Obj.magic deps in let __array_arg_0_160 = (objDep : string) in HxArray.push __array_receiver_159 __array_arg_0_160) else ignore (let exprDep = (resolveStaticInitValuePath (Obj.magic expr) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if exprDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_161 = Obj.magic deps in let __array_arg_0_162 = (exprDep : string) in HxArray.push __array_receiver_161 __array_arg_0_162) else ()));
         collectStaticInitClassDeps (Obj.magic obj) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
       )
     ))
@@ -227,13 +227,13 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       ignore _p2;
       let callee = Obj.magic _g in let args = Obj.magic _g1 in let exactStaticCall = TypedExactStaticCallSource.decode (Obj.magic expr) in (
         ignore (if exactStaticCall != Obj.magic (HxRuntime.hx_null) then let dep = (resolveStaticInitPath (Obj.obj (HxAnon.get exactStaticCall "owner") : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in (
-          ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_156 = Obj.magic deps in let __array_arg_0_157 = (dep : string) in HxArray.push __array_receiver_156 __array_arg_0_157) else ());
+          ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_163 = Obj.magic deps in let __array_arg_0_164 = (dep : string) in HxArray.push __array_receiver_163 __array_arg_0_164) else ());
           ignore (collectStaticInitClassDeps (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exactStaticCall "callee")))) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
           let _g3 = ref 0 in let _g4 = Obj.magic (Obj.obj (HxAnon.get exactStaticCall "arguments")) in (
-            ignore (while !_g3 < HxArray.length _g4 do ignore (let arg = Obj.magic (let __array_read_receiver_158 = _g4 in let __array_read_index_159 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_158) __array_read_index_159)))) in (
-              ignore (let __old_160 = !_g3 in let __new_161 = HxInt.add __old_160 1 in (
-                ignore (_g3 := __new_161);
-                __new_161
+            ignore (while !_g3 < HxArray.length _g4 do ignore (let arg = Obj.magic (let __array_read_receiver_165 = _g4 in let __array_read_index_166 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166)))) in (
+              ignore (let __old_167 = !_g3 in let __new_168 = HxInt.add __old_167 1 in (
+                ignore (_g3 := __new_168);
+                __new_168
               ));
               collectStaticInitClassDeps (Obj.magic arg) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
             )) done);
@@ -242,13 +242,13 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
         ) else ());
         let exactEnumCtor = TypedExactEnumConstructorSource.decode (Obj.magic expr) in (
           ignore (if exactEnumCtor != Obj.magic (HxRuntime.hx_null) then let dep = (resolveStaticInitPath (Obj.obj (HxAnon.get exactEnumCtor "owner") : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in (
-            ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_162 = Obj.magic deps in let __array_arg_0_163 = (dep : string) in HxArray.push __array_receiver_162 __array_arg_0_163) else ());
+            ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_169 = Obj.magic deps in let __array_arg_0_170 = (dep : string) in HxArray.push __array_receiver_169 __array_arg_0_170) else ());
             ignore (collectStaticInitClassDeps (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get exactEnumCtor "callee")))) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
             let _g3 = ref 0 in let _g4 = Obj.magic (Obj.obj (HxAnon.get exactEnumCtor "arguments")) in (
-              ignore (while !_g3 < HxArray.length _g4 do ignore (let arg = Obj.magic (let __array_read_receiver_164 = _g4 in let __array_read_index_165 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_164) __array_read_index_165)))) in (
-                ignore (let __old_166 = !_g3 in let __new_167 = HxInt.add __old_166 1 in (
-                  ignore (_g3 := __new_167);
-                  __new_167
+              ignore (while !_g3 < HxArray.length _g4 do ignore (let arg = Obj.magic (let __array_read_receiver_171 = _g4 in let __array_read_index_172 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_171) __array_read_index_172)))) in (
+                ignore (let __old_173 = !_g3 in let __new_174 = HxInt.add __old_173 1 in (
+                  ignore (_g3 := __new_174);
+                  __new_174
                 ));
                 collectStaticInitClassDeps (Obj.magic arg) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
               )) done);
@@ -256,10 +256,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
             )
           ) else ());
           ignore (collectStaticInitClassDeps (Obj.magic callee) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
-          let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_168 = args in let __array_read_index_169 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_168) __array_read_index_169)))) in (
-            ignore (let __old_170 = !_g3 in let __new_171 = HxInt.add __old_170 1 in (
-              ignore (_g3 := __new_171);
-              __new_171
+          let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_175 = args in let __array_read_index_176 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_175) __array_read_index_176)))) in (
+            ignore (let __old_177 = !_g3 in let __new_178 = HxInt.add __old_177 1 in (
+              ignore (_g3 := __new_178);
+              __new_178
             ));
             collectStaticInitClassDeps (Obj.magic arg) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
           )) done
@@ -297,17 +297,17 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let exprs = Obj.magic _g2 in (
         ignore (collectStaticInitClassDeps (Obj.magic scrutinee) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
         let _g5 = ref 0 in (
-          ignore (while !_g5 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_172 = patterns in let __array_read_index_173 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173)))) in (
-            ignore (let __old_174 = !_g5 in let __new_175 = HxInt.add __old_174 1 in (
-              ignore (_g5 := __new_175);
-              __new_175
+          ignore (while !_g5 < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_179 = patterns in let __array_read_index_180 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_179) __array_read_index_180)))) in (
+            ignore (let __old_181 = !_g5 in let __new_182 = HxInt.add __old_181 1 in (
+              ignore (_g5 := __new_182);
+              __new_182
             ));
             let guard = TypedSwitchGuards.condition (Obj.magic pattern) in if guard != Obj.magic (HxRuntime.hx_null) then ignore (collectStaticInitClassDeps (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guard)) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)) else ()
           )) done);
-          let _g5 = ref 0 in while !_g5 < HxArray.length exprs do ignore (let caseExpr = Obj.magic (let __array_read_receiver_176 = exprs in let __array_read_index_177 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_176) __array_read_index_177)))) in (
-            ignore (let __old_178 = !_g5 in let __new_179 = HxInt.add __old_178 1 in (
-              ignore (_g5 := __new_179);
-              __new_179
+          let _g5 = ref 0 in while !_g5 < HxArray.length exprs do ignore (let caseExpr = Obj.magic (let __array_read_receiver_183 = exprs in let __array_read_index_184 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_183) __array_read_index_184)))) in (
+            ignore (let __old_185 = !_g5 in let __new_186 = HxInt.add __old_185 1 in (
+              ignore (_g5 := __new_186);
+              __new_186
             ));
             collectStaticInitClassDeps (Obj.magic caseExpr) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
           )) done
@@ -317,11 +317,11 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
     | HxExpr.ENew (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in (
       ignore _p2;
       let typePath = (_g : string) in let args = Obj.magic _g1 in let dep = (resolveStaticInitTypePath (typePath : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in (
-        ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_180 = Obj.magic deps in let __array_arg_0_181 = (dep : string) in HxArray.push __array_receiver_180 __array_arg_0_181) else ());
-        let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_182 = args in let __array_read_index_183 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_182) __array_read_index_183)))) in (
-          ignore (let __old_184 = !_g3 in let __new_185 = HxInt.add __old_184 1 in (
-            ignore (_g3 := __new_185);
-            __new_185
+        ignore (if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_187 = Obj.magic deps in let __array_arg_0_188 = (dep : string) in HxArray.push __array_receiver_187 __array_arg_0_188) else ());
+        let _g3 = ref 0 in while !_g3 < HxArray.length args do ignore (let arg = Obj.magic (let __array_read_receiver_189 = args in let __array_read_index_190 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190)))) in (
+          ignore (let __old_191 = !_g3 in let __new_192 = HxInt.add __old_191 1 in (
+            ignore (_g3 := __new_192);
+            __new_192
           ));
           collectStaticInitClassDeps (Obj.magic arg) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
         )) done
@@ -369,10 +369,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       ignore _p0;
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
-        let values = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_186 = values in let __array_read_index_187 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187)))) in (
-          ignore (let __old_188 = !_g3 in let __new_189 = HxInt.add __old_188 1 in (
-            ignore (_g3 := __new_189);
-            __new_189
+        let values = Obj.magic _g2 in let _g3 = ref 0 in while !_g3 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_193 = values in let __array_read_index_194 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_193) __array_read_index_194)))) in (
+          ignore (let __old_195 = !_g3 in let __new_196 = HxInt.add __old_195 1 in (
+            ignore (_g3 := __new_196);
+            __new_196
           ));
           collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
         )) done
@@ -388,10 +388,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
     ))
     | HxExpr.EArrayDecl (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
-      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_190 = values in let __array_read_index_191 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_190) __array_read_index_191)))) in (
-        ignore (let __old_192 = !_g2 in let __new_193 = HxInt.add __old_192 1 in (
-          ignore (_g2 := __new_193);
-          __new_193
+      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_197 = values in let __array_read_index_198 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198)))) in (
+        ignore (let __old_199 = !_g2 in let __new_200 = HxInt.add __old_199 1 in (
+          ignore (_g2 := __new_200);
+          __new_200
         ));
         collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
       )) done
@@ -434,10 +434,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
     ))
     | HxExpr.EVars (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
-      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_194 = values in let __array_read_index_195 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_194) __array_read_index_195)))) in (
-        ignore (let __old_196 = !_g2 in let __new_197 = HxInt.add __old_196 1 in (
-          ignore (_g2 := __new_197);
-          __new_197
+      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_201 = values in let __array_read_index_202 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_201) __array_read_index_202)))) in (
+        ignore (let __old_203 = !_g2 in let __new_204 = HxInt.add __old_203 1 in (
+          ignore (_g2 := __new_204);
+          __new_204
         ));
         collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
       )) done
@@ -458,10 +458,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
       ignore _p4;
       let condition = Obj.magic _g in let body = Obj.magic _g1 in (
         ignore (collectStaticInitClassDeps (Obj.magic condition) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
-        let _g5 = ref 0 in while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_198 = body in let __array_read_index_199 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_198) __array_read_index_199)))) in (
-          ignore (let __old_200 = !_g5 in let __new_201 = HxInt.add __old_200 1 in (
-            ignore (_g5 := __new_201);
-            __new_201
+        let _g5 = ref 0 in while !_g5 < HxArray.length body do ignore (let entry = Obj.magic (let __array_read_receiver_205 = body in let __array_read_index_206 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_205) __array_read_index_206)))) in (
+          ignore (let __old_207 = !_g5 in let __new_208 = HxInt.add __old_207 1 in (
+            ignore (_g5 := __new_208);
+            __new_208
           ));
           collectStaticInitClassDeps (Obj.magic entry) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
         )) done
@@ -481,10 +481,10 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
     ))
     | HxExpr.ESourceGroup (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
       ignore _p1;
-      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_202 = values in let __array_read_index_203 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_202) __array_read_index_203)))) in (
-        ignore (let __old_204 = !_g2 in let __new_205 = HxInt.add __old_204 1 in (
-          ignore (_g2 := __new_205);
-          __new_205
+      let values = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_209 = values in let __array_read_index_210 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_209) __array_read_index_210)))) in (
+        ignore (let __old_211 = !_g2 in let __new_212 = HxInt.add __old_211 1 in (
+          ignore (_g2 := __new_212);
+          __new_212
         ));
         collectStaticInitClassDeps (Obj.magic value) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName)
       )) done
@@ -510,40 +510,40 @@ let rec collectStaticInitClassDeps = fun expr deps byFullName bySimpleFullName -
   | HxRuntime.Hx_return_void -> ())
 
 let compactedCastStaticInitPath = fun (initText : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if initText == HxString.hx_null_string then let __assign_238 = "" in (
-    tempString := __assign_238;
-    __assign_238
-  ) else let __assign_239 = let __call_arg_0_240 = initText in StringTools.trim __call_arg_0_240 in (
-    tempString := __assign_239;
-    __assign_239
+  ignore (if initText == HxString.hx_null_string then let __assign_245 = "" in (
+    tempString := __assign_245;
+    __assign_245
+  ) else let __assign_246 = let __call_arg_0_247 = initText in StringTools.trim __call_arg_0_247 in (
+    tempString := __assign_246;
+    __assign_246
   ));
   let text = !tempString in (
-    ignore (if not (let __call_arg_0_241 = text in let __call_arg_1_242 = "cast" in StringTools.startsWith __call_arg_0_241 __call_arg_1_242) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    ignore (if not (let __call_arg_0_248 = text in let __call_arg_1_249 = "cast" in StringTools.startsWith __call_arg_0_248 __call_arg_1_249) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let index = ref 4 in (
-      ignore (try while !index < (let __string_receiver_243 = text in HxString.length __string_receiver_243) do ignore (let code = let __string_receiver_244 = text in let __string_argument_0_245 = !index in HxString.charCodeAt __string_receiver_244 __string_argument_0_245 in (
-        ignore (if not (let __nullable_246 = code in if __nullable_246 == HxRuntime.hx_null then false else Obj.obj __nullable_246 = 32) && not (let __nullable_247 = code in if __nullable_247 == HxRuntime.hx_null then false else Obj.obj __nullable_247 = 9) && not (let __nullable_248 = code in if __nullable_248 == HxRuntime.hx_null then false else Obj.obj __nullable_248 = 10) && not (let __nullable_249 = code in if __nullable_249 == HxRuntime.hx_null then false else Obj.obj __nullable_249 = 13) then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let __old_250 = !index in let __new_251 = HxInt.add __old_250 1 in (
-          ignore (index := __new_251);
-          __old_250
+      ignore (try while !index < (let __string_receiver_250 = text in HxString.length __string_receiver_250) do ignore (let code = let __string_receiver_251 = text in let __string_argument_0_252 = !index in HxString.charCodeAt __string_receiver_251 __string_argument_0_252 in (
+        ignore (if not (let __nullable_253 = code in if __nullable_253 == HxRuntime.hx_null then false else Obj.obj __nullable_253 = 32) && not (let __nullable_254 = code in if __nullable_254 == HxRuntime.hx_null then false else Obj.obj __nullable_254 = 9) && not (let __nullable_255 = code in if __nullable_255 == HxRuntime.hx_null then false else Obj.obj __nullable_255 = 10) && not (let __nullable_256 = code in if __nullable_256 == HxRuntime.hx_null then false else Obj.obj __nullable_256 = 13) then Stdlib.raise (HxRuntime.Hx_break) else ());
+        let __old_257 = !index in let __new_258 = HxInt.add __old_257 1 in (
+          ignore (index := __new_258);
+          __old_257
         )
       )) done with
         | HxRuntime.Hx_break -> ());
       let start = !index in (
-        ignore (try while !index < (let __string_receiver_252 = text in HxString.length __string_receiver_252) do ignore (let code = let __string_receiver_253 = text in let __string_argument_0_254 = !index in HxString.charCodeAt __string_receiver_253 __string_argument_0_254 in let isUpper = (let __nullable_255 = code in let __nullable_256 = 65 in if __nullable_255 == HxRuntime.hx_null then false else Obj.obj __nullable_255 >= __nullable_256) && (let __nullable_257 = code in let __nullable_258 = 90 in if __nullable_257 == HxRuntime.hx_null then false else Obj.obj __nullable_257 <= __nullable_258) in let isLower = (let __nullable_259 = code in let __nullable_260 = 97 in if __nullable_259 == HxRuntime.hx_null then false else Obj.obj __nullable_259 >= __nullable_260) && (let __nullable_261 = code in let __nullable_262 = 122 in if __nullable_261 == HxRuntime.hx_null then false else Obj.obj __nullable_261 <= __nullable_262) in let isDigit = (let __nullable_263 = code in let __nullable_264 = 48 in if __nullable_263 == HxRuntime.hx_null then false else Obj.obj __nullable_263 >= __nullable_264) && (let __nullable_265 = code in let __nullable_266 = 57 in if __nullable_265 == HxRuntime.hx_null then false else Obj.obj __nullable_265 <= __nullable_266) in (
-          ignore (if not (isUpper) && not (isLower) && not (isDigit) && not (let __nullable_267 = code in if __nullable_267 == HxRuntime.hx_null then false else Obj.obj __nullable_267 = 95) && not (let __nullable_268 = code in if __nullable_268 == HxRuntime.hx_null then false else Obj.obj __nullable_268 = 46) then Stdlib.raise (HxRuntime.Hx_break) else ());
-          let __old_269 = !index in let __new_270 = HxInt.add __old_269 1 in (
-            ignore (index := __new_270);
-            __old_269
+        ignore (try while !index < (let __string_receiver_259 = text in HxString.length __string_receiver_259) do ignore (let code = let __string_receiver_260 = text in let __string_argument_0_261 = !index in HxString.charCodeAt __string_receiver_260 __string_argument_0_261 in let isUpper = (let __nullable_262 = code in let __nullable_263 = 65 in if __nullable_262 == HxRuntime.hx_null then false else Obj.obj __nullable_262 >= __nullable_263) && (let __nullable_264 = code in let __nullable_265 = 90 in if __nullable_264 == HxRuntime.hx_null then false else Obj.obj __nullable_264 <= __nullable_265) in let isLower = (let __nullable_266 = code in let __nullable_267 = 97 in if __nullable_266 == HxRuntime.hx_null then false else Obj.obj __nullable_266 >= __nullable_267) && (let __nullable_268 = code in let __nullable_269 = 122 in if __nullable_268 == HxRuntime.hx_null then false else Obj.obj __nullable_268 <= __nullable_269) in let isDigit = (let __nullable_270 = code in let __nullable_271 = 48 in if __nullable_270 == HxRuntime.hx_null then false else Obj.obj __nullable_270 >= __nullable_271) && (let __nullable_272 = code in let __nullable_273 = 57 in if __nullable_272 == HxRuntime.hx_null then false else Obj.obj __nullable_272 <= __nullable_273) in (
+          ignore (if not (isUpper) && not (isLower) && not (isDigit) && not (let __nullable_274 = code in if __nullable_274 == HxRuntime.hx_null then false else Obj.obj __nullable_274 = 95) && not (let __nullable_275 = code in if __nullable_275 == HxRuntime.hx_null then false else Obj.obj __nullable_275 = 46) then Stdlib.raise (HxRuntime.Hx_break) else ());
+          let __old_276 = !index in let __new_277 = HxInt.add __old_276 1 in (
+            ignore (index := __new_277);
+            __old_276
           )
         )) done with
           | HxRuntime.Hx_break -> ());
         let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-          ignore (if !index = start then let __assign_271 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_271;
-            __assign_271
-          ) else let __assign_272 = Obj.magic (let __string_receiver_273 = text in let __string_argument_0_274 = start in let __string_argument_1_275 = !index in HxString.substring __string_receiver_273 __string_argument_0_274 __string_argument_1_275 : string) in (
-            tempResult := __assign_272;
-            __assign_272
+          ignore (if !index = start then let __assign_278 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_278;
+            __assign_278
+          ) else let __assign_279 = Obj.magic (let __string_receiver_280 = text in let __string_argument_0_281 = start in let __string_argument_1_282 = !index in HxString.substring __string_receiver_280 __string_argument_0_281 __string_argument_1_282 : string) in (
+            tempResult := __assign_279;
+            __assign_279
           ));
           !tempResult
         )
@@ -551,18 +551,18 @@ let compactedCastStaticInitPath = fun (initText : string) -> (try let tempString
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_276 -> (Obj.obj __ret_276 : string) : string)
+  | HxRuntime.Hx_return __ret_283 -> (Obj.obj __ret_283 : string) : string)
 
 let staticInitClassDeps = fun unit byFullName bySimpleFullName -> let deps = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in (
-  ignore (while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_121 = _g1 in let __array_read_index_122 = !_g in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122) in (
-    ignore (let __old_123 = !_g in let __new_124 = HxInt.add __old_123 1 in (
-      ignore (_g := __new_124);
-      __new_124
+  ignore (while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_128 = _g1 in let __array_read_index_129 = !_g in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129) in (
+    ignore (let __old_130 = !_g in let __new_131 = HxInt.add __old_130 1 in (
+      ignore (_g := __new_131);
+      __new_131
     ));
     ignore (if not (HxFieldDecl.getIsStatic (Obj.magic field)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
     let init = HxFieldDecl.getInit (Obj.magic field) in (
       ignore (collectStaticInitClassDeps (Obj.obj (HxEnum.unbox_or_obj "HxExpr" init)) (Obj.magic deps) (Obj.magic byFullName) (Obj.magic bySimpleFullName));
-      let compactedPath = (let __call_arg_0_125 = HxFieldDecl.getInitText (Obj.magic field) in compactedCastStaticInitPath __call_arg_0_125 : string) in let dep = (resolveStaticInitPath (compactedPath : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_126 = Obj.magic deps in let __array_arg_0_127 = (dep : string) in HxArray.push __array_receiver_126 __array_arg_0_127) else ()
+      let compactedPath = (let __call_arg_0_132 = HxFieldDecl.getInitText (Obj.magic field) in compactedCastStaticInitPath __call_arg_0_132 : string) in let dep = (resolveStaticInitPath (compactedPath : string) (Obj.magic byFullName) (Obj.magic bySimpleFullName) : string) in if dep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_133 = Obj.magic deps in let __array_arg_0_134 = (dep : string) in HxArray.push __array_receiver_133 __array_arg_0_134) else ()
     )
   )) with
     | HxRuntime.Hx_continue -> () done);
@@ -570,22 +570,22 @@ let staticInitClassDeps = fun unit byFullName bySimpleFullName -> let deps = Obj
 )
 
 let staticInitDepsReady = fun unit emitted byFullName bySimpleFullName startupDeps -> (try let deps = Obj.magic (staticInitClassDeps unit (Obj.magic byFullName) (Obj.magic bySimpleFullName)) in let key = (Obj.obj (HxAnon.get unit "identity") : string) in let tempMaybeArray = Obj.magic (HxMap.get_string (Obj.magic startupDeps) (key : string)) in (
-  ignore (if tempMaybeArray != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length tempMaybeArray do ignore (let dependency = (let __array_read_receiver_104 = tempMaybeArray in let __array_read_index_105 = !_g in HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105 : string) in (
-    ignore (let __old_106 = !_g in let __new_107 = HxInt.add __old_106 1 in (
-      ignore (_g := __new_107);
-      __new_107
+  ignore (if tempMaybeArray != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length tempMaybeArray do ignore (let dependency = (let __array_read_receiver_111 = tempMaybeArray in let __array_read_index_112 = !_g in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112 : string) in (
+    ignore (let __old_113 = !_g in let __new_114 = HxInt.add __old_113 1 in (
+      ignore (_g := __new_114);
+      __new_114
     ));
-    let __array_receiver_108 = Obj.magic deps in let __array_arg_0_109 = (dependency : string) in HxArray.push __array_receiver_108 __array_arg_0_109
+    let __array_receiver_115 = Obj.magic deps in let __array_arg_0_116 = (dependency : string) in HxArray.push __array_receiver_115 __array_arg_0_116
   )) done) else ());
   let superDep = (Obj.obj (HxAnon.get unit "superIdentity") : string) in (
-    ignore (if superDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_110 = Obj.magic deps in let __array_arg_0_111 = (superDep : string) in HxArray.push __array_receiver_110 __array_arg_0_111) else ());
+    ignore (if superDep != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_117 = Obj.magic deps in let __array_arg_0_118 = (superDep : string) in HxArray.push __array_receiver_117 __array_arg_0_118) else ());
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length deps do try ignore (let dep = (let __array_read_receiver_112 = deps in let __array_read_index_113 = !_g in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113 : string) in (
-        ignore (let __old_114 = !_g in let __new_115 = HxInt.add __old_114 1 in (
-          ignore (_g := __new_115);
-          __new_115
+      ignore (while !_g < HxArray.length deps do try ignore (let dep = (let __array_read_receiver_119 = deps in let __array_read_index_120 = !_g in HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120 : string) in (
+        ignore (let __old_121 = !_g in let __new_122 = HxInt.add __old_121 1 in (
+          ignore (_g := __new_122);
+          __new_122
         ));
-        ignore (if (let __string_eq_left_116 = dep in let __string_eq_right_117 = Obj.obj (HxAnon.get unit "fullName") in HxString.equals __string_eq_left_116 __string_eq_right_117) || (let __string_eq_left_118 = dep in let __string_eq_right_119 = Obj.obj (HxAnon.get unit "identity") in HxString.equals __string_eq_left_118 __string_eq_right_119) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+        ignore (if (let __string_eq_left_123 = dep in let __string_eq_right_124 = Obj.obj (HxAnon.get unit "fullName") in HxString.equals __string_eq_left_123 __string_eq_right_124) || (let __string_eq_left_125 = dep in let __string_eq_right_126 = Obj.obj (HxAnon.get unit "identity") in HxString.equals __string_eq_left_125 __string_eq_right_126) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         ignore (if not (HxMap.exists_string (Obj.magic byFullName) (dep : string)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         if not (HxMap.exists_string (Obj.magic emitted) (dep : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()
       )) with
@@ -594,64 +594,64 @@ let staticInitDepsReady = fun unit emitted byFullName bySimpleFullName startupDe
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_120 -> (Obj.obj __ret_120 : bool) : bool)
+  | HxRuntime.Hx_return __ret_127 -> (Obj.obj __ret_127 : bool) : bool)
 
 let simpleName = fun (fullName : string) -> (let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-  ignore (if fullName == HxString.hx_null_string then let __assign_277 = Obj.magic (let __represented_array_278 = HxArray.create () in __represented_array_278) in (
-    tempArray := __assign_277;
-    __assign_277
-  ) else let __assign_279 = Obj.magic (let __string_receiver_280 = fullName in let __string_argument_0_281 = "." in HxString.split __string_receiver_280 __string_argument_0_281) in (
-    tempArray := __assign_279;
-    __assign_279
+  ignore (if fullName == HxString.hx_null_string then let __assign_284 = Obj.magic (let __represented_array_285 = HxArray.create () in __represented_array_285) in (
+    tempArray := __assign_284;
+    __assign_284
+  ) else let __assign_286 = Obj.magic (let __string_receiver_287 = fullName in let __string_argument_0_288 = "." in HxString.split __string_receiver_287 __string_argument_0_288) in (
+    tempArray := __assign_286;
+    __assign_286
   ));
   let parts = Obj.magic (!tempArray) in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if HxArray.length parts = 0 then let __assign_282 = (fullName : string) in (
-      tempResult := __assign_282;
-      __assign_282
-    ) else let __assign_283 = (let __array_read_receiver_284 = parts in let __array_read_index_285 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_284) __array_read_index_285 : string) in (
-      tempResult := __assign_283;
-      __assign_283
+    ignore (if HxArray.length parts = 0 then let __assign_289 = (fullName : string) in (
+      tempResult := __assign_289;
+      __assign_289
+    ) else let __assign_290 = (let __array_read_receiver_291 = parts in let __array_read_index_292 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_291) __array_read_index_292 : string) in (
+      tempResult := __assign_290;
+      __assign_290
     ));
     !tempResult
   )
 ) : string)
 
 let orderClassUnitsByStaticInitDeps = fun units byFullName startupDeps -> let bySimpleFullName = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length units do ignore (let unit = let __array_read_receiver_80 = units in let __array_read_index_81 = !_g in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 in (
-    ignore (let __old_82 = !_g in let __new_83 = HxInt.add __old_82 1 in (
-      ignore (_g := __new_83);
-      __new_83
+  ignore (while !_g < HxArray.length units do ignore (let unit = let __array_read_receiver_87 = units in let __array_read_index_88 = !_g in HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88 in (
+    ignore (let __old_89 = !_g in let __new_90 = HxInt.add __old_89 1 in (
+      ignore (_g := __new_90);
+      __new_90
     ));
-    let simple = let __call_arg_0_84 = Obj.obj (HxAnon.get unit "fullName") in simpleName __call_arg_0_84 in if not (HxMap.exists_string (Obj.magic bySimpleFullName) (simple : string)) then ignore (let value = (Obj.obj (HxAnon.get unit "fullName") : string) in HxMap.set_string (Obj.magic bySimpleFullName) (simple : string) (value : string)) else ignore (HxMap.set_string (Obj.magic bySimpleFullName) (simple : string) ("" : string))
+    let simple = let __call_arg_0_91 = Obj.obj (HxAnon.get unit "fullName") in simpleName __call_arg_0_91 in if not (HxMap.exists_string (Obj.magic bySimpleFullName) (simple : string)) then ignore (let value = (Obj.obj (HxAnon.get unit "fullName") : string) in HxMap.set_string (Obj.magic bySimpleFullName) (simple : string) (value : string)) else ignore (HxMap.set_string (Obj.magic bySimpleFullName) (simple : string) ("" : string))
   )) done);
-  let remaining = Obj.magic (let __array_receiver_85 = Obj.magic units in HxArray.copy __array_receiver_85) in let ordered = Obj.magic (HxArray.create ()) in let emitted = Obj.magic (HxMap.create_string ()) in (
+  let remaining = Obj.magic (let __array_receiver_92 = Obj.magic units in HxArray.copy __array_receiver_92) in let ordered = Obj.magic (HxArray.create ()) in let emitted = Obj.magic (HxMap.create_string ()) in (
     ignore (try while HxArray.length remaining > 0 do ignore (let progressed = ref false in let index = ref 0 in (
-      ignore (while !index < HxArray.length remaining do ignore (let unit = let __array_read_receiver_86 = remaining in let __array_read_index_87 = !index in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 in if staticInitDepsReady unit (Obj.magic emitted) (Obj.magic byFullName) (Obj.magic bySimpleFullName) (Obj.magic startupDeps) then ignore ((
-        ignore (let __array_receiver_88 = Obj.magic ordered in let __array_arg_0_89 = unit in HxArray.push __array_receiver_88 __array_arg_0_89);
+      ignore (while !index < HxArray.length remaining do ignore (let unit = let __array_read_receiver_93 = remaining in let __array_read_index_94 = !index in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94 in if staticInitDepsReady unit (Obj.magic emitted) (Obj.magic byFullName) (Obj.magic bySimpleFullName) (Obj.magic startupDeps) then ignore ((
+        ignore (let __array_receiver_95 = Obj.magic ordered in let __array_arg_0_96 = unit in HxArray.push __array_receiver_95 __array_arg_0_96);
         let key = (Obj.obj (HxAnon.get unit "fullName") : string) in (
           ignore (HxMap.set_string (Obj.magic emitted) (key : string) (Obj.magic (HxRuntime.box_bool true)));
           let key = (Obj.obj (HxAnon.get unit "identity") : string) in (
             ignore (HxMap.set_string (Obj.magic emitted) (key : string) (Obj.magic (HxRuntime.box_bool true)));
-            ignore (let __array_receiver_90 = Obj.magic remaining in let __array_arg_0_91 = !index in let __array_arg_1_92 = 1 in HxArray.splice __array_receiver_90 __array_arg_0_91 __array_arg_1_92);
-            let __assign_93 = true in (
-              progressed := __assign_93;
-              __assign_93
+            ignore (let __array_receiver_97 = Obj.magic remaining in let __array_arg_0_98 = !index in let __array_arg_1_99 = 1 in HxArray.splice __array_receiver_97 __array_arg_0_98 __array_arg_1_99);
+            let __assign_100 = true in (
+              progressed := __assign_100;
+              __assign_100
             )
           )
         )
-      )) else ignore (let __old_94 = !index in let __new_95 = HxInt.add __old_94 1 in (
-        ignore (index := __new_95);
-        __old_94
+      )) else ignore (let __old_101 = !index in let __new_102 = HxInt.add __old_101 1 in (
+        ignore (index := __new_102);
+        __old_101
       ))) done);
       if not (!progressed) then ignore ((
-        ignore (let __array_receiver_96 = Obj.magic remaining in let __array_arg_0_97 = fun left right -> HxInt.sub (Obj.obj (HxAnon.get left "declarationRank")) (Obj.obj (HxAnon.get right "declarationRank")) in HxArray.sort __array_receiver_96 __array_arg_0_97);
+        ignore (let __array_receiver_103 = Obj.magic remaining in let __array_arg_0_104 = fun left right -> HxInt.sub (Obj.obj (HxAnon.get left "declarationRank")) (Obj.obj (HxAnon.get right "declarationRank")) in HxArray.sort __array_receiver_103 __array_arg_0_104);
         let _g = ref 0 in (
-          ignore (while !_g < HxArray.length remaining do ignore (let unit = let __array_read_receiver_98 = remaining in let __array_read_index_99 = !_g in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99 in (
-            ignore (let __old_100 = !_g in let __new_101 = HxInt.add __old_100 1 in (
-              ignore (_g := __new_101);
-              __new_101
+          ignore (while !_g < HxArray.length remaining do ignore (let unit = let __array_read_receiver_105 = remaining in let __array_read_index_106 = !_g in HxArray.get (Obj.magic __array_read_receiver_105) __array_read_index_106 in (
+            ignore (let __old_107 = !_g in let __new_108 = HxInt.add __old_107 1 in (
+              ignore (_g := __new_108);
+              __new_108
             ));
-            let __array_receiver_102 = Obj.magic ordered in let __array_arg_0_103 = unit in HxArray.push __array_receiver_102 __array_arg_0_103
+            let __array_receiver_109 = Obj.magic ordered in let __array_arg_0_110 = unit in HxArray.push __array_receiver_109 __array_arg_0_110
           )) done);
           Stdlib.raise (HxRuntime.Hx_break)
         )
@@ -663,56 +663,56 @@ let orderClassUnitsByStaticInitDeps = fun units byFullName startupDeps -> let by
 )
 
 let collectClassUnits = fun program -> let bySimpleName = Obj.magic (HxMap.create_string ()) in let byFullName = Obj.magic (HxMap.create_string ()) in let inheritance = Obj.magic (Backend_js_JsClassInheritancePlan.create (Obj.magic program)) in let runtimeTypes = Obj.magic (Backend_js_JsRuntimeTypePlan.create (Obj.magic program) (Obj.magic inheritance)) in let abstractValues = Obj.magic (Backend_js_JsAbstractValuePlan.create (Obj.magic program) (Obj.magic inheritance)) in let units = Obj.magic (HxArray.create ()) in let typedModules = Obj.magic (MacroExpandedProgram.getTypedModules (Obj.magic program) ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length typedModules do ignore (let typed = Obj.magic (let __array_read_receiver_62 = typedModules in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63) in (
-    ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
-      ignore (_g := __new_65);
-      __new_65
+  ignore (while !_g < HxArray.length typedModules do ignore (let typed = Obj.magic (let __array_read_receiver_69 = typedModules in let __array_read_index_70 = !_g in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70) in (
+    ignore (let __old_71 = !_g in let __new_72 = HxInt.add __old_71 1 in (
+      ignore (_g := __new_72);
+      __new_72
     ));
     let moduleProjection = Obj.magic (TypedModule.getBackendProjection (Obj.magic typed) ()) in let decl = Obj.magic (TypedBackendModuleProjection.getDeclaration (Obj.magic moduleProjection) ()) in (
       ignore (HxModuleDecl.getPackagePath (Obj.magic decl));
-      let mainClass = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let mainClassName = (HxClassDecl.getName (Obj.magic mainClass) : string) in let hasToplevelMain = HxModuleDecl.getHasToplevelMain (Obj.magic decl) in let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendModuleProjection.getClasses (Obj.magic moduleProjection) ()) in while !_g2 < HxArray.length _g1 do ignore (let classProjection = Obj.magic (let __array_read_receiver_66 = _g1 in let __array_read_index_67 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67) in (
-        ignore (let __old_68 = !_g2 in let __new_69 = HxInt.add __old_68 1 in (
-          ignore (_g2 := __new_69);
-          __new_69
+      let mainClass = Obj.magic (HxModuleDecl.getMainClass (Obj.magic decl)) in let mainClassName = (HxClassDecl.getName (Obj.magic mainClass) : string) in let hasToplevelMain = HxModuleDecl.getHasToplevelMain (Obj.magic decl) in let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendModuleProjection.getClasses (Obj.magic moduleProjection) ()) in while !_g2 < HxArray.length _g1 do ignore (let classProjection = Obj.magic (let __array_read_receiver_73 = _g1 in let __array_read_index_74 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_73) __array_read_index_74) in (
+        ignore (let __old_75 = !_g2 in let __new_76 = HxInt.add __old_75 1 in (
+          ignore (_g2 := __new_76);
+          __new_76
         ));
         let cls = Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic classProjection) ()) in let plan = Backend_js_JsClassInheritancePlan.requireClass (Obj.magic inheritance) (Obj.magic classProjection) in let className = (HxClassDecl.getName (Obj.magic cls) : string) in let fullName = (Obj.obj (HxAnon.get plan "fullName") : string) in let jsRef = (Obj.obj (HxAnon.get plan "reference") : string) in (
           ignore (HxMap.set_string (Obj.magic byFullName) (fullName : string) (jsRef : string));
           ignore (if not (HxMap.exists_string (Obj.magic bySimpleName) (className : string)) then ignore (HxMap.set_string (Obj.magic bySimpleName) (className : string) (jsRef : string)) else ());
-          let __array_receiver_70 = Obj.magic units in let __array_arg_0_71 = let __anon_72 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_72 "fullName" (Obj.repr fullName));
-            ignore (HxAnon.set __anon_72 "identity" (Obj.repr (Obj.obj (HxAnon.get plan "identity"))));
-            ignore (HxAnon.set __anon_72 "superIdentity" (Obj.repr (Obj.obj (HxAnon.get plan "superIdentity"))));
-            ignore (HxAnon.set __anon_72 "declarationRank" (Obj.repr (Backend_js_JsClassInheritancePlan.declarationRank (Obj.magic inheritance) (Obj.magic classProjection))));
-            ignore (HxAnon.set __anon_72 "interfaceRefs" (Obj.repr (Backend_js_JsClassInheritancePlan.interfaceReferences (Obj.magic inheritance) (Obj.magic classProjection))));
-            ignore (HxAnon.set __anon_72 "runtimeTypes" (Obj.repr runtimeTypes));
-            ignore (HxAnon.set __anon_72 "abstractValues" (Obj.repr abstractValues));
-            ignore (HxAnon.set __anon_72 "enumDeclarations" (Obj.repr (fun a0 -> Backend_js_JsClassInheritancePlan.requireRuntimeEnum inheritance a0)));
-            ignore (HxAnon.set __anon_72 "receiverPlan" plan);
-            ignore (HxAnon.set __anon_72 "jsRef" (Obj.repr jsRef));
-            ignore (HxAnon.set __anon_72 "externRef" (Obj.repr (Backend_js_JsExternBinding.reference (Obj.magic cls))));
-            ignore (HxAnon.set __anon_72 "usesHostPath" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get plan "usesHostPath"))));
-            ignore (HxAnon.set __anon_72 "decl" (Obj.repr cls));
-            ignore (HxAnon.set __anon_72 "projection" (Obj.repr classProjection));
-            ignore (HxAnon.set __anon_72 "exposeToplevelMain" (HxRuntime.box_bool (hasToplevelMain && (let __string_eq_left_73 = className in let __string_eq_right_74 = mainClassName in HxString.equals __string_eq_left_73 __string_eq_right_74))));
-            __anon_72
-          ) in HxArray.push __array_receiver_70 __array_arg_0_71
+          let __array_receiver_77 = Obj.magic units in let __array_arg_0_78 = let __anon_79 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_79 "fullName" (Obj.repr fullName));
+            ignore (HxAnon.set __anon_79 "identity" (Obj.repr (Obj.obj (HxAnon.get plan "identity"))));
+            ignore (HxAnon.set __anon_79 "superIdentity" (Obj.repr (Obj.obj (HxAnon.get plan "superIdentity"))));
+            ignore (HxAnon.set __anon_79 "declarationRank" (Obj.repr (Backend_js_JsClassInheritancePlan.declarationRank (Obj.magic inheritance) (Obj.magic classProjection))));
+            ignore (HxAnon.set __anon_79 "interfaceRefs" (Obj.repr (Backend_js_JsClassInheritancePlan.interfaceReferences (Obj.magic inheritance) (Obj.magic classProjection))));
+            ignore (HxAnon.set __anon_79 "runtimeTypes" (Obj.repr runtimeTypes));
+            ignore (HxAnon.set __anon_79 "abstractValues" (Obj.repr abstractValues));
+            ignore (HxAnon.set __anon_79 "enumDeclarations" (Obj.repr (fun a0 -> Backend_js_JsClassInheritancePlan.requireRuntimeEnum inheritance a0)));
+            ignore (HxAnon.set __anon_79 "receiverPlan" plan);
+            ignore (HxAnon.set __anon_79 "jsRef" (Obj.repr jsRef));
+            ignore (HxAnon.set __anon_79 "externRef" (Obj.repr (Backend_js_JsExternBinding.reference (Obj.magic cls))));
+            ignore (HxAnon.set __anon_79 "usesHostPath" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get plan "usesHostPath"))));
+            ignore (HxAnon.set __anon_79 "decl" (Obj.repr cls));
+            ignore (HxAnon.set __anon_79 "projection" (Obj.repr classProjection));
+            ignore (HxAnon.set __anon_79 "exposeToplevelMain" (HxRuntime.box_bool (hasToplevelMain && (let __string_eq_left_80 = className in let __string_eq_right_81 = mainClassName in HxString.equals __string_eq_left_80 __string_eq_right_81))));
+            __anon_79
+          ) in HxArray.push __array_receiver_77 __array_arg_0_78
         )
       )) done
     )
   )) done);
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length units do ignore (let unit = let __array_read_receiver_75 = units in let __array_read_index_76 = !_g in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76 in (
-      ignore (let __old_77 = !_g in let __new_78 = HxInt.add __old_77 1 in (
-        ignore (_g := __new_78);
-        __new_78
+    ignore (while !_g < HxArray.length units do ignore (let unit = let __array_read_receiver_82 = units in let __array_read_index_83 = !_g in HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83 in (
+      ignore (let __old_84 = !_g in let __new_85 = HxInt.add __old_84 1 in (
+        ignore (_g := __new_85);
+        __new_85
       ));
       let key = (Obj.obj (HxAnon.get unit "identity") : string) in let value = (Obj.obj (HxAnon.get unit "jsRef") : string) in HxMap.set_string (Obj.magic byFullName) (key : string) (value : string)
     )) done);
-    let units = Obj.magic (orderClassUnitsByStaticInitDeps (Obj.magic units) (Obj.magic byFullName) (Obj.magic (Backend_js_JsClassInitialization.dependencies (Obj.magic program)))) in let __anon_79 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_79 "units" (Obj.repr units));
-      ignore (HxAnon.set __anon_79 "bySimpleName" (Obj.repr bySimpleName));
-      ignore (HxAnon.set __anon_79 "byFullName" (Obj.repr byFullName));
-      __anon_79
+    let units = Obj.magic (orderClassUnitsByStaticInitDeps (Obj.magic units) (Obj.magic byFullName) (Obj.magic (Backend_js_JsClassInitialization.dependencies (Obj.magic program)))) in let __anon_86 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_86 "units" (Obj.repr units));
+      ignore (HxAnon.set __anon_86 "bySimpleName" (Obj.repr bySimpleName));
+      ignore (HxAnon.set __anon_86 "byFullName" (Obj.repr byFullName));
+      __anon_86
     )
   )
 )
@@ -853,39 +853,39 @@ let emitRuntimePrelude = fun writer -> ignore ((
 ))
 
 let shouldSkipStaticFieldEmission = fun (fullName : string) (fieldName : string) -> (try (
-  ignore (if let __string_eq_left_394 = fullName in let __string_eq_right_395 = "haxe.ds.Vector" in HxString.equals __string_eq_left_394 __string_eq_right_395 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_396 = fullName in let __string_eq_right_397 = "StringTools" in HxString.equals __string_eq_left_396 __string_eq_right_397 then let tempResult = ref (false : bool) in (
+  ignore (if let __string_eq_left_417 = fullName in let __string_eq_right_418 = "haxe.ds.Vector" in HxString.equals __string_eq_left_417 __string_eq_right_418 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_419 = fullName in let __string_eq_right_420 = "StringTools" in HxString.equals __string_eq_left_419 __string_eq_right_420 then let tempResult = ref (false : bool) in (
     ignore (match fieldName with
-      | "elen" | "l" | "r" | "slen" -> let __assign_399 = true in (
-        tempResult := __assign_399;
-        __assign_399
+      | "elen" | "l" | "r" | "slen" -> let __assign_422 = true in (
+        tempResult := __assign_422;
+        __assign_422
       )
-      | _ -> let __assign_398 = false in (
-        tempResult := __assign_398;
-        __assign_398
+      | _ -> let __assign_421 = false in (
+        tempResult := __assign_421;
+        __assign_421
       ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_400 -> (Obj.obj __ret_400 : bool) : bool)
+  | HxRuntime.Hx_return __ret_423 -> (Obj.obj __ret_423 : bool) : bool)
 
 let resolveSuperClassRef = fun unit classRefs -> (try (
   ignore (if Obj.obj (HxAnon.get unit "superIdentity") == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let key = (Obj.obj (HxAnon.get unit "superIdentity") : string) in let tempMaybeString = (HxMap.get_string (Obj.magic classRefs) (key : string) : string) in (
-    ignore (if tempMaybeString == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_490 = "JavaScript superclass has no emitted provider: " in let __string_part_491 = HxString.toStdString (Obj.obj (HxAnon.get unit "superIdentity")) in __string_part_490 ^ __string_part_491)) ["Dynamic"] else ());
+    ignore (if tempMaybeString == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_546 = "JavaScript superclass has no emitted provider: " in let __string_part_547 = HxString.toStdString (Obj.obj (HxAnon.get unit "superIdentity")) in __string_part_546 ^ __string_part_547)) ["Dynamic"] else ());
     tempMaybeString
   )
 ) with
-  | HxRuntime.Hx_return __ret_492 -> (Obj.obj __ret_492 : string) : string)
+  | HxRuntime.Hx_return __ret_548 -> (Obj.obj __ret_548 : string) : string)
 
 let emitPrototypeInheritance = fun writer unit classRefs -> ignore (try ignore (let superRef = (resolveSuperClassRef unit (Obj.magic classRefs) : string) in (
   ignore (if superRef == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString superRef) ^ " === \"function\") {" : string));
+  ignore (let __call_arg_0_524 = Obj.magic writer in let __call_arg_1_525 = (("if (typeof " ^ HxString.toStdString superRef) ^ " === \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_524 __call_arg_1_525);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_476 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_477 = ".prototype = Object.create(" in let __string_part_478 = HxString.toStdString superRef in let __string_part_479 = ".prototype);" in ((__string_part_476 ^ __string_part_477) ^ __string_part_478) ^ __string_part_479 : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_480 = "Object.defineProperty(" in let __string_part_481 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_482 = ".prototype, \"constructor\", {value: " in let __string_part_483 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_484 = ", writable: true, configurable: true, enumerable: true});" in (((__string_part_480 ^ __string_part_481) ^ __string_part_482) ^ __string_part_483) ^ __string_part_484 : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_485 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_486 = ".__super__ = " in let __string_part_487 = HxString.toStdString superRef in let __string_part_488 = ";" in ((__string_part_485 ^ __string_part_486) ^ __string_part_487) ^ __string_part_488 : string));
+  ignore (let __call_arg_0_530 = Obj.magic writer in let __call_arg_1_531 = (let __string_part_526 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_527 = ".prototype = Object.create(" in let __string_part_528 = HxString.toStdString superRef in let __string_part_529 = ".prototype);" in ((__string_part_526 ^ __string_part_527) ^ __string_part_528) ^ __string_part_529 : string) in Backend_js_JsWriter.writeln __call_arg_0_530 __call_arg_1_531);
+  ignore (let __call_arg_0_537 = Obj.magic writer in let __call_arg_1_538 = (let __string_part_532 = "Object.defineProperty(" in let __string_part_533 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_534 = ".prototype, \"constructor\", {value: " in let __string_part_535 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_536 = ", writable: true, configurable: true, enumerable: true});" in (((__string_part_532 ^ __string_part_533) ^ __string_part_534) ^ __string_part_535) ^ __string_part_536 : string) in Backend_js_JsWriter.writeln __call_arg_0_537 __call_arg_1_538);
+  ignore (let __call_arg_0_543 = Obj.magic writer in let __call_arg_1_544 = (let __string_part_539 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_540 = ".__super__ = " in let __string_part_541 = HxString.toStdString superRef in let __string_part_542 = ";" in ((__string_part_539 ^ __string_part_540) ^ __string_part_541) ^ __string_part_542 : string) in Backend_js_JsWriter.writeln __call_arg_0_543 __call_arg_1_544);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string)
 )) with
@@ -910,10 +910,10 @@ let isSuperConstructorCall = fun stmt -> let tempResult = ref (false : bool) in 
     | HxStmt.SReturn (_, _) -> 14
     | HxStmt.SExpr (_, _) -> 15
     | HxStmt.STargetScope (_, _, _) -> 16) = 15 then let _g = Obj.magic (match stmt with
-    | HxStmt.SExpr (__enum_param_504, _) -> __enum_param_504
+    | HxStmt.SExpr (__enum_param_560, _) -> __enum_param_560
     | _ -> failwith "Unexpected enum parameter") in (
     ignore (match stmt with
-      | HxStmt.SExpr (_, __enum_param_505) -> __enum_param_505
+      | HxStmt.SExpr (_, __enum_param_561) -> __enum_param_561
       | _ -> failwith "Unexpected enum parameter");
     if (match _g with
       | HxExpr.EParenthesized (_, _) -> 0
@@ -964,13 +964,13 @@ let isSuperConstructorCall = fun stmt -> let tempResult = ref (false : bool) in 
       | HxExpr.ESourceFunction (_, _, _, _) -> 45
       | HxExpr.EPrivateAccess (_, _) -> 46
       | HxExpr.ERegexLiteral (_, _, _) -> 47) = 15 then let _g2 = Obj.magic (match _g with
-      | HxExpr.ECall (__enum_param_506, _, _) -> __enum_param_506
+      | HxExpr.ECall (__enum_param_562, _, _) -> __enum_param_562
       | _ -> failwith "Unexpected enum parameter") in (
       ignore (match _g with
-        | HxExpr.ECall (_, __enum_param_507, _) -> __enum_param_507
+        | HxExpr.ECall (_, __enum_param_563, _) -> __enum_param_563
         | _ -> failwith "Unexpected enum parameter");
       ignore (match _g with
-        | HxExpr.ECall (_, _, __enum_param_508) -> __enum_param_508
+        | HxExpr.ECall (_, _, __enum_param_564) -> __enum_param_564
         | _ -> failwith "Unexpected enum parameter");
       if (match _g2 with
         | HxExpr.EParenthesized (_, _) -> 0
@@ -1020,91 +1020,91 @@ let isSuperConstructorCall = fun stmt -> let tempResult = ref (false : bool) in 
         | HxExpr.ESourceGroup (_, _) -> 44
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
-        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 11 then let __assign_509 = true in (
-        tempResult := __assign_509;
-        __assign_509
-      ) else let __assign_510 = false in (
-        tempResult := __assign_510;
-        __assign_510
+        | HxExpr.ERegexLiteral (_, _, _) -> 47) = 11 then let __assign_565 = true in (
+        tempResult := __assign_565;
+        __assign_565
+      ) else let __assign_566 = false in (
+        tempResult := __assign_566;
+        __assign_566
       )
-    ) else let __assign_511 = false in (
-      tempResult := __assign_511;
-      __assign_511
+    ) else let __assign_567 = false in (
+      tempResult := __assign_567;
+      __assign_567
     )
-  ) else let __assign_512 = false in (
-    tempResult := __assign_512;
-    __assign_512
+  ) else let __assign_568 = false in (
+    tempResult := __assign_568;
+    __assign_568
   ));
   !tempResult
 )
 
 let splitConstructorBody = fun body -> let before = Obj.magic (HxArray.create ()) in let after = Obj.magic (HxArray.create ()) in let sawSuper = ref false in let superCall = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length body do try ignore (let stmt = Obj.magic (let __array_read_receiver_493 = body in let __array_read_index_494 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_493) __array_read_index_494)))) in (
-    ignore (let __old_495 = !_g in let __new_496 = HxInt.add __old_495 1 in (
-      ignore (_g := __new_496);
-      __new_496
+  ignore (while !_g < HxArray.length body do try ignore (let stmt = Obj.magic (let __array_read_receiver_549 = body in let __array_read_index_550 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_549) __array_read_index_550)))) in (
+    ignore (let __old_551 = !_g in let __new_552 = HxInt.add __old_551 1 in (
+      ignore (_g := __new_552);
+      __new_552
     ));
     ignore (if not (!sawSuper) && isSuperConstructorCall (Obj.magic stmt) then ignore ((
-      ignore (let __assign_497 = true in (
-        sawSuper := __assign_497;
-        __assign_497
+      ignore (let __assign_553 = true in (
+        sawSuper := __assign_553;
+        __assign_553
       ));
-      ignore (let __assign_498 = Obj.magic (Obj.repr stmt) in (
-        superCall := __assign_498;
-        __assign_498
+      ignore (let __assign_554 = Obj.magic (Obj.repr stmt) in (
+        superCall := __assign_554;
+        __assign_554
       ));
       Stdlib.raise (HxRuntime.Hx_continue)
     )) else ());
-    if !sawSuper then ignore (let __array_receiver_499 = Obj.magic after in let __array_arg_0_500 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic stmt))) in HxArray.push __array_receiver_499 __array_arg_0_500) else ignore (let __array_receiver_501 = Obj.magic before in let __array_arg_0_502 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic stmt))) in HxArray.push __array_receiver_501 __array_arg_0_502)
+    if !sawSuper then ignore (let __array_receiver_555 = Obj.magic after in let __array_arg_0_556 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic stmt))) in HxArray.push __array_receiver_555 __array_arg_0_556) else ignore (let __array_receiver_557 = Obj.magic before in let __array_arg_0_558 = Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic stmt))) in HxArray.push __array_receiver_557 __array_arg_0_558)
   )) with
     | HxRuntime.Hx_continue -> () done);
-  let __anon_503 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_503 "beforeSuper" (Obj.repr before));
-    ignore (HxAnon.set __anon_503 "afterSuper" (Obj.repr after));
-    ignore (HxAnon.set __anon_503 "sawSuper" (HxRuntime.box_bool (!sawSuper)));
-    ignore (HxAnon.set __anon_503 "superCall" (HxEnum.box_if_needed "HxStmt" (Obj.magic (!superCall))));
-    __anon_503
+  let __anon_559 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_559 "beforeSuper" (Obj.repr before));
+    ignore (HxAnon.set __anon_559 "afterSuper" (Obj.repr after));
+    ignore (HxAnon.set __anon_559 "sawSuper" (HxRuntime.box_bool (!sawSuper)));
+    ignore (HxAnon.set __anon_559 "superCall" (HxEnum.box_if_needed "HxStmt" (Obj.magic (!superCall))));
+    __anon_559
   )
 )
 
-let emitConstructorStatements = fun writer stmts scope fullName -> ignore (try ignore (let _g = ref 0 in while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_524 = stmts in let __array_read_index_525 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_524) __array_read_index_525)))) in (
-  ignore (let __old_526 = !_g in let __new_527 = HxInt.add __old_526 1 in (
-    ignore (_g := __new_527);
-    __new_527
+let emitConstructorStatements = fun writer stmts scope fullName -> ignore (try ignore (let _g = ref 0 in while !_g < HxArray.length stmts do ignore (let stmt = Obj.magic (let __array_read_receiver_580 = stmts in let __array_read_index_581 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_580) __array_read_index_581)))) in (
+  ignore (let __old_582 = !_g in let __new_583 = HxInt.add __old_582 1 in (
+    ignore (_g := __new_583);
+    __new_583
   ));
   Backend_js_JsStmtEmitter.emitStmt (Obj.magic writer) (Obj.magic stmt) (Obj.magic scope)
 )) done) with
   | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
   | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-  | HxRuntime.Hx_return __ret_517 -> Stdlib.raise (HxRuntime.Hx_return __ret_517)
+  | HxRuntime.Hx_return __ret_573 -> Stdlib.raise (HxRuntime.Hx_return __ret_573)
   | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-  | HxRuntime.Hx_exception (__exn_v_518, __exn_tags_519) -> let __exn_is_value_exn_520 = HxRuntime.tags_has __exn_tags_519 "haxe.ValueException" in let __exn_unwrapped_v_521 = if __exn_is_value_exn_520 then (Obj.obj __exn_v_518 : Haxe_ValueException.t).value else __exn_v_518 in let __exn_unwrapped_tags_522 = if __exn_is_value_exn_520 then HxType.tags_for_value __exn_unwrapped_v_521 else __exn_tags_519 in if HxRuntime.tags_has __exn_unwrapped_tags_522 "String" then let e = (Obj.obj __exn_unwrapped_v_521 : string) in (
+  | HxRuntime.Hx_exception (__exn_v_574, __exn_tags_575) -> let __exn_is_value_exn_576 = HxRuntime.tags_has __exn_tags_575 "haxe.ValueException" in let __exn_unwrapped_v_577 = if __exn_is_value_exn_576 then (Obj.obj __exn_v_574 : Haxe_ValueException.t).value else __exn_v_574 in let __exn_unwrapped_tags_578 = if __exn_is_value_exn_576 then HxType.tags_for_value __exn_unwrapped_v_577 else __exn_tags_575 in if HxRuntime.tags_has __exn_unwrapped_tags_578 "String" then let e = (Obj.obj __exn_unwrapped_v_577 : string) in (
     ignore e;
     HxType.hx_throw_typed_rtti (Obj.repr (((HxString.toStdString e ^ " in ") ^ HxString.toStdString fullName) ^ ".new (constructor body)")) ["Dynamic"]
-  ) else if true then let error = (if HxRuntime.tags_has __exn_tags_519 "haxe.Exception" then Obj.obj __exn_v_518 else Obj.magic (Haxe_ValueException.create __exn_v_518 (Obj.magic (HxRuntime.hx_null)) __exn_v_518) : Haxe_Exception.t) in (
+  ) else if true then let error = (if HxRuntime.tags_has __exn_tags_575 "haxe.Exception" then Obj.obj __exn_v_574 else Obj.magic (Haxe_ValueException.create __exn_v_574 (Obj.magic (HxRuntime.hx_null)) __exn_v_574) : Haxe_Exception.t) in (
     ignore error;
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_513 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_514 = " in " in let __string_part_515 = HxString.toStdString fullName in let __string_part_516 = ".new (constructor body)" in ((__string_part_513 ^ __string_part_514) ^ __string_part_515) ^ __string_part_516)) ["Dynamic"]
-  ) else HxRuntime.hx_throw_typed __exn_v_518 __exn_tags_519
-  | __exn_523 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_523) : string) in (
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_569 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_570 = " in " in let __string_part_571 = HxString.toStdString fullName in let __string_part_572 = ".new (constructor body)" in ((__string_part_569 ^ __string_part_570) ^ __string_part_571) ^ __string_part_572)) ["Dynamic"]
+  ) else HxRuntime.hx_throw_typed __exn_v_574 __exn_tags_575
+  | __exn_579 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_579) : string) in (
     ignore e;
     HxType.hx_throw_typed_rtti (Obj.repr (((HxString.toStdString e ^ " in ") ^ HxString.toStdString fullName) ^ ".new (constructor body)")) ["Dynamic"]
-  ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_523) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_523) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_523)) : Haxe_Exception.t) in (
+  ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_579) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_579) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_579)) : Haxe_Exception.t) in (
     ignore error;
-    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_513 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_514 = " in " in let __string_part_515 = HxString.toStdString fullName in let __string_part_516 = ".new (constructor body)" in ((__string_part_513 ^ __string_part_514) ^ __string_part_515) ^ __string_part_516)) ["Dynamic"]
-  ) else Stdlib.raise (__exn_523))
+    HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_569 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_570 = " in " in let __string_part_571 = HxString.toStdString fullName in let __string_part_572 = ".new (constructor body)" in ((__string_part_569 ^ __string_part_570) ^ __string_part_571) ^ __string_part_572)) ["Dynamic"]
+  ) else Stdlib.raise (__exn_579))
 
-let emitSysIoProcessConstructorBody = fun writer params -> ignore (let cmd = (let __array_read_receiver_577 = params in let __array_read_index_578 = 0 in HxArray.get (Obj.magic __array_read_receiver_577) __array_read_index_578 : string) in let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if HxArray.length params >= 2 then let __assign_579 = (let __array_read_receiver_580 = params in let __array_read_index_581 = 1 in HxArray.get (Obj.magic __array_read_receiver_580) __array_read_index_581 : string) in (
-    tempString := __assign_579;
-    __assign_579
-  ) else let __assign_582 = ("null" : string) in (
-    tempString := __assign_582;
-    __assign_582
+let emitSysIoProcessConstructorBody = fun writer params -> ignore (let cmd = (let __array_read_receiver_649 = params in let __array_read_index_650 = 0 in HxArray.get (Obj.magic __array_read_receiver_649) __array_read_index_650 : string) in let tempString = ref (HxString.hx_null_string : string) in (
+  ignore (if HxArray.length params >= 2 then let __assign_651 = (let __array_read_receiver_652 = params in let __array_read_index_653 = 1 in HxArray.get (Obj.magic __array_read_receiver_652) __array_read_index_653 : string) in (
+    tempString := __assign_651;
+    __assign_651
+  ) else let __assign_654 = ("null" : string) in (
+    tempString := __assign_654;
+    __assign_654
   ));
   let args = (!tempString : string) in (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_child_process = require(\"child_process\");" : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_args = Array.isArray(" ^ HxString.toStdString args) ^ ") ? ") ^ HxString.toStdString args) ^ ".map(function(__hx_arg) { return String(__hx_arg); }) : [];" : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_result = __hx_child_process.spawnSync(String(" ^ HxString.toStdString cmd) ^ "), __hx_args, { encoding: \"utf8\" });" : string));
+    ignore (let __call_arg_0_655 = Obj.magic writer in let __call_arg_1_656 = (((("var __hx_args = Array.isArray(" ^ HxString.toStdString args) ^ ") ? ") ^ HxString.toStdString args) ^ ".map(function(__hx_arg) { return String(__hx_arg); }) : [];" : string) in Backend_js_JsWriter.writeln __call_arg_0_655 __call_arg_1_656);
+    ignore (let __call_arg_0_657 = Obj.magic writer in let __call_arg_1_658 = (("var __hx_result = __hx_child_process.spawnSync(String(" ^ HxString.toStdString cmd) ^ "), __hx_args, { encoding: \"utf8\" });" : string) in Backend_js_JsWriter.writeln __call_arg_0_657 __call_arg_1_658);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.__hx_process_result = __hx_result;" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("function __hx_pipe(__hx_value) {" : string));
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -1141,32 +1141,32 @@ let emitSysIoProcessConstructorBody = fun writer params -> ignore (let cmd = (le
 ))
 
 let emitKnownConstructorBody = fun writer fullName params -> (try (
-  ignore (if let __string_eq_left_528 = fullName in let __string_eq_right_529 = "Date" in HxString.equals __string_eq_left_528 __string_eq_right_529 then (
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_530 = "return new Date(" in let __string_part_531 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_532 = ");" in (__string_part_530 ^ __string_part_531) ^ __string_part_532 : string));
+  ignore (if let __string_eq_left_584 = fullName in let __string_eq_right_585 = "Date" in HxString.equals __string_eq_left_584 __string_eq_right_585 then (
+    ignore (let __call_arg_0_589 = Obj.magic writer in let __call_arg_1_590 = (let __string_part_586 = "return new Date(" in let __string_part_587 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_588 = ");" in (__string_part_586 ^ __string_part_587) ^ __string_part_588 : string) in Backend_js_JsWriter.writeln __call_arg_0_589 __call_arg_1_590);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_533 = fullName in let __string_eq_right_534 = "sys.io.Process" in HxString.equals __string_eq_left_533 __string_eq_right_534 then (
+  ignore (if let __string_eq_left_591 = fullName in let __string_eq_right_592 = "sys.io.Process" in HxString.equals __string_eq_left_591 __string_eq_right_592 then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     ignore (emitSysIoProcessConstructorBody (Obj.magic writer) (Obj.magic params));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_535 = fullName in let __string_eq_right_536 = "haxe.io.Bytes" in HxString.equals __string_eq_left_535 __string_eq_right_536 then (
+  ignore (if let __string_eq_left_593 = fullName in let __string_eq_right_594 = "haxe.io.Bytes" in HxString.equals __string_eq_left_593 __string_eq_right_594 then (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_541 = "this.length = " in let __string_part_542 = HxString.toStdString (let __array_read_receiver_537 = params in let __array_read_index_538 = 0 in HxArray.get (Obj.magic __array_read_receiver_537) __array_read_index_538) in let __string_part_543 = " == null ? 0 : (" in let __string_part_544 = HxString.toStdString (let __array_read_receiver_539 = params in let __array_read_index_540 = 0 in HxArray.get (Obj.magic __array_read_receiver_539) __array_read_index_540) in let __string_part_545 = " | 0);" in (((__string_part_541 ^ __string_part_542) ^ __string_part_543) ^ __string_part_544) ^ __string_part_545 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_550 = "this.b = " in let __string_part_551 = HxString.toStdString (let __array_read_receiver_546 = params in let __array_read_index_547 = 1 in HxArray.get (Obj.magic __array_read_receiver_546) __array_read_index_547) in let __string_part_552 = " == null ? [] : " in let __string_part_553 = HxString.toStdString (let __array_read_receiver_548 = params in let __array_read_index_549 = 1 in HxArray.get (Obj.magic __array_read_receiver_548) __array_read_index_549) in let __string_part_554 = ";" in (((__string_part_550 ^ __string_part_551) ^ __string_part_552) ^ __string_part_553) ^ __string_part_554 : string));
+    ignore (let __call_arg_0_604 = Obj.magic writer in let __call_arg_1_605 = (let __string_part_599 = "this.length = " in let __string_part_600 = HxString.toStdString (let __array_read_receiver_595 = params in let __array_read_index_596 = 0 in HxArray.get (Obj.magic __array_read_receiver_595) __array_read_index_596) in let __string_part_601 = " == null ? 0 : (" in let __string_part_602 = HxString.toStdString (let __array_read_receiver_597 = params in let __array_read_index_598 = 0 in HxArray.get (Obj.magic __array_read_receiver_597) __array_read_index_598) in let __string_part_603 = " | 0);" in (((__string_part_599 ^ __string_part_600) ^ __string_part_601) ^ __string_part_602) ^ __string_part_603 : string) in Backend_js_JsWriter.writeln __call_arg_0_604 __call_arg_1_605);
+    ignore (let __call_arg_0_615 = Obj.magic writer in let __call_arg_1_616 = (let __string_part_610 = "this.b = " in let __string_part_611 = HxString.toStdString (let __array_read_receiver_606 = params in let __array_read_index_607 = 1 in HxArray.get (Obj.magic __array_read_receiver_606) __array_read_index_607) in let __string_part_612 = " == null ? [] : " in let __string_part_613 = HxString.toStdString (let __array_read_receiver_608 = params in let __array_read_index_609 = 1 in HxArray.get (Obj.magic __array_read_receiver_608) __array_read_index_609) in let __string_part_614 = ";" in (((__string_part_610 ^ __string_part_611) ^ __string_part_612) ^ __string_part_613) ^ __string_part_614 : string) in Backend_js_JsWriter.writeln __call_arg_0_615 __call_arg_1_616);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_555 = fullName in let __string_eq_right_556 = "haxe.Template" in HxString.equals __string_eq_left_555 __string_eq_right_556 then (
+  ignore (if let __string_eq_left_617 = fullName in let __string_eq_right_618 = "haxe.Template" in HxString.equals __string_eq_left_617 __string_eq_right_618 then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_561 = "this.__hx_template = " in let __string_part_562 = HxString.toStdString (let __array_read_receiver_557 = params in let __array_read_index_558 = 0 in HxArray.get (Obj.magic __array_read_receiver_557) __array_read_index_558) in let __string_part_563 = " == null ? \"\" : String(" in let __string_part_564 = HxString.toStdString (let __array_read_receiver_559 = params in let __array_read_index_560 = 0 in HxArray.get (Obj.magic __array_read_receiver_559) __array_read_index_560) in let __string_part_565 = ");" in (((__string_part_561 ^ __string_part_562) ^ __string_part_563) ^ __string_part_564) ^ __string_part_565 : string));
+    ignore (let __call_arg_0_628 = Obj.magic writer in let __call_arg_1_629 = (let __string_part_623 = "this.__hx_template = " in let __string_part_624 = HxString.toStdString (let __array_read_receiver_619 = params in let __array_read_index_620 = 0 in HxArray.get (Obj.magic __array_read_receiver_619) __array_read_index_620) in let __string_part_625 = " == null ? \"\" : String(" in let __string_part_626 = HxString.toStdString (let __array_read_receiver_621 = params in let __array_read_index_622 = 0 in HxArray.get (Obj.magic __array_read_receiver_621) __array_read_index_622) in let __string_part_627 = ");" in (((__string_part_623 ^ __string_part_624) ^ __string_part_625) ^ __string_part_626) ^ __string_part_627 : string) in Backend_js_JsWriter.writeln __call_arg_0_628 __call_arg_1_629);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_566 = fullName in let __string_eq_right_567 = "utest.ui.text.PrintReport" in HxString.equals __string_eq_left_566 __string_eq_right_567 then (
+  ignore (if let __string_eq_left_630 = fullName in let __string_eq_right_631 = "utest.ui.text.PrintReport" in HxString.equals __string_eq_left_630 __string_eq_right_631 then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let baseRef = let __call_arg_0_568 = "utest.ui.text.PlainTextReport" in Backend_js_JsNameMangler.classVarName __call_arg_0_568 in let selfRef = let __call_arg_0_569 = fullName in Backend_js_JsNameMangler.classVarName __call_arg_0_569 in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString baseRef) ^ " === \"function\") {" : string));
+    let baseRef = let __call_arg_0_632 = "utest.ui.text.PlainTextReport" in Backend_js_JsNameMangler.classVarName __call_arg_0_632 in let selfRef = let __call_arg_0_633 = fullName in Backend_js_JsNameMangler.classVarName __call_arg_0_633 in (
+      ignore (let __call_arg_0_634 = Obj.magic writer in let __call_arg_1_635 = (("if (typeof " ^ HxString.toStdString baseRef) ^ " === \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_634 __call_arg_1_635);
       ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_base_proto = " ^ HxString.toStdString baseRef) ^ ".prototype;" : string));
+      ignore (let __call_arg_0_636 = Obj.magic writer in let __call_arg_1_637 = (("var __hx_base_proto = " ^ HxString.toStdString baseRef) ^ ".prototype;" : string) in Backend_js_JsWriter.writeln __call_arg_0_636 __call_arg_1_637);
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_base_proto != null) {" : string));
       ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_key in __hx_base_proto) {" : string));
@@ -1176,8 +1176,8 @@ let emitKnownConstructorBody = fun writer fullName params -> (try (
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
       ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_572 = HxString.toStdString baseRef in let __string_part_573 = ".call(this, " in let __string_part_574 = HxString.toStdString (let __array_read_receiver_570 = params in let __array_read_index_571 = 0 in HxArray.get (Obj.magic __array_read_receiver_570) __array_read_index_571) in let __string_part_575 = ", (this._handler != null && typeof this._handler.bind === \"function\" ? this._handler.bind(this) : this._handler));" in ((__string_part_572 ^ __string_part_573) ^ __string_part_574) ^ __string_part_575 : string));
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("this.__class__ = " ^ HxString.toStdString selfRef) ^ ";" : string));
+      ignore (let __call_arg_0_644 = Obj.magic writer in let __call_arg_1_645 = (let __string_part_640 = HxString.toStdString baseRef in let __string_part_641 = ".call(this, " in let __string_part_642 = HxString.toStdString (let __array_read_receiver_638 = params in let __array_read_index_639 = 0 in HxArray.get (Obj.magic __array_read_receiver_638) __array_read_index_639) in let __string_part_643 = ", (this._handler != null && typeof this._handler.bind === \"function\" ? this._handler.bind(this) : this._handler));" in ((__string_part_640 ^ __string_part_641) ^ __string_part_642) ^ __string_part_643 : string) in Backend_js_JsWriter.writeln __call_arg_0_644 __call_arg_1_645);
+      ignore (let __call_arg_0_646 = Obj.magic writer in let __call_arg_1_647 = (("this.__class__ = " ^ HxString.toStdString selfRef) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_646 __call_arg_1_647);
       ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.newline = \"\\n\";" : string));
@@ -1187,34 +1187,34 @@ let emitKnownConstructorBody = fun writer fullName params -> (try (
   ) else ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_576 -> (Obj.obj __ret_576 : bool) : bool)
+  | HxRuntime.Hx_return __ret_648 -> (Obj.obj __ret_648 : bool) : bool)
 
 let operatorAliasForFunction = fun fn -> (try let metadata = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic fn)) in (
   ignore (if metadata == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length metadata do ignore (let meta = (let __array_read_receiver_623 = metadata in let __array_read_index_624 = !_g in HxArray.get (Obj.magic __array_read_receiver_623) __array_read_index_624 : string) in (
-      ignore (let __old_625 = !_g in let __new_626 = HxInt.add __old_625 1 in (
-        ignore (_g := __new_626);
-        __new_626
+    ignore (while !_g < HxArray.length metadata do ignore (let meta = (let __array_read_receiver_714 = metadata in let __array_read_index_715 = !_g in HxArray.get (Obj.magic __array_read_receiver_714) __array_read_index_715 : string) in (
+      ignore (let __old_716 = !_g in let __new_717 = HxInt.add __old_716 1 in (
+        ignore (_g := __new_717);
+        __new_717
       ));
       let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if meta == HxString.hx_null_string then let __assign_627 = ("" : string) in (
-          tempString := __assign_627;
-          __assign_627
-        ) else let __assign_628 = (meta : string) in (
-          tempString := __assign_628;
-          __assign_628
+        ignore (if meta == HxString.hx_null_string then let __assign_718 = ("" : string) in (
+          tempString := __assign_718;
+          __assign_718
+        ) else let __assign_719 = (meta : string) in (
+          tempString := __assign_719;
+          __assign_719
         ));
-        let normalized = let __call_arg_0_629 = !tempString in let __call_arg_1_630 = " " in let __call_arg_2_631 = "" in StringTools.replace __call_arg_0_629 __call_arg_1_630 __call_arg_2_631 in (
-          ignore (if (let __string_receiver_632 = normalized in let __string_argument_0_633 = "op(A+B)" in HxString.indexOf __string_receiver_632 __string_argument_0_633 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "__hx_op_add")) else ());
-          ignore (if (let __string_receiver_634 = normalized in let __string_argument_0_635 = "op(A+=B)" in HxString.indexOf __string_receiver_634 __string_argument_0_635 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "__hx_op_addAssign")) else ());
-          if (let __string_receiver_636 = normalized in let __string_argument_0_637 = "op([])" in HxString.indexOf __string_receiver_636 __string_argument_0_637 0) >= 0 then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if HxArray.length (HxFunctionDecl.getArgs (Obj.magic fn)) >= 2 then let __assign_638 = Obj.magic ("__hx_op_write" : string) in (
-              tempResult := __assign_638;
-              __assign_638
-            ) else let __assign_639 = Obj.magic ("__hx_op_read" : string) in (
-              tempResult := __assign_639;
-              __assign_639
+        let normalized = let __call_arg_0_720 = !tempString in let __call_arg_1_721 = " " in let __call_arg_2_722 = "" in StringTools.replace __call_arg_0_720 __call_arg_1_721 __call_arg_2_722 in (
+          ignore (if (let __string_receiver_723 = normalized in let __string_argument_0_724 = "op(A+B)" in HxString.indexOf __string_receiver_723 __string_argument_0_724 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "__hx_op_add")) else ());
+          ignore (if (let __string_receiver_725 = normalized in let __string_argument_0_726 = "op(A+=B)" in HxString.indexOf __string_receiver_725 __string_argument_0_726 0) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "__hx_op_addAssign")) else ());
+          if (let __string_receiver_727 = normalized in let __string_argument_0_728 = "op([])" in HxString.indexOf __string_receiver_727 __string_argument_0_728 0) >= 0 then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+            ignore (if HxArray.length (HxFunctionDecl.getArgs (Obj.magic fn)) >= 2 then let __assign_729 = Obj.magic ("__hx_op_write" : string) in (
+              tempResult := __assign_729;
+              __assign_729
+            ) else let __assign_730 = Obj.magic ("__hx_op_read" : string) in (
+              tempResult := __assign_730;
+              __assign_730
             ));
             Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
           ) else ()
@@ -1224,74 +1224,74 @@ let operatorAliasForFunction = fun fn -> (try let metadata = Obj.magic (HxFuncti
     Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_640 -> (Obj.obj __ret_640 : string) : string)
+  | HxRuntime.Hx_return __ret_731 -> (Obj.obj __ret_731 : string) : string)
 
 let emitOperatorMethodAlias = fun writer jsRef fn -> ignore (try ignore (let alias = (operatorAliasForFunction (Obj.magic fn) : string) in (
   ignore (if alias == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let suffix = let __call_arg_0_621 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_621 in Backend_js_JsWriter.writeln (Obj.magic writer) (((((((HxString.toStdString jsRef ^ ".prototype.") ^ HxString.toStdString alias) ^ " = ") ^ HxString.toStdString jsRef) ^ ".prototype") ^ HxString.toStdString suffix) ^ ";" : string)
+  let suffix = let __call_arg_0_710 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_710 in let __call_arg_0_711 = Obj.magic writer in let __call_arg_1_712 = (((((((HxString.toStdString jsRef ^ ".prototype.") ^ HxString.toStdString alias) ^ " = ") ^ HxString.toStdString jsRef) ^ ".prototype") ^ HxString.toStdString suffix) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_711 __call_arg_1_712
 )) with
   | HxRuntime.Hx_return_void -> ())
 
 let hasInstanceFieldInitializers = fun decl -> (try let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic decl)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_643 = _g1 in let __array_read_index_644 = !_g in HxArray.get (Obj.magic __array_read_receiver_643) __array_read_index_644) in (
-    ignore (let __old_645 = !_g in let __new_646 = HxInt.add __old_645 1 in (
-      ignore (_g := __new_646);
-      __new_646
+  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_734 = _g1 in let __array_read_index_735 = !_g in HxArray.get (Obj.magic __array_read_receiver_734) __array_read_index_735) in (
+    ignore (let __old_736 = !_g in let __new_737 = HxInt.add __old_736 1 in (
+      ignore (_g := __new_737);
+      __new_737
     ));
     if not (HxFieldDecl.getIsStatic (Obj.magic field)) && HxFieldDecl.getInit (Obj.magic field) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_647 -> (Obj.obj __ret_647 : bool) : bool)
+  | HxRuntime.Hx_return __ret_738 -> (Obj.obj __ret_738 : bool) : bool)
 
-let emitInstanceFieldInitializers = fun writer unit scope -> ignore (let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_648 = _g1 in let __array_read_index_649 = !_g in HxArray.get (Obj.magic __array_read_receiver_648) __array_read_index_649) in (
-  ignore (let __old_650 = !_g in let __new_651 = HxInt.add __old_650 1 in (
-    ignore (_g := __new_651);
-    __new_651
+let emitInstanceFieldInitializers = fun writer unit scope -> ignore (let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_739 = _g1 in let __array_read_index_740 = !_g in HxArray.get (Obj.magic __array_read_receiver_739) __array_read_index_740) in (
+  ignore (let __old_741 = !_g in let __new_742 = HxInt.add __old_741 1 in (
+    ignore (_g := __new_742);
+    __new_742
   ));
   ignore (if HxFieldDecl.getIsStatic (Obj.magic field) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-  let fieldRef = let __string_part_653 = "this" in let __string_part_654 = HxString.toStdString (let __call_arg_0_652 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_652) in __string_part_653 ^ __string_part_654 in let init = HxFieldDecl.getInit (Obj.magic field) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_655 = Obj.magic ("null" : string) in (
-      tempMaybeString := __assign_655;
-      __assign_655
-    ) else try let __assign_675 = Obj.magic (Backend_js_JsFieldInitializerEmitter.emit (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) (Obj.magic field) (Obj.magic scope) (Backend_js_JsRuntimeTypePlan.forInitializer (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic field)) : string) in (
-      tempMaybeString := __assign_675;
-      __assign_675
+  let fieldRef = let __string_part_744 = "this" in let __string_part_745 = HxString.toStdString (let __call_arg_0_743 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_743) in __string_part_744 ^ __string_part_745 in let init = HxFieldDecl.getInit (Obj.magic field) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_746 = Obj.magic ("null" : string) in (
+      tempMaybeString := __assign_746;
+      __assign_746
+    ) else try let __assign_766 = Obj.magic (Backend_js_JsFieldInitializerEmitter.emit (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) (Obj.magic field) (Obj.magic scope) (Backend_js_JsRuntimeTypePlan.forInitializer (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic field)) : string) in (
+      tempMaybeString := __assign_766;
+      __assign_766
     ) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-      | HxRuntime.Hx_return __ret_668 -> Stdlib.raise (HxRuntime.Hx_return __ret_668)
+      | HxRuntime.Hx_return __ret_759 -> Stdlib.raise (HxRuntime.Hx_return __ret_759)
       | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-      | HxRuntime.Hx_exception (__exn_v_669, __exn_tags_670) -> let __exn_is_value_exn_671 = HxRuntime.tags_has __exn_tags_670 "haxe.ValueException" in let __exn_unwrapped_v_672 = if __exn_is_value_exn_671 then (Obj.obj __exn_v_669 : Haxe_ValueException.t).value else __exn_v_669 in let __exn_unwrapped_tags_673 = if __exn_is_value_exn_671 then HxType.tags_for_value __exn_unwrapped_v_672 else __exn_tags_670 in if HxRuntime.tags_has __exn_unwrapped_tags_673 "String" then let e = (Obj.obj __exn_unwrapped_v_672 : string) in (
+      | HxRuntime.Hx_exception (__exn_v_760, __exn_tags_761) -> let __exn_is_value_exn_762 = HxRuntime.tags_has __exn_tags_761 "haxe.ValueException" in let __exn_unwrapped_v_763 = if __exn_is_value_exn_762 then (Obj.obj __exn_v_760 : Haxe_ValueException.t).value else __exn_v_760 in let __exn_unwrapped_tags_764 = if __exn_is_value_exn_762 then HxType.tags_for_value __exn_unwrapped_v_763 else __exn_tags_761 in if HxRuntime.tags_has __exn_unwrapped_tags_764 "String" then let e = (Obj.obj __exn_unwrapped_v_763 : string) in (
         ignore e;
-        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_656 = HxString.toStdString e in let __string_part_657 = " in " in let __string_part_658 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_659 = "." in let __string_part_660 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_661 = " (instance field init)" in ((((__string_part_656 ^ __string_part_657) ^ __string_part_658) ^ __string_part_659) ^ __string_part_660) ^ __string_part_661)) ["Dynamic"]
-      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_670 "haxe.Exception" then Obj.obj __exn_v_669 else Obj.magic (Haxe_ValueException.create __exn_v_669 (Obj.magic (HxRuntime.hx_null)) __exn_v_669) : Haxe_Exception.t) in (
+        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_747 = HxString.toStdString e in let __string_part_748 = " in " in let __string_part_749 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_750 = "." in let __string_part_751 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_752 = " (instance field init)" in ((((__string_part_747 ^ __string_part_748) ^ __string_part_749) ^ __string_part_750) ^ __string_part_751) ^ __string_part_752)) ["Dynamic"]
+      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_761 "haxe.Exception" then Obj.obj __exn_v_760 else Obj.magic (Haxe_ValueException.create __exn_v_760 (Obj.magic (HxRuntime.hx_null)) __exn_v_760) : Haxe_Exception.t) in (
         ignore error;
-        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_662 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_663 = " in " in let __string_part_664 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_665 = "." in let __string_part_666 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_667 = " (instance field init)" in ((((__string_part_662 ^ __string_part_663) ^ __string_part_664) ^ __string_part_665) ^ __string_part_666) ^ __string_part_667)) ["Dynamic"]
-      ) else HxRuntime.hx_throw_typed __exn_v_669 __exn_tags_670
-      | __exn_674 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_674) : string) in (
+        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_753 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_754 = " in " in let __string_part_755 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_756 = "." in let __string_part_757 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_758 = " (instance field init)" in ((((__string_part_753 ^ __string_part_754) ^ __string_part_755) ^ __string_part_756) ^ __string_part_757) ^ __string_part_758)) ["Dynamic"]
+      ) else HxRuntime.hx_throw_typed __exn_v_760 __exn_tags_761
+      | __exn_765 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_765) : string) in (
         ignore e;
-        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_656 = HxString.toStdString e in let __string_part_657 = " in " in let __string_part_658 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_659 = "." in let __string_part_660 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_661 = " (instance field init)" in ((((__string_part_656 ^ __string_part_657) ^ __string_part_658) ^ __string_part_659) ^ __string_part_660) ^ __string_part_661)) ["Dynamic"]
-      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_674) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_674) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_674)) : Haxe_Exception.t) in (
+        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_747 = HxString.toStdString e in let __string_part_748 = " in " in let __string_part_749 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_750 = "." in let __string_part_751 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_752 = " (instance field init)" in ((((__string_part_747 ^ __string_part_748) ^ __string_part_749) ^ __string_part_750) ^ __string_part_751) ^ __string_part_752)) ["Dynamic"]
+      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_765) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_765) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_765)) : Haxe_Exception.t) in (
         ignore error;
-        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_662 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_663 = " in " in let __string_part_664 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_665 = "." in let __string_part_666 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_667 = " (instance field init)" in ((((__string_part_662 ^ __string_part_663) ^ __string_part_664) ^ __string_part_665) ^ __string_part_666) ^ __string_part_667)) ["Dynamic"]
-      ) else Stdlib.raise (__exn_674));
-    let value = (!tempMaybeString : string) in if value != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString fieldRef ^ " = ") ^ HxString.toStdString value) ^ ";" : string)) else ()
+        HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_753 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_754 = " in " in let __string_part_755 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_756 = "." in let __string_part_757 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_758 = " (instance field init)" in ((((__string_part_753 ^ __string_part_754) ^ __string_part_755) ^ __string_part_756) ^ __string_part_757) ^ __string_part_758)) ["Dynamic"]
+      ) else Stdlib.raise (__exn_765));
+    let value = (!tempMaybeString : string) in if value != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_767 = Obj.magic writer in let __call_arg_1_768 = (((HxString.toStdString fieldRef ^ " = ") ^ HxString.toStdString value) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_767 __call_arg_1_768) else ()
   )
 )) with
   | HxRuntime.Hx_continue -> () done)
 
 let findConstructor = fun decl -> (try let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic decl)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_676 = _g1 in let __array_read_index_677 = !_g in HxArray.get (Obj.magic __array_read_receiver_676) __array_read_index_677) in (
-    ignore (let __old_678 = !_g in let __new_679 = HxInt.add __old_678 1 in (
-      ignore (_g := __new_679);
-      __new_679
+  ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_769 = _g1 in let __array_read_index_770 = !_g in HxArray.get (Obj.magic __array_read_receiver_769) __array_read_index_770) in (
+    ignore (let __old_771 = !_g in let __new_772 = HxInt.add __old_771 1 in (
+      ignore (_g := __new_772);
+      __new_772
     ));
-    if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) && (let __string_eq_left_680 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_681 = "new" in HxString.equals __string_eq_left_680 __string_eq_right_681) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fn)) else ()
+    if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) && (let __string_eq_left_773 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_774 = "new" in HxString.equals __string_eq_left_773 __string_eq_right_774) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fn)) else ()
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_682 -> (Obj.obj __ret_682 : HxFunctionDecl.t) : HxFunctionDecl.t)
+  | HxRuntime.Hx_return __ret_775 -> (Obj.obj __ret_775 : HxFunctionDecl.t) : HxFunctionDecl.t)
 
 let needsExtractedConstructorMarker = fun unit -> (try (
   ignore (if hasInstanceFieldInitializers (Obj.magic (Obj.obj (HxAnon.get unit "decl"))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -1303,7 +1303,7 @@ let needsExtractedConstructorMarker = fun unit -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_641 -> (Obj.obj __ret_641 : bool) : bool)
+  | HxRuntime.Hx_return __ret_732 -> (Obj.obj __ret_732 : bool) : bool)
 
 let needsSkipConstructorMarker = fun unit classRefs -> (
   ignore classRefs;
@@ -1314,123 +1314,123 @@ let needsSkipConstructorMarker = fun unit classRefs -> (
       true
     )
   ) with
-    | HxRuntime.Hx_return __ret_642 -> (Obj.obj __ret_642 : bool) : bool)
+    | HxRuntime.Hx_return __ret_733 -> (Obj.obj __ret_733 : bool) : bool)
 )
 
 let findConstructorProjection = fun projection -> (try let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic projection) ()) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_683 = _g1 in let __array_read_index_684 = !_g in HxArray.get (Obj.magic __array_read_receiver_683) __array_read_index_684) in (
-    ignore (let __old_685 = !_g in let __new_686 = HxInt.add __old_685 1 in (
-      ignore (_g := __new_686);
-      __new_686
+  ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_776 = _g1 in let __array_read_index_777 = !_g in HxArray.get (Obj.magic __array_read_receiver_776) __array_read_index_777) in (
+    ignore (let __old_778 = !_g in let __new_779 = HxInt.add __old_778 1 in (
+      ignore (_g := __new_779);
+      __new_779
     ));
-    let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) in if not (HxFunctionDecl.getIsStatic (Obj.magic declaration)) && (let __string_eq_left_687 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_688 = "new" in HxString.equals __string_eq_left_687 __string_eq_right_688) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fn)) else ()
+    let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) in if not (HxFunctionDecl.getIsStatic (Obj.magic declaration)) && (let __string_eq_left_780 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_781 = "new" in HxString.equals __string_eq_left_780 __string_eq_right_781) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fn)) else ()
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_689 -> (Obj.obj __ret_689 : TypedBackendFunctionProjection.t) : TypedBackendFunctionProjection.t)
+  | HxRuntime.Hx_return __ret_782 -> (Obj.obj __ret_782 : TypedBackendFunctionProjection.t) : TypedBackendFunctionProjection.t)
 
 let instanceFieldRefs = fun decl -> let fields = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic decl)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_690 = _g1 in let __array_read_index_691 = !_g in HxArray.get (Obj.magic __array_read_receiver_690) __array_read_index_691) in (
-    ignore (let __old_692 = !_g in let __new_693 = HxInt.add __old_692 1 in (
-      ignore (_g := __new_693);
-      __new_693
+  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_783 = _g1 in let __array_read_index_784 = !_g in HxArray.get (Obj.magic __array_read_receiver_783) __array_read_index_784) in (
+    ignore (let __old_785 = !_g in let __new_786 = HxInt.add __old_785 1 in (
+      ignore (_g := __new_786);
+      __new_786
     ));
-    if not (HxFieldDecl.getIsStatic (Obj.magic field)) then ignore (let key = (HxFieldDecl.getName (Obj.magic field) : string) in let value = let __string_part_695 = "this" in let __string_part_696 = HxString.toStdString (let __call_arg_0_694 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_694) in __string_part_695 ^ __string_part_696 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
+    if not (HxFieldDecl.getIsStatic (Obj.magic field)) then ignore (let key = (HxFieldDecl.getName (Obj.magic field) : string) in let value = let __string_part_788 = "this" in let __string_part_789 = HxString.toStdString (let __call_arg_0_787 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_787) in __string_part_788 ^ __string_part_789 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic decl)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_697 = _g1 in let __array_read_index_698 = !_g in HxArray.get (Obj.magic __array_read_receiver_697) __array_read_index_698) in (
-      ignore (let __old_699 = !_g in let __new_700 = HxInt.add __old_699 1 in (
-        ignore (_g := __new_700);
-        __new_700
+    ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_790 = _g1 in let __array_read_index_791 = !_g in HxArray.get (Obj.magic __array_read_receiver_790) __array_read_index_791) in (
+      ignore (let __old_792 = !_g in let __new_793 = HxInt.add __old_792 1 in (
+        ignore (_g := __new_793);
+        __new_793
       ));
-      if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) && (let __string_eq_left_701 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_702 = "new" in not (HxString.equals __string_eq_left_701 __string_eq_right_702)) then ignore (let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in let value = let __string_part_704 = "this" in let __string_part_705 = HxString.toStdString (let __call_arg_0_703 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_703) in let __string_part_706 = ".bind(this)" in (__string_part_704 ^ __string_part_705) ^ __string_part_706 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
+      if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) && (let __string_eq_left_794 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_795 = "new" in not (HxString.equals __string_eq_left_794 __string_eq_right_795)) then ignore (let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in let value = let __string_part_797 = "this" in let __string_part_798 = HxString.toStdString (let __call_arg_0_796 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_796) in let __string_part_799 = ".bind(this)" in (__string_part_797 ^ __string_part_798) ^ __string_part_799 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
     )) done);
     fields
   )
 )
 
 let staticMemberRefs = fun unit -> let fields = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_707 = _g1 in let __array_read_index_708 = !_g in HxArray.get (Obj.magic __array_read_receiver_707) __array_read_index_708) in (
-    ignore (let __old_709 = !_g in let __new_710 = HxInt.add __old_709 1 in (
-      ignore (_g := __new_710);
-      __new_710
+  ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_800 = _g1 in let __array_read_index_801 = !_g in HxArray.get (Obj.magic __array_read_receiver_800) __array_read_index_801) in (
+    ignore (let __old_802 = !_g in let __new_803 = HxInt.add __old_802 1 in (
+      ignore (_g := __new_803);
+      __new_803
     ));
-    if HxFieldDecl.getIsStatic (Obj.magic field) then ignore (let key = (HxFieldDecl.getName (Obj.magic field) : string) in let value = let __string_part_712 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_713 = HxString.toStdString (let __call_arg_0_711 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_711) in __string_part_712 ^ __string_part_713 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
+    if HxFieldDecl.getIsStatic (Obj.magic field) then ignore (let key = (HxFieldDecl.getName (Obj.magic field) : string) in let value = let __string_part_805 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_806 = HxString.toStdString (let __call_arg_0_804 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_804) in __string_part_805 ^ __string_part_806 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
   )) done);
   let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_714 = _g1 in let __array_read_index_715 = !_g in HxArray.get (Obj.magic __array_read_receiver_714) __array_read_index_715) in (
-      ignore (let __old_716 = !_g in let __new_717 = HxInt.add __old_716 1 in (
-        ignore (_g := __new_717);
-        __new_717
+    ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_807 = _g1 in let __array_read_index_808 = !_g in HxArray.get (Obj.magic __array_read_receiver_807) __array_read_index_808) in (
+      ignore (let __old_809 = !_g in let __new_810 = HxInt.add __old_809 1 in (
+        ignore (_g := __new_810);
+        __new_810
       ));
-      if HxFunctionDecl.getIsStatic (Obj.magic fn) then ignore (let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in let value = let __string_part_719 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_720 = HxString.toStdString (let __call_arg_0_718 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_718) in __string_part_719 ^ __string_part_720 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
+      if HxFunctionDecl.getIsStatic (Obj.magic fn) then ignore (let key = (HxFunctionDecl.getName (Obj.magic fn) : string) in let value = let __string_part_812 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_813 = HxString.toStdString (let __call_arg_0_811 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_811) in __string_part_812 ^ __string_part_813 in HxMap.set_string (Obj.magic fields) (key : string) (value : string)) else ()
     )) done);
     fields
   )
 )
 
 let declareFunctionParams = fun args scope -> let params = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length args do ignore (let a = Obj.magic (let __array_read_receiver_721 = args in let __array_read_index_722 = !_g in HxArray.get (Obj.magic __array_read_receiver_721) __array_read_index_722) in (
-    ignore (let __old_723 = !_g in let __new_724 = HxInt.add __old_723 1 in (
-      ignore (_g := __new_724);
-      __new_724
+  ignore (while !_g < HxArray.length args do ignore (let a = Obj.magic (let __array_read_receiver_814 = args in let __array_read_index_815 = !_g in HxArray.get (Obj.magic __array_read_receiver_814) __array_read_index_815) in (
+    ignore (let __old_816 = !_g in let __new_817 = HxInt.add __old_816 1 in (
+      ignore (_g := __new_817);
+      __new_817
     ));
-    let __array_receiver_725 = Obj.magic params in let __array_arg_0_726 = (Backend_js_JsFunctionScope.declareLocal (Obj.magic scope) (HxFunctionArg.getName (Obj.magic a) : string) : string) in HxArray.push __array_receiver_725 __array_arg_0_726
+    let __array_receiver_818 = Obj.magic params in let __array_arg_0_819 = (let __call_arg_0_820 = Obj.magic scope in let __call_arg_1_821 = (HxFunctionArg.getName (Obj.magic a) : string) in Backend_js_JsFunctionScope.declareLocal __call_arg_0_820 __call_arg_1_821 : string) in HxArray.push __array_receiver_818 __array_arg_0_819
   )) done);
   params
 )
 
 let emitDefaultArgGuards = fun writer args params scope -> ignore (let tempNumber = ref (0 : int) in (
-  ignore (if HxArray.length args < HxArray.length params then let __assign_727 = HxArray.length args in (
-    tempNumber := __assign_727;
-    __assign_727
-  ) else let __assign_728 = HxArray.length params in (
-    tempNumber := __assign_728;
-    __assign_728
+  ignore (if HxArray.length args < HxArray.length params then let __assign_822 = HxArray.length args in (
+    tempNumber := __assign_822;
+    __assign_822
+  ) else let __assign_823 = HxArray.length params in (
+    tempNumber := __assign_823;
+    __assign_823
   ));
-  let count = !tempNumber in let _g = ref 0 in let _g1 = count in while !_g < _g1 do ignore (let i = let __old_729 = !_g in let __new_730 = HxInt.add __old_729 1 in (
-    ignore (_g := __new_730);
-    __old_729
-  ) in let arg = Obj.magic (let __array_read_receiver_731 = args in let __array_read_index_732 = i in HxArray.get (Obj.magic __array_read_receiver_731) __array_read_index_732) in let param = (let __array_read_receiver_733 = params in let __array_read_index_734 = i in HxArray.get (Obj.magic __array_read_receiver_733) __array_read_index_734 : string) in let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic arg)) in match _g2 with
-    | HxDefaultValue.NoDefault -> ignore (if HxFunctionArg.getIsRest (Obj.magic arg) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString param ^ " = Array.prototype.slice.call(arguments, ") ^ string_of_int i) ^ ");" : string)) else ())
-    | HxDefaultValue.Default _p0 -> ignore (let _g3 = Obj.magic _p0 in let expr = Obj.magic _g3 in Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_735 = "if (" in let __string_part_736 = HxString.toStdString param in let __string_part_737 = " == null) " in let __string_part_738 = HxString.toStdString param in let __string_part_739 = " = " in let __string_part_740 = HxString.toStdString (Backend_js_JsExprEmitter.emit (Obj.magic expr) (Backend_js_JsFunctionScope.exprScope (Obj.magic scope) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in let __string_part_741 = ";" in (((((__string_part_735 ^ __string_part_736) ^ __string_part_737) ^ __string_part_738) ^ __string_part_739) ^ __string_part_740) ^ __string_part_741 : string))) done
+  let count = !tempNumber in let _g = ref 0 in let _g1 = count in while !_g < _g1 do ignore (let i = let __old_824 = !_g in let __new_825 = HxInt.add __old_824 1 in (
+    ignore (_g := __new_825);
+    __old_824
+  ) in let arg = Obj.magic (let __array_read_receiver_826 = args in let __array_read_index_827 = i in HxArray.get (Obj.magic __array_read_receiver_826) __array_read_index_827) in let param = (let __array_read_receiver_828 = params in let __array_read_index_829 = i in HxArray.get (Obj.magic __array_read_receiver_828) __array_read_index_829 : string) in let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic arg)) in match _g2 with
+    | HxDefaultValue.NoDefault -> ignore (if HxFunctionArg.getIsRest (Obj.magic arg) then ignore (let __call_arg_0_830 = Obj.magic writer in let __call_arg_1_831 = (((HxString.toStdString param ^ " = Array.prototype.slice.call(arguments, ") ^ string_of_int i) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_830 __call_arg_1_831) else ())
+    | HxDefaultValue.Default _p0 -> ignore (let _g3 = Obj.magic _p0 in let expr = Obj.magic _g3 in let __call_arg_0_839 = Obj.magic writer in let __call_arg_1_840 = (let __string_part_832 = "if (" in let __string_part_833 = HxString.toStdString param in let __string_part_834 = " == null) " in let __string_part_835 = HxString.toStdString param in let __string_part_836 = " = " in let __string_part_837 = HxString.toStdString (Backend_js_JsExprEmitter.emit (Obj.magic expr) (Backend_js_JsFunctionScope.exprScope (Obj.magic scope) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in let __string_part_838 = ";" in (((((__string_part_832 ^ __string_part_833) ^ __string_part_834) ^ __string_part_835) ^ __string_part_836) ^ __string_part_837) ^ __string_part_838 : string) in Backend_js_JsWriter.writeln __call_arg_0_839 __call_arg_1_840)) done
 ))
 
 let emitKnownStaticFieldInit = fun (fullName : string) (fieldName : string) -> (try (
-  ignore (if (let __string_eq_left_742 = fullName in let __string_eq_right_743 = "utest.ui.text.HtmlReport" in HxString.equals __string_eq_left_742 __string_eq_right_743) && (let __string_eq_left_744 = fieldName in let __string_eq_right_745 = "platform" in HxString.equals __string_eq_left_744 __string_eq_right_745) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_746 = "javascript" in Backend_js_JsNameMangler.quoteString __call_arg_0_746))) else ());
-  ignore (if (let __string_eq_left_747 = fullName in let __string_eq_right_748 = "EReg" in HxString.equals __string_eq_left_747 __string_eq_right_748) && (let __string_eq_left_749 = fieldName in let __string_eq_right_750 = "escapeRe" in HxString.equals __string_eq_left_749 __string_eq_right_750) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "new RegExp(\"[.*+?^${}()|[\\\\]\\\\\\\\]\", \"g\")")) else ());
-  ignore (if (let __string_eq_left_751 = fullName in let __string_eq_right_752 = "haxe.Int32" in HxString.equals __string_eq_left_751 __string_eq_right_752) && (let __string_eq_left_753 = fieldName in let __string_eq_right_754 = "_mul" in HxString.equals __string_eq_left_753 __string_eq_right_754) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Math.imul != null ? Math.imul : function(a, b) { return (a * b) | 0; })")) else ());
-  ignore (if (let __string_eq_left_755 = fullName in let __string_eq_right_756 = "sys.io.File" in HxString.equals __string_eq_left_755 __string_eq_right_756) && (let __string_eq_left_757 = fieldName in let __string_eq_right_758 = "copyBuf" in HxString.equals __string_eq_left_757 __string_eq_right_758) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(typeof Buffer !== \"undefined\" ? Buffer : require(\"buffer\").Buffer).alloc(65536)")) else ());
+  ignore (if (let __string_eq_left_841 = fullName in let __string_eq_right_842 = "utest.ui.text.HtmlReport" in HxString.equals __string_eq_left_841 __string_eq_right_842) && (let __string_eq_left_843 = fieldName in let __string_eq_right_844 = "platform" in HxString.equals __string_eq_left_843 __string_eq_right_844) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_845 = "javascript" in Backend_js_JsNameMangler.quoteString __call_arg_0_845))) else ());
+  ignore (if (let __string_eq_left_846 = fullName in let __string_eq_right_847 = "EReg" in HxString.equals __string_eq_left_846 __string_eq_right_847) && (let __string_eq_left_848 = fieldName in let __string_eq_right_849 = "escapeRe" in HxString.equals __string_eq_left_848 __string_eq_right_849) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "new RegExp(\"[.*+?^${}()|[\\\\]\\\\\\\\]\", \"g\")")) else ());
+  ignore (if (let __string_eq_left_850 = fullName in let __string_eq_right_851 = "haxe.Int32" in HxString.equals __string_eq_left_850 __string_eq_right_851) && (let __string_eq_left_852 = fieldName in let __string_eq_right_853 = "_mul" in HxString.equals __string_eq_left_852 __string_eq_right_853) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(Math.imul != null ? Math.imul : function(a, b) { return (a * b) | 0; })")) else ());
+  ignore (if (let __string_eq_left_854 = fullName in let __string_eq_right_855 = "sys.io.File" in HxString.equals __string_eq_left_854 __string_eq_right_855) && (let __string_eq_left_856 = fieldName in let __string_eq_right_857 = "copyBuf" in HxString.equals __string_eq_left_856 __string_eq_right_857) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "(typeof Buffer !== \"undefined\" ? Buffer : require(\"buffer\").Buffer).alloc(65536)")) else ());
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_759 -> (Obj.obj __ret_759 : string) : string)
+  | HxRuntime.Hx_return __ret_858 -> (Obj.obj __ret_858 : string) : string)
 
 let emitSimpleStaticFinalInitText = fun (initText : string) -> (try (
   ignore (if initText == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let trimmed = let __call_arg_0_760 = initText in StringTools.trim __call_arg_0_760 in (
-    ignore (if (let __string_receiver_761 = trimmed in HxString.length __string_receiver_761) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let first = (let __string_receiver_762 = trimmed in let __string_argument_0_763 = 0 in HxString.charAt __string_receiver_762 __string_argument_0_763 : string) in let last = (let __string_receiver_764 = trimmed in let __string_argument_0_765 = HxInt.sub (let __string_receiver_766 = trimmed in HxString.length __string_receiver_766) 1 in HxString.charAt __string_receiver_764 __string_argument_0_765 : string) in (
-      ignore (if (let __string_eq_left_767 = first in let __string_eq_right_768 = "\"" in HxString.equals __string_eq_left_767 __string_eq_right_768) && (let __string_eq_left_769 = last in let __string_eq_right_770 = "\"" in HxString.equals __string_eq_left_769 __string_eq_right_770) || (let __string_eq_left_771 = first in let __string_eq_right_772 = "'" in HxString.equals __string_eq_left_771 __string_eq_right_772) && (let __string_eq_left_773 = last in let __string_eq_right_774 = "'" in HxString.equals __string_eq_left_773 __string_eq_right_774) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr trimmed)) else ());
-      ignore (if (let __string_eq_left_775 = trimmed in let __string_eq_right_776 = "true" in HxString.equals __string_eq_left_775 __string_eq_right_776) || (let __string_eq_left_777 = trimmed in let __string_eq_right_778 = "false" in HxString.equals __string_eq_left_777 __string_eq_right_778) || (let __string_eq_left_779 = trimmed in let __string_eq_right_780 = "null" in HxString.equals __string_eq_left_779 __string_eq_right_780) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr trimmed)) else ());
-      let numeric = ref true in let _g = ref 0 in let _g1 = let __string_receiver_781 = trimmed in HxString.length __string_receiver_781 in (
-        ignore (try while !_g < _g1 do ignore (let i = let __old_782 = !_g in let __new_783 = HxInt.add __old_782 1 in (
-          ignore (_g := __new_783);
-          __old_782
-        ) in let ch = (let __string_receiver_784 = trimmed in let __string_argument_0_785 = i in HxString.charAt __string_receiver_784 __string_argument_0_785 : string) in let isDigit = ch >= "0" && ch <= "9" in if not (isDigit) && (let __string_eq_left_786 = ch in let __string_eq_right_787 = "-" in not (HxString.equals __string_eq_left_786 __string_eq_right_787)) && (let __string_eq_left_788 = ch in let __string_eq_right_789 = "+" in not (HxString.equals __string_eq_left_788 __string_eq_right_789)) && (let __string_eq_left_790 = ch in let __string_eq_right_791 = "." in not (HxString.equals __string_eq_left_790 __string_eq_right_791)) then ignore ((
-          ignore (let __assign_792 = false in (
-            numeric := __assign_792;
-            __assign_792
+  let trimmed = let __call_arg_0_859 = initText in StringTools.trim __call_arg_0_859 in (
+    ignore (if (let __string_receiver_860 = trimmed in HxString.length __string_receiver_860) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let first = (let __string_receiver_861 = trimmed in let __string_argument_0_862 = 0 in HxString.charAt __string_receiver_861 __string_argument_0_862 : string) in let last = (let __string_receiver_863 = trimmed in let __string_argument_0_864 = HxInt.sub (let __string_receiver_865 = trimmed in HxString.length __string_receiver_865) 1 in HxString.charAt __string_receiver_863 __string_argument_0_864 : string) in (
+      ignore (if (let __string_eq_left_866 = first in let __string_eq_right_867 = "\"" in HxString.equals __string_eq_left_866 __string_eq_right_867) && (let __string_eq_left_868 = last in let __string_eq_right_869 = "\"" in HxString.equals __string_eq_left_868 __string_eq_right_869) || (let __string_eq_left_870 = first in let __string_eq_right_871 = "'" in HxString.equals __string_eq_left_870 __string_eq_right_871) && (let __string_eq_left_872 = last in let __string_eq_right_873 = "'" in HxString.equals __string_eq_left_872 __string_eq_right_873) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr trimmed)) else ());
+      ignore (if (let __string_eq_left_874 = trimmed in let __string_eq_right_875 = "true" in HxString.equals __string_eq_left_874 __string_eq_right_875) || (let __string_eq_left_876 = trimmed in let __string_eq_right_877 = "false" in HxString.equals __string_eq_left_876 __string_eq_right_877) || (let __string_eq_left_878 = trimmed in let __string_eq_right_879 = "null" in HxString.equals __string_eq_left_878 __string_eq_right_879) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr trimmed)) else ());
+      let numeric = ref true in let _g = ref 0 in let _g1 = let __string_receiver_880 = trimmed in HxString.length __string_receiver_880 in (
+        ignore (try while !_g < _g1 do ignore (let i = let __old_881 = !_g in let __new_882 = HxInt.add __old_881 1 in (
+          ignore (_g := __new_882);
+          __old_881
+        ) in let ch = (let __string_receiver_883 = trimmed in let __string_argument_0_884 = i in HxString.charAt __string_receiver_883 __string_argument_0_884 : string) in let isDigit = ch >= "0" && ch <= "9" in if not (isDigit) && (let __string_eq_left_885 = ch in let __string_eq_right_886 = "-" in not (HxString.equals __string_eq_left_885 __string_eq_right_886)) && (let __string_eq_left_887 = ch in let __string_eq_right_888 = "+" in not (HxString.equals __string_eq_left_887 __string_eq_right_888)) && (let __string_eq_left_889 = ch in let __string_eq_right_890 = "." in not (HxString.equals __string_eq_left_889 __string_eq_right_890)) then ignore ((
+          ignore (let __assign_891 = false in (
+            numeric := __assign_891;
+            __assign_891
           ));
           Stdlib.raise (HxRuntime.Hx_break)
         )) else ()) done with
           | HxRuntime.Hx_break -> ());
         let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-          ignore (if !numeric then let __assign_793 = Obj.magic (trimmed : string) in (
-            tempResult := __assign_793;
-            __assign_793
-          ) else let __assign_794 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_794;
-            __assign_794
+          ignore (if !numeric then let __assign_892 = Obj.magic (trimmed : string) in (
+            tempResult := __assign_892;
+            __assign_892
+          ) else let __assign_893 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_893;
+            __assign_893
           ));
           !tempResult
         )
@@ -1438,90 +1438,90 @@ let emitSimpleStaticFinalInitText = fun (initText : string) -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_795 -> (Obj.obj __ret_795 : string) : string)
+  | HxRuntime.Hx_return __ret_894 -> (Obj.obj __ret_894 : string) : string)
 
 let emitTypeStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "getClass" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_847 = "return Type.getClass(" in let __string_part_848 = HxString.toStdString (let __array_read_receiver_845 = params in let __array_read_index_846 = 0 in HxArray.get (Obj.magic __array_read_receiver_845) __array_read_index_846) in let __string_part_849 = ");" in (__string_part_847 ^ __string_part_848) ^ __string_part_849 : string));
+    ignore (let __call_arg_0_977 = Obj.magic writer in let __call_arg_1_978 = (let __string_part_974 = "return Type.getClass(" in let __string_part_975 = HxString.toStdString (let __array_read_receiver_972 = params in let __array_read_index_973 = 0 in HxArray.get (Obj.magic __array_read_receiver_972) __array_read_index_973) in let __string_part_976 = ");" in (__string_part_974 ^ __string_part_975) ^ __string_part_976 : string) in Backend_js_JsWriter.writeln __call_arg_0_977 __call_arg_1_978);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getClassFields" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_852 = "return Type.getClassFields(" in let __string_part_853 = HxString.toStdString (let __array_read_receiver_850 = params in let __array_read_index_851 = 0 in HxArray.get (Obj.magic __array_read_receiver_850) __array_read_index_851) in let __string_part_854 = ");" in (__string_part_852 ^ __string_part_853) ^ __string_part_854 : string));
+    ignore (let __call_arg_0_984 = Obj.magic writer in let __call_arg_1_985 = (let __string_part_981 = "return Type.getClassFields(" in let __string_part_982 = HxString.toStdString (let __array_read_receiver_979 = params in let __array_read_index_980 = 0 in HxArray.get (Obj.magic __array_read_receiver_979) __array_read_index_980) in let __string_part_983 = ");" in (__string_part_981 ^ __string_part_982) ^ __string_part_983 : string) in Backend_js_JsWriter.writeln __call_arg_0_984 __call_arg_1_985);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getClassName" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_857 = "return Type.getClassName(" in let __string_part_858 = HxString.toStdString (let __array_read_receiver_855 = params in let __array_read_index_856 = 0 in HxArray.get (Obj.magic __array_read_receiver_855) __array_read_index_856) in let __string_part_859 = ");" in (__string_part_857 ^ __string_part_858) ^ __string_part_859 : string));
+    ignore (let __call_arg_0_991 = Obj.magic writer in let __call_arg_1_992 = (let __string_part_988 = "return Type.getClassName(" in let __string_part_989 = HxString.toStdString (let __array_read_receiver_986 = params in let __array_read_index_987 = 0 in HxArray.get (Obj.magic __array_read_receiver_986) __array_read_index_987) in let __string_part_990 = ");" in (__string_part_988 ^ __string_part_989) ^ __string_part_990 : string) in Backend_js_JsWriter.writeln __call_arg_0_991 __call_arg_1_992);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getInstanceFields" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_862 = "return Type.getInstanceFields(" in let __string_part_863 = HxString.toStdString (let __array_read_receiver_860 = params in let __array_read_index_861 = 0 in HxArray.get (Obj.magic __array_read_receiver_860) __array_read_index_861) in let __string_part_864 = ");" in (__string_part_862 ^ __string_part_863) ^ __string_part_864 : string));
+    ignore (let __call_arg_0_998 = Obj.magic writer in let __call_arg_1_999 = (let __string_part_995 = "return Type.getInstanceFields(" in let __string_part_996 = HxString.toStdString (let __array_read_receiver_993 = params in let __array_read_index_994 = 0 in HxArray.get (Obj.magic __array_read_receiver_993) __array_read_index_994) in let __string_part_997 = ");" in (__string_part_995 ^ __string_part_996) ^ __string_part_997 : string) in Backend_js_JsWriter.writeln __call_arg_0_998 __call_arg_1_999);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "resolveClass" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_867 = "return Type.resolveClass(" in let __string_part_868 = HxString.toStdString (let __array_read_receiver_865 = params in let __array_read_index_866 = 0 in HxArray.get (Obj.magic __array_read_receiver_865) __array_read_index_866) in let __string_part_869 = ");" in (__string_part_867 ^ __string_part_868) ^ __string_part_869 : string));
+    ignore (let __call_arg_0_1005 = Obj.magic writer in let __call_arg_1_1006 = (let __string_part_1002 = "return Type.resolveClass(" in let __string_part_1003 = HxString.toStdString (let __array_read_receiver_1000 = params in let __array_read_index_1001 = 0 in HxArray.get (Obj.magic __array_read_receiver_1000) __array_read_index_1001) in let __string_part_1004 = ");" in (__string_part_1002 ^ __string_part_1003) ^ __string_part_1004 : string) in Backend_js_JsWriter.writeln __call_arg_0_1005 __call_arg_1_1006);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_870 -> (Obj.obj __ret_870 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1007 -> (Obj.obj __ret_1007 : bool) : bool)
 
-let emitStdStringBody = fun writer value -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return __hx_string(" ^ HxString.toStdString value) ^ ");" : string))
+let emitStdStringBody = fun writer value -> ignore (let __call_arg_0_1046 = Obj.magic writer in let __call_arg_1_1047 = (("return __hx_string(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1046 __call_arg_1_1047)
 
 let emitStdStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "int" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_873 = "return " in let __string_part_874 = HxString.toStdString (let __array_read_receiver_871 = params in let __array_read_index_872 = 0 in HxArray.get (Obj.magic __array_read_receiver_871) __array_read_index_872) in let __string_part_875 = " | 0;" in (__string_part_873 ^ __string_part_874) ^ __string_part_875 : string));
+    ignore (let __call_arg_0_1013 = Obj.magic writer in let __call_arg_1_1014 = (let __string_part_1010 = "return " in let __string_part_1011 = HxString.toStdString (let __array_read_receiver_1008 = params in let __array_read_index_1009 = 0 in HxArray.get (Obj.magic __array_read_receiver_1008) __array_read_index_1009) in let __string_part_1012 = " | 0;" in (__string_part_1010 ^ __string_part_1011) ^ __string_part_1012 : string) in Backend_js_JsWriter.writeln __call_arg_0_1013 __call_arg_1_1014);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "parseFloat" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_878 = "return parseFloat(" in let __string_part_879 = HxString.toStdString (let __array_read_receiver_876 = params in let __array_read_index_877 = 0 in HxArray.get (Obj.magic __array_read_receiver_876) __array_read_index_877) in let __string_part_880 = ");" in (__string_part_878 ^ __string_part_879) ^ __string_part_880 : string));
+    ignore (let __call_arg_0_1020 = Obj.magic writer in let __call_arg_1_1021 = (let __string_part_1017 = "return parseFloat(" in let __string_part_1018 = HxString.toStdString (let __array_read_receiver_1015 = params in let __array_read_index_1016 = 0 in HxArray.get (Obj.magic __array_read_receiver_1015) __array_read_index_1016) in let __string_part_1019 = ");" in (__string_part_1017 ^ __string_part_1018) ^ __string_part_1019 : string) in Backend_js_JsWriter.writeln __call_arg_0_1020 __call_arg_1_1021);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "parseInt" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_883 = "return " in let __string_part_884 = HxString.toStdString (Backend_js_JsIntegerParsing.call (let __array_read_receiver_881 = params in let __array_read_index_882 = 0 in HxArray.get (Obj.magic __array_read_receiver_881) __array_read_index_882 : string)) in let __string_part_885 = ";" in (__string_part_883 ^ __string_part_884) ^ __string_part_885 : string));
+    ignore (let __call_arg_0_1027 = Obj.magic writer in let __call_arg_1_1028 = (let __string_part_1024 = "return " in let __string_part_1025 = HxString.toStdString (Backend_js_JsIntegerParsing.call (let __array_read_receiver_1022 = params in let __array_read_index_1023 = 0 in HxArray.get (Obj.magic __array_read_receiver_1022) __array_read_index_1023 : string)) in let __string_part_1026 = ";" in (__string_part_1024 ^ __string_part_1025) ^ __string_part_1026 : string) in Backend_js_JsWriter.writeln __call_arg_0_1027 __call_arg_1_1028);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "random" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_888 = "if (" in let __string_part_889 = HxString.toStdString (let __array_read_receiver_886 = params in let __array_read_index_887 = 0 in HxArray.get (Obj.magic __array_read_receiver_886) __array_read_index_887) in let __string_part_890 = " <= 0) return 0;" in (__string_part_888 ^ __string_part_889) ^ __string_part_890 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_893 = "return Math.floor(Math.random() * " in let __string_part_894 = HxString.toStdString (let __array_read_receiver_891 = params in let __array_read_index_892 = 0 in HxArray.get (Obj.magic __array_read_receiver_891) __array_read_index_892) in let __string_part_895 = ");" in (__string_part_893 ^ __string_part_894) ^ __string_part_895 : string));
+    ignore (let __call_arg_0_1034 = Obj.magic writer in let __call_arg_1_1035 = (let __string_part_1031 = "if (" in let __string_part_1032 = HxString.toStdString (let __array_read_receiver_1029 = params in let __array_read_index_1030 = 0 in HxArray.get (Obj.magic __array_read_receiver_1029) __array_read_index_1030) in let __string_part_1033 = " <= 0) return 0;" in (__string_part_1031 ^ __string_part_1032) ^ __string_part_1033 : string) in Backend_js_JsWriter.writeln __call_arg_0_1034 __call_arg_1_1035);
+    ignore (let __call_arg_0_1041 = Obj.magic writer in let __call_arg_1_1042 = (let __string_part_1038 = "return Math.floor(Math.random() * " in let __string_part_1039 = HxString.toStdString (let __array_read_receiver_1036 = params in let __array_read_index_1037 = 0 in HxArray.get (Obj.magic __array_read_receiver_1036) __array_read_index_1037) in let __string_part_1040 = ");" in (__string_part_1038 ^ __string_part_1039) ^ __string_part_1040 : string) in Backend_js_JsWriter.writeln __call_arg_0_1041 __call_arg_1_1042);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "string" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitStdStringBody (Obj.magic writer) (let __array_read_receiver_896 = params in let __array_read_index_897 = 0 in HxArray.get (Obj.magic __array_read_receiver_896) __array_read_index_897 : string));
+    ignore (emitStdStringBody (Obj.magic writer) (let __array_read_receiver_1043 = params in let __array_read_index_1044 = 0 in HxArray.get (Obj.magic __array_read_receiver_1043) __array_read_index_1044 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_898 -> (Obj.obj __ret_898 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1045 -> (Obj.obj __ret_1045 : bool) : bool)
 
 let emitReflectStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "field" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_901 = "if (" in let __string_part_902 = HxString.toStdString (let __array_read_receiver_899 = params in let __array_read_index_900 = 0 in HxArray.get (Obj.magic __array_read_receiver_899) __array_read_index_900) in let __string_part_903 = " == null) return null;" in (__string_part_901 ^ __string_part_902) ^ __string_part_903 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_908 = "return " in let __string_part_909 = HxString.toStdString (let __array_read_receiver_904 = params in let __array_read_index_905 = 0 in HxArray.get (Obj.magic __array_read_receiver_904) __array_read_index_905) in let __string_part_910 = "[" in let __string_part_911 = HxString.toStdString (let __array_read_receiver_906 = params in let __array_read_index_907 = 1 in HxArray.get (Obj.magic __array_read_receiver_906) __array_read_index_907) in let __string_part_912 = "];" in (((__string_part_908 ^ __string_part_909) ^ __string_part_910) ^ __string_part_911) ^ __string_part_912 : string));
+    ignore (let __call_arg_0_1053 = Obj.magic writer in let __call_arg_1_1054 = (let __string_part_1050 = "if (" in let __string_part_1051 = HxString.toStdString (let __array_read_receiver_1048 = params in let __array_read_index_1049 = 0 in HxArray.get (Obj.magic __array_read_receiver_1048) __array_read_index_1049) in let __string_part_1052 = " == null) return null;" in (__string_part_1050 ^ __string_part_1051) ^ __string_part_1052 : string) in Backend_js_JsWriter.writeln __call_arg_0_1053 __call_arg_1_1054);
+    ignore (let __call_arg_0_1064 = Obj.magic writer in let __call_arg_1_1065 = (let __string_part_1059 = "return " in let __string_part_1060 = HxString.toStdString (let __array_read_receiver_1055 = params in let __array_read_index_1056 = 0 in HxArray.get (Obj.magic __array_read_receiver_1055) __array_read_index_1056) in let __string_part_1061 = "[" in let __string_part_1062 = HxString.toStdString (let __array_read_receiver_1057 = params in let __array_read_index_1058 = 1 in HxArray.get (Obj.magic __array_read_receiver_1057) __array_read_index_1058) in let __string_part_1063 = "];" in (((__string_part_1059 ^ __string_part_1060) ^ __string_part_1061) ^ __string_part_1062) ^ __string_part_1063 : string) in Backend_js_JsWriter.writeln __call_arg_0_1064 __call_arg_1_1065);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "isFunction" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_915 = "return typeof " in let __string_part_916 = HxString.toStdString (let __array_read_receiver_913 = params in let __array_read_index_914 = 0 in HxArray.get (Obj.magic __array_read_receiver_913) __array_read_index_914) in let __string_part_917 = " === \"function\";" in (__string_part_915 ^ __string_part_916) ^ __string_part_917 : string));
+    ignore (let __call_arg_0_1071 = Obj.magic writer in let __call_arg_1_1072 = (let __string_part_1068 = "return typeof " in let __string_part_1069 = HxString.toStdString (let __array_read_receiver_1066 = params in let __array_read_index_1067 = 0 in HxArray.get (Obj.magic __array_read_receiver_1066) __array_read_index_1067) in let __string_part_1070 = " === \"function\";" in (__string_part_1068 ^ __string_part_1069) ^ __string_part_1070 : string) in Backend_js_JsWriter.writeln __call_arg_0_1071 __call_arg_1_1072);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "isObject" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let value = (let __array_read_receiver_918 = params in let __array_read_index_919 = 0 in HxArray.get (Obj.magic __array_read_receiver_918) __array_read_index_919 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("return " ^ HxString.toStdString value) ^ " != null && (typeof ") ^ HxString.toStdString value) ^ " === \"object\" || typeof ") ^ HxString.toStdString value) ^ " === \"string\");" : string));
+    let value = (let __array_read_receiver_1073 = params in let __array_read_index_1074 = 0 in HxArray.get (Obj.magic __array_read_receiver_1073) __array_read_index_1074 : string) in (
+      ignore (let __call_arg_0_1075 = Obj.magic writer in let __call_arg_1_1076 = (((((("return " ^ HxString.toStdString value) ^ " != null && (typeof ") ^ HxString.toStdString value) ^ " === \"object\" || typeof ") ^ HxString.toStdString value) ^ " === \"string\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1075 __call_arg_1_1076);
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_920 -> (Obj.obj __ret_920 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1077 -> (Obj.obj __ret_1077 : bool) : bool)
 
 let emitSysIoProcessInstanceFunctionBody = fun writer fnName -> (try match fnName with
   | "close" -> (
@@ -1540,12 +1540,12 @@ let emitSysIoProcessInstanceFunctionBody = fun writer fnName -> (try match fnNam
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_990 -> (Obj.obj __ret_990 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1149 -> (Obj.obj __ret_1149 : bool) : bool)
 
-let emitUnitTestLocalStaticBasicBody = fun writer fullName -> ignore (let cls = let __call_arg_0_991 = fullName in Backend_js_JsNameMangler.classVarName __call_arg_0_991 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString cls) ^ ".__basic_x == null) ") ^ HxString.toStdString cls) ^ ".__basic_x = 1;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString cls ^ ".__basic_x++;" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return {x: " ^ HxString.toStdString cls) ^ ".__basic_x, y: \"final\"};" : string)
+let emitUnitTestLocalStaticBasicBody = fun writer fullName -> ignore (let cls = let __call_arg_0_1150 = fullName in Backend_js_JsNameMangler.classVarName __call_arg_0_1150 in (
+  ignore (let __call_arg_0_1151 = Obj.magic writer in let __call_arg_1_1152 = (((("if (" ^ HxString.toStdString cls) ^ ".__basic_x == null) ") ^ HxString.toStdString cls) ^ ".__basic_x = 1;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1151 __call_arg_1_1152);
+  ignore (let __call_arg_0_1153 = Obj.magic writer in let __call_arg_1_1154 = (HxString.toStdString cls ^ ".__basic_x++;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1153 __call_arg_1_1154);
+  let __call_arg_0_1155 = Obj.magic writer in let __call_arg_1_1156 = (("return {x: " ^ HxString.toStdString cls) ^ ".__basic_x, y: \"final\"};" : string) in Backend_js_JsWriter.writeln __call_arg_0_1155 __call_arg_1_1156
 ))
 
 let emitUnitTestLocalsSubCaptureBody = fun writer -> ignore ((
@@ -1614,8 +1614,8 @@ let emitUtestDispatcherInstanceFunctionBody = fun writer fnName params isNotifie
   | "add" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.handlers == null) this.handlers = [];" : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_994 = "this.handlers.push(" in let __string_part_995 = HxString.toStdString (let __array_read_receiver_992 = params in let __array_read_index_993 = 0 in HxArray.get (Obj.magic __array_read_receiver_992) __array_read_index_993) in let __string_part_996 = ");" in (__string_part_994 ^ __string_part_995) ^ __string_part_996 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_999 = "return " in let __string_part_1000 = HxString.toStdString (let __array_read_receiver_997 = params in let __array_read_index_998 = 0 in HxArray.get (Obj.magic __array_read_receiver_997) __array_read_index_998) in let __string_part_1001 = ";" in (__string_part_999 ^ __string_part_1000) ^ __string_part_1001 : string));
+    ignore (let __call_arg_0_1162 = Obj.magic writer in let __call_arg_1_1163 = (let __string_part_1159 = "this.handlers.push(" in let __string_part_1160 = HxString.toStdString (let __array_read_receiver_1157 = params in let __array_read_index_1158 = 0 in HxArray.get (Obj.magic __array_read_receiver_1157) __array_read_index_1158) in let __string_part_1161 = ");" in (__string_part_1159 ^ __string_part_1160) ^ __string_part_1161 : string) in Backend_js_JsWriter.writeln __call_arg_0_1162 __call_arg_1_1163);
+    ignore (let __call_arg_0_1169 = Obj.magic writer in let __call_arg_1_1170 = (let __string_part_1166 = "return " in let __string_part_1167 = HxString.toStdString (let __array_read_receiver_1164 = params in let __array_read_index_1165 = 0 in HxArray.get (Obj.magic __array_read_receiver_1164) __array_read_index_1165) in let __string_part_1168 = ";" in (__string_part_1166 ^ __string_part_1167) ^ __string_part_1168 : string) in Backend_js_JsWriter.writeln __call_arg_0_1169 __call_arg_1_1170);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "clear" -> (
@@ -1630,7 +1630,7 @@ let emitUtestDispatcherInstanceFunctionBody = fun writer fnName params isNotifie
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_handlers = this.handlers == null ? [] : this.handlers.slice();" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_handlers.length; __hx_i++) {" : string));
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-    ignore (if isNotifier then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_handlers[__hx_i]();" : string)) else ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1004 = "__hx_handlers[__hx_i](" in let __string_part_1005 = HxString.toStdString (let __array_read_receiver_1002 = params in let __array_read_index_1003 = 0 in HxArray.get (Obj.magic __array_read_receiver_1002) __array_read_index_1003) in let __string_part_1006 = ");" in (__string_part_1004 ^ __string_part_1005) ^ __string_part_1006 : string)));
+    ignore (if isNotifier then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_handlers[__hx_i]();" : string)) else ignore (let __call_arg_0_1176 = Obj.magic writer in let __call_arg_1_1177 = (let __string_part_1173 = "__hx_handlers[__hx_i](" in let __string_part_1174 = HxString.toStdString (let __array_read_receiver_1171 = params in let __array_read_index_1172 = 0 in HxArray.get (Obj.magic __array_read_receiver_1171) __array_read_index_1172) in let __string_part_1175 = ");" in (__string_part_1173 ^ __string_part_1174) ^ __string_part_1175 : string) in Backend_js_JsWriter.writeln __call_arg_0_1176 __call_arg_1_1177));
     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return true;" : string));
@@ -1651,16 +1651,16 @@ let emitUtestDispatcherInstanceFunctionBody = fun writer fnName params isNotifie
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.handlers == null) return null;" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < this.handlers.length; __hx_i++) {" : string));
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1009 = "if (this.handlers[__hx_i] === " in let __string_part_1010 = HxString.toStdString (let __array_read_receiver_1007 = params in let __array_read_index_1008 = 0 in HxArray.get (Obj.magic __array_read_receiver_1007) __array_read_index_1008) in let __string_part_1011 = ") return this.handlers.splice(__hx_i, 1)[0];" in (__string_part_1009 ^ __string_part_1010) ^ __string_part_1011 : string));
+    ignore (let __call_arg_0_1183 = Obj.magic writer in let __call_arg_1_1184 = (let __string_part_1180 = "if (this.handlers[__hx_i] === " in let __string_part_1181 = HxString.toStdString (let __array_read_receiver_1178 = params in let __array_read_index_1179 = 0 in HxArray.get (Obj.magic __array_read_receiver_1178) __array_read_index_1179) in let __string_part_1182 = ") return this.handlers.splice(__hx_i, 1)[0];" in (__string_part_1180 ^ __string_part_1181) ^ __string_part_1182 : string) in Backend_js_JsWriter.writeln __call_arg_0_1183 __call_arg_1_1184);
     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1012 -> (Obj.obj __ret_1012 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1185 -> (Obj.obj __ret_1185 : bool) : bool)
 
-let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assertRef = let __call_arg_0_1013 = "utest.Assert" in Backend_js_JsNameMangler.classVarName __call_arg_0_1013 in (
+let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assertRef = let __call_arg_0_1186 = "utest.Assert" in Backend_js_JsNameMangler.classVarName __call_arg_0_1186 in (
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_handler = this;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_fixture = this.fixture;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.startTime = (typeof Date.now === \"function\" ? Date.now() : new Date().getTime()) / 1000;" : string));
@@ -1692,7 +1692,7 @@ let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assert
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("function __hx_bindAssert() {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_assert = typeof " ^ HxString.toStdString assertRef) ^ " !== \"undefined\" ? ") ^ HxString.toStdString assertRef) ^ " : null;" : string));
+  ignore (let __call_arg_0_1187 = Obj.magic writer in let __call_arg_1_1188 = (((("var __hx_assert = typeof " ^ HxString.toStdString assertRef) ^ " !== \"undefined\" ? ") ^ HxString.toStdString assertRef) ^ " : null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1187 __call_arg_1_1188);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_assert == null) return;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_assert.results = __hx_handler.results;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_assert.createAsync = function(f, timeout) { return function() { if (typeof f === \"function\") return f(); return null; }; };" : string));
@@ -1714,10 +1714,10 @@ let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assert
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_fixture != null && __hx_fixture.ignoringInfo != null && __hx_fixture.ignoringInfo.isIgnored === true) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1016 = "__hx_addResult(" in let __string_part_1017 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Ignore" : string) (Obj.magic (let __represented_array_1014 = HxArray.create () in let __represented_array_element_0_1015 = "__hx_fixture.ignoringInfo.ignoreReason" in (
-    ignore (HxArray.push __represented_array_1014 __represented_array_element_0_1015);
-    __represented_array_1014
-  )))) in let __string_part_1018 = ");" in (__string_part_1016 ^ __string_part_1017) ^ __string_part_1018 : string));
+  ignore (let __call_arg_0_1194 = Obj.magic writer in let __call_arg_1_1195 = (let __string_part_1191 = "__hx_addResult(" in let __string_part_1192 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Ignore" : string) (Obj.magic (let __represented_array_1189 = HxArray.create () in let __represented_array_element_0_1190 = "__hx_fixture.ignoringInfo.ignoreReason" in (
+    ignore (HxArray.push __represented_array_1189 __represented_array_element_0_1190);
+    __represented_array_1189
+  )))) in let __string_part_1193 = ");" in (__string_part_1191 ^ __string_part_1192) ^ __string_part_1193 : string) in Backend_js_JsWriter.writeln __call_arg_0_1194 __call_arg_1_1195);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("} else {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -1729,20 +1729,20 @@ let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assert
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("} catch (__hx_error) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1022 = "__hx_addResult(" in let __string_part_1023 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Error" : string) (Obj.magic (let __represented_array_1019 = HxArray.create () in let __represented_array_element_0_1020 = "__hx_error" in (
-    ignore (HxArray.push __represented_array_1019 __represented_array_element_0_1020);
-    let __represented_array_element_1_1021 = "[]" in (
-      ignore (HxArray.push __represented_array_1019 __represented_array_element_1_1021);
-      __represented_array_1019
+  ignore (let __call_arg_0_1202 = Obj.magic writer in let __call_arg_1_1203 = (let __string_part_1199 = "__hx_addResult(" in let __string_part_1200 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Error" : string) (Obj.magic (let __represented_array_1196 = HxArray.create () in let __represented_array_element_0_1197 = "__hx_error" in (
+    ignore (HxArray.push __represented_array_1196 __represented_array_element_0_1197);
+    let __represented_array_element_1_1198 = "[]" in (
+      ignore (HxArray.push __represented_array_1196 __represented_array_element_1_1198);
+      __represented_array_1196
     )
-  )))) in let __string_part_1024 = ");" in (__string_part_1022 ^ __string_part_1023) ^ __string_part_1024 : string));
+  )))) in let __string_part_1201 = ");" in (__string_part_1199 ^ __string_part_1200) ^ __string_part_1201 : string) in Backend_js_JsWriter.writeln __call_arg_0_1202 __call_arg_1_1203);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_dispatch(this.onPrecheck);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1027 = "if (__hx_resultLength(this.results) === 0) __hx_addResult(" in let __string_part_1028 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Warning" : string) (Obj.magic (let __represented_array_1025 = HxArray.create () in let __represented_array_element_0_1026 = "\"no assertions\"" in (
-    ignore (HxArray.push __represented_array_1025 __represented_array_element_0_1026);
-    __represented_array_1025
-  )))) in let __string_part_1029 = ");" in (__string_part_1027 ^ __string_part_1028) ^ __string_part_1029 : string));
+  ignore (let __call_arg_0_1209 = Obj.magic writer in let __call_arg_1_1210 = (let __string_part_1206 = "if (__hx_resultLength(this.results) === 0) __hx_addResult(" in let __string_part_1207 = HxString.toStdString (Backend_js_JsEnumDeclaration.construct assertion ("Warning" : string) (Obj.magic (let __represented_array_1204 = HxArray.create () in let __represented_array_element_0_1205 = "\"no assertions\"" in (
+    ignore (HxArray.push __represented_array_1204 __represented_array_element_0_1205);
+    __represented_array_1204
+  )))) in let __string_part_1208 = ");" in (__string_part_1206 ^ __string_part_1207) ^ __string_part_1208 : string) in Backend_js_JsWriter.writeln __call_arg_0_1209 __call_arg_1_1210);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_dispatch(this.onTested);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.finished = true;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.executionTime = ((typeof Date.now === \"function\" ? Date.now() : new Date().getTime()) / 1000 - this.startTime) * 1000;" : string));
@@ -1751,7 +1751,7 @@ let emitUtestTestHandlerExecuteBody = fun writer assertion -> ignore (let assert
 ))
 
 let emitUtestFixtureResultAddBody = fun writer assertation -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_assertation = " ^ HxString.toStdString assertation) ^ ";" : string));
+  ignore (let __call_arg_0_1211 = Obj.magic writer in let __call_arg_1_1212 = (("var __hx_assertation = " ^ HxString.toStdString assertation) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1211 __call_arg_1_1212);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.list == null) this.list = [];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (typeof this.list.add === \"function\") this.list.add(__hx_assertation);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("else if (typeof this.list.push === \"function\") this.list.push(__hx_assertation);" : string));
@@ -1819,15 +1819,15 @@ let emitUtestFixtureResultAddBody = fun writer assertation -> ignore ((
 ))
 
 let emitUtestPlainTextReportCompleteBody = fun writer result -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("this.result = " ^ HxString.toStdString result) ^ ";" : string));
+  ignore (let __call_arg_0_1213 = Obj.magic writer in let __call_arg_1_1214 = (("this.result = " ^ HxString.toStdString result) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1213 __call_arg_1_1214);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.handler != null) this.handler(this);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("var __hx_ok = " ^ HxString.toStdString result) ^ " != null && ") ^ HxString.toStdString result) ^ ".stats != null && ") ^ HxString.toStdString result) ^ ".stats.isOk === true;" : string));
+  ignore (let __call_arg_0_1215 = Obj.magic writer in let __call_arg_1_1216 = (((((("var __hx_ok = " ^ HxString.toStdString result) ^ " != null && ") ^ HxString.toStdString result) ^ ".stats != null && ") ^ HxString.toStdString result) ^ ".stats.isOk === true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1215 __call_arg_1_1216);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (typeof process !== \"undefined\" && process != null && typeof process.exit === \"function\") process.exit(__hx_ok ? 0 : 1);" : string));
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)
 ))
 
 let emitERegConstructor = fun writer ref -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var " ^ HxString.toStdString ref) ^ " = function(__hx_pattern, __hx_options) {" : string));
+  ignore (let __call_arg_0_1217 = Obj.magic writer in let __call_arg_1_1218 = (("var " ^ HxString.toStdString ref) ^ " = function(__hx_pattern, __hx_options) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1217 __call_arg_1_1218);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_options = __hx_options == null ? \"\" : String(__hx_options).split(\"u\").join(\"\");" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.r = new RegExp(String(__hx_pattern), __hx_options);" : string));
@@ -1838,18 +1838,18 @@ let emitERegConstructor = fun writer ref -> ignore ((
 ))
 
 let emitVectorConstructor = fun writer ref -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var " ^ HxString.toStdString ref) ^ " = function(length) {" : string));
+  ignore (let __call_arg_0_1219 = Obj.magic writer in let __call_arg_1_1220 = (("var " ^ HxString.toStdString ref) ^ " = function(length) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1219 __call_arg_1_1220);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_len = length == null ? 0 : (length | 0);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_array = new Array(__hx_len < 0 ? 0 : __hx_len);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("__hx_array.__class__ = " ^ HxString.toStdString ref) ^ ";" : string));
+  ignore (let __call_arg_0_1221 = Obj.magic writer in let __call_arg_1_1222 = (("__hx_array.__class__ = " ^ HxString.toStdString ref) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1221 __call_arg_1_1222);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return __hx_array;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string)
 ))
 
 let emitERegPrototypeRuntime = fun writer ref -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.match = function(__hx_s) {" : string));
+  ignore (let __call_arg_0_1223 = Obj.magic writer in let __call_arg_1_1224 = (HxString.toStdString ref ^ ".prototype.match = function(__hx_s) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1223 __call_arg_1_1224);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_s = String(__hx_s);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.r.global) this.r.lastIndex = 0;" : string));
@@ -1858,32 +1858,32 @@ let emitERegPrototypeRuntime = fun writer ref -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.r.m != null;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.matched = function(__hx_n) {" : string));
+  ignore (let __call_arg_0_1225 = Obj.magic writer in let __call_arg_1_1226 = (HxString.toStdString ref ^ ".prototype.matched = function(__hx_n) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1225 __call_arg_1_1226);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.r.m != null && __hx_n >= 0 && __hx_n < this.r.m.length) return this.r.m[__hx_n];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("throw \"EReg::matched\";" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.matchedLeft = function() {" : string));
+  ignore (let __call_arg_0_1227 = Obj.magic writer in let __call_arg_1_1228 = (HxString.toStdString ref ^ ".prototype.matchedLeft = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1227 __call_arg_1_1228);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.r.m == null) throw \"No string matched\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.r.s.substr(0, this.r.m.index);" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.matchedRight = function() {" : string));
+  ignore (let __call_arg_0_1229 = Obj.magic writer in let __call_arg_1_1230 = (HxString.toStdString ref ^ ".prototype.matchedRight = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1229 __call_arg_1_1230);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.r.m == null) throw \"No string matched\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_end = this.r.m.index + this.r.m[0].length;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.r.s.substr(__hx_end);" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.matchedPos = function() {" : string));
+  ignore (let __call_arg_0_1231 = Obj.magic writer in let __call_arg_1_1232 = (HxString.toStdString ref ^ ".prototype.matchedPos = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1231 __call_arg_1_1232);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.r.m == null) throw \"No string matched\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return { pos: this.r.m.index, len: this.r.m[0].length };" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.matchSub = function(__hx_s, __hx_pos, __hx_len) {" : string));
+  ignore (let __call_arg_0_1233 = Obj.magic writer in let __call_arg_1_1234 = (HxString.toStdString ref ^ ".prototype.matchSub = function(__hx_s, __hx_pos, __hx_len) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1233 __call_arg_1_1234);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_s = String(__hx_s);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_pos = __hx_pos | 0;" : string));
@@ -1902,17 +1902,17 @@ let emitERegPrototypeRuntime = fun writer ref -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return __hx_ok;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.split = function(__hx_s) {" : string));
+  ignore (let __call_arg_0_1235 = Obj.magic writer in let __call_arg_1_1236 = (HxString.toStdString ref ^ ".prototype.split = function(__hx_s) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1235 __call_arg_1_1236);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return String(__hx_s).split(this.r);" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.replace = function(__hx_s, __hx_by) {" : string));
+  ignore (let __call_arg_0_1237 = Obj.magic writer in let __call_arg_1_1238 = (HxString.toStdString ref ^ ".prototype.replace = function(__hx_s, __hx_by) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1237 __call_arg_1_1238);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return String(__hx_s).replace(this.r, String(__hx_by));" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString ref ^ ".prototype.map = function(__hx_s, __hx_f) {" : string));
+  ignore (let __call_arg_0_1239 = Obj.magic writer in let __call_arg_1_1240 = (HxString.toStdString ref ^ ".prototype.map = function(__hx_s, __hx_f) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1239 __call_arg_1_1240);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_s = String(__hx_s);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_offset = 0;" : string));
@@ -1934,26 +1934,26 @@ let emitERegPrototypeRuntime = fun writer ref -> ignore ((
   Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string)
 ))
 
-let emitERegStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1030 = fnName in let __string_eq_right_1031 = "escape" in HxString.equals __string_eq_left_1030 __string_eq_right_1031 then (
+let emitERegStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1241 = fnName in let __string_eq_right_1242 = "escape" in HxString.equals __string_eq_left_1241 __string_eq_right_1242 then (
   ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_escapeRe = new RegExp(\"[.*+?^${}()|[\\\\]\\\\\\\\]\", \"g\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1034 = "return String(" in let __string_part_1035 = HxString.toStdString (let __array_read_receiver_1032 = params in let __array_read_index_1033 = 0 in HxArray.get (Obj.magic __array_read_receiver_1032) __array_read_index_1033) in let __string_part_1036 = ").replace(__hx_escapeRe, \"\\\\$&\");" in (__string_part_1034 ^ __string_part_1035) ^ __string_part_1036 : string));
+  ignore (let __call_arg_0_1248 = Obj.magic writer in let __call_arg_1_1249 = (let __string_part_1245 = "return String(" in let __string_part_1246 = HxString.toStdString (let __array_read_receiver_1243 = params in let __array_read_index_1244 = 0 in HxArray.get (Obj.magic __array_read_receiver_1243) __array_read_index_1244) in let __string_part_1247 = ").replace(__hx_escapeRe, \"\\\\$&\");" in (__string_part_1245 ^ __string_part_1246) ^ __string_part_1247 : string) in Backend_js_JsWriter.writeln __call_arg_0_1248 __call_arg_1_1249);
   Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
 ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1037 -> (Obj.obj __ret_1037 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1250 -> (Obj.obj __ret_1250 : bool) : bool)
 
 let emitUtestAssertGetTypeNameBody = fun writer value -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString value) ^ " == null) return \"`null`\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString value) ^ " === \"boolean\") return \"Bool\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("if (typeof " ^ HxString.toStdString value) ^ " === \"number\") return ((") ^ HxString.toStdString value) ^ " | 0) === ") ^ HxString.toStdString value) ^ ") ? \"Int\" : \"Float\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString value) ^ " === \"function\") return \"function\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString value) ^ " === \"string\") return \"String\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (Array.isArray(" ^ HxString.toStdString value) ^ ")) return \"Array\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString value) ^ " === \"object\") {" : string));
+  ignore (let __call_arg_0_1262 = Obj.magic writer in let __call_arg_1_1263 = (("if (" ^ HxString.toStdString value) ^ " == null) return \"`null`\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1262 __call_arg_1_1263);
+  ignore (let __call_arg_0_1264 = Obj.magic writer in let __call_arg_1_1265 = (("if (typeof " ^ HxString.toStdString value) ^ " === \"boolean\") return \"Bool\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1264 __call_arg_1_1265);
+  ignore (let __call_arg_0_1266 = Obj.magic writer in let __call_arg_1_1267 = (((((("if (typeof " ^ HxString.toStdString value) ^ " === \"number\") return ((") ^ HxString.toStdString value) ^ " | 0) === ") ^ HxString.toStdString value) ^ ") ? \"Int\" : \"Float\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1266 __call_arg_1_1267);
+  ignore (let __call_arg_0_1268 = Obj.magic writer in let __call_arg_1_1269 = (("if (typeof " ^ HxString.toStdString value) ^ " === \"function\") return \"function\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1268 __call_arg_1_1269);
+  ignore (let __call_arg_0_1270 = Obj.magic writer in let __call_arg_1_1271 = (("if (typeof " ^ HxString.toStdString value) ^ " === \"string\") return \"String\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1270 __call_arg_1_1271);
+  ignore (let __call_arg_0_1272 = Obj.magic writer in let __call_arg_1_1273 = (("if (Array.isArray(" ^ HxString.toStdString value) ^ ")) return \"Array\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1272 __call_arg_1_1273);
+  ignore (let __call_arg_0_1274 = Obj.magic writer in let __call_arg_1_1275 = (("if (typeof " ^ HxString.toStdString value) ^ " === \"object\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1274 __call_arg_1_1275);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if ($hx_enum_constructor(" ^ HxString.toStdString value) ^ ") != null) return ") ^ HxString.toStdString value) ^ ".__enum__;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString value) ^ ".__hx_name != null) return String(") ^ HxString.toStdString value) ^ ".__hx_name);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("if (" ^ HxString.toStdString value) ^ ".constructor != null && ") ^ HxString.toStdString value) ^ ".constructor.__hx_name != null) return String(") ^ HxString.toStdString value) ^ ".constructor.__hx_name);" : string));
+  ignore (let __call_arg_0_1276 = Obj.magic writer in let __call_arg_1_1277 = (((("if ($hx_enum_constructor(" ^ HxString.toStdString value) ^ ") != null) return ") ^ HxString.toStdString value) ^ ".__enum__;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1276 __call_arg_1_1277);
+  ignore (let __call_arg_0_1278 = Obj.magic writer in let __call_arg_1_1279 = (((("if (" ^ HxString.toStdString value) ^ ".__hx_name != null) return String(") ^ HxString.toStdString value) ^ ".__hx_name);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1278 __call_arg_1_1279);
+  ignore (let __call_arg_0_1280 = Obj.magic writer in let __call_arg_1_1281 = (((((("if (" ^ HxString.toStdString value) ^ ".constructor != null && ") ^ HxString.toStdString value) ^ ".constructor.__hx_name != null) return String(") ^ HxString.toStdString value) ^ ".constructor.__hx_name);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1280 __call_arg_1_1281);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return \"Object\";" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
@@ -1991,20 +1991,20 @@ let emitUtestAssertSameAsBody = fun writer expected value status approx -> ignor
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (Number.isNaN(a)) return Number.isNaN(b);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (Number.isNaN(b)) return false;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!Number.isFinite(a) && !Number.isFinite(b)) return (a > 0) === (b > 0);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var tolerance = " ^ HxString.toStdString approx) ^ " == null ? 1e-5 : ") ^ HxString.toStdString approx) ^ ";" : string));
+  ignore (let __call_arg_0_1282 = Obj.magic writer in let __call_arg_1_1283 = (((("var tolerance = " ^ HxString.toStdString approx) ^ " == null ? 1e-5 : ") ^ HxString.toStdString approx) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1282 __call_arg_1_1283);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return Math.abs(a - b) <= tolerance;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_setError = function(message) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((HxString.toStdString status ^ ".error = message + (") ^ HxString.toStdString status) ^ ".path === \"\" ? \"\" : \" for field \" + ") ^ HxString.toStdString status) ^ ".path);" : string));
+  ignore (let __call_arg_0_1284 = Obj.magic writer in let __call_arg_1_1285 = (((((HxString.toStdString status ^ ".error = message + (") ^ HxString.toStdString status) ^ ".path === \"\" ? \"\" : \" for field \" + ") ^ HxString.toStdString status) ^ ".path);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1284 __call_arg_1_1285);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return false;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_compare = function(e, v) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".expectedValue = e;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".actualValue = v;" : string));
+  ignore (let __call_arg_0_1286 = Obj.magic writer in let __call_arg_1_1287 = (HxString.toStdString status ^ ".expectedValue = e;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1286 __call_arg_1_1287);
+  ignore (let __call_arg_0_1288 = Obj.magic writer in let __call_arg_1_1289 = (HxString.toStdString status ^ ".actualValue = v;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1288 __call_arg_1_1289);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var te = __hx_typeName(e);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var tv = __hx_typeName(v);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var numericPair = (te === \"Int\" && tv === \"Float\") || (te === \"Float\" && tv === \"Int\");" : string));
@@ -2024,17 +2024,17 @@ let emitUtestAssertSameAsBody = fun writer expected value status approx -> ignor
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (Array.isArray(e)) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!Array.isArray(v)) return __hx_setError(\"expected Array but it is \" + tv);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString status) ^ ".recursive || ") ^ HxString.toStdString status) ^ ".path === \"\") {" : string));
+  ignore (let __call_arg_0_1290 = Obj.magic writer in let __call_arg_1_1291 = (((("if (" ^ HxString.toStdString status) ^ ".recursive || ") ^ HxString.toStdString status) ^ ".path === \"\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1290 __call_arg_1_1291);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (e.length !== v.length) return __hx_setError(\"expected \" + e.length + \" elements but they are \" + v.length);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var arrayPath = " ^ HxString.toStdString status) ^ ".path;" : string));
+  ignore (let __call_arg_0_1292 = Obj.magic writer in let __call_arg_1_1293 = (("var arrayPath = " ^ HxString.toStdString status) ^ ".path;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1292 __call_arg_1_1293);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var i = 0; i < e.length; i++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = arrayPath === \"\" ? \"array[\" + i + \"]\" : arrayPath + \"[\" + i + \"]\";" : string));
+  ignore (let __call_arg_0_1294 = Obj.magic writer in let __call_arg_1_1295 = (HxString.toStdString status ^ ".path = arrayPath === \"\" ? \"array[\" + i + \"]\" : arrayPath + \"[\" + i + \"]\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1294 __call_arg_1_1295);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!__hx_compare(e[i], v[i])) return false;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = arrayPath;" : string));
+  ignore (let __call_arg_0_1296 = Obj.magic writer in let __call_arg_1_1297 = (HxString.toStdString status ^ ".path = arrayPath;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1296 __call_arg_1_1297);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return true;" : string));
@@ -2050,31 +2050,31 @@ let emitUtestAssertSameAsBody = fun writer expected value status approx -> ignor
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var ep = $hx_enum_parameters(e);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var vp = $hx_enum_parameters(v);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (ep.length !== vp.length) return __hx_setError(\"expected \" + ep.length + \" enum params but they are \" + vp.length);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var enumPath = " ^ HxString.toStdString status) ^ ".path;" : string));
+  ignore (let __call_arg_0_1298 = Obj.magic writer in let __call_arg_1_1299 = (("var enumPath = " ^ HxString.toStdString status) ^ ".path;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1298 __call_arg_1_1299);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var ei = 0; ei < ep.length; ei++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = enumPath === \"\" ? \"enum[\" + ei + \"]\" : enumPath + \"[\" + ei + \"]\";" : string));
+  ignore (let __call_arg_0_1300 = Obj.magic writer in let __call_arg_1_1301 = (HxString.toStdString status ^ ".path = enumPath === \"\" ? \"enum[\" + ei + \"]\" : enumPath + \"[\" + ei + \"]\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1300 __call_arg_1_1301);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!__hx_compare(ep[ei], vp[ei])) return false;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = enumPath;" : string));
+  ignore (let __call_arg_0_1302 = Obj.magic writer in let __call_arg_1_1303 = (HxString.toStdString status ^ ".path = enumPath;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1302 __call_arg_1_1303);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return true;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString status) ^ ".recursive || ") ^ HxString.toStdString status) ^ ".path === \"\") {" : string));
+  ignore (let __call_arg_0_1304 = Obj.magic writer in let __call_arg_1_1305 = (((("if (" ^ HxString.toStdString status) ^ ".recursive || ") ^ HxString.toStdString status) ^ ".path === \"\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1304 __call_arg_1_1305);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var keys = Object.keys(e).filter(function(k) { return k.indexOf(\"__hx_\") !== 0 && typeof e[k] !== \"function\"; });" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var valueKeys = Object.keys(v).filter(function(k) { return k.indexOf(\"__hx_\") !== 0 && typeof v[k] !== \"function\"; });" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var objectPath = " ^ HxString.toStdString status) ^ ".path;" : string));
+  ignore (let __call_arg_0_1306 = Obj.magic writer in let __call_arg_1_1307 = (("var objectPath = " ^ HxString.toStdString status) ^ ".path;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1306 __call_arg_1_1307);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var ki = 0; ki < keys.length; ki++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var key = keys[ki];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!Object.prototype.hasOwnProperty.call(v, key)) return __hx_setError(\"expected field \" + (objectPath === \"\" ? key : objectPath + \".\" + key) + \" does not exist in \" + __hx_q(v));" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = objectPath === \"\" ? key : objectPath + \".\" + key;" : string));
+  ignore (let __call_arg_0_1308 = Obj.magic writer in let __call_arg_1_1309 = (HxString.toStdString status ^ ".path = objectPath === \"\" ? key : objectPath + \".\" + key;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1308 __call_arg_1_1309);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!__hx_compare(e[key], v[key])) return false;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString status ^ ".path = objectPath;" : string));
+  ignore (let __call_arg_0_1310 = Obj.magic writer in let __call_arg_1_1311 = (HxString.toStdString status ^ ".path = objectPath;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1310 __call_arg_1_1311);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var extras = valueKeys.filter(function(k) { return keys.indexOf(k) < 0; });" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (extras.length > 0) return __hx_setError(\"the tested object has extra field(s) (\" + extras.join(\", \") + \") not included in the expected ones\");" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -2085,22 +2085,22 @@ let emitUtestAssertSameAsBody = fun writer expected value status approx -> ignor
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return e === v;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return __hx_compare(" ^ HxString.toStdString expected) ^ ", ") ^ HxString.toStdString value) ^ ");" : string)
+  let __call_arg_0_1312 = Obj.magic writer in let __call_arg_1_1313 = (((("return __hx_compare(" ^ HxString.toStdString expected) ^ ", ") ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1312 __call_arg_1_1313
 ))
 
 let emitUtestAssertStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "getTypeName" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestAssertGetTypeNameBody (Obj.magic writer) (let __array_read_receiver_1038 = params in let __array_read_index_1039 = 0 in HxArray.get (Obj.magic __array_read_receiver_1038) __array_read_index_1039 : string));
+    ignore (emitUtestAssertGetTypeNameBody (Obj.magic writer) (let __array_read_receiver_1251 = params in let __array_read_index_1252 = 0 in HxArray.get (Obj.magic __array_read_receiver_1251) __array_read_index_1252 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "sameAs" -> (
     ignore (if HxArray.length params < 4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestAssertSameAsBody (Obj.magic writer) (let __array_read_receiver_1040 = params in let __array_read_index_1041 = 0 in HxArray.get (Obj.magic __array_read_receiver_1040) __array_read_index_1041 : string) (let __array_read_receiver_1042 = params in let __array_read_index_1043 = 1 in HxArray.get (Obj.magic __array_read_receiver_1042) __array_read_index_1043 : string) (let __array_read_receiver_1044 = params in let __array_read_index_1045 = 2 in HxArray.get (Obj.magic __array_read_receiver_1044) __array_read_index_1045 : string) (let __array_read_receiver_1046 = params in let __array_read_index_1047 = 3 in HxArray.get (Obj.magic __array_read_receiver_1046) __array_read_index_1047 : string));
+    ignore (emitUtestAssertSameAsBody (Obj.magic writer) (let __array_read_receiver_1253 = params in let __array_read_index_1254 = 0 in HxArray.get (Obj.magic __array_read_receiver_1253) __array_read_index_1254 : string) (let __array_read_receiver_1255 = params in let __array_read_index_1256 = 1 in HxArray.get (Obj.magic __array_read_receiver_1255) __array_read_index_1256 : string) (let __array_read_receiver_1257 = params in let __array_read_index_1258 = 2 in HxArray.get (Obj.magic __array_read_receiver_1257) __array_read_index_1258 : string) (let __array_read_receiver_1259 = params in let __array_read_index_1260 = 3 in HxArray.get (Obj.magic __array_read_receiver_1259) __array_read_index_1260 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1048 -> (Obj.obj __ret_1048 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1261 -> (Obj.obj __ret_1261 : bool) : bool)
 
 let emitUtestReportToolsEnumName = fun writer -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("function __hx_enumName(v) {" : string));
@@ -2113,13 +2113,13 @@ let emitUtestReportToolsEnumName = fun writer -> ignore ((
 
 let emitUtestReportToolsHasHeaderBody = fun writer report stats -> ignore ((
   ignore (emitUtestReportToolsEnumName (Obj.magic writer));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_header = __hx_enumName(" ^ HxString.toStdString report) ^ ".displayHeader);" : string));
+  ignore (let __call_arg_0_1346 = Obj.magic writer in let __call_arg_1_1347 = (("var __hx_header = __hx_enumName(" ^ HxString.toStdString report) ^ ".displayHeader);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1346 __call_arg_1_1347);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_header === \"NeverShowHeader\") return false;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_header === \"AlwaysShowHeader\") return true;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_header === \"ShowHeaderWithResults\") {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (!" ^ HxString.toStdString stats) ^ ".isOk) return true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_success = __hx_enumName(" ^ HxString.toStdString report) ^ ".displaySuccessResults);" : string));
+  ignore (let __call_arg_0_1348 = Obj.magic writer in let __call_arg_1_1349 = (("if (!" ^ HxString.toStdString stats) ^ ".isOk) return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1348 __call_arg_1_1349);
+  ignore (let __call_arg_0_1350 = Obj.magic writer in let __call_arg_1_1351 = (("var __hx_success = __hx_enumName(" ^ HxString.toStdString report) ^ ".displaySuccessResults);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1350 __call_arg_1_1351);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_success === \"NeverShowSuccessResults\") return false;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_success === \"AlwaysShowSuccessResults\" || __hx_success === \"ShowSuccessResultsWithNoErrors\") return true;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -2129,62 +2129,62 @@ let emitUtestReportToolsHasHeaderBody = fun writer report stats -> ignore ((
 
 let emitUtestReportToolsSkipResultBody = fun writer report stats isOk -> ignore ((
   ignore (emitUtestReportToolsEnumName (Obj.magic writer));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (!" ^ HxString.toStdString stats) ^ ".isOk) return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_success = __hx_enumName(" ^ HxString.toStdString report) ^ ".displaySuccessResults);" : string));
+  ignore (let __call_arg_0_1352 = Obj.magic writer in let __call_arg_1_1353 = (("if (!" ^ HxString.toStdString stats) ^ ".isOk) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1352 __call_arg_1_1353);
+  ignore (let __call_arg_0_1354 = Obj.magic writer in let __call_arg_1_1355 = (("var __hx_success = __hx_enumName(" ^ HxString.toStdString report) ^ ".displaySuccessResults);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1354 __call_arg_1_1355);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_success === \"NeverShowSuccessResults\") return true;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_success === \"AlwaysShowSuccessResults\") return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_success === \"ShowSuccessResultsWithNoErrors\") return !" ^ HxString.toStdString isOk) ^ ";" : string));
+  ignore (let __call_arg_0_1356 = Obj.magic writer in let __call_arg_1_1357 = (("if (__hx_success === \"ShowSuccessResultsWithNoErrors\") return !" ^ HxString.toStdString isOk) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1356 __call_arg_1_1357);
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return false;" : string)
 ))
 
 let emitUtestReportToolsStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "hasHeader" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestReportToolsHasHeaderBody (Obj.magic writer) (let __array_read_receiver_1049 = params in let __array_read_index_1050 = 0 in HxArray.get (Obj.magic __array_read_receiver_1049) __array_read_index_1050 : string) (let __array_read_receiver_1051 = params in let __array_read_index_1052 = 1 in HxArray.get (Obj.magic __array_read_receiver_1051) __array_read_index_1052 : string));
+    ignore (emitUtestReportToolsHasHeaderBody (Obj.magic writer) (let __array_read_receiver_1314 = params in let __array_read_index_1315 = 0 in HxArray.get (Obj.magic __array_read_receiver_1314) __array_read_index_1315 : string) (let __array_read_receiver_1316 = params in let __array_read_index_1317 = 1 in HxArray.get (Obj.magic __array_read_receiver_1316) __array_read_index_1317 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "hasOutput" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1055 = "if (!" in let __string_part_1056 = HxString.toStdString (let __array_read_receiver_1053 = params in let __array_read_index_1054 = 1 in HxArray.get (Obj.magic __array_read_receiver_1053) __array_read_index_1054) in let __string_part_1057 = ".isOk) return true;" in (__string_part_1055 ^ __string_part_1056) ^ __string_part_1057 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1063 = "return " in let __string_part_1064 = HxString.toStdString (let __call_arg_0_1058 = "utest.ui.common.ReportTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1058) in let __string_part_1065 = ".hasHeader(" in let __string_part_1066 = HxString.toStdString (let __array_read_receiver_1059 = params in let __array_read_index_1060 = 0 in HxArray.get (Obj.magic __array_read_receiver_1059) __array_read_index_1060) in let __string_part_1067 = ", " in let __string_part_1068 = HxString.toStdString (let __array_read_receiver_1061 = params in let __array_read_index_1062 = 1 in HxArray.get (Obj.magic __array_read_receiver_1061) __array_read_index_1062) in let __string_part_1069 = ");" in (((((__string_part_1063 ^ __string_part_1064) ^ __string_part_1065) ^ __string_part_1066) ^ __string_part_1067) ^ __string_part_1068) ^ __string_part_1069 : string));
+    ignore (let __call_arg_0_1323 = Obj.magic writer in let __call_arg_1_1324 = (let __string_part_1320 = "if (!" in let __string_part_1321 = HxString.toStdString (let __array_read_receiver_1318 = params in let __array_read_index_1319 = 1 in HxArray.get (Obj.magic __array_read_receiver_1318) __array_read_index_1319) in let __string_part_1322 = ".isOk) return true;" in (__string_part_1320 ^ __string_part_1321) ^ __string_part_1322 : string) in Backend_js_JsWriter.writeln __call_arg_0_1323 __call_arg_1_1324);
+    ignore (let __call_arg_0_1337 = Obj.magic writer in let __call_arg_1_1338 = (let __string_part_1330 = "return " in let __string_part_1331 = HxString.toStdString (let __call_arg_0_1325 = "utest.ui.common.ReportTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1325) in let __string_part_1332 = ".hasHeader(" in let __string_part_1333 = HxString.toStdString (let __array_read_receiver_1326 = params in let __array_read_index_1327 = 0 in HxArray.get (Obj.magic __array_read_receiver_1326) __array_read_index_1327) in let __string_part_1334 = ", " in let __string_part_1335 = HxString.toStdString (let __array_read_receiver_1328 = params in let __array_read_index_1329 = 1 in HxArray.get (Obj.magic __array_read_receiver_1328) __array_read_index_1329) in let __string_part_1336 = ");" in (((((__string_part_1330 ^ __string_part_1331) ^ __string_part_1332) ^ __string_part_1333) ^ __string_part_1334) ^ __string_part_1335) ^ __string_part_1336 : string) in Backend_js_JsWriter.writeln __call_arg_0_1337 __call_arg_1_1338);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "skipResult" -> (
     ignore (if HxArray.length params < 3 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestReportToolsSkipResultBody (Obj.magic writer) (let __array_read_receiver_1070 = params in let __array_read_index_1071 = 0 in HxArray.get (Obj.magic __array_read_receiver_1070) __array_read_index_1071 : string) (let __array_read_receiver_1072 = params in let __array_read_index_1073 = 1 in HxArray.get (Obj.magic __array_read_receiver_1072) __array_read_index_1073 : string) (let __array_read_receiver_1074 = params in let __array_read_index_1075 = 2 in HxArray.get (Obj.magic __array_read_receiver_1074) __array_read_index_1075 : string));
+    ignore (emitUtestReportToolsSkipResultBody (Obj.magic writer) (let __array_read_receiver_1339 = params in let __array_read_index_1340 = 0 in HxArray.get (Obj.magic __array_read_receiver_1339) __array_read_index_1340 : string) (let __array_read_receiver_1341 = params in let __array_read_index_1342 = 1 in HxArray.get (Obj.magic __array_read_receiver_1341) __array_read_index_1342 : string) (let __array_read_receiver_1343 = params in let __array_read_index_1344 = 2 in HxArray.get (Obj.magic __array_read_receiver_1343) __array_read_index_1344 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1076 -> (Obj.obj __ret_1076 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1345 -> (Obj.obj __ret_1345 : bool) : bool)
 
 let emitJsBootStringRecBody = fun writer value indent -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString value) ^ " == null) return \"null\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((HxString.toStdString indent ^ " = ") ^ HxString.toStdString indent) ^ " == null ? \"\" : String(") ^ HxString.toStdString indent) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString indent) ^ ".length >= 5) return \"<...>\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_type = typeof " ^ HxString.toStdString value) ^ ";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_type === \"string\") return " ^ HxString.toStdString value) ^ ";" : string));
+  ignore (let __call_arg_0_1379 = Obj.magic writer in let __call_arg_1_1380 = (("if (" ^ HxString.toStdString value) ^ " == null) return \"null\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1379 __call_arg_1_1380);
+  ignore (let __call_arg_0_1381 = Obj.magic writer in let __call_arg_1_1382 = (((((HxString.toStdString indent ^ " = ") ^ HxString.toStdString indent) ^ " == null ? \"\" : String(") ^ HxString.toStdString indent) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1381 __call_arg_1_1382);
+  ignore (let __call_arg_0_1383 = Obj.magic writer in let __call_arg_1_1384 = (("if (" ^ HxString.toStdString indent) ^ ".length >= 5) return \"<...>\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1383 __call_arg_1_1384);
+  ignore (let __call_arg_0_1385 = Obj.magic writer in let __call_arg_1_1386 = (("var __hx_type = typeof " ^ HxString.toStdString value) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1385 __call_arg_1_1386);
+  ignore (let __call_arg_0_1387 = Obj.magic writer in let __call_arg_1_1388 = (("if (__hx_type === \"string\") return " ^ HxString.toStdString value) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1387 __call_arg_1_1388);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_type === \"function\") return \"<function>\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_type !== \"object\") return String(" ^ HxString.toStdString value) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_nextIndent = " ^ HxString.toStdString indent) ^ " + \"\\t\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if ($hx_enum_constructor(" ^ HxString.toStdString value) ^ ") != null) {" : string));
+  ignore (let __call_arg_0_1389 = Obj.magic writer in let __call_arg_1_1390 = (("if (__hx_type !== \"object\") return String(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1389 __call_arg_1_1390);
+  ignore (let __call_arg_0_1391 = Obj.magic writer in let __call_arg_1_1392 = (("var __hx_nextIndent = " ^ HxString.toStdString indent) ^ " + \"\\t\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1391 __call_arg_1_1392);
+  ignore (let __call_arg_0_1393 = Obj.magic writer in let __call_arg_1_1394 = (("if ($hx_enum_constructor(" ^ HxString.toStdString value) ^ ") != null) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1393 __call_arg_1_1394);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_params = $hx_enum_parameters(" ^ HxString.toStdString value) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_params.length === 0) return $hx_enum_name(" ^ HxString.toStdString value) ^ ");" : string));
+  ignore (let __call_arg_0_1395 = Obj.magic writer in let __call_arg_1_1396 = (("var __hx_params = $hx_enum_parameters(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1395 __call_arg_1_1396);
+  ignore (let __call_arg_0_1397 = Obj.magic writer in let __call_arg_1_1398 = (("if (__hx_params.length === 0) return $hx_enum_name(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1397 __call_arg_1_1398);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_enumParts = [];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_ep = 0; __hx_ep < __hx_params.length; __hx_ep++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1099 = "__hx_enumParts.push(" in let __string_part_1100 = HxString.toStdString (let __call_arg_0_1098 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1098) in let __string_part_1101 = ".__string_rec(__hx_params[__hx_ep], __hx_nextIndent));" in (__string_part_1099 ^ __string_part_1100) ^ __string_part_1101 : string));
+  ignore (let __call_arg_0_1403 = Obj.magic writer in let __call_arg_1_1404 = (let __string_part_1400 = "__hx_enumParts.push(" in let __string_part_1401 = HxString.toStdString (let __call_arg_0_1399 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1399) in let __string_part_1402 = ".__string_rec(__hx_params[__hx_ep], __hx_nextIndent));" in (__string_part_1400 ^ __string_part_1401) ^ __string_part_1402 : string) in Backend_js_JsWriter.writeln __call_arg_0_1403 __call_arg_1_1404);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return $hx_enum_name(" ^ HxString.toStdString value) ^ ") + \"(\" + __hx_enumParts.join(\",\") + \")\";" : string));
+  ignore (let __call_arg_0_1405 = Obj.magic writer in let __call_arg_1_1406 = (("return $hx_enum_name(" ^ HxString.toStdString value) ^ ") + \"(\" + __hx_enumParts.join(\",\") + \")\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1405 __call_arg_1_1406);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (Array.isArray(" ^ HxString.toStdString value) ^ ")) {" : string));
+  ignore (let __call_arg_0_1407 = Obj.magic writer in let __call_arg_1_1408 = (("if (Array.isArray(" ^ HxString.toStdString value) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1407 __call_arg_1_1408);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_items = [];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString value) ^ ".length; __hx_i++) {" : string));
+  ignore (let __call_arg_0_1409 = Obj.magic writer in let __call_arg_1_1410 = (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString value) ^ ".length; __hx_i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1409 __call_arg_1_1410);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1103 = "__hx_items.push(" in let __string_part_1104 = HxString.toStdString (let __call_arg_0_1102 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1102) in let __string_part_1105 = ".__string_rec(" in let __string_part_1106 = HxString.toStdString value in let __string_part_1107 = "[__hx_i], __hx_nextIndent));" in (((__string_part_1103 ^ __string_part_1104) ^ __string_part_1105) ^ __string_part_1106) ^ __string_part_1107 : string));
+  ignore (let __call_arg_0_1417 = Obj.magic writer in let __call_arg_1_1418 = (let __string_part_1412 = "__hx_items.push(" in let __string_part_1413 = HxString.toStdString (let __call_arg_0_1411 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1411) in let __string_part_1414 = ".__string_rec(" in let __string_part_1415 = HxString.toStdString value in let __string_part_1416 = "[__hx_i], __hx_nextIndent));" in (((__string_part_1412 ^ __string_part_1413) ^ __string_part_1414) ^ __string_part_1415) ^ __string_part_1416 : string) in Backend_js_JsWriter.writeln __call_arg_0_1417 __call_arg_1_1418);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return \"[\" + __hx_items.join(\",\") + \"]\";" : string));
@@ -2192,10 +2192,10 @@ let emitJsBootStringRecBody = fun writer value indent -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("try {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_toString = " ^ HxString.toStdString value) ^ ".toString;" : string));
+  ignore (let __call_arg_0_1419 = Obj.magic writer in let __call_arg_1_1420 = (("var __hx_toString = " ^ HxString.toStdString value) ^ ".toString;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1419 __call_arg_1_1420);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_toString != null && __hx_toString !== Object.prototype.toString && typeof __hx_toString === \"function\") {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_string = __hx_toString.call(" ^ HxString.toStdString value) ^ ");" : string));
+  ignore (let __call_arg_0_1421 = Obj.magic writer in let __call_arg_1_1422 = (("var __hx_string = __hx_toString.call(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1421 __call_arg_1_1422);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_string !== \"[object Object]\") return __hx_string;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
@@ -2207,197 +2207,197 @@ let emitJsBootStringRecBody = fun writer value indent -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_out = \"{\\n\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_first = true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_key in " ^ HxString.toStdString value) ^ ") {" : string));
+  ignore (let __call_arg_0_1423 = Obj.magic writer in let __call_arg_1_1424 = (("for (var __hx_key in " ^ HxString.toStdString value) ^ ") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1423 __call_arg_1_1424);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (Object.prototype.hasOwnProperty.call(" ^ HxString.toStdString value) ^ ", __hx_key) === false) continue;" : string));
+  ignore (let __call_arg_0_1425 = Obj.magic writer in let __call_arg_1_1426 = (("if (Object.prototype.hasOwnProperty.call(" ^ HxString.toStdString value) ^ ", __hx_key) === false) continue;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1425 __call_arg_1_1426);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_key === \"prototype\" || __hx_key === \"__class__\" || __hx_key === \"__super__\" || __hx_key === \"__interfaces__\" || __hx_key === \"__properties__\") continue;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (!__hx_first) __hx_out += \", \\n\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_first = false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1109 = "__hx_out += __hx_nextIndent + __hx_key + \" : \" + " in let __string_part_1110 = HxString.toStdString (let __call_arg_0_1108 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1108) in let __string_part_1111 = ".__string_rec(" in let __string_part_1112 = HxString.toStdString value in let __string_part_1113 = "[__hx_key], __hx_nextIndent);" in (((__string_part_1109 ^ __string_part_1110) ^ __string_part_1111) ^ __string_part_1112) ^ __string_part_1113 : string));
+  ignore (let __call_arg_0_1433 = Obj.magic writer in let __call_arg_1_1434 = (let __string_part_1428 = "__hx_out += __hx_nextIndent + __hx_key + \" : \" + " in let __string_part_1429 = HxString.toStdString (let __call_arg_0_1427 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1427) in let __string_part_1430 = ".__string_rec(" in let __string_part_1431 = HxString.toStdString value in let __string_part_1432 = "[__hx_key], __hx_nextIndent);" in (((__string_part_1428 ^ __string_part_1429) ^ __string_part_1430) ^ __string_part_1431) ^ __string_part_1432 : string) in Backend_js_JsWriter.writeln __call_arg_0_1433 __call_arg_1_1434);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return __hx_out + \"\\n\" + " ^ HxString.toStdString indent) ^ " + \"}\";" : string)
+  let __call_arg_0_1435 = Obj.magic writer in let __call_arg_1_1436 = (("return __hx_out + \"\\n\" + " ^ HxString.toStdString indent) ^ " + \"}\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1435 __call_arg_1_1436
 ))
 
 let emitJsBootInstanceofBody = fun writer value cls -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString cls) ^ " == null) return false;" : string));
+  ignore (let __call_arg_0_1437 = Obj.magic writer in let __call_arg_1_1438 = (("if (" ^ HxString.toStdString cls) ^ " == null) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1437 __call_arg_1_1438);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_name = null;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (typeof " ^ HxString.toStdString cls) ^ " === \"string\") __hx_name = ") ^ HxString.toStdString cls) ^ ";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("else if (" ^ HxString.toStdString cls) ^ ".__hx_name != null) __hx_name = String(") ^ HxString.toStdString cls) ^ ".__hx_name);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((((("else if (typeof " ^ HxString.toStdString cls) ^ ".__name__ === \"string\" || Array.isArray(") ^ HxString.toStdString cls) ^ ".__name__)) __hx_name = Array.isArray(") ^ HxString.toStdString cls) ^ ".__name__) ? ") ^ HxString.toStdString cls) ^ ".__name__.join(\".\") : ") ^ HxString.toStdString cls) ^ ".__name__;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("else if (" ^ HxString.toStdString cls) ^ ".name != null) __hx_name = String(") ^ HxString.toStdString cls) ^ ".name);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("if (__hx_name === \"Int\") return typeof " ^ HxString.toStdString value) ^ " === \"number\" && ((") ^ HxString.toStdString value) ^ " | 0) === ") ^ HxString.toStdString value) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name === \"Float\") return typeof " ^ HxString.toStdString value) ^ " === \"number\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name === \"Bool\") return typeof " ^ HxString.toStdString value) ^ " === \"boolean\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name === \"String\") return typeof " ^ HxString.toStdString value) ^ " === \"string\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name === \"Array\") return Array.isArray(" ^ HxString.toStdString value) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name === \"Dynamic\") return " ^ HxString.toStdString value) ^ " != null;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString value) ^ " == null) return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString cls) ^ " === \"function\") {" : string));
+  ignore (let __call_arg_0_1439 = Obj.magic writer in let __call_arg_1_1440 = (((("if (typeof " ^ HxString.toStdString cls) ^ " === \"string\") __hx_name = ") ^ HxString.toStdString cls) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1439 __call_arg_1_1440);
+  ignore (let __call_arg_0_1441 = Obj.magic writer in let __call_arg_1_1442 = (((("else if (" ^ HxString.toStdString cls) ^ ".__hx_name != null) __hx_name = String(") ^ HxString.toStdString cls) ^ ".__hx_name);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1441 __call_arg_1_1442);
+  ignore (let __call_arg_0_1443 = Obj.magic writer in let __call_arg_1_1444 = (((((((((("else if (typeof " ^ HxString.toStdString cls) ^ ".__name__ === \"string\" || Array.isArray(") ^ HxString.toStdString cls) ^ ".__name__)) __hx_name = Array.isArray(") ^ HxString.toStdString cls) ^ ".__name__) ? ") ^ HxString.toStdString cls) ^ ".__name__.join(\".\") : ") ^ HxString.toStdString cls) ^ ".__name__;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1443 __call_arg_1_1444);
+  ignore (let __call_arg_0_1445 = Obj.magic writer in let __call_arg_1_1446 = (((("else if (" ^ HxString.toStdString cls) ^ ".name != null) __hx_name = String(") ^ HxString.toStdString cls) ^ ".name);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1445 __call_arg_1_1446);
+  ignore (let __call_arg_0_1447 = Obj.magic writer in let __call_arg_1_1448 = (((((("if (__hx_name === \"Int\") return typeof " ^ HxString.toStdString value) ^ " === \"number\" && ((") ^ HxString.toStdString value) ^ " | 0) === ") ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1447 __call_arg_1_1448);
+  ignore (let __call_arg_0_1449 = Obj.magic writer in let __call_arg_1_1450 = (("if (__hx_name === \"Float\") return typeof " ^ HxString.toStdString value) ^ " === \"number\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1449 __call_arg_1_1450);
+  ignore (let __call_arg_0_1451 = Obj.magic writer in let __call_arg_1_1452 = (("if (__hx_name === \"Bool\") return typeof " ^ HxString.toStdString value) ^ " === \"boolean\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1451 __call_arg_1_1452);
+  ignore (let __call_arg_0_1453 = Obj.magic writer in let __call_arg_1_1454 = (("if (__hx_name === \"String\") return typeof " ^ HxString.toStdString value) ^ " === \"string\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1453 __call_arg_1_1454);
+  ignore (let __call_arg_0_1455 = Obj.magic writer in let __call_arg_1_1456 = (("if (__hx_name === \"Array\") return Array.isArray(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1455 __call_arg_1_1456);
+  ignore (let __call_arg_0_1457 = Obj.magic writer in let __call_arg_1_1458 = (("if (__hx_name === \"Dynamic\") return " ^ HxString.toStdString value) ^ " != null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1457 __call_arg_1_1458);
+  ignore (let __call_arg_0_1459 = Obj.magic writer in let __call_arg_1_1460 = (("if (" ^ HxString.toStdString value) ^ " == null) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1459 __call_arg_1_1460);
+  ignore (let __call_arg_0_1461 = Obj.magic writer in let __call_arg_1_1462 = (("if (typeof " ^ HxString.toStdString cls) ^ " === \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1461 __call_arg_1_1462);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("try { if (" ^ HxString.toStdString value) ^ " instanceof ") ^ HxString.toStdString cls) ^ ") return true; } catch (__hx_error) {}" : string));
+  ignore (let __call_arg_0_1463 = Obj.magic writer in let __call_arg_1_1464 = (((("try { if (" ^ HxString.toStdString value) ^ " instanceof ") ^ HxString.toStdString cls) ^ ") return true; } catch (__hx_error) {}" : string) in Backend_js_JsWriter.writeln __call_arg_0_1463 __call_arg_1_1464);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString value) ^ " === \"object\") {" : string));
+  ignore (let __call_arg_0_1465 = Obj.magic writer in let __call_arg_1_1466 = (("if (typeof " ^ HxString.toStdString value) ^ " === \"object\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1465 __call_arg_1_1466);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString value) ^ ".__class__ === ") ^ HxString.toStdString cls) ^ ") return true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString value) ^ ".constructor === ") ^ HxString.toStdString cls) ^ ") return true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_name != null && " ^ HxString.toStdString value) ^ ".__hx_name === __hx_name) return true;" : string));
+  ignore (let __call_arg_0_1467 = Obj.magic writer in let __call_arg_1_1468 = (((("if (" ^ HxString.toStdString value) ^ ".__class__ === ") ^ HxString.toStdString cls) ^ ") return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1467 __call_arg_1_1468);
+  ignore (let __call_arg_0_1469 = Obj.magic writer in let __call_arg_1_1470 = (((("if (" ^ HxString.toStdString value) ^ ".constructor === ") ^ HxString.toStdString cls) ^ ") return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1469 __call_arg_1_1470);
+  ignore (let __call_arg_0_1471 = Obj.magic writer in let __call_arg_1_1472 = (("if (__hx_name != null && " ^ HxString.toStdString value) ^ ".__hx_name === __hx_name) return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1471 __call_arg_1_1472);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return false;" : string)
 ))
 
-let emitJsBootInterfLoopBody = fun writer current iface -> ignore (let bootRef = let __call_arg_0_1114 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1114 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString current) ^ " == null) return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString current) ^ " === ") ^ HxString.toStdString iface) ^ ") return true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_interfaces = " ^ HxString.toStdString current) ^ ".__interfaces__;" : string));
+let emitJsBootInterfLoopBody = fun writer current iface -> ignore (let bootRef = let __call_arg_0_1473 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1473 in (
+  ignore (let __call_arg_0_1474 = Obj.magic writer in let __call_arg_1_1475 = (("if (" ^ HxString.toStdString current) ^ " == null) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1474 __call_arg_1_1475);
+  ignore (let __call_arg_0_1476 = Obj.magic writer in let __call_arg_1_1477 = (((("if (" ^ HxString.toStdString current) ^ " === ") ^ HxString.toStdString iface) ^ ") return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1476 __call_arg_1_1477);
+  ignore (let __call_arg_0_1478 = Obj.magic writer in let __call_arg_1_1479 = (("var __hx_interfaces = " ^ HxString.toStdString current) ^ ".__interfaces__;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1478 __call_arg_1_1479);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (Array.isArray(__hx_interfaces)) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_interfaces.length; __hx_i++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_iface = __hx_interfaces[__hx_i];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("if (__hx_iface === " ^ HxString.toStdString iface) ^ " || ") ^ HxString.toStdString bootRef) ^ ".__interfLoop(__hx_iface, ") ^ HxString.toStdString iface) ^ ")) return true;" : string));
+  ignore (let __call_arg_0_1480 = Obj.magic writer in let __call_arg_1_1481 = (((((("if (__hx_iface === " ^ HxString.toStdString iface) ^ " || ") ^ HxString.toStdString bootRef) ^ ".__interfLoop(__hx_iface, ") ^ HxString.toStdString iface) ^ ")) return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1480 __call_arg_1_1481);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((((("return " ^ HxString.toStdString bootRef) ^ ".__interfLoop(") ^ HxString.toStdString current) ^ ".__super__, ") ^ HxString.toStdString iface) ^ ");" : string)
+  let __call_arg_0_1482 = Obj.magic writer in let __call_arg_1_1483 = (((((("return " ^ HxString.toStdString bootRef) ^ ".__interfLoop(") ^ HxString.toStdString current) ^ ".__super__, ") ^ HxString.toStdString iface) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1482 __call_arg_1_1483
 ))
 
-let emitJsBootImplementsBody = fun writer value iface -> ignore (let bootRef = let __call_arg_0_1115 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1115 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString value) ^ " == null || ") ^ HxString.toStdString iface) ^ " == null) return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("var __hx_class = " ^ HxString.toStdString value) ^ ".__class__ != null ? ") ^ HxString.toStdString value) ^ ".__class__ : ") ^ HxString.toStdString value) ^ ".constructor;" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return " ^ HxString.toStdString bootRef) ^ ".__interfLoop(__hx_class, ") ^ HxString.toStdString iface) ^ ");" : string)
+let emitJsBootImplementsBody = fun writer value iface -> ignore (let bootRef = let __call_arg_0_1484 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1484 in (
+  ignore (let __call_arg_0_1485 = Obj.magic writer in let __call_arg_1_1486 = (((("if (" ^ HxString.toStdString value) ^ " == null || ") ^ HxString.toStdString iface) ^ " == null) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1485 __call_arg_1_1486);
+  ignore (let __call_arg_0_1487 = Obj.magic writer in let __call_arg_1_1488 = (((((("var __hx_class = " ^ HxString.toStdString value) ^ ".__class__ != null ? ") ^ HxString.toStdString value) ^ ".__class__ : ") ^ HxString.toStdString value) ^ ".constructor;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1487 __call_arg_1_1488);
+  let __call_arg_0_1489 = Obj.magic writer in let __call_arg_1_1490 = (((("return " ^ HxString.toStdString bootRef) ^ ".__interfLoop(__hx_class, ") ^ HxString.toStdString iface) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1489 __call_arg_1_1490
 ))
 
-let emitJsBootDowncastCheckBody = fun writer value cls -> ignore (let bootRef = let __call_arg_0_1116 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1116 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (" ^ HxString.toStdString value) ^ " == null || ") ^ HxString.toStdString cls) ^ " == null) return false;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString cls) ^ " === \"function\") {" : string));
+let emitJsBootDowncastCheckBody = fun writer value cls -> ignore (let bootRef = let __call_arg_0_1491 = "js.Boot" in Backend_js_JsNameMangler.classVarName __call_arg_0_1491 in (
+  ignore (let __call_arg_0_1492 = Obj.magic writer in let __call_arg_1_1493 = (((("if (" ^ HxString.toStdString value) ^ " == null || ") ^ HxString.toStdString cls) ^ " == null) return false;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1492 __call_arg_1_1493);
+  ignore (let __call_arg_0_1494 = Obj.magic writer in let __call_arg_1_1495 = (("if (typeof " ^ HxString.toStdString cls) ^ " === \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1494 __call_arg_1_1495);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("try { if (" ^ HxString.toStdString value) ^ " instanceof ") ^ HxString.toStdString cls) ^ ") return true; } catch (__hx_error) {}" : string));
+  ignore (let __call_arg_0_1496 = Obj.magic writer in let __call_arg_1_1497 = (((("try { if (" ^ HxString.toStdString value) ^ " instanceof ") ^ HxString.toStdString cls) ^ ") return true; } catch (__hx_error) {}" : string) in Backend_js_JsWriter.writeln __call_arg_0_1496 __call_arg_1_1497);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((("if (" ^ HxString.toStdString value) ^ ".__class__ === ") ^ HxString.toStdString cls) ^ " || ") ^ HxString.toStdString value) ^ ".constructor === ") ^ HxString.toStdString cls) ^ ") return true;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((("if (" ^ HxString.toStdString cls) ^ ".__isInterface__ === true) return ") ^ HxString.toStdString bootRef) ^ ".__implements(") ^ HxString.toStdString value) ^ ", ") ^ HxString.toStdString cls) ^ ");" : string));
+  ignore (let __call_arg_0_1498 = Obj.magic writer in let __call_arg_1_1499 = (((((((("if (" ^ HxString.toStdString value) ^ ".__class__ === ") ^ HxString.toStdString cls) ^ " || ") ^ HxString.toStdString value) ^ ".constructor === ") ^ HxString.toStdString cls) ^ ") return true;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1498 __call_arg_1_1499);
+  ignore (let __call_arg_0_1500 = Obj.magic writer in let __call_arg_1_1501 = (((((((("if (" ^ HxString.toStdString cls) ^ ".__isInterface__ === true) return ") ^ HxString.toStdString bootRef) ^ ".__implements(") ^ HxString.toStdString value) ^ ", ") ^ HxString.toStdString cls) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1500 __call_arg_1_1501);
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return false;" : string)
 ))
 
 let emitJsBootStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "__downcastCheck" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitJsBootDowncastCheckBody (Obj.magic writer) (let __array_read_receiver_1077 = params in let __array_read_index_1078 = 0 in HxArray.get (Obj.magic __array_read_receiver_1077) __array_read_index_1078 : string) (let __array_read_receiver_1079 = params in let __array_read_index_1080 = 1 in HxArray.get (Obj.magic __array_read_receiver_1079) __array_read_index_1080 : string));
+    ignore (emitJsBootDowncastCheckBody (Obj.magic writer) (let __array_read_receiver_1358 = params in let __array_read_index_1359 = 0 in HxArray.get (Obj.magic __array_read_receiver_1358) __array_read_index_1359 : string) (let __array_read_receiver_1360 = params in let __array_read_index_1361 = 1 in HxArray.get (Obj.magic __array_read_receiver_1360) __array_read_index_1361 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "__implements" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitJsBootImplementsBody (Obj.magic writer) (let __array_read_receiver_1081 = params in let __array_read_index_1082 = 0 in HxArray.get (Obj.magic __array_read_receiver_1081) __array_read_index_1082 : string) (let __array_read_receiver_1083 = params in let __array_read_index_1084 = 1 in HxArray.get (Obj.magic __array_read_receiver_1083) __array_read_index_1084 : string));
+    ignore (emitJsBootImplementsBody (Obj.magic writer) (let __array_read_receiver_1362 = params in let __array_read_index_1363 = 0 in HxArray.get (Obj.magic __array_read_receiver_1362) __array_read_index_1363 : string) (let __array_read_receiver_1364 = params in let __array_read_index_1365 = 1 in HxArray.get (Obj.magic __array_read_receiver_1364) __array_read_index_1365 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "__instanceof" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitJsBootInstanceofBody (Obj.magic writer) (let __array_read_receiver_1085 = params in let __array_read_index_1086 = 0 in HxArray.get (Obj.magic __array_read_receiver_1085) __array_read_index_1086 : string) (let __array_read_receiver_1087 = params in let __array_read_index_1088 = 1 in HxArray.get (Obj.magic __array_read_receiver_1087) __array_read_index_1088 : string));
+    ignore (emitJsBootInstanceofBody (Obj.magic writer) (let __array_read_receiver_1366 = params in let __array_read_index_1367 = 0 in HxArray.get (Obj.magic __array_read_receiver_1366) __array_read_index_1367 : string) (let __array_read_receiver_1368 = params in let __array_read_index_1369 = 1 in HxArray.get (Obj.magic __array_read_receiver_1368) __array_read_index_1369 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "__interfLoop" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitJsBootInterfLoopBody (Obj.magic writer) (let __array_read_receiver_1089 = params in let __array_read_index_1090 = 0 in HxArray.get (Obj.magic __array_read_receiver_1089) __array_read_index_1090 : string) (let __array_read_receiver_1091 = params in let __array_read_index_1092 = 1 in HxArray.get (Obj.magic __array_read_receiver_1091) __array_read_index_1092 : string));
+    ignore (emitJsBootInterfLoopBody (Obj.magic writer) (let __array_read_receiver_1370 = params in let __array_read_index_1371 = 0 in HxArray.get (Obj.magic __array_read_receiver_1370) __array_read_index_1371 : string) (let __array_read_receiver_1372 = params in let __array_read_index_1373 = 1 in HxArray.get (Obj.magic __array_read_receiver_1372) __array_read_index_1373 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "__string_rec" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitJsBootStringRecBody (Obj.magic writer) (let __array_read_receiver_1093 = params in let __array_read_index_1094 = 0 in HxArray.get (Obj.magic __array_read_receiver_1093) __array_read_index_1094 : string) (let __array_read_receiver_1095 = params in let __array_read_index_1096 = 1 in HxArray.get (Obj.magic __array_read_receiver_1095) __array_read_index_1096 : string));
+    ignore (emitJsBootStringRecBody (Obj.magic writer) (let __array_read_receiver_1374 = params in let __array_read_index_1375 = 0 in HxArray.get (Obj.magic __array_read_receiver_1374) __array_read_index_1375 : string) (let __array_read_receiver_1376 = params in let __array_read_index_1377 = 1 in HxArray.get (Obj.magic __array_read_receiver_1376) __array_read_index_1377 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1097 -> (Obj.obj __ret_1097 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1378 -> (Obj.obj __ret_1378 : bool) : bool)
 
 let emitDateStaticFunctionBody = fun writer fnName params -> (
   ignore params;
-  (try if let __string_eq_left_1138 = fnName in let __string_eq_right_1139 = "now" in HxString.equals __string_eq_left_1138 __string_eq_right_1139 then (
+  (try if let __string_eq_left_1525 = fnName in let __string_eq_right_1526 = "now" in HxString.equals __string_eq_left_1525 __string_eq_right_1526 then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return new Date();" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-    | HxRuntime.Hx_return __ret_1140 -> (Obj.obj __ret_1140 : bool) : bool)
+    | HxRuntime.Hx_return __ret_1527 -> (Obj.obj __ret_1527 : bool) : bool)
 )
 
 let emitStringToolsStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "fastCodeAt" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1145 = "return String(" in let __string_part_1146 = HxString.toStdString (let __array_read_receiver_1141 = params in let __array_read_index_1142 = 0 in HxArray.get (Obj.magic __array_read_receiver_1141) __array_read_index_1142) in let __string_part_1147 = ").charCodeAt(" in let __string_part_1148 = HxString.toStdString (let __array_read_receiver_1143 = params in let __array_read_index_1144 = 1 in HxArray.get (Obj.magic __array_read_receiver_1143) __array_read_index_1144) in let __string_part_1149 = ");" in (((__string_part_1145 ^ __string_part_1146) ^ __string_part_1147) ^ __string_part_1148) ^ __string_part_1149 : string));
+    ignore (let __call_arg_0_1537 = Obj.magic writer in let __call_arg_1_1538 = (let __string_part_1532 = "return String(" in let __string_part_1533 = HxString.toStdString (let __array_read_receiver_1528 = params in let __array_read_index_1529 = 0 in HxArray.get (Obj.magic __array_read_receiver_1528) __array_read_index_1529) in let __string_part_1534 = ").charCodeAt(" in let __string_part_1535 = HxString.toStdString (let __array_read_receiver_1530 = params in let __array_read_index_1531 = 1 in HxArray.get (Obj.magic __array_read_receiver_1530) __array_read_index_1531) in let __string_part_1536 = ");" in (((__string_part_1532 ^ __string_part_1533) ^ __string_part_1534) ^ __string_part_1535) ^ __string_part_1536 : string) in Backend_js_JsWriter.writeln __call_arg_0_1537 __call_arg_1_1538);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "replace" -> (
     ignore (if HxArray.length params < 3 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1156 = "return String(" in let __string_part_1157 = HxString.toStdString (let __array_read_receiver_1150 = params in let __array_read_index_1151 = 0 in HxArray.get (Obj.magic __array_read_receiver_1150) __array_read_index_1151) in let __string_part_1158 = ").split(String(" in let __string_part_1159 = HxString.toStdString (let __array_read_receiver_1152 = params in let __array_read_index_1153 = 1 in HxArray.get (Obj.magic __array_read_receiver_1152) __array_read_index_1153) in let __string_part_1160 = ")).join(String(" in let __string_part_1161 = HxString.toStdString (let __array_read_receiver_1154 = params in let __array_read_index_1155 = 2 in HxArray.get (Obj.magic __array_read_receiver_1154) __array_read_index_1155) in let __string_part_1162 = "));" in (((((__string_part_1156 ^ __string_part_1157) ^ __string_part_1158) ^ __string_part_1159) ^ __string_part_1160) ^ __string_part_1161) ^ __string_part_1162 : string));
+    ignore (let __call_arg_0_1552 = Obj.magic writer in let __call_arg_1_1553 = (let __string_part_1545 = "return String(" in let __string_part_1546 = HxString.toStdString (let __array_read_receiver_1539 = params in let __array_read_index_1540 = 0 in HxArray.get (Obj.magic __array_read_receiver_1539) __array_read_index_1540) in let __string_part_1547 = ").split(String(" in let __string_part_1548 = HxString.toStdString (let __array_read_receiver_1541 = params in let __array_read_index_1542 = 1 in HxArray.get (Obj.magic __array_read_receiver_1541) __array_read_index_1542) in let __string_part_1549 = ")).join(String(" in let __string_part_1550 = HxString.toStdString (let __array_read_receiver_1543 = params in let __array_read_index_1544 = 2 in HxArray.get (Obj.magic __array_read_receiver_1543) __array_read_index_1544) in let __string_part_1551 = "));" in (((((__string_part_1545 ^ __string_part_1546) ^ __string_part_1547) ^ __string_part_1548) ^ __string_part_1549) ^ __string_part_1550) ^ __string_part_1551 : string) in Backend_js_JsWriter.writeln __call_arg_0_1552 __call_arg_1_1553);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "startsWith" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1167 = "return String(" in let __string_part_1168 = HxString.toStdString (let __array_read_receiver_1163 = params in let __array_read_index_1164 = 0 in HxArray.get (Obj.magic __array_read_receiver_1163) __array_read_index_1164) in let __string_part_1169 = ").indexOf(String(" in let __string_part_1170 = HxString.toStdString (let __array_read_receiver_1165 = params in let __array_read_index_1166 = 1 in HxArray.get (Obj.magic __array_read_receiver_1165) __array_read_index_1166) in let __string_part_1171 = ")) === 0;" in (((__string_part_1167 ^ __string_part_1168) ^ __string_part_1169) ^ __string_part_1170) ^ __string_part_1171 : string));
+    ignore (let __call_arg_0_1563 = Obj.magic writer in let __call_arg_1_1564 = (let __string_part_1558 = "return String(" in let __string_part_1559 = HxString.toStdString (let __array_read_receiver_1554 = params in let __array_read_index_1555 = 0 in HxArray.get (Obj.magic __array_read_receiver_1554) __array_read_index_1555) in let __string_part_1560 = ").indexOf(String(" in let __string_part_1561 = HxString.toStdString (let __array_read_receiver_1556 = params in let __array_read_index_1557 = 1 in HxArray.get (Obj.magic __array_read_receiver_1556) __array_read_index_1557) in let __string_part_1562 = ")) === 0;" in (((__string_part_1558 ^ __string_part_1559) ^ __string_part_1560) ^ __string_part_1561) ^ __string_part_1562 : string) in Backend_js_JsWriter.writeln __call_arg_0_1563 __call_arg_1_1564);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1172 -> (Obj.obj __ret_1172 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1565 -> (Obj.obj __ret_1565 : bool) : bool)
 
-let emitStringStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1173 = fnName in let __string_eq_right_1174 = "fromCharCode" in HxString.equals __string_eq_left_1173 __string_eq_right_1174 then (
+let emitStringStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1566 = fnName in let __string_eq_right_1567 = "fromCharCode" in HxString.equals __string_eq_left_1566 __string_eq_right_1567 then (
   ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1177 = "return String.fromCharCode(" in let __string_part_1178 = HxString.toStdString (let __array_read_receiver_1175 = params in let __array_read_index_1176 = 0 in HxArray.get (Obj.magic __array_read_receiver_1175) __array_read_index_1176) in let __string_part_1179 = ");" in (__string_part_1177 ^ __string_part_1178) ^ __string_part_1179 : string));
+  ignore (let __call_arg_0_1573 = Obj.magic writer in let __call_arg_1_1574 = (let __string_part_1570 = "return String.fromCharCode(" in let __string_part_1571 = HxString.toStdString (let __array_read_receiver_1568 = params in let __array_read_index_1569 = 0 in HxArray.get (Obj.magic __array_read_receiver_1568) __array_read_index_1569) in let __string_part_1572 = ");" in (__string_part_1570 ^ __string_part_1571) ^ __string_part_1572 : string) in Backend_js_JsWriter.writeln __call_arg_0_1573 __call_arg_1_1574);
   Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
 ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1180 -> (Obj.obj __ret_1180 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1575 -> (Obj.obj __ret_1575 : bool) : bool)
 
-let emitVectorFromArrayCopyBody = fun writer array -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("return " ^ HxString.toStdString array) ^ " == null ? null : ") ^ HxString.toStdString array) ^ ".slice();" : string))
+let emitVectorFromArrayCopyBody = fun writer array -> ignore (let __call_arg_0_1581 = Obj.magic writer in let __call_arg_1_1582 = (((("return " ^ HxString.toStdString array) ^ " == null ? null : ") ^ HxString.toStdString array) ^ ".slice();" : string) in Backend_js_JsWriter.writeln __call_arg_0_1581 __call_arg_1_1582)
 
-let emitVectorStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1181 = fnName in let __string_eq_right_1182 = "fromArrayCopy" in HxString.equals __string_eq_left_1181 __string_eq_right_1182 then (
+let emitVectorStaticFunctionBody = fun writer fnName params -> (try if let __string_eq_left_1576 = fnName in let __string_eq_right_1577 = "fromArrayCopy" in HxString.equals __string_eq_left_1576 __string_eq_right_1577 then (
   ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (emitVectorFromArrayCopyBody (Obj.magic writer) (let __array_read_receiver_1183 = params in let __array_read_index_1184 = 0 in HxArray.get (Obj.magic __array_read_receiver_1183) __array_read_index_1184 : string));
+  ignore (emitVectorFromArrayCopyBody (Obj.magic writer) (let __array_read_receiver_1578 = params in let __array_read_index_1579 = 0 in HxArray.get (Obj.magic __array_read_receiver_1578) __array_read_index_1579 : string));
   Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
 ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1185 -> (Obj.obj __ret_1185 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1580 -> (Obj.obj __ret_1580 : bool) : bool)
 
 let emitHaxeInt64StaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "compare" | "ucompare" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let left = (let __array_read_receiver_1186 = params in let __array_read_index_1187 = 0 in HxArray.get (Obj.magic __array_read_receiver_1186) __array_read_index_1187 : string) in let right = (let __array_read_receiver_1188 = params in let __array_read_index_1189 = 1 in HxArray.get (Obj.magic __array_read_receiver_1188) __array_read_index_1189 : string) in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if let __string_eq_left_1190 = fnName in let __string_eq_right_1191 = "ucompare" in HxString.equals __string_eq_left_1190 __string_eq_right_1191 then let __assign_1192 = "((__hx_value.high >>> 0) * 4294967296)" in (
-        tempString := __assign_1192;
-        __assign_1192
-      ) else let __assign_1193 = "(__hx_value.high * 4294967296)" in (
-        tempString := __assign_1193;
-        __assign_1193
+    let left = (let __array_read_receiver_1583 = params in let __array_read_index_1584 = 0 in HxArray.get (Obj.magic __array_read_receiver_1583) __array_read_index_1584 : string) in let right = (let __array_read_receiver_1585 = params in let __array_read_index_1586 = 1 in HxArray.get (Obj.magic __array_read_receiver_1585) __array_read_index_1586 : string) in let tempString = ref (HxString.hx_null_string : string) in (
+      ignore (if let __string_eq_left_1587 = fnName in let __string_eq_right_1588 = "ucompare" in HxString.equals __string_eq_left_1587 __string_eq_right_1588 then let __assign_1589 = "((__hx_value.high >>> 0) * 4294967296)" in (
+        tempString := __assign_1589;
+        __assign_1589
+      ) else let __assign_1590 = "(__hx_value.high * 4294967296)" in (
+        tempString := __assign_1590;
+        __assign_1590
       ));
       let highExpr = !tempString in (
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_to_number = function(__hx_value) {" : string));
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_value && typeof __hx_value === \"object\" && __hx_value.high != null && __hx_value.low != null) {" : string));
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString highExpr) ^ " + (__hx_value.low >>> 0);" : string));
+        ignore (let __call_arg_0_1591 = Obj.magic writer in let __call_arg_1_1592 = (("return " ^ HxString.toStdString highExpr) ^ " + (__hx_value.low >>> 0);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1591 __call_arg_1_1592);
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return Number(__hx_value);" : string));
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_left = __hx_to_number(" ^ HxString.toStdString left) ^ ");" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_right = __hx_to_number(" ^ HxString.toStdString right) ^ ");" : string));
+        ignore (let __call_arg_0_1593 = Obj.magic writer in let __call_arg_1_1594 = (("var __hx_left = __hx_to_number(" ^ HxString.toStdString left) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1593 __call_arg_1_1594);
+        ignore (let __call_arg_0_1595 = Obj.magic writer in let __call_arg_1_1596 = (("var __hx_right = __hx_to_number(" ^ HxString.toStdString right) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1595 __call_arg_1_1596);
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return __hx_left < __hx_right ? -1 : (__hx_left > __hx_right ? 1 : 0);" : string));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       )
     )
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1194 -> (Obj.obj __ret_1194 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1597 -> (Obj.obj __ret_1597 : bool) : bool)
 
 let emitHaxeIoBytesAllocBody = fun writer bytesRef length -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_len = " ^ HxString.toStdString length) ^ " == null ? 0 : (") ^ HxString.toStdString length) ^ " | 0);" : string));
+  ignore (let __call_arg_0_1630 = Obj.magic writer in let __call_arg_1_1631 = (((("var __hx_len = " ^ HxString.toStdString length) ^ " == null ? 0 : (") ^ HxString.toStdString length) ^ " | 0);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1630 __call_arg_1_1631);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_len < 0) throw \"OutsideBounds\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_data = new Array(__hx_len);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) __hx_data[__hx_i] = 0;" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_len, __hx_data);" : string)
+  let __call_arg_0_1632 = Obj.magic writer in let __call_arg_1_1633 = (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_len, __hx_data);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1632 __call_arg_1_1633
 ))
 
 let emitHaxeIoBytesOfStringBody = fun writer bytesRef value -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_text = String(" ^ HxString.toStdString value) ^ ");" : string));
+  ignore (let __call_arg_0_1634 = Obj.magic writer in let __call_arg_1_1635 = (("var __hx_text = String(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1634 __call_arg_1_1635);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_data;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (typeof Buffer !== \"undefined\") {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -2413,14 +2413,14 @@ let emitHaxeIoBytesOfStringBody = fun writer bytesRef value -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_text.length; __hx_i++) __hx_data.push(__hx_text.charCodeAt(__hx_i) & 255);" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string)
+  let __call_arg_0_1636 = Obj.magic writer in let __call_arg_1_1637 = (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1636 __call_arg_1_1637
 ))
 
 let emitHaxeIoBytesOfHexBody = fun writer bytesRef value -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_s = String(" ^ HxString.toStdString value) ^ ");" : string));
+  ignore (let __call_arg_0_1638 = Obj.magic writer in let __call_arg_1_1639 = (("var __hx_s = String(" ^ HxString.toStdString value) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1638 __call_arg_1_1639);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_len = __hx_s.length;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if ((__hx_len & 1) !== 0) throw \"Not a hex string (odd number of digits)\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_ret = " ^ HxString.toStdString bytesRef) ^ ".alloc(__hx_len >> 1);" : string));
+  ignore (let __call_arg_0_1640 = Obj.magic writer in let __call_arg_1_1641 = (("var __hx_ret = " ^ HxString.toStdString bytesRef) ^ ".alloc(__hx_len >> 1);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1640 __call_arg_1_1641);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_ret.length; __hx_i++) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_high = __hx_s.charCodeAt(__hx_i * 2);" : string));
@@ -2433,39 +2433,39 @@ let emitHaxeIoBytesOfHexBody = fun writer bytesRef value -> ignore ((
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return __hx_ret;" : string)
 ))
 
-let emitHaxeIoBytesStaticFunctionBody = fun writer fnName params -> (try let bytesRef = let __call_arg_0_1195 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1195 in match fnName with
+let emitHaxeIoBytesStaticFunctionBody = fun writer fnName params -> (try let bytesRef = let __call_arg_0_1598 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1598 in match fnName with
   | "alloc" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesAllocBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1196 = params in let __array_read_index_1197 = 0 in HxArray.get (Obj.magic __array_read_receiver_1196) __array_read_index_1197 : string));
+    ignore (emitHaxeIoBytesAllocBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1599 = params in let __array_read_index_1600 = 0 in HxArray.get (Obj.magic __array_read_receiver_1599) __array_read_index_1600 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "fastGet" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1202 = "return (" in let __string_part_1203 = HxString.toStdString (let __array_read_receiver_1198 = params in let __array_read_index_1199 = 0 in HxArray.get (Obj.magic __array_read_receiver_1198) __array_read_index_1199) in let __string_part_1204 = "[" in let __string_part_1205 = HxString.toStdString (let __array_read_receiver_1200 = params in let __array_read_index_1201 = 1 in HxArray.get (Obj.magic __array_read_receiver_1200) __array_read_index_1201) in let __string_part_1206 = " | 0] | 0) & 255;" in (((__string_part_1202 ^ __string_part_1203) ^ __string_part_1204) ^ __string_part_1205) ^ __string_part_1206 : string));
+    ignore (let __call_arg_0_1610 = Obj.magic writer in let __call_arg_1_1611 = (let __string_part_1605 = "return (" in let __string_part_1606 = HxString.toStdString (let __array_read_receiver_1601 = params in let __array_read_index_1602 = 0 in HxArray.get (Obj.magic __array_read_receiver_1601) __array_read_index_1602) in let __string_part_1607 = "[" in let __string_part_1608 = HxString.toStdString (let __array_read_receiver_1603 = params in let __array_read_index_1604 = 1 in HxArray.get (Obj.magic __array_read_receiver_1603) __array_read_index_1604) in let __string_part_1609 = " | 0] | 0) & 255;" in (((__string_part_1605 ^ __string_part_1606) ^ __string_part_1607) ^ __string_part_1608) ^ __string_part_1609 : string) in Backend_js_JsWriter.writeln __call_arg_0_1610 __call_arg_1_1611);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "ofData" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1211 = "var __hx_data = " in let __string_part_1212 = HxString.toStdString (let __array_read_receiver_1207 = params in let __array_read_index_1208 = 0 in HxArray.get (Obj.magic __array_read_receiver_1207) __array_read_index_1208) in let __string_part_1213 = " == null ? [] : Array.prototype.slice.call(" in let __string_part_1214 = HxString.toStdString (let __array_read_receiver_1209 = params in let __array_read_index_1210 = 0 in HxArray.get (Obj.magic __array_read_receiver_1209) __array_read_index_1210) in let __string_part_1215 = ");" in (((__string_part_1211 ^ __string_part_1212) ^ __string_part_1213) ^ __string_part_1214) ^ __string_part_1215 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string));
+    ignore (let __call_arg_0_1621 = Obj.magic writer in let __call_arg_1_1622 = (let __string_part_1616 = "var __hx_data = " in let __string_part_1617 = HxString.toStdString (let __array_read_receiver_1612 = params in let __array_read_index_1613 = 0 in HxArray.get (Obj.magic __array_read_receiver_1612) __array_read_index_1613) in let __string_part_1618 = " == null ? [] : Array.prototype.slice.call(" in let __string_part_1619 = HxString.toStdString (let __array_read_receiver_1614 = params in let __array_read_index_1615 = 0 in HxArray.get (Obj.magic __array_read_receiver_1614) __array_read_index_1615) in let __string_part_1620 = ");" in (((__string_part_1616 ^ __string_part_1617) ^ __string_part_1618) ^ __string_part_1619) ^ __string_part_1620 : string) in Backend_js_JsWriter.writeln __call_arg_0_1621 __call_arg_1_1622);
+    ignore (let __call_arg_0_1623 = Obj.magic writer in let __call_arg_1_1624 = (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1623 __call_arg_1_1624);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "ofHex" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesOfHexBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1216 = params in let __array_read_index_1217 = 0 in HxArray.get (Obj.magic __array_read_receiver_1216) __array_read_index_1217 : string));
+    ignore (emitHaxeIoBytesOfHexBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1625 = params in let __array_read_index_1626 = 0 in HxArray.get (Obj.magic __array_read_receiver_1625) __array_read_index_1626 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "ofString" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesOfStringBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1218 = params in let __array_read_index_1219 = 0 in HxArray.get (Obj.magic __array_read_receiver_1218) __array_read_index_1219 : string));
+    ignore (emitHaxeIoBytesOfStringBody (Obj.magic writer) (bytesRef : string) (let __array_read_receiver_1627 = params in let __array_read_index_1628 = 0 in HxArray.get (Obj.magic __array_read_receiver_1627) __array_read_index_1628 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1220 -> (Obj.obj __ret_1220 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1629 -> (Obj.obj __ret_1629 : bool) : bool)
 
 let emitHaxeIoBytesGetStringBody = fun writer pos len -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string));
+  ignore (let __call_arg_0_1706 = Obj.magic writer in let __call_arg_1_1707 = (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1706 __call_arg_1_1707);
+  ignore (let __call_arg_0_1708 = Obj.magic writer in let __call_arg_1_1709 = (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1708 __call_arg_1_1709);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_slice = this.b.slice(__hx_pos, __hx_pos + __hx_len);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (typeof Buffer !== \"undefined\") return Buffer.from(__hx_slice).toString(\"utf8\");" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (typeof TextDecoder !== \"undefined\") return new TextDecoder(\"utf-8\").decode(new Uint8Array(__hx_slice));" : string));
@@ -2473,17 +2473,17 @@ let emitHaxeIoBytesGetStringBody = fun writer pos len -> ignore ((
 ))
 
 let emitHaxeIoBytesSubBody = fun writer pos len -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string));
+  ignore (let __call_arg_0_1710 = Obj.magic writer in let __call_arg_1_1711 = (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1710 __call_arg_1_1711);
+  ignore (let __call_arg_0_1712 = Obj.magic writer in let __call_arg_1_1713 = (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1712 __call_arg_1_1713);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_pos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length) throw \"OutsideBounds\";" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1276 = "return new " in let __string_part_1277 = HxString.toStdString (let __call_arg_0_1275 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1275) in let __string_part_1278 = "(__hx_len, this.b.slice(__hx_pos, __hx_pos + __hx_len));" in (__string_part_1276 ^ __string_part_1277) ^ __string_part_1278 : string)
+  let __call_arg_0_1718 = Obj.magic writer in let __call_arg_1_1719 = (let __string_part_1715 = "return new " in let __string_part_1716 = HxString.toStdString (let __call_arg_0_1714 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1714) in let __string_part_1717 = "(__hx_len, this.b.slice(__hx_pos, __hx_pos + __hx_len));" in (__string_part_1715 ^ __string_part_1716) ^ __string_part_1717 : string) in Backend_js_JsWriter.writeln __call_arg_0_1718 __call_arg_1_1719
 ))
 
 let emitHaxeIoBytesCompareSubBody = fun writer pos other otherpos len -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_other = " ^ HxString.toStdString other) ^ ";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_otherpos = " ^ HxString.toStdString otherpos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string));
+  ignore (let __call_arg_0_1720 = Obj.magic writer in let __call_arg_1_1721 = (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1720 __call_arg_1_1721);
+  ignore (let __call_arg_0_1722 = Obj.magic writer in let __call_arg_1_1723 = (("var __hx_other = " ^ HxString.toStdString other) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1722 __call_arg_1_1723);
+  ignore (let __call_arg_0_1724 = Obj.magic writer in let __call_arg_1_1725 = (("var __hx_otherpos = " ^ HxString.toStdString otherpos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1724 __call_arg_1_1725);
+  ignore (let __call_arg_0_1726 = Obj.magic writer in let __call_arg_1_1727 = (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1726 __call_arg_1_1727);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_other_data = __hx_other == null ? null : (typeof __hx_other.getData === \"function\" ? __hx_other.getData() : __hx_other.b);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_other_data == null) throw \"OutsideBounds\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_pos < 0 || __hx_otherpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_otherpos + __hx_len > __hx_other.length) throw \"OutsideBounds\";" : string));
@@ -2508,11 +2508,11 @@ let emitHaxeIoBytesToHexBody = fun writer -> ignore ((
 ))
 
 let emitHaxeIoBytesBlitBody = fun writer pos src srcpos len -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_srcpos = " ^ HxString.toStdString srcpos) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (__hx_pos < 0 || __hx_srcpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_srcpos + __hx_len > " ^ HxString.toStdString src) ^ ".length) throw \"OutsideBounds\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_tmp = " ^ HxString.toStdString src) ^ ".b.slice(__hx_srcpos, __hx_srcpos + __hx_len);" : string));
+  ignore (let __call_arg_0_1728 = Obj.magic writer in let __call_arg_1_1729 = (("var __hx_pos = " ^ HxString.toStdString pos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1728 __call_arg_1_1729);
+  ignore (let __call_arg_0_1730 = Obj.magic writer in let __call_arg_1_1731 = (("var __hx_srcpos = " ^ HxString.toStdString srcpos) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1730 __call_arg_1_1731);
+  ignore (let __call_arg_0_1732 = Obj.magic writer in let __call_arg_1_1733 = (("var __hx_len = " ^ HxString.toStdString len) ^ " | 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1732 __call_arg_1_1733);
+  ignore (let __call_arg_0_1734 = Obj.magic writer in let __call_arg_1_1735 = (("if (__hx_pos < 0 || __hx_srcpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_srcpos + __hx_len > " ^ HxString.toStdString src) ^ ".length) throw \"OutsideBounds\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1734 __call_arg_1_1735);
+  ignore (let __call_arg_0_1736 = Obj.magic writer in let __call_arg_1_1737 = (("var __hx_tmp = " ^ HxString.toStdString src) ^ ".b.slice(__hx_srcpos, __hx_srcpos + __hx_len);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1736 __call_arg_1_1737);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) this.set(__hx_pos + __hx_i, __hx_tmp[__hx_i]);" : string));
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)
 ))
@@ -2520,26 +2520,26 @@ let emitHaxeIoBytesBlitBody = fun writer pos src srcpos len -> ignore ((
 let emitHaxeIoBytesInstanceFunctionBody = fun writer fnName params -> (try match fnName with
   | "blit" -> (
     ignore (if HxArray.length params < 4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesBlitBody (Obj.magic writer) (let __array_read_receiver_1221 = params in let __array_read_index_1222 = 0 in HxArray.get (Obj.magic __array_read_receiver_1221) __array_read_index_1222 : string) (let __array_read_receiver_1223 = params in let __array_read_index_1224 = 1 in HxArray.get (Obj.magic __array_read_receiver_1223) __array_read_index_1224 : string) (let __array_read_receiver_1225 = params in let __array_read_index_1226 = 2 in HxArray.get (Obj.magic __array_read_receiver_1225) __array_read_index_1226 : string) (let __array_read_receiver_1227 = params in let __array_read_index_1228 = 3 in HxArray.get (Obj.magic __array_read_receiver_1227) __array_read_index_1228 : string));
+    ignore (emitHaxeIoBytesBlitBody (Obj.magic writer) (let __array_read_receiver_1642 = params in let __array_read_index_1643 = 0 in HxArray.get (Obj.magic __array_read_receiver_1642) __array_read_index_1643 : string) (let __array_read_receiver_1644 = params in let __array_read_index_1645 = 1 in HxArray.get (Obj.magic __array_read_receiver_1644) __array_read_index_1645 : string) (let __array_read_receiver_1646 = params in let __array_read_index_1647 = 2 in HxArray.get (Obj.magic __array_read_receiver_1646) __array_read_index_1647 : string) (let __array_read_receiver_1648 = params in let __array_read_index_1649 = 3 in HxArray.get (Obj.magic __array_read_receiver_1648) __array_read_index_1649 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "compareSub" -> (
     ignore (if HxArray.length params < 4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesCompareSubBody (Obj.magic writer) (let __array_read_receiver_1229 = params in let __array_read_index_1230 = 0 in HxArray.get (Obj.magic __array_read_receiver_1229) __array_read_index_1230 : string) (let __array_read_receiver_1231 = params in let __array_read_index_1232 = 1 in HxArray.get (Obj.magic __array_read_receiver_1231) __array_read_index_1232 : string) (let __array_read_receiver_1233 = params in let __array_read_index_1234 = 2 in HxArray.get (Obj.magic __array_read_receiver_1233) __array_read_index_1234 : string) (let __array_read_receiver_1235 = params in let __array_read_index_1236 = 3 in HxArray.get (Obj.magic __array_read_receiver_1235) __array_read_index_1236 : string));
+    ignore (emitHaxeIoBytesCompareSubBody (Obj.magic writer) (let __array_read_receiver_1650 = params in let __array_read_index_1651 = 0 in HxArray.get (Obj.magic __array_read_receiver_1650) __array_read_index_1651 : string) (let __array_read_receiver_1652 = params in let __array_read_index_1653 = 1 in HxArray.get (Obj.magic __array_read_receiver_1652) __array_read_index_1653 : string) (let __array_read_receiver_1654 = params in let __array_read_index_1655 = 2 in HxArray.get (Obj.magic __array_read_receiver_1654) __array_read_index_1655 : string) (let __array_read_receiver_1656 = params in let __array_read_index_1657 = 3 in HxArray.get (Obj.magic __array_read_receiver_1656) __array_read_index_1657 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "fill" -> (
     ignore (if HxArray.length params < 3 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1239 = "var __hx_pos = " in let __string_part_1240 = HxString.toStdString (let __array_read_receiver_1237 = params in let __array_read_index_1238 = 0 in HxArray.get (Obj.magic __array_read_receiver_1237) __array_read_index_1238) in let __string_part_1241 = " | 0;" in (__string_part_1239 ^ __string_part_1240) ^ __string_part_1241 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1244 = "var __hx_len = " in let __string_part_1245 = HxString.toStdString (let __array_read_receiver_1242 = params in let __array_read_index_1243 = 1 in HxArray.get (Obj.magic __array_read_receiver_1242) __array_read_index_1243) in let __string_part_1246 = " | 0;" in (__string_part_1244 ^ __string_part_1245) ^ __string_part_1246 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1249 = "var __hx_value = (" in let __string_part_1250 = HxString.toStdString (let __array_read_receiver_1247 = params in let __array_read_index_1248 = 2 in HxArray.get (Obj.magic __array_read_receiver_1247) __array_read_index_1248) in let __string_part_1251 = " | 0) & 255;" in (__string_part_1249 ^ __string_part_1250) ^ __string_part_1251 : string));
+    ignore (let __call_arg_0_1663 = Obj.magic writer in let __call_arg_1_1664 = (let __string_part_1660 = "var __hx_pos = " in let __string_part_1661 = HxString.toStdString (let __array_read_receiver_1658 = params in let __array_read_index_1659 = 0 in HxArray.get (Obj.magic __array_read_receiver_1658) __array_read_index_1659) in let __string_part_1662 = " | 0;" in (__string_part_1660 ^ __string_part_1661) ^ __string_part_1662 : string) in Backend_js_JsWriter.writeln __call_arg_0_1663 __call_arg_1_1664);
+    ignore (let __call_arg_0_1670 = Obj.magic writer in let __call_arg_1_1671 = (let __string_part_1667 = "var __hx_len = " in let __string_part_1668 = HxString.toStdString (let __array_read_receiver_1665 = params in let __array_read_index_1666 = 1 in HxArray.get (Obj.magic __array_read_receiver_1665) __array_read_index_1666) in let __string_part_1669 = " | 0;" in (__string_part_1667 ^ __string_part_1668) ^ __string_part_1669 : string) in Backend_js_JsWriter.writeln __call_arg_0_1670 __call_arg_1_1671);
+    ignore (let __call_arg_0_1677 = Obj.magic writer in let __call_arg_1_1678 = (let __string_part_1674 = "var __hx_value = (" in let __string_part_1675 = HxString.toStdString (let __array_read_receiver_1672 = params in let __array_read_index_1673 = 2 in HxArray.get (Obj.magic __array_read_receiver_1672) __array_read_index_1673) in let __string_part_1676 = " | 0) & 255;" in (__string_part_1674 ^ __string_part_1675) ^ __string_part_1676 : string) in Backend_js_JsWriter.writeln __call_arg_0_1677 __call_arg_1_1678);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) this.set(__hx_pos + __hx_i, __hx_value);" : string));
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "get" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1254 = "return (this.b[" in let __string_part_1255 = HxString.toStdString (let __array_read_receiver_1252 = params in let __array_read_index_1253 = 0 in HxArray.get (Obj.magic __array_read_receiver_1252) __array_read_index_1253) in let __string_part_1256 = " | 0] | 0) & 255;" in (__string_part_1254 ^ __string_part_1255) ^ __string_part_1256 : string));
+    ignore (let __call_arg_0_1684 = Obj.magic writer in let __call_arg_1_1685 = (let __string_part_1681 = "return (this.b[" in let __string_part_1682 = HxString.toStdString (let __array_read_receiver_1679 = params in let __array_read_index_1680 = 0 in HxArray.get (Obj.magic __array_read_receiver_1679) __array_read_index_1680) in let __string_part_1683 = " | 0] | 0) & 255;" in (__string_part_1681 ^ __string_part_1682) ^ __string_part_1683 : string) in Backend_js_JsWriter.writeln __call_arg_0_1684 __call_arg_1_1685);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getData" -> (
@@ -2548,18 +2548,18 @@ let emitHaxeIoBytesInstanceFunctionBody = fun writer fnName params -> (try match
   )
   | "getString" | "readString" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesGetStringBody (Obj.magic writer) (let __array_read_receiver_1257 = params in let __array_read_index_1258 = 0 in HxArray.get (Obj.magic __array_read_receiver_1257) __array_read_index_1258 : string) (let __array_read_receiver_1259 = params in let __array_read_index_1260 = 1 in HxArray.get (Obj.magic __array_read_receiver_1259) __array_read_index_1260 : string));
+    ignore (emitHaxeIoBytesGetStringBody (Obj.magic writer) (let __array_read_receiver_1686 = params in let __array_read_index_1687 = 0 in HxArray.get (Obj.magic __array_read_receiver_1686) __array_read_index_1687 : string) (let __array_read_receiver_1688 = params in let __array_read_index_1689 = 1 in HxArray.get (Obj.magic __array_read_receiver_1688) __array_read_index_1689 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "set" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1265 = "this.b[" in let __string_part_1266 = HxString.toStdString (let __array_read_receiver_1261 = params in let __array_read_index_1262 = 0 in HxArray.get (Obj.magic __array_read_receiver_1261) __array_read_index_1262) in let __string_part_1267 = " | 0] = (" in let __string_part_1268 = HxString.toStdString (let __array_read_receiver_1263 = params in let __array_read_index_1264 = 1 in HxArray.get (Obj.magic __array_read_receiver_1263) __array_read_index_1264) in let __string_part_1269 = " | 0) & 255;" in (((__string_part_1265 ^ __string_part_1266) ^ __string_part_1267) ^ __string_part_1268) ^ __string_part_1269 : string));
+    ignore (let __call_arg_0_1699 = Obj.magic writer in let __call_arg_1_1700 = (let __string_part_1694 = "this.b[" in let __string_part_1695 = HxString.toStdString (let __array_read_receiver_1690 = params in let __array_read_index_1691 = 0 in HxArray.get (Obj.magic __array_read_receiver_1690) __array_read_index_1691) in let __string_part_1696 = " | 0] = (" in let __string_part_1697 = HxString.toStdString (let __array_read_receiver_1692 = params in let __array_read_index_1693 = 1 in HxArray.get (Obj.magic __array_read_receiver_1692) __array_read_index_1693) in let __string_part_1698 = " | 0) & 255;" in (((__string_part_1694 ^ __string_part_1695) ^ __string_part_1696) ^ __string_part_1697) ^ __string_part_1698 : string) in Backend_js_JsWriter.writeln __call_arg_0_1699 __call_arg_1_1700);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "sub" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitHaxeIoBytesSubBody (Obj.magic writer) (let __array_read_receiver_1270 = params in let __array_read_index_1271 = 0 in HxArray.get (Obj.magic __array_read_receiver_1270) __array_read_index_1271 : string) (let __array_read_receiver_1272 = params in let __array_read_index_1273 = 1 in HxArray.get (Obj.magic __array_read_receiver_1272) __array_read_index_1273 : string));
+    ignore (emitHaxeIoBytesSubBody (Obj.magic writer) (let __array_read_receiver_1701 = params in let __array_read_index_1702 = 0 in HxArray.get (Obj.magic __array_read_receiver_1701) __array_read_index_1702 : string) (let __array_read_receiver_1703 = params in let __array_read_index_1704 = 1 in HxArray.get (Obj.magic __array_read_receiver_1703) __array_read_index_1704 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "toHex" -> (
@@ -2571,22 +2571,22 @@ let emitHaxeIoBytesInstanceFunctionBody = fun writer fnName params -> (try match
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1274 -> (Obj.obj __ret_1274 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1705 -> (Obj.obj __ret_1705 : bool) : bool)
 
 let emitHaxeTemplateInstanceFunctionBody = fun writer fnName params -> (try (
-  ignore (if (let __string_eq_left_1279 = fnName in let __string_eq_right_1280 = "execute" in not (HxString.equals __string_eq_left_1279 __string_eq_right_1280)) || HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let context = (let __array_read_receiver_1281 = params in let __array_read_index_1282 = 0 in HxArray.get (Obj.magic __array_read_receiver_1281) __array_read_index_1282 : string) in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if HxArray.length params > 1 then let __assign_1283 = (let __array_read_receiver_1284 = params in let __array_read_index_1285 = 1 in HxArray.get (Obj.magic __array_read_receiver_1284) __array_read_index_1285 : string) in (
-      tempString := __assign_1283;
-      __assign_1283
-    ) else let __assign_1286 = ("null" : string) in (
-      tempString := __assign_1286;
-      __assign_1286
+  ignore (if (let __string_eq_left_1738 = fnName in let __string_eq_right_1739 = "execute" in not (HxString.equals __string_eq_left_1738 __string_eq_right_1739)) || HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let context = (let __array_read_receiver_1740 = params in let __array_read_index_1741 = 0 in HxArray.get (Obj.magic __array_read_receiver_1740) __array_read_index_1741 : string) in let tempString = ref (HxString.hx_null_string : string) in (
+    ignore (if HxArray.length params > 1 then let __assign_1742 = (let __array_read_receiver_1743 = params in let __array_read_index_1744 = 1 in HxArray.get (Obj.magic __array_read_receiver_1743) __array_read_index_1744 : string) in (
+      tempString := __assign_1742;
+      __assign_1742
+    ) else let __assign_1745 = ("null" : string) in (
+      tempString := __assign_1745;
+      __assign_1745
     ));
-    let macros = (!tempString : string) in let templateRef = let __call_arg_0_1287 = "haxe.Template" in Backend_js_JsNameMangler.classVarName __call_arg_0_1287 in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_context = " ^ HxString.toStdString context) ^ " == null ? {} : ") ^ HxString.toStdString context) ^ ";" : string));
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_macros = " ^ HxString.toStdString macros) ^ " == null ? {} : ") ^ HxString.toStdString macros) ^ ";" : string));
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_globals = " ^ HxString.toStdString templateRef) ^ ".globals == null ? {} : ") ^ HxString.toStdString templateRef) ^ ".globals;" : string));
+    let macros = (!tempString : string) in let templateRef = let __call_arg_0_1746 = "haxe.Template" in Backend_js_JsNameMangler.classVarName __call_arg_0_1746 in (
+      ignore (let __call_arg_0_1747 = Obj.magic writer in let __call_arg_1_1748 = (((("var __hx_context = " ^ HxString.toStdString context) ^ " == null ? {} : ") ^ HxString.toStdString context) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1747 __call_arg_1_1748);
+      ignore (let __call_arg_0_1749 = Obj.magic writer in let __call_arg_1_1750 = (((("var __hx_macros = " ^ HxString.toStdString macros) ^ " == null ? {} : ") ^ HxString.toStdString macros) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1749 __call_arg_1_1750);
+      ignore (let __call_arg_0_1751 = Obj.magic writer in let __call_arg_1_1752 = (((("var __hx_globals = " ^ HxString.toStdString templateRef) ^ ".globals == null ? {} : ") ^ HxString.toStdString templateRef) ^ ".globals;" : string) in Backend_js_JsWriter.writeln __call_arg_0_1751 __call_arg_1_1752);
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("function __hx_resolve(name) {" : string));
       ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_context != null && Object.prototype.hasOwnProperty.call(Object(__hx_context), name)) return __hx_context[name];" : string));
@@ -2621,70 +2621,70 @@ let emitHaxeTemplateInstanceFunctionBody = fun writer fnName params -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1288 -> (Obj.obj __ret_1288 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1753 -> (Obj.obj __ret_1753 : bool) : bool)
 
 let emitKnownInstanceFunctionBody = fun writer unit fnName params -> (try let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in (
-  ignore (if (let __string_eq_left_921 = fullName in let __string_eq_right_922 = "Any" in HxString.equals __string_eq_left_921 __string_eq_right_922) && (let __string_eq_left_923 = fnName in let __string_eq_right_924 = "__promote" in HxString.equals __string_eq_left_923 __string_eq_right_924) then (
+  ignore (if (let __string_eq_left_1078 = fullName in let __string_eq_right_1079 = "Any" in HxString.equals __string_eq_left_1078 __string_eq_right_1079) && (let __string_eq_left_1080 = fnName in let __string_eq_right_1081 = "__promote" in HxString.equals __string_eq_left_1080 __string_eq_right_1081) then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_925 = fullName in let __string_eq_right_926 = "Any" in HxString.equals __string_eq_left_925 __string_eq_right_926) && (let __string_eq_left_927 = fnName in let __string_eq_right_928 = "toString" in HxString.equals __string_eq_left_927 __string_eq_right_928) then (
+  ignore (if (let __string_eq_left_1082 = fullName in let __string_eq_right_1083 = "Any" in HxString.equals __string_eq_left_1082 __string_eq_right_1083) && (let __string_eq_left_1084 = fnName in let __string_eq_right_1085 = "toString" in HxString.equals __string_eq_left_1084 __string_eq_right_1085) then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this == null ? \"null\" : String(this);" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_929 = fullName in let __string_eq_right_930 = "sys.thread.Thread" in HxString.equals __string_eq_left_929 __string_eq_right_930) && (let __string_eq_left_931 = fnName in let __string_eq_right_932 = "sendMessage" in HxString.equals __string_eq_left_931 __string_eq_right_932) then (
+  ignore (if (let __string_eq_left_1086 = fullName in let __string_eq_right_1087 = "sys.thread.Thread" in HxString.equals __string_eq_left_1086 __string_eq_right_1087) && (let __string_eq_left_1088 = fnName in let __string_eq_right_1089 = "sendMessage" in HxString.equals __string_eq_left_1088 __string_eq_right_1089) then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_933 = fullName in let __string_eq_right_934 = "sys.io.Process" in HxString.equals __string_eq_left_933 __string_eq_right_934 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitSysIoProcessInstanceFunctionBody (Obj.magic writer) (fnName : string)))) else ());
-  ignore (if let __string_eq_left_935 = fullName in let __string_eq_right_936 = "haxe.io.Bytes" in HxString.equals __string_eq_left_935 __string_eq_right_936 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeIoBytesInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_937 = fullName in let __string_eq_right_938 = "haxe.Template" in HxString.equals __string_eq_left_937 __string_eq_right_938 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeTemplateInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if (let __string_eq_left_939 = fullName in let __string_eq_right_940 = "unit.TestLocalStatic" in HxString.equals __string_eq_left_939 __string_eq_right_940) && (let __string_eq_left_941 = fnName in let __string_eq_right_942 = "basic" in HxString.equals __string_eq_left_941 __string_eq_right_942) then (
+  ignore (if let __string_eq_left_1090 = fullName in let __string_eq_right_1091 = "sys.io.Process" in HxString.equals __string_eq_left_1090 __string_eq_right_1091 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitSysIoProcessInstanceFunctionBody (Obj.magic writer) (fnName : string)))) else ());
+  ignore (if let __string_eq_left_1092 = fullName in let __string_eq_right_1093 = "haxe.io.Bytes" in HxString.equals __string_eq_left_1092 __string_eq_right_1093 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeIoBytesInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_1094 = fullName in let __string_eq_right_1095 = "haxe.Template" in HxString.equals __string_eq_left_1094 __string_eq_right_1095 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeTemplateInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if (let __string_eq_left_1096 = fullName in let __string_eq_right_1097 = "unit.TestLocalStatic" in HxString.equals __string_eq_left_1096 __string_eq_right_1097) && (let __string_eq_left_1098 = fnName in let __string_eq_right_1099 = "basic" in HxString.equals __string_eq_left_1098 __string_eq_right_1099) then (
     ignore (emitUnitTestLocalStaticBasicBody (Obj.magic writer) (fullName : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_943 = fullName in let __string_eq_right_944 = "unit.TestLocals" in HxString.equals __string_eq_left_943 __string_eq_right_944) && (let __string_eq_left_945 = fnName in let __string_eq_right_946 = "testSubCapture" in HxString.equals __string_eq_left_945 __string_eq_right_946) then (
+  ignore (if (let __string_eq_left_1100 = fullName in let __string_eq_right_1101 = "unit.TestLocals" in HxString.equals __string_eq_left_1100 __string_eq_right_1101) && (let __string_eq_left_1102 = fnName in let __string_eq_right_1103 = "testSubCapture" in HxString.equals __string_eq_left_1102 __string_eq_right_1103) then (
     ignore (emitUnitTestLocalsSubCaptureBody (Obj.magic writer));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_947 = fullName in let __string_eq_right_948 = "unit.TestMapComprehension" in HxString.equals __string_eq_left_947 __string_eq_right_948) && (let __string_eq_left_949 = fnName in let __string_eq_right_950 = "testBasic" in HxString.equals __string_eq_left_949 __string_eq_right_950) then (
+  ignore (if (let __string_eq_left_1104 = fullName in let __string_eq_right_1105 = "unit.TestMapComprehension" in HxString.equals __string_eq_left_1104 __string_eq_right_1105) && (let __string_eq_left_1106 = fnName in let __string_eq_right_1107 = "testBasic" in HxString.equals __string_eq_left_1106 __string_eq_right_1107) then (
     ignore (emitUnitTestMapComprehensionBasicBody (Obj.magic writer));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_951 = fullName in let __string_eq_right_952 = "utest.Dispatcher" in HxString.equals __string_eq_left_951 __string_eq_right_952) || (let __string_eq_left_953 = fullName in let __string_eq_right_954 = "utest.Notifier" in HxString.equals __string_eq_left_953 __string_eq_right_954) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestDispatcherInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params) (let __string_eq_left_955 = fullName in let __string_eq_right_956 = "utest.Notifier" in HxString.equals __string_eq_left_955 __string_eq_right_956)))) else ());
-  ignore (if (let __string_eq_left_957 = fullName in let __string_eq_right_958 = "utest.TestHandler" in HxString.equals __string_eq_left_957 __string_eq_right_958) && (let __string_eq_left_959 = fnName in let __string_eq_right_960 = "execute" in HxString.equals __string_eq_left_959 __string_eq_right_960) then (
-    ignore (emitUtestTestHandlerExecuteBody (Obj.magic writer) (let __typed_function_961 = (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _) in let __typed_argument_962 = ("utest.Assertation" : string) in (let __callable_raw_963 = Obj.repr __typed_function_961 in if Obj.is_block __callable_raw_963 && (Obj.tag __callable_raw_963 = Obj.closure_tag || Obj.tag __callable_raw_963 = Obj.infix_tag) then __typed_function_961 else invalid_arg "Cannot call null") __typed_argument_962));
+  ignore (if (let __string_eq_left_1108 = fullName in let __string_eq_right_1109 = "utest.Dispatcher" in HxString.equals __string_eq_left_1108 __string_eq_right_1109) || (let __string_eq_left_1110 = fullName in let __string_eq_right_1111 = "utest.Notifier" in HxString.equals __string_eq_left_1110 __string_eq_right_1111) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestDispatcherInstanceFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params) (let __string_eq_left_1112 = fullName in let __string_eq_right_1113 = "utest.Notifier" in HxString.equals __string_eq_left_1112 __string_eq_right_1113)))) else ());
+  ignore (if (let __string_eq_left_1114 = fullName in let __string_eq_right_1115 = "utest.TestHandler" in HxString.equals __string_eq_left_1114 __string_eq_right_1115) && (let __string_eq_left_1116 = fnName in let __string_eq_right_1117 = "execute" in HxString.equals __string_eq_left_1116 __string_eq_right_1117) then (
+    ignore (emitUtestTestHandlerExecuteBody (Obj.magic writer) (let __typed_function_1118 = (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _) in let __typed_argument_1119 = ("utest.Assertation" : string) in (let __callable_raw_1120 = Obj.repr __typed_function_1118 in if Obj.is_block __callable_raw_1120 && (Obj.tag __callable_raw_1120 = Obj.closure_tag || Obj.tag __callable_raw_1120 = Obj.infix_tag) then __typed_function_1118 else invalid_arg "Cannot call null") __typed_argument_1119));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_964 = fullName in let __string_eq_right_965 = "utest.ui.common.FixtureResult" in HxString.equals __string_eq_left_964 __string_eq_right_965) && (let __string_eq_left_966 = fnName in let __string_eq_right_967 = "add" in HxString.equals __string_eq_left_966 __string_eq_right_967) then (
+  ignore (if (let __string_eq_left_1121 = fullName in let __string_eq_right_1122 = "utest.ui.common.FixtureResult" in HxString.equals __string_eq_left_1121 __string_eq_right_1122) && (let __string_eq_left_1123 = fnName in let __string_eq_right_1124 = "add" in HxString.equals __string_eq_left_1123 __string_eq_right_1124) then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestFixtureResultAddBody (Obj.magic writer) (let __array_read_receiver_968 = params in let __array_read_index_969 = 0 in HxArray.get (Obj.magic __array_read_receiver_968) __array_read_index_969 : string));
+    ignore (emitUtestFixtureResultAddBody (Obj.magic writer) (let __array_read_receiver_1125 = params in let __array_read_index_1126 = 0 in HxArray.get (Obj.magic __array_read_receiver_1125) __array_read_index_1126 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_970 = fullName in let __string_eq_right_971 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_970 __string_eq_right_971) && (let __string_eq_left_972 = fnName in let __string_eq_right_973 = "getResults" in HxString.equals __string_eq_left_972 __string_eq_right_973) then (
+  ignore (if (let __string_eq_left_1127 = fullName in let __string_eq_right_1128 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_1127 __string_eq_right_1128) && (let __string_eq_left_1129 = fnName in let __string_eq_right_1130 = "getResults" in HxString.equals __string_eq_left_1129 __string_eq_right_1130) then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return \"\";" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_974 = fullName in let __string_eq_right_975 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_974 __string_eq_right_975) && (let __string_eq_left_976 = fnName in let __string_eq_right_977 = "setHandler" in HxString.equals __string_eq_left_976 __string_eq_right_977) then (
+  ignore (if (let __string_eq_left_1131 = fullName in let __string_eq_right_1132 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_1131 __string_eq_right_1132) && (let __string_eq_left_1133 = fnName in let __string_eq_right_1134 = "setHandler" in HxString.equals __string_eq_left_1133 __string_eq_right_1134) then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_980 = "this.handler = " in let __string_part_981 = HxString.toStdString (let __array_read_receiver_978 = params in let __array_read_index_979 = 0 in HxArray.get (Obj.magic __array_read_receiver_978) __array_read_index_979) in let __string_part_982 = ";" in (__string_part_980 ^ __string_part_981) ^ __string_part_982 : string));
+    ignore (let __call_arg_0_1140 = Obj.magic writer in let __call_arg_1_1141 = (let __string_part_1137 = "this.handler = " in let __string_part_1138 = HxString.toStdString (let __array_read_receiver_1135 = params in let __array_read_index_1136 = 0 in HxArray.get (Obj.magic __array_read_receiver_1135) __array_read_index_1136) in let __string_part_1139 = ";" in (__string_part_1137 ^ __string_part_1138) ^ __string_part_1139 : string) in Backend_js_JsWriter.writeln __call_arg_0_1140 __call_arg_1_1141);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if (let __string_eq_left_983 = fullName in let __string_eq_right_984 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_983 __string_eq_right_984) && (let __string_eq_left_985 = fnName in let __string_eq_right_986 = "complete" in HxString.equals __string_eq_left_985 __string_eq_right_986) then (
+  ignore (if (let __string_eq_left_1142 = fullName in let __string_eq_right_1143 = "utest.ui.text.PlainTextReport" in HxString.equals __string_eq_left_1142 __string_eq_right_1143) && (let __string_eq_left_1144 = fnName in let __string_eq_right_1145 = "complete" in HxString.equals __string_eq_left_1144 __string_eq_right_1145) then (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitUtestPlainTextReportCompleteBody (Obj.magic writer) (let __array_read_receiver_987 = params in let __array_read_index_988 = 0 in HxArray.get (Obj.magic __array_read_receiver_987) __array_read_index_988 : string));
+    ignore (emitUtestPlainTextReportCompleteBody (Obj.magic writer) (let __array_read_receiver_1146 = params in let __array_read_index_1147 = 0 in HxArray.get (Obj.magic __array_read_receiver_1146) __array_read_index_1147 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_989 -> (Obj.obj __ret_989 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1148 -> (Obj.obj __ret_1148 : bool) : bool)
 
-let emitHaxeIoBytesPrototypeComplement = fun writer jsRef name params body -> ignore (let suffix = let __call_arg_0_1321 = name in Backend_js_JsNameMangler.propertySuffix __call_arg_0_1321 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1323 = "if (!Object.prototype.hasOwnProperty.call(" in let __string_part_1324 = HxString.toStdString jsRef in let __string_part_1325 = ".prototype, " in let __string_part_1326 = HxString.toStdString (let __call_arg_0_1322 = name in Backend_js_JsNameMangler.quoteString __call_arg_0_1322) in let __string_part_1327 = ") || typeof " in let __string_part_1328 = HxString.toStdString jsRef in let __string_part_1329 = ".prototype" in let __string_part_1330 = HxString.toStdString suffix in let __string_part_1331 = " !== \"function\") {" in (((((((__string_part_1323 ^ __string_part_1324) ^ __string_part_1325) ^ __string_part_1326) ^ __string_part_1327) ^ __string_part_1328) ^ __string_part_1329) ^ __string_part_1330) ^ __string_part_1331 : string));
+let emitHaxeIoBytesPrototypeComplement = fun writer jsRef name params body -> ignore (let suffix = let __call_arg_0_1798 = name in Backend_js_JsNameMangler.propertySuffix __call_arg_0_1798 in (
+  ignore (let __call_arg_0_1809 = Obj.magic writer in let __call_arg_1_1810 = (let __string_part_1800 = "if (!Object.prototype.hasOwnProperty.call(" in let __string_part_1801 = HxString.toStdString jsRef in let __string_part_1802 = ".prototype, " in let __string_part_1803 = HxString.toStdString (let __call_arg_0_1799 = name in Backend_js_JsNameMangler.quoteString __call_arg_0_1799) in let __string_part_1804 = ") || typeof " in let __string_part_1805 = HxString.toStdString jsRef in let __string_part_1806 = ".prototype" in let __string_part_1807 = HxString.toStdString suffix in let __string_part_1808 = " !== \"function\") {" in (((((((__string_part_1800 ^ __string_part_1801) ^ __string_part_1802) ^ __string_part_1803) ^ __string_part_1804) ^ __string_part_1805) ^ __string_part_1806) ^ __string_part_1807) ^ __string_part_1808 : string) in Backend_js_JsWriter.writeln __call_arg_0_1809 __call_arg_1_1810);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1332 = HxString.toStdString jsRef in let __string_part_1333 = ".prototype" in let __string_part_1334 = HxString.toStdString suffix in let __string_part_1335 = " = function(" in let __string_part_1336 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_1337 = ") {" in ((((__string_part_1332 ^ __string_part_1333) ^ __string_part_1334) ^ __string_part_1335) ^ __string_part_1336) ^ __string_part_1337 : string));
+  ignore (let __call_arg_0_1817 = Obj.magic writer in let __call_arg_1_1818 = (let __string_part_1811 = HxString.toStdString jsRef in let __string_part_1812 = ".prototype" in let __string_part_1813 = HxString.toStdString suffix in let __string_part_1814 = " = function(" in let __string_part_1815 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_1816 = ") {" in ((((__string_part_1811 ^ __string_part_1812) ^ __string_part_1813) ^ __string_part_1814) ^ __string_part_1815) ^ __string_part_1816 : string) in Backend_js_JsWriter.writeln __call_arg_0_1817 __call_arg_1_1818);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (let __call_callee_1338 = body in (let __callable_raw_1339 = Obj.repr __call_callee_1338 in if Obj.is_block __callable_raw_1339 && (Obj.tag __callable_raw_1339 = Obj.closure_tag || Obj.tag __callable_raw_1339 = Obj.infix_tag) then __call_callee_1338 else invalid_arg "Cannot call null") ());
+  ignore (let __call_callee_1819 = body in (let __callable_raw_1820 = Obj.repr __call_callee_1819 in if Obj.is_block __callable_raw_1820 && (Obj.tag __callable_raw_1820 = Obj.closure_tag || Obj.tag __callable_raw_1820 = Obj.infix_tag) then __call_callee_1819 else invalid_arg "Cannot call null") ());
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -2692,108 +2692,108 @@ let emitHaxeIoBytesPrototypeComplement = fun writer jsRef name params body -> ig
 ))
 
 let emitHaxeIoBytesRuntimeComplements = fun writer jsRef -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".alloc !== \"function\") {" : string));
+  ignore (let __call_arg_0_1764 = Obj.magic writer in let __call_arg_1_1765 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".alloc !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1764 __call_arg_1_1765);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".alloc = function(length) {" : string));
+  ignore (let __call_arg_0_1766 = Obj.magic writer in let __call_arg_1_1767 = (HxString.toStdString jsRef ^ ".alloc = function(length) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1766 __call_arg_1_1767);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (emitHaxeIoBytesAllocBody (Obj.magic writer) (jsRef : string) ("length" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".ofString !== \"function\") {" : string));
+  ignore (let __call_arg_0_1768 = Obj.magic writer in let __call_arg_1_1769 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".ofString !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1768 __call_arg_1_1769);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".ofString = function(s) {" : string));
+  ignore (let __call_arg_0_1770 = Obj.magic writer in let __call_arg_1_1771 = (HxString.toStdString jsRef ^ ".ofString = function(s) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1770 __call_arg_1_1771);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (emitHaxeIoBytesOfStringBody (Obj.magic writer) (jsRef : string) ("s" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".ofHex !== \"function\") {" : string));
+  ignore (let __call_arg_0_1772 = Obj.magic writer in let __call_arg_1_1773 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".ofHex !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1772 __call_arg_1_1773);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".ofHex = function(s) {" : string));
+  ignore (let __call_arg_0_1774 = Obj.magic writer in let __call_arg_1_1775 = (HxString.toStdString jsRef ^ ".ofHex = function(s) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1774 __call_arg_1_1775);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (emitHaxeIoBytesOfHexBody (Obj.magic writer) (jsRef : string) ("s" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("get" : string) (Obj.magic (let __represented_array_1299 = HxArray.create () in let __represented_array_element_0_1300 = "pos" in (
-    ignore (HxArray.push __represented_array_1299 __represented_array_element_0_1300);
-    __represented_array_1299
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("get" : string) (Obj.magic (let __represented_array_1776 = HxArray.create () in let __represented_array_element_0_1777 = "pos" in (
+    ignore (HxArray.push __represented_array_1776 __represented_array_element_0_1777);
+    __represented_array_1776
   ))) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return (this.b[pos | 0] | 0) & 255;" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("set" : string) (Obj.magic (let __represented_array_1301 = HxArray.create () in let __represented_array_element_0_1302 = "pos" in (
-    ignore (HxArray.push __represented_array_1301 __represented_array_element_0_1302);
-    let __represented_array_element_1_1303 = "v" in (
-      ignore (HxArray.push __represented_array_1301 __represented_array_element_1_1303);
-      __represented_array_1301
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("set" : string) (Obj.magic (let __represented_array_1778 = HxArray.create () in let __represented_array_element_0_1779 = "pos" in (
+    ignore (HxArray.push __represented_array_1778 __represented_array_element_0_1779);
+    let __represented_array_element_1_1780 = "v" in (
+      ignore (HxArray.push __represented_array_1778 __represented_array_element_1_1780);
+      __represented_array_1778
     )
   ))) (fun () -> ignore ((
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.b[pos | 0] = (v | 0) & 255;" : string));
     Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)
   ))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("getData" : string) (Obj.magic (let __represented_array_1304 = HxArray.create () in __represented_array_1304)) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.b;" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("getString" : string) (Obj.magic (let __represented_array_1305 = HxArray.create () in let __represented_array_element_0_1306 = "pos" in (
-    ignore (HxArray.push __represented_array_1305 __represented_array_element_0_1306);
-    let __represented_array_element_1_1307 = "len" in (
-      ignore (HxArray.push __represented_array_1305 __represented_array_element_1_1307);
-      __represented_array_1305
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("getData" : string) (Obj.magic (let __represented_array_1781 = HxArray.create () in __represented_array_1781)) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.b;" : string))));
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("getString" : string) (Obj.magic (let __represented_array_1782 = HxArray.create () in let __represented_array_element_0_1783 = "pos" in (
+    ignore (HxArray.push __represented_array_1782 __represented_array_element_0_1783);
+    let __represented_array_element_1_1784 = "len" in (
+      ignore (HxArray.push __represented_array_1782 __represented_array_element_1_1784);
+      __represented_array_1782
     )
   ))) (fun () -> ignore (emitHaxeIoBytesGetStringBody (Obj.magic writer) ("pos" : string) ("len" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("readString" : string) (Obj.magic (let __represented_array_1308 = HxArray.create () in let __represented_array_element_0_1309 = "pos" in (
-    ignore (HxArray.push __represented_array_1308 __represented_array_element_0_1309);
-    let __represented_array_element_1_1310 = "len" in (
-      ignore (HxArray.push __represented_array_1308 __represented_array_element_1_1310);
-      __represented_array_1308
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("readString" : string) (Obj.magic (let __represented_array_1785 = HxArray.create () in let __represented_array_element_0_1786 = "pos" in (
+    ignore (HxArray.push __represented_array_1785 __represented_array_element_0_1786);
+    let __represented_array_element_1_1787 = "len" in (
+      ignore (HxArray.push __represented_array_1785 __represented_array_element_1_1787);
+      __represented_array_1785
     )
   ))) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.getString(pos, len);" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("toString" : string) (Obj.magic (let __represented_array_1311 = HxArray.create () in __represented_array_1311)) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.getString(0, this.length);" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("sub" : string) (Obj.magic (let __represented_array_1312 = HxArray.create () in let __represented_array_element_0_1313 = "pos" in (
-    ignore (HxArray.push __represented_array_1312 __represented_array_element_0_1313);
-    let __represented_array_element_1_1314 = "len" in (
-      ignore (HxArray.push __represented_array_1312 __represented_array_element_1_1314);
-      __represented_array_1312
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("toString" : string) (Obj.magic (let __represented_array_1788 = HxArray.create () in __represented_array_1788)) (fun () -> ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.getString(0, this.length);" : string))));
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("sub" : string) (Obj.magic (let __represented_array_1789 = HxArray.create () in let __represented_array_element_0_1790 = "pos" in (
+    ignore (HxArray.push __represented_array_1789 __represented_array_element_0_1790);
+    let __represented_array_element_1_1791 = "len" in (
+      ignore (HxArray.push __represented_array_1789 __represented_array_element_1_1791);
+      __represented_array_1789
     )
   ))) (fun () -> ignore (emitHaxeIoBytesSubBody (Obj.magic writer) ("pos" : string) ("len" : string))));
-  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("compareSub" : string) (Obj.magic (let __represented_array_1315 = HxArray.create () in let __represented_array_element_0_1316 = "pos" in (
-    ignore (HxArray.push __represented_array_1315 __represented_array_element_0_1316);
-    let __represented_array_element_1_1317 = "other" in (
-      ignore (HxArray.push __represented_array_1315 __represented_array_element_1_1317);
-      let __represented_array_element_2_1318 = "otherpos" in (
-        ignore (HxArray.push __represented_array_1315 __represented_array_element_2_1318);
-        let __represented_array_element_3_1319 = "len" in (
-          ignore (HxArray.push __represented_array_1315 __represented_array_element_3_1319);
-          __represented_array_1315
+  ignore (emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("compareSub" : string) (Obj.magic (let __represented_array_1792 = HxArray.create () in let __represented_array_element_0_1793 = "pos" in (
+    ignore (HxArray.push __represented_array_1792 __represented_array_element_0_1793);
+    let __represented_array_element_1_1794 = "other" in (
+      ignore (HxArray.push __represented_array_1792 __represented_array_element_1_1794);
+      let __represented_array_element_2_1795 = "otherpos" in (
+        ignore (HxArray.push __represented_array_1792 __represented_array_element_2_1795);
+        let __represented_array_element_3_1796 = "len" in (
+          ignore (HxArray.push __represented_array_1792 __represented_array_element_3_1796);
+          __represented_array_1792
         )
       )
     )
   ))) (fun () -> ignore (emitHaxeIoBytesCompareSubBody (Obj.magic writer) ("pos" : string) ("other" : string) ("otherpos" : string) ("len" : string))));
-  emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("toHex" : string) (Obj.magic (let __represented_array_1320 = HxArray.create () in __represented_array_1320)) (fun () -> ignore (emitHaxeIoBytesToHexBody (Obj.magic writer)))
+  emitHaxeIoBytesPrototypeComplement (Obj.magic writer) (jsRef : string) ("toHex" : string) (Obj.magic (let __represented_array_1797 = HxArray.create () in __represented_array_1797)) (fun () -> ignore (emitHaxeIoBytesToHexBody (Obj.magic writer)))
 ))
 
 let emitStringToolsRuntimeComplements = fun writer jsRef -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".startsWith !== \"function\") {" : string));
+  ignore (let __call_arg_0_1821 = Obj.magic writer in let __call_arg_1_1822 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".startsWith !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1821 __call_arg_1_1822);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".startsWith = function(s, start) {" : string));
+  ignore (let __call_arg_0_1823 = Obj.magic writer in let __call_arg_1_1824 = (HxString.toStdString jsRef ^ ".startsWith = function(s, start) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1823 __call_arg_1_1824);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return String(s).indexOf(String(start)) === 0;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".replace !== \"function\") {" : string));
+  ignore (let __call_arg_0_1825 = Obj.magic writer in let __call_arg_1_1826 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".replace !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1825 __call_arg_1_1826);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".replace = function(s, sub, by) {" : string));
+  ignore (let __call_arg_0_1827 = Obj.magic writer in let __call_arg_1_1828 = (HxString.toStdString jsRef ^ ".replace = function(s, sub, by) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1827 __call_arg_1_1828);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return String(s).split(String(sub)).join(String(by));" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".fastCodeAt !== \"function\") {" : string));
+  ignore (let __call_arg_0_1829 = Obj.magic writer in let __call_arg_1_1830 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".fastCodeAt !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1829 __call_arg_1_1830);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".fastCodeAt = function(s, index) {" : string));
+  ignore (let __call_arg_0_1831 = Obj.magic writer in let __call_arg_1_1832 = (HxString.toStdString jsRef ^ ".fastCodeAt = function(s, index) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1831 __call_arg_1_1832);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return String(s).charCodeAt(index);" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -2803,9 +2803,9 @@ let emitStringToolsRuntimeComplements = fun writer jsRef -> ignore ((
 ))
 
 let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.__hx_store !== \"function\") {" : string));
+  ignore (let __call_arg_0_1833 = Obj.magic writer in let __call_arg_1_1834 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.__hx_store !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1833 __call_arg_1_1834);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.__hx_store = function() {" : string));
+  ignore (let __call_arg_0_1835 = Obj.magic writer in let __call_arg_1_1836 = (HxString.toStdString jsRef ^ ".prototype.__hx_store = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1835 __call_arg_1_1836);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.__hx_map == null) this.__hx_map = Object.create(null);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.__hx_map;" : string));
@@ -2813,9 +2813,9 @@ let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.set !== \"function\") {" : string));
+  ignore (let __call_arg_0_1837 = Obj.magic writer in let __call_arg_1_1838 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.set !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1837 __call_arg_1_1838);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.set = function(key, value) {" : string));
+  ignore (let __call_arg_0_1839 = Obj.magic writer in let __call_arg_1_1840 = (HxString.toStdString jsRef ^ ".prototype.set = function(key, value) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1839 __call_arg_1_1840);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.__hx_store()[String(key)] = value;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return value;" : string));
@@ -2823,9 +2823,9 @@ let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.get !== \"function\") {" : string));
+  ignore (let __call_arg_0_1841 = Obj.magic writer in let __call_arg_1_1842 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.get !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1841 __call_arg_1_1842);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.get = function(key) {" : string));
+  ignore (let __call_arg_0_1843 = Obj.magic writer in let __call_arg_1_1844 = (HxString.toStdString jsRef ^ ".prototype.get = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1843 __call_arg_1_1844);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var store = this.__hx_store();" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var k = String(key);" : string));
@@ -2834,18 +2834,18 @@ let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.exists !== \"function\") {" : string));
+  ignore (let __call_arg_0_1845 = Obj.magic writer in let __call_arg_1_1846 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.exists !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1845 __call_arg_1_1846);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.exists = function(key) {" : string));
+  ignore (let __call_arg_0_1847 = Obj.magic writer in let __call_arg_1_1848 = (HxString.toStdString jsRef ^ ".prototype.exists = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1847 __call_arg_1_1848);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return Object.prototype.hasOwnProperty.call(this.__hx_store(), String(key));" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.remove !== \"function\") {" : string));
+  ignore (let __call_arg_0_1849 = Obj.magic writer in let __call_arg_1_1850 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.remove !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1849 __call_arg_1_1850);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.remove = function(key) {" : string));
+  ignore (let __call_arg_0_1851 = Obj.magic writer in let __call_arg_1_1852 = (HxString.toStdString jsRef ^ ".prototype.remove = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1851 __call_arg_1_1852);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var store = this.__hx_store();" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var k = String(key);" : string));
@@ -2856,9 +2856,9 @@ let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.keys !== \"function\") {" : string));
+  ignore (let __call_arg_0_1853 = Obj.magic writer in let __call_arg_1_1854 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.keys !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1853 __call_arg_1_1854);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.keys = function() {" : string));
+  ignore (let __call_arg_0_1855 = Obj.magic writer in let __call_arg_1_1856 = (HxString.toStdString jsRef ^ ".prototype.keys = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1855 __call_arg_1_1856);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var keys = Object.keys(this.__hx_store());" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var index = 0;" : string));
@@ -2870,9 +2870,9 @@ let emitStringMapRuntimeComplements = fun writer jsRef -> ignore ((
 ))
 
 let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.__hx_store !== \"function\") {" : string));
+  ignore (let __call_arg_0_1857 = Obj.magic writer in let __call_arg_1_1858 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.__hx_store !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1857 __call_arg_1_1858);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.__hx_store = function() {" : string));
+  ignore (let __call_arg_0_1859 = Obj.magic writer in let __call_arg_1_1860 = (HxString.toStdString jsRef ^ ".prototype.__hx_store = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1859 __call_arg_1_1860);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (this.__hx_map == null) this.__hx_map = Object.create(null);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return this.__hx_map;" : string));
@@ -2880,9 +2880,9 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.set !== \"function\") {" : string));
+  ignore (let __call_arg_0_1861 = Obj.magic writer in let __call_arg_1_1862 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.set !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1861 __call_arg_1_1862);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.set = function(key, value) {" : string));
+  ignore (let __call_arg_0_1863 = Obj.magic writer in let __call_arg_1_1864 = (HxString.toStdString jsRef ^ ".prototype.set = function(key, value) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1863 __call_arg_1_1864);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("this.__hx_store()[String(key | 0)] = value;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return value;" : string));
@@ -2890,9 +2890,9 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.get !== \"function\") {" : string));
+  ignore (let __call_arg_0_1865 = Obj.magic writer in let __call_arg_1_1866 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.get !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1865 __call_arg_1_1866);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.get = function(key) {" : string));
+  ignore (let __call_arg_0_1867 = Obj.magic writer in let __call_arg_1_1868 = (HxString.toStdString jsRef ^ ".prototype.get = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1867 __call_arg_1_1868);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var store = this.__hx_store();" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var k = String(key | 0);" : string));
@@ -2901,18 +2901,18 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.exists !== \"function\") {" : string));
+  ignore (let __call_arg_0_1869 = Obj.magic writer in let __call_arg_1_1870 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.exists !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1869 __call_arg_1_1870);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.exists = function(key) {" : string));
+  ignore (let __call_arg_0_1871 = Obj.magic writer in let __call_arg_1_1872 = (HxString.toStdString jsRef ^ ".prototype.exists = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1871 __call_arg_1_1872);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return Object.prototype.hasOwnProperty.call(this.__hx_store(), String(key | 0));" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.remove !== \"function\") {" : string));
+  ignore (let __call_arg_0_1873 = Obj.magic writer in let __call_arg_1_1874 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.remove !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1873 __call_arg_1_1874);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.remove = function(key) {" : string));
+  ignore (let __call_arg_0_1875 = Obj.magic writer in let __call_arg_1_1876 = (HxString.toStdString jsRef ^ ".prototype.remove = function(key) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1875 __call_arg_1_1876);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var store = this.__hx_store();" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var k = String(key | 0);" : string));
@@ -2923,9 +2923,9 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.keys !== \"function\") {" : string));
+  ignore (let __call_arg_0_1877 = Obj.magic writer in let __call_arg_1_1878 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.keys !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1877 __call_arg_1_1878);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.keys = function() {" : string));
+  ignore (let __call_arg_0_1879 = Obj.magic writer in let __call_arg_1_1880 = (HxString.toStdString jsRef ^ ".prototype.keys = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1879 __call_arg_1_1880);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var keys = Object.keys(this.__hx_store()).map(function(k) { return k | 0; });" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var index = 0;" : string));
@@ -2934,9 +2934,9 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.iterator !== \"function\") {" : string));
+  ignore (let __call_arg_0_1881 = Obj.magic writer in let __call_arg_1_1882 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".prototype.iterator !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1881 __call_arg_1_1882);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".prototype.iterator = function() {" : string));
+  ignore (let __call_arg_0_1883 = Obj.magic writer in let __call_arg_1_1884 = (HxString.toStdString jsRef ^ ".prototype.iterator = function() {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1883 __call_arg_1_1884);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var store = this.__hx_store();" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var keys = Object.keys(store);" : string));
@@ -2949,9 +2949,9 @@ let emitIntMapRuntimeComplements = fun writer jsRef -> ignore ((
 ))
 
 let emitVectorRuntimeComplements = fun writer jsRef -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (typeof " ^ HxString.toStdString jsRef) ^ ".fromArrayCopy !== \"function\") {" : string));
+  ignore (let __call_arg_0_1885 = Obj.magic writer in let __call_arg_1_1886 = (("if (typeof " ^ HxString.toStdString jsRef) ^ ".fromArrayCopy !== \"function\") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1885 __call_arg_1_1886);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString jsRef ^ ".fromArrayCopy = function(array) {" : string));
+  ignore (let __call_arg_0_1887 = Obj.magic writer in let __call_arg_1_1888 = (HxString.toStdString jsRef ^ ".fromArrayCopy = function(array) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1887 __call_arg_1_1888);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (emitVectorFromArrayCopyBody (Obj.magic writer) ("array" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -2961,14 +2961,14 @@ let emitVectorRuntimeComplements = fun writer jsRef -> ignore ((
 ))
 
 let emitKnownClassRuntimeComplements = fun writer fullName jsRef -> ignore ((
-  ignore (if let __string_eq_left_1289 = fullName in let __string_eq_right_1290 = "StringTools" in HxString.equals __string_eq_left_1289 __string_eq_right_1290 then ignore (emitStringToolsRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
-  ignore (if let __string_eq_left_1291 = fullName in let __string_eq_right_1292 = "haxe.io.Bytes" in HxString.equals __string_eq_left_1291 __string_eq_right_1292 then ignore (emitHaxeIoBytesRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
-  ignore (if let __string_eq_left_1293 = fullName in let __string_eq_right_1294 = "haxe.ds.StringMap" in HxString.equals __string_eq_left_1293 __string_eq_right_1294 then ignore (emitStringMapRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
-  ignore (if let __string_eq_left_1295 = fullName in let __string_eq_right_1296 = "haxe.ds.IntMap" in HxString.equals __string_eq_left_1295 __string_eq_right_1296 then ignore (emitIntMapRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
-  if let __string_eq_left_1297 = fullName in let __string_eq_right_1298 = "haxe.ds.Vector" in HxString.equals __string_eq_left_1297 __string_eq_right_1298 then ignore (emitVectorRuntimeComplements (Obj.magic writer) (jsRef : string)) else ()
+  ignore (if let __string_eq_left_1754 = fullName in let __string_eq_right_1755 = "StringTools" in HxString.equals __string_eq_left_1754 __string_eq_right_1755 then ignore (emitStringToolsRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
+  ignore (if let __string_eq_left_1756 = fullName in let __string_eq_right_1757 = "haxe.io.Bytes" in HxString.equals __string_eq_left_1756 __string_eq_right_1757 then ignore (emitHaxeIoBytesRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
+  ignore (if let __string_eq_left_1758 = fullName in let __string_eq_right_1759 = "haxe.ds.StringMap" in HxString.equals __string_eq_left_1758 __string_eq_right_1759 then ignore (emitStringMapRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
+  ignore (if let __string_eq_left_1760 = fullName in let __string_eq_right_1761 = "haxe.ds.IntMap" in HxString.equals __string_eq_left_1760 __string_eq_right_1761 then ignore (emitIntMapRuntimeComplements (Obj.magic writer) (jsRef : string)) else ());
+  if let __string_eq_left_1762 = fullName in let __string_eq_right_1763 = "haxe.ds.Vector" in HxString.equals __string_eq_left_1762 __string_eq_right_1763 then ignore (emitVectorRuntimeComplements (Obj.magic writer) (jsRef : string)) else ()
 ))
 
-let emitDateToolsFormatGetBody = fun writer date token -> ignore (let dateToolsRef = let __call_arg_0_1340 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1340 in (
+let emitDateToolsFormatGetBody = fun writer date token -> ignore (let dateToolsRef = let __call_arg_0_1889 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1889 in (
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("function __hx_pad(value, ch, len) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var out = String(value);" : string));
@@ -2980,122 +2980,122 @@ let emitDateToolsFormatGetBody = fun writer date token -> ignore (let dateToolsR
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_dayNames = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\", \"Thursday\", \"Friday\", \"Saturday\"];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_monthShort = [\"Jan\", \"Feb\", \"Mar\", \"Apr\", \"May\", \"Jun\", \"Jul\", \"Aug\", \"Sep\", \"Oct\", \"Nov\", \"Dec\"];" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_monthNames = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\", \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("switch (" ^ HxString.toStdString token) ^ ") {" : string));
+  ignore (let __call_arg_0_1890 = Obj.magic writer in let __call_arg_1_1891 = (("switch (" ^ HxString.toStdString token) ^ ") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_1890 __call_arg_1_1891);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("case \"%\": return \"%\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"a\": return __hx_dayShort[" ^ HxString.toStdString date) ^ ".getDay()];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"A\": return __hx_dayNames[" ^ HxString.toStdString date) ^ ".getDay()];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"b\": case \"h\": return __hx_monthShort[" ^ HxString.toStdString date) ^ ".getMonth()];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"B\": return __hx_monthNames[" ^ HxString.toStdString date) ^ ".getMonth()];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"C\": return __hx_pad(Math.floor(" ^ HxString.toStdString date) ^ ".getFullYear() / 100), \"0\", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"d\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getDate(), \"0\", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("case \"D\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%m/%d/%y\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"e\": return String(" ^ HxString.toStdString date) ^ ".getDate());" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("case \"F\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%Y-%m-%d\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"H\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getHours(), \"0\", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"k\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getHours(), \" \", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"I\": { var h = " ^ HxString.toStdString date) ^ ".getHours() % 12; return __hx_pad(h === 0 ? 12 : h, \"0\", 2); }" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"l\": { var h2 = " ^ HxString.toStdString date) ^ ".getHours() % 12; return __hx_pad(h2 === 0 ? 12 : h2, \" \", 2); }" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"m\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getMonth() + 1, \"0\", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"M\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getMinutes(), \"0\", 2);" : string));
+  ignore (let __call_arg_0_1892 = Obj.magic writer in let __call_arg_1_1893 = (("case \"a\": return __hx_dayShort[" ^ HxString.toStdString date) ^ ".getDay()];" : string) in Backend_js_JsWriter.writeln __call_arg_0_1892 __call_arg_1_1893);
+  ignore (let __call_arg_0_1894 = Obj.magic writer in let __call_arg_1_1895 = (("case \"A\": return __hx_dayNames[" ^ HxString.toStdString date) ^ ".getDay()];" : string) in Backend_js_JsWriter.writeln __call_arg_0_1894 __call_arg_1_1895);
+  ignore (let __call_arg_0_1896 = Obj.magic writer in let __call_arg_1_1897 = (("case \"b\": case \"h\": return __hx_monthShort[" ^ HxString.toStdString date) ^ ".getMonth()];" : string) in Backend_js_JsWriter.writeln __call_arg_0_1896 __call_arg_1_1897);
+  ignore (let __call_arg_0_1898 = Obj.magic writer in let __call_arg_1_1899 = (("case \"B\": return __hx_monthNames[" ^ HxString.toStdString date) ^ ".getMonth()];" : string) in Backend_js_JsWriter.writeln __call_arg_0_1898 __call_arg_1_1899);
+  ignore (let __call_arg_0_1900 = Obj.magic writer in let __call_arg_1_1901 = (("case \"C\": return __hx_pad(Math.floor(" ^ HxString.toStdString date) ^ ".getFullYear() / 100), \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1900 __call_arg_1_1901);
+  ignore (let __call_arg_0_1902 = Obj.magic writer in let __call_arg_1_1903 = (("case \"d\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getDate(), \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1902 __call_arg_1_1903);
+  ignore (let __call_arg_0_1904 = Obj.magic writer in let __call_arg_1_1905 = (((("case \"D\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%m/%d/%y\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1904 __call_arg_1_1905);
+  ignore (let __call_arg_0_1906 = Obj.magic writer in let __call_arg_1_1907 = (("case \"e\": return String(" ^ HxString.toStdString date) ^ ".getDate());" : string) in Backend_js_JsWriter.writeln __call_arg_0_1906 __call_arg_1_1907);
+  ignore (let __call_arg_0_1908 = Obj.magic writer in let __call_arg_1_1909 = (((("case \"F\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%Y-%m-%d\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1908 __call_arg_1_1909);
+  ignore (let __call_arg_0_1910 = Obj.magic writer in let __call_arg_1_1911 = (("case \"H\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getHours(), \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1910 __call_arg_1_1911);
+  ignore (let __call_arg_0_1912 = Obj.magic writer in let __call_arg_1_1913 = (("case \"k\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getHours(), \" \", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1912 __call_arg_1_1913);
+  ignore (let __call_arg_0_1914 = Obj.magic writer in let __call_arg_1_1915 = (("case \"I\": { var h = " ^ HxString.toStdString date) ^ ".getHours() % 12; return __hx_pad(h === 0 ? 12 : h, \"0\", 2); }" : string) in Backend_js_JsWriter.writeln __call_arg_0_1914 __call_arg_1_1915);
+  ignore (let __call_arg_0_1916 = Obj.magic writer in let __call_arg_1_1917 = (("case \"l\": { var h2 = " ^ HxString.toStdString date) ^ ".getHours() % 12; return __hx_pad(h2 === 0 ? 12 : h2, \" \", 2); }" : string) in Backend_js_JsWriter.writeln __call_arg_0_1916 __call_arg_1_1917);
+  ignore (let __call_arg_0_1918 = Obj.magic writer in let __call_arg_1_1919 = (("case \"m\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getMonth() + 1, \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1918 __call_arg_1_1919);
+  ignore (let __call_arg_0_1920 = Obj.magic writer in let __call_arg_1_1921 = (("case \"M\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getMinutes(), \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1920 __call_arg_1_1921);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("case \"n\": return \"\\n\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"p\": return " ^ HxString.toStdString date) ^ ".getHours() > 11 ? \"PM\" : \"AM\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("case \"r\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%I:%M:%S %p\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("case \"R\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%H:%M\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"s\": return String(Math.floor(" ^ HxString.toStdString date) ^ ".getTime() / 1000));" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"S\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getSeconds(), \"0\", 2);" : string));
+  ignore (let __call_arg_0_1922 = Obj.magic writer in let __call_arg_1_1923 = (("case \"p\": return " ^ HxString.toStdString date) ^ ".getHours() > 11 ? \"PM\" : \"AM\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1922 __call_arg_1_1923);
+  ignore (let __call_arg_0_1924 = Obj.magic writer in let __call_arg_1_1925 = (((("case \"r\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%I:%M:%S %p\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1924 __call_arg_1_1925);
+  ignore (let __call_arg_0_1926 = Obj.magic writer in let __call_arg_1_1927 = (((("case \"R\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%H:%M\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1926 __call_arg_1_1927);
+  ignore (let __call_arg_0_1928 = Obj.magic writer in let __call_arg_1_1929 = (("case \"s\": return String(Math.floor(" ^ HxString.toStdString date) ^ ".getTime() / 1000));" : string) in Backend_js_JsWriter.writeln __call_arg_0_1928 __call_arg_1_1929);
+  ignore (let __call_arg_0_1930 = Obj.magic writer in let __call_arg_1_1931 = (("case \"S\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getSeconds(), \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1930 __call_arg_1_1931);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("case \"t\": return \"\\t\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("case \"T\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%H:%M:%S\");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"u\": { var day = " ^ HxString.toStdString date) ^ ".getDay(); return day === 0 ? \"7\" : String(day); }" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"w\": return String(" ^ HxString.toStdString date) ^ ".getDay());" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"y\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getFullYear() % 100, \"0\", 2);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("case \"Y\": return String(" ^ HxString.toStdString date) ^ ".getFullYear());" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("default: throw \"Date.format %\" + " ^ HxString.toStdString token) ^ " + \"- not implemented yet.\";" : string));
+  ignore (let __call_arg_0_1932 = Obj.magic writer in let __call_arg_1_1933 = (((("case \"T\": return " ^ HxString.toStdString dateToolsRef) ^ ".__format(") ^ HxString.toStdString date) ^ ", \"%H:%M:%S\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1932 __call_arg_1_1933);
+  ignore (let __call_arg_0_1934 = Obj.magic writer in let __call_arg_1_1935 = (("case \"u\": { var day = " ^ HxString.toStdString date) ^ ".getDay(); return day === 0 ? \"7\" : String(day); }" : string) in Backend_js_JsWriter.writeln __call_arg_0_1934 __call_arg_1_1935);
+  ignore (let __call_arg_0_1936 = Obj.magic writer in let __call_arg_1_1937 = (("case \"w\": return String(" ^ HxString.toStdString date) ^ ".getDay());" : string) in Backend_js_JsWriter.writeln __call_arg_0_1936 __call_arg_1_1937);
+  ignore (let __call_arg_0_1938 = Obj.magic writer in let __call_arg_1_1939 = (("case \"y\": return __hx_pad(" ^ HxString.toStdString date) ^ ".getFullYear() % 100, \"0\", 2);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1938 __call_arg_1_1939);
+  ignore (let __call_arg_0_1940 = Obj.magic writer in let __call_arg_1_1941 = (("case \"Y\": return String(" ^ HxString.toStdString date) ^ ".getFullYear());" : string) in Backend_js_JsWriter.writeln __call_arg_0_1940 __call_arg_1_1941);
+  ignore (let __call_arg_0_1942 = Obj.magic writer in let __call_arg_1_1943 = (("default: throw \"Date.format %\" + " ^ HxString.toStdString token) ^ " + \"- not implemented yet.\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_1942 __call_arg_1_1943);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string)
 ))
 
-let emitDateToolsFormatBody = fun writer date format -> ignore (let dateToolsRef = let __call_arg_0_1341 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1341 in (
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString format ^ " = String(") ^ HxString.toStdString format) ^ ");" : string));
+let emitDateToolsFormatBody = fun writer date format -> ignore (let dateToolsRef = let __call_arg_0_1944 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1944 in (
+  ignore (let __call_arg_0_1945 = Obj.magic writer in let __call_arg_1_1946 = (((HxString.toStdString format ^ " = String(") ^ HxString.toStdString format) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1945 __call_arg_1_1946);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var out = \"\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var pos = 0;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("while (true) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var next = " ^ HxString.toStdString format) ^ ".indexOf(\"%\", pos);" : string));
+  ignore (let __call_arg_0_1947 = Obj.magic writer in let __call_arg_1_1948 = (("var next = " ^ HxString.toStdString format) ^ ".indexOf(\"%\", pos);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1947 __call_arg_1_1948);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (next < 0) break;" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("out += " ^ HxString.toStdString format) ^ ".substring(pos, next);" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("out += " ^ HxString.toStdString dateToolsRef) ^ ".__format_get(") ^ HxString.toStdString date) ^ ", ") ^ HxString.toStdString format) ^ ".substr(next + 1, 1));" : string));
+  ignore (let __call_arg_0_1949 = Obj.magic writer in let __call_arg_1_1950 = (("out += " ^ HxString.toStdString format) ^ ".substring(pos, next);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1949 __call_arg_1_1950);
+  ignore (let __call_arg_0_1951 = Obj.magic writer in let __call_arg_1_1952 = (((((("out += " ^ HxString.toStdString dateToolsRef) ^ ".__format_get(") ^ HxString.toStdString date) ^ ", ") ^ HxString.toStdString format) ^ ".substr(next + 1, 1));" : string) in Backend_js_JsWriter.writeln __call_arg_0_1951 __call_arg_1_1952);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("pos = next + 2;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("out += " ^ HxString.toStdString format) ^ ".substring(pos);" : string));
+  ignore (let __call_arg_0_1953 = Obj.magic writer in let __call_arg_1_1954 = (("out += " ^ HxString.toStdString format) ^ ".substring(pos);" : string) in Backend_js_JsWriter.writeln __call_arg_0_1953 __call_arg_1_1954);
   Backend_js_JsWriter.writeln (Obj.magic writer) ("return out;" : string)
 ))
 
 let emitDateToolsStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "__format" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitDateToolsFormatBody (Obj.magic writer) (let __array_read_receiver_1117 = params in let __array_read_index_1118 = 0 in HxArray.get (Obj.magic __array_read_receiver_1117) __array_read_index_1118 : string) (let __array_read_receiver_1119 = params in let __array_read_index_1120 = 1 in HxArray.get (Obj.magic __array_read_receiver_1119) __array_read_index_1120 : string));
+    ignore (emitDateToolsFormatBody (Obj.magic writer) (let __array_read_receiver_1502 = params in let __array_read_index_1503 = 0 in HxArray.get (Obj.magic __array_read_receiver_1502) __array_read_index_1503 : string) (let __array_read_receiver_1504 = params in let __array_read_index_1505 = 1 in HxArray.get (Obj.magic __array_read_receiver_1504) __array_read_index_1505 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "__format_get" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitDateToolsFormatGetBody (Obj.magic writer) (let __array_read_receiver_1121 = params in let __array_read_index_1122 = 0 in HxArray.get (Obj.magic __array_read_receiver_1121) __array_read_index_1122 : string) (let __array_read_receiver_1123 = params in let __array_read_index_1124 = 1 in HxArray.get (Obj.magic __array_read_receiver_1123) __array_read_index_1124 : string));
+    ignore (emitDateToolsFormatGetBody (Obj.magic writer) (let __array_read_receiver_1506 = params in let __array_read_index_1507 = 0 in HxArray.get (Obj.magic __array_read_receiver_1506) __array_read_index_1507 : string) (let __array_read_receiver_1508 = params in let __array_read_index_1509 = 1 in HxArray.get (Obj.magic __array_read_receiver_1508) __array_read_index_1509 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "format" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1130 = "return " in let __string_part_1131 = HxString.toStdString (let __call_arg_0_1125 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1125) in let __string_part_1132 = ".__format(" in let __string_part_1133 = HxString.toStdString (let __array_read_receiver_1126 = params in let __array_read_index_1127 = 0 in HxArray.get (Obj.magic __array_read_receiver_1126) __array_read_index_1127) in let __string_part_1134 = ", " in let __string_part_1135 = HxString.toStdString (let __array_read_receiver_1128 = params in let __array_read_index_1129 = 1 in HxArray.get (Obj.magic __array_read_receiver_1128) __array_read_index_1129) in let __string_part_1136 = ");" in (((((__string_part_1130 ^ __string_part_1131) ^ __string_part_1132) ^ __string_part_1133) ^ __string_part_1134) ^ __string_part_1135) ^ __string_part_1136 : string));
+    ignore (let __call_arg_0_1522 = Obj.magic writer in let __call_arg_1_1523 = (let __string_part_1515 = "return " in let __string_part_1516 = HxString.toStdString (let __call_arg_0_1510 = "DateTools" in Backend_js_JsNameMangler.classVarName __call_arg_0_1510) in let __string_part_1517 = ".__format(" in let __string_part_1518 = HxString.toStdString (let __array_read_receiver_1511 = params in let __array_read_index_1512 = 0 in HxArray.get (Obj.magic __array_read_receiver_1511) __array_read_index_1512) in let __string_part_1519 = ", " in let __string_part_1520 = HxString.toStdString (let __array_read_receiver_1513 = params in let __array_read_index_1514 = 1 in HxArray.get (Obj.magic __array_read_receiver_1513) __array_read_index_1514) in let __string_part_1521 = ");" in (((((__string_part_1515 ^ __string_part_1516) ^ __string_part_1517) ^ __string_part_1518) ^ __string_part_1519) ^ __string_part_1520) ^ __string_part_1521 : string) in Backend_js_JsWriter.writeln __call_arg_0_1522 __call_arg_1_1523);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1137 -> (Obj.obj __ret_1137 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1524 -> (Obj.obj __ret_1524 : bool) : bool)
 
 let emitFileSystemStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "absolutePath" | "fullPath" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1342 = params in let __array_read_index_1343 = 0 in HxArray.get (Obj.magic __array_read_receiver_1342) __array_read_index_1343 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return require(\"path\").resolve(" ^ HxString.toStdString path) ^ ");" : string));
+    let path = (let __array_read_receiver_1955 = params in let __array_read_index_1956 = 0 in HxArray.get (Obj.magic __array_read_receiver_1955) __array_read_index_1956 : string) in (
+      ignore (let __call_arg_0_1957 = Obj.magic writer in let __call_arg_1_1958 = (("return require(\"path\").resolve(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1957 __call_arg_1_1958);
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "createDirectory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1344 = params in let __array_read_index_1345 = 0 in HxArray.get (Obj.magic __array_read_receiver_1344) __array_read_index_1345 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("require(\"fs\").mkdirSync(" ^ HxString.toStdString path) ^ ", { recursive: true });" : string));
+    let path = (let __array_read_receiver_1959 = params in let __array_read_index_1960 = 0 in HxArray.get (Obj.magic __array_read_receiver_1959) __array_read_index_1960 : string) in (
+      ignore (let __call_arg_0_1961 = Obj.magic writer in let __call_arg_1_1962 = (("require(\"fs\").mkdirSync(" ^ HxString.toStdString path) ^ ", { recursive: true });" : string) in Backend_js_JsWriter.writeln __call_arg_0_1961 __call_arg_1_1962);
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "deleteDirectory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1346 = params in let __array_read_index_1347 = 0 in HxArray.get (Obj.magic __array_read_receiver_1346) __array_read_index_1347 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("require(\"fs\").rmdirSync(" ^ HxString.toStdString path) ^ ");" : string));
+    let path = (let __array_read_receiver_1963 = params in let __array_read_index_1964 = 0 in HxArray.get (Obj.magic __array_read_receiver_1963) __array_read_index_1964 : string) in (
+      ignore (let __call_arg_0_1965 = Obj.magic writer in let __call_arg_1_1966 = (("require(\"fs\").rmdirSync(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1965 __call_arg_1_1966);
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "deleteFile" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1348 = params in let __array_read_index_1349 = 0 in HxArray.get (Obj.magic __array_read_receiver_1348) __array_read_index_1349 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("require(\"fs\").unlinkSync(" ^ HxString.toStdString path) ^ ");" : string));
+    let path = (let __array_read_receiver_1967 = params in let __array_read_index_1968 = 0 in HxArray.get (Obj.magic __array_read_receiver_1967) __array_read_index_1968 : string) in (
+      ignore (let __call_arg_0_1969 = Obj.magic writer in let __call_arg_1_1970 = (("require(\"fs\").unlinkSync(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1969 __call_arg_1_1970);
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "exists" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1350 = params in let __array_read_index_1351 = 0 in HxArray.get (Obj.magic __array_read_receiver_1350) __array_read_index_1351 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return require(\"fs\").existsSync(" ^ HxString.toStdString path) ^ ");" : string));
+    let path = (let __array_read_receiver_1971 = params in let __array_read_index_1972 = 0 in HxArray.get (Obj.magic __array_read_receiver_1971) __array_read_index_1972 : string) in (
+      ignore (let __call_arg_0_1973 = Obj.magic writer in let __call_arg_1_1974 = (("return require(\"fs\").existsSync(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1973 __call_arg_1_1974);
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "isDirectory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1352 = params in let __array_read_index_1353 = 0 in HxArray.get (Obj.magic __array_read_receiver_1352) __array_read_index_1353 : string) in (
+    let path = (let __array_read_receiver_1975 = params in let __array_read_index_1976 = 0 in HxArray.get (Obj.magic __array_read_receiver_1975) __array_read_index_1976 : string) in (
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("try {" : string));
       ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return require(\"fs\").statSync(" ^ HxString.toStdString path) ^ ").isDirectory();" : string));
+      ignore (let __call_arg_0_1977 = Obj.magic writer in let __call_arg_1_1978 = (("return require(\"fs\").statSync(" ^ HxString.toStdString path) ^ ").isDirectory();" : string) in Backend_js_JsWriter.writeln __call_arg_0_1977 __call_arg_1_1978);
       ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
       ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("} catch (__hx_error) {" : string));
       ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -3108,65 +3108,65 @@ let emitFileSystemStaticFunctionBody = fun writer fnName params -> (try match fn
   )
   | "readDirectory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let path = (let __array_read_receiver_1354 = params in let __array_read_index_1355 = 0 in HxArray.get (Obj.magic __array_read_receiver_1354) __array_read_index_1355 : string) in (
-      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return require(\"fs\").readdirSync(" ^ HxString.toStdString path) ^ ");" : string));
+    let path = (let __array_read_receiver_1979 = params in let __array_read_index_1980 = 0 in HxArray.get (Obj.magic __array_read_receiver_1979) __array_read_index_1980 : string) in (
+      ignore (let __call_arg_0_1981 = Obj.magic writer in let __call_arg_1_1982 = (("return require(\"fs\").readdirSync(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_1981 __call_arg_1_1982);
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     )
   )
   | "rename" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1360 = "require(\"fs\").renameSync(" in let __string_part_1361 = HxString.toStdString (let __array_read_receiver_1356 = params in let __array_read_index_1357 = 0 in HxArray.get (Obj.magic __array_read_receiver_1356) __array_read_index_1357) in let __string_part_1362 = ", " in let __string_part_1363 = HxString.toStdString (let __array_read_receiver_1358 = params in let __array_read_index_1359 = 1 in HxArray.get (Obj.magic __array_read_receiver_1358) __array_read_index_1359) in let __string_part_1364 = ");" in (((__string_part_1360 ^ __string_part_1361) ^ __string_part_1362) ^ __string_part_1363) ^ __string_part_1364 : string));
+    ignore (let __call_arg_0_1992 = Obj.magic writer in let __call_arg_1_1993 = (let __string_part_1987 = "require(\"fs\").renameSync(" in let __string_part_1988 = HxString.toStdString (let __array_read_receiver_1983 = params in let __array_read_index_1984 = 0 in HxArray.get (Obj.magic __array_read_receiver_1983) __array_read_index_1984) in let __string_part_1989 = ", " in let __string_part_1990 = HxString.toStdString (let __array_read_receiver_1985 = params in let __array_read_index_1986 = 1 in HxArray.get (Obj.magic __array_read_receiver_1985) __array_read_index_1986) in let __string_part_1991 = ");" in (((__string_part_1987 ^ __string_part_1988) ^ __string_part_1989) ^ __string_part_1990) ^ __string_part_1991 : string) in Backend_js_JsWriter.writeln __call_arg_0_1992 __call_arg_1_1993);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1365 -> (Obj.obj __ret_1365 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1994 -> (Obj.obj __ret_1994 : bool) : bool)
 
-let emitFileStaticFunctionBody = fun writer fnName params -> (try let bytesRef = let __call_arg_0_1366 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1366 in let bufferRef = "(typeof Buffer !== \"undefined\" ? Buffer : require(\"buffer\").Buffer)" in match fnName with
+let emitFileStaticFunctionBody = fun writer fnName params -> (try let bytesRef = let __call_arg_0_1995 = "haxe.io.Bytes" in Backend_js_JsNameMangler.classVarName __call_arg_0_1995 in let bufferRef = "(typeof Buffer !== \"undefined\" ? Buffer : require(\"buffer\").Buffer)" in match fnName with
   | "copy" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1371 = "require(\"fs\").copyFileSync(" in let __string_part_1372 = HxString.toStdString (let __array_read_receiver_1367 = params in let __array_read_index_1368 = 0 in HxArray.get (Obj.magic __array_read_receiver_1367) __array_read_index_1368) in let __string_part_1373 = ", " in let __string_part_1374 = HxString.toStdString (let __array_read_receiver_1369 = params in let __array_read_index_1370 = 1 in HxArray.get (Obj.magic __array_read_receiver_1369) __array_read_index_1370) in let __string_part_1375 = ");" in (((__string_part_1371 ^ __string_part_1372) ^ __string_part_1373) ^ __string_part_1374) ^ __string_part_1375 : string));
+    ignore (let __call_arg_0_2005 = Obj.magic writer in let __call_arg_1_2006 = (let __string_part_2000 = "require(\"fs\").copyFileSync(" in let __string_part_2001 = HxString.toStdString (let __array_read_receiver_1996 = params in let __array_read_index_1997 = 0 in HxArray.get (Obj.magic __array_read_receiver_1996) __array_read_index_1997) in let __string_part_2002 = ", " in let __string_part_2003 = HxString.toStdString (let __array_read_receiver_1998 = params in let __array_read_index_1999 = 1 in HxArray.get (Obj.magic __array_read_receiver_1998) __array_read_index_1999) in let __string_part_2004 = ");" in (((__string_part_2000 ^ __string_part_2001) ^ __string_part_2002) ^ __string_part_2003) ^ __string_part_2004 : string) in Backend_js_JsWriter.writeln __call_arg_0_2005 __call_arg_1_2006);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getBytes" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1378 = "var __hx_data = Array.prototype.slice.call(require(\"fs\").readFileSync(" in let __string_part_1379 = HxString.toStdString (let __array_read_receiver_1376 = params in let __array_read_index_1377 = 0 in HxArray.get (Obj.magic __array_read_receiver_1376) __array_read_index_1377) in let __string_part_1380 = "));" in (__string_part_1378 ^ __string_part_1379) ^ __string_part_1380 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string));
+    ignore (let __call_arg_0_2012 = Obj.magic writer in let __call_arg_1_2013 = (let __string_part_2009 = "var __hx_data = Array.prototype.slice.call(require(\"fs\").readFileSync(" in let __string_part_2010 = HxString.toStdString (let __array_read_receiver_2007 = params in let __array_read_index_2008 = 0 in HxArray.get (Obj.magic __array_read_receiver_2007) __array_read_index_2008) in let __string_part_2011 = "));" in (__string_part_2009 ^ __string_part_2010) ^ __string_part_2011 : string) in Backend_js_JsWriter.writeln __call_arg_0_2012 __call_arg_1_2013);
+    ignore (let __call_arg_0_2014 = Obj.magic writer in let __call_arg_1_2015 = (("return new " ^ HxString.toStdString bytesRef) ^ "(__hx_data.length, __hx_data);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2014 __call_arg_1_2015);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "getContent" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1383 = "return require(\"fs\").readFileSync(" in let __string_part_1384 = HxString.toStdString (let __array_read_receiver_1381 = params in let __array_read_index_1382 = 0 in HxArray.get (Obj.magic __array_read_receiver_1381) __array_read_index_1382) in let __string_part_1385 = ", \"utf8\");" in (__string_part_1383 ^ __string_part_1384) ^ __string_part_1385 : string));
+    ignore (let __call_arg_0_2021 = Obj.magic writer in let __call_arg_1_2022 = (let __string_part_2018 = "return require(\"fs\").readFileSync(" in let __string_part_2019 = HxString.toStdString (let __array_read_receiver_2016 = params in let __array_read_index_2017 = 0 in HxArray.get (Obj.magic __array_read_receiver_2016) __array_read_index_2017) in let __string_part_2020 = ", \"utf8\");" in (__string_part_2018 ^ __string_part_2019) ^ __string_part_2020 : string) in Backend_js_JsWriter.writeln __call_arg_0_2021 __call_arg_1_2022);
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "saveBytes" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1394 = "var __hx_bytes_data = " in let __string_part_1395 = HxString.toStdString (let __array_read_receiver_1386 = params in let __array_read_index_1387 = 1 in HxArray.get (Obj.magic __array_read_receiver_1386) __array_read_index_1387) in let __string_part_1396 = " == null ? [] : (typeof " in let __string_part_1397 = HxString.toStdString (let __array_read_receiver_1388 = params in let __array_read_index_1389 = 1 in HxArray.get (Obj.magic __array_read_receiver_1388) __array_read_index_1389) in let __string_part_1398 = ".getData === \"function\" ? " in let __string_part_1399 = HxString.toStdString (let __array_read_receiver_1390 = params in let __array_read_index_1391 = 1 in HxArray.get (Obj.magic __array_read_receiver_1390) __array_read_index_1391) in let __string_part_1400 = ".getData() : " in let __string_part_1401 = HxString.toStdString (let __array_read_receiver_1392 = params in let __array_read_index_1393 = 1 in HxArray.get (Obj.magic __array_read_receiver_1392) __array_read_index_1393) in let __string_part_1402 = ".b);" in (((((((__string_part_1394 ^ __string_part_1395) ^ __string_part_1396) ^ __string_part_1397) ^ __string_part_1398) ^ __string_part_1399) ^ __string_part_1400) ^ __string_part_1401) ^ __string_part_1402 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1405 = "require(\"fs\").writeFileSync(" in let __string_part_1406 = HxString.toStdString (let __array_read_receiver_1403 = params in let __array_read_index_1404 = 0 in HxArray.get (Obj.magic __array_read_receiver_1403) __array_read_index_1404) in let __string_part_1407 = ", " in let __string_part_1408 = HxString.toStdString bufferRef in let __string_part_1409 = ".from(__hx_bytes_data == null ? [] : __hx_bytes_data));" in (((__string_part_1405 ^ __string_part_1406) ^ __string_part_1407) ^ __string_part_1408) ^ __string_part_1409 : string));
+    ignore (let __call_arg_0_2040 = Obj.magic writer in let __call_arg_1_2041 = (let __string_part_2031 = "var __hx_bytes_data = " in let __string_part_2032 = HxString.toStdString (let __array_read_receiver_2023 = params in let __array_read_index_2024 = 1 in HxArray.get (Obj.magic __array_read_receiver_2023) __array_read_index_2024) in let __string_part_2033 = " == null ? [] : (typeof " in let __string_part_2034 = HxString.toStdString (let __array_read_receiver_2025 = params in let __array_read_index_2026 = 1 in HxArray.get (Obj.magic __array_read_receiver_2025) __array_read_index_2026) in let __string_part_2035 = ".getData === \"function\" ? " in let __string_part_2036 = HxString.toStdString (let __array_read_receiver_2027 = params in let __array_read_index_2028 = 1 in HxArray.get (Obj.magic __array_read_receiver_2027) __array_read_index_2028) in let __string_part_2037 = ".getData() : " in let __string_part_2038 = HxString.toStdString (let __array_read_receiver_2029 = params in let __array_read_index_2030 = 1 in HxArray.get (Obj.magic __array_read_receiver_2029) __array_read_index_2030) in let __string_part_2039 = ".b);" in (((((((__string_part_2031 ^ __string_part_2032) ^ __string_part_2033) ^ __string_part_2034) ^ __string_part_2035) ^ __string_part_2036) ^ __string_part_2037) ^ __string_part_2038) ^ __string_part_2039 : string) in Backend_js_JsWriter.writeln __call_arg_0_2040 __call_arg_1_2041);
+    ignore (let __call_arg_0_2049 = Obj.magic writer in let __call_arg_1_2050 = (let __string_part_2044 = "require(\"fs\").writeFileSync(" in let __string_part_2045 = HxString.toStdString (let __array_read_receiver_2042 = params in let __array_read_index_2043 = 0 in HxArray.get (Obj.magic __array_read_receiver_2042) __array_read_index_2043) in let __string_part_2046 = ", " in let __string_part_2047 = HxString.toStdString bufferRef in let __string_part_2048 = ".from(__hx_bytes_data == null ? [] : __hx_bytes_data));" in (((__string_part_2044 ^ __string_part_2045) ^ __string_part_2046) ^ __string_part_2047) ^ __string_part_2048 : string) in Backend_js_JsWriter.writeln __call_arg_0_2049 __call_arg_1_2050);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "saveContent" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_1414 = "require(\"fs\").writeFileSync(" in let __string_part_1415 = HxString.toStdString (let __array_read_receiver_1410 = params in let __array_read_index_1411 = 0 in HxArray.get (Obj.magic __array_read_receiver_1410) __array_read_index_1411) in let __string_part_1416 = ", String(" in let __string_part_1417 = HxString.toStdString (let __array_read_receiver_1412 = params in let __array_read_index_1413 = 1 in HxArray.get (Obj.magic __array_read_receiver_1412) __array_read_index_1413) in let __string_part_1418 = "), \"utf8\");" in (((__string_part_1414 ^ __string_part_1415) ^ __string_part_1416) ^ __string_part_1417) ^ __string_part_1418 : string));
+    ignore (let __call_arg_0_2060 = Obj.magic writer in let __call_arg_1_2061 = (let __string_part_2055 = "require(\"fs\").writeFileSync(" in let __string_part_2056 = HxString.toStdString (let __array_read_receiver_2051 = params in let __array_read_index_2052 = 0 in HxArray.get (Obj.magic __array_read_receiver_2051) __array_read_index_2052) in let __string_part_2057 = ", String(" in let __string_part_2058 = HxString.toStdString (let __array_read_receiver_2053 = params in let __array_read_index_2054 = 1 in HxArray.get (Obj.magic __array_read_receiver_2053) __array_read_index_2054) in let __string_part_2059 = "), \"utf8\");" in (((__string_part_2055 ^ __string_part_2056) ^ __string_part_2057) ^ __string_part_2058) ^ __string_part_2059 : string) in Backend_js_JsWriter.writeln __call_arg_0_2060 __call_arg_1_2061);
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1419 -> (Obj.obj __ret_1419 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2062 -> (Obj.obj __ret_2062 : bool) : bool)
 
 let emitLambdaPushIterable = fun writer iterable iteratorName indexName itemName -> (
   ignore itemName;
   ignore ((
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((("var " ^ HxString.toStdString iteratorName) ^ " = (") ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString iteratorName) ^ " != null) {" : string));
+    ignore (let __call_arg_0_2074 = Obj.magic writer in let __call_arg_1_2075 = (((((((("var " ^ HxString.toStdString iteratorName) ^ " = (") ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2074 __call_arg_1_2075);
+    ignore (let __call_arg_0_2076 = Obj.magic writer in let __call_arg_1_2077 = (("if (" ^ HxString.toStdString iteratorName) ^ " != null) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2076 __call_arg_1_2077);
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("while (" ^ HxString.toStdString iteratorName) ^ ".hasNext()) __hx_out.push(") ^ HxString.toStdString iteratorName) ^ ".next());" : string));
+    ignore (let __call_arg_0_2078 = Obj.magic writer in let __call_arg_1_2079 = (((("while (" ^ HxString.toStdString iteratorName) ^ ".hasNext()) __hx_out.push(") ^ HxString.toStdString iteratorName) ^ ".next());" : string) in Backend_js_JsWriter.writeln __call_arg_0_2078 __call_arg_1_2079);
     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string));
+    ignore (let __call_arg_0_2080 = Obj.magic writer in let __call_arg_1_2081 = (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2080 __call_arg_1_2081);
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((((((("for (var " ^ HxString.toStdString indexName) ^ " = 0; ") ^ HxString.toStdString indexName) ^ " < ") ^ HxString.toStdString iterable) ^ ".length; ") ^ HxString.toStdString indexName) ^ "++) __hx_out.push(") ^ HxString.toStdString iterable) ^ "[") ^ HxString.toStdString indexName) ^ "]);" : string));
+    ignore (let __call_arg_0_2082 = Obj.magic writer in let __call_arg_1_2083 = (((((((((((("for (var " ^ HxString.toStdString indexName) ^ " = 0; ") ^ HxString.toStdString indexName) ^ " < ") ^ HxString.toStdString iterable) ^ ".length; ") ^ HxString.toStdString indexName) ^ "++) __hx_out.push(") ^ HxString.toStdString iterable) ^ "[") ^ HxString.toStdString indexName) ^ "]);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2082 __call_arg_1_2083);
     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
     Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string)
   ))
@@ -3174,7 +3174,7 @@ let emitLambdaPushIterable = fun writer iterable iteratorName indexName itemName
 
 let emitLambdaFlattenBody = fun writer iterable -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_out = [];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("var __hx_outer = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string));
+  ignore (let __call_arg_0_2084 = Obj.magic writer in let __call_arg_1_2085 = (((((("var __hx_outer = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2084 __call_arg_1_2085);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_outer != null) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("while (__hx_outer.hasNext()) {" : string));
@@ -3184,11 +3184,11 @@ let emitLambdaFlattenBody = fun writer iterable -> ignore ((
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string));
+  ignore (let __call_arg_0_2086 = Obj.magic writer in let __call_arg_1_2087 = (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2086 __call_arg_1_2087);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_outer_i = 0; __hx_outer_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_outer_i++) {" : string));
+  ignore (let __call_arg_0_2088 = Obj.magic writer in let __call_arg_1_2089 = (("for (var __hx_outer_i = 0; __hx_outer_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_outer_i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2088 __call_arg_1_2089);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_inner = " ^ HxString.toStdString iterable) ^ "[__hx_outer_i];" : string));
+  ignore (let __call_arg_0_2090 = Obj.magic writer in let __call_arg_1_2091 = (("var __hx_inner = " ^ HxString.toStdString iterable) ^ "[__hx_outer_i];" : string) in Backend_js_JsWriter.writeln __call_arg_0_2090 __call_arg_1_2091);
   ignore (emitLambdaPushIterable (Obj.magic writer) ("__hx_inner" : string) ("__hx_inner_it" : string) ("__hx_inner_i" : string) ("__hx_value" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
@@ -3199,22 +3199,22 @@ let emitLambdaFlattenBody = fun writer iterable -> ignore ((
 
 let emitLambdaFilterBody = fun writer iterable predicate -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_out = [];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("var __hx_it = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string));
+  ignore (let __call_arg_0_2092 = Obj.magic writer in let __call_arg_1_2093 = (((((("var __hx_it = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2092 __call_arg_1_2093);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_it != null) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("while (__hx_it.hasNext()) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_item = __hx_it.next();" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString predicate) ^ "(__hx_item)) __hx_out.push(__hx_item);" : string));
+  ignore (let __call_arg_0_2094 = Obj.magic writer in let __call_arg_1_2095 = (("if (" ^ HxString.toStdString predicate) ^ "(__hx_item)) __hx_out.push(__hx_item);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2094 __call_arg_1_2095);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string));
+  ignore (let __call_arg_0_2096 = Obj.magic writer in let __call_arg_1_2097 = (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2096 __call_arg_1_2097);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_i++) {" : string));
+  ignore (let __call_arg_0_2098 = Obj.magic writer in let __call_arg_1_2099 = (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2098 __call_arg_1_2099);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_item = " ^ HxString.toStdString iterable) ^ "[__hx_i];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString predicate) ^ "(__hx_item)) __hx_out.push(__hx_item);" : string));
+  ignore (let __call_arg_0_2100 = Obj.magic writer in let __call_arg_1_2101 = (("var __hx_item = " ^ HxString.toStdString iterable) ^ "[__hx_i];" : string) in Backend_js_JsWriter.writeln __call_arg_0_2100 __call_arg_1_2101);
+  ignore (let __call_arg_0_2102 = Obj.magic writer in let __call_arg_1_2103 = (("if (" ^ HxString.toStdString predicate) ^ "(__hx_item)) __hx_out.push(__hx_item);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2102 __call_arg_1_2103);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -3224,23 +3224,23 @@ let emitLambdaFilterBody = fun writer iterable predicate -> ignore ((
 
 let emitLambdaFlatMapBody = fun writer iterable mapper -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_out = [];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((("var __hx_outer = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string));
+  ignore (let __call_arg_0_2104 = Obj.magic writer in let __call_arg_1_2105 = (((((("var __hx_outer = (" ^ HxString.toStdString iterable) ^ " != null && typeof ") ^ HxString.toStdString iterable) ^ ".iterator === \"function\") ? ") ^ HxString.toStdString iterable) ^ ".iterator() : null;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2104 __call_arg_1_2105);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_outer != null) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("while (__hx_outer.hasNext()) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_item = __hx_outer.next();" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_mapped = " ^ HxString.toStdString mapper) ^ "(__hx_item);" : string));
+  ignore (let __call_arg_0_2106 = Obj.magic writer in let __call_arg_1_2107 = (("var __hx_mapped = " ^ HxString.toStdString mapper) ^ "(__hx_item);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2106 __call_arg_1_2107);
   ignore (emitLambdaPushIterable (Obj.magic writer) ("__hx_mapped" : string) ("__hx_inner_it" : string) ("__hx_inner_i" : string) ("__hx_value" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string));
+  ignore (let __call_arg_0_2108 = Obj.magic writer in let __call_arg_1_2109 = (("} else if (Array.isArray(" ^ HxString.toStdString iterable) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2108 __call_arg_1_2109);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_outer_i = 0; __hx_outer_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_outer_i++) {" : string));
+  ignore (let __call_arg_0_2110 = Obj.magic writer in let __call_arg_1_2111 = (("for (var __hx_outer_i = 0; __hx_outer_i < " ^ HxString.toStdString iterable) ^ ".length; __hx_outer_i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2110 __call_arg_1_2111);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_item = " ^ HxString.toStdString iterable) ^ "[__hx_outer_i];" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_mapped = " ^ HxString.toStdString mapper) ^ "(__hx_item);" : string));
+  ignore (let __call_arg_0_2112 = Obj.magic writer in let __call_arg_1_2113 = (("var __hx_item = " ^ HxString.toStdString iterable) ^ "[__hx_outer_i];" : string) in Backend_js_JsWriter.writeln __call_arg_0_2112 __call_arg_1_2113);
+  ignore (let __call_arg_0_2114 = Obj.magic writer in let __call_arg_1_2115 = (("var __hx_mapped = " ^ HxString.toStdString mapper) ^ "(__hx_item);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2114 __call_arg_1_2115);
   ignore (emitLambdaPushIterable (Obj.magic writer) ("__hx_mapped" : string) ("__hx_inner_it" : string) ("__hx_inner_i" : string) ("__hx_value" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
@@ -3252,64 +3252,64 @@ let emitLambdaFlatMapBody = fun writer iterable mapper -> ignore ((
 let emitLambdaStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "filter" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitLambdaFilterBody (Obj.magic writer) (let __array_read_receiver_1420 = params in let __array_read_index_1421 = 0 in HxArray.get (Obj.magic __array_read_receiver_1420) __array_read_index_1421 : string) (let __array_read_receiver_1422 = params in let __array_read_index_1423 = 1 in HxArray.get (Obj.magic __array_read_receiver_1422) __array_read_index_1423 : string));
+    ignore (emitLambdaFilterBody (Obj.magic writer) (let __array_read_receiver_2063 = params in let __array_read_index_2064 = 0 in HxArray.get (Obj.magic __array_read_receiver_2063) __array_read_index_2064 : string) (let __array_read_receiver_2065 = params in let __array_read_index_2066 = 1 in HxArray.get (Obj.magic __array_read_receiver_2065) __array_read_index_2066 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "flatMap" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitLambdaFlatMapBody (Obj.magic writer) (let __array_read_receiver_1424 = params in let __array_read_index_1425 = 0 in HxArray.get (Obj.magic __array_read_receiver_1424) __array_read_index_1425 : string) (let __array_read_receiver_1426 = params in let __array_read_index_1427 = 1 in HxArray.get (Obj.magic __array_read_receiver_1426) __array_read_index_1427 : string));
+    ignore (emitLambdaFlatMapBody (Obj.magic writer) (let __array_read_receiver_2067 = params in let __array_read_index_2068 = 0 in HxArray.get (Obj.magic __array_read_receiver_2067) __array_read_index_2068 : string) (let __array_read_receiver_2069 = params in let __array_read_index_2070 = 1 in HxArray.get (Obj.magic __array_read_receiver_2069) __array_read_index_2070 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "flatten" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitLambdaFlattenBody (Obj.magic writer) (let __array_read_receiver_1428 = params in let __array_read_index_1429 = 0 in HxArray.get (Obj.magic __array_read_receiver_1428) __array_read_index_1429 : string));
+    ignore (emitLambdaFlattenBody (Obj.magic writer) (let __array_read_receiver_2071 = params in let __array_read_index_2072 = 0 in HxArray.get (Obj.magic __array_read_receiver_2071) __array_read_index_2072 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1430 -> (Obj.obj __ret_1430 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2073 -> (Obj.obj __ret_2073 : bool) : bool)
 
 let emitPathFileStemSetup = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_dot = " ^ HxString.toStdString path) ^ ".lastIndexOf(\".\");" : string)
+  ignore (let __call_arg_0_2145 = Obj.magic writer in let __call_arg_1_2146 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2145 __call_arg_1_2146);
+  ignore (let __call_arg_0_2147 = Obj.magic writer in let __call_arg_1_2148 = (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string) in Backend_js_JsWriter.writeln __call_arg_0_2147 __call_arg_1_2148);
+  let __call_arg_0_2149 = Obj.magic writer in let __call_arg_1_2150 = (("var __hx_dot = " ^ HxString.toStdString path) ^ ".lastIndexOf(\".\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2149 __call_arg_1_2150
 ))
 
 let emitPathWithoutExtensionBody = fun writer path -> ignore ((
   ignore (emitPathFileStemSetup (Obj.magic writer) (path : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return (__hx_dot <= __hx_slash) ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(0, __hx_dot);" : string)
+  let __call_arg_0_2151 = Obj.magic writer in let __call_arg_1_2152 = (((("return (__hx_dot <= __hx_slash) ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(0, __hx_dot);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2151 __call_arg_1_2152
 ))
 
 let emitPathWithoutDirectoryBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return __hx_slash < 0 ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(__hx_slash + 1);" : string)
+  ignore (let __call_arg_0_2153 = Obj.magic writer in let __call_arg_1_2154 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2153 __call_arg_1_2154);
+  ignore (let __call_arg_0_2155 = Obj.magic writer in let __call_arg_1_2156 = (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string) in Backend_js_JsWriter.writeln __call_arg_0_2155 __call_arg_1_2156);
+  let __call_arg_0_2157 = Obj.magic writer in let __call_arg_1_2158 = (((("return __hx_slash < 0 ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(__hx_slash + 1);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2157 __call_arg_1_2158
 ))
 
 let emitPathDirectoryBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return __hx_slash < 0 ? \"\" : " ^ HxString.toStdString path) ^ ".substr(0, __hx_slash);" : string)
+  ignore (let __call_arg_0_2159 = Obj.magic writer in let __call_arg_1_2160 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2159 __call_arg_1_2160);
+  ignore (let __call_arg_0_2161 = Obj.magic writer in let __call_arg_1_2162 = (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string) in Backend_js_JsWriter.writeln __call_arg_0_2161 __call_arg_1_2162);
+  let __call_arg_0_2163 = Obj.magic writer in let __call_arg_1_2164 = (("return __hx_slash < 0 ? \"\" : " ^ HxString.toStdString path) ^ ".substr(0, __hx_slash);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2163 __call_arg_1_2164
 ))
 
 let emitPathExtensionBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_dot = " ^ HxString.toStdString path) ^ ".lastIndexOf(\".\");" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return (__hx_dot <= __hx_slash) ? \"\" : " ^ HxString.toStdString path) ^ ".substr(__hx_dot + 1);" : string)
+  ignore (let __call_arg_0_2165 = Obj.magic writer in let __call_arg_1_2166 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2165 __call_arg_1_2166);
+  ignore (let __call_arg_0_2167 = Obj.magic writer in let __call_arg_1_2168 = (((("var __hx_slash = Math.max(" ^ HxString.toStdString path) ^ ".lastIndexOf(\"/\"), ") ^ HxString.toStdString path) ^ ".lastIndexOf(\"\\\\\"));" : string) in Backend_js_JsWriter.writeln __call_arg_0_2167 __call_arg_1_2168);
+  ignore (let __call_arg_0_2169 = Obj.magic writer in let __call_arg_1_2170 = (("var __hx_dot = " ^ HxString.toStdString path) ^ ".lastIndexOf(\".\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2169 __call_arg_1_2170);
+  let __call_arg_0_2171 = Obj.magic writer in let __call_arg_1_2172 = (("return (__hx_dot <= __hx_slash) ? \"\" : " ^ HxString.toStdString path) ^ ".substr(__hx_dot + 1);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2171 __call_arg_1_2172
 ))
 
 let emitPathWithExtensionBody = fun writer path ext -> ignore ((
   ignore (emitPathFileStemSetup (Obj.magic writer) (path : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString ext ^ " = String(") ^ HxString.toStdString ext) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_base = (__hx_dot <= __hx_slash) ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(0, __hx_dot);" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return " ^ HxString.toStdString ext) ^ " === \"\" ? __hx_base : __hx_base + \".\" + ") ^ HxString.toStdString ext) ^ ";" : string)
+  ignore (let __call_arg_0_2173 = Obj.magic writer in let __call_arg_1_2174 = (((HxString.toStdString ext ^ " = String(") ^ HxString.toStdString ext) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2173 __call_arg_1_2174);
+  ignore (let __call_arg_0_2175 = Obj.magic writer in let __call_arg_1_2176 = (((("var __hx_base = (__hx_dot <= __hx_slash) ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ ".substr(0, __hx_dot);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2175 __call_arg_1_2176);
+  let __call_arg_0_2177 = Obj.magic writer in let __call_arg_1_2178 = (((("return " ^ HxString.toStdString ext) ^ " === \"\" ? __hx_base : __hx_base + \".\" + ") ^ HxString.toStdString ext) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_2177 __call_arg_1_2178
 ))
 
 let emitPathJoinBody = fun writer paths -> ignore ((
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_joined = \"\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString paths) ^ ".length; __hx_i++) {" : string));
+  ignore (let __call_arg_0_2179 = Obj.magic writer in let __call_arg_1_2180 = (("for (var __hx_i = 0; __hx_i < " ^ HxString.toStdString paths) ^ ".length; __hx_i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_2179 __call_arg_1_2180);
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_part = " ^ HxString.toStdString paths) ^ "[__hx_i];" : string));
+  ignore (let __call_arg_0_2181 = Obj.magic writer in let __call_arg_1_2182 = (("var __hx_part = " ^ HxString.toStdString paths) ^ "[__hx_i];" : string) in Backend_js_JsWriter.writeln __call_arg_0_2181 __call_arg_1_2182);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_part == null || __hx_part === \"\") continue;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_part = String(__hx_part);" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_joined === \"\") {" : string));
@@ -3331,9 +3331,9 @@ let emitPathJoinBody = fun writer paths -> ignore ((
 ))
 
 let emitPathNormalizeBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString path) ^ " === \"\") return \".\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_path = " ^ HxString.toStdString path) ^ ".split(\"\\\\\").join(\"/\");" : string));
+  ignore (let __call_arg_0_2183 = Obj.magic writer in let __call_arg_1_2184 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2183 __call_arg_1_2184);
+  ignore (let __call_arg_0_2185 = Obj.magic writer in let __call_arg_1_2186 = (("if (" ^ HxString.toStdString path) ^ " === \"\") return \".\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_2185 __call_arg_1_2186);
+  ignore (let __call_arg_0_2187 = Obj.magic writer in let __call_arg_1_2188 = (("var __hx_path = " ^ HxString.toStdString path) ^ ".split(\"\\\\\").join(\"/\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2187 __call_arg_1_2188);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var __hx_prefix = \"\";" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_path.length >= 2 && __hx_path.charAt(1) === \":\") {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
@@ -3371,161 +3371,161 @@ let emitPathNormalizeBody = fun writer path -> ignore ((
 ))
 
 let emitPathAddTrailingSlashBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString path) ^ " === \"\") return \"/\";" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("var __hx_last = " ^ HxString.toStdString path) ^ ".charAt(") ^ HxString.toStdString path) ^ ".length - 1);" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((("return (__hx_last === \"/\" || __hx_last === \"\\\\\") ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ " + \"/\";" : string)
+  ignore (let __call_arg_0_2189 = Obj.magic writer in let __call_arg_1_2190 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2189 __call_arg_1_2190);
+  ignore (let __call_arg_0_2191 = Obj.magic writer in let __call_arg_1_2192 = (("if (" ^ HxString.toStdString path) ^ " === \"\") return \"/\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_2191 __call_arg_1_2192);
+  ignore (let __call_arg_0_2193 = Obj.magic writer in let __call_arg_1_2194 = (((("var __hx_last = " ^ HxString.toStdString path) ^ ".charAt(") ^ HxString.toStdString path) ^ ".length - 1);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2193 __call_arg_1_2194);
+  let __call_arg_0_2195 = Obj.magic writer in let __call_arg_1_2196 = (((("return (__hx_last === \"/\" || __hx_last === \"\\\\\") ? " ^ HxString.toStdString path) ^ " : ") ^ HxString.toStdString path) ^ " + \"/\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_2195 __call_arg_1_2196
 ))
 
 let emitPathRemoveTrailingSlashesBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_end = " ^ HxString.toStdString path) ^ ".length;" : string));
+  ignore (let __call_arg_0_2197 = Obj.magic writer in let __call_arg_1_2198 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2197 __call_arg_1_2198);
+  ignore (let __call_arg_0_2199 = Obj.magic writer in let __call_arg_1_2200 = (("var __hx_end = " ^ HxString.toStdString path) ^ ".length;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2199 __call_arg_1_2200);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("while (__hx_end > 0) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_ch = " ^ HxString.toStdString path) ^ ".charAt(__hx_end - 1);" : string));
+  ignore (let __call_arg_0_2201 = Obj.magic writer in let __call_arg_1_2202 = (("var __hx_ch = " ^ HxString.toStdString path) ^ ".charAt(__hx_end - 1);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2201 __call_arg_1_2202);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (__hx_ch !== \"/\" && __hx_ch !== \"\\\\\") break;" : string));
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("__hx_end--;" : string));
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString path) ^ ".substr(0, __hx_end);" : string)
+  let __call_arg_0_2203 = Obj.magic writer in let __call_arg_1_2204 = (("return " ^ HxString.toStdString path) ^ ".substr(0, __hx_end);" : string) in Backend_js_JsWriter.writeln __call_arg_0_2203 __call_arg_1_2204
 ))
 
 let emitPathIsAbsoluteBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (((((((("return " ^ HxString.toStdString path) ^ ".charAt(0) === \"/\" || ") ^ HxString.toStdString path) ^ ".charAt(0) === \"\\\\\" || (") ^ HxString.toStdString path) ^ ".length >= 2 && ") ^ HxString.toStdString path) ^ ".charAt(1) === \":\");" : string)
+  ignore (let __call_arg_0_2205 = Obj.magic writer in let __call_arg_1_2206 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2205 __call_arg_1_2206);
+  let __call_arg_0_2207 = Obj.magic writer in let __call_arg_1_2208 = (((((((("return " ^ HxString.toStdString path) ^ ".charAt(0) === \"/\" || ") ^ HxString.toStdString path) ^ ".charAt(0) === \"\\\\\" || (") ^ HxString.toStdString path) ^ ".length >= 2 && ") ^ HxString.toStdString path) ^ ".charAt(1) === \":\");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2207 __call_arg_1_2208
 ))
 
 let emitPathUnescapeBody = fun writer path -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
+  ignore (let __call_arg_0_2209 = Obj.magic writer in let __call_arg_1_2210 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2209 __call_arg_1_2210);
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("try {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return decodeURIComponent(" ^ HxString.toStdString path) ^ ");" : string));
+  ignore (let __call_arg_0_2211 = Obj.magic writer in let __call_arg_1_2212 = (("return decodeURIComponent(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2211 __call_arg_1_2212);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("} catch (__hx_error) {" : string));
   ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString path) ^ ";" : string));
+  ignore (let __call_arg_0_2213 = Obj.magic writer in let __call_arg_1_2214 = (("return " ^ HxString.toStdString path) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_2213 __call_arg_1_2214);
   ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
   Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string)
 ))
 
 let emitPathEscapeBody = fun writer path allowSlashes -> ignore ((
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string));
-  ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var __hx_encoded = encodeURIComponent(" ^ HxString.toStdString path) ^ ");" : string));
-  Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString allowSlashes) ^ " ? __hx_encoded.split(\"%2F\").join(\"/\").split(\"%2f\").join(\"/\") : __hx_encoded;" : string)
+  ignore (let __call_arg_0_2215 = Obj.magic writer in let __call_arg_1_2216 = (((HxString.toStdString path ^ " = String(") ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2215 __call_arg_1_2216);
+  ignore (let __call_arg_0_2217 = Obj.magic writer in let __call_arg_1_2218 = (("var __hx_encoded = encodeURIComponent(" ^ HxString.toStdString path) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_2217 __call_arg_1_2218);
+  let __call_arg_0_2219 = Obj.magic writer in let __call_arg_1_2220 = (("return " ^ HxString.toStdString allowSlashes) ^ " ? __hx_encoded.split(\"%2F\").join(\"/\").split(\"%2f\").join(\"/\") : __hx_encoded;" : string) in Backend_js_JsWriter.writeln __call_arg_0_2219 __call_arg_1_2220
 ))
 
 let emitPathStaticFunctionBody = fun writer fnName params -> (try match fnName with
   | "addTrailingSlash" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathAddTrailingSlashBody (Obj.magic writer) (let __array_read_receiver_1431 = params in let __array_read_index_1432 = 0 in HxArray.get (Obj.magic __array_read_receiver_1431) __array_read_index_1432 : string));
+    ignore (emitPathAddTrailingSlashBody (Obj.magic writer) (let __array_read_receiver_2116 = params in let __array_read_index_2117 = 0 in HxArray.get (Obj.magic __array_read_receiver_2116) __array_read_index_2117 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "directory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathDirectoryBody (Obj.magic writer) (let __array_read_receiver_1433 = params in let __array_read_index_1434 = 0 in HxArray.get (Obj.magic __array_read_receiver_1433) __array_read_index_1434 : string));
+    ignore (emitPathDirectoryBody (Obj.magic writer) (let __array_read_receiver_2118 = params in let __array_read_index_2119 = 0 in HxArray.get (Obj.magic __array_read_receiver_2118) __array_read_index_2119 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "escape" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathEscapeBody (Obj.magic writer) (let __array_read_receiver_1435 = params in let __array_read_index_1436 = 0 in HxArray.get (Obj.magic __array_read_receiver_1435) __array_read_index_1436 : string) (let __array_read_receiver_1437 = params in let __array_read_index_1438 = 1 in HxArray.get (Obj.magic __array_read_receiver_1437) __array_read_index_1438 : string));
+    ignore (emitPathEscapeBody (Obj.magic writer) (let __array_read_receiver_2120 = params in let __array_read_index_2121 = 0 in HxArray.get (Obj.magic __array_read_receiver_2120) __array_read_index_2121 : string) (let __array_read_receiver_2122 = params in let __array_read_index_2123 = 1 in HxArray.get (Obj.magic __array_read_receiver_2122) __array_read_index_2123 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "extension" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathExtensionBody (Obj.magic writer) (let __array_read_receiver_1439 = params in let __array_read_index_1440 = 0 in HxArray.get (Obj.magic __array_read_receiver_1439) __array_read_index_1440 : string));
+    ignore (emitPathExtensionBody (Obj.magic writer) (let __array_read_receiver_2124 = params in let __array_read_index_2125 = 0 in HxArray.get (Obj.magic __array_read_receiver_2124) __array_read_index_2125 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "isAbsolute" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathIsAbsoluteBody (Obj.magic writer) (let __array_read_receiver_1441 = params in let __array_read_index_1442 = 0 in HxArray.get (Obj.magic __array_read_receiver_1441) __array_read_index_1442 : string));
+    ignore (emitPathIsAbsoluteBody (Obj.magic writer) (let __array_read_receiver_2126 = params in let __array_read_index_2127 = 0 in HxArray.get (Obj.magic __array_read_receiver_2126) __array_read_index_2127 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "join" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathJoinBody (Obj.magic writer) (let __array_read_receiver_1443 = params in let __array_read_index_1444 = 0 in HxArray.get (Obj.magic __array_read_receiver_1443) __array_read_index_1444 : string));
+    ignore (emitPathJoinBody (Obj.magic writer) (let __array_read_receiver_2128 = params in let __array_read_index_2129 = 0 in HxArray.get (Obj.magic __array_read_receiver_2128) __array_read_index_2129 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "normalize" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathNormalizeBody (Obj.magic writer) (let __array_read_receiver_1445 = params in let __array_read_index_1446 = 0 in HxArray.get (Obj.magic __array_read_receiver_1445) __array_read_index_1446 : string));
+    ignore (emitPathNormalizeBody (Obj.magic writer) (let __array_read_receiver_2130 = params in let __array_read_index_2131 = 0 in HxArray.get (Obj.magic __array_read_receiver_2130) __array_read_index_2131 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "removeTrailingSlashes" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathRemoveTrailingSlashesBody (Obj.magic writer) (let __array_read_receiver_1447 = params in let __array_read_index_1448 = 0 in HxArray.get (Obj.magic __array_read_receiver_1447) __array_read_index_1448 : string));
+    ignore (emitPathRemoveTrailingSlashesBody (Obj.magic writer) (let __array_read_receiver_2132 = params in let __array_read_index_2133 = 0 in HxArray.get (Obj.magic __array_read_receiver_2132) __array_read_index_2133 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "unescape" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathUnescapeBody (Obj.magic writer) (let __array_read_receiver_1449 = params in let __array_read_index_1450 = 0 in HxArray.get (Obj.magic __array_read_receiver_1449) __array_read_index_1450 : string));
+    ignore (emitPathUnescapeBody (Obj.magic writer) (let __array_read_receiver_2134 = params in let __array_read_index_2135 = 0 in HxArray.get (Obj.magic __array_read_receiver_2134) __array_read_index_2135 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "withExtension" -> (
     ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathWithExtensionBody (Obj.magic writer) (let __array_read_receiver_1451 = params in let __array_read_index_1452 = 0 in HxArray.get (Obj.magic __array_read_receiver_1451) __array_read_index_1452 : string) (let __array_read_receiver_1453 = params in let __array_read_index_1454 = 1 in HxArray.get (Obj.magic __array_read_receiver_1453) __array_read_index_1454 : string));
+    ignore (emitPathWithExtensionBody (Obj.magic writer) (let __array_read_receiver_2136 = params in let __array_read_index_2137 = 0 in HxArray.get (Obj.magic __array_read_receiver_2136) __array_read_index_2137 : string) (let __array_read_receiver_2138 = params in let __array_read_index_2139 = 1 in HxArray.get (Obj.magic __array_read_receiver_2138) __array_read_index_2139 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "withoutDirectory" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathWithoutDirectoryBody (Obj.magic writer) (let __array_read_receiver_1455 = params in let __array_read_index_1456 = 0 in HxArray.get (Obj.magic __array_read_receiver_1455) __array_read_index_1456 : string));
+    ignore (emitPathWithoutDirectoryBody (Obj.magic writer) (let __array_read_receiver_2140 = params in let __array_read_index_2141 = 0 in HxArray.get (Obj.magic __array_read_receiver_2140) __array_read_index_2141 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | "withoutExtension" -> (
     ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    ignore (emitPathWithoutExtensionBody (Obj.magic writer) (let __array_read_receiver_1457 = params in let __array_read_index_1458 = 0 in HxArray.get (Obj.magic __array_read_receiver_1457) __array_read_index_1458 : string));
+    ignore (emitPathWithoutExtensionBody (Obj.magic writer) (let __array_read_receiver_2142 = params in let __array_read_index_2143 = 0 in HxArray.get (Obj.magic __array_read_receiver_2142) __array_read_index_2143 : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   )
   | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_1459 -> (Obj.obj __ret_1459 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2144 -> (Obj.obj __ret_2144 : bool) : bool)
 
 let emitKnownStaticFunctionBody = fun writer fullName fnName params -> (try (
-  ignore (if let __string_eq_left_796 = fullName in let __string_eq_right_797 = "Lambda" in HxString.equals __string_eq_left_796 __string_eq_right_797 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitLambdaStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_798 = fullName in let __string_eq_right_799 = "haxe.io.Path" in HxString.equals __string_eq_left_798 __string_eq_right_799 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitPathStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_800 = fullName in let __string_eq_right_801 = "haxe.io.Bytes" in HxString.equals __string_eq_left_800 __string_eq_right_801 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeIoBytesStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_802 = fullName in let __string_eq_right_803 = "sys.FileSystem" in HxString.equals __string_eq_left_802 __string_eq_right_803 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitFileSystemStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_804 = fullName in let __string_eq_right_805 = "sys.io.File" in HxString.equals __string_eq_left_804 __string_eq_right_805 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitFileStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_806 = fullName in let __string_eq_right_807 = "utest.Assert" in HxString.equals __string_eq_left_806 __string_eq_right_807 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestAssertStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_808 = fullName in let __string_eq_right_809 = "utest.ui.common.ReportTools" in HxString.equals __string_eq_left_808 __string_eq_right_809 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestReportToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_810 = fullName in let __string_eq_right_811 = "js.Boot" in HxString.equals __string_eq_left_810 __string_eq_right_811 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitJsBootStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_812 = fullName in let __string_eq_right_813 = "DateTools" in HxString.equals __string_eq_left_812 __string_eq_right_813 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitDateToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_814 = fullName in let __string_eq_right_815 = "Date" in HxString.equals __string_eq_left_814 __string_eq_right_815 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitDateStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_816 = fullName in let __string_eq_right_817 = "StringTools" in HxString.equals __string_eq_left_816 __string_eq_right_817 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStringToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_818 = fullName in let __string_eq_right_819 = "String" in HxString.equals __string_eq_left_818 __string_eq_right_819 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStringStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_820 = fullName in let __string_eq_right_821 = "haxe.ds.Vector" in HxString.equals __string_eq_left_820 __string_eq_right_821 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitVectorStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_822 = fullName in let __string_eq_right_823 = "haxe.Int64" in HxString.equals __string_eq_left_822 __string_eq_right_823 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeInt64StaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_824 = fullName in let __string_eq_right_825 = "Std" in HxString.equals __string_eq_left_824 __string_eq_right_825 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStdStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_826 = fullName in let __string_eq_right_827 = "EReg" in HxString.equals __string_eq_left_826 __string_eq_right_827 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitERegStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_828 = fullName in let __string_eq_right_829 = "Reflect" in HxString.equals __string_eq_left_828 __string_eq_right_829 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitReflectStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if let __string_eq_left_830 = fullName in let __string_eq_right_831 = "Type" in HxString.equals __string_eq_left_830 __string_eq_right_831 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitTypeStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
-  ignore (if (let __string_eq_left_832 = fullName in let __string_eq_right_833 = "unit.UnitBuilder" in HxString.equals __string_eq_left_832 __string_eq_right_833) && (let __string_eq_left_834 = fnName in let __string_eq_right_835 = "generateSpec" in HxString.equals __string_eq_left_834 __string_eq_right_835) then (
+  ignore (if let __string_eq_left_895 = fullName in let __string_eq_right_896 = "Lambda" in HxString.equals __string_eq_left_895 __string_eq_right_896 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitLambdaStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_897 = fullName in let __string_eq_right_898 = "haxe.io.Path" in HxString.equals __string_eq_left_897 __string_eq_right_898 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitPathStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_899 = fullName in let __string_eq_right_900 = "haxe.io.Bytes" in HxString.equals __string_eq_left_899 __string_eq_right_900 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeIoBytesStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_901 = fullName in let __string_eq_right_902 = "sys.FileSystem" in HxString.equals __string_eq_left_901 __string_eq_right_902 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitFileSystemStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_903 = fullName in let __string_eq_right_904 = "sys.io.File" in HxString.equals __string_eq_left_903 __string_eq_right_904 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitFileStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_905 = fullName in let __string_eq_right_906 = "utest.Assert" in HxString.equals __string_eq_left_905 __string_eq_right_906 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestAssertStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_907 = fullName in let __string_eq_right_908 = "utest.ui.common.ReportTools" in HxString.equals __string_eq_left_907 __string_eq_right_908 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitUtestReportToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_909 = fullName in let __string_eq_right_910 = "js.Boot" in HxString.equals __string_eq_left_909 __string_eq_right_910 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitJsBootStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_911 = fullName in let __string_eq_right_912 = "DateTools" in HxString.equals __string_eq_left_911 __string_eq_right_912 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitDateToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_913 = fullName in let __string_eq_right_914 = "Date" in HxString.equals __string_eq_left_913 __string_eq_right_914 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitDateStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_915 = fullName in let __string_eq_right_916 = "StringTools" in HxString.equals __string_eq_left_915 __string_eq_right_916 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStringToolsStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_917 = fullName in let __string_eq_right_918 = "String" in HxString.equals __string_eq_left_917 __string_eq_right_918 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStringStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_919 = fullName in let __string_eq_right_920 = "haxe.ds.Vector" in HxString.equals __string_eq_left_919 __string_eq_right_920 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitVectorStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_921 = fullName in let __string_eq_right_922 = "haxe.Int64" in HxString.equals __string_eq_left_921 __string_eq_right_922 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitHaxeInt64StaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_923 = fullName in let __string_eq_right_924 = "Std" in HxString.equals __string_eq_left_923 __string_eq_right_924 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitStdStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_925 = fullName in let __string_eq_right_926 = "EReg" in HxString.equals __string_eq_left_925 __string_eq_right_926 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitERegStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_927 = fullName in let __string_eq_right_928 = "Reflect" in HxString.equals __string_eq_left_927 __string_eq_right_928 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitReflectStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if let __string_eq_left_929 = fullName in let __string_eq_right_930 = "Type" in HxString.equals __string_eq_left_929 __string_eq_right_930 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (emitTypeStaticFunctionBody (Obj.magic writer) (fnName : string) (Obj.magic params)))) else ());
+  ignore (if (let __string_eq_left_931 = fullName in let __string_eq_right_932 = "unit.UnitBuilder" in HxString.equals __string_eq_left_931 __string_eq_right_932) && (let __string_eq_left_933 = fnName in let __string_eq_right_934 = "generateSpec" in HxString.equals __string_eq_left_933 __string_eq_right_934) then (
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return [];" : string));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
   ) else ());
-  ignore (if let __string_eq_left_836 = fullName in let __string_eq_right_837 = "haxe.SysTools" in not (HxString.equals __string_eq_left_836 __string_eq_right_837) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  ignore (if let __string_eq_left_935 = fullName in let __string_eq_right_936 = "haxe.SysTools" in not (HxString.equals __string_eq_left_935 __string_eq_right_936) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   match fnName with
     | "quoteUnixArg" -> (
       ignore (if HxArray.length params < 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-      let argument = (let __array_read_receiver_838 = params in let __array_read_index_839 = 0 in HxArray.get (Obj.magic __array_read_receiver_838) __array_read_index_839 : string) in (
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString argument ^ " = String(") ^ HxString.toStdString argument) ^ ");" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString argument) ^ " === \"\") return \"''\";" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((("if (!/[^a-zA-Z0-9_@%+=:,.\\/-]/.test(" ^ HxString.toStdString argument) ^ ")) return ") ^ HxString.toStdString argument) ^ ";" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return \"'\" + " ^ HxString.toStdString argument) ^ ".split(\"'\").join(\"'\\\"'\\\"'\") + \"'\";" : string));
+      let argument = (let __array_read_receiver_937 = params in let __array_read_index_938 = 0 in HxArray.get (Obj.magic __array_read_receiver_937) __array_read_index_938 : string) in (
+        ignore (let __call_arg_0_939 = Obj.magic writer in let __call_arg_1_940 = (((HxString.toStdString argument ^ " = String(") ^ HxString.toStdString argument) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_939 __call_arg_1_940);
+        ignore (let __call_arg_0_941 = Obj.magic writer in let __call_arg_1_942 = (("if (" ^ HxString.toStdString argument) ^ " === \"\") return \"''\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_941 __call_arg_1_942);
+        ignore (let __call_arg_0_943 = Obj.magic writer in let __call_arg_1_944 = (((("if (!/[^a-zA-Z0-9_@%+=:,.\\/-]/.test(" ^ HxString.toStdString argument) ^ ")) return ") ^ HxString.toStdString argument) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_943 __call_arg_1_944);
+        ignore (let __call_arg_0_945 = Obj.magic writer in let __call_arg_1_946 = (("return \"'\" + " ^ HxString.toStdString argument) ^ ".split(\"'\").join(\"'\\\"'\\\"'\") + \"'\";" : string) in Backend_js_JsWriter.writeln __call_arg_0_945 __call_arg_1_946);
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       )
     )
     | "quoteWinArg" -> (
       ignore (if HxArray.length params < 2 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-      let argument = (let __array_read_receiver_840 = params in let __array_read_index_841 = 0 in HxArray.get (Obj.magic __array_read_receiver_840) __array_read_index_841 : string) in let escapeMetaCharacters = (let __array_read_receiver_842 = params in let __array_read_index_843 = 1 in HxArray.get (Obj.magic __array_read_receiver_842) __array_read_index_843 : string) in (
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((HxString.toStdString argument ^ " = String(") ^ HxString.toStdString argument) ^ ");" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (!/^(\\/)?[^ \\t\\/\\\\\"]+$/.test(" ^ HxString.toStdString argument) ^ ")) {" : string));
+      let argument = (let __array_read_receiver_947 = params in let __array_read_index_948 = 0 in HxArray.get (Obj.magic __array_read_receiver_947) __array_read_index_948 : string) in let escapeMetaCharacters = (let __array_read_receiver_949 = params in let __array_read_index_950 = 1 in HxArray.get (Obj.magic __array_read_receiver_949) __array_read_index_950 : string) in (
+        ignore (let __call_arg_0_951 = Obj.magic writer in let __call_arg_1_952 = (((HxString.toStdString argument ^ " = String(") ^ HxString.toStdString argument) ^ ");" : string) in Backend_js_JsWriter.writeln __call_arg_0_951 __call_arg_1_952);
+        ignore (let __call_arg_0_953 = Obj.magic writer in let __call_arg_1_954 = (("if (!/^(\\/)?[^ \\t\\/\\\\\"]+$/.test(" ^ HxString.toStdString argument) ^ ")) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_953 __call_arg_1_954);
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var result = \"\";" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (((((((("var needquote = " ^ HxString.toStdString argument) ^ ".indexOf(\" \") !== -1 || ") ^ HxString.toStdString argument) ^ ".indexOf(\"\\t\") !== -1 || ") ^ HxString.toStdString argument) ^ " === \"\" || ") ^ HxString.toStdString argument) ^ ".indexOf(\"/\") > 0;" : string));
+        ignore (let __call_arg_0_955 = Obj.magic writer in let __call_arg_1_956 = (((((((("var needquote = " ^ HxString.toStdString argument) ^ ".indexOf(\" \") !== -1 || ") ^ HxString.toStdString argument) ^ ".indexOf(\"\\t\") !== -1 || ") ^ HxString.toStdString argument) ^ " === \"\" || ") ^ HxString.toStdString argument) ^ ".indexOf(\"/\") > 0;" : string) in Backend_js_JsWriter.writeln __call_arg_0_955 __call_arg_1_956);
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (needquote) result += \"\\\"\";" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var bs = \"\";" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var i = 0; i < " ^ HxString.toStdString argument) ^ ".length; i++) {" : string));
+        ignore (let __call_arg_0_957 = Obj.magic writer in let __call_arg_1_958 = (("for (var i = 0; i < " ^ HxString.toStdString argument) ^ ".length; i++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_957 __call_arg_1_958);
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var ch = " ^ HxString.toStdString argument) ^ ".charAt(i);" : string));
+        ignore (let __call_arg_0_959 = Obj.magic writer in let __call_arg_1_960 = (("var ch = " ^ HxString.toStdString argument) ^ ".charAt(i);" : string) in Backend_js_JsWriter.writeln __call_arg_0_959 __call_arg_1_960);
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (ch === \"\\\\\") {" : string));
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("bs += \"\\\\\";" : string));
@@ -3545,16 +3545,16 @@ let emitKnownStaticFunctionBody = fun writer fullName fnName params -> (try (
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("result += bs;" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (needquote) { result += bs; result += \"\\\"\"; }" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString argument ^ " = result;" : string));
+        ignore (let __call_arg_0_961 = Obj.magic writer in let __call_arg_1_962 = (HxString.toStdString argument ^ " = result;" : string) in Backend_js_JsWriter.writeln __call_arg_0_961 __call_arg_1_962);
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("if (" ^ HxString.toStdString escapeMetaCharacters) ^ ") {" : string));
+        ignore (let __call_arg_0_963 = Obj.magic writer in let __call_arg_1_964 = (("if (" ^ HxString.toStdString escapeMetaCharacters) ^ ") {" : string) in Backend_js_JsWriter.writeln __call_arg_0_963 __call_arg_1_964);
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var escaped = \"\";" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("var metas = \" ()%!^\\\"<>&|\\n\\r,;\";" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("for (var j = 0; j < " ^ HxString.toStdString argument) ^ ".length; j++) {" : string));
+        ignore (let __call_arg_0_965 = Obj.magic writer in let __call_arg_1_966 = (("for (var j = 0; j < " ^ HxString.toStdString argument) ^ ".length; j++) {" : string) in Backend_js_JsWriter.writeln __call_arg_0_965 __call_arg_1_966);
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var metaCh = " ^ HxString.toStdString argument) ^ ".charAt(j);" : string));
+        ignore (let __call_arg_0_967 = Obj.magic writer in let __call_arg_1_968 = (("var metaCh = " ^ HxString.toStdString argument) ^ ".charAt(j);" : string) in Backend_js_JsWriter.writeln __call_arg_0_967 __call_arg_1_968);
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("if (metas.indexOf(metaCh) >= 0) escaped += \"^\";" : string));
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("escaped += metaCh;" : string));
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
@@ -3562,76 +3562,76 @@ let emitKnownStaticFunctionBody = fun writer fullName fnName params -> (try (
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return escaped;" : string));
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("}" : string));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString argument) ^ ";" : string));
+        ignore (let __call_arg_0_969 = Obj.magic writer in let __call_arg_1_970 = (("return " ^ HxString.toStdString argument) ^ ";" : string) in Backend_js_JsWriter.writeln __call_arg_0_969 __call_arg_1_970);
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       )
     )
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
 ) with
-  | HxRuntime.Hx_return __ret_844 -> (Obj.obj __ret_844 : bool) : bool)
+  | HxRuntime.Hx_return __ret_971 -> (Obj.obj __ret_971 : bool) : bool)
 
 let buildClassRefs = fun bySimpleName byFullName -> let merged = Obj.magic (HxMap.create_string ()) in let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic byFullName))) in (
-  ignore (while let __iterator_receiver_1460 = _g in HxIterator.hasNext __iterator_receiver_1460 do ignore (let _g2 = let __iterator_receiver_1461 = _g in HxIterator.next __iterator_receiver_1461 in let fullName = (let __structural_receiver_1462 = _g2 in Stdlib.fst __structural_receiver_1462 : string) in let jsRef = (let __structural_receiver_1463 = _g2 in Stdlib.snd __structural_receiver_1463 : string) in HxMap.set_string (Obj.magic merged) (fullName : string) (jsRef : string)) done);
+  ignore (while let __iterator_receiver_2221 = _g in HxIterator.hasNext __iterator_receiver_2221 do ignore (let _g2 = let __iterator_receiver_2222 = _g in HxIterator.next __iterator_receiver_2222 in let fullName = (let __structural_receiver_2223 = _g2 in Stdlib.fst __structural_receiver_2223 : string) in let jsRef = (let __structural_receiver_2224 = _g2 in Stdlib.snd __structural_receiver_2224 : string) in HxMap.set_string (Obj.magic merged) (fullName : string) (jsRef : string)) done);
   let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic bySimpleName))) in (
-    ignore (while let __iterator_receiver_1464 = _g in HxIterator.hasNext __iterator_receiver_1464 do ignore (let _g2 = let __iterator_receiver_1465 = _g in HxIterator.next __iterator_receiver_1465 in let simpleName__local = (let __structural_receiver_1466 = _g2 in Stdlib.fst __structural_receiver_1466 : string) in let jsRef = (let __structural_receiver_1467 = _g2 in Stdlib.snd __structural_receiver_1467 : string) in if not (HxMap.exists_string (Obj.magic merged) (simpleName__local : string)) then ignore (HxMap.set_string (Obj.magic merged) (simpleName__local : string) (jsRef : string)) else ()) done);
+    ignore (while let __iterator_receiver_2225 = _g in HxIterator.hasNext __iterator_receiver_2225 do ignore (let _g2 = let __iterator_receiver_2226 = _g in HxIterator.next __iterator_receiver_2226 in let simpleName__local = (let __structural_receiver_2227 = _g2 in Stdlib.fst __structural_receiver_2227 : string) in let jsRef = (let __structural_receiver_2228 = _g2 in Stdlib.snd __structural_receiver_2228 : string) in if not (HxMap.exists_string (Obj.magic merged) (simpleName__local : string)) then ignore (HxMap.set_string (Obj.magic merged) (simpleName__local : string) (jsRef : string)) else ()) done);
     merged
   )
 )
 
 let hasFunctionMetadata = fun fn marker -> (try let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic fn)) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let meta = (let __array_read_receiver_1493 = _g1 in let __array_read_index_1494 = !_g in HxArray.get (Obj.magic __array_read_receiver_1493) __array_read_index_1494 : string) in (
-    ignore (let __old_1495 = !_g in let __new_1496 = HxInt.add __old_1495 1 in (
-      ignore (_g := __new_1496);
-      __new_1496
+  ignore (while !_g < HxArray.length _g1 do ignore (let meta = (let __array_read_receiver_2254 = _g1 in let __array_read_index_2255 = !_g in HxArray.get (Obj.magic __array_read_receiver_2254) __array_read_index_2255 : string) in (
+    ignore (let __old_2256 = !_g in let __new_2257 = HxInt.add __old_2256 1 in (
+      ignore (_g := __new_2257);
+      __new_2257
     ));
-    if let __string_eq_left_1497 = meta in let __string_eq_right_1498 = marker in HxString.equals __string_eq_left_1497 __string_eq_right_1498 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+    if let __string_eq_left_2258 = meta in let __string_eq_right_2259 = marker in HxString.equals __string_eq_left_2258 __string_eq_right_2259 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
   )) done);
   false
 ) with
-  | HxRuntime.Hx_return __ret_1499 -> (Obj.obj __ret_1499 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2260 -> (Obj.obj __ret_2260 : bool) : bool)
 
 let exposePathForFunction = fun fullName fn -> (try let _g = ref 0 in let _g1 = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic fn)) in (
-  ignore (while !_g < HxArray.length _g1 do try ignore (let meta = (let __array_read_receiver_1500 = _g1 in let __array_read_index_1501 = !_g in HxArray.get (Obj.magic __array_read_receiver_1500) __array_read_index_1501 : string) in (
-    ignore (let __old_1502 = !_g in let __new_1503 = HxInt.add __old_1502 1 in (
-      ignore (_g := __new_1503);
-      __new_1503
+  ignore (while !_g < HxArray.length _g1 do try ignore (let meta = (let __array_read_receiver_2261 = _g1 in let __array_read_index_2262 = !_g in HxArray.get (Obj.magic __array_read_receiver_2261) __array_read_index_2262 : string) in (
+    ignore (let __old_2263 = !_g in let __new_2264 = HxInt.add __old_2263 1 in (
+      ignore (_g := __new_2264);
+      __new_2264
     ));
-    let trimmed = let __call_arg_0_1504 = meta in StringTools.trim __call_arg_0_1504 in let isExpose = (let __string_eq_left_1505 = trimmed in let __string_eq_right_1506 = "expose" in HxString.equals __string_eq_left_1505 __string_eq_right_1506) || (let __string_eq_left_1507 = trimmed in let __string_eq_right_1508 = "@expose" in HxString.equals __string_eq_left_1507 __string_eq_right_1508) || (let __string_eq_left_1509 = trimmed in let __string_eq_right_1510 = "@:expose" in HxString.equals __string_eq_left_1509 __string_eq_right_1510) || (let __call_arg_0_1511 = trimmed in let __call_arg_1_1512 = "expose(" in StringTools.startsWith __call_arg_0_1511 __call_arg_1_1512) || (let __call_arg_0_1513 = trimmed in let __call_arg_1_1514 = "@expose(" in StringTools.startsWith __call_arg_0_1513 __call_arg_1_1514) || (let __call_arg_0_1515 = trimmed in let __call_arg_1_1516 = "@:expose(" in StringTools.startsWith __call_arg_0_1515 __call_arg_1_1516) in (
+    let trimmed = let __call_arg_0_2265 = meta in StringTools.trim __call_arg_0_2265 in let isExpose = (let __string_eq_left_2266 = trimmed in let __string_eq_right_2267 = "expose" in HxString.equals __string_eq_left_2266 __string_eq_right_2267) || (let __string_eq_left_2268 = trimmed in let __string_eq_right_2269 = "@expose" in HxString.equals __string_eq_left_2268 __string_eq_right_2269) || (let __string_eq_left_2270 = trimmed in let __string_eq_right_2271 = "@:expose" in HxString.equals __string_eq_left_2270 __string_eq_right_2271) || (let __call_arg_0_2272 = trimmed in let __call_arg_1_2273 = "expose(" in StringTools.startsWith __call_arg_0_2272 __call_arg_1_2273) || (let __call_arg_0_2274 = trimmed in let __call_arg_1_2275 = "@expose(" in StringTools.startsWith __call_arg_0_2274 __call_arg_1_2275) || (let __call_arg_0_2276 = trimmed in let __call_arg_1_2277 = "@:expose(" in StringTools.startsWith __call_arg_0_2276 __call_arg_1_2277) in (
       ignore (if not (isExpose) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-      let hx_open = let __string_receiver_1517 = trimmed in let __string_argument_0_1518 = "(" in HxString.indexOf __string_receiver_1517 __string_argument_0_1518 0 in (
+      let hx_open = let __string_receiver_2278 = trimmed in let __string_argument_0_2279 = "(" in HxString.indexOf __string_receiver_2278 __string_argument_0_2279 0 in (
         ignore (if hx_open < 0 then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-          ignore (if (let __string_receiver_1519 = fullName in HxString.length __string_receiver_1519) = 0 then let __assign_1520 = Obj.magic (HxFunctionDecl.getName (Obj.magic fn) : string) in (
-            tempResult := __assign_1520;
-            __assign_1520
-          ) else let __assign_1521 = Obj.magic (let __string_part_1522 = HxString.toStdString fullName in let __string_part_1523 = "." in let __string_part_1524 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in (__string_part_1522 ^ __string_part_1523) ^ __string_part_1524 : string) in (
-            tempResult := __assign_1521;
-            __assign_1521
+          ignore (if (let __string_receiver_2280 = fullName in HxString.length __string_receiver_2280) = 0 then let __assign_2281 = Obj.magic (HxFunctionDecl.getName (Obj.magic fn) : string) in (
+            tempResult := __assign_2281;
+            __assign_2281
+          ) else let __assign_2282 = Obj.magic (let __string_part_2283 = HxString.toStdString fullName in let __string_part_2284 = "." in let __string_part_2285 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in (__string_part_2283 ^ __string_part_2284) ^ __string_part_2285 : string) in (
+            tempResult := __assign_2282;
+            __assign_2282
           ));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
         ) else ());
-        let close = let __string_receiver_1525 = trimmed in let __string_argument_0_1526 = ")" in HxString.lastIndexOf __string_receiver_1525 __string_argument_0_1526 (HxString.length __string_receiver_1525) in let tempNumber = ref (0 : int) in (
-          ignore (if close > hx_open then let __assign_1527 = close in (
-            tempNumber := __assign_1527;
-            __assign_1527
-          ) else let __assign_1528 = let __string_receiver_1529 = trimmed in HxString.length __string_receiver_1529 in (
-            tempNumber := __assign_1528;
-            __assign_1528
+        let close = let __string_receiver_2286 = trimmed in let __string_argument_0_2287 = ")" in HxString.lastIndexOf __string_receiver_2286 __string_argument_0_2287 (HxString.length __string_receiver_2286) in let tempNumber = ref (0 : int) in (
+          ignore (if close > hx_open then let __assign_2288 = close in (
+            tempNumber := __assign_2288;
+            __assign_2288
+          ) else let __assign_2289 = let __string_receiver_2290 = trimmed in HxString.length __string_receiver_2290 in (
+            tempNumber := __assign_2289;
+            __assign_2289
           ));
-          let payloadEnd = !tempNumber in let payload = ref (let __call_arg_0_1530 = let __string_receiver_1531 = trimmed in let __string_argument_0_1532 = HxInt.add hx_open 1 in let __string_argument_1_1533 = payloadEnd in HxString.substring __string_receiver_1531 __string_argument_0_1532 __string_argument_1_1533 in StringTools.trim __call_arg_0_1530 : string) in (
-            ignore (if (let __string_receiver_1534 = !payload in HxString.length __string_receiver_1534) >= 2 then ignore (let first = (let __string_receiver_1535 = !payload in let __string_argument_0_1536 = 0 in HxString.charAt __string_receiver_1535 __string_argument_0_1536 : string) in let last = (let __string_receiver_1537 = !payload in let __string_argument_0_1538 = HxInt.sub (let __string_receiver_1539 = !payload in HxString.length __string_receiver_1539) 1 in HxString.charAt __string_receiver_1537 __string_argument_0_1538 : string) in if (let __string_eq_left_1540 = first in let __string_eq_right_1541 = "\"" in HxString.equals __string_eq_left_1540 __string_eq_right_1541) && (let __string_eq_left_1542 = last in let __string_eq_right_1543 = "\"" in HxString.equals __string_eq_left_1542 __string_eq_right_1543) || (let __string_eq_left_1544 = first in let __string_eq_right_1545 = "'" in HxString.equals __string_eq_left_1544 __string_eq_right_1545) && (let __string_eq_left_1546 = last in let __string_eq_right_1547 = "'" in HxString.equals __string_eq_left_1546 __string_eq_right_1547) then ignore (let __assign_1548 = (let __string_receiver_1549 = !payload in let __string_argument_0_1550 = 1 in let __string_argument_1_1551 = HxInt.sub (let __string_receiver_1552 = !payload in HxString.length __string_receiver_1552) 1 in HxString.substring __string_receiver_1549 __string_argument_0_1550 __string_argument_1_1551 : string) in (
-              payload := __assign_1548;
-              __assign_1548
+          let payloadEnd = !tempNumber in let payload = ref (let __call_arg_0_2291 = let __string_receiver_2292 = trimmed in let __string_argument_0_2293 = HxInt.add hx_open 1 in let __string_argument_1_2294 = payloadEnd in HxString.substring __string_receiver_2292 __string_argument_0_2293 __string_argument_1_2294 in StringTools.trim __call_arg_0_2291 : string) in (
+            ignore (if (let __string_receiver_2295 = !payload in HxString.length __string_receiver_2295) >= 2 then ignore (let first = (let __string_receiver_2296 = !payload in let __string_argument_0_2297 = 0 in HxString.charAt __string_receiver_2296 __string_argument_0_2297 : string) in let last = (let __string_receiver_2298 = !payload in let __string_argument_0_2299 = HxInt.sub (let __string_receiver_2300 = !payload in HxString.length __string_receiver_2300) 1 in HxString.charAt __string_receiver_2298 __string_argument_0_2299 : string) in if (let __string_eq_left_2301 = first in let __string_eq_right_2302 = "\"" in HxString.equals __string_eq_left_2301 __string_eq_right_2302) && (let __string_eq_left_2303 = last in let __string_eq_right_2304 = "\"" in HxString.equals __string_eq_left_2303 __string_eq_right_2304) || (let __string_eq_left_2305 = first in let __string_eq_right_2306 = "'" in HxString.equals __string_eq_left_2305 __string_eq_right_2306) && (let __string_eq_left_2307 = last in let __string_eq_right_2308 = "'" in HxString.equals __string_eq_left_2307 __string_eq_right_2308) then ignore (let __assign_2309 = (let __string_receiver_2310 = !payload in let __string_argument_0_2311 = 1 in let __string_argument_1_2312 = HxInt.sub (let __string_receiver_2313 = !payload in HxString.length __string_receiver_2313) 1 in HxString.substring __string_receiver_2310 __string_argument_0_2311 __string_argument_1_2312 : string) in (
+              payload := __assign_2309;
+              __assign_2309
             )) else ()) else ());
             let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-              ignore (if (let __string_receiver_1553 = !payload in HxString.length __string_receiver_1553) = 0 then if (let __string_receiver_1554 = fullName in HxString.length __string_receiver_1554) = 0 then let __assign_1555 = Obj.magic (HxFunctionDecl.getName (Obj.magic fn) : string) in (
-                tempResult1 := __assign_1555;
-                __assign_1555
-              ) else let __assign_1556 = Obj.magic (let __string_part_1557 = HxString.toStdString fullName in let __string_part_1558 = "." in let __string_part_1559 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in (__string_part_1557 ^ __string_part_1558) ^ __string_part_1559 : string) in (
-                tempResult1 := __assign_1556;
-                __assign_1556
-              ) else let __assign_1560 = Obj.magic (!payload : string) in (
-                tempResult1 := __assign_1560;
-                __assign_1560
+              ignore (if (let __string_receiver_2314 = !payload in HxString.length __string_receiver_2314) = 0 then if (let __string_receiver_2315 = fullName in HxString.length __string_receiver_2315) = 0 then let __assign_2316 = Obj.magic (HxFunctionDecl.getName (Obj.magic fn) : string) in (
+                tempResult1 := __assign_2316;
+                __assign_2316
+              ) else let __assign_2317 = Obj.magic (let __string_part_2318 = HxString.toStdString fullName in let __string_part_2319 = "." in let __string_part_2320 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in (__string_part_2318 ^ __string_part_2319) ^ __string_part_2320 : string) in (
+                tempResult1 := __assign_2317;
+                __assign_2317
+              ) else let __assign_2321 = Obj.magic (!payload : string) in (
+                tempResult1 := __assign_2321;
+                __assign_2321
               ));
               Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
             )
@@ -3643,64 +3643,64 @@ let exposePathForFunction = fun fullName fn -> (try let _g = ref 0 in let _g1 = 
     | HxRuntime.Hx_continue -> () done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_1561 -> (Obj.obj __ret_1561 : string) : string)
+  | HxRuntime.Hx_return __ret_2322 -> (Obj.obj __ret_2322 : string) : string)
 
 let shouldEmitNeutralInstanceFunctionBody = fun (fullName : string) (fnName : string) -> (try (
-  ignore (if (let __string_eq_left_1573 = fullName in let __string_eq_right_1574 = "sys.io.FileInput" in HxString.equals __string_eq_left_1573 __string_eq_right_1574) || (let __string_eq_left_1575 = fullName in let __string_eq_right_1576 = "sys.io.FileOutput" in HxString.equals __string_eq_left_1575 __string_eq_right_1576) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1577 = fullName in let __string_eq_right_1578 = "sys.io.Process" in HxString.equals __string_eq_left_1577 __string_eq_right_1578 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1579 = fullName in let __string_eq_right_1580 = "haxe.Template" in HxString.equals __string_eq_left_1579 __string_eq_right_1580 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_eq_left_1581 = fnName in let __string_eq_right_1582 = "execute" in not (HxString.equals __string_eq_left_1581 __string_eq_right_1582)))) else ());
-  ignore (if (let __string_eq_left_1583 = fullName in let __string_eq_right_1584 = "utest.Runner" in HxString.equals __string_eq_left_1583 __string_eq_right_1584) && (let __string_eq_left_1585 = fnName in let __string_eq_right_1586 = "addCases" in HxString.equals __string_eq_left_1585 __string_eq_right_1586) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1587 = fullName in let __string_eq_right_1588 = "utest.ui.text.HtmlReport" in HxString.equals __string_eq_left_1587 __string_eq_right_1588 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if (let __string_eq_left_1589 = fullName in let __string_eq_right_1590 = "utest.ui.common.ClassResult" in HxString.equals __string_eq_left_1589 __string_eq_right_1590) && (let __string_eq_left_1591 = fnName in let __string_eq_right_1592 = "methodNames" in HxString.equals __string_eq_left_1591 __string_eq_right_1592) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if (let __string_eq_left_1593 = fullName in let __string_eq_right_1594 = "utest.ui.common.PackageResult" in HxString.equals __string_eq_left_1593 __string_eq_right_1594) && ((let __string_eq_left_1595 = fnName in let __string_eq_right_1596 = "classNames" in HxString.equals __string_eq_left_1595 __string_eq_right_1596) || (let __string_eq_left_1597 = fnName in let __string_eq_right_1598 = "packageNames" in HxString.equals __string_eq_left_1597 __string_eq_right_1598)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  let __string_eq_left_1599 = fullName in let __string_eq_right_1600 = "utest.TestHandler" in HxString.equals __string_eq_left_1599 __string_eq_right_1600
+  ignore (if (let __string_eq_left_2334 = fullName in let __string_eq_right_2335 = "sys.io.FileInput" in HxString.equals __string_eq_left_2334 __string_eq_right_2335) || (let __string_eq_left_2336 = fullName in let __string_eq_right_2337 = "sys.io.FileOutput" in HxString.equals __string_eq_left_2336 __string_eq_right_2337) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2338 = fullName in let __string_eq_right_2339 = "sys.io.Process" in HxString.equals __string_eq_left_2338 __string_eq_right_2339 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2340 = fullName in let __string_eq_right_2341 = "haxe.Template" in HxString.equals __string_eq_left_2340 __string_eq_right_2341 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_eq_left_2342 = fnName in let __string_eq_right_2343 = "execute" in not (HxString.equals __string_eq_left_2342 __string_eq_right_2343)))) else ());
+  ignore (if (let __string_eq_left_2344 = fullName in let __string_eq_right_2345 = "utest.Runner" in HxString.equals __string_eq_left_2344 __string_eq_right_2345) && (let __string_eq_left_2346 = fnName in let __string_eq_right_2347 = "addCases" in HxString.equals __string_eq_left_2346 __string_eq_right_2347) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2348 = fullName in let __string_eq_right_2349 = "utest.ui.text.HtmlReport" in HxString.equals __string_eq_left_2348 __string_eq_right_2349 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if (let __string_eq_left_2350 = fullName in let __string_eq_right_2351 = "utest.ui.common.ClassResult" in HxString.equals __string_eq_left_2350 __string_eq_right_2351) && (let __string_eq_left_2352 = fnName in let __string_eq_right_2353 = "methodNames" in HxString.equals __string_eq_left_2352 __string_eq_right_2353) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if (let __string_eq_left_2354 = fullName in let __string_eq_right_2355 = "utest.ui.common.PackageResult" in HxString.equals __string_eq_left_2354 __string_eq_right_2355) && ((let __string_eq_left_2356 = fnName in let __string_eq_right_2357 = "classNames" in HxString.equals __string_eq_left_2356 __string_eq_right_2357) || (let __string_eq_left_2358 = fnName in let __string_eq_right_2359 = "packageNames" in HxString.equals __string_eq_left_2358 __string_eq_right_2359)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  let __string_eq_left_2360 = fullName in let __string_eq_right_2361 = "utest.TestHandler" in HxString.equals __string_eq_left_2360 __string_eq_right_2361
 ) with
-  | HxRuntime.Hx_return __ret_1601 -> (Obj.obj __ret_1601 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2362 -> (Obj.obj __ret_2362 : bool) : bool)
 
 let emitPlainClassPrototypeMethods = fun writer unit classRefs -> ignore (let instanceFields = Obj.magic (instanceFieldRefs (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in let superRef = (resolveSuperClassRef unit (Obj.magic classRefs) : string) in (
   ignore (if needsExtractedConstructorMarker unit then ignore ((
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_583 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_584 = ".prototype._hx_constructor = function() {" in __string_part_583 ^ __string_part_584 : string));
+    ignore (let __call_arg_0_661 = Obj.magic writer in let __call_arg_1_662 = (let __string_part_659 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_660 = ".prototype._hx_constructor = function() {" in __string_part_659 ^ __string_part_660 : string) in Backend_js_JsWriter.writeln __call_arg_0_661 __call_arg_1_662);
     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
     ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string));
     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
     Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string)
   )) else ());
-  ignore (if needsSkipConstructorMarker unit (Obj.magic classRefs) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_585 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_586 = "._hx_skip_constructor = false;" in __string_part_585 ^ __string_part_586 : string)) else ());
-  let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) ()) in while !_g < HxArray.length _g1 do try ignore (let functionProjection = Obj.magic (let __array_read_receiver_587 = _g1 in let __array_read_index_588 = !_g in HxArray.get (Obj.magic __array_read_receiver_587) __array_read_index_588) in (
-    ignore (let __old_589 = !_g in let __new_590 = HxInt.add __old_589 1 in (
-      ignore (_g := __new_590);
-      __new_590
+  ignore (if needsSkipConstructorMarker unit (Obj.magic classRefs) then ignore (let __call_arg_0_665 = Obj.magic writer in let __call_arg_1_666 = (let __string_part_663 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_664 = "._hx_skip_constructor = false;" in __string_part_663 ^ __string_part_664 : string) in Backend_js_JsWriter.writeln __call_arg_0_665 __call_arg_1_666) else ());
+  let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) ()) in while !_g < HxArray.length _g1 do try ignore (let functionProjection = Obj.magic (let __array_read_receiver_667 = _g1 in let __array_read_index_668 = !_g in HxArray.get (Obj.magic __array_read_receiver_667) __array_read_index_668) in (
+    ignore (let __old_669 = !_g in let __new_670 = HxInt.add __old_669 1 in (
+      ignore (_g := __new_670);
+      __new_670
     ));
     let fn = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic functionProjection) ()) in (
-      ignore (if HxFunctionDecl.getIsStatic (Obj.magic fn) || (let __string_eq_left_591 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_592 = "new" in HxString.equals __string_eq_left_591 __string_eq_right_592) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-      let fnScope = Obj.magic (Backend_js_JsFunctionScope.create (Obj.magic classRefs) (Obj.magic instanceFields) (superRef : string) (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic functionProjection) ())) (Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic functionProjection) ())) (Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic functionProjection)) (Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse functionProjection a0))) in (
+      ignore (if HxFunctionDecl.getIsStatic (Obj.magic fn) || (let __string_eq_left_671 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_672 = "new" in HxString.equals __string_eq_left_671 __string_eq_right_672) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+      let fnScope = Obj.magic (let __ctor_arg_0_673 = Obj.magic classRefs in let __ctor_arg_1_674 = Obj.magic instanceFields in let __ctor_arg_2_675 = (superRef : string) in let __ctor_arg_3_676 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic functionProjection) ()) in let __ctor_arg_4_677 = Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic functionProjection) ()) in let __ctor_arg_5_678 = Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic functionProjection) in let __ctor_arg_6_679 = Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse functionProjection a0) in Backend_js_JsFunctionScope.create __ctor_arg_0_673 __ctor_arg_1_674 __ctor_arg_2_675 __ctor_arg_3_676 __ctor_arg_4_677 __ctor_arg_5_678 __ctor_arg_6_679) in (
         ignore (Backend_js_JsFunctionScope.setControlProjection (Obj.magic fnScope) (Obj.magic functionProjection));
         ignore (Backend_js_JsFunctionScope.setAbstractPlan (Obj.magic fnScope) (Obj.magic (Obj.obj (HxAnon.get unit "abstractValues"))));
         ignore (Backend_js_JsFunctionScope.setEnumDeclarations (Obj.magic fnScope) (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _));
         ignore (Backend_js_JsFunctionScope.setReceiverPlan (Obj.magic fnScope) (Obj.obj (HxAnon.get unit "receiverPlan")));
-        let args = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let params = Obj.magic (declareFunctionParams (Obj.magic args) (Obj.magic fnScope)) in let suffix = let __call_arg_0_593 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_593 in (
-          ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_594 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_595 = ".prototype" in let __string_part_596 = HxString.toStdString suffix in let __string_part_597 = " = function(" in let __string_part_598 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_599 = ") {" in ((((__string_part_594 ^ __string_part_595) ^ __string_part_596) ^ __string_part_597) ^ __string_part_598) ^ __string_part_599 : string));
+        let args = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let params = Obj.magic (declareFunctionParams (Obj.magic args) (Obj.magic fnScope)) in let suffix = let __call_arg_0_680 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_680 in (
+          ignore (let __call_arg_0_687 = Obj.magic writer in let __call_arg_1_688 = (let __string_part_681 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_682 = ".prototype" in let __string_part_683 = HxString.toStdString suffix in let __string_part_684 = " = function(" in let __string_part_685 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_686 = ") {" in ((((__string_part_681 ^ __string_part_682) ^ __string_part_683) ^ __string_part_684) ^ __string_part_685) ^ __string_part_686 : string) in Backend_js_JsWriter.writeln __call_arg_0_687 __call_arg_1_688);
           ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
           ignore (emitDefaultArgGuards (Obj.magic writer) (Obj.magic args) (Obj.magic params) (Obj.magic fnScope));
-          ignore (if emitKnownInstanceFunctionBody (Obj.magic writer) unit (HxFunctionDecl.getName (Obj.magic fn) : string) (Obj.magic params) then ignore () else ignore (if let __call_arg_0_600 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_601 = HxFunctionDecl.getName (Obj.magic fn) in shouldEmitNeutralInstanceFunctionBody __call_arg_0_600 __call_arg_1_601 then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else ignore (try ignore (Backend_js_JsStmtEmitter.emitFunctionBody (Obj.magic writer) (Obj.magic (HxFunctionDecl.getBody (Obj.magic fn))) (Obj.magic fnScope)) with
+          ignore (if emitKnownInstanceFunctionBody (Obj.magic writer) unit (HxFunctionDecl.getName (Obj.magic fn) : string) (Obj.magic params) then ignore () else ignore (if let __call_arg_0_689 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_690 = HxFunctionDecl.getName (Obj.magic fn) in shouldEmitNeutralInstanceFunctionBody __call_arg_0_689 __call_arg_1_690 then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else ignore (try ignore (Backend_js_JsStmtEmitter.emitFunctionBody (Obj.magic writer) (Obj.magic (HxFunctionDecl.getBody (Obj.magic fn))) (Obj.magic fnScope)) with
             | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
             | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-            | HxRuntime.Hx_return __ret_614 -> Stdlib.raise (HxRuntime.Hx_return __ret_614)
+            | HxRuntime.Hx_return __ret_703 -> Stdlib.raise (HxRuntime.Hx_return __ret_703)
             | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-            | HxRuntime.Hx_exception (__exn_v_615, __exn_tags_616) -> let __exn_is_value_exn_617 = HxRuntime.tags_has __exn_tags_616 "haxe.ValueException" in let __exn_unwrapped_v_618 = if __exn_is_value_exn_617 then (Obj.obj __exn_v_615 : Haxe_ValueException.t).value else __exn_v_615 in let __exn_unwrapped_tags_619 = if __exn_is_value_exn_617 then HxType.tags_for_value __exn_unwrapped_v_618 else __exn_tags_616 in if HxRuntime.tags_has __exn_unwrapped_tags_619 "String" then let e = (Obj.obj __exn_unwrapped_v_618 : string) in (
+            | HxRuntime.Hx_exception (__exn_v_704, __exn_tags_705) -> let __exn_is_value_exn_706 = HxRuntime.tags_has __exn_tags_705 "haxe.ValueException" in let __exn_unwrapped_v_707 = if __exn_is_value_exn_706 then (Obj.obj __exn_v_704 : Haxe_ValueException.t).value else __exn_v_704 in let __exn_unwrapped_tags_708 = if __exn_is_value_exn_706 then HxType.tags_for_value __exn_unwrapped_v_707 else __exn_tags_705 in if HxRuntime.tags_has __exn_unwrapped_tags_708 "String" then let e = (Obj.obj __exn_unwrapped_v_707 : string) in (
               ignore e;
-              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_602 = HxString.toStdString e in let __string_part_603 = " in " in let __string_part_604 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_605 = "." in let __string_part_606 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_607 = " (instance function body)" in ((((__string_part_602 ^ __string_part_603) ^ __string_part_604) ^ __string_part_605) ^ __string_part_606) ^ __string_part_607)) ["Dynamic"]
-            ) else if true then let error = (if HxRuntime.tags_has __exn_tags_616 "haxe.Exception" then Obj.obj __exn_v_615 else Obj.magic (Haxe_ValueException.create __exn_v_615 (Obj.magic (HxRuntime.hx_null)) __exn_v_615) : Haxe_Exception.t) in (
+              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_691 = HxString.toStdString e in let __string_part_692 = " in " in let __string_part_693 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_694 = "." in let __string_part_695 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_696 = " (instance function body)" in ((((__string_part_691 ^ __string_part_692) ^ __string_part_693) ^ __string_part_694) ^ __string_part_695) ^ __string_part_696)) ["Dynamic"]
+            ) else if true then let error = (if HxRuntime.tags_has __exn_tags_705 "haxe.Exception" then Obj.obj __exn_v_704 else Obj.magic (Haxe_ValueException.create __exn_v_704 (Obj.magic (HxRuntime.hx_null)) __exn_v_704) : Haxe_Exception.t) in (
               ignore error;
-              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_608 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_609 = " in " in let __string_part_610 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_611 = "." in let __string_part_612 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_613 = " (instance function body)" in ((((__string_part_608 ^ __string_part_609) ^ __string_part_610) ^ __string_part_611) ^ __string_part_612) ^ __string_part_613)) ["Dynamic"]
-            ) else HxRuntime.hx_throw_typed __exn_v_615 __exn_tags_616
-            | __exn_620 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_620) : string) in (
+              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_697 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_698 = " in " in let __string_part_699 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_700 = "." in let __string_part_701 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_702 = " (instance function body)" in ((((__string_part_697 ^ __string_part_698) ^ __string_part_699) ^ __string_part_700) ^ __string_part_701) ^ __string_part_702)) ["Dynamic"]
+            ) else HxRuntime.hx_throw_typed __exn_v_704 __exn_tags_705
+            | __exn_709 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_709) : string) in (
               ignore e;
-              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_602 = HxString.toStdString e in let __string_part_603 = " in " in let __string_part_604 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_605 = "." in let __string_part_606 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_607 = " (instance function body)" in ((((__string_part_602 ^ __string_part_603) ^ __string_part_604) ^ __string_part_605) ^ __string_part_606) ^ __string_part_607)) ["Dynamic"]
-            ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_620) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_620) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_620)) : Haxe_Exception.t) in (
+              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_691 = HxString.toStdString e in let __string_part_692 = " in " in let __string_part_693 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_694 = "." in let __string_part_695 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_696 = " (instance function body)" in ((((__string_part_691 ^ __string_part_692) ^ __string_part_693) ^ __string_part_694) ^ __string_part_695) ^ __string_part_696)) ["Dynamic"]
+            ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_709) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_709) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_709)) : Haxe_Exception.t) in (
               ignore error;
-              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_608 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_609 = " in " in let __string_part_610 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_611 = "." in let __string_part_612 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_613 = " (instance function body)" in ((((__string_part_608 ^ __string_part_609) ^ __string_part_610) ^ __string_part_611) ^ __string_part_612) ^ __string_part_613)) ["Dynamic"]
-            ) else Stdlib.raise (__exn_620))));
+              HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_697 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_698 = " in " in let __string_part_699 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_700 = "." in let __string_part_701 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_702 = " (instance function body)" in ((((__string_part_697 ^ __string_part_698) ^ __string_part_699) ^ __string_part_700) ^ __string_part_701) ^ __string_part_702)) ["Dynamic"]
+            ) else Stdlib.raise (__exn_709))));
           ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
           ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
           emitOperatorMethodAlias (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string) (Obj.magic fn)
@@ -3711,90 +3711,90 @@ let emitPlainClassPrototypeMethods = fun writer unit classRefs -> ignore (let in
     | HxRuntime.Hx_continue -> () done
 ))
 
-let isNativeJsPrototypeClass = fun (fullName : string) -> ((let __string_eq_left_1609 = fullName in let __string_eq_right_1610 = "Array" in HxString.equals __string_eq_left_1609 __string_eq_right_1610) || (let __string_eq_left_1611 = fullName in let __string_eq_right_1612 = "Date" in HxString.equals __string_eq_left_1611 __string_eq_right_1612) || (let __string_eq_left_1613 = fullName in let __string_eq_right_1614 = "String" in HxString.equals __string_eq_left_1613 __string_eq_right_1614) : bool)
+let isNativeJsPrototypeClass = fun (fullName : string) -> ((let __string_eq_left_2370 = fullName in let __string_eq_right_2371 = "Array" in HxString.equals __string_eq_left_2370 __string_eq_right_2371) || (let __string_eq_left_2372 = fullName in let __string_eq_right_2373 = "Date" in HxString.equals __string_eq_left_2372 __string_eq_right_2373) || (let __string_eq_left_2374 = fullName in let __string_eq_right_2375 = "String" in HxString.equals __string_eq_left_2374 __string_eq_right_2375) : bool)
 
-let isNativeJsExternPrototypeClass = fun (fullName : string) -> (fullName != HxString.hx_null_string && (let __call_arg_0_1615 = fullName in let __call_arg_1_1616 = "js.node." in StringTools.startsWith __call_arg_0_1615 __call_arg_1_1616) : bool)
+let isNativeJsExternPrototypeClass = fun (fullName : string) -> (fullName != HxString.hx_null_string && (let __call_arg_0_2376 = fullName in let __call_arg_1_2377 = "js.node." in StringTools.startsWith __call_arg_0_2376 __call_arg_1_2377) : bool)
 
 let shouldSkipInstancePrototypeEmission = fun (fullName : string) -> (try (
-  ignore (if fullName != HxString.hx_null_string && (let __call_arg_0_1602 = fullName in let __call_arg_1_1603 = "js.lib." in StringTools.startsWith __call_arg_0_1602 __call_arg_1_1603) || fullName != HxString.hx_null_string && (let __call_arg_0_1604 = fullName in let __call_arg_1_1605 = "js.html." in StringTools.startsWith __call_arg_0_1604 __call_arg_1_1605) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_1606 = fullName in isNativeJsExternPrototypeClass __call_arg_0_1606 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  let __call_arg_0_1607 = fullName in isNativeJsPrototypeClass __call_arg_0_1607
+  ignore (if fullName != HxString.hx_null_string && (let __call_arg_0_2363 = fullName in let __call_arg_1_2364 = "js.lib." in StringTools.startsWith __call_arg_0_2363 __call_arg_1_2364) || fullName != HxString.hx_null_string && (let __call_arg_0_2365 = fullName in let __call_arg_1_2366 = "js.html." in StringTools.startsWith __call_arg_0_2365 __call_arg_1_2366) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_2367 = fullName in isNativeJsExternPrototypeClass __call_arg_0_2367 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  let __call_arg_0_2368 = fullName in isNativeJsPrototypeClass __call_arg_0_2368
 ) with
-  | HxRuntime.Hx_return __ret_1608 -> (Obj.obj __ret_1608 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2369 -> (Obj.obj __ret_2369 : bool) : bool)
 
 let isCompileTimeMacroApi = fun (fullName : string) -> (try (
-  ignore (if let __string_eq_left_1617 = fullName in let __string_eq_right_1618 = "haxe.macro.MacroStringTools" in HxString.equals __string_eq_left_1617 __string_eq_right_1618 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  fullName != HxString.hx_null_string && (let __call_arg_0_1619 = fullName in let __call_arg_1_1620 = "haxe.macro." in StringTools.startsWith __call_arg_0_1619 __call_arg_1_1620)
+  ignore (if let __string_eq_left_2378 = fullName in let __string_eq_right_2379 = "haxe.macro.MacroStringTools" in HxString.equals __string_eq_left_2378 __string_eq_right_2379 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  fullName != HxString.hx_null_string && (let __call_arg_0_2380 = fullName in let __call_arg_1_2381 = "haxe.macro." in StringTools.startsWith __call_arg_0_2380 __call_arg_1_2381)
 ) with
-  | HxRuntime.Hx_return __ret_1621 -> (Obj.obj __ret_1621 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2382 -> (Obj.obj __ret_2382 : bool) : bool)
 
 let allowStaticFieldFallback = fun unit fieldName reason -> (
   ignore fieldName;
-  (try let isUnsupportedExpr = reason != HxString.hx_null_string && (let __string_receiver_1481 = reason in let __string_argument_0_1482 = "[js-native:unsupported_expr]" in HxString.indexOf __string_receiver_1481 __string_argument_0_1482 0) <> -1 in (
+  (try let isUnsupportedExpr = reason != HxString.hx_null_string && (let __string_receiver_2242 = reason in let __string_argument_0_2243 = "[js-native:unsupported_expr]" in HxString.indexOf __string_receiver_2242 __string_argument_0_2243 0) <> -1 in (
     ignore (if not (isUnsupportedExpr) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let __call_arg_0_1483 = Obj.obj (HxAnon.get unit "fullName") in isCompileTimeMacroApi __call_arg_0_1483
+    let __call_arg_0_2244 = Obj.obj (HxAnon.get unit "fullName") in isCompileTimeMacroApi __call_arg_0_2244
   ) with
-    | HxRuntime.Hx_return __ret_1484 -> (Obj.obj __ret_1484 : bool) : bool)
+    | HxRuntime.Hx_return __ret_2245 -> (Obj.obj __ret_2245 : bool) : bool)
 )
 
 let emitStaticFields = fun writer unit classRefs staticRefs -> ignore (let staticScope = Obj.magic (Backend_js_JsFunctionScope.create (Obj.magic classRefs) (Obj.magic staticRefs) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
   ignore (Backend_js_JsFunctionScope.setAbstractPlan (Obj.magic staticScope) (Obj.magic (Obj.obj (HxAnon.get unit "abstractValues"))));
   ignore (Backend_js_JsFunctionScope.setEnumDeclarations (Obj.magic staticScope) (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _));
-  let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_353 = _g1 in let __array_read_index_354 = !_g in HxArray.get (Obj.magic __array_read_receiver_353) __array_read_index_354) in (
-    ignore (let __old_355 = !_g in let __new_356 = HxInt.add __old_355 1 in (
-      ignore (_g := __new_356);
-      __new_356
+  let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_374 = _g1 in let __array_read_index_375 = !_g in HxArray.get (Obj.magic __array_read_receiver_374) __array_read_index_375) in (
+    ignore (let __old_376 = !_g in let __new_377 = HxInt.add __old_376 1 in (
+      ignore (_g := __new_377);
+      __new_377
     ));
     ignore (if not (HxFieldDecl.getIsStatic (Obj.magic field)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-    ignore (if let __call_arg_0_357 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_358 = HxFieldDecl.getName (Obj.magic field) in shouldSkipStaticFieldEmission __call_arg_0_357 __call_arg_1_358 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-    let suffix = let __call_arg_0_359 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_359 in let init = HxFieldDecl.getInit (Obj.magic field) in let knownInit = (let __call_arg_0_360 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_361 = HxFieldDecl.getName (Obj.magic field) in emitKnownStaticFieldInit __call_arg_0_360 __call_arg_1_361 : string) in let tempMaybeMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-      ignore (if knownInit != Obj.magic (HxRuntime.hx_null) then let __assign_362 = Obj.magic (knownInit : string) in (
-        tempMaybeMaybeString := __assign_362;
-        __assign_362
-      ) else if init == Obj.magic (HxRuntime.hx_null) && HxFieldDecl.getIsFinal (Obj.magic field) then let constant = (let __call_arg_0_363 = HxFieldDecl.getInitText (Obj.magic field) in emitSimpleStaticFinalInitText __call_arg_0_363 : string) in if constant == Obj.magic (HxRuntime.hx_null) then let __assign_364 = Obj.magic ("null" : string) in (
-        tempMaybeMaybeString := __assign_364;
-        __assign_364
-      ) else let __assign_365 = Obj.magic (constant : string) in (
-        tempMaybeMaybeString := __assign_365;
-        __assign_365
-      ) else if init == Obj.magic (HxRuntime.hx_null) then let __assign_366 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempMaybeMaybeString := __assign_366;
-        __assign_366
-      ) else try let __assign_388 = Obj.magic (Backend_js_JsFieldInitializerEmitter.emit (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) (Obj.magic field) (Obj.magic staticScope) (Backend_js_JsRuntimeTypePlan.forInitializer (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic field)) : string) in (
-        tempMaybeMaybeString := __assign_388;
-        __assign_388
+    ignore (if let __call_arg_0_378 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_379 = HxFieldDecl.getName (Obj.magic field) in shouldSkipStaticFieldEmission __call_arg_0_378 __call_arg_1_379 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+    let suffix = let __call_arg_0_380 = HxFieldDecl.getName (Obj.magic field) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_380 in let init = HxFieldDecl.getInit (Obj.magic field) in let knownInit = (let __call_arg_0_381 = Obj.obj (HxAnon.get unit "fullName") in let __call_arg_1_382 = HxFieldDecl.getName (Obj.magic field) in emitKnownStaticFieldInit __call_arg_0_381 __call_arg_1_382 : string) in let tempMaybeMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+      ignore (if knownInit != Obj.magic (HxRuntime.hx_null) then let __assign_383 = Obj.magic (knownInit : string) in (
+        tempMaybeMaybeString := __assign_383;
+        __assign_383
+      ) else if init == Obj.magic (HxRuntime.hx_null) && HxFieldDecl.getIsFinal (Obj.magic field) then let constant = (let __call_arg_0_384 = HxFieldDecl.getInitText (Obj.magic field) in emitSimpleStaticFinalInitText __call_arg_0_384 : string) in if constant == Obj.magic (HxRuntime.hx_null) then let __assign_385 = Obj.magic ("null" : string) in (
+        tempMaybeMaybeString := __assign_385;
+        __assign_385
+      ) else let __assign_386 = Obj.magic (constant : string) in (
+        tempMaybeMaybeString := __assign_386;
+        __assign_386
+      ) else if init == Obj.magic (HxRuntime.hx_null) then let __assign_387 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempMaybeMaybeString := __assign_387;
+        __assign_387
+      ) else try let __assign_409 = Obj.magic (Backend_js_JsFieldInitializerEmitter.emit (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) (Obj.magic field) (Obj.magic staticScope) (Backend_js_JsRuntimeTypePlan.forInitializer (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic field)) : string) in (
+        tempMaybeMaybeString := __assign_409;
+        __assign_409
       ) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_381 -> Stdlib.raise (HxRuntime.Hx_return __ret_381)
+        | HxRuntime.Hx_return __ret_402 -> Stdlib.raise (HxRuntime.Hx_return __ret_402)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_382, __exn_tags_383) -> let __exn_is_value_exn_384 = HxRuntime.tags_has __exn_tags_383 "haxe.ValueException" in let __exn_unwrapped_v_385 = if __exn_is_value_exn_384 then (Obj.obj __exn_v_382 : Haxe_ValueException.t).value else __exn_v_382 in let __exn_unwrapped_tags_386 = if __exn_is_value_exn_384 then HxType.tags_for_value __exn_unwrapped_v_385 else __exn_tags_383 in if HxRuntime.tags_has __exn_unwrapped_tags_386 "String" then let e = (Obj.obj __exn_unwrapped_v_385 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_403, __exn_tags_404) -> let __exn_is_value_exn_405 = HxRuntime.tags_has __exn_tags_404 "haxe.ValueException" in let __exn_unwrapped_v_406 = if __exn_is_value_exn_405 then (Obj.obj __exn_v_403 : Haxe_ValueException.t).value else __exn_v_403 in let __exn_unwrapped_tags_407 = if __exn_is_value_exn_405 then HxType.tags_for_value __exn_unwrapped_v_406 else __exn_tags_404 in if HxRuntime.tags_has __exn_unwrapped_tags_407 "String" then let e = (Obj.obj __exn_unwrapped_v_406 : string) in (
           ignore e;
-          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) (e : string) then let __assign_367 = Obj.magic ("null" : string) in (
-            tempMaybeMaybeString := __assign_367;
-            __assign_367
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_368 = HxString.toStdString e in let __string_part_369 = " in " in let __string_part_370 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_371 = "." in let __string_part_372 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_373 = " (static field init)" in ((((__string_part_368 ^ __string_part_369) ^ __string_part_370) ^ __string_part_371) ^ __string_part_372) ^ __string_part_373)) ["Dynamic"]
-        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_383 "haxe.Exception" then Obj.obj __exn_v_382 else Obj.magic (Haxe_ValueException.create __exn_v_382 (Obj.magic (HxRuntime.hx_null)) __exn_v_382) : Haxe_Exception.t) in (
+          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) (e : string) then let __assign_388 = Obj.magic ("null" : string) in (
+            tempMaybeMaybeString := __assign_388;
+            __assign_388
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_389 = HxString.toStdString e in let __string_part_390 = " in " in let __string_part_391 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_392 = "." in let __string_part_393 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_394 = " (static field init)" in ((((__string_part_389 ^ __string_part_390) ^ __string_part_391) ^ __string_part_392) ^ __string_part_393) ^ __string_part_394)) ["Dynamic"]
+        ) else if true then let error = (if HxRuntime.tags_has __exn_tags_404 "haxe.Exception" then Obj.obj __exn_v_403 else Obj.magic (Haxe_ValueException.create __exn_v_403 (Obj.magic (HxRuntime.hx_null)) __exn_v_403) : Haxe_Exception.t) in (
           ignore error;
-          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then let __assign_374 = Obj.magic ("null" : string) in (
-            tempMaybeMaybeString := __assign_374;
-            __assign_374
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_375 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_376 = " in " in let __string_part_377 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_378 = "." in let __string_part_379 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_380 = " (static field init)" in ((((__string_part_375 ^ __string_part_376) ^ __string_part_377) ^ __string_part_378) ^ __string_part_379) ^ __string_part_380)) ["Dynamic"]
-        ) else HxRuntime.hx_throw_typed __exn_v_382 __exn_tags_383
-        | __exn_387 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_387) : string) in (
+          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then let __assign_395 = Obj.magic ("null" : string) in (
+            tempMaybeMaybeString := __assign_395;
+            __assign_395
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_396 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_397 = " in " in let __string_part_398 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_399 = "." in let __string_part_400 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_401 = " (static field init)" in ((((__string_part_396 ^ __string_part_397) ^ __string_part_398) ^ __string_part_399) ^ __string_part_400) ^ __string_part_401)) ["Dynamic"]
+        ) else HxRuntime.hx_throw_typed __exn_v_403 __exn_tags_404
+        | __exn_408 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_408) : string) in (
           ignore e;
-          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) (e : string) then let __assign_367 = Obj.magic ("null" : string) in (
-            tempMaybeMaybeString := __assign_367;
-            __assign_367
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_368 = HxString.toStdString e in let __string_part_369 = " in " in let __string_part_370 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_371 = "." in let __string_part_372 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_373 = " (static field init)" in ((((__string_part_368 ^ __string_part_369) ^ __string_part_370) ^ __string_part_371) ^ __string_part_372) ^ __string_part_373)) ["Dynamic"]
-        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_387) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_387) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_387)) : Haxe_Exception.t) in (
+          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) (e : string) then let __assign_388 = Obj.magic ("null" : string) in (
+            tempMaybeMaybeString := __assign_388;
+            __assign_388
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_389 = HxString.toStdString e in let __string_part_390 = " in " in let __string_part_391 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_392 = "." in let __string_part_393 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_394 = " (static field init)" in ((((__string_part_389 ^ __string_part_390) ^ __string_part_391) ^ __string_part_392) ^ __string_part_393) ^ __string_part_394)) ["Dynamic"]
+        ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_408) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_408) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_408)) : Haxe_Exception.t) in (
           ignore error;
-          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then let __assign_374 = Obj.magic ("null" : string) in (
-            tempMaybeMaybeString := __assign_374;
-            __assign_374
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_375 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_376 = " in " in let __string_part_377 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_378 = "." in let __string_part_379 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_380 = " (static field init)" in ((((__string_part_375 ^ __string_part_376) ^ __string_part_377) ^ __string_part_378) ^ __string_part_379) ^ __string_part_380)) ["Dynamic"]
-        ) else Stdlib.raise (__exn_387));
-      let value = (!tempMaybeMaybeString : string) in if value != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_389 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_390 = HxString.toStdString suffix in let __string_part_391 = " = " in let __string_part_392 = HxString.toStdString value in let __string_part_393 = ";" in (((__string_part_389 ^ __string_part_390) ^ __string_part_391) ^ __string_part_392) ^ __string_part_393 : string)) else ()
+          if allowStaticFieldFallback unit (HxFieldDecl.getName (Obj.magic field) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then let __assign_395 = Obj.magic ("null" : string) in (
+            tempMaybeMaybeString := __assign_395;
+            __assign_395
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_396 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_397 = " in " in let __string_part_398 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_399 = "." in let __string_part_400 = HxString.toStdString (HxFieldDecl.getName (Obj.magic field)) in let __string_part_401 = " (static field init)" in ((((__string_part_396 ^ __string_part_397) ^ __string_part_398) ^ __string_part_399) ^ __string_part_400) ^ __string_part_401)) ["Dynamic"]
+        ) else Stdlib.raise (__exn_408));
+      let value = (!tempMaybeMaybeString : string) in if value != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_415 = Obj.magic writer in let __call_arg_1_416 = (let __string_part_410 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_411 = HxString.toStdString suffix in let __string_part_412 = " = " in let __string_part_413 = HxString.toStdString value in let __string_part_414 = ";" in (((__string_part_410 ^ __string_part_411) ^ __string_part_412) ^ __string_part_413) ^ __string_part_414 : string) in Backend_js_JsWriter.writeln __call_arg_0_415 __call_arg_1_416) else ()
     )
   )) with
     | HxRuntime.Hx_continue -> () done
@@ -3803,12 +3803,12 @@ let emitStaticFields = fun writer unit classRefs staticRefs -> ignore (let stati
 let emitClassInitialization = fun writer unit classRefs -> ignore (try ignore ((
   ignore (if Obj.obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "enumConstructors") != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let tempShortCircuit = ref (false : bool) in (
-    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get unit "usesHostPath") || Obj.obj (HxAnon.get unit "externRef") != Obj.magic (HxRuntime.hx_null) || Backend_js_JsBuiltinExternBinding.nativeJsNodeRequireExternRef (Obj.obj (HxAnon.get unit "fullName") : string) != Obj.magic (HxRuntime.hx_null) || Backend_js_JsBuiltinExternBinding.nativeJsBrowserExternRef (Obj.obj (HxAnon.get unit "fullName") : string) != Obj.magic (HxRuntime.hx_null) then let __assign_346 = true in (
-      tempShortCircuit := __assign_346;
-      __assign_346
-    ) else let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let __assign_347 = fullName != HxString.hx_null_string && (let __call_arg_0_348 = fullName in let __call_arg_1_349 = "js.lib." in StringTools.startsWith __call_arg_0_348 __call_arg_1_349) || fullName != HxString.hx_null_string && (let __call_arg_0_350 = fullName in let __call_arg_1_351 = "js.html." in StringTools.startsWith __call_arg_0_350 __call_arg_1_351) in (
-      tempShortCircuit := __assign_347;
-      __assign_347
+    ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get unit "usesHostPath") || Obj.obj (HxAnon.get unit "externRef") != Obj.magic (HxRuntime.hx_null) || Backend_js_JsBuiltinExternBinding.nativeJsNodeRequireExternRef (Obj.obj (HxAnon.get unit "fullName") : string) != Obj.magic (HxRuntime.hx_null) || Backend_js_JsBuiltinExternBinding.nativeJsBrowserExternRef (Obj.obj (HxAnon.get unit "fullName") : string) != Obj.magic (HxRuntime.hx_null) then let __assign_367 = true in (
+      tempShortCircuit := __assign_367;
+      __assign_367
+    ) else let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let __assign_368 = fullName != HxString.hx_null_string && (let __call_arg_0_369 = fullName in let __call_arg_1_370 = "js.lib." in StringTools.startsWith __call_arg_0_369 __call_arg_1_370) || fullName != HxString.hx_null_string && (let __call_arg_0_371 = fullName in let __call_arg_1_372 = "js.html." in StringTools.startsWith __call_arg_0_371 __call_arg_1_372) in (
+      tempShortCircuit := __assign_368;
+      __assign_368
     ));
     ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return_void) else ());
     ignore (emitStaticFields (Obj.magic writer) unit (Obj.magic classRefs) (Obj.magic (staticMemberRefs unit)));
@@ -3817,56 +3817,56 @@ let emitClassInitialization = fun writer unit classRefs -> ignore (try ignore ((
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let isStdExceptionClass = fun (fullName : string) -> ((let __string_eq_left_1622 = fullName in let __string_eq_right_1623 = "haxe.Exception" in HxString.equals __string_eq_left_1622 __string_eq_right_1623) || fullName != HxString.hx_null_string && (let __call_arg_0_1624 = fullName in let __call_arg_1_1625 = "haxe.exceptions." in StringTools.startsWith __call_arg_0_1624 __call_arg_1_1625) : bool)
+let isStdExceptionClass = fun (fullName : string) -> ((let __string_eq_left_2383 = fullName in let __string_eq_right_2384 = "haxe.Exception" in HxString.equals __string_eq_left_2383 __string_eq_right_2384) || fullName != HxString.hx_null_string && (let __call_arg_0_2385 = fullName in let __call_arg_1_2386 = "haxe.exceptions." in StringTools.startsWith __call_arg_0_2385 __call_arg_1_2386) : bool)
 
 let shouldEmitNeutralConstructorBody = fun (fullName : string) -> (try (
-  ignore (if let __string_eq_left_1562 = fullName in let __string_eq_right_1563 = "Array" in HxString.equals __string_eq_left_1562 __string_eq_right_1563 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1564 = fullName in let __string_eq_right_1565 = "String" in HxString.equals __string_eq_left_1564 __string_eq_right_1565 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1566 = fullName in let __string_eq_right_1567 = "haxe.Rest" in HxString.equals __string_eq_left_1566 __string_eq_right_1567 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __string_eq_left_1568 = fullName in let __string_eq_right_1569 = "sys.io.Process" in HxString.equals __string_eq_left_1568 __string_eq_right_1569 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  (let __call_arg_0_1570 = fullName in isCompileTimeMacroApi __call_arg_0_1570) || (let __call_arg_0_1571 = fullName in isStdExceptionClass __call_arg_0_1571)
+  ignore (if let __string_eq_left_2323 = fullName in let __string_eq_right_2324 = "Array" in HxString.equals __string_eq_left_2323 __string_eq_right_2324 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2325 = fullName in let __string_eq_right_2326 = "String" in HxString.equals __string_eq_left_2325 __string_eq_right_2326 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2327 = fullName in let __string_eq_right_2328 = "haxe.Rest" in HxString.equals __string_eq_left_2327 __string_eq_right_2328 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __string_eq_left_2329 = fullName in let __string_eq_right_2330 = "sys.io.Process" in HxString.equals __string_eq_left_2329 __string_eq_right_2330 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  (let __call_arg_0_2331 = fullName in isCompileTimeMacroApi __call_arg_0_2331) || (let __call_arg_0_2332 = fullName in isStdExceptionClass __call_arg_0_2332)
 ) with
-  | HxRuntime.Hx_return __ret_1572 -> (Obj.obj __ret_1572 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2333 -> (Obj.obj __ret_2333 : bool) : bool)
 
 let emitPlainClassConstructor = fun writer unit classRefs -> ignore (let constructorProjection = Obj.magic (findConstructorProjection (Obj.magic (Obj.obj (HxAnon.get unit "projection")))) in let tempMaybeHxFunctionDecl = ref (Obj.magic (HxRuntime.hx_null) : HxFunctionDecl.t) in (
-  ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_444 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempMaybeHxFunctionDecl := __assign_444;
-    __assign_444
-  ) else let __assign_445 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic constructorProjection) ())) in (
-    tempMaybeHxFunctionDecl := __assign_445;
-    __assign_445
+  ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_478 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeHxFunctionDecl := __assign_478;
+    __assign_478
+  ) else let __assign_479 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic constructorProjection) ())) in (
+    tempMaybeHxFunctionDecl := __assign_479;
+    __assign_479
   ));
   let ctor = Obj.magic (!tempMaybeHxFunctionDecl) in let instanceFields = Obj.magic (instanceFieldRefs (Obj.magic (Obj.obj (HxAnon.get unit "decl")))) in let superRef = (resolveSuperClassRef unit (Obj.magic classRefs) : string) in let tempMaybeTypedBackendLocalCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalCatalog.t) in (
-    ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_446 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTypedBackendLocalCatalog := __assign_446;
-      __assign_446
-    ) else let __assign_447 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic constructorProjection) ())) in (
-      tempMaybeTypedBackendLocalCatalog := __assign_447;
-      __assign_447
+    ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_480 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTypedBackendLocalCatalog := __assign_480;
+      __assign_480
+    ) else let __assign_481 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic constructorProjection) ())) in (
+      tempMaybeTypedBackendLocalCatalog := __assign_481;
+      __assign_481
     ));
     let tempMaybeTypedBackendFieldReadCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendFieldReadCatalog.t) in (
-      ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_448 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTypedBackendFieldReadCatalog := __assign_448;
-        __assign_448
-      ) else let __assign_449 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic constructorProjection) ())) in (
-        tempMaybeTypedBackendFieldReadCatalog := __assign_449;
-        __assign_449
+      ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_482 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTypedBackendFieldReadCatalog := __assign_482;
+        __assign_482
+      ) else let __assign_483 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic constructorProjection) ())) in (
+        tempMaybeTypedBackendFieldReadCatalog := __assign_483;
+        __assign_483
       ));
       let tempMaybeJsRuntimeTypeScope = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_450 = Obj.magic (HxRuntime.hx_null) in (
-          tempMaybeJsRuntimeTypeScope := __assign_450;
-          __assign_450
-        ) else let __assign_451 = Obj.magic (Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic constructorProjection)) in (
-          tempMaybeJsRuntimeTypeScope := __assign_451;
-          __assign_451
+        ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_484 = Obj.magic (HxRuntime.hx_null) in (
+          tempMaybeJsRuntimeTypeScope := __assign_484;
+          __assign_484
+        ) else let __assign_485 = Obj.magic (Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic constructorProjection)) in (
+          tempMaybeJsRuntimeTypeScope := __assign_485;
+          __assign_485
         ));
         let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_452 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-            tempMaybeFunction := __assign_452;
-            __assign_452
-          ) else let __assign_453 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse constructorProjection a0))) in (
-            tempMaybeFunction := __assign_453;
-            __assign_453
+          ignore (if constructorProjection == Obj.magic (HxRuntime.hx_null) then let __assign_486 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+            tempMaybeFunction := __assign_486;
+            __assign_486
+          ) else let __assign_487 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse constructorProjection a0))) in (
+            tempMaybeFunction := __assign_487;
+            __assign_487
           ));
           let scope = Obj.magic (Backend_js_JsFunctionScope.create (Obj.magic classRefs) (Obj.magic instanceFields) (superRef : string) (Obj.magic (!tempMaybeTypedBackendLocalCatalog)) (Obj.magic (!tempMaybeTypedBackendFieldReadCatalog)) (Obj.magic (!tempMaybeJsRuntimeTypeScope)) (Obj.magic (!tempMaybeFunction))) in (
             ignore (if constructorProjection != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsFunctionScope.setControlProjection (Obj.magic scope) (Obj.magic constructorProjection)) else ());
@@ -3874,67 +3874,67 @@ let emitPlainClassConstructor = fun writer unit classRefs -> ignore (let constru
             ignore (Backend_js_JsFunctionScope.setReceiverPlan (Obj.magic scope) (Obj.obj (HxAnon.get unit "receiverPlan")));
             ignore (Backend_js_JsFunctionScope.setEnumDeclarations (Obj.magic scope) (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _));
             let tempArray = ref (Obj.magic (HxRuntime.hx_null) : HxFunctionArg.t HxArray.t) in (
-              ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_454 = Obj.magic (let __arr_455 = HxArray.create () in __arr_455) in (
-                tempArray := __assign_454;
-                __assign_454
-              ) else let __assign_456 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic ctor)) in (
-                tempArray := __assign_456;
-                __assign_456
+              ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_488 = Obj.magic (let __arr_489 = HxArray.create () in __arr_489) in (
+                tempArray := __assign_488;
+                __assign_488
+              ) else let __assign_490 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic ctor)) in (
+                tempArray := __assign_490;
+                __assign_490
               ));
               let args = Obj.magic (!tempArray) in let params = Obj.magic (declareFunctionParams (Obj.magic args) (Obj.magic scope)) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : HxStmt.hxstmt HxArray.t) in (
-                ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_457 = Obj.magic (let __arr_458 = HxArray.create () in __arr_458) in (
-                  tempArray1 := __assign_457;
-                  __assign_457
-                ) else let __assign_459 = Obj.magic (HxFunctionDecl.getBody (Obj.magic ctor)) in (
-                  tempArray1 := __assign_459;
-                  __assign_459
+                ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_491 = Obj.magic (let __arr_492 = HxArray.create () in __arr_492) in (
+                  tempArray1 := __assign_491;
+                  __assign_491
+                ) else let __assign_493 = Obj.magic (HxFunctionDecl.getBody (Obj.magic ctor)) in (
+                  tempArray1 := __assign_493;
+                  __assign_493
                 ));
                 let split = splitConstructorBody (Obj.magic (!tempArray1)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-                  ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "abstractReceiver") then let __assign_460 = Obj.magic (Backend_js_JsFunctionScope.freshTemp (Obj.magic scope) ("__hx_abstract_receiver" : string) : string) in (
-                    tempMaybeString := __assign_460;
-                    __assign_460
-                  ) else let __assign_461 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                    tempMaybeString := __assign_461;
-                    __assign_461
+                  ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "abstractReceiver") then let __assign_494 = Obj.magic (Backend_js_JsFunctionScope.freshTemp (Obj.magic scope) ("__hx_abstract_receiver" : string) : string) in (
+                    tempMaybeString := __assign_494;
+                    __assign_494
+                  ) else let __assign_495 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                    tempMaybeString := __assign_495;
+                    __assign_495
                   ));
                   let abstractReceiver = (!tempMaybeString : string) in let tempString = ref (HxString.hx_null_string : string) in (
-                    ignore (if abstractReceiver == Obj.magic (HxRuntime.hx_null) then let __assign_462 = (HxArray.join params ", " (HxString.toStdString) : string) in (
-                      tempString := __assign_462;
-                      __assign_462
-                    ) else let __assign_463 = ("" : string) in (
-                      tempString := __assign_463;
-                      __assign_463
+                    ignore (if abstractReceiver == Obj.magic (HxRuntime.hx_null) then let __assign_496 = (HxArray.join params ", " (HxString.toStdString) : string) in (
+                      tempString := __assign_496;
+                      __assign_496
+                    ) else let __assign_497 = ("" : string) in (
+                      tempString := __assign_497;
+                      __assign_497
                     ));
-                    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_464 = "var " in let __string_part_465 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_466 = " = function(" in let __string_part_467 = HxString.toStdString (!tempString) in let __string_part_468 = ") {" in (((__string_part_464 ^ __string_part_465) ^ __string_part_466) ^ __string_part_467) ^ __string_part_468 : string));
+                    ignore (let __call_arg_0_503 = Obj.magic writer in let __call_arg_1_504 = (let __string_part_498 = "var " in let __string_part_499 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_500 = " = function(" in let __string_part_501 = HxString.toStdString (!tempString) in let __string_part_502 = ") {" in (((__string_part_498 ^ __string_part_499) ^ __string_part_500) ^ __string_part_501) ^ __string_part_502 : string) in Backend_js_JsWriter.writeln __call_arg_0_503 __call_arg_1_504);
                     ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
                     ignore (if abstractReceiver != Obj.magic (HxRuntime.hx_null) then ignore ((
-                      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("var " ^ HxString.toStdString abstractReceiver) ^ " = {};" : string));
-                      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_469 = "(function(" in let __string_part_470 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_471 = ") {" in (__string_part_469 ^ __string_part_470) ^ __string_part_471 : string));
+                      ignore (let __call_arg_0_505 = Obj.magic writer in let __call_arg_1_506 = (("var " ^ HxString.toStdString abstractReceiver) ^ " = {};" : string) in Backend_js_JsWriter.writeln __call_arg_0_505 __call_arg_1_506);
+                      ignore (let __call_arg_0_510 = Obj.magic writer in let __call_arg_1_511 = (let __string_part_507 = "(function(" in let __string_part_508 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_509 = ") {" in (__string_part_507 ^ __string_part_508) ^ __string_part_509 : string) in Backend_js_JsWriter.writeln __call_arg_0_510 __call_arg_1_511);
                       Backend_js_JsWriter.pushIndent (Obj.magic writer) ()
                     )) else ());
                     ignore (emitDefaultArgGuards (Obj.magic writer) (Obj.magic args) (Obj.magic params) (Obj.magic scope));
                     ignore (emitInstanceFieldInitializers (Obj.magic writer) unit (Obj.magic scope));
-                    ignore (if ctor != Obj.magic (HxRuntime.hx_null) && emitKnownConstructorBody (Obj.magic writer) (Obj.obj (HxAnon.get unit "fullName") : string) (Obj.magic params) then ignore () else ignore (if ctor != Obj.magic (HxRuntime.hx_null) && not (let __call_arg_0_472 = Obj.obj (HxAnon.get unit "fullName") in shouldEmitNeutralConstructorBody __call_arg_0_472) then ignore ((
+                    ignore (if ctor != Obj.magic (HxRuntime.hx_null) && emitKnownConstructorBody (Obj.magic writer) (Obj.obj (HxAnon.get unit "fullName") : string) (Obj.magic params) then ignore () else ignore (if ctor != Obj.magic (HxRuntime.hx_null) && not (let __call_arg_0_512 = Obj.obj (HxAnon.get unit "fullName") in shouldEmitNeutralConstructorBody __call_arg_0_512) then ignore ((
                       ignore (emitConstructorStatements (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get split "beforeSuper"))) (Obj.magic scope) (Obj.obj (HxAnon.get unit "fullName") : string));
-                      ignore (if Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get split "superCall")) != Obj.magic (HxRuntime.hx_null) then ignore (emitConstructorStatements (Obj.magic writer) (Obj.magic (let __arr_473 = HxArray.create () in (
-                        ignore (HxArray.push __arr_473 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get split "superCall")))))))));
-                        __arr_473
-                      ))) (Obj.magic scope) (Obj.obj (HxAnon.get unit "fullName") : string)) else ignore (if superRef != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString superRef ^ ".call(this);" : string)) else ()));
+                      ignore (if Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get split "superCall")) != Obj.magic (HxRuntime.hx_null) then ignore (emitConstructorStatements (Obj.magic writer) (Obj.magic (let __arr_513 = HxArray.create () in (
+                        ignore (HxArray.push __arr_513 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get split "superCall")))))))));
+                        __arr_513
+                      ))) (Obj.magic scope) (Obj.obj (HxAnon.get unit "fullName") : string)) else ignore (if superRef != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_514 = Obj.magic writer in let __call_arg_1_515 = (HxString.toStdString superRef ^ ".call(this);" : string) in Backend_js_JsWriter.writeln __call_arg_0_514 __call_arg_1_515) else ()));
                       emitConstructorStatements (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get split "afterSuper"))) (Obj.magic scope) (Obj.obj (HxAnon.get unit "fullName") : string)
                     )) else ignore (if superRef != Obj.magic (HxRuntime.hx_null) then ignore (let tempString1 = ref (HxString.hx_null_string : string) in (
-                      ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_474 = ".apply(this, arguments);" in (
-                        tempString1 := __assign_474;
-                        __assign_474
-                      ) else let __assign_475 = ".call(this);" in (
-                        tempString1 := __assign_475;
-                        __assign_475
+                      ignore (if ctor == Obj.magic (HxRuntime.hx_null) then let __assign_516 = ".apply(this, arguments);" in (
+                        tempString1 := __assign_516;
+                        __assign_516
+                      ) else let __assign_517 = ".call(this);" in (
+                        tempString1 := __assign_517;
+                        __assign_517
                       ));
-                      Backend_js_JsWriter.writeln (Obj.magic writer) (HxString.toStdString superRef ^ HxString.toStdString (!tempString1) : string)
+                      let __call_arg_0_518 = Obj.magic writer in let __call_arg_1_519 = (HxString.toStdString superRef ^ HxString.toStdString (!tempString1) : string) in Backend_js_JsWriter.writeln __call_arg_0_518 __call_arg_1_519
                     )) else ())));
                     ignore (if abstractReceiver != Obj.magic (HxRuntime.hx_null) then ignore ((
                       ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
-                      ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (("}).apply(" ^ HxString.toStdString abstractReceiver) ^ ", arguments);" : string));
-                      Backend_js_JsWriter.writeln (Obj.magic writer) (("return " ^ HxString.toStdString abstractReceiver) ^ ".__hx_value;" : string)
+                      ignore (let __call_arg_0_520 = Obj.magic writer in let __call_arg_1_521 = (("}).apply(" ^ HxString.toStdString abstractReceiver) ^ ", arguments);" : string) in Backend_js_JsWriter.writeln __call_arg_0_520 __call_arg_1_521);
+                      let __call_arg_0_522 = Obj.magic writer in let __call_arg_1_523 = (("return " ^ HxString.toStdString abstractReceiver) ^ ".__hx_value;" : string) in Backend_js_JsWriter.writeln __call_arg_0_522 __call_arg_1_523
                     )) else ());
                     ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
                     Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string)
@@ -3949,72 +3949,72 @@ let emitPlainClassConstructor = fun writer unit classRefs -> ignore (let constru
   )
 ))
 
-let isCompileTimeMacroFallback = fun (fnName : string) -> ((let __string_eq_left_1626 = fnName in let __string_eq_right_1627 = "register" in HxString.equals __string_eq_left_1626 __string_eq_right_1627) || (let __string_eq_left_1628 = fnName in let __string_eq_right_1629 = "run" in HxString.equals __string_eq_left_1628 __string_eq_right_1629) || (let __string_eq_left_1630 = fnName in let __string_eq_right_1631 = "test" in HxString.equals __string_eq_left_1630 __string_eq_right_1631) || (let __string_eq_left_1632 = fnName in let __string_eq_right_1633 = "stripWhitespaces" in HxString.equals __string_eq_left_1632 __string_eq_right_1633) || (let __string_eq_left_1634 = fnName in let __string_eq_right_1635 = "extractJs" in HxString.equals __string_eq_left_1634 __string_eq_right_1635) || (let __string_eq_left_1636 = fnName in let __string_eq_right_1637 = "getOutput" in HxString.equals __string_eq_left_1636 __string_eq_right_1637) : bool)
+let isCompileTimeMacroFallback = fun (fnName : string) -> ((let __string_eq_left_2387 = fnName in let __string_eq_right_2388 = "register" in HxString.equals __string_eq_left_2387 __string_eq_right_2388) || (let __string_eq_left_2389 = fnName in let __string_eq_right_2390 = "run" in HxString.equals __string_eq_left_2389 __string_eq_right_2390) || (let __string_eq_left_2391 = fnName in let __string_eq_right_2392 = "test" in HxString.equals __string_eq_left_2391 __string_eq_right_2392) || (let __string_eq_left_2393 = fnName in let __string_eq_right_2394 = "stripWhitespaces" in HxString.equals __string_eq_left_2393 __string_eq_right_2394) || (let __string_eq_left_2395 = fnName in let __string_eq_right_2396 = "extractJs" in HxString.equals __string_eq_left_2395 __string_eq_right_2396) || (let __string_eq_left_2397 = fnName in let __string_eq_right_2398 = "getOutput" in HxString.equals __string_eq_left_2397 __string_eq_right_2398) : bool)
 
-let allowStaticBodyFallback = fun unit fnName reason -> (try let isBodyParseError = reason != HxString.hx_null_string && (let __string_receiver_1468 = reason in let __string_argument_0_1469 = "body_parse_error" in HxString.indexOf __string_receiver_1468 __string_argument_0_1469 0) <> -1 in let isUnsupportedExpr = reason != HxString.hx_null_string && (let __string_receiver_1470 = reason in let __string_argument_0_1471 = "[js-native:unsupported_expr]" in HxString.indexOf __string_receiver_1470 __string_argument_0_1471 0) <> -1 in (
+let allowStaticBodyFallback = fun unit fnName reason -> (try let isBodyParseError = reason != HxString.hx_null_string && (let __string_receiver_2229 = reason in let __string_argument_0_2230 = "body_parse_error" in HxString.indexOf __string_receiver_2229 __string_argument_0_2230 0) <> -1 in let isUnsupportedExpr = reason != HxString.hx_null_string && (let __string_receiver_2231 = reason in let __string_argument_0_2232 = "[js-native:unsupported_expr]" in HxString.indexOf __string_receiver_2231 __string_argument_0_2232 0) <> -1 in (
   ignore (if not (isBodyParseError) && not (isUnsupportedExpr) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (if isBodyParseError && (let __string_eq_left_1472 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_1473 = "haxe.io.FPHelper" in HxString.equals __string_eq_left_1472 __string_eq_right_1473) && fnName != HxString.hx_null_string && (let __call_arg_0_1474 = fnName in let __call_arg_1_1475 = "_" in StringTools.startsWith __call_arg_0_1474 __call_arg_1_1475) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_1476 = Obj.obj (HxAnon.get unit "fullName") in isCompileTimeMacroApi __call_arg_0_1476 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if (let __string_eq_left_1477 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_1478 = "Macro" in HxString.equals __string_eq_left_1477 __string_eq_right_1478) && (let __call_arg_0_1479 = fnName in isCompileTimeMacroFallback __call_arg_0_1479) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if isBodyParseError && (let __string_eq_left_2233 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_2234 = "haxe.io.FPHelper" in HxString.equals __string_eq_left_2233 __string_eq_right_2234) && fnName != HxString.hx_null_string && (let __call_arg_0_2235 = fnName in let __call_arg_1_2236 = "_" in StringTools.startsWith __call_arg_0_2235 __call_arg_1_2236) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_2237 = Obj.obj (HxAnon.get unit "fullName") in isCompileTimeMacroApi __call_arg_0_2237 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if (let __string_eq_left_2238 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_2239 = "Macro" in HxString.equals __string_eq_left_2238 __string_eq_right_2239) && (let __call_arg_0_2240 = fnName in isCompileTimeMacroFallback __call_arg_0_2240) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   false
 ) with
-  | HxRuntime.Hx_return __ret_1480 -> (Obj.obj __ret_1480 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2241 -> (Obj.obj __ret_2241 : bool) : bool)
 
-let isUpstreamUnitMacroHelper = fun (fullName : string) -> (let __string_eq_left_1638 = fullName in let __string_eq_right_1639 = "unit.HelperMacros" in HxString.equals __string_eq_left_1638 __string_eq_right_1639 : bool)
+let isUpstreamUnitMacroHelper = fun (fullName : string) -> (let __string_eq_left_2399 = fullName in let __string_eq_right_2400 = "unit.HelperMacros" in HxString.equals __string_eq_left_2399 __string_eq_right_2400 : bool)
 
-let isUpstreamUnitCompileTimeMacroHelper = fun (fullName : string) (fnName : string) -> ((let __string_eq_left_1640 = fullName in let __string_eq_right_1641 = "unit.TestDefaultTypeParameters" in HxString.equals __string_eq_left_1640 __string_eq_right_1641) && (let __string_eq_left_1642 = fnName in let __string_eq_right_1643 = "printThings" in HxString.equals __string_eq_left_1642 __string_eq_right_1643) : bool)
+let isUpstreamUnitCompileTimeMacroHelper = fun (fullName : string) (fnName : string) -> ((let __string_eq_left_2401 = fullName in let __string_eq_right_2402 = "unit.TestDefaultTypeParameters" in HxString.equals __string_eq_left_2401 __string_eq_right_2402) && (let __string_eq_left_2403 = fnName in let __string_eq_right_2404 = "printThings" in HxString.equals __string_eq_left_2403 __string_eq_right_2404) : bool)
 
 let shouldEmitNeutralStaticFunctionBody = fun fullName fn -> (try let fnName = (HxFunctionDecl.getName (Obj.magic fn) : string) in (
   ignore (if hasFunctionMetadata (Obj.magic fn) ("macro" : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_1485 = fullName in isCompileTimeMacroApi __call_arg_0_1485 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_1486 = fullName in isUpstreamUnitMacroHelper __call_arg_0_1486 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  ignore (if let __call_arg_0_1487 = fullName in let __call_arg_1_1488 = fnName in isUpstreamUnitCompileTimeMacroHelper __call_arg_0_1487 __call_arg_1_1488 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  (let __string_eq_left_1489 = fullName in let __string_eq_right_1490 = "Macro" in HxString.equals __string_eq_left_1489 __string_eq_right_1490) && (let __call_arg_0_1491 = fnName in isCompileTimeMacroFallback __call_arg_0_1491)
+  ignore (if let __call_arg_0_2246 = fullName in isCompileTimeMacroApi __call_arg_0_2246 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_2247 = fullName in isUpstreamUnitMacroHelper __call_arg_0_2247 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if let __call_arg_0_2248 = fullName in let __call_arg_1_2249 = fnName in isUpstreamUnitCompileTimeMacroHelper __call_arg_0_2248 __call_arg_1_2249 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  (let __string_eq_left_2250 = fullName in let __string_eq_right_2251 = "Macro" in HxString.equals __string_eq_left_2250 __string_eq_right_2251) && (let __call_arg_0_2252 = fnName in isCompileTimeMacroFallback __call_arg_0_2252)
 ) with
-  | HxRuntime.Hx_return __ret_1492 -> (Obj.obj __ret_1492 : bool) : bool)
+  | HxRuntime.Hx_return __ret_2253 -> (Obj.obj __ret_2253 : bool) : bool)
 
-let emitStaticFunctions = fun writer unit classRefs staticRefs -> ignore (let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) ()) in while !_g < HxArray.length _g1 do try ignore (let functionProjection = Obj.magic (let __array_read_receiver_401 = _g1 in let __array_read_index_402 = !_g in HxArray.get (Obj.magic __array_read_receiver_401) __array_read_index_402) in (
-  ignore (let __old_403 = !_g in let __new_404 = HxInt.add __old_403 1 in (
-    ignore (_g := __new_404);
-    __new_404
+let emitStaticFunctions = fun writer unit classRefs staticRefs -> ignore (let _g = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) ()) in while !_g < HxArray.length _g1 do try ignore (let functionProjection = Obj.magic (let __array_read_receiver_424 = _g1 in let __array_read_index_425 = !_g in HxArray.get (Obj.magic __array_read_receiver_424) __array_read_index_425) in (
+  ignore (let __old_426 = !_g in let __new_427 = HxInt.add __old_426 1 in (
+    ignore (_g := __new_427);
+    __new_427
   ));
   let fn = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic functionProjection) ()) in (
-    ignore (if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) || (let __string_eq_left_405 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_406 = "__init__" in HxString.equals __string_eq_left_405 __string_eq_right_406) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-    let fnScope = Obj.magic (Backend_js_JsFunctionScope.create (Obj.magic classRefs) (Obj.magic staticRefs) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic functionProjection) ())) (Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic functionProjection) ())) (Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic functionProjection)) (Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse functionProjection a0))) in (
+    ignore (if not (HxFunctionDecl.getIsStatic (Obj.magic fn)) || (let __string_eq_left_428 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_429 = "__init__" in HxString.equals __string_eq_left_428 __string_eq_right_429) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+    let fnScope = Obj.magic (let __ctor_arg_0_430 = Obj.magic classRefs in let __ctor_arg_1_431 = Obj.magic staticRefs in let __ctor_arg_2_432 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_433 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic functionProjection) ()) in let __ctor_arg_4_434 = Obj.magic (TypedBackendFunctionProjection.getFieldReadCatalog (Obj.magic functionProjection) ()) in let __ctor_arg_5_435 = Backend_js_JsRuntimeTypePlan.forFunction (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes"))) (Obj.magic functionProjection) in let __ctor_arg_6_436 = Obj.repr (fun a0 -> TypedBackendFunctionProjection.findMethodUse functionProjection a0) in Backend_js_JsFunctionScope.create __ctor_arg_0_430 __ctor_arg_1_431 __ctor_arg_2_432 __ctor_arg_3_433 __ctor_arg_4_434 __ctor_arg_5_435 __ctor_arg_6_436) in (
       ignore (Backend_js_JsFunctionScope.setControlProjection (Obj.magic fnScope) (Obj.magic functionProjection));
       ignore (Backend_js_JsFunctionScope.setAbstractPlan (Obj.magic fnScope) (Obj.magic (Obj.obj (HxAnon.get unit "abstractValues"))));
       ignore (Backend_js_JsFunctionScope.setEnumDeclarations (Obj.magic fnScope) (Obj.obj (HxAnon.get unit "enumDeclarations") : _ -> _));
-      let args = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let params = Obj.magic (declareFunctionParams (Obj.magic args) (Obj.magic fnScope)) in let suffix = let __call_arg_0_407 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_407 in (
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_408 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_409 = HxString.toStdString suffix in let __string_part_410 = " = function(" in let __string_part_411 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_412 = ") {" in (((__string_part_408 ^ __string_part_409) ^ __string_part_410) ^ __string_part_411) ^ __string_part_412 : string));
+      let args = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let params = Obj.magic (declareFunctionParams (Obj.magic args) (Obj.magic fnScope)) in let suffix = let __call_arg_0_437 = HxFunctionDecl.getName (Obj.magic fn) in Backend_js_JsNameMangler.propertySuffix __call_arg_0_437 in (
+        ignore (let __call_arg_0_443 = Obj.magic writer in let __call_arg_1_444 = (let __string_part_438 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_439 = HxString.toStdString suffix in let __string_part_440 = " = function(" in let __string_part_441 = HxString.toStdString (HxArray.join params ", " (HxString.toStdString)) in let __string_part_442 = ") {" in (((__string_part_438 ^ __string_part_439) ^ __string_part_440) ^ __string_part_441) ^ __string_part_442 : string) in Backend_js_JsWriter.writeln __call_arg_0_443 __call_arg_1_444);
         ignore (Backend_js_JsWriter.pushIndent (Obj.magic writer) ());
         ignore (emitDefaultArgGuards (Obj.magic writer) (Obj.magic args) (Obj.magic params) (Obj.magic fnScope));
         ignore (if emitKnownStaticFunctionBody (Obj.magic writer) (Obj.obj (HxAnon.get unit "fullName") : string) (HxFunctionDecl.getName (Obj.magic fn) : string) (Obj.magic params) then ignore () else ignore (if shouldEmitNeutralStaticFunctionBody (Obj.obj (HxAnon.get unit "fullName") : string) (Obj.magic fn) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else ignore (try ignore (Backend_js_JsStmtEmitter.emitFunctionBody (Obj.magic writer) (Obj.magic (HxFunctionDecl.getBody (Obj.magic fn))) (Obj.magic fnScope)) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_425 -> Stdlib.raise (HxRuntime.Hx_return __ret_425)
+          | HxRuntime.Hx_return __ret_457 -> Stdlib.raise (HxRuntime.Hx_return __ret_457)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_426, __exn_tags_427) -> let __exn_is_value_exn_428 = HxRuntime.tags_has __exn_tags_427 "haxe.ValueException" in let __exn_unwrapped_v_429 = if __exn_is_value_exn_428 then (Obj.obj __exn_v_426 : Haxe_ValueException.t).value else __exn_v_426 in let __exn_unwrapped_tags_430 = if __exn_is_value_exn_428 then HxType.tags_for_value __exn_unwrapped_v_429 else __exn_tags_427 in if HxRuntime.tags_has __exn_unwrapped_tags_430 "String" then let e = (Obj.obj __exn_unwrapped_v_429 : string) in (
+          | HxRuntime.Hx_exception (__exn_v_458, __exn_tags_459) -> let __exn_is_value_exn_460 = HxRuntime.tags_has __exn_tags_459 "haxe.ValueException" in let __exn_unwrapped_v_461 = if __exn_is_value_exn_460 then (Obj.obj __exn_v_458 : Haxe_ValueException.t).value else __exn_v_458 in let __exn_unwrapped_tags_462 = if __exn_is_value_exn_460 then HxType.tags_for_value __exn_unwrapped_v_461 else __exn_tags_459 in if HxRuntime.tags_has __exn_unwrapped_tags_462 "String" then let e = (Obj.obj __exn_unwrapped_v_461 : string) in (
             ignore e;
-            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) (e : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_413 = HxString.toStdString e in let __string_part_414 = " in " in let __string_part_415 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_416 = "." in let __string_part_417 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_418 = " (static function body)" in ((((__string_part_413 ^ __string_part_414) ^ __string_part_415) ^ __string_part_416) ^ __string_part_417) ^ __string_part_418)) ["Dynamic"])
-          ) else if true then let error = (if HxRuntime.tags_has __exn_tags_427 "haxe.Exception" then Obj.obj __exn_v_426 else Obj.magic (Haxe_ValueException.create __exn_v_426 (Obj.magic (HxRuntime.hx_null)) __exn_v_426) : Haxe_Exception.t) in (
+            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) (e : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_445 = HxString.toStdString e in let __string_part_446 = " in " in let __string_part_447 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_448 = "." in let __string_part_449 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_450 = " (static function body)" in ((((__string_part_445 ^ __string_part_446) ^ __string_part_447) ^ __string_part_448) ^ __string_part_449) ^ __string_part_450)) ["Dynamic"])
+          ) else if true then let error = (if HxRuntime.tags_has __exn_tags_459 "haxe.Exception" then Obj.obj __exn_v_458 else Obj.magic (Haxe_ValueException.create __exn_v_458 (Obj.magic (HxRuntime.hx_null)) __exn_v_458) : Haxe_Exception.t) in (
             ignore error;
-            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_419 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_420 = " in " in let __string_part_421 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_422 = "." in let __string_part_423 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_424 = " (static function body)" in ((((__string_part_419 ^ __string_part_420) ^ __string_part_421) ^ __string_part_422) ^ __string_part_423) ^ __string_part_424)) ["Dynamic"])
-          ) else HxRuntime.hx_throw_typed __exn_v_426 __exn_tags_427
-          | __exn_431 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_431) : string) in (
+            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_451 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_452 = " in " in let __string_part_453 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_454 = "." in let __string_part_455 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_456 = " (static function body)" in ((((__string_part_451 ^ __string_part_452) ^ __string_part_453) ^ __string_part_454) ^ __string_part_455) ^ __string_part_456)) ["Dynamic"])
+          ) else HxRuntime.hx_throw_typed __exn_v_458 __exn_tags_459
+          | __exn_463 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let e = (Obj.obj (Obj.repr __exn_463) : string) in (
             ignore e;
-            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) (e : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_413 = HxString.toStdString e in let __string_part_414 = " in " in let __string_part_415 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_416 = "." in let __string_part_417 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_418 = " (static function body)" in ((((__string_part_413 ^ __string_part_414) ^ __string_part_415) ^ __string_part_416) ^ __string_part_417) ^ __string_part_418)) ["Dynamic"])
-          ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_431) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_431) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_431)) : Haxe_Exception.t) in (
+            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) (e : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_445 = HxString.toStdString e in let __string_part_446 = " in " in let __string_part_447 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_448 = "." in let __string_part_449 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_450 = " (static function body)" in ((((__string_part_445 ^ __string_part_446) ^ __string_part_447) ^ __string_part_448) ^ __string_part_449) ^ __string_part_450)) ["Dynamic"])
+          ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_463) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_463) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_463)) : Haxe_Exception.t) in (
             ignore error;
-            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_419 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_420 = " in " in let __string_part_421 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_422 = "." in let __string_part_423 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_424 = " (static function body)" in ((((__string_part_419 ^ __string_part_420) ^ __string_part_421) ^ __string_part_422) ^ __string_part_423) ^ __string_part_424)) ["Dynamic"])
-          ) else Stdlib.raise (__exn_431))));
+            ignore (if allowStaticBodyFallback unit (HxFunctionDecl.getName (Obj.magic fn) : string) ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () : string) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("return null;" : string)) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_451 = HxString.toStdString ((Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) ()) in let __string_part_452 = " in " in let __string_part_453 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_454 = "." in let __string_part_455 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic fn)) in let __string_part_456 = " (static function body)" in ((((__string_part_451 ^ __string_part_452) ^ __string_part_453) ^ __string_part_454) ^ __string_part_455) ^ __string_part_456)) ["Dynamic"])
+          ) else Stdlib.raise (__exn_463))));
         ignore (Backend_js_JsWriter.popIndent (Obj.magic writer) ());
         ignore (Backend_js_JsWriter.writeln (Obj.magic writer) ("};" : string));
         let exposePath = ref (exposePathForFunction (Obj.obj (HxAnon.get unit "fullName") : string) (Obj.magic fn) : string) in (
-          ignore (if !exposePath == Obj.magic (HxRuntime.hx_null) && HxRuntime.unbox_bool_or_obj (HxAnon.get unit "exposeToplevelMain") && (let __string_eq_left_432 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_433 = "main" in HxString.equals __string_eq_left_432 __string_eq_right_433) then ignore (let __assign_434 = Obj.magic (let __string_part_435 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_436 = ".main" in __string_part_435 ^ __string_part_436 : string) in (
-            exposePath := __assign_434;
-            __assign_434
+          ignore (if !exposePath == Obj.magic (HxRuntime.hx_null) && HxRuntime.unbox_bool_or_obj (HxAnon.get unit "exposeToplevelMain") && (let __string_eq_left_464 = HxFunctionDecl.getName (Obj.magic fn) in let __string_eq_right_465 = "main" in HxString.equals __string_eq_left_464 __string_eq_right_465) then ignore (let __assign_466 = Obj.magic (let __string_part_467 = HxString.toStdString (Obj.obj (HxAnon.get unit "fullName")) in let __string_part_468 = ".main" in __string_part_467 ^ __string_part_468 : string) in (
+            exposePath := __assign_466;
+            __assign_466
           )) else ());
-          if !exposePath != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_438 = "__hx_export_path(" in let __string_part_439 = HxString.toStdString (let __call_arg_0_437 = !exposePath in Backend_js_JsNameMangler.quoteString __call_arg_0_437) in let __string_part_440 = ", " in let __string_part_441 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_442 = HxString.toStdString suffix in let __string_part_443 = ");" in ((((__string_part_438 ^ __string_part_439) ^ __string_part_440) ^ __string_part_441) ^ __string_part_442) ^ __string_part_443 : string)) else ()
+          if !exposePath != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_476 = Obj.magic writer in let __call_arg_1_477 = (let __string_part_470 = "__hx_export_path(" in let __string_part_471 = HxString.toStdString (let __call_arg_0_469 = !exposePath in Backend_js_JsNameMangler.quoteString __call_arg_0_469) in let __string_part_472 = ", " in let __string_part_473 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_474 = HxString.toStdString suffix in let __string_part_475 = ");" in ((((__string_part_470 ^ __string_part_471) ^ __string_part_472) ^ __string_part_473) ^ __string_part_474) ^ __string_part_475 : string) in Backend_js_JsWriter.writeln __call_arg_0_476 __call_arg_1_477) else ()
         )
       )
     )
@@ -4025,35 +4025,35 @@ let emitStaticFunctions = fun writer unit classRefs staticRefs -> ignore (let _g
 let emitClass = fun writer unit classRefs simpleNameRefs -> ignore (try ignore ((
   ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get unit "usesHostPath") then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (if Obj.obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "enumConstructors") != Obj.magic (HxRuntime.hx_null) then (
-    ignore (Backend_js_JsEnumDeclaration.emit (Obj.magic writer) (let __anon_286 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_286 "constructors" (Obj.repr (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "enumConstructors"))));
-      ignore (HxAnon.set __anon_286 "reference" (Obj.repr (Obj.obj (HxAnon.get unit "jsRef"))));
-      ignore (HxAnon.set __anon_286 "runtimeName" (Obj.repr (Obj.obj (HxAnon.get unit "fullName"))));
-      __anon_286
+    ignore (Backend_js_JsEnumDeclaration.emit (Obj.magic writer) (let __anon_293 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_293 "constructors" (Obj.repr (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get unit "receiverPlan")) "enumConstructors"))));
+      ignore (HxAnon.set __anon_293 "reference" (Obj.repr (Obj.obj (HxAnon.get unit "jsRef"))));
+      ignore (HxAnon.set __anon_293 "runtimeName" (Obj.repr (Obj.obj (HxAnon.get unit "fullName"))));
+      __anon_293
     )));
     Stdlib.raise (HxRuntime.Hx_return_void)
   ) else ());
   let nodeRequireRef = (Backend_js_JsBuiltinExternBinding.nativeJsNodeRequireExternRef (Obj.obj (HxAnon.get unit "fullName") : string) : string) in let browserRef = (Backend_js_JsBuiltinExternBinding.nativeJsBrowserExternRef (Obj.obj (HxAnon.get unit "fullName") : string) : string) in (
-    ignore (if nodeRequireRef != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_287 = "var " in let __string_part_288 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_289 = " = " in let __string_part_290 = HxString.toStdString nodeRequireRef in let __string_part_291 = ";" in (((__string_part_287 ^ __string_part_288) ^ __string_part_289) ^ __string_part_290) ^ __string_part_291 : string)) else ignore (if browserRef != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_292 = "var " in let __string_part_293 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_294 = " = " in let __string_part_295 = HxString.toStdString browserRef in let __string_part_296 = ";" in (((__string_part_292 ^ __string_part_293) ^ __string_part_294) ^ __string_part_295) ^ __string_part_296 : string)) else ignore (let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let tempBool = fullName != HxString.hx_null_string && (let __call_arg_0_297 = fullName in let __call_arg_1_298 = "js.lib." in StringTools.startsWith __call_arg_0_297 __call_arg_1_298) || fullName != HxString.hx_null_string && (let __call_arg_0_299 = fullName in let __call_arg_1_300 = "js.html." in StringTools.startsWith __call_arg_0_299 __call_arg_1_300) in if tempBool then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_301 = "var " in let __string_part_302 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_303 = " = " in let __string_part_304 = HxString.toStdString (Backend_js_JsBuiltinExternBinding.nativeJsGlobalExternRef (Obj.obj (HxAnon.get unit "fullName") : string)) in let __string_part_305 = ";" in (((__string_part_301 ^ __string_part_302) ^ __string_part_303) ^ __string_part_304) ^ __string_part_305 : string)) else ignore (if let __string_eq_left_306 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_307 = "haxe.ds.Vector" in HxString.equals __string_eq_left_306 __string_eq_right_307 then ignore (emitVectorConstructor (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ignore (if let __string_eq_left_308 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_309 = "EReg" in HxString.equals __string_eq_left_308 __string_eq_right_309 then ignore (emitERegConstructor (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ignore (emitPlainClassConstructor (Obj.magic writer) unit (Obj.magic classRefs)))))));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_311 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_312 = ".__hx_name = " in let __string_part_313 = HxString.toStdString (let __call_arg_0_310 = Obj.obj (HxAnon.get unit "fullName") in Backend_js_JsNameMangler.quoteString __call_arg_0_310) in let __string_part_314 = ";" in ((__string_part_311 ^ __string_part_312) ^ __string_part_313) ^ __string_part_314 : string));
-    ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_316 = "__hx_classes[" in let __string_part_317 = HxString.toStdString (let __call_arg_0_315 = Obj.obj (HxAnon.get unit "fullName") in Backend_js_JsNameMangler.quoteString __call_arg_0_315) in let __string_part_318 = "] = " in let __string_part_319 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_320 = ";" in (((__string_part_316 ^ __string_part_317) ^ __string_part_318) ^ __string_part_319) ^ __string_part_320 : string));
-    let simple = let __call_arg_0_321 = Obj.obj (HxAnon.get unit "fullName") in simpleName __call_arg_0_321 in (
-      ignore (if let __string_eq_left_322 = HxMap.get_string (Obj.magic simpleNameRefs) (simple : string) in let __string_eq_right_323 = Obj.obj (HxAnon.get unit "jsRef") in HxString.equals __string_eq_left_322 __string_eq_right_323 then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_325 = "__hx_classes[" in let __string_part_326 = HxString.toStdString (let __call_arg_0_324 = simple in Backend_js_JsNameMangler.quoteString __call_arg_0_324) in let __string_part_327 = "] = " in let __string_part_328 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_329 = ";" in (((__string_part_325 ^ __string_part_326) ^ __string_part_327) ^ __string_part_328) ^ __string_part_329 : string)) else ());
+    ignore (if nodeRequireRef != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_299 = Obj.magic writer in let __call_arg_1_300 = (let __string_part_294 = "var " in let __string_part_295 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_296 = " = " in let __string_part_297 = HxString.toStdString nodeRequireRef in let __string_part_298 = ";" in (((__string_part_294 ^ __string_part_295) ^ __string_part_296) ^ __string_part_297) ^ __string_part_298 : string) in Backend_js_JsWriter.writeln __call_arg_0_299 __call_arg_1_300) else ignore (if browserRef != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_306 = Obj.magic writer in let __call_arg_1_307 = (let __string_part_301 = "var " in let __string_part_302 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_303 = " = " in let __string_part_304 = HxString.toStdString browserRef in let __string_part_305 = ";" in (((__string_part_301 ^ __string_part_302) ^ __string_part_303) ^ __string_part_304) ^ __string_part_305 : string) in Backend_js_JsWriter.writeln __call_arg_0_306 __call_arg_1_307) else ignore (let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let tempBool = fullName != HxString.hx_null_string && (let __call_arg_0_308 = fullName in let __call_arg_1_309 = "js.lib." in StringTools.startsWith __call_arg_0_308 __call_arg_1_309) || fullName != HxString.hx_null_string && (let __call_arg_0_310 = fullName in let __call_arg_1_311 = "js.html." in StringTools.startsWith __call_arg_0_310 __call_arg_1_311) in if tempBool then ignore (let __call_arg_0_317 = Obj.magic writer in let __call_arg_1_318 = (let __string_part_312 = "var " in let __string_part_313 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_314 = " = " in let __string_part_315 = HxString.toStdString (Backend_js_JsBuiltinExternBinding.nativeJsGlobalExternRef (Obj.obj (HxAnon.get unit "fullName") : string)) in let __string_part_316 = ";" in (((__string_part_312 ^ __string_part_313) ^ __string_part_314) ^ __string_part_315) ^ __string_part_316 : string) in Backend_js_JsWriter.writeln __call_arg_0_317 __call_arg_1_318) else ignore (if let __string_eq_left_319 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_320 = "haxe.ds.Vector" in HxString.equals __string_eq_left_319 __string_eq_right_320 then ignore (emitVectorConstructor (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ignore (if let __string_eq_left_321 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_322 = "EReg" in HxString.equals __string_eq_left_321 __string_eq_right_322 then ignore (emitERegConstructor (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ignore (emitPlainClassConstructor (Obj.magic writer) unit (Obj.magic classRefs)))))));
+    ignore (let __call_arg_0_328 = Obj.magic writer in let __call_arg_1_329 = (let __string_part_324 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_325 = ".__hx_name = " in let __string_part_326 = HxString.toStdString (let __call_arg_0_323 = Obj.obj (HxAnon.get unit "fullName") in Backend_js_JsNameMangler.quoteString __call_arg_0_323) in let __string_part_327 = ";" in ((__string_part_324 ^ __string_part_325) ^ __string_part_326) ^ __string_part_327 : string) in Backend_js_JsWriter.writeln __call_arg_0_328 __call_arg_1_329);
+    ignore (let __call_arg_0_336 = Obj.magic writer in let __call_arg_1_337 = (let __string_part_331 = "__hx_classes[" in let __string_part_332 = HxString.toStdString (let __call_arg_0_330 = Obj.obj (HxAnon.get unit "fullName") in Backend_js_JsNameMangler.quoteString __call_arg_0_330) in let __string_part_333 = "] = " in let __string_part_334 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_335 = ";" in (((__string_part_331 ^ __string_part_332) ^ __string_part_333) ^ __string_part_334) ^ __string_part_335 : string) in Backend_js_JsWriter.writeln __call_arg_0_336 __call_arg_1_337);
+    let simple = let __call_arg_0_338 = Obj.obj (HxAnon.get unit "fullName") in simpleName __call_arg_0_338 in (
+      ignore (if let __string_eq_left_339 = HxMap.get_string (Obj.magic simpleNameRefs) (simple : string) in let __string_eq_right_340 = Obj.obj (HxAnon.get unit "jsRef") in HxString.equals __string_eq_left_339 __string_eq_right_340 then ignore (let __call_arg_0_347 = Obj.magic writer in let __call_arg_1_348 = (let __string_part_342 = "__hx_classes[" in let __string_part_343 = HxString.toStdString (let __call_arg_0_341 = simple in Backend_js_JsNameMangler.quoteString __call_arg_0_341) in let __string_part_344 = "] = " in let __string_part_345 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_346 = ";" in (((__string_part_342 ^ __string_part_343) ^ __string_part_344) ^ __string_part_345) ^ __string_part_346 : string) in Backend_js_JsWriter.writeln __call_arg_0_347 __call_arg_1_348) else ());
       let tempShortCircuit = ref (false : bool) in (
-        ignore (if nodeRequireRef != Obj.magic (HxRuntime.hx_null) || browserRef != Obj.magic (HxRuntime.hx_null) then let __assign_330 = true in (
-          tempShortCircuit := __assign_330;
-          __assign_330
-        ) else let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let __assign_331 = fullName != HxString.hx_null_string && (let __call_arg_0_332 = fullName in let __call_arg_1_333 = "js.lib." in StringTools.startsWith __call_arg_0_332 __call_arg_1_333) || fullName != HxString.hx_null_string && (let __call_arg_0_334 = fullName in let __call_arg_1_335 = "js.html." in StringTools.startsWith __call_arg_0_334 __call_arg_1_335) in (
-          tempShortCircuit := __assign_331;
-          __assign_331
+        ignore (if nodeRequireRef != Obj.magic (HxRuntime.hx_null) || browserRef != Obj.magic (HxRuntime.hx_null) then let __assign_349 = true in (
+          tempShortCircuit := __assign_349;
+          __assign_349
+        ) else let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in let __assign_350 = fullName != HxString.hx_null_string && (let __call_arg_0_351 = fullName in let __call_arg_1_352 = "js.lib." in StringTools.startsWith __call_arg_0_351 __call_arg_1_352) || fullName != HxString.hx_null_string && (let __call_arg_0_353 = fullName in let __call_arg_1_354 = "js.html." in StringTools.startsWith __call_arg_0_353 __call_arg_1_354) in (
+          tempShortCircuit := __assign_350;
+          __assign_350
         ));
         ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return_void) else ());
         ignore (emitPrototypeInheritance (Obj.magic writer) unit (Obj.magic classRefs));
-        ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_336 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_337 = ".prototype.__class__ = " in let __string_part_338 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_339 = ";" in ((__string_part_336 ^ __string_part_337) ^ __string_part_338) ^ __string_part_339 : string));
-        ignore (if let __string_eq_left_340 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_341 = "EReg" in HxString.equals __string_eq_left_340 __string_eq_right_341 then ignore (emitERegPrototypeRuntime (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ());
+        ignore (let __call_arg_0_359 = Obj.magic writer in let __call_arg_1_360 = (let __string_part_355 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_356 = ".prototype.__class__ = " in let __string_part_357 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_358 = ";" in ((__string_part_355 ^ __string_part_356) ^ __string_part_357) ^ __string_part_358 : string) in Backend_js_JsWriter.writeln __call_arg_0_359 __call_arg_1_360);
+        ignore (if let __string_eq_left_361 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_362 = "EReg" in HxString.equals __string_eq_left_361 __string_eq_right_362 then ignore (emitERegPrototypeRuntime (Obj.magic writer) (Obj.obj (HxAnon.get unit "jsRef") : string)) else ());
         let staticRefs = Obj.magic (staticMemberRefs unit) in (
           ignore (emitStaticFunctions (Obj.magic writer) unit (Obj.magic classRefs) (Obj.magic staticRefs));
-          if (let __string_eq_left_342 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_343 = "EReg" in not (HxString.equals __string_eq_left_342 __string_eq_right_343)) && not (let __call_arg_0_344 = Obj.obj (HxAnon.get unit "fullName") in shouldSkipInstancePrototypeEmission __call_arg_0_344) then ignore (emitPlainClassPrototypeMethods (Obj.magic writer) unit (Obj.magic classRefs)) else ()
+          if (let __string_eq_left_363 = Obj.obj (HxAnon.get unit "fullName") in let __string_eq_right_364 = "EReg" in not (HxString.equals __string_eq_left_363 __string_eq_right_364)) && not (let __call_arg_0_365 = Obj.obj (HxAnon.get unit "fullName") in shouldSkipInstancePrototypeEmission __call_arg_0_365) then ignore (emitPlainClassPrototypeMethods (Obj.magic writer) unit (Obj.magic classRefs)) else ()
         )
       )
     )
@@ -4062,18 +4062,18 @@ let emitClass = fun writer unit classRefs simpleNameRefs -> ignore (try ignore (
   | HxRuntime.Hx_return_void -> ())
 
 let resolveMainRef = fun main bySimpleName byFullName -> (try (
-  ignore (if main == HxString.hx_null_string || (let __string_receiver_1644 = main in HxString.length __string_receiver_1644) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if main == HxString.hx_null_string || (let __string_receiver_2405 = main in HxString.length __string_receiver_2405) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let direct = (HxMap.get_string (Obj.magic byFullName) (main : string) : string) in (
     ignore (if direct != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr direct)) else ());
-    let parts = Obj.magic (let __string_receiver_1645 = main in let __string_argument_0_1646 = "." in HxString.split __string_receiver_1645 __string_argument_0_1646) in (
+    let parts = Obj.magic (let __string_receiver_2406 = main in let __string_argument_0_2407 = "." in HxString.split __string_receiver_2406 __string_argument_0_2407) in (
       ignore (if HxArray.length parts = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-      let key = (let __array_read_receiver_1647 = parts in let __array_read_index_1648 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_1647) __array_read_index_1648 : string) in let tempResult = (HxMap.get_string (Obj.magic bySimpleName) (key : string) : string) in tempResult
+      let key = (let __array_read_receiver_2408 = parts in let __array_read_index_2409 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_2408) __array_read_index_2409 : string) in let tempResult = (HxMap.get_string (Obj.magic bySimpleName) (key : string) : string) in tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1649 -> (Obj.obj __ret_1649 : string) : string)
+  | HxRuntime.Hx_return __ret_2410 -> (Obj.obj __ret_2410 : string) : string)
 
-let placeholderSourceMap = fun (outputPath : string) -> (let __string_part_1652 = "{\"version\":3,\"file\":" in let __string_part_1653 = HxString.toStdString (let __call_arg_0_1650 = let __call_arg_0_1651 = outputPath in Haxe_io_Path.withoutDirectory __call_arg_0_1651 in Backend_js_JsNameMangler.quoteString __call_arg_0_1650) in let __string_part_1654 = ",\"sources\":[],\"names\":[],\"mappings\":\"\"}" in (__string_part_1652 ^ __string_part_1653) ^ __string_part_1654 : string)
+let placeholderSourceMap = fun (outputPath : string) -> (let __string_part_2413 = "{\"version\":3,\"file\":" in let __string_part_2414 = HxString.toStdString (let __call_arg_0_2411 = let __call_arg_0_2412 = outputPath in Haxe_io_Path.withoutDirectory __call_arg_0_2412 in Backend_js_JsNameMangler.quoteString __call_arg_0_2411) in let __string_part_2415 = ",\"sources\":[],\"names\":[],\"mappings\":\"\"}" in (__string_part_2413 ^ __string_part_2414) ^ __string_part_2415 : string)
 
 let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Backend_BackendContext.t) -> (
   ignore self;
@@ -4136,51 +4136,51 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
                   ignore (_g := __new_29);
                   __new_29
                 ));
-                if Obj.obj (HxAnon.get unit "externRef") == Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get unit "interfaceRefs")) > 0 then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_30 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_31 = ".__hx_interfaces = [" in let __string_part_32 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get unit "interfaceRefs")) ", " (HxString.toStdString)) in let __string_part_33 = "];" in ((__string_part_30 ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 : string)) else ()
+                if Obj.obj (HxAnon.get unit "externRef") == Obj.magic (HxRuntime.hx_null) && HxArray.length (Obj.obj (HxAnon.get unit "interfaceRefs")) > 0 then ignore (let __call_arg_0_34 = Obj.magic writer in let __call_arg_1_35 = (let __string_part_30 = HxString.toStdString (Obj.obj (HxAnon.get unit "jsRef")) in let __string_part_31 = ".__hx_interfaces = [" in let __string_part_32 = HxString.toStdString (HxArray.join (Obj.obj (HxAnon.get unit "interfaceRefs")) ", " (HxString.toStdString)) in let __string_part_33 = "];" in ((__string_part_30 ^ __string_part_31) ^ __string_part_32) ^ __string_part_33 : string) in Backend_js_JsWriter.writeln __call_arg_0_34 __call_arg_1_35) else ()
               )) done);
               let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get classes "units")) in (
-                ignore (while !_g < HxArray.length _g1 do ignore (let unit = let __array_read_receiver_34 = _g1 in let __array_read_index_35 = !_g in HxArray.get (Obj.magic __array_read_receiver_34) __array_read_index_35 in (
-                  ignore (let __old_36 = !_g in let __new_37 = HxInt.add __old_36 1 in (
-                    ignore (_g := __new_37);
-                    __new_37
+                ignore (while !_g < HxArray.length _g1 do ignore (let unit = let __array_read_receiver_36 = _g1 in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 in (
+                  ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
+                    ignore (_g := __new_39);
+                    __new_39
                   ));
                   let tempShortCircuit1 = ref (false : bool) in (
                     ignore (if not (HxRuntime.unbox_bool_or_obj (HxAnon.get unit "usesHostPath")) && Obj.obj (HxAnon.get unit "externRef") == Obj.magic (HxRuntime.hx_null) && Backend_js_JsBuiltinExternBinding.nativeJsNodeRequireExternRef (Obj.obj (HxAnon.get unit "fullName") : string) == Obj.magic (HxRuntime.hx_null) && Backend_js_JsBuiltinExternBinding.nativeJsBrowserExternRef (Obj.obj (HxAnon.get unit "fullName") : string) == Obj.magic (HxRuntime.hx_null) then let tempBool = ref (false : bool) in let fullName = (Obj.obj (HxAnon.get unit "fullName") : string) in (
-                      ignore (let __assign_38 = fullName != HxString.hx_null_string && (let __call_arg_0_39 = fullName in let __call_arg_1_40 = "js.lib." in StringTools.startsWith __call_arg_0_39 __call_arg_1_40) || fullName != HxString.hx_null_string && (let __call_arg_0_41 = fullName in let __call_arg_1_42 = "js.html." in StringTools.startsWith __call_arg_0_41 __call_arg_1_42) in (
-                        tempBool := __assign_38;
-                        __assign_38
+                      ignore (let __assign_40 = fullName != HxString.hx_null_string && (let __call_arg_0_41 = fullName in let __call_arg_1_42 = "js.lib." in StringTools.startsWith __call_arg_0_41 __call_arg_1_42) || fullName != HxString.hx_null_string && (let __call_arg_0_43 = fullName in let __call_arg_1_44 = "js.html." in StringTools.startsWith __call_arg_0_43 __call_arg_1_44) in (
+                        tempBool := __assign_40;
+                        __assign_40
                       ));
-                      let __assign_43 = not (!tempBool) in (
-                        tempShortCircuit1 := __assign_43;
-                        __assign_43
+                      let __assign_45 = not (!tempBool) in (
+                        tempShortCircuit1 := __assign_45;
+                        __assign_45
                       )
-                    ) else let __assign_44 = false in (
-                      tempShortCircuit1 := __assign_44;
-                      __assign_44
+                    ) else let __assign_46 = false in (
+                      tempShortCircuit1 := __assign_46;
+                      __assign_46
                     ));
                     if !tempShortCircuit1 then ignore (Backend_js_JsClassInitialization.emit (Obj.magic writer) (Obj.magic (Obj.obj (HxAnon.get unit "projection"))) (Obj.magic classRefs) (Obj.magic (staticMemberRefs unit)) (Obj.magic (Obj.obj (HxAnon.get unit "runtimeTypes")))) else ()
                   )
                 )) done);
                 let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get classes "units")) in (
-                  ignore (while !_g < HxArray.length _g1 do ignore (let unit = let __array_read_receiver_45 = _g1 in let __array_read_index_46 = !_g in HxArray.get (Obj.magic __array_read_receiver_45) __array_read_index_46 in (
-                    ignore (let __old_47 = !_g in let __new_48 = HxInt.add __old_47 1 in (
-                      ignore (_g := __new_48);
-                      __new_48
+                  ignore (while !_g < HxArray.length _g1 do ignore (let unit = let __array_read_receiver_47 = _g1 in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48 in (
+                    ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
+                      ignore (_g := __new_50);
+                      __new_50
                     ));
                     emitClassInitialization (Obj.magic writer) unit (Obj.magic classRefs)
                   )) done);
                   let mainRef = (resolveMainRef ((Obj.magic context : Backend_BackendContext.t).mainModule : string) (Obj.magic (Obj.obj (HxAnon.get classes "bySimpleName"))) (Obj.magic (Obj.obj (HxAnon.get classes "byFullName"))) : string) in (
-                    ignore (if mainRef != Obj.magic (HxRuntime.hx_null) then ignore (Backend_js_JsWriter.writeln (Obj.magic writer) (let __string_part_50 = HxString.toStdString mainRef in let __string_part_51 = HxString.toStdString (let __call_arg_0_49 = "main" in Backend_js_JsNameMangler.propertySuffix __call_arg_0_49) in let __string_part_52 = "();" in (__string_part_50 ^ __string_part_51) ^ __string_part_52 : string)) else ());
+                    ignore (if mainRef != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_55 = Obj.magic writer in let __call_arg_1_56 = (let __string_part_52 = HxString.toStdString mainRef in let __string_part_53 = HxString.toStdString (let __call_arg_0_51 = "main" in Backend_js_JsNameMangler.propertySuffix __call_arg_0_51) in let __string_part_54 = "();" in (__string_part_52 ^ __string_part_53) ^ __string_part_54 : string) in Backend_js_JsWriter.writeln __call_arg_0_55 __call_arg_1_56) else ());
                     ignore (Backend_js_JsProgramBindings.close (Obj.magic writer) bindings jsClassic);
                     let content = (Backend_js_JsWriter.toString (Obj.magic writer) () : string) in (
                       ignore (HxFile.saveContent (outputPath : string) (content : string));
-                      let sourceMapPath = HxString.toStdString outputPath ^ ".map" in let content = let __call_arg_0_53 = outputPath in placeholderSourceMap __call_arg_0_53 in (
+                      let sourceMapPath = HxString.toStdString outputPath ^ ".map" in let content = let __call_arg_0_57 = outputPath in placeholderSourceMap __call_arg_0_57 in (
                         ignore (HxFile.saveContent (sourceMapPath : string) (content : string));
-                        Backend_EmitResult.create (outputPath : string) (Obj.magic (let __arr_54 = HxArray.create () in (
-                          ignore (HxArray.push __arr_54 (Backend_EmitArtifact.create ("entry_js" : string) (outputPath : string)));
-                          ignore (HxArray.push __arr_54 (Backend_EmitArtifact.create ("source_map" : string) (sourceMapPath : string)));
-                          __arr_54
-                        ))) false
+                        let __ctor_arg_0_59 = (outputPath : string) in let __ctor_arg_1_60 = Obj.magic (let __arr_58 = HxArray.create () in (
+                          ignore (HxArray.push __arr_58 (Backend_EmitArtifact.create ("entry_js" : string) (outputPath : string)));
+                          ignore (HxArray.push __arr_58 (Backend_EmitArtifact.create ("source_map" : string) (sourceMapPath : string)));
+                          __arr_58
+                        )) in let __ctor_arg_2_61 = false in Backend_EmitResult.create __ctor_arg_0_59 __ctor_arg_1_60 __ctor_arg_2_61
                       )
                     )
                   )
@@ -4195,7 +4195,7 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
 )
 
 let create = fun () -> let self = let __hx_method_class = HxType.instance_marker "backend.js.JsTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:7fb911d8325f0fdc51b2f85febc24c2fdb97515abdd621ef98495fbc6f0315b4" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:50897c340354e34cf8cc67ae0f2da9446d98f30f450e6a665f264b6949b13280" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 ) in (
   ignore ((
@@ -4206,6 +4206,6 @@ let create = fun () -> let self = let __hx_method_class = HxType.instance_marker
 )
 
 let __empty = fun () -> let __hx_method_class = HxType.instance_marker "backend.js.JsTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:7fb911d8325f0fdc51b2f85febc24c2fdb97515abdd621ef98495fbc6f0315b4" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:50897c340354e34cf8cc67ae0f2da9446d98f30f450e6a665f264b6949b13280" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 )
