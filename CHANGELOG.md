@@ -1,3 +1,35 @@
+# [0.54.0](https://github.com/fullofcaffeine/hxhx/compare/v0.53.2...v0.54.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* **hxhx:** accept Dynamic record enum payloads and convert array comprehension yields ([#417](https://github.com/fullofcaffeine/hxhx/issues/417)) ([51be949](https://github.com/fullofcaffeine/hxhx/commit/51be949ee3a92482e898f9ed1fedba8fb5db0a68))
+* **hxhx:** allow open non-policy value types in multiType selection and Map inference ([#418](https://github.com/fullofcaffeine/hxhx/issues/418)) ([849e8fd](https://github.com/fullofcaffeine/hxhx/commit/849e8fd55b21ce7757a7b1291e31b1bdd695133f))
+* **hxhx:** preserve negative-length String.substr semantics in Stage3 OCaml macro plugins ([#431](https://github.com/fullofcaffeine/hxhx/issues/431)) ([52555fa](https://github.com/fullofcaffeine/hxhx/commit/52555faeeedcf120d13be9cdfa69531ab7a613ca))
+* **hxhx:** refine unannotated generic-container field types from usages ([#419](https://github.com/fullofcaffeine/hxhx/issues/419)) ([24508e1](https://github.com/fullofcaffeine/hxhx/commit/24508e192a8e8d00faea41462d5e4a823bbe9705))
+* **hxhx:** reject Void->Dynamic overloads, type ECheckType Void, and refine captured null locals ([#430](https://github.com/fullofcaffeine/hxhx/issues/430)) ([8266770](https://github.com/fullofcaffeine/hxhx/commit/82667701c7d83ac4002993efa42f3afcb2efa0a6))
+* **hxhx:** support catchless try, postfix !, cast (e:T), and lowercase enum patterns ([#427](https://github.com/fullofcaffeine/hxhx/issues/427)) ([6bf685a](https://github.com/fullofcaffeine/hxhx/commit/6bf685a53d8f06543580126a6cfd486e66862f60))
+* **hxhx:** support regex/array const type params, optional/named arrow types, and $ct quotation splices ([#433](https://github.com/fullofcaffeine/hxhx/issues/433)) ([19eb98b](https://github.com/fullofcaffeine/hxhx/commit/19eb98bbe728e368531d25dc9ffa1693fc430f86))
+* **hxhx:** type macro class as TypeDefinition and preserve open object-literal terms in nested returns and member calls ([#416](https://github.com/fullofcaffeine/hxhx/issues/416)) ([a3cfcbb](https://github.com/fullofcaffeine/hxhx/commit/a3cfcbbea1743cf93e2e37eec4cea548ac0e142b))
+* **hxhx:** validate constrained typedef bounds and support PosInfos / @:op(a in b) ([#429](https://github.com/fullofcaffeine/hxhx/issues/429)) ([2b6117b](https://github.com/fullofcaffeine/hxhx/commit/2b6117b2c59bd56560ea5a75ad9d22119ea7d857)), closes [#412](https://github.com/fullofcaffeine/hxhx/issues/412)
+* **reflaxe.ocaml:** box nullable-underlying primitive abstracts via OcamlValueConversion ([#435](https://github.com/fullofcaffeine/hxhx/issues/435)) ([e68f2b0](https://github.com/fullofcaffeine/hxhx/commit/e68f2b02051c135ecb1b0c3a7bdaba9f9e5b2b4c))
+* **reflaxe.ocaml:** eliminate remaining <unsupported> Std.string fallbacks ([#423](https://github.com/fullofcaffeine/hxhx/issues/423)) ([9887e27](https://github.com/fullofcaffeine/hxhx/commit/9887e27da66e82cc3b11267d8084f962e8ff447d))
+* **reflaxe.ocaml:** fail closed on failed dune build/exec by default ([#426](https://github.com/fullofcaffeine/hxhx/issues/426)) ([cf0b5f0](https://github.com/fullofcaffeine/hxhx/commit/cf0b5f0348322b9581d8deb2e68d0431a10dc07b))
+* **reflaxe.ocaml:** register inherited toString stringifiers and dispatch Std.string safely ([#434](https://github.com/fullofcaffeine/hxhx/issues/434)) ([c59a341](https://github.com/fullofcaffeine/hxhx/commit/c59a341ae4d74e7a4e7885dec0fe2c24d0763a7f))
+
+
+### Features
+
+* **hxhx:** default Gate 1 Lite to native, build single macro plugin artifact, and add targeted probe ([#421](https://github.com/fullofcaffeine/hxhx/issues/421)) ([a9f0afe](https://github.com/fullofcaffeine/hxhx/commit/a9f0afe5c96a67e0a6a2d3914395db9f93fe9d26))
+* **hxhx:** exclude non-OCaml Stage3 backends under -D hxhx_stage0_ocaml_only ([#420](https://github.com/fullofcaffeine/hxhx/issues/420)) ([5d85ba0](https://github.com/fullofcaffeine/hxhx/commit/5d85ba026e349c76ebe31505971db778a9c072d5)), closes [#if](https://github.com/fullofcaffeine/hxhx/issues/if)
+* **hxhx:** support generic local functions through typing and native OCaml execution ([#415](https://github.com/fullofcaffeine/hxhx/issues/415)) ([f987796](https://github.com/fullofcaffeine/hxhx/commit/f9877966991dcaebb537e26da845cb2f1970276a))
+
+
+### Performance Improvements
+
+* **hxhx:** preserve incremental _build/, enable macro-plugin Dune cache, and guard probe StdTypes.hx ([#428](https://github.com/fullofcaffeine/hxhx/issues/428)) ([153734c](https://github.com/fullofcaffeine/hxhx/commit/153734c7bca7d99bbad30fb0e10ea1f95e94cd6b))
+* **reflaxe.ocaml:** accelerate macro/eval byte SHA-256 and expand OcamlSha256 across artifact, reuse, and lowered planners ([#425](https://github.com/fullofcaffeine/hxhx/issues/425)) ([53a8fbc](https://github.com/fullofcaffeine/hxhx/commit/53a8fbccec4cb991848953a978fe3d38a946cefa)), closes [#if](https://github.com/fullofcaffeine/hxhx/issues/if) [#if](https://github.com/fullofcaffeine/hxhx/issues/if) [hi#frequency](https://github.com/hi/issues/frequency) [#if](https://github.com/fullofcaffeine/hxhx/issues/if)
+
 ## [0.53.2](https://github.com/fullofcaffeine/hxhx/compare/v0.53.1...v0.53.2) (2026-12-17)
 
 

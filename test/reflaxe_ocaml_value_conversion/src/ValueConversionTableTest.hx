@@ -27,6 +27,9 @@ class ConversionBox {
 abstract ConversionList(Array<Int>) {}
 abstract ConversionInt(Int) from Int to Int {}
 abstract ConversionStr(String) from String to String {}
+abstract ConversionNullInt(Null<Int>) from Null<Int> to Null<Int> {}
+abstract ConversionNullFloat(Null<Float>) from Null<Float> to Null<Float> {}
+abstract ConversionNullBool(Null<Bool>) from Null<Bool> to Null<Bool> {}
 
 class ConversionHolder<T> {
 	public var value:T;
@@ -74,6 +77,9 @@ class ValueConversionTableTest {
 			{type: macro :Null<ConversionList>, expected: "NullableObjectReference"},
 			{type: macro :ConversionInt, expected: "NativePrimitive(int)"},
 			{type: macro :Null<ConversionInt>, expected: "NullablePrimitive(int)"},
+			{type: macro :ConversionNullInt, expected: "NullablePrimitive(int)"},
+			{type: macro :ConversionNullFloat, expected: "NullablePrimitive(float)"},
+			{type: macro :ConversionNullBool, expected: "NullablePrimitive(bool)"},
 			{type: macro :ConversionStr, expected: "ObjectReference"},
 			{type: macro :Null<ConversionStr>, expected: "NullableObjectReference"},
 			{type: macro :Map<String, Int>, expected: "ObjectReference"},
@@ -154,6 +160,14 @@ class ValueConversionTableTest {
 			{from: macro :Null<ConversionStr>, to: macro :ConversionStr, expected: "UnboxObj"},
 			{from: macro :Null<ConversionStr>, to: macro :String, expected: "UnboxObj"},
 			{from: macro :Null<ConversionStr>, to: macro :Null<ConversionStr>, expected: "SameCarrier"},
+			// Abstracts backed by Null<Int|Float|Bool> share the nullable primitive carriers.
+			{from: macro :Int, to: macro :ConversionNullInt, expected: "BoxNullable"},
+			{from: macro :Null<Int>, to: macro :ConversionNullInt, expected: "SameCarrier"},
+			{from: macro :Int, to: macro :ConversionNullFloat, expected: "BoxIntAsNullableFloat"},
+			{from: macro :Float, to: macro :ConversionNullFloat, expected: "BoxNullable"},
+			{from: macro :Bool, to: macro :ConversionNullBool, expected: "BoxNullable"},
+			{from: macro :ConversionNullBool, to: macro :Dynamic, expected: "TagNullableBool"},
+			{from: macro :Dynamic, to: macro :ConversionNullBool, expected: "UntagNullableBool"},
 			// Pairs that the table does not list yet.
 			{from: macro :ConversionColor, to: macro :Null<ConversionShape>, expected: "null"},
 			{from: macro :ConversionShape, to: macro :ConversionColor, expected: "null"},

@@ -7,6 +7,7 @@ import haxe.ds.ObjectMap;
 #if macro
 import haxe.macro.Context;
 import haxe.macro.Expr;
+import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
 import reflaxe.ocaml.macros.StrictModeEnforcer;
 import sys.io.File;
 import sys.io.FileOutput;
@@ -4052,7 +4053,48 @@ class OcamlCompiler extends DirectToStringCompiler {
 				classTags.push({className: name, tags: sortedTags});
 			}
 
-			final dynamicStringifierNames = [for (name in ctx.dynamicStringifierByFullName.keys()) name];
+			function resolveDynamicStringifier(fullName:String):Null<{
+				moduleId:String,
+				sourceTypeName:String,
+				targetMethodName:String
+			}> {
+				var cur:Null<String> = fullName;
+				var guard = 0;
+				while (cur != null && guard < 1000) {
+					guard++;
+					final direct = ctx.dynamicStringifierByFullName.get(cur);
+					if (direct != null)
+						return direct;
+					cur = ctx.superByFullName.get(cur);
+				}
+				return null;
+			}
+
+			final resolvedDynamicStringifierByFullName:Map<String, {
+				moduleId:String,
+				sourceTypeName:String,
+				targetMethodName:String
+			}> = [];
+			for (name => stringifier in ctx.dynamicStringifierByFullName) {
+				if (excludedModuleIds.exists(stringifier.moduleId))
+					continue;
+				resolvedDynamicStringifierByFullName.set(name, stringifier);
+			}
+			for (name in ctx.superByFullName.keys()) {
+				if (resolvedDynamicStringifierByFullName.exists(name))
+					continue;
+				final hasCtor = ctx.ctorPresentByFullName.exists(name) && ctx.ctorPresentByFullName.get(name) == true;
+				if (!hasCtor)
+					continue;
+				final modId = ctx.classModuleIdByFullName.get(name);
+				if (modId != null && excludedModuleIds.exists(modId))
+					continue;
+				final inherited = resolveDynamicStringifier(name);
+				if (inherited == null || excludedModuleIds.exists(inherited.moduleId))
+					continue;
+				resolvedDynamicStringifierByFullName.set(name, inherited);
+			}
+			final dynamicStringifierNames = [for (name in resolvedDynamicStringifierByFullName.keys()) name];
 			dynamicStringifierNames.sort(Reflect.compare);
 			final programIdentifiers:Array<OcamlTypeRegistryProgramIdentifier> = [];
 			final runtimeUses:Array<OcamlTypeRegistryRuntimeUse> = [];
@@ -4139,7 +4181,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				programIdentifiers.push({id: "program:empty-constructor-function:" + Std.string(index), exactIdentifier: constructor.targetFunctionName});
 			}
 			for (name in dynamicStringifierNames) {
-				final stringifier = ctx.dynamicStringifierByFullName.get(name);
+				final stringifier = resolvedDynamicStringifierByFullName.get(name);
 				if (stringifier == null)
 					continue;
 				final useId = "dynamic-stringifier:" + name;
@@ -4322,7 +4364,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				typeRegistry.emitEmptyConstructors();
 				typeRegistry.emitClassFields();
 				for (name in dynamicStringifierNames) {
-					final stringifier = ctx.dynamicStringifierByFullName.get(name);
+					final stringifier = resolvedDynamicStringifierByFullName.get(name);
 					if (stringifier == null)
 						continue;
 					final moduleName = moduleIdToOcamlModuleName(stringifier.moduleId);
@@ -4988,7 +5030,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 							OcamlTypeExpr.TIdent("Obj.t");
 						}
 					default:
-						final followed = TypeTools.follow(a.type);
+						final followed = OcamlDynamicCarrierModel.followNoAbstracts(a.type);
 						switch (followed) {
 							case TAbstract(innerRef, _):
 								final inner = innerRef.get();

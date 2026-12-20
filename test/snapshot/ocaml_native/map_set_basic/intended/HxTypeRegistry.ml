@@ -159,6 +159,8 @@ let init () : unit =
   HxType.register_class_static_fields "sys.io._Stdio.OcamlStdioOutput" [];
   HxDynamic.register_class_stringifier "StringBuf" (fun value -> StringBuf.toString (Obj.obj value) ());
   HxDynamic.register_class_stringifier "haxe.Exception" (fun value -> Haxe_Exception.toString__impl (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.ValueException" (fun value -> Haxe_Exception.toString__impl (Obj.obj value) ());
+  HxDynamic.register_class_stringifier "haxe.exceptions.NotImplementedException" (fun value -> Haxe_exceptions_PosException.toString__impl (Obj.obj value) ());
   HxDynamic.register_class_stringifier "haxe.exceptions.PosException" (fun value -> Haxe_exceptions_PosException.toString__impl (Obj.obj value) ());
   HxDynamic.register_class_stringifier "haxe.io.Eof" (fun value -> Haxe_io_Eof.toString (Obj.obj value) ());
   HxType.register_class_super "haxe.ValueException" (HxType.class_ "haxe.Exception");
