@@ -4979,6 +4979,10 @@ class EmitterStage {
 								final lowered = ocamlValueIdent(name);
 								final byLowered = callSigForStage3(lowered, callSigByCalleeRaw);
 								byLowered != null ? byLowered : callSigForStage3(name, callSigByCalleeRaw);
+							case EField(_, _) if (objectAccess(expr) != null):
+								// Macro plugins call callbacks stored on records. A same-named
+								// method in this module cannot supply that field's signature.
+								null;
 							case EField(obj, name):
 								final lowered = ocamlValueIdent(name);
 								final byLowered = callSigForStage3(lowered, callSigByCalleeRaw);
