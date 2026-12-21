@@ -3605,6 +3605,12 @@ class TyperStage {
 		var rejected = false;
 		final candidates = extensions != null ? extensions : ctx.extensionMethods(field, receiverType);
 		for (extension in candidates) {
+			// A callback can still be inferring its own result. Do not give it the
+			// signature of a provider already ruled out by the concrete receiver.
+			if (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx)) {
+				rejected = true;
+				continue;
+			}
 			final resolution = try {
 				resolveMethodCall(extension.getDeclaringProvider(), extension.getMemberName(), true, extensionArguments, inferenceScope.copyForInference(),
 					ctx, pos, extension.getCandidates());

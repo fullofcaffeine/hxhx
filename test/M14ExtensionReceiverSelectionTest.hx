@@ -26,6 +26,9 @@ class M14ExtensionReceiverSelectionTest {
 		requireUpstreamError("Wrong", "Wrong.hx:5: characters 24-30 : String should be Int");
 
 		typeModule("Main");
+		// The unused provider wants a different callback, but its receiver already rules it out.
+		require(run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "WalkTree", "--interp"]) == "5\n", "upstream recursion changed");
+		typeModule("WalkTree");
 		try {
 			typeModule("Wrong");
 			throw "Wrong was accepted; upstream rejects it";
