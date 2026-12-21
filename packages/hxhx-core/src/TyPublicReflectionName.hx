@@ -15,6 +15,7 @@ class TyPublicReflectionName {
 	final name:String;
 	final unavailableReason:Null<String>;
 	final canonicalIdentity:String;
+	final template:Bool;
 
 	public function new(info:TyClassInfo, metadata:Array<String>) {
 		owner = info.getIdentity().getCanonicalName();
@@ -24,6 +25,7 @@ class TyPublicReflectionName {
 		final moduleName = modulePath.substr(separator + 1);
 		final defaultName = packagePrefix + (info.getVisibility() == HxVisibility.Private ? "_" + moduleName + "." : "") + info.getShortName();
 		var nativeName:Null<String> = null;
+		var generic = false;
 		var unsupported:Null<String> = info.getIsExtern() ? "extern reflection requires a target-owned runtime identity" : null;
 		for (entry in metadata) {
 			var text = StringTools.trim(entry);
@@ -37,7 +39,9 @@ class TyPublicReflectionName {
 						unsupported = "conflicting native reflection names";
 					else
 						nativeName = info.getNativeName().getName();
-				case "generic", "genericBuild":
+				case "generic":
+					generic = true;
+				case "genericBuild":
 					unsupported = "specialized generic reflection requires its generated declaration";
 				case "nativeGen", "realPath":
 					unsupported = key + " reflection requires an explicit runtime identity";
@@ -45,9 +49,16 @@ class TyPublicReflectionName {
 			}
 		}
 		name = nativeName == null ? defaultName : nativeName;
+		template = generic && unsupported == null && nativeName == null && !info.getIsInterface();
+		if (generic && unsupported == null)
+			unsupported = "specialized generic reflection requires its generated declaration";
 		unavailableReason = unsupported;
 		canonicalIdentity = CompilerCacheIdentity.encode(["public-reflection-name-v1", owner, name, unavailableReason]);
 	}
+
+	/** The declared prefix alone cannot identify a runtime specialization. */
+	public function genericBase():Null<String>
+		return template ? name : null;
 
 	/** Fail before a target publishes a guessed name for an unsupported representation. */
 	public function requireName():String {

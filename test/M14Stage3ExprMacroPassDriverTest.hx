@@ -51,6 +51,7 @@ class M14Stage3ExprMacroPassDriverTest {
 	}
 
 	static function main():Void {
+		M14MacroPluginReachabilityTest.run();
 		final bodyError = compile("BodyError");
 		require(bodyError.code != 0, "a body error in a module the macro pass loaded was not typed under no-emit:\n" + bodyError.stdout + bodyError.stderr);
 		require((bodyError.stdout + bodyError.stderr).indexOf("project/Util.hx") >= 0,

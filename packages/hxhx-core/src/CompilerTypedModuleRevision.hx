@@ -221,6 +221,8 @@ class CompilerTypedModuleRevision {
 		// Runtime names are public API even when no field or method changes.
 		out.push(Std.isOfType(semanticInfo, TyClassInfo) ? (cast semanticInfo : TyClassInfo).getPublicReflectionName().getCanonicalIdentity() : null);
 		out.push(Std.isOfType(semanticInfo, TyClassInfo) ? (cast semanticInfo : TyClassInfo).getNativeName().getCanonicalIdentity() : null);
+		if (typedClass.getGenericName() != null)
+			out.push(typedClass.getGenericName().requireName(semanticInfo));
 		// A switch consumes the complete enum domain, including values it omits.
 		// Changing alias equality can turn a complete switch into an incomplete one.
 		// Unlike an ordinary constant read, that dependency is part of type checking.

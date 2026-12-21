@@ -351,6 +351,12 @@ class Stage3OcamlMacroPluginEntry {
 		return moduleName(owner) + "." + valueIdent(method) + " " + (arity == 0 ? "()" : arguments.join(" "));
 	}
 
+	/** Select the same authored declaration for reachability and registration, including secondary owners. */
+	public static function registeredSource(key:String, modules:Array<TypedModule>):HxFunctionDecl {
+		final separator = key.lastIndexOf(".");
+		return lookupFunction(key, key.substr(0, separator), key.substr(separator + 1), modules).decl;
+	}
+
 	/**
 		Find macro `owner.method` in the compiled modules, reading only class/method headers (never
 		bodies or declaration-only backend views). Matches exact canonical owner names
