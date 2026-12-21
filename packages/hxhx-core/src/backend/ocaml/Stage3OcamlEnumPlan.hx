@@ -19,6 +19,9 @@ enum Stage3OcamlEnumPayload {
 	/** Preserve the resolved Array element contract in its existing HxArray object. */
 	ArrayValue(storageType:TyType);
 
+	/** A fully applied class whose object storage is checked after registration. */
+	AppliedClass(storageType:TyType);
+
 	EnumBox(owner:String);
 
 	/** Null and a present value share the runtime's Obj.t boundary without losing either value. */
@@ -61,8 +64,9 @@ typedef Stage3OcamlEnumArgument = {
 	plan retains target-owned storage choices, names, and declaration keys.
 	Array storage also retains its resolved type for transparent-alias equivalence;
 	that proof cannot grant element conversions or generic variance.
-	It keeps Haxe constructor indexes separate from OCaml tags. Named payloads
-	must subsequently resolve to another enum in the same request before rendering.
+	It keeps Haxe constructor indexes separate from OCaml tags. Enum names must resolve
+	to a registered enum. Applied class payloads must resolve to a generated
+	reference in the same request before rendering.
 **/
 class Stage3OcamlEnumPlan {
 	public final owner:String;
@@ -187,6 +191,10 @@ class Stage3OcamlEnumPlan {
 		// The request catalog must prove this exact nominal owner is an enum.
 		if (nominal != null && record.getTypeArguments().length == 0)
 			return EnumBox(nominal.getCanonicalName());
+		// A recursive collection payload can refer back to the enum. Keep its
+		// concrete type arguments for validation instead of expanding its fields.
+		if (nominal != null && !record.hasUnknownComponent() && !record.hasUnresolvedComponent() && !record.hasTypeParameter())
+			return AppliedClass(record);
 		throw unrepresentableMessage(declaration, type);
 	}
 
