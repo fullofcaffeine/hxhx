@@ -3,6 +3,11 @@ class Container<T> {
 	public function new() {}
 }
 
+enum Signal {
+	Ready;
+	Idle;
+}
+
 /** Both the callback receiver and its inferred operand have observable effects. */
 class Main {
 	static function fresh<T>():Container<T> {
@@ -27,8 +32,17 @@ class Main {
 		return label == null;
 	}
 
+	static function notify(callback:(?Bool, Signal) -> Bool):Bool {
+		return callback(Signal.Ready);
+	}
+
+	static function onSignal(?muted:Bool, signal:Signal):Bool {
+		return muted == null && signal == Signal.Ready;
+	}
+
 	static function main():Void {
 		Sys.println(apply(receiver()));
 		Sys.println(optional(optionalCallback));
+		Sys.println(notify(onSignal));
 	}
 }
