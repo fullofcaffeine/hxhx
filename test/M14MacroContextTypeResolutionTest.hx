@@ -21,6 +21,8 @@ import haxe.Constraints.Function;
 
 typedef Pt = {x:Int, y:Int};
 typedef AliasInt = Int;
+typedef Shade<Channel> = Float;
+abstract Ink(Float) to Shade<Bool> {}
 typedef AliasAliasInt = AliasInt;
 typedef AliasStr = String;
 typedef AliasMap<V> = Map<String, V>;
@@ -85,6 +87,8 @@ class Sub extends Base {
 	public var y:String = "";
 	public function new() super();
 }
+
+class PairBox<K, V> {}
 
 class BaseBox<T> {
 	public var value:T;
@@ -485,6 +489,31 @@ class Main {
 	}
 
 	static function checkUnify(wire:MacroTypeWire, pos:Position):Void {
+		final open = wire.makeMonomorph();
+		final separate = wire.makeMonomorph();
+		final binding = switch open {
+			case TMono(ref): ref;
+			case _: throw "expected a fresh monomorph";
+		};
+		require(binding.get() == null, "fresh monomorph starts unbound");
+		final destination = switch wire.getType("Shade") {
+			case TType(ref, _): TType(ref, [open]);
+			case _: throw "expected a typedef";
+		};
+		require(wire.unify(wire.getType("Ink"), destination), "abstract converts through a parameterized alias");
+		require(wire.toString(open) == "Bool"
+			&& shape(binding.get()) == "TAbstract(Bool,[])", "conversion must retain the alias argument");
+		require(!wire.unify(open, wire.getType("String")), "bound monomorph cannot change type");
+		require(wire.unify(separate, wire.getType("String")) && wire.toString(separate) == "String", "fresh monomorphs are independent");
+
+		final repeated = wire.makeMonomorph();
+		final pair = switch wire.getType("PairBox") {
+			case TInst(ref, _): TInst(ref, [repeated, repeated]);
+			case _: throw "expected a class";
+		};
+		require(!wire.unify(wire.resolveType(macro :PairBox<Bool, String>, pos), pair), "one variable cannot have two types");
+		require(wire.unify(repeated, wire.getType("Int")), "a failed match must leave the ref unbound");
+
 		final tInt = wire.resolveType(macro :Int, pos);
 		final tFloat = wire.resolveType(macro :Float, pos);
 		final tStr = wire.resolveType(macro :String, pos);

@@ -37,8 +37,8 @@ import haxe.ds.StringMap;
 		concrete value types).
 
 	Known bounds
-	- Monomorphs exported to plugins (`TMono`) are stateless across RPC calls: unifying an unbound
-	  monomorph reports whether unification succeeds without mutating a shared `Ref<Null<Type>>`.
+	- This predicate is pure. MacroTypeVariables owns bindings for Context.makeMonomorph
+	  and commits them only after the conversion succeeds.
 	- `TyType` does not yet separate `AConst` object literals from `AClosed` structure types, so
 	  missing `@:optional` fields on anonymous structures follow `TyStructuralConstraint` and are
 	  accepted.

@@ -276,6 +276,10 @@ class Context {
 	public static function getType(name:String):Type
 		return types.getType(name);
 
+	/** A fresh type variable whose binding is shared with the current compiler call. */
+	public static function makeMonomorph():Type
+		return types.makeMonomorph();
+
 	/** Return whether `t1` unifies with `t2` under Haxe's directional unification rules. */
 	public static function unify(t1:Type, t2:Type):Bool
 		return types.unify(t1, t2);

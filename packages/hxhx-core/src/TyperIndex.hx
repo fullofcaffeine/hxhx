@@ -261,6 +261,36 @@ class TyperIndex {
 	public function resolveParsedMacroType(syntax:HxTypeSyntax, context:TyTypeResolutionContext, scopeIdentity:String):TyResolvedTypeUse
 		return typeUseResolver.resolveParsedPreservingAliases(syntax, context, scopeIdentity);
 
+	/**
+		Recover the written target of an abstract conversion for macro unification.
+		The ordinary index expands aliases, which can erase an argument that a
+		macro needs to bind. Resolve in the declaring module, never the call site.
+	**/
+	public function macroConversionTargets(owner:TyAbstractInfo):Array<TyType> {
+		final module = getRegisteredModule(owner.getModulePath());
+		if (module == null)
+			return owner.getImplicitToTypes();
+		final declaration = ResolvedModule.getParsed(module).getDecl();
+		for (source in HxModuleDecl.getClasses(declaration)) {
+			if (HxClassDecl.getName(source) != owner.getShortName())
+				continue;
+			final context:TyTypeResolutionContext = {
+				packagePath: HxModuleDecl.getPackagePath(declaration),
+				modulePath: owner.getModulePath(),
+				directives: HxModuleDecl.getDirectives(declaration),
+				filePath: ResolvedModule.getFilePath(module),
+				position: HxPos.unknown(),
+				parameters: owner.getTypeParameterIds()
+			};
+			final scope = "macro-conversion:" + owner.getIdentity().getCanonicalName();
+			return [
+				for (hint in metadataValues(HxClassDecl.getMetadata(source), "__hxhx_abstract_to"))
+					resolveParsedMacroType(HxTypedefParser.parseTypeHint(hint), context, scope).getType()
+			];
+		}
+		return owner.getImplicitToTypes();
+	}
+
 	/** Build a sealed `TType` alias application for a typedef declaration using its own type parameters (`Context.getType`). */
 	public function resolveAliasDeclaration(declaration:TyTypeDeclaration):TyType
 		return typeUseResolver.resolveAliasDeclaration(declaration);

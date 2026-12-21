@@ -73,6 +73,7 @@ class MacroContextWire {
 	public static inline final GET_TYPE:String = "context.getType";
 	public static inline final FOLLOW:String = "type.follow";
 	public static inline final FOLLOW_WITH_ABSTRACTS:String = "type.followWithAbstracts";
+	public static inline final MAKE_MONOMORPH:String = "context.makeMonomorph";
 	public static inline final UNIFY:String = "type.unify";
 	public static inline final TYPE_TO_STRING:String = "type.toString";
 	public static inline final TO_COMPLEX_TYPE:String = "type.toComplexType";

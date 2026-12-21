@@ -61,6 +61,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
+	final variables = new MacroTypeVariables();
 	final baseContext:TyperContext;
 	var activeContext:TyperContext;
 	final importScopeStack:Array<TyperContext>;
@@ -608,11 +609,15 @@ class MacroTypeServices {
 		return respond(followAbstracts(type, once));
 	}
 
+	/** Give the plugin a new unbound ref in this call's handle scope. */
+	public function makeMonomorph():String
+		return respond(variables.fresh());
+
 	public function unify(reader:MacroSyntaxWireReader):String {
 		final t1 = importType(reader);
 		final t2 = importType(reader);
 		reader.finish();
-		return MacroContextWire.respondBool(MacroTypeUnify.unifies(t1, t2, index));
+		return MacroContextWire.respondBool(variables.unify(t1, t2, index));
 	}
 
 	/**
@@ -1168,9 +1173,13 @@ class MacroTypeServices {
 				for (field in fields)
 					anonymousField(writer, field);
 				writer.string("AClosed");
-			case Mono(_):
+			case Mono(type):
 				writer.string("mono");
-				writer.absent();
+				final bound = variables.binding(type);
+				if (bound == null)
+					writer.absent();
+				else
+					writeType(writer, bound);
 			case TypeParameter(type):
 				final parameter = type.getTypeParameterIdentity();
 				final owner = typeParameterOwner(parameter);
@@ -1720,7 +1729,7 @@ class MacroTypeServices {
 		return TyType.declaredAnonymous(fields);
 	}
 
-	static function entryType(handle:Int, parameters:Array<TyType>):TyType {
+	function entryType(handle:Int, parameters:Array<TyType>):TyType {
 		return switch MacroTypeHandles.get(handle) {
 			case Nominal(info): TyType.nominal(info.getIdentity(), parameters);
 			case AbstractImpl(info): TyType.nominal(info.getIdentity(), parameters);
@@ -1730,7 +1739,8 @@ class MacroTypeServices {
 					throw "Null takes one type parameter";
 				TyType.nullable(parameters[0]);
 			case Alias(definition): TyType.aliasApplication(definition, parameters);
-			case Anonymous(type) | Mono(type) | TypeParameter(type): type;
+			case Anonymous(type) | TypeParameter(type): type;
+			case Mono(type): variables.binding(type) ?? type;
 			case ConstExpr(rawLiteral): TyType.constExpr(rawLiteral);
 			case Fields(_, _) | Overloads(_, _): throw "type handle " + handle + " names class fields, not a type";
 		};

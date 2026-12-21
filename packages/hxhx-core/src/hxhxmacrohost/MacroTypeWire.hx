@@ -158,6 +158,10 @@ class MacroTypeWire {
 		return answer(writer.toString());
 	}
 
+	/** Request a distinct compiler handle so later unification is visible through the same ref. */
+	public function makeMonomorph():Type
+		return answer(MacroContextWire.request(MacroContextWire.MAKE_MONOMORPH).toString());
+
 	/** Return whether `t1` unifies with `t2` under Haxe's directional unification rules (`Context.unify`). */
 	public function unify(t1:Type, t2:Type):Bool {
 		final writer = MacroContextWire.request(MacroContextWire.UNIFY);
