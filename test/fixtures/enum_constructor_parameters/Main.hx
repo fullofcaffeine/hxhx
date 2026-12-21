@@ -20,7 +20,15 @@ abstract Label(String) to String {
 		this = "label";
 }
 
+/** Each read of Preview can take a different key type. Its result stays String. */
+enum Route<Key, Result> {
+	Preview:Route<Key, String>;
+}
+
 class Main {
+	static function keyOf<K>(route:Route<K, String>, key:K):K
+		return key;
+
 	static function call<T:Label>(v:T)
 		return E1(v);
 
@@ -28,5 +36,8 @@ class Main {
 		final e = E1("x");
 		final b = EBinop(OpAdd, EConst(1.5), EConst(2.5));
 		Sys.println((e != null) + " " + (b != null) + " " + (call(new Label()) != null));
+		final row:Int = keyOf(Preview, 41);
+		final heading:String = keyOf(Route.Preview, "west");
+		Sys.println(heading + (row + 1));
 	}
 }
