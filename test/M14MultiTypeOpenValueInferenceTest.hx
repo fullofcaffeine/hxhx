@@ -23,6 +23,12 @@ class M14MultiTypeOpenValueInferenceTest {
 			"	public var value:T;",
 			"	public function new(value:T) this.value = value;",
 			"}",
+			"class Pockets<T> {",
+			"	final contents:Map<String,T> = new Map();",
+			"	public function new() {}",
+			"	public function put(value:T):Void contents.set('front', value);",
+			"	public function filled():Bool return contents.exists('front');",
+			"}",
 			"class Main {",
 			"	static function makeRecord(arity:Int) return {pack: [\"p\"], name: \"T_\" + arity, params: [], sub: null};",
 			"	static function asBag<T>(a:Array<T>):Bag<T> return a;",
@@ -35,6 +41,10 @@ class M14MultiTypeOpenValueInferenceTest {
 			"		return TPath(ct);",
 			"	}",
 			"	static function main() {",
+			"		final bag = new Pockets<Int>();",
+			"		Sys.println(bag.filled());",
+			"		bag.put(3);",
+			"		Sys.println(bag.filled());",
 			"		var existsOnly = new Map();",
 			"		Sys.println(existsOnly.exists(1));",
 			"		var box = new Box(makeRecord(3));",
@@ -52,7 +62,7 @@ class M14MultiTypeOpenValueInferenceTest {
 
 		final expected = run("node_modules/.bin/haxe", ["-cp", src, "--run", "Main"]);
 		final built = compile(root + "/out", src);
-		require(built.code == 0, "local Map with open-record value, bounded Box, and open Bag alias must build:\n" + built.output);
+		require(built.code == 0, "generic and inferred Map values, bounded Box, and open Bag alias must build:\n" + built.output);
 		final actual = run(root + "/out/out.exe", []);
 		require(actual == expected, "native output differs from upstream:\nexpected:\n" + expected + "\nactual:\n" + actual);
 		final emitted = File.getContent(root + "/out/Main.ml");

@@ -62,6 +62,26 @@ class TyMultiTypeSelection {
 		return current;
 	}
 
+	/**
+		The key of Map<String, T> fixes its storage even when T belongs to an enclosing
+		class. Only binders supplied by non-specializing arguments may survive selection.
+		Match declaration identities so an unbound conversion parameter cannot leak out.
+	**/
+	static function preservesSuppliedParameters(callable:TyType, arguments:Array<TyType>, policy:TyMultiTypePolicy):Bool {
+		if (!callable.hasTypeParameter())
+			return true;
+		final supplied = new haxe.ds.StringMap<Bool>();
+		final selected = [for (entry in policy.getParameters()) entry.parameter.getOrdinal()];
+		for (index in 0...arguments.length)
+			if (selected.indexOf(index) < 0)
+				for (parameter in TyTypeSubstitution.freeParameterIdentities(arguments[index]))
+					supplied.set(parameter.getCanonicalKey(), true);
+		for (parameter in TyTypeSubstitution.freeParameterIdentities(callable))
+			if (!supplied.exists(parameter.getCanonicalKey()))
+				return false;
+		return true;
+	}
+
 	public static function select(index:TyperIndex, type:TyType):TyMultiTypeSelectionResult {
 		final identity = type.getNominalIdentity();
 		final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
@@ -132,7 +152,10 @@ class TyMultiTypeSelection {
 			if (!valid)
 				continue;
 			final callable = solver.preview(term(signature));
-			if (callable.isUnknown() || callable.hasUnresolvedComponent() || callable.hasOpenMethodParameter() || callable.hasTypeParameter())
+			if (callable.isUnknown()
+				|| callable.hasUnresolvedComponent()
+				|| callable.hasOpenMethodParameter()
+				|| !preservesSuppliedParameters(callable, arguments, owner.getMultiTypePolicy()))
 				continue;
 			return Selected(new TyMultiTypeSelection(owner, type, declaration, callable));
 		}
