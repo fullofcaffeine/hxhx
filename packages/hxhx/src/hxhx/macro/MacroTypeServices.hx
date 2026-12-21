@@ -340,7 +340,7 @@ class MacroTypeServices {
 				definition.getCanonicalName();
 			case TypeParameter(_):
 				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
-			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | ConstExpr(_):
+			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) | ConstExpr(_):
 				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
 		};
 	}
@@ -881,6 +881,11 @@ class MacroTypeServices {
 		final writer = MacroContextWire.response();
 		try {
 			record(writer, entry);
+		} catch (error:MacroContextExportError) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
 		} catch (error:MacroTypeUnsupported) {
 			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
 		}
@@ -1201,6 +1206,10 @@ class MacroTypeServices {
 					writer.count(0);
 				else
 					classFields(writer, info, statics);
+			case MethodExpression(info, declaration):
+				writer.string("method");
+				final at = exportPosition(info, declaration.getPosition(), declarationPosition(info));
+				MacroMethodExpression.write(typedExprExportHost(), writer, declaration, loader, at);
 			case Overloads(info, declarations):
 				writer.string("fields");
 				final position = declarationPosition(info);
@@ -1485,6 +1494,7 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.absent();
 		writer.absent();
+		writer.string(field.getHasInitializer() ? "unsupported" : "absent");
 	}
 
 	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
@@ -1507,6 +1517,14 @@ class MacroTypeServices {
 			writer.absent();
 		else
 			writeRef(writer, MacroTypeHandles.issue(null, Overloads(info, overloads)), "overloads");
+		if (declaration.hasMacroTargetView())
+			writer.string("unsupported");
+		else if (!declaration.getHasBody())
+			writer.string("absent");
+		else {
+			writer.string("method");
+			writer.int(MacroTypeHandles.issue(null, MethodExpression(info, declaration)));
+		}
 	}
 
 	/** Filter out `@:overload` before parsing, matching Haxe 4.3.7 where `@:overload` lives on `ClassField.overloads`. */
@@ -1563,6 +1581,7 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.absent();
 		writer.absent();
+		writer.string("absent");
 	}
 
 	static function hasMetadataName(entries:Metadata, name:String):Bool {
@@ -1742,7 +1761,7 @@ class MacroTypeServices {
 			case Anonymous(type) | TypeParameter(type): type;
 			case Mono(type): variables.binding(type) ?? type;
 			case ConstExpr(rawLiteral): TyType.constExpr(rawLiteral);
-			case Fields(_, _) | Overloads(_, _): throw "type handle " + handle + " names class fields, not a type";
+			case Fields(_, _) | Overloads(_, _) | MethodExpression(_, _): throw "type handle " + handle + " names class fields, not a type";
 		};
 	}
 }

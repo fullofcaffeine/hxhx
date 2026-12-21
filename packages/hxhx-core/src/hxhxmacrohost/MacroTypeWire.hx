@@ -50,8 +50,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in project macros").
 	  `BaseType.meta.add` and `remove` mutate the compiler's per-request metadata overlay via
 	  `type.metaAdd` / `type.metaRemove` and update the local `MetaAccess` snapshot immediately;
-	  field-level `MetaAccess.add` / `remove`, `BaseType.exclude`, and typed expressions
-	  (`ClassField.expr`) still fail as `unsupported`.
+	  field-level `MetaAccess.add` / `remove`, `BaseType.exclude`, and variable initializers
+	  still fail as `unsupported`. Method bodies use a per-call handle for `ClassField.expr`.
 	- `typeExpr` decodes full compiler-built `haxe.macro.Type.TypedExpr` trees (all `TypedExprDef`,
 	  `FieldAccess`, `ModuleType`, and canonical `TVar` identity via `MacroTypeWireTVarCache`).
 	  `TYPED_EXPR_BODY_PLACEHOLDER` is retained only as a legacy sentinel constant.
@@ -65,6 +65,7 @@ class MacroTypeWire {
 	static inline final MAX_LAZY_DEPTH:Int = 64;
 
 	final call:String->String;
+	final readMethod:Null<(MacroTypeWire, Int) -> TypedExpr>;
 
 	// The handles of the refs built here, one store for each kind of `Ref` a type can hold.
 	final classRefs:MacroTypeRefHandles<ClassType> = new MacroTypeRefHandles<ClassType>();
@@ -74,8 +75,9 @@ class MacroTypeWire {
 	final anonRefs:MacroTypeRefHandles<AnonType> = new MacroTypeRefHandles<AnonType>();
 	final monoRefs:MacroTypeRefHandles<Null<Type>> = new MacroTypeRefHandles<Null<Type>>();
 
-	public function new(call:String->String) {
+	public function new(call:String->String, ?readMethod:(MacroTypeWire, Int) -> TypedExpr) {
 		this.call = call;
+		this.readMethod = readMethod;
 	}
 
 	/**
@@ -609,6 +611,13 @@ class MacroTypeWire {
 		final pos = reader.position();
 		final doc = reader.optionalString();
 		final overloads = reader.absent() ? localFields([], "overloads") : fieldsRef(reader);
+		final source = reader.string();
+		final expression = switch source {
+			case "method": new MacroFieldExpression(methodBody, reader.int()).get;
+			case "absent": MacroFieldExpression.absent;
+			case "unsupported": MacroTypeUnavailable.typedExpression;
+			case _: throw "macro context: invalid: unknown field expression kind " + source;
+		};
 		final value:ClassField = {
 			name: name,
 			type: fieldType,
@@ -619,12 +628,19 @@ class MacroTypeWire {
 			params: params,
 			meta: meta,
 			kind: kind,
-			expr: MacroTypeUnavailable.typedExpression,
+			expr: expression,
 			pos: pos,
 			doc: doc,
 			overloads: overloads
 		};
 		return value;
+	}
+
+	/** The plugin supplies the typed-expression reader to avoid a native module cycle. */
+	function methodBody(handle:Int):TypedExpr {
+		if (readMethod == null)
+			throw "macro context: unsupported: no typed-expression reader installed";
+		return readMethod(this, handle);
 	}
 
 	function fieldKind(reader:MacroSyntaxWireReader):FieldKind {

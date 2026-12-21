@@ -88,6 +88,11 @@ class Sub extends Base {
 	public function new() super();
 }
 
+class Brushes {
+  public static function wet(@stroke(3) @wash shade:Int, label:String):Int return shade;
+  public static function dry(@fine tip:Bool):Void {}
+}
+
 class PairBox<K, V> {}
 
 class BaseBox<T> {
@@ -115,14 +120,60 @@ class Main {
 }
 ';
 
+	/** Haxe 4.3.7 exposes parameter metadata on each variable, including in an empty method. */
+	static function checkMethodExpressions(wire:MacroTypeWire):Void {
+		switch wire.getType("IFace") {
+			case TInst(contract, _):
+				require(contract.get().fields.get()[0].expr() == null, "a declaration without a body has no expression");
+			case _:
+				throw "expected IFace";
+		}
+		final fields = switch wire.getType("Brushes") {
+			case TInst(ref, _): ref.get().statics.get();
+			case _: throw "expected Brushes class";
+		};
+		final rows:Array<String> = [];
+		for (field in fields) {
+			final typed = field.expr();
+			require(typed != null, "method must have a typed expression");
+			switch typed.expr {
+				case TFunction(fn):
+					for (arg in fn.args) {
+						final names = [for (entry in arg.v.meta.get()) entry.name];
+						rows.push([
+							field.name,
+							arg.v.name,
+							wire.toString(arg.v.t),
+							names.join(","),
+							Type.enumConstructor(fn.expr.expr)
+						].join("|"));
+					}
+					if (field.name == "wet") {
+						switch fn.expr.expr {
+							case TReturn({expr: TLocal(local)}): require(local == fn.args[0].v, "method body lost parameter identity");
+							case _: throw "expected a return of the first parameter";
+						}
+						switch fn.args[0].v.meta.get()[0].params[0].expr {
+							case EConst(CInt("3", _)):
+							case _: throw "lost metadata value";
+						}
+					}
+				case _:
+					throw "expected typed function";
+			}
+		}
+		require(rows.join("/") == "wet|shade|Int|stroke,wash|TReturn/wet|label|String||TReturn/dry|tip|Bool|fine|TBlock", rows.join("/"));
+	}
+
 	static function main():Void {
 		MacroState.reset();
 		final file = "Main.hx";
 		final typer = buildTyper(file, FIXTURE_SOURCE);
 		final services = MacroContextHostServices.forCall(file, null, typer);
-		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
 		final pos:Position = {file: file, min: 10, max: 20};
 
+		checkMethodExpressions(wire);
 		checkResolveType(wire, pos);
 		checkGetType(wire, services, typer, pos);
 		checkFollowWithAbstracts(wire, pos);

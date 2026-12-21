@@ -173,6 +173,7 @@ class MacroBuildFieldsExport {
 		};
 	}
 
+	@:allow(hxhx.macro.MacroMethodExpression)
 	static function exportFunctionDecl(fn:HxFunctionDecl, filePath:String, defaultPublic:Bool, exporter:MacroSyntaxExport):Field {
 		final pos = spanPosition(filePath, HxFunctionDecl.getPos(fn), HxFunctionDecl.getEndPos(fn));
 		final rawMeta = HxFunctionDecl.getMetadata(fn);

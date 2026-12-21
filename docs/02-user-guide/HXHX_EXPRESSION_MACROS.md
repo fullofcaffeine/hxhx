@@ -198,6 +198,9 @@ On Windows, and on a POSIX host whose `/bin/sh` has neither `setsid` nor job con
   retains their dependencies, explicitly kept or exposed members and the runtime bridges. Sharing the module
   alone does not pull the target method into the plugin. If a macro runs a helper that calls another macro,
   the plugin reports `macro-in-macro` at the nested call, using its source range when available.
+- `ClassField.expr()` types a method on demand in the declaring module. A macro can inspect the
+  function body and each argument's metadata through `TFunction`. A declaration without a body
+  returns `null`. Variable initializers and hidden macro implementations remain unsupported.
 - `Context.makeMonomorph()` creates a fresh type variable for one macro invocation. A successful
   `Context.unify` can bind it through matching type arguments or a supported abstract conversion through
   an alias. A failed match leaves the previous bindings intact. This covers explicit variables only.

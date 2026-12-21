@@ -290,7 +290,7 @@ class Context {
 
 	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
 	@:allow(haxe.macro.TypeTools)
-	static final types = new MacroTypeWire(request -> ContextHost.call(request));
+	static final types = new MacroTypeWire(request -> ContextHost.call(request), MacroTypedExprWire.method);
 
 	@:allow(haxe.macro.Compiler)
 	static function callHost(request:String):String
