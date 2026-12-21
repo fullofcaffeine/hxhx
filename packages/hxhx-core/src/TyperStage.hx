@@ -4898,8 +4898,10 @@ class TyperStage {
 			final lowered = try {
 				switch quote {
 					case EMacroExpr(inner, wrappers):
-						MacroReificationLowering.lowerExpression(inner, wrappers, ctx.getFilePath(), pos, payload -> inferExprType(payload, scope, ctx, pos),
-							inMacroContext, ctx.hasLoader());
+						// A splice probe only selects the lowering. Its locals belong to the
+						// later traversal of the generated expression, exactly once.
+						MacroReificationLowering.lowerExpression(inner, wrappers, ctx.getFilePath(), pos,
+							payload -> inferExprType(payload, scope.copyForInference(), ctx, pos), inMacroContext, ctx.hasLoader());
 					case EMacroType(typeText):
 						MacroReificationLowering.lowerType(typeText, ctx.getFilePath(), pos, ctx.hasLoader());
 					case _:

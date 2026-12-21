@@ -58,7 +58,8 @@ enum MacroReificationHole {
 	- `$v{}` is decided by the payload's static type, supplied by the caller's `valueType` probe:
 	  Int, Float, Bool, String, and (inside a macro context) `Null<T>` or `Array<T>` of those
 	  four through `hxhxmacrohost.MacroReificationValues`, present on every plugin build's
-	  classpath, which reads the payload once and decides null at run time. Outside a macro
+	  classpath, which reads the payload once and decides null at run time. Other nullable values
+	  use the plugin's `Context.makeExpr` to preserve enum arguments and nested records. Outside a macro
 	  context (`!inMacroContext`), `Null<T>` and `Array<T>` fail with a named error mirroring
 	  upstream's `Class<haxe.macro.Context> has no field makeExpr` rather than referencing the
 	  plugin-only support module. Other types are a compile error, as upstream rejects unsupported
@@ -377,8 +378,12 @@ class MacroReificationLowering {
 				case "String": "nullableString";
 				case _: null;
 			} : null;
-			if (helper == null)
-				throw failure("`$v{}` supports Null of Int, Float, Bool, or String; this payload has type " + type.getDisplay());
+			if (helper == null) {
+				// The macro runtime already validates non-scalar values and builds the full
+				// constructor tree. Pass the original payload once, including the null case.
+				requireMacroContext(type);
+				return ECall(HxRootedPath.expression("haxe.macro.Context.makeExpr", rooted), [payload, at]);
+			}
 			return ECall(valuesHelper(helper, type), [payload, at]);
 		}
 		final stringOf = ECall(HxRootedPath.expression("Std.string", rooted), [payload]);
@@ -422,9 +427,13 @@ class MacroReificationLowering {
 		message avoids leaking the internal support module name to ordinary target compiles.
 	**/
 	function valuesHelper(name:String, payloadType:TyType):HxExpr {
+		requireMacroContext(payloadType);
+		return HxRootedPath.expression("hxhxmacrohost.MacroReificationValues." + name, rooted);
+	}
+
+	function requireMacroContext(payloadType:TyType):Void {
 		if (!inMacroContext)
 			throw failure("Class<haxe.macro.Context> has no field makeExpr (`$v{}` on " + payloadType.getDisplay() + " is only available in a macro context)");
-		return HxRootedPath.expression("hxhxmacrohost.MacroReificationValues." + name, rooted);
 	}
 
 	static function arrayElementType(type:TyType):Null<TyType> {
