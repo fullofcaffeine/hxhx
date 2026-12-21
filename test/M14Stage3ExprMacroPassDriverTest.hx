@@ -1,5 +1,7 @@
 import hxhx.CompilationRequestContext;
 import hxhx.Stage3Compiler;
+import hxhxmacrohost.MacroDeclarationPlugin;
+import hxhxmacrohost.MacroSyntaxWire;
 
 /**
 	Drive the pre-typing expression macro pass through the real `Stage3Compiler`
@@ -128,6 +130,22 @@ class M14Stage3ExprMacroPassDriverTest {
 		final impostor = compile("BundledSources");
 		require(impostor.code != 0 && impostor.stdout.indexOf("expression macro CompilerBundledSourcesMacro.files was not executed") >= 0,
 			"a project class named CompilerBundledSourcesMacro got the bundled-source exception:\n" + impostor.stdout + impostor.stderr);
+
+		final mixed = compile("hxhxmacrohost.MacroDeclarationPlugin", "--hxhx-macro-classpath", root + "/chain", [
+			"-cp",           "packages/hxhx-core/macro_plugin_std",
+			"-cp",                        "packages/hxhx-core/src",
+			 "-D",           "ocaml_plugin_register_macro=example",
+			 "-D", "ocaml_plugin_macro_declarations=MixedOwner.keep"
+		]);
+		require(mixed.code == 0 && mixed.stdout.indexOf("expr_macros_expanded=1\n") >= 0 && mixed.stdout.indexOf("stage3=no_emit_ok") >= 0,
+			"a target method was compiled as a macro helper:\n" + mixed.stdout + mixed.stderr);
+		final nested = MacroDeclarationPlugin.invoke(MacroSyntaxWire.encodeArguments([]), 0, _ -> MacroDeclarationPlugin.rejectNestedMacro("MixedOwner.keep"));
+		require(MacroSyntaxWire.isFailure(nested)
+			&& MacroSyntaxWire.decodeFailure(nested) == "macro-in-macro: macro code cannot call MixedOwner.keep",
+			"the plugin did not report a nested call at execution:\n" + nested);
+		final target = compile("MixedOwner", "-cp", root + "/chain");
+		require(target.code != 0 && target.stdout.indexOf("expression macro MixedOwner.keep was not executed") >= 0,
+			"target compilation lost the macro call:\n" + target.stdout + target.stderr);
 
 		// In a macro compilation, macro code that calls another macro function is "macro-in-macro",
 		// which upstream Haxe 4.3.7 rejects; the call is reported with that reason.

@@ -43,6 +43,15 @@ class MacroDeclarationPlugin {
 	/** The plugin's load-time entry; registration happens in the generated entry module. */
 	public static function main():Void {}
 
+	/**
+		A target method may share a module with the macro it calls. In the plugin that call
+		can never produce a value. Fail only if macro execution actually reaches it, as in
+		Haxe 4.3.7. The result type lets the surrounding method keep its own contract.
+	**/
+	public static function rejectNestedMacro<T>(declaration:String):T {
+		throw "macro-in-macro: macro code cannot call " + declaration;
+	}
+
 	/** Run one generated adapter on an encoded argument payload and encode its outcome. */
 	public static function invoke(payload:String, arity:Int, adapter:Array<Expr>->Expr):String {
 		try {

@@ -262,8 +262,8 @@ class Stage3ProjectMacroPlugins {
 	/** Why a request cannot build and load project macro plugins, or `null` when it can. */
 	public static function unavailableReason(macroRuntimeMode:String, isServerRequest:Bool, isMacroCompilation:Bool):Null<String> {
 		if (isMacroCompilation)
-			// Upstream Haxe 4.3.7 rejects a macro function called from macro code (directly or through
-			// a helper) with "macro-in-macro"; a plugin compilation reports it the same way.
+			// Standalone macro compilations have no plugin adapter to report nested
+			// calls at execution. Keep those calls as compile errors.
 			return "macro-in-macro: macro code cannot call another macro function (upstream Haxe rejects this too)";
 		if (macroRuntimeMode != hxhx.macro.MacroRuntimeMode.INPROC)
 			return "the external macro host has no structured dispatch method for project macro declarations yet";
@@ -521,6 +521,18 @@ private class ProjectMacroCallDispatch {
 			return Unavailable(unsupported);
 		// A wrong argument is a compile error at the call (as upstream), whether or not a plugin can run it.
 		hxhx.macro.ProjectMacroArguments.bind(key, source, request.getArguments(), request.getFilePath());
+		// The expression plugin compiles ordinary methods in the owner's module too.
+		// Replace the call in that copy alone. Its syntax arguments must never execute as
+		// runtime values, and a helper reached by a macro must still fail at the call.
+		if (isMacroCompilation) {
+			final typer = request.getTyper();
+			if (typer != null
+				&& typer.context.hasDefine("ocaml_plugin_register_macro")
+				&& typer.context.hasDefine(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE)) {
+				final entry = HxExpr.EField(EIdent("hxhxmacrohost"), "MacroDeclarationPlugin");
+				return Expanded(ECall(EField(entry, "rejectNestedMacro"), [EString(key)], request.getCallRange()));
+			}
+		}
 		if (unavailableReason != null)
 			return Unavailable(unavailableReason);
 		if (recording) {
