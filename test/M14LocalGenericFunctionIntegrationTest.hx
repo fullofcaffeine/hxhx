@@ -10,8 +10,21 @@ class M14LocalGenericFunctionIntegrationTest {
 		return {code: code, output: output, errors: errors};
 	}
 
+	/** A local helper can receive a closed recursive structure without introducing any generic binders. */
+	static function checkRecursiveArgument():Void {
+		final path = "Scan.hx";
+		final source = "typedef Rope<T> = { next:Rope<T>, value:T } class Scan { static function read(node:Rope<Int>):Int return node.value; }";
+		final module = new ResolvedModule("Scan", path, ParserStage.parse(source, path));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		final signature = typed.getTypedClasses()[0].getFunctions()[0].getDeclaration().getSignature();
+		if (backend.ocaml.Stage3OcamlLocalGenericCalls.hasLocalGenericParameter(signature.getArgs()[0]))
+			throw "a closed record acquired a local type parameter";
+	}
+
 	static function main():Void {
 		final upstreamOnly = #if local_generic_upstream_only true #else false #end;
+		if (!upstreamOnly)
+			checkRecursiveArgument();
 		final arrayModule = new ResolvedModule("Array", "Array.hx", ParserStage.parse("extern class Array<T> { var length(default,null):Int; }", "Array.hx"));
 		for (entry in [
 			{
