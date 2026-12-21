@@ -137,12 +137,16 @@ class M14Stage3ExprMacroPassDriverTest {
 			 "-D",           "ocaml_plugin_register_macro=example",
 			 "-D", "ocaml_plugin_macro_declarations=MixedOwner.keep"
 		]);
-		require(mixed.code == 0 && mixed.stdout.indexOf("expr_macros_expanded=1\n") >= 0 && mixed.stdout.indexOf("stage3=no_emit_ok") >= 0,
+		require(mixed.code == 0 && mixed.stdout.indexOf("expr_macros_expanded=2\n") >= 0 && mixed.stdout.indexOf("stage3=no_emit_ok") >= 0,
 			"a target method was compiled as a macro helper:\n" + mixed.stdout + mixed.stderr);
-		final nested = MacroDeclarationPlugin.invoke(MacroSyntaxWire.encodeArguments([]), 0, _ -> MacroDeclarationPlugin.rejectNestedMacro("MixedOwner.keep"));
+		final failurePosition = (macro 37).pos;
+		final nested = MacroDeclarationPlugin.invoke(MacroSyntaxWire.encodeArguments([]), 0,
+			_ -> throw new hxhxmacrohost.MacroContextAbort("macro-in-macro: macro code cannot call MixedOwner.keep", failurePosition));
 		require(MacroSyntaxWire.isFailure(nested)
-			&& MacroSyntaxWire.decodeFailure(nested) == "macro-in-macro: macro code cannot call MixedOwner.keep",
-			"the plugin did not report a nested call at execution:\n" + nested);
+			&& MacroSyntaxWire.decodeFailure(nested) == "macro-in-macro: macro code cannot call MixedOwner.keep"
+			&& MacroSyntaxWire.decodeFailureDetails(nested).position != null,
+			"the plugin did not report a nested call at execution:\n"
+			+ nested);
 		final target = compile("MixedOwner", "-cp", root + "/chain");
 		require(target.code != 0 && target.stdout.indexOf("expression macro MixedOwner.keep was not executed") >= 0,
 			"target compilation lost the macro call:\n" + target.stdout + target.stderr);

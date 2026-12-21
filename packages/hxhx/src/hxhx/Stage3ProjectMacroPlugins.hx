@@ -529,8 +529,18 @@ private class ProjectMacroCallDispatch {
 			if (typer != null
 				&& typer.context.hasDefine("ocaml_plugin_register_macro")
 				&& typer.context.hasDefine(backend.ocaml.Stage3OcamlMacroPluginEntry.DECLARATIONS_DEFINE)) {
-				final entry = HxExpr.EField(EIdent("hxhxmacrohost"), "MacroDeclarationPlugin");
-				return Expanded(ECall(EField(entry, "rejectNestedMacro"), [EString(key)], request.getCallRange()));
+				// Context.error has the same call-site result as an unexpanded macro
+				// (TyMacroCallSignature). A fresh generic result would force the target
+				// method to resolve fields on an unbound parameter while typing the plugin.
+				final range = request.getCallRange();
+				final pos = if (range == null || range.isUnknown()) {
+					HxExpr.ECall(HxRootedPath.expression("haxe.macro.Context.currentPos"), []);
+				} else {
+					final facts = HxExpr.EAnon(["file", "min", "max"], [EString(range.getFile()), EInt(range.getMin()), EInt(range.getMax())]);
+					HxExpr.ECall(HxRootedPath.expression("haxe.macro.Context.makePosition"), [facts]);
+				};
+				final message = HxExpr.EString("macro-in-macro: macro code cannot call " + key);
+				return Expanded(ECall(HxRootedPath.expression("haxe.macro.Context.error"), [message, pos], range));
 			}
 		}
 		if (unavailableReason != null)
