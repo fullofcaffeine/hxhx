@@ -132,12 +132,12 @@ class M14Stage3ExprMacroPassDriverTest {
 			"a project class named CompilerBundledSourcesMacro got the bundled-source exception:\n" + impostor.stdout + impostor.stderr);
 
 		final mixed = compile("hxhxmacrohost.MacroDeclarationPlugin", "--hxhx-macro-classpath", root + "/chain", [
-			"-cp",           "packages/hxhx-core/macro_plugin_std",
-			"-cp",                        "packages/hxhx-core/src",
-			 "-D",           "ocaml_plugin_register_macro=example",
-			 "-D", "ocaml_plugin_macro_declarations=MixedOwner.keep"
+			"-cp",                              "packages/hxhx-core/macro_plugin_std",
+			"-cp",                                           "packages/hxhx-core/src",
+			 "-D",                              "ocaml_plugin_register_macro=example",
+			 "-D", "ocaml_plugin_macro_declarations=MixedOwner.keep,RouteName.describe"
 		]);
-		require(mixed.code == 0 && mixed.stdout.indexOf("expr_macros_expanded=2\n") >= 0 && mixed.stdout.indexOf("stage3=no_emit_ok") >= 0,
+		require(mixed.code == 0 && mixed.stdout.indexOf("expr_macros_expanded=3\n") >= 0 && mixed.stdout.indexOf("stage3=no_emit_ok") >= 0,
 			"a target method was compiled as a macro helper:\n" + mixed.stdout + mixed.stderr);
 		final failurePosition = (macro 37).pos;
 		final nested = MacroDeclarationPlugin.invoke(MacroSyntaxWire.encodeArguments([]), 0,
