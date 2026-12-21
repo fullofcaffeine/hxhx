@@ -3,6 +3,7 @@ import sys.io.File;
 /** Derive features from entry-point references without supplying expected feature names to the compiler. */
 class M14TypedFeatureMemberClosureTest {
 	static function main():Void {
+		checkRecursiveCallback();
 		M14QuotationEnumDependenciesTest.run();
 		check("FeatureInheritedAllocation", "child:on\nchild\n");
 		check("FeatureContract",
@@ -11,6 +12,25 @@ class M14TypedFeatureMemberClosureTest {
 		check("FeatureRecordCallback", "callback:on\nreceiver:on\ntrue\ntrue\ntrue\n");
 		rejectUnownedCallableReads();
 		Sys.println("TYPED_FEATURE_MEMBER_CLOSURE:PASS");
+	}
+
+	/** A recursively applied record alias can expose a method without a nominal declaration. */
+	static function checkRecursiveCallback():Void {
+		final path = "Branches.hx";
+		final source = "typedef Link<T> = { function read():T; var next:Link<T>; }\n"
+			+ "class Branches { static function visit(node:Link<Int>):Int return node.next.read(); }";
+		final resolved = new ResolvedModule("Branches", path, ParserStage.parse(source, path));
+		final module = TyperStage.typeResolvedModule(resolved, TyperIndex.build([resolved]));
+		final program = new MacroExpandedProgram([module], false);
+		final entry = module.getTypedClasses()[0].getFunctions()[0];
+		final selected = TypedFeatureMemberClosure.retain({
+			program: program,
+			classes: [],
+			functions: [entry],
+			fields: []
+		});
+		if (selected.functions.length != 1 || selected.functions[0] != entry)
+			throw "a structural callback acquired a nominal declaration";
 	}
 
 	/** A structural exception must not admit missing, mismatched, or declaration-less nominal members. */
