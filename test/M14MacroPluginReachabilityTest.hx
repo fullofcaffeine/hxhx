@@ -62,7 +62,9 @@ class M14MacroPluginReachabilityTest {
 		settings.set("ocaml_dune_layout", "plugin");
 		final plugin = prepare(program, settings);
 		final names = [
-			for (owner in plugin.getTypedModules()[0].getTypedClasses()) for (fn in owner.getFunctions()) HxFunctionDecl.getName(fn.getSourceDeclaration())
+			for (owner in plugin.getTypedModules()[0].getTypedClasses())
+				for (fn in owner.getFunctions())
+					HxFunctionDecl.getName(fn.getSourceDeclaration())
 		];
 		names.sort((a, b) -> a == b ? 0 : a < b ? -1 : 1);
 		if (names.join(",") != "helper,load,preserved,select")
