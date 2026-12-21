@@ -11597,7 +11597,7 @@ let init () : unit =
   HxType.register_class_instance_fields "_TyEnumSwitchCoverage.TyEnumSwitchCoverage_Fields_" [];
   HxType.register_class_static_fields "_TyEnumSwitchCoverage.TyEnumSwitchCoverage_Fields_" [ "proves" ];
   HxType.register_class_instance_fields "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [];
-  HxType.register_class_static_fields "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [ "accepts" ];
+  HxType.register_class_static_fields "_TyEnumValueCompatibility.TyEnumValueCompatibility_Fields_" [ "accepts"; "isConcreteEnum" ];
   HxType.register_class_instance_fields "_TyFieldAssignment.TyFieldAssignment_Fields_" [];
   HxType.register_class_static_fields "_TyFieldAssignment.TyFieldAssignment_Fields_" [ "check"; "explicitlyUntyped" ];
   HxType.register_class_instance_fields "_TyFunctionParameter.TyFunctionParameter_Fields_" [];

@@ -98600,25 +98600,28 @@ let rec compatible = fun index expression expected actual spread -> (try (
         ));
         ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Compatible))) else ());
         ignore (if TyEnumValueCompatibility.accepts (Obj.magic index) (Obj.magic expected) (Obj.magic actual) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Compatible))) else ());
-        let target = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic target) ()) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_29 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-            tempMaybeTyType := __assign_29;
-            __assign_29
-          ) else let __assign_30 = Obj.magic (Obj.magic (TyNominalAncestor.view (Obj.magic index) (Obj.magic (TyType.unwrapNull (Obj.magic actual) ())) (Obj.magic identity))) in (
-            tempMaybeTyType := __assign_30;
-            __assign_30
-          ));
-          let ancestor = Obj.magic (!tempMaybeTyType) in (
-            ignore (if ancestor != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_31 = TyType.getSemanticKey (Obj.magic ancestor) () in let __string_eq_right_32 = TyType.getSemanticKey (Obj.magic target) () in HxString.equals __string_eq_left_31 __string_eq_right_32) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Compatible))) else ());
-            let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic target) (Obj.magic (TyType.unwrapNull (Obj.magic actual) ()))) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyCallArgumentCompatibility.tycallargumentcompatibility) in (
-              ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_33 = Obj.magic (TyCallArgumentCompatibility.Compatible) in (
-                tempResult := __assign_33;
-                __assign_33
-              ) else let __assign_34 = Obj.magic (TyCallArgumentCompatibility.Unknown) in (
-                tempResult := __assign_34;
-                __assign_34
-              ));
-              !tempResult
+        let target = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in (
+          ignore (if TyType.isPrimitive (Obj.magic target) () && TyEnumValueCompatibility.isConcreteEnum (Obj.magic index) (Obj.magic (TyType.unwrapNull (Obj.magic actual) ())) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Incompatible))) else ());
+          let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic target) ()) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+            ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_29 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyType := __assign_29;
+              __assign_29
+            ) else let __assign_30 = Obj.magic (Obj.magic (TyNominalAncestor.view (Obj.magic index) (Obj.magic (TyType.unwrapNull (Obj.magic actual) ())) (Obj.magic identity))) in (
+              tempMaybeTyType := __assign_30;
+              __assign_30
+            ));
+            let ancestor = Obj.magic (!tempMaybeTyType) in (
+              ignore (if ancestor != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_31 = TyType.getSemanticKey (Obj.magic ancestor) () in let __string_eq_right_32 = TyType.getSemanticKey (Obj.magic target) () in HxString.equals __string_eq_left_31 __string_eq_right_32) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Compatible))) else ());
+              let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic target) (Obj.magic (TyType.unwrapNull (Obj.magic actual) ()))) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyCallArgumentCompatibility.tycallargumentcompatibility) in (
+                ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_33 = Obj.magic (TyCallArgumentCompatibility.Compatible) in (
+                  tempResult := __assign_33;
+                  __assign_33
+                ) else let __assign_34 = Obj.magic (TyCallArgumentCompatibility.Unknown) in (
+                  tempResult := __assign_34;
+                  __assign_34
+                ));
+                !tempResult
+              )
             )
           )
         )
@@ -101986,6 +101989,7 @@ let resolve = fun input name arity context position bareWildcardSuffix -> let ba
   | HxRuntime.Hx_return __ret_54 -> (Obj.obj __ret_54 : TyType.t HxArray.t) : TyType.t HxArray.t)
 end
 and TyEnumValueCompatibility : sig
+val isConcreteEnum : TyperIndex.t -> TyType.t -> bool
 val accepts : TyperIndex.t -> TyType.t -> TyType.t -> bool
 end = struct
 (* Generated by reflaxe.ocaml (WIP) *)
@@ -101993,22 +101997,24 @@ end = struct
 
 let __reflaxe_ocaml__ = ()
 
+let isConcreteEnum = fun index hx_type -> let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
+  ignore (if index == Obj.magic (HxRuntime.hx_null) || identity == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeTyNominalInfo := __assign_1;
+    __assign_1
+  ) else let __assign_2 = Obj.magic (Obj.magic (let __call_arg_0_3 = Obj.magic index in let __call_arg_1_4 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_3 __call_arg_1_4)) in (
+    tempMaybeTyNominalInfo := __assign_2;
+    __assign_2
+  ));
+  let provider = Obj.magic (!tempMaybeTyNominalInfo) in provider != Obj.magic (HxRuntime.hx_null) && (Obj.magic provider : TyNominalInfo.t).getIsEnum (Obj.magic provider) ()
+)
+
 let accepts = fun index expected actual -> (try (
   ignore (if index == Obj.magic (HxRuntime.hx_null) || expected == Obj.magic (HxRuntime.hx_null) || actual == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let target = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in let source = Obj.magic (TyType.unwrapNull (Obj.magic actual) ()) in let targetIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic target) ()) in (
-    ignore (if targetIdentity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_1 = TyNominalTypeId.getCanonicalName (Obj.magic targetIdentity) () in let __string_eq_right_2 = "EnumValue" in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) || HxArray.length (TyType.getTypeArguments (Obj.magic target) ()) <> 0 || TyperIndex.getAbstractByFullName (Obj.magic index) ("EnumValue" : string) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if targetIdentity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_5 = TyNominalTypeId.getCanonicalName (Obj.magic targetIdentity) () in let __string_eq_right_6 = "EnumValue" in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) || HxArray.length (TyType.getTypeArguments (Obj.magic target) ()) <> 0 || TyperIndex.getAbstractByFullName (Obj.magic index) ("EnumValue" : string) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     TyCallerConstraintProof.accepts (Obj.magic target) (Obj.magic source) (fun a0 -> TyperIndex.getParameterBounds index a0) (fun _hx concrete -> (
       ignore _hx;
-      let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic concrete) ()) in let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
-        ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_3 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempMaybeTyNominalInfo := __assign_3;
-          __assign_3
-        ) else let __assign_4 = Obj.magic (Obj.magic (let __call_arg_0_5 = Obj.magic index in let __call_arg_1_6 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_5 __call_arg_1_6)) in (
-          tempMaybeTyNominalInfo := __assign_4;
-          __assign_4
-        ));
-        let provider = Obj.magic (!tempMaybeTyNominalInfo) in provider != Obj.magic (HxRuntime.hx_null) && (Obj.magic provider : TyNominalInfo.t).getIsEnum (Obj.magic provider) ()
-      )
+      isConcreteEnum (Obj.magic index) (Obj.magic concrete)
     ))
   )
 ) with
