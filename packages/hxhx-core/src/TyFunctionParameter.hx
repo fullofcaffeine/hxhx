@@ -16,6 +16,13 @@ typedef TyFunctionParameter = {
 	final metadata:Array<String>;
 };
 
+/** The macro API exposes a variadic input as one Rest<T> parameter, including when T is itself Rest. */
+function macroType(parameter:TyFunctionParameter):TyType {
+	if (parameter.isRest)
+		return TyType.nominal(new TyNominalTypeId("haxe.Rest"), [parameter.type]);
+	return parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type;
+}
+
 /** Copy mutable metadata while preserving the immutable semantic type. */
 function copy(parameter:TyFunctionParameter):TyFunctionParameter {
 	return withType(parameter, parameter.type);

@@ -94,8 +94,7 @@ class MacroTypeText {
 			return "() -> " + shownResult;
 		final parts = new Array<String>();
 		for (parameter in parameters) {
-			// `writeType` sends an optional argument as `Null<T>`, as upstream types `?x:T`.
-			final sent = parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type;
+			final sent = TyFunctionParameter.macroType(parameter);
 			final name = parameter.name == null ? "" : parameter.name;
 			parts.push((parameter.isOptional ? "?" : "") + (name.length == 0 ? "" : name + " : ") + argumentOrResult(sent, true));
 		}

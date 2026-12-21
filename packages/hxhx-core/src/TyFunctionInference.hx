@@ -669,13 +669,25 @@ class TyFunctionInference {
 		final type = symbol.getType();
 		if (!type.isFunction() || !type.getFunctionReturn().isUnknown())
 			throw "named local function inference requires an unknown result";
+		final inputs = type.getFunctionParameters();
 		final arguments = [
-			for (parameter in parameters) {
+			for (i in 0...parameters.length) {
+				final parameter = parameters[i];
 				final term = locals.get(parameter.getIdentity().getCanonicalKey());
-				term == null ? TyInferenceSolver.fromType(parameter.getType()) : term;
+				callableArgument(inputs[i], term == null ? TyInferenceSolver.fromType(parameter.getType()) : term);
 			}
 		];
 		locals.set(key, Function(arguments, solver.freshOpenFunctionResult(), type));
+	}
+
+	/** Calls supply individual rest elements. Keep their inference variable shared with the body. */
+	static function callableArgument(parameter:TyFunctionParameter, argument:TyInferenceTerm):TyInferenceTerm {
+		if (!parameter.isRest)
+			return argument;
+		return switch argument {
+			case Nominal(_, [element]): element;
+			case _: throw "source rest parameter lost its inferred container";
+		};
 	}
 
 	/** Bind a named local function's result variable to the result its body selected. */
@@ -880,6 +892,15 @@ class TyFunctionInference {
 
 	public function notePendingFieldInput():Void
 		pendingFieldInput = true;
+
+	/** A rest parameter has a known container. Only its omitted element needs a fresh variable. */
+	public function registerSourceParameter(symbol:TySymbol, rest:Bool):Void {
+		final type = symbol.getType().unwrapNull();
+		if (type.isUnknown())
+			registerOmittedParameter(symbol);
+		else if (rest && type.getNominalIdentity() != null && type.getTypeArguments().length == 1 && type.getTypeArguments()[0].isUnknown())
+			locals.set(symbol.getIdentity().getCanonicalKey(), Nominal(type.getNominalIdentity(), [solver.freshOmittedParameter()]));
+	}
 
 	/** Register only source arguments whose annotation was omitted, before aliases can capture them. */
 	public function registerOmittedParameter(symbol:TySymbol):Void {
@@ -1173,15 +1194,8 @@ class TyFunctionInference {
 							throw "source function changed during inference";
 						final parameters = entry.type.getFunctionParameters();
 						final arguments = [
-							for (index in 0...entry.arguments.length) {
-								final argument = entry.arguments[index];
-								if (!parameters[index].isRest) argument; else switch argument {
-									case Nominal(_, [element]):
-										element;
-									case _:
-										throw "source rest parameter lost its inferred container";
-								};
-							}
+							for (index in 0...entry.arguments.length)
+								callableArgument(parameters[index], entry.arguments[index])
 						];
 						term = Function(arguments, entry.result, entry.type);
 						break;

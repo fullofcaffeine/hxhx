@@ -971,7 +971,7 @@ class MacroTypeServices {
 			for (parameter in parameters) {
 				writer.string(parameter.name == null ? "" : parameter.name);
 				writer.bool(parameter.isOptional);
-				writeType(writer, parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type);
+				writeType(writer, TyFunctionParameter.macroType(parameter));
 			}
 			final result = type.getFunctionReturn();
 			writeType(writer, result == null ? TyType.unknown() : result);
@@ -1564,19 +1564,9 @@ class MacroTypeServices {
 	}
 
 	static function functionOf(signature:TyFunSig, result:Null<TyType>):TyType {
-		final names = signature.getArgNames();
-		final types = signature.getArgs();
-		final optional = signature.getArgOptional();
-		final rest = signature.getArgRest();
 		final parameters:Array<TyFunctionParameter> = [
-			for (index in 0...types.length)
-				{
-					name: index < names.length ? names[index] : "",
-					type: types[index],
-					isOptional: index < optional.length && optional[index],
-					isRest: index < rest.length && rest[index],
-					metadata: []
-				}
+			for (index in 0...signature.getArgs().length)
+				TyCallableSignature.argumentParameter(signature, index)
 		];
 		return TyType.functionSignature(parameters, result == null ? signature.getReturnType() : result);
 	}

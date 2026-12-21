@@ -104,6 +104,16 @@ class TyperStage {
 		return inner.length == 0 ? TyType.unknown() : TyType.fromHintText(inner);
 	}
 
+	/** The body indexes a Rest container even when only its element type is inferred. */
+	static function sourceParameterType(parameter:HxLambdaSignature.HxLambdaParameter, contextual:Null<TyType>, ctx:TyperContext, scope:TyFunctionEnv,
+			pos:HxPos):TyType {
+		final hint = parameter.typeHint;
+		if (hint != null)
+			return typeFromHintInContext(parameter.isRest ? "haxe.Rest<" + hint + ">" : hint, ctx, scope, pos);
+		final element = contextual == null ? TyType.unknown() : contextual;
+		return parameter.isRest ? resolveTypeInContext(TyType.unresolved("haxe.Rest", [element]), ctx, hintTypeParameters(ctx, scope), pos) : element;
+	}
+
 	static function typeFromHintInContext(hint:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?position:HxPos):TyType {
 		final raw = hint == null ? "" : StringTools.trim(hint);
 		if (raw.length == 0)
@@ -3948,9 +3958,7 @@ class TyperStage {
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...parameters.length) {
 			final parameter = parameters[index];
-			final hint = parameter.typeHint;
-			final selected = hint == null ? (contextual == null ? TyType.unknown() : contextual.getFunctionArguments()[index]) : typeFromHintInContext(parameter.isRest ? "haxe.Rest<"
-				+ hint + ">" : hint, ctx, scope);
+			final selected = sourceParameterType(parameter, contextual == null ? null : contextual.getFunctionArguments()[index], ctx, scope, pos);
 			// Full functions apply concrete defaults before the body. Arrows retain
 			// nullable defaulted inputs upstream; a question mark is nullable in either form.
 			argumentTypes.push((parameter.isOptional || (parameter.hasDefault && facts.getKind() == Arrow))
@@ -4002,9 +4010,8 @@ class TyperStage {
 		}
 		// Omitted source-function inputs must share the same inference variables
 		// as calls in their body, including generic results constrained later.
-		for (parameter in parameterSymbols)
-			if (parameter.getType().unwrapNull().isUnknown())
-				scope.getInference().registerOmittedParameter(parameter);
+		for (index in 0...parameterSymbols.length)
+			scope.getInference().registerSourceParameter(parameterSymbols[index], parameters[index].isRest);
 		// Recursive calls in the body share the result that the body selects.
 		// Generic local functions instantiate per call through their scheme instead of
 		// freezing a single monomorphic callable term on the declaration symbol.
