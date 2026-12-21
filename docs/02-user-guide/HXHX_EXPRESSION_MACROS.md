@@ -54,7 +54,7 @@ The expander:
 - matches those call sites against an **explicit allowlist**
 - replaces the call expression node with the expression returned by the macro host
 
-Calls that do not match the allowlist are selected by declaration: when the callee resolves to a static `macro function`
+Calls that do not match the allowlist are selected by declaration: when the callee resolves to a `macro function`
 through the request's header index (public, or private from its own class), the call is sent to the macro session as one
 structured request (`MacroRuntimeSession.expandSelected`) carrying the selected declaration and the authored argument
 syntax. An allowlisted exact call text always keeps the allowlist route, even if its callee is a macro.
@@ -66,8 +66,8 @@ that cannot be built, the external-host mode (which has no structured dispatch m
 
 ```
 expr_macros_unexecuted=1
-expr_macro_unexecuted[0]=Main.hx: macros.Macros.items: project macro declaration `macros.Macros.items` parameter `n` is optional; optional and default-value parameters are not supported yet
-hxhx(stage3): Main.hx: expression macro macros.Macros.items was not executed: project macro declaration `macros.Macros.items` parameter `n` is optional; optional and default-value parameters are not supported yet
+expr_macro_unexecuted[0]=Main.hx: macros.Macros.items: project macro declaration `macros.Macros.items` parameter `items` is an Array<Expr> parameter; Array<Expr> is only supported as the last parameter
+hxhx(stage3): Main.hx: expression macro macros.Macros.items was not executed: project macro declaration `macros.Macros.items` parameter `items` is an Array<Expr> parameter; Array<Expr> is only supported as the last parameter
 ```
 
 A wrong argument for a constant parameter (next section) is a different error: the compile fails at the call even
@@ -97,9 +97,9 @@ Important constraints:
 
 ### Constant arguments
 
-Upstream Haxe 4.3.7 gives a macro the syntax of an argument only when the parameter type is `haxe.macro.Expr`. For any
-other parameter type, the argument must be a constant, and the macro receives its value. hxhx follows this rule for
-`String`, `Int`, `Float`, and `Bool` parameters:
+An expression parameter such as `haxe.macro.Expr` receives the syntax the caller wrote. A constant
+parameter receives a value. For the scalar types `String`, `Int`, `Float` and `Bool`, hxhx follows
+these Haxe 4.3.7 rules.
 
 - A constant is a string, integer, float, `true`, or `false` literal, optionally in parentheses. A negative literal
   such as `-1` is a constant; `-(1)` is not.
@@ -136,9 +136,10 @@ hxhx --hxhx-stage3 -cp src -main Main
 
 What happens, in order:
 
-1. The pre-typing pass finds the calls whose callee is a supported macro declaration, here `Identity.preserve`. A
-   supported declaration is a static `macro` method. Its result is `Expr`, declared or inferred. Each parameter is
-   required and is declared `Expr`, `String`, `Int`, `Float`, or `Bool` (see "Constant arguments" above).
+1. Before typing the program, hxhx selects calls such as `Identity.preserve` by declaration. An instance macro
+   receives the receiver expression as its first argument. Both static and instance macros can take syntax,
+   constants, optional arguments and defaults. A final `Array<Expr>` or `...args:Expr` collects remaining syntax
+   arguments. The result can be inferred or declared as `Expr`, `ExprOf<T>` or a nullable form of either.
 2. hxhx computes a cache key from everything it knows before building: the digest of its own executable and its OCaml
    version, the plugin ABI versions, the declarations, the classpaths, the `-D` defines, the working directory, and the
    OCaml runtime sources the plugin is built with.
@@ -193,10 +194,13 @@ On Windows, and on a POSIX host whose `/bin/sh` has neither `setsid` nor job con
 
 - Only one-shot in-process compiles run project macros. In the external macro host and the compilation server, a
   selected call fails the compile with that reason.
-- Macro code that calls another macro function (directly or through a helper) is "macro-in-macro". Upstream Haxe 4.3.7
-  rejects it when the call runs; a plugin build fails at a helper's call with that reason when the plugin is compiled,
-  even if the helper would never run, which is stricter than upstream. A call written directly in a macro function's
-  body is not detected yet and runs as an ordinary call (`haxe_ocaml-48uwv`).
+- A target method can call a macro in the same module. The plugin starts from the registered macros and
+  retains their dependencies, explicitly kept or exposed members and the runtime bridges. Sharing the module
+  alone does not pull the target method into the plugin. If a macro runs a helper that calls another macro,
+  the plugin reports `macro-in-macro` at the nested call, using its source range when available.
+- `Context.makeMonomorph()` creates a fresh type variable for one macro invocation. A successful
+  `Context.unify` can bind it through matching type arguments or a supported abstract conversion through
+  an alias. A failed match leaves the previous bindings intact. This covers explicit variables only.
 - The plugin compilation keeps the `ocaml` target define in macro classes, while upstream's eval macro context does
   not define the program target.
 - A new file that changes which file a lookup selects, without any edit to a file the plugin read, is not detected; edit
@@ -215,12 +219,13 @@ During the compile, for each selected call of a provided declaration:
 3. `MacroSyntaxImport` converts the returned expression to parser syntax, which replaces the call and is then typed
    like authored code.
 
-A macro exception, an argument without a recorded source position, or a returned shape the importer does not support
-(for example `ESwitch` or metadata other than `@:privateAccess`) is a compile error at the call; it never falls back to
-an ordinary call.
+The importer accepts switch expressions, including lowercase enum constructors with arguments. A pattern
+such as `0(1)` is invalid because a literal cannot name a constructor. A macro exception, a missing required
+source position or an unsupported result fails the compile at the call.
 
-Positions are approximate: a node that the parser gave a start position receives a zero-width position at that start in
-the call file; other nodes reuse their nearest enclosing node's position. Exact source ranges are tracked separately.
+Nodes with a source range preserve the file and both offsets, even when a macro combines syntax from
+several files. Nodes that only carry a start position have a zero-width range. Nodes without their own
+position can inherit the nearest enclosing position.
 
 The working example is `test/fixtures/project-macro-identity`, checked by `npm run test:macro-runtime:project-module`.
 
@@ -238,7 +243,7 @@ upstream Haxe 4.3.7 is the behavior reference for every form:
 | `$i{name}` | `EConst(CIdent(name))` |
 | `$a{list}` as the only call argument, array element, or block entry | the `Array<Expr>` as that list; elsewhere `EArrayDecl(list)` |
 | `$b{list}` | `EBlock(list)` |
-| `$v{value}` | a constant chosen from the payload's static type: `Int`, `Float`, `Bool`, `String`, and (inside a macro compilation) `Null<T>` or `Array<T>` of those four (`Null` and arrays go through `hxhxmacrohost.MacroReificationValues`, which every plugin build has on its classpath; the payload is read once and null is decided when the macro runs). Outside a macro compilation, `Null<T>` and `Array<T>` fail with upstream's `Class<haxe.macro.Context> has no field makeExpr` diagnostic instead of naming the plugin support module |
+| `$v{value}` | a constant for `Int`, `Float`, `Bool` or `String`. In a macro compilation, helpers also handle arrays and nullable values of those types. Other `Null<T>` payloads go to `Context.makeExpr` once, so a nullable enum produces either `null` or the constructor and its arguments. |
 | `f(...xs)`, `1i32`, `1.5f64` | `EUnop(OpSpread, ...)`, `CInt("1", "i32")`, `CFloat("1.5", "f64")` |
 | `o.$name`, `new $tp(...)` | the `String` field name, the `TypePath` value |
 | `@:pos(p) e` | every position inside `e` is `p` |
@@ -253,15 +258,11 @@ classpath, the quotation is a compile error that names it, for example a macro c
 plugin support module `hxhxmacrohost.MacroReificationValues`. Outside a macro compilation, `$v{}` on `Null<T>` or
 `Array<T>` fails earlier during lowering with `Class<haxe.macro.Context> has no field makeExpr`.
 
-Positions: every quoted node gets a zero-width position in the macro's source file, the same approximation macro
-arguments receive (a node that starts a group, function, loop, branch, or declaration gets its own start; other nodes
-the nearest enclosing one). Exact ranges are tracked separately.
+Quoted nodes use their own ranges when available. A splice retains the supplied expression's position.
+Use `@:pos(p)` to give quoted syntax an explicit position.
 
-Not lowered yet, each a compile error naming the form: `$p{}`, expression metadata other than `@:pos` and
-`@:privateAccess`, `switch` inside a quote, `$v{}` on anonymous structures, enum values, or nested arrays, and
-`macro class` in a macro module (a plugin build). Outside a macro module `macro class` keeps the parser's placeholder
-object (a `TypeDefinition` with the name and no fields) for bring-up code. The negative-literal and quote-kind spelling
-of constants follows the parser (`macro -1` is `EUnop(OpNeg, ...)`, `macro 'x'` is reported as double-quoted).
+The typed `$v{}` lowering rejects non-nullable enum values, anonymous structures and arrays with
+non-scalar elements.
 
 The example is `test/fixtures/project-macro-reification`: `Macros.tally(["alpha", "beta"])` expands to a block that
 prints one line per label and evaluates to the count. `npm run test:m14:macro-reification-lowering` checks the lowered
