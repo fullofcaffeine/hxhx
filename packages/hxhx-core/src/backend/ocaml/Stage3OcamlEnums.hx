@@ -332,10 +332,6 @@ class Stage3OcamlEnums {
 			case RuntimeTypeValue: "Obj.t";
 			case AnonymousRecord(_): "Obj.t";
 			case ArrayValue(_): "Obj.t";
-			case AppliedClass(type):
-				if (resolveReferenceCarrier(type) == null)
-					throw "OCaml enum payload representation is not implemented: " + declaration + " / " + type.getDisplay();
-				"Obj.t";
 			case FunctionValue(_): "Obj.t";
 			case EnumBox(identity):
 				if (!owners.exists(identity))
@@ -541,18 +537,6 @@ class Stage3OcamlEnums {
 				for (index in 0...args.length) {
 					final rendered = emit(operands[index]);
 					final stored = switch (constructor.payloads[index].storage) {
-						case AppliedClass(storageType), NullableValue(AppliedClass(storageType)):
-							if (index < selected.arguments.length && !operands[index].match(ENull)) {
-								final fact = argumentFacts(operands[index]);
-								if (fact == null
-									|| fact.expression != operands[index]
-									|| fact.expectedType == null
-									|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(fact.expectedType), storageType)
-									|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(fact.type), storageType))
-									throw "OCaml class enum argument requires its exact typed instance and destination";
-							}
-							// Preserve the original class instance, including its mutable fields.
-							"Obj.repr (" + rendered + ")";
 						case ArrayValue(storageType), NullableValue(ArrayValue(storageType)):
 							if (index >= selected.arguments.length || operands[index].match(ENull)) {
 								"Obj.repr (" + rendered + ")";

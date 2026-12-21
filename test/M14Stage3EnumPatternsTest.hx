@@ -293,13 +293,6 @@ class M14Stage3EnumPatternsTest {
 		final executable = EmitterStage.emitToDir(new MacroExpandedProgram([typed], false), ".tmp/stage3-enum-patterns");
 		observe(executable, [], "native");
 		EmitterStage.emitToDir(new MacroExpandedProgram([typed], false), ".tmp/stage3-enum-patterns-repeat", false);
-		final recursive = Path.join([root, "recursive", "Main.hx"]);
-		final tree = program(File.getContent(recursive), recursive);
-		final native = EmitterStage.emitToDir(new MacroExpandedProgram([tree], false), ".tmp/stage3-enum-recursive");
-		M14Stage3RuntimeFixture.observe({command: native, arguments: [], expected: "true\ntrue\n"});
-		final opaque = negativeProgram("extern class Handle<T> {} enum Entry { Ref(data:Handle<Entry>); } class Main { static function main() {} }", "extern");
-		rejects(() -> EmitterStage.emitToDir(new MacroExpandedProgram([opaque], false), ".tmp/stage3-enum-opaque", false),
-			"enum payload representation is not implemented");
 		checkFloatPayloads();
 		Sys.println("M14_STAGE3_ENUM_PATTERNS:PASS");
 	}
