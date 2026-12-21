@@ -113,6 +113,15 @@ class TyTypeDeclarationCatalog {
 							return selected;
 					}
 				case Using:
+					// In addition to registering extensions, using a module brings its
+					// public types into scope. A direct subtype path names only that type.
+					load(importedPath);
+					final selected = get(importedPath);
+					if (visible(selected, context.modulePath) && selected.getShortName() == raw)
+						return selected;
+					final sibling = moduleMember(importedPath, raw, context.modulePath);
+					if (sibling != null)
+						return sibling;
 			}
 		}
 		if (raw.indexOf(".") < 0) {
