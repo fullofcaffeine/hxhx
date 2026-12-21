@@ -420,5 +420,18 @@ class Main {
 
 		sys.FileSystem.deleteFile(file);
 		sys.FileSystem.deleteDirectory(scratch);
+		// Any is the heterogeneous exception boundary. Re-throwing must preserve the original type.
+		try {
+			try {
+				throw "pigment";
+			} catch (first:Int) {
+				Sys.println("wrong handler");
+			} catch (payload:Any) {
+				Sys.println("caught by Any");
+				throw payload;
+			}
+		} catch (text:String) {
+			Sys.println(text);
+		}
 	}
 }
