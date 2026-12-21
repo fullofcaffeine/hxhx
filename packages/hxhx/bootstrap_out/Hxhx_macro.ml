@@ -24,6 +24,7 @@ module MacroTypeServices = Hxhx_macro_MacroTypeServices
 module MacroTypeText = Hxhx_macro_MacroTypeText
 module MacroTypeUnify = Hxhx_macro_MacroTypeUnify
 module MacroTypeUnsupported = Hxhx_macro_MacroTypeUnsupported
+module MacroTypeVariables = Hxhx_macro_MacroTypeVariables
 module MacroTypedExprExport = Hxhx_macro_MacroTypedExprExport
 module ProjectMacroArguments = Hxhx_macro_ProjectMacroArguments
 module ProjectMacroPluginCache = Hxhx_macro_ProjectMacroPluginCache

@@ -6,12 +6,12 @@ let __reflaxe_ocaml__ = ()
 
 let isRecordCallback = fun node -> (try (
   ignore (if (let __enum_eq_left_283 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_284 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_283) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_284)) || HxArray.length (TypedExpr.getExpressions (Obj.magic node) ()) <> 1 || HxArray.length (TypedExpr.getTexts (Obj.magic node) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let receiver = Obj.magic (TyType.unwrapNull (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_285 = TypedExpr.getExpressions (Obj.magic node) () in let __array_read_index_286 = 0 in HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286)) ())) ()) in (
+  let receiver = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_285 = TypedExpr.getExpressions (Obj.magic node) () in let __array_read_index_286 = 0 in HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286)) ()))) in (
     ignore (if not (TyType.isAnonymous (Obj.magic receiver) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let field = Obj.magic (TyStructuralFieldRead.resolve (Obj.magic receiver) (let __array_read_receiver_287 = TypedExpr.getTexts (Obj.magic node) () in let __array_read_index_288 = 0 in HxArray.get (Obj.magic __array_read_receiver_287) __array_read_index_288 : string)) in field != Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic field) () && (let __string_eq_left_289 = TyType.getSemanticKey (Obj.magic field) () in let __string_eq_right_290 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic node) ())) () in HxString.equals __string_eq_left_289 __string_eq_right_290)
+    let field = Obj.magic (TyStructuralFieldRead.resolve (Obj.magic receiver) (let __array_read_receiver_287 = TypedExpr.getTexts (Obj.magic node) () in let __array_read_index_288 = 0 in HxArray.get (Obj.magic __array_read_receiver_287) __array_read_index_288 : string)) in field != Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic field) () && TyAliasEquivalence.equivalentTypes (Obj.magic field) (Obj.magic (TypedExpr.getType (Obj.magic node) ()))
   )
 ) with
-  | HxRuntime.Hx_return __ret_291 -> (Obj.obj __ret_291 : bool) : bool)
+  | HxRuntime.Hx_return __ret_289 -> (Obj.obj __ret_289 : bool) : bool)
 
 let retain = fun input -> let program = Obj.magic (Obj.obj (HxAnon.get input "program")) in (
   ignore (MacroExpandedProgram.assertTypedBodyRevisionsCurrent (Obj.magic program) ());
