@@ -12,7 +12,8 @@ const rendererPath = path.resolve(__dirname, "../../packages/hxhx-core/src/backe
 const guardSource = fs.readFileSync(guardPath, "utf8");
 
 function runGuard(mutateRenderer, targetPath = rendererPath, insertion = "final projection = new CppTypedProgramProjection(program);",
-  mutation = "for (module in projection.getModules()) for (cls in module.projection.getClasses()) cls.requireSemanticFacts();") {
+  mutation = "for (module in projection.getModules()) for (cls in module.projection.getClasses()) cls.requireSemanticFacts();",
+  replace = false) {
   const messages = [];
   const stopped = {};
   let status = 0;
@@ -24,7 +25,7 @@ function runGuard(mutateRenderer, targetPath = rendererPath, insertion = "final 
       if (!mutateRenderer || path.resolve(file) !== targetPath) return source;
       assert.equal(source.split(insertion).length, 2, "renderer mutation requires one exact insertion point");
       mutated = true;
-      return source.replace(insertion, `${insertion}\n${mutation}`);
+      return source.replace(insertion, replace ? mutation : `${insertion}\n${mutation}`);
     },
   };
   try {
@@ -46,6 +47,16 @@ function runGuard(mutateRenderer, targetPath = rendererPath, insertion = "final 
 
 const baseline = runGuard(false);
 assert.equal(baseline.status, 0, baseline.messages);
+// Dropping the typed owner loses generic names and the pruned member inventory.
+const missingOwner = runGuard(
+  true,
+  path.resolve(__dirname, "../../packages/hxhx-core/src/TypedBodySource.hx"),
+  "typedClass.getDeclaredFieldTypes(), typedClass);",
+  "typedClass.getDeclaredFieldTypes());",
+  true,
+);
+assert.equal(missingOwner.status, 1, "the projection must supply its typed owner");
+assert.match(missingOwner.messages, /TypedBodySource\.hx: missing single-owner typed class semantic-fact handoff/);
 const renderer = runGuard(true);
 assert.equal(renderer.status, 1, "direct renderer access must fail the boundary guard");
 assert.match(renderer.messages, /backend\/cpp\/CppTargetCore\.hx: observation-only typed class facts/);

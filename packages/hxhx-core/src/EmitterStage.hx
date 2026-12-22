@@ -10863,7 +10863,17 @@ class EmitterStage {
 	static function stage3Int64CarrierValue(expectedType:String, expression:HxExpr, rendered:String, ?tyByIdent:Map<String, TyType>):String {
 		if (!stage3IsInt64TypeName(expectedType))
 			return rendered;
-		final isInt = switch (expression) {
+		// A resolved abstract can wrap its input in an implicit typed conversion.
+		// Keep the existing operand checks. An Int64 update may have an Int
+		// backing type even though its native result is already an Int64.
+		var operand = expression;
+		if (expression.match(ECast(_, _))) {
+			final conversion = currentTypedInitializer != null ? currentTypedInitializer.findCast(expression) : currentTypedFunction == null ? null : currentTypedFunction.findCast(expression);
+			final target = conversion == null ? null : conversion.getTargetType().getNominalIdentity();
+			if (target != null && target.getCanonicalName() == "haxe.Int64" && conversion.isRepresentationPreserving())
+				operand = conversion.getOperand();
+		}
+		final isInt = switch (operand) {
 			case EInt(_):
 				true;
 			case EIdent(name):
