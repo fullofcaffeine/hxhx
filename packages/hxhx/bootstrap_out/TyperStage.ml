@@ -1767,7 +1767,7 @@ let rec resolveTypeInContext = fun hx_type ctx typeParameters position -> (try (
       ));
       let __array_receiver_186 = Obj.magic _g in let __array_arg_0_187 = Obj.magic (resolveTypeInContext (Obj.magic fieldType) (Obj.magic ctx) (Obj.magic typeParameters) (Obj.magic position)) in HxArray.push __array_receiver_186 __array_arg_0_187
     )) done);
-    let tempArray1 = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.withAnonymousTypes (Obj.magic hx_type) (Obj.magic tempArray1))))
+    let tempArray1 = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.withAnonymousTypes (Obj.magic hx_type) (Obj.magic tempArray1) (Obj.magic (HxRuntime.hx_null)))))
   ) else ());
   ignore (if not (TyType.isUnresolved (Obj.magic hx_type) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr hx_type)) else ());
   let _g = Obj.magic (let __arr_188 = HxArray.create () in __arr_188) in let _g1 = ref 0 in let _g2 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in (
