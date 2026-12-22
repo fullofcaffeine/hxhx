@@ -53,7 +53,8 @@ function storageDestination(actual:Null<TyType>, field:Null<TyType>):Null<TyType
 }
 
 /** Allocate once and initialize written fields in order through existing runtime primitives. */
-function literal(occurrence:TypedBackendAggregateOccurrence, emit:HxExpr->String, names:Stage3OcamlLocalNames, quote:String->String):String {
+function literal(occurrence:TypedBackendAggregateOccurrence, emit:HxExpr->String, names:Stage3OcamlLocalNames, quote:String->String,
+		?castTarget:TyType):String {
 	final fields = switch occurrence.getExpression() {
 		case EAnon(fields, _): fields;
 		case _: throw "object allocation requires an anonymous aggregate";
@@ -83,7 +84,13 @@ function literal(occurrence:TypedBackendAggregateOccurrence, emit:HxExpr->String
 			+ " ("
 			+ stored(index)
 			+ "); "];
-	return "(let " + object + " = HxAnon.create () in " + writes.join("") + object + ")";
+	// A macro position is opaque even though its storage is a record. Only
+	// the typed cast on the fresh literal authorizes a class descriptor.
+	// It survives Dynamic and aliases, while getPosInfos returns a plain record.
+	final allocate = Stage3OcamlReferenceCarrier.isOpaqueCoreReference(castTarget) ? "HxAnon.create_with_class (HxType.class_ "
+		+ quote("haxe.macro.Position")
+		+ ")" : "HxAnon.create ()";
+	return "(let " + object + " = " + allocate + " in " + writes.join("") + object + ")";
 }
 
 /** Reads and assignments share the same carrier; assignment returns its original typed value. */

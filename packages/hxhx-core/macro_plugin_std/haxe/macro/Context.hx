@@ -166,8 +166,8 @@ class Context {
 
 	/** A position with these facts, kept as given (upstream accepts any values). */
 	public static function makePosition(inf:{min:Int, max:Int, file:String}):Position {
-		final facts:MacroSyntaxWirePosition = {file: inf.file, min: inf.min, max: inf.max};
-		return cast facts;
+		// Build the opaque position on a fresh record. The caller's input remains anonymous.
+		return cast {file: inf.file, min: inf.min, max: inf.max};
 	}
 
 	/** The facts of a position. */

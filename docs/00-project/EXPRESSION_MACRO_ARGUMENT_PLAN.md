@@ -361,7 +361,12 @@ after step 2.
   Quoted nodes get the zero-width positions of `MacroSyntaxPositions` in the macro's file;
   `Position` is the opaque macro-context abstract in every hxhx compile, so the lowered syntax
   writes `cast({file, min, max}, haxe.macro.Expr.Position)`, the record `MacroSyntaxWire`
-  reads. The lowered syntax names `haxe`, `Std`, and `hxhxmacrohost` through `HxRootedPath`
+  reads. The native plugin marks this allocation with the runtime class `haxe.macro.Position`
+  so `Type.getClass` and `Type.getClassName` work on the position. Decoding a position and
+  calling `Context.makePosition` create the same kind of value. The class has no declared
+  instance fields. The wire carries only the file and range, and `Context.getPosInfos`
+  still returns an anonymous record. See `test/m14_macro_syntax_wire_native_test.hxml`.
+  The lowered syntax names `haxe`, `Std`, and `hxhxmacrohost` through `HxRootedPath`
   (a first identifier `::haxe` that the lexer cannot produce, resolved by
   `TyperContext.resolveType` from the top-level package), so user locals, parameters, and
   fields with those names cannot capture it (`haxe_ocaml-9sj5p.5.7`).
