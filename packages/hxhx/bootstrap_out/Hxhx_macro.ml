@@ -10,6 +10,7 @@ module MacroContextHostServices = Hxhx_macro_MacroContextHostServices
 module MacroDefinitionImport = Hxhx_macro_MacroDefinitionImport
 module MacroHostClient = Hxhx_macro_MacroHostClient
 module MacroLocalImports = Hxhx_macro_MacroLocalImports
+module MacroMethodExpression = Hxhx_macro_MacroMethodExpression
 module MacroProtocol = Hxhx_macro_MacroProtocol
 module MacroResolvedModuleScanner = Hxhx_macro_MacroResolvedModuleScanner
 module MacroRuntimeMode = Hxhx_macro_MacroRuntimeMode

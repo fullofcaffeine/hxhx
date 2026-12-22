@@ -919,6 +919,7 @@ let init () : unit =
   ignore (HxType.class_ "hxhx.macro.StdlibExprMacros");
   ignore (HxType.class_ "hxhx.macro._BuildFieldSnapshotPayload.BuildFieldPayloadItem");
   ignore (HxType.class_ "hxhx.macro._MacroHostClient.MacroClient");
+  ignore (HxType.class_ "hxhx.macro._MacroMethodExpression.MacroMethodExpression_Fields_");
   ignore (HxType.class_ "hxhx.runtime.NullableRuntimeString");
   ignore (HxType.class_ "hxhxmacrohost.MacroContextAbort");
   ignore (HxType.class_ "hxhxmacrohost.MacroContextFailure");
@@ -1998,7 +1999,8 @@ let init () : unit =
   HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "TypeParameter" 7 (HxType.EnumBlock 7);
   HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "Fields" 8 (HxType.EnumBlock 8);
   HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "Overloads" 9 (HxType.EnumBlock 9);
-  HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "ConstExpr" 10 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "MethodExpression" 10 (HxType.EnumBlock 10);
+  HxType.register_enum_ctor_layout "hxhx.macro.MacroTypeEntry" "ConstExpr" 11 (HxType.EnumBlock 11);
   HxType.register_enum_ctor_layout "hxhx.macro.ProjectMacroArgument" "Syntax" 0 (HxType.EnumBlock 0);
   HxType.register_enum_ctor_layout "hxhx.macro.ProjectMacroArgument" "SyntaxArray" 1 (HxType.EnumBlock 1);
   HxType.register_enum_ctor_layout "hxhx.macro.ProjectMacroArgument" "Constant" 2 (HxType.EnumBlock 2);
@@ -5662,6 +5664,12 @@ let init () : unit =
     let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'info' for hxhx.macro.MacroTypeEntry.Overloads" in
     let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'declarations' for hxhx.macro.MacroTypeEntry.Overloads" in
     Obj.repr (Hxhx_macro_MacroTypeEntry.Overloads (a0, a1) : Hxhx_macro_MacroTypeEntry.macrotypeentry)
+  );
+  HxType.register_enum_ctor "hxhx.macro.MacroTypeEntry" "MethodExpression" (fun (args : Obj.t HxArray.t) ->
+    let len = HxArray.length args in
+    let a0 = if len > 0 then Obj.magic ((HxArray.get args 0)) else failwith "Type.createEnum: missing ctor arg 'info' for hxhx.macro.MacroTypeEntry.MethodExpression" in
+    let a1 = if len > 1 then Obj.magic ((HxArray.get args 1)) else failwith "Type.createEnum: missing ctor arg 'declaration' for hxhx.macro.MacroTypeEntry.MethodExpression" in
+    Obj.repr (Hxhx_macro_MacroTypeEntry.MethodExpression (a0, a1) : Hxhx_macro_MacroTypeEntry.macrotypeentry)
   );
   HxType.register_enum_ctor "hxhx.macro.MacroTypeEntry" "ConstExpr" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -12731,7 +12739,7 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.macro.MacroTypeUnsupported" [];
   HxType.register_class_instance_fields "hxhx.macro.MacroTypeVariables" [ "binding"; "collect"; "fresh"; "slots"; "unify" ];
   HxType.register_class_static_fields "hxhx.macro.MacroTypeVariables" [ "sameConstructor" ];
-  HxType.register_class_instance_fields "hxhx.macro.MacroTypedExprExport" [ "host"; "nextCompId"; "nextVarId"; "nodePosition"; "resolveClassForInstanceReceiver"; "resolveDeclaredAbstractUnderlying"; "unwrapForwardingAbstracts"; "varIdsByKey"; "writeAbstractRef"; "writeArrayComprehension"; "writeArrowBodyNode"; "writeBlock"; "writeCall"; "writeCast"; "writeClassRef"; "writeClassRefOrPrimitive"; "writeCompPush"; "writeEnumFieldAccess"; "writeEnumRef"; "writeEnumValue"; "writeFieldRead"; "writeForLoop"; "writeForwardCastLayer"; "writeLambda"; "writeMetadata"; "writeNameRead"; "writeNewValue"; "writeNode"; "writeNodeList"; "writeNominalTypeExpr"; "writeOptionalModuleTypeForTyType"; "writeReceiverWithForwardCasts"; "writeRuntimeTargetModuleType"; "writeRuntimeTypeTest"; "writeRuntimeTypeValue"; "writeSourceForComprehension"; "writeSourceFunction"; "writeSwitch"; "writeSwitchPatternExpr"; "writeSyntheticClassField"; "writeSyntheticIdent"; "writeTVar"; "writeTrailer"; "writeTry"; "writeVariableDeclaration"; "writer" ];
+  HxType.register_class_instance_fields "hxhx.macro.MacroTypedExprExport" [ "host"; "methodParameters"; "nextCompId"; "nextVarId"; "nodePosition"; "resolveClassForInstanceReceiver"; "resolveDeclaredAbstractUnderlying"; "unwrapForwardingAbstracts"; "varIdsByKey"; "writeAbstractRef"; "writeArrayComprehension"; "writeArrowBodyNode"; "writeBlock"; "writeCall"; "writeCast"; "writeClassRef"; "writeClassRefOrPrimitive"; "writeCompPush"; "writeEnumFieldAccess"; "writeEnumRef"; "writeEnumValue"; "writeFieldRead"; "writeForLoop"; "writeForwardCastLayer"; "writeLambda"; "writeMetadata"; "writeNameRead"; "writeNewValue"; "writeNode"; "writeNodeList"; "writeNominalTypeExpr"; "writeOptionalModuleTypeForTyType"; "writeReceiverWithForwardCasts"; "writeRuntimeTargetModuleType"; "writeRuntimeTypeTest"; "writeRuntimeTypeValue"; "writeSourceForComprehension"; "writeSourceFunction"; "writeSwitch"; "writeSwitchPatternExpr"; "writeSyntheticClassField"; "writeSyntheticIdent"; "writeTVar"; "writeTrailer"; "writeTry"; "writeVariableDeclaration"; "writer" ];
   HxType.register_class_static_fields "hxhx.macro.MacroTypedExprExport" [ "abstractUnderlyingHint"; "convertUnop"; "findAnonymousField"; "findEnumConstructorIndex"; "flattenOrPatterns"; "formatFloat"; "isAlreadyStatementOrReturnBody"; "isDefaultSwitchPattern"; "parseBinop"; "parseCompoundBinop"; "write" ];
   HxType.register_class_instance_fields "hxhx.macro.ProjectMacroArguments" [];
   HxType.register_class_static_fields "hxhx.macro.ProjectMacroArguments" [ "bind"; "bindBuild"; "bindConstant"; "bindGenericBuild"; "bindParameters"; "describeNonMatchingConstant"; "dynamicConstantDef"; "isOptionalParameter"; "objectConstantDef"; "scalarConstant"; "unwrapParens" ];
@@ -12751,6 +12759,8 @@ let init () : unit =
   HxType.register_class_static_fields "hxhx.macro._BuildFieldSnapshotPayload.BuildFieldPayloadItem" [];
   HxType.register_class_instance_fields "hxhx.macro._MacroHostClient.MacroClient" [ "call"; "close"; "drainStderr"; "ensureNoTimeout"; "failTimeout"; "handleInboundReq"; "hostIdleTimeoutSecs"; "hostTotalTimeoutSecs"; "nextId"; "proc"; "readLineForPhase"; "readLineWithTimeout"; "replyErr"; "replyOk"; "timeoutTriggered" ];
   HxType.register_class_static_fields "hxhx.macro._MacroHostClient.MacroClient" [ "TRACE"; "TRACE_HOST"; "connect"; "encodeCallArgumentsPayload"; "encodeLocalImportsPayload"; "encodeLocalTVarsPayload"; "encodeLocalUsingsPayload"; "gatherMacroContextClassPaths"; "optionalText"; "parseTimeoutSeconds"; "resolveMacroContextBuildFile"; "resolveMacroContextPath" ];
+  HxType.register_class_instance_fields "hxhx.macro._MacroMethodExpression.MacroMethodExpression_Fields_" [];
+  HxType.register_class_static_fields "hxhx.macro._MacroMethodExpression.MacroMethodExpression_Fields_" [ "write" ];
   HxType.register_class_instance_fields "hxhx.runtime.NullableRuntimeString" [];
   HxType.register_class_static_fields "hxhx.runtime.NullableRuntimeString" [ "normalize"; "trimToEmpty" ];
   HxType.register_class_instance_fields "hxhxmacrohost.MacroContextAbort" [ "message"; "position" ];
@@ -13903,6 +13913,7 @@ let init () : unit =
   HxType.register_class_tags "hxhx.macro.StdlibExprMacros" [ "hxhx.macro.StdlibExprMacros" ];
   HxType.register_class_tags "hxhx.macro._BuildFieldSnapshotPayload.BuildFieldPayloadItem" [ "hxhx.macro._BuildFieldSnapshotPayload.BuildFieldPayloadItem" ];
   HxType.register_class_tags "hxhx.macro._MacroHostClient.MacroClient" [ "hxhx.macro._MacroHostClient.MacroClient" ];
+  HxType.register_class_tags "hxhx.macro._MacroMethodExpression.MacroMethodExpression_Fields_" [ "hxhx.macro._MacroMethodExpression.MacroMethodExpression_Fields_" ];
   HxType.register_class_tags "hxhx.runtime.NullableRuntimeString" [ "hxhx.runtime.NullableRuntimeString" ];
   HxType.register_class_tags "hxhxmacrohost.MacroContextAbort" [ "hxhxmacrohost.MacroContextAbort" ];
   HxType.register_class_tags "hxhxmacrohost.MacroContextFailure" [ "hxhxmacrohost.MacroContextFailure" ];

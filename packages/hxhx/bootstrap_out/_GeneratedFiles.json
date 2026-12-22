@@ -920,6 +920,7 @@
 		"hxhx_macro_MacroDefinitionImport.ml",
 		"hxhx_macro_MacroHostClient.ml",
 		"hxhx_macro_MacroLocalImports.ml",
+		"hxhx_macro_MacroMethodExpression.ml",
 		"hxhx_macro_MacroProtocol.ml",
 		"hxhx_macro_MacroResolvedModuleScanner.ml",
 		"hxhx_macro_MacroRuntimeMode.ml",
