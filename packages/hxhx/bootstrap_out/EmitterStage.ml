@@ -7683,184 +7683,277 @@ let patchStage3MacroContextLoadShimForStage3 = fun (outAbs : string) -> ignore (
 
 let stage3Int64CarrierValue = fun expectedType expression rendered tyByIdent -> (try (
   ignore (if not (let __call_arg_0_11872 = expectedType in stage3IsInt64TypeName __call_arg_0_11872) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr rendered)) else ());
-  let tempBool = ref (false : bool) in (
-    ignore (match expression with
-      | HxExpr.EInt (_p0, _p1) -> (
-        ignore _p0;
-        ignore _p1;
-        let __assign_11874 = true in (
-          tempBool := __assign_11874;
-          __assign_11874
-        )
+  let operand = ref (Obj.magic expression) in let tempBool = ref (false : bool) in (
+    ignore (if (match expression with
+      | HxExpr.EParenthesized (_, _) -> 0
+      | HxExpr.ESourceTry (_, _, _) -> 1
+      | HxExpr.ESourceFor (_, _, _, _) -> 2
+      | HxExpr.ELoweredControl (_, _, _, _) -> 3
+      | HxExpr.ENull -> 4
+      | HxExpr.EBool (_, _) -> 5
+      | HxExpr.EString (_, _, _) -> 6
+      | HxExpr.EInt (_, _) -> 7
+      | HxExpr.EFloat (_, _) -> 8
+      | HxExpr.EEnumValue (_, _) -> 9
+      | HxExpr.EThis -> 10
+      | HxExpr.ESuper -> 11
+      | HxExpr.EIdent (_, _) -> 12
+      | HxExpr.EField (_, _, _) -> 13
+      | HxExpr.ENullSafeField (_, _, _) -> 14
+      | HxExpr.ECall (_, _, _) -> 15
+      | HxExpr.EMacroExpr (_, _, _) -> 16
+      | HxExpr.EMacroType (_, _) -> 17
+      | HxExpr.ELambda (_, _, _) -> 18
+      | HxExpr.ETryCatchRaw _ -> 19
+      | HxExpr.ESwitchRaw _ -> 20
+      | HxExpr.ESwitch (_, _, _, _, _) -> 21
+      | HxExpr.ENew (_, _, _) -> 22
+      | HxExpr.EUnop (_, _, _, _) -> 23
+      | HxExpr.EBinop (_, _, _, _) -> 24
+      | HxExpr.ETernary (_, _, _, _) -> 25
+      | HxExpr.ESourceIf (_, _, _, _) -> 26
+      | HxExpr.EThrow (_, _) -> 27
+      | HxExpr.EAnon (_, _, _) -> 28
+      | HxExpr.EArrayComprehension (_, _, _, _) -> 29
+      | HxExpr.EArrayDecl (_, _) -> 30
+      | HxExpr.EArrayAccess (_, _, _) -> 31
+      | HxExpr.ERange (_, _, _) -> 32
+      | HxExpr.ECast (_, _, _) -> 33
+      | HxExpr.ECheckType (_, _, _) -> 34
+      | HxExpr.EUntyped (_, _) -> 35
+      | HxExpr.EUnsupported _ -> 36
+      | HxExpr.EReturn (_, _) -> 37
+      | HxExpr.EVars (_, _) -> 38
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EWhile (_, _, _, _, _) -> 40
+      | HxExpr.EBreak _ -> 41
+      | HxExpr.EContinue _ -> 42
+      | HxExpr.EDiscardThen (_, _) -> 43
+      | HxExpr.ESourceGroup (_, _) -> 44
+      | HxExpr.ESourceFunction (_, _, _, _) -> 45
+      | HxExpr.EPrivateAccess (_, _) -> 46
+      | HxExpr.ERegexLiteral (_, _, _) -> 47) = 33 then (
+      ignore (match expression with
+        | HxExpr.ECast (__enum_param_11873, _, _) -> __enum_param_11873
+        | _ -> failwith "Unexpected enum parameter");
+      ignore (match expression with
+        | HxExpr.ECast (_, __enum_param_11874, _) -> __enum_param_11874
+        | _ -> failwith "Unexpected enum parameter");
+      ignore (match expression with
+        | HxExpr.ECast (_, _, __enum_param_11875) -> __enum_param_11875
+        | _ -> failwith "Unexpected enum parameter");
+      let __assign_11876 = true in (
+        tempBool := __assign_11876;
+        __assign_11876
       )
-      | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
-        ignore _p1;
-        let name = (_g : string) in let __assign_11875 = let __string_eq_left_11876 = stage3TyForIdent (name : string) (Obj.repr tyByIdent) in let __string_eq_right_11877 = "Int" in HxString.equals __string_eq_left_11876 __string_eq_right_11877 in (
-          tempBool := __assign_11875;
-          __assign_11875
-        )
-      )
-      | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
-        ignore _p3;
-        match _g2 with
-          | HxExpr.EInt (_p0, _p1) -> (
-            ignore _p0;
-            ignore _p1;
-            let fixity = Obj.magic _g1 in let op = Obj.magic _g in if (let __enum_eq_left_11879 = op in let __enum_eq_right_11880 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_11879) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_11880)) && (let __enum_eq_left_11881 = fixity in let __enum_eq_right_11882 = HxUnaryFixity.Prefix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_11881) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_11882)) then let __assign_11883 = true in (
-              tempBool := __assign_11883;
-              __assign_11883
-            ) else let __assign_11884 = false in (
-              tempBool := __assign_11884;
-              __assign_11884
-            )
-          )
-          | HxExpr.EIdent (_p0, _p1) -> let _g4 = (_p0 : string) in (
-            ignore _p1;
-            let name = (_g4 : string) in let fixity = Obj.magic _g1 in let op = Obj.magic _g in if (let __enum_eq_left_11885 = op in let __enum_eq_right_11886 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_11885) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_11886)) && (let __enum_eq_left_11887 = fixity in let __enum_eq_right_11888 = HxUnaryFixity.Prefix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_11887) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_11888)) then let __assign_11889 = let __string_eq_left_11890 = stage3TyForIdent (name : string) (Obj.repr tyByIdent) in let __string_eq_right_11891 = "Int" in HxString.equals __string_eq_left_11890 __string_eq_right_11891 in (
-              tempBool := __assign_11889;
-              __assign_11889
-            ) else let __assign_11892 = false in (
-              tempBool := __assign_11892;
-              __assign_11892
-            )
-          )
-          | _ -> let __assign_11878 = false in (
-            tempBool := __assign_11878;
-            __assign_11878
-          )
-      )
-      | _ -> let __assign_11873 = false in (
-        tempBool := __assign_11873;
-        __assign_11873
+    ) else let __assign_11877 = false in (
+      tempBool := __assign_11877;
+      __assign_11877
+    ));
+    ignore (if !tempBool then ignore (let tempMaybeMaybeTypedBackendCastOccurrence = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendCastOccurrence.t) in (
+      ignore (if !currentTypedInitializer != Obj.magic (HxRuntime.hx_null) then let __assign_11878 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCast (Obj.magic (!currentTypedInitializer)) (Obj.magic expression))) in (
+        tempMaybeMaybeTypedBackendCastOccurrence := __assign_11878;
+        __assign_11878
+      ) else if !currentTypedFunction == Obj.magic (HxRuntime.hx_null) then let __assign_11879 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeMaybeTypedBackendCastOccurrence := __assign_11879;
+        __assign_11879
+      ) else let __assign_11880 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.findCast (Obj.magic (!currentTypedFunction)) (Obj.magic expression))) in (
+        tempMaybeMaybeTypedBackendCastOccurrence := __assign_11880;
+        __assign_11880
       ));
-    let isInt = !tempBool in let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if isInt then let __assign_11893 = (("Haxe_Int64.ofInt (" ^ HxString.toStdString rendered) ^ ")" : string) in (
-        tempResult := __assign_11893;
-        __assign_11893
-      ) else let __assign_11894 = (rendered : string) in (
-        tempResult := __assign_11894;
-        __assign_11894
-      ));
-      !tempResult
+      let conversion = Obj.magic (!tempMaybeMaybeTypedBackendCastOccurrence) in let tempMaybeTyNominalTypeId = ref (Obj.magic (HxRuntime.hx_null) : TyNominalTypeId.t) in (
+        ignore (if conversion == Obj.magic (HxRuntime.hx_null) then let __assign_11881 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempMaybeTyNominalTypeId := __assign_11881;
+          __assign_11881
+        ) else let __assign_11882 = Obj.magic (Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendCastOccurrence.getTargetType (Obj.magic conversion) ())) ())) in (
+          tempMaybeTyNominalTypeId := __assign_11882;
+          __assign_11882
+        ));
+        let target = Obj.magic (!tempMaybeTyNominalTypeId) in if target != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_11883 = TyNominalTypeId.getCanonicalName (Obj.magic target) () in let __string_eq_right_11884 = "haxe.Int64" in HxString.equals __string_eq_left_11883 __string_eq_right_11884) && TypedBackendCastOccurrence.isRepresentationPreserving (Obj.magic conversion) () then ignore (let __assign_11885 = Obj.magic (TypedBackendCastOccurrence.getOperand (Obj.magic conversion) ()) in (
+          operand := __assign_11885;
+          __assign_11885
+        )) else ()
+      )
+    )) else ());
+    let tempBool1 = ref (false : bool) in (
+      ignore (match !operand with
+        | HxExpr.EInt (_p0, _p1) -> (
+          ignore _p0;
+          ignore _p1;
+          let __assign_11887 = true in (
+            tempBool1 := __assign_11887;
+            __assign_11887
+          )
+        )
+        | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
+          ignore _p1;
+          let name = (_g : string) in let __assign_11888 = let __string_eq_left_11889 = stage3TyForIdent (name : string) (Obj.repr tyByIdent) in let __string_eq_right_11890 = "Int" in HxString.equals __string_eq_left_11889 __string_eq_right_11890 in (
+            tempBool1 := __assign_11888;
+            __assign_11888
+          )
+        )
+        | HxExpr.EUnop (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
+          ignore _p3;
+          match _g2 with
+            | HxExpr.EInt (_p0, _p1) -> (
+              ignore _p0;
+              ignore _p1;
+              let fixity = Obj.magic _g1 in let op = Obj.magic _g in if (let __enum_eq_left_11892 = op in let __enum_eq_right_11893 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_11892) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_11893)) && (let __enum_eq_left_11894 = fixity in let __enum_eq_right_11895 = HxUnaryFixity.Prefix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_11894) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_11895)) then let __assign_11896 = true in (
+                tempBool1 := __assign_11896;
+                __assign_11896
+              ) else let __assign_11897 = false in (
+                tempBool1 := __assign_11897;
+                __assign_11897
+              )
+            )
+            | HxExpr.EIdent (_p0, _p1) -> let _g4 = (_p0 : string) in (
+              ignore _p1;
+              let name = (_g4 : string) in let fixity = Obj.magic _g1 in let op = Obj.magic _g in if (let __enum_eq_left_11898 = op in let __enum_eq_right_11899 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_11898) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_11899)) && (let __enum_eq_left_11900 = fixity in let __enum_eq_right_11901 = HxUnaryFixity.Prefix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_11900) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_11901)) then let __assign_11902 = let __string_eq_left_11903 = stage3TyForIdent (name : string) (Obj.repr tyByIdent) in let __string_eq_right_11904 = "Int" in HxString.equals __string_eq_left_11903 __string_eq_right_11904 in (
+                tempBool1 := __assign_11902;
+                __assign_11902
+              ) else let __assign_11905 = false in (
+                tempBool1 := __assign_11905;
+                __assign_11905
+              )
+            )
+            | _ -> let __assign_11891 = false in (
+              tempBool1 := __assign_11891;
+              __assign_11891
+            )
+        )
+        | _ -> let __assign_11886 = false in (
+          tempBool1 := __assign_11886;
+          __assign_11886
+        ));
+      let isInt = !tempBool1 in let tempResult = ref (HxString.hx_null_string : string) in (
+        ignore (if isInt then let __assign_11906 = (("Haxe_Int64.ofInt (" ^ HxString.toStdString rendered) ^ ")" : string) in (
+          tempResult := __assign_11906;
+          __assign_11906
+        ) else let __assign_11907 = (rendered : string) in (
+          tempResult := __assign_11907;
+          __assign_11907
+        ));
+        !tempResult
+      )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_11895 -> (Obj.obj __ret_11895 : string) : string)
+  | HxRuntime.Hx_return __ret_11908 -> (Obj.obj __ret_11908 : string) : string)
 
 let localAssignmentStoredValue = fun name declaredType operand rendered tyByIdent -> localStorageValue (name : string) (Obj.magic operand) (stage3Int64CarrierValue (declaredType : string) (Obj.magic operand) (rendered : string) (Obj.repr tyByIdent) : string)
 
 let resetRequestState = fun () -> ignore ((
-  ignore (let __assign_11896 = HxMap.create_string () in (
-    currentRuntimeOcamlModuleNames := __assign_11896;
-    __assign_11896
-  ));
-  ignore (let __assign_11897 = HxMap.create_string () in (
-    currentNonGeneratedModuleNames := __assign_11897;
-    __assign_11897
-  ));
-  ignore (let __assign_11898 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentEnums := __assign_11898;
-    __assign_11898
-  ));
-  ignore (let __assign_11899 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentCallables := __assign_11899;
-    __assign_11899
-  ));
-  ignore (let __assign_11900 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentClassStorage := __assign_11900;
-    __assign_11900
-  ));
-  ignore (let __assign_11901 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentRuntimeTypes := __assign_11901;
-    __assign_11901
-  ));
-  ignore (let __assign_11902 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentCallableFunction := __assign_11902;
-    __assign_11902
-  ));
-  ignore (let __assign_11903 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentAbstractConstructor := __assign_11903;
-    __assign_11903
-  ));
-  ignore (let __assign_11904 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentTypedFunction := __assign_11904;
-    __assign_11904
-  ));
-  ignore (let __assign_11905 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentTypedInitializer := __assign_11905;
-    __assign_11905
-  ));
-  ignore (let __assign_11906 = Obj.magic (HxRuntime.hx_null) in (
-    currentOcamlModuleName := __assign_11906;
-    __assign_11906
-  ));
-  ignore (let __assign_11907 = Obj.magic (HxRuntime.hx_null) in (
-    currentModuleFilePath := __assign_11907;
-    __assign_11907
-  ));
-  ignore (let __assign_11908 = Obj.magic (HxRuntime.hx_null) in (
-    currentFunctionName := __assign_11908;
-    __assign_11908
-  ));
-  ignore (let __assign_11909 = HxRuntime.hx_null in (
-    currentFunctionLocalTypeHints := __assign_11909;
+  ignore (let __assign_11909 = HxMap.create_string () in (
+    currentRuntimeOcamlModuleNames := __assign_11909;
     __assign_11909
   ));
-  ignore (let __assign_11910 = HxRuntime.hx_null in (
-    currentFunctionShadowingValueNames := __assign_11910;
+  ignore (let __assign_11910 = HxMap.create_string () in (
+    currentNonGeneratedModuleNames := __assign_11910;
     __assign_11910
   ));
   ignore (let __assign_11911 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentFunctionLocalOcamlNames := __assign_11911;
+    currentEnums := __assign_11911;
     __assign_11911
   ));
-  ignore (let __assign_11912 = Obj.magic (let __arr_11913 = HxArray.create () in __arr_11913) in (
-    currentStmtTyEntries := __assign_11912;
+  ignore (let __assign_11912 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentCallables := __assign_11912;
     __assign_11912
   ));
-  ignore (let __assign_11914 = HxRuntime.hx_null in (
-    currentLocalCallSigCache := __assign_11914;
+  ignore (let __assign_11913 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentClassStorage := __assign_11913;
+    __assign_11913
+  ));
+  ignore (let __assign_11914 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentRuntimeTypes := __assign_11914;
     __assign_11914
   ));
-  ignore (let __assign_11915 = Obj.magic (HxRuntime.hx_null) in (
-    currentImportInt64 := __assign_11915;
+  ignore (let __assign_11915 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentCallableFunction := __assign_11915;
     __assign_11915
   ));
-  ignore (let __assign_11916 = Obj.magic (let __arr_11917 = HxArray.create () in __arr_11917) in (
-    currentModuleNameEntries := __assign_11916;
+  ignore (let __assign_11916 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentAbstractConstructor := __assign_11916;
     __assign_11916
   ));
-  ignore (let __assign_11918 = HxMap.create_string () in (
-    currentKnownModuleNames := __assign_11918;
+  ignore (let __assign_11917 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentTypedFunction := __assign_11917;
+    __assign_11917
+  ));
+  ignore (let __assign_11918 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentTypedInitializer := __assign_11918;
     __assign_11918
   ));
-  ignore (let __assign_11919 = HxMap.create_string () in (
-    currentGlobalImportAliasByIdent := __assign_11919;
+  ignore (let __assign_11919 = Obj.magic (HxRuntime.hx_null) in (
+    currentOcamlModuleName := __assign_11919;
     __assign_11919
   ));
-  ignore (let __assign_11920 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentInstanceFieldsByTypePath := __assign_11920;
+  ignore (let __assign_11920 = Obj.magic (HxRuntime.hx_null) in (
+    currentModuleFilePath := __assign_11920;
     __assign_11920
   ));
-  ignore (let __assign_11921 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentInstanceMethodsByTypePath := __assign_11921;
+  ignore (let __assign_11921 = Obj.magic (HxRuntime.hx_null) in (
+    currentFunctionName := __assign_11921;
     __assign_11921
   ));
-  ignore (let __assign_11922 = Obj.magic (let __represented_array_11923 = HxArray.create () in __represented_array_11923) in (
-    currentMutableLocalRefNames := __assign_11922;
+  ignore (let __assign_11922 = HxRuntime.hx_null in (
+    currentFunctionLocalTypeHints := __assign_11922;
     __assign_11922
   ));
-  ignore (let __assign_11924 = ("portable" : string) in (
-    currentOcamlProfile := __assign_11924;
+  ignore (let __assign_11923 = HxRuntime.hx_null in (
+    currentFunctionShadowingValueNames := __assign_11923;
+    __assign_11923
+  ));
+  ignore (let __assign_11924 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentFunctionLocalOcamlNames := __assign_11924;
     __assign_11924
   ));
-  ignore (let __assign_11925 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    currentPortableMetalizationPlan := __assign_11925;
+  ignore (let __assign_11925 = Obj.magic (let __arr_11926 = HxArray.create () in __arr_11926) in (
+    currentStmtTyEntries := __assign_11925;
     __assign_11925
   ));
-  let __place_rhs_11926 = "" in (
-    currentPortableMetalizationRegionKey := __place_rhs_11926;
-    __place_rhs_11926
+  ignore (let __assign_11927 = HxRuntime.hx_null in (
+    currentLocalCallSigCache := __assign_11927;
+    __assign_11927
+  ));
+  ignore (let __assign_11928 = Obj.magic (HxRuntime.hx_null) in (
+    currentImportInt64 := __assign_11928;
+    __assign_11928
+  ));
+  ignore (let __assign_11929 = Obj.magic (let __arr_11930 = HxArray.create () in __arr_11930) in (
+    currentModuleNameEntries := __assign_11929;
+    __assign_11929
+  ));
+  ignore (let __assign_11931 = HxMap.create_string () in (
+    currentKnownModuleNames := __assign_11931;
+    __assign_11931
+  ));
+  ignore (let __assign_11932 = HxMap.create_string () in (
+    currentGlobalImportAliasByIdent := __assign_11932;
+    __assign_11932
+  ));
+  ignore (let __assign_11933 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentInstanceFieldsByTypePath := __assign_11933;
+    __assign_11933
+  ));
+  ignore (let __assign_11934 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentInstanceMethodsByTypePath := __assign_11934;
+    __assign_11934
+  ));
+  ignore (let __assign_11935 = Obj.magic (let __represented_array_11936 = HxArray.create () in __represented_array_11936) in (
+    currentMutableLocalRefNames := __assign_11935;
+    __assign_11935
+  ));
+  ignore (let __assign_11937 = ("portable" : string) in (
+    currentOcamlProfile := __assign_11937;
+    __assign_11937
+  ));
+  ignore (let __assign_11938 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    currentPortableMetalizationPlan := __assign_11938;
+    __assign_11938
+  ));
+  let __place_rhs_11939 = "" in (
+    currentPortableMetalizationRegionKey := __place_rhs_11939;
+    __place_rhs_11939
   )
 ))
 
@@ -7894,13 +7987,13 @@ let __init_currentTypedFunction = currentTypedFunction := Obj.magic HxRuntime.hx
 
 let __init_currentTypedInitializer = currentTypedInitializer := Obj.magic HxRuntime.hx_null
 
-let __init_currentStmtTyEntries = currentStmtTyEntries := Obj.magic (let __arr_11927 = HxArray.create () in __arr_11927)
+let __init_currentStmtTyEntries = currentStmtTyEntries := Obj.magic (let __arr_11940 = HxArray.create () in __arr_11940)
 
 let __init_currentLocalCallSigCache = currentLocalCallSigCache := Obj.magic (Obj.magic HxRuntime.hx_null)
 
 let __init_currentImportInt64 = currentImportInt64 := Obj.magic HxRuntime.hx_null
 
-let __init_currentModuleNameEntries = currentModuleNameEntries := Obj.magic (let __arr_11928 = HxArray.create () in __arr_11928)
+let __init_currentModuleNameEntries = currentModuleNameEntries := Obj.magic (let __arr_11941 = HxArray.create () in __arr_11941)
 
 let __init_currentKnownModuleNames = currentKnownModuleNames := HxMap.create_string ()
 
@@ -7914,7 +8007,7 @@ let __init_currentInstanceFieldsByTypePath = currentInstanceFieldsByTypePath := 
 
 let __init_currentInstanceMethodsByTypePath = currentInstanceMethodsByTypePath := Obj.magic HxRuntime.hx_null
 
-let __init_currentMutableLocalRefNames = currentMutableLocalRefNames := Obj.magic (let __arr_11929 = HxArray.create () in __arr_11929)
+let __init_currentMutableLocalRefNames = currentMutableLocalRefNames := Obj.magic (let __arr_11942 = HxArray.create () in __arr_11942)
 
 let backendDialect = Obj.magic (HihOcamlBackendDialect.create ())
 
@@ -28849,26 +28942,26 @@ let __init_currentPortableMetalizationPlan = currentPortableMetalizationPlan := 
 let __init_currentPortableMetalizationRegionKey = currentPortableMetalizationRegionKey := ""
 
 let stage3XmlShimFamily = let _g = HxMap.create_string () in (
-  ignore (HxMap.set_string (Obj.magic _g) ("Xml" : string) (Obj.magic (let __arr_11930 = HxArray.create () in (
-    ignore (HxArray.push __arr_11930 "createElement");
-    ignore (HxArray.push __arr_11930 "createPCData");
-    ignore (HxArray.push __arr_11930 "createCData");
-    ignore (HxArray.push __arr_11930 "createDocType");
-    ignore (HxArray.push __arr_11930 "createProcessingInstruction");
-    ignore (HxArray.push __arr_11930 "createComment");
-    ignore (HxArray.push __arr_11930 "createDocument");
-    ignore (HxArray.push __arr_11930 "parse");
-    ignore (HxArray.push __arr_11930 "get_nodeName");
-    ignore (HxArray.push __arr_11930 "set_nodeName");
-    ignore (HxArray.push __arr_11930 "get_nodeValue");
-    ignore (HxArray.push __arr_11930 "set_nodeValue");
-    __arr_11930
+  ignore (HxMap.set_string (Obj.magic _g) ("Xml" : string) (Obj.magic (let __arr_11943 = HxArray.create () in (
+    ignore (HxArray.push __arr_11943 "createElement");
+    ignore (HxArray.push __arr_11943 "createPCData");
+    ignore (HxArray.push __arr_11943 "createCData");
+    ignore (HxArray.push __arr_11943 "createDocType");
+    ignore (HxArray.push __arr_11943 "createProcessingInstruction");
+    ignore (HxArray.push __arr_11943 "createComment");
+    ignore (HxArray.push __arr_11943 "createDocument");
+    ignore (HxArray.push __arr_11943 "parse");
+    ignore (HxArray.push __arr_11943 "get_nodeName");
+    ignore (HxArray.push __arr_11943 "set_nodeName");
+    ignore (HxArray.push __arr_11943 "get_nodeValue");
+    ignore (HxArray.push __arr_11943 "set_nodeValue");
+    __arr_11943
   ))));
-  ignore (HxMap.set_string (Obj.magic _g) ("Haxe_xml_Parser" : string) (Obj.magic (let __arr_11931 = HxArray.create () in (
-    ignore (HxArray.push __arr_11931 "parse");
-    __arr_11931
+  ignore (HxMap.set_string (Obj.magic _g) ("Haxe_xml_Parser" : string) (Obj.magic (let __arr_11944 = HxArray.create () in (
+    ignore (HxArray.push __arr_11944 "parse");
+    __arr_11944
   ))));
-  ignore (HxMap.set_string (Obj.magic _g) ("Haxe_xml_Printer" : string) (Obj.magic (let __arr_11932 = HxArray.create () in __arr_11932)));
+  ignore (HxMap.set_string (Obj.magic _g) ("Haxe_xml_Printer" : string) (Obj.magic (let __arr_11945 = HxArray.create () in __arr_11945)));
   _g
 )
 
