@@ -942,12 +942,12 @@ let macrosyntaxwirereader_strings = fun self () -> let total = let __call_receiv
   out
 )
 
-let macrosyntaxwirereader_position = fun self () -> let file = let __call_receiver_100 = self in macrosyntaxwirereader_string __call_receiver_100 () in let min = let __call_receiver_101 = self in macrosyntaxwirereader_int __call_receiver_101 () in let max = let __call_receiver_102 = self in macrosyntaxwirereader_int __call_receiver_102 () in let facts = let __anonymous_value_103 = HxAnon.create () in (
+let macrosyntaxwirereader_position = fun self () -> let file = let __call_receiver_100 = self in macrosyntaxwirereader_string __call_receiver_100 () in let min = let __call_receiver_101 = self in macrosyntaxwirereader_int __call_receiver_101 () in let max = let __call_receiver_102 = self in macrosyntaxwirereader_int __call_receiver_102 () in let __anonymous_value_103 = HxAnon.create () in (
   let __anonymous_field_value_104 = file in ignore (HxAnon.set __anonymous_value_103 "file" (Obj.repr __anonymous_field_value_104));
   let __anonymous_field_value_105 = min in ignore (HxAnon.set __anonymous_value_103 "min" (Obj.repr __anonymous_field_value_105));
   let __anonymous_field_value_106 = max in ignore (HxAnon.set __anonymous_value_103 "max" (Obj.repr __anonymous_field_value_106));
   __anonymous_value_103
-) in facts
+)
 
 let macrosyntaxwirereader_optionalPosition = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (if let __call_receiver_107 = self in macrosyntaxwirereader_absent __call_receiver_107 () then let __assign_108 = Obj.magic (HxRuntime.hx_null) in (
