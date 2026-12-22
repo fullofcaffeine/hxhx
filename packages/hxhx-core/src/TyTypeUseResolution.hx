@@ -439,10 +439,13 @@ class TyTypeUseResolution {
 				comparisons.push({previous: previous, current: field, filePath: context.filePath});
 			merged.set(field.name, field);
 		}
+		final extendedBases = new Array<TyType>();
 		for (index in 0...extensions.length) {
-			final base = TyAliasExpansion.revealForResolution(resolveSyntax(extensions[index], context, scope + "/base:" + index), buildDefinition);
+			final declared = resolveSyntax(extensions[index], context, scope + "/base:" + index);
+			final base = TyAliasExpansion.revealForResolution(declared, buildDefinition);
 			if (!base.isAnonymous())
 				throw new TyperError(context.filePath, extensions[index].getPos(), "Structural extension requires an anonymous type");
+			extendedBases.push(declared);
 			for (field in base.getAnonymousFields())
 				add(field);
 		}
@@ -493,6 +496,6 @@ class TyTypeUseResolution {
 				position: field.pos
 			});
 		}
-		return TyType.declaredAnonymous([for (field in merged) field]);
+		return TyType.declaredAnonymous([for (field in merged) field], extendedBases);
 	}
 }

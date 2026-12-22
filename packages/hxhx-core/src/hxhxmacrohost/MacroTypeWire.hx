@@ -370,6 +370,12 @@ class MacroTypeWire {
 		return ref;
 	}
 
+	/** A ref whose type list travelled with its owner, such as `AnonStatus.AExtend`. */
+	static function localTypes(value:Array<Type>, label:String):Ref<Array<Type>> {
+		final ref:Ref<Array<Type>> = {get: () -> value, toString: () -> label};
+		return ref;
+	}
+
 	/** A ref wrapping one inline `ClassField` sent inside a `TypedExpr` `FieldAccess` node. */
 	static function localClassField(value:ClassField):Ref<ClassField> {
 		final label = value.name;
@@ -583,6 +589,9 @@ class MacroTypeWire {
 			case "AClosed": AClosed;
 			case "AOpened": AOpened;
 			case "AConst": AConst;
+			case "AExtend":
+				final bases = readTypes(reader);
+				AExtend(localTypes(bases, "extends(" + bases.length + ")"));
 			case _: throw "macro context: invalid: unknown structure status `" + statusName + "`";
 		};
 		reader.finish();

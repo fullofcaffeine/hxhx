@@ -1177,7 +1177,15 @@ class MacroTypeServices {
 				writer.count(fields.length);
 				for (field in fields)
 					anonymousField(writer, field);
-				writer.string("AClosed");
+				final extensions = type.getAnonymousExtensions();
+				if (extensions.length == 0) {
+					writer.string("AClosed");
+				} else {
+					writer.string("AExtend");
+					writer.count(extensions.length);
+					for (base in extensions)
+						writeType(writer, base);
+				}
 			case Mono(type):
 				writer.string("mono");
 				final bound = variables.binding(type);
