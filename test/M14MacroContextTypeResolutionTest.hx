@@ -229,7 +229,7 @@ class Main {
 		require(wire.toString(wire.resolveType(macro :haxe.macro.Expr.Expr, pos)) == "haxe.macro.Expr", "resolveType haxe.macro.Expr.Expr");
 
 		// Functions, anonymous structures, TParent, TExtend, TIntersection.
-		require(wire.toString(wire.resolveType(macro :(a:Int, ?b:String) -> Void, pos)) == "(a : Int, ?b : Null<String>) -> Void", "resolveType function");
+		require(wire.toString(wire.resolveType(macro :(a:Int, ?b:String) -> Void, pos)) == "(a : Int, ?b : String) -> Void", "resolveType function");
 		require(wire.toString(wire.resolveType(macro :{a:Int, ?b:String}, pos)) == "{ ?b : Null<String>, a : Int }", "resolveType anon");
 		require(wire.toString(wire.resolveType(TParent(macro :Int), pos)) == "Int", "resolveType TParent");
 		final extended = wire.resolveType(macro :{ > Pt, z:Bool}, pos);

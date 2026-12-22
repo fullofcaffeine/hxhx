@@ -792,6 +792,7 @@ class TyType {
 					name: optional ? label.substr(1) : label,
 					type: fromHintText(StringTools.trim(trimmed.substr(i + 1))),
 					isOptional: optional,
+					preserveOptionalType: true,
 					isRest: rest,
 					metadata: []
 				};
@@ -802,6 +803,7 @@ class TyType {
 			name: null,
 			type: fromHintText(optional ? StringTools.trim(trimmed.substr(1)) : trimmed),
 			isOptional: optional,
+			preserveOptionalType: true,
 			isRest: rest,
 			metadata: []
 		};
@@ -871,7 +873,11 @@ class TyType {
 	public static function fromHintText(hint:String):TyType {
 		if (hint == null)
 			return unknown();
-		final text = StringTools.trim(hint);
+		var text = StringTools.trim(hint);
+		// A whole-type group has no semantic identity. Leave argument-list
+		// parentheses to parseFunctionType so (Void) -> T still takes one input.
+		while (hasWrappingParentheses(text))
+			text = StringTools.trim(text.substring(1, text.length - 1));
 		if (text.length == 0)
 			return unknown();
 		if (text == "Int" || text == "Float" || text == "Bool" || text == "String" || text == "Void")

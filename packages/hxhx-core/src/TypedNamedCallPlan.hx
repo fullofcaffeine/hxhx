@@ -107,13 +107,7 @@ class TypedNamedCallPlan {
 				}
 				final elements = type.getTypeArguments();
 				if (source.isRest && elements.length != 1) throw "named call rest context requires its declared container";
-				{
-					name: source.name,
-					type: source.isRest ? elements[0] : type,
-					isOptional: source.isOptional,
-					isRest: source.isRest,
-					metadata: source.metadata
-				};
+				TyFunctionParameter.withType(source, source.isRest ? elements[0] : type);
 			}
 		];
 		final callable = TyCallableSignature.fromFunctionValue(TyType.functionSignature(parameters, result));

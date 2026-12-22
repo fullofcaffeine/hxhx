@@ -22,4 +22,4 @@ _Main.Hidden
 pack.Thing
 Array<Unknown<0>>
 haxe.ds.Map<String, Int>
-(?a : Null<String>) -> Void
+(?a : String) -> Void

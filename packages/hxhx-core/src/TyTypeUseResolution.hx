@@ -355,6 +355,7 @@ class TyTypeUseResolution {
 							name: arguments[index].name,
 							type: resolveSyntax(arguments[index].type, positioned, scope + "/arg:" + index),
 							isOptional: arguments[index].isOptional,
+							preserveOptionalType: true,
 							isRest: arguments[index].isRest,
 							metadata: arguments[index].metadata
 						}
@@ -383,6 +384,7 @@ class TyTypeUseResolution {
 								name: null,
 								type: resolveSyntax(inner, context, scope + "/arg:" + parameters.length),
 								isOptional: true,
+								preserveOptionalType: true,
 								isRest: false,
 								metadata: []
 							});
@@ -391,6 +393,7 @@ class TyTypeUseResolution {
 								name: null,
 								type: resolveSyntax(argument, context, scope + "/arg:" + parameters.length),
 								isOptional: false,
+								preserveOptionalType: true,
 								isRest: false,
 								metadata: []
 							});
@@ -403,6 +406,7 @@ class TyTypeUseResolution {
 							name: argument.name,
 							type: resolveSyntax(argument.type, context, scope + "/arg:" + parameters.length),
 							isOptional: argument.isOptional,
+							preserveOptionalType: true,
 							isRest: argument.isRest,
 							metadata: argument.metadata
 						});

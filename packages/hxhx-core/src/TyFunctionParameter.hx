@@ -10,6 +10,10 @@ typedef TyFunctionParameter = {
 	final type:TyType;
 	final isOptional:Bool;
 
+	/** Written function types and imported TFun values already specify their
+		argument type. Only a callable declaration adds nullability on omission. */
+	final ?preserveOptionalType:Bool;
+
 	/** Rest parameters store the element type; packing belongs to target call emission. */
 	final isRest:Bool;
 
@@ -20,7 +24,9 @@ typedef TyFunctionParameter = {
 function macroType(parameter:TyFunctionParameter):TyType {
 	if (parameter.isRest)
 		return TyType.nominal(new TyNominalTypeId("haxe.Rest"), [parameter.type]);
-	return parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type;
+	return parameter.isOptional
+		&& parameter.preserveOptionalType != true
+		&& !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type;
 }
 
 /** Copy mutable metadata while preserving the immutable semantic type. */
@@ -60,6 +66,7 @@ function withType(parameter:TyFunctionParameter, type:TyType):TyFunctionParamete
 		name: parameter.name,
 		type: type,
 		isOptional: parameter.isOptional,
+		preserveOptionalType: parameter.preserveOptionalType,
 		isRest: parameter.isRest,
 		metadata: parameter.metadata.copy()
 	};

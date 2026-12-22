@@ -1666,6 +1666,7 @@ class MacroTypeServices {
 						name: name,
 						type: type,
 						isOptional: optional,
+						preserveOptionalType: true,
 						isRest: false,
 						metadata: []
 					});
