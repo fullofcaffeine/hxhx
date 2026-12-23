@@ -30,6 +30,21 @@ class M14ConditionalDottedDefinesTest {
 		expect("value comparison", filter("#if (target.name == \"eval\") A #else B #end", threaded), "A");
 		expect("undefined dotted define", filter("#if target.threaded A #else B #end", plain), "B");
 		expect("plain define still works", filter("#if js A #else B #end", plain), "A");
+
+		// Relational comparisons on version/numeric defines (e.g. utest `haxe_ver < "3.4.0"`).
+		final haxe43 = new haxe.ds.StringMap<String>();
+		haxe43.set("haxe_ver", "4.307");
+		haxe43.set("haxe", "4.3.7");
+		expect("haxe_ver < 3.4.0 string", filter("#if (haxe_ver < \"3.4.0\") OLD #else NEW #end", haxe43), "NEW");
+		expect("haxe_ver >= 3.4.0 string", filter("#if (haxe_ver >= \"3.4.0\") NEW #else OLD #end", haxe43), "NEW");
+		expect("haxe_ver >= 4.0 number", filter("#if (haxe_ver >= 4.0) NEW #else OLD #end", haxe43), "NEW");
+		expect("haxe_ver < 4.0 number", filter("#if (haxe_ver < 4.0) OLD #else NEW #end", haxe43), "NEW");
+		expect("haxe_ver > 4.306 number", filter("#if (haxe_ver > 4.306) YES #else NO #end", haxe43), "YES");
+		expect("haxe_ver <= 4.307 number", filter("#if (haxe_ver <= 4.307) YES #else NO #end", haxe43), "YES");
+		expect("undefined < string is false", filter("#if (undef < \"3.4.0\") BAD #else OK #end", haxe43), "OK");
+		expect("undefined >= string is false", filter("#if (undef >= \"3.4.0\") BAD #else OK #end", haxe43), "OK");
+		expect("undefined == empty is false", filter("#if (undef == \"\") BAD #else OK #end", haxe43), "OK");
+		expect("undefined != value is true", filter("#if (undef != \"x\") OK #else BAD #end", haxe43), "OK");
 		Sys.println("M14_CONDITIONAL_DOTTED_DEFINES:PASS");
 	}
 }

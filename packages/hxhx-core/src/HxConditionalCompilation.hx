@@ -737,6 +737,7 @@ class HxConditionalCompilation {
 private enum Token {
 	TIdent(name:String);
 	TString(value:String);
+	TNumber(value:String);
 	TNot;
 	TAnd;
 	TOr;
@@ -744,6 +745,10 @@ private enum Token {
 	TRParen;
 	TEq;
 	TNeq;
+	TLt;
+	TLte;
+	TGt;
+	TGte;
 	TEof;
 }
 
@@ -832,6 +837,21 @@ private class ExprLexer {
 		return b.toString();
 	}
 
+	inline function isDigit(c:Int):Bool
+		return c >= "0".code && c <= "9".code;
+
+	function readNumber():String {
+		final start = i;
+		while (!eof() && isDigit(peek()))
+			bump();
+		if (!eof() && peek() == ".".code && i + 1 < s.length && isDigit(s.charCodeAt(i + 1))) {
+			bump();
+			while (!eof() && isDigit(peek()))
+				bump();
+		}
+		return s.substr(start, i - start);
+	}
+
 	public function next():Token {
 		skipWs();
 		if (eof())
@@ -875,9 +895,27 @@ private class ExprLexer {
 					i++;
 					TEof;
 				}
+			case "<".code:
+				if (peek(1) == "=".code) {
+					i += 2;
+					TLte;
+				} else {
+					i++;
+					TLt;
+				}
+			case ">".code:
+				if (peek(1) == "=".code) {
+					i += 2;
+					TGte;
+				} else {
+					i++;
+					TGt;
+				}
 			case "\"".code, "'".code:
 				final q = peek();
 				TString(readString(q));
+			case c if (isDigit(c)):
+				TNumber(readNumber());
 			case c if (isIdentStart(c)):
 				TIdent(readIdent());
 			case _:
@@ -999,34 +1037,68 @@ private class ExprParser {
 			return key.length > 0 && defines.exists(key);
 		}
 
-		// Optional `== "..."` / `!= "..."`.
+		// Optional `==`, `!=`, `<`, `<=`, `>`, `>=`.
 		return switch (cur) {
-			case TEq:
-				bump();
-				final lit = parseStringLit();
-				(definedValue(name) == lit);
-			case TNeq:
-				bump();
-				final lit = parseStringLit();
-				(definedValue(name) != lit);
+			case TEq: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); defines.exists(name) && compareValues(value, lit.value,
+					lit.isNumber) == 0;
+			case TNeq: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); !defines.exists(name) || compareValues(value, lit.value,
+					lit.isNumber) != 0;
+			case TLt: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); defines.exists(name) && compareValues(value, lit.value,
+					lit.isNumber) < 0;
+			case TLte: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); defines.exists(name) && compareValues(value, lit.value,
+					lit.isNumber) <= 0;
+			case TGt: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); defines.exists(name) && compareValues(value, lit.value,
+					lit.isNumber) > 0;
+			case TGte: bump(); final lit = parseComparisonRhs(); final value = definedValue(name); defines.exists(name) && compareValues(value, lit.value,
+					lit.isNumber) >= 0;
 			case _:
 				observe(name, CompilerConditionalDefineAccess.Presence);
 				defines.exists(name);
 		}
 	}
 
-	function parseStringLit():String {
+	function parseComparisonRhs():{value:String, isNumber:Bool} {
 		return switch (cur) {
 			case TString(s):
 				bump();
-				s;
+				{value: s, isNumber: false};
+			case TNumber(n):
+				bump();
+				{value: n, isNumber: true};
 			case TIdent(s):
 				// Allow bare idents as “strings” to keep the subset permissive (e.g. `dce == full`).
 				bump();
-				s;
+				{value: s, isNumber: false};
 			case _:
-				"";
+				{value: "", isNumber: false};
 		}
+	}
+
+	static function isNumericText(s:String):Bool {
+		if (s == null || s.length == 0)
+			return false;
+		var dots = 0;
+		var digits = 0;
+		for (idx in 0...s.length) {
+			final c = s.charCodeAt(idx);
+			if (c >= "0".code && c <= "9".code) {
+				digits++;
+			} else if (c == ".".code && dots == 0) {
+				dots++;
+			} else {
+				return false;
+			}
+		}
+		return digits > 0;
+	}
+
+	static function compareValues(left:String, right:String, rhsIsNumber:Bool):Int {
+		if (rhsIsNumber && isNumericText(left) && isNumericText(right)) {
+			final a = Std.parseFloat(left);
+			final b = Std.parseFloat(right);
+			return a < b ? -1 : (a > b ? 1 : 0);
+		}
+		return left < right ? -1 : (left > right ? 1 : 0);
 	}
 
 	function definedValue(name:String):String {

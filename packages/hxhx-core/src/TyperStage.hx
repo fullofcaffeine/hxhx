@@ -4306,7 +4306,31 @@ class TyperStage {
 		return TyType.unknown();
 	}
 
-	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext):Null<TyType> {
+	static function observeExpectedMethodReferenceInputs(declaration:Null<TyDeclarationInfo>, member:TyFunSig, expectedResult:Null<TyType>,
+			scope:Null<TyFunctionEnv>, ctx:TyperContext):Void {
+		if (declaration == null
+			|| expectedResult == null
+			|| !expectedResult.isFunction()
+			|| ctx.getIndex() == null
+			|| (scope != null && (scope.isSpeculative() || scope.getInference().isSealed())))
+			return;
+		final expectedArgs = expectedResult.getFunctionArguments();
+		if (member.getArgs().length != expectedArgs.length || member.getArgRest().indexOf(true) >= 0)
+			return;
+		var hasUnknownArg = false;
+		for (arg in member.getArgs())
+			if (arg.isUnknown()) {
+				hasUnknownArg = true;
+				break;
+			}
+		if (!hasUnknownArg)
+			return;
+		final trial = ctx.getIndex().getMethodInputs().trial(declaration, member, expectedArgs);
+		if (trial != null)
+			ctx.getIndex().getMethodInputs().commit(trial);
+	}
+
+	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
 		final c = ctx.currentClass();
 		if (c == null)
 			return null;
@@ -4314,6 +4338,7 @@ class TyperStage {
 		if (candidates.length != 1)
 			return null;
 		final declaration = c.declarationForSignature(candidates[0]);
+		observeExpectedMethodReferenceInputs(declaration, candidates[0], expectedResult, scope, ctx);
 		return TyCallableSignature.fromDeclaration(declaration, ctx.getIndex().getMethodBodyResults().signature(declaration)).getFunctionType();
 	}
 
@@ -4322,9 +4347,11 @@ class TyperStage {
 		parameters and return types on demand via `TyMethodBodyResults` and local class inference
 		(`ctx.refinedMethodReturnType`) while keeping active self-recursive methods safe.
 	**/
-	static function refinedMethodReferenceType(owner:TyNominalInfo, receiver:Null<TyType>, member:TyFunSig, ctx:TyperContext):TyType {
-		final applied = TyNominalApplication.signature(ctx.getIndex(), owner, receiver, member);
+	static function refinedMethodReferenceType(owner:TyNominalInfo, receiver:Null<TyType>, member:TyFunSig, ctx:TyperContext, ?scope:TyFunctionEnv,
+			?expectedResult:TyType):TyType {
 		final declaration = owner.declarationForSignature(member);
+		observeExpectedMethodReferenceInputs(declaration, member, expectedResult, scope, ctx);
+		final applied = TyNominalApplication.signature(ctx.getIndex(), owner, receiver, member);
 		if (declaration == null || !applied.getReturnType().isUnknown())
 			return functionReferenceType(applied);
 		final refinedReturn = ctx.refinedMethodReturnType(declaration, applied.getReturnType());
@@ -4336,12 +4363,12 @@ class TyperStage {
 	}
 
 	/** Bare method values use the lexical instance and its first declaring ancestor. */
-	static function currentInstanceMethodReferenceType(name:String, scope:TyFunctionEnv, ctx:TyperContext):Null<TyType> {
+	static function currentInstanceMethodReferenceType(name:String, scope:TyFunctionEnv, ctx:TyperContext, ?expectedResult:TyType):Null<TyType> {
 		final owner = scope.isStaticContext() ? null : ctx.instanceMethodOwner(name);
 		if (owner == null)
 			return null;
 		final candidates = owner.instanceMethodCandidates(name);
-		return candidates.length == 1 ? refinedMethodReferenceType(owner, currentThisType(ctx), candidates[0], ctx) : null;
+		return candidates.length == 1 ? refinedMethodReferenceType(owner, currentThisType(ctx), candidates[0], ctx, scope, expectedResult) : null;
 	}
 
 	/**
@@ -5605,8 +5632,9 @@ class TyperStage {
 						if (refined != null)
 							fieldType = refined;
 					}
-					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx) : null;
-					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx) : null;
+					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx, expectedResult) : null;
+					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx, scope,
+						expectedResult) : null;
 					final methodRef = currentMethod == null
 						&& fieldType == null
 						&& !currentMethodShadowsExpectedEnum(name, scope, ctx, expectedResult) ? importedStaticMethodReferenceType(name, ctx) : currentMethod;

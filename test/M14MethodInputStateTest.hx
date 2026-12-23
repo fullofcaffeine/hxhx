@@ -57,6 +57,71 @@ class M14MethodInputStateTest {
 		Sys.println("METHOD_INPUT_BODY_PUBLICATION:PASS");
 	}
 
+	/**
+		Capturing a generic method whose inferred return type is unsettled (returning a closure with an
+		omitted parameter) must lift its open return leaf instead of storing `Known(Unknown)`, and
+		assigning a closure whose contextual parameter contains an open leaf must register that
+		parameter as an omitted inference term so sealed publication succeeds (haxe_ocaml-9sj5p.8.24).
+	**/
+	static function genericMethodUnsettledReturnCapture():Void {
+		final hooks = new ResolvedModule("Hooks", "Hooks.hx",
+			ParserStage.parse("class Hooks {\n"
+				+ "\tpublic static dynamic function createEvent<T>(f:T->Void, ?timeout:Int) {\n"
+				+ "\t\treturn function(e) {};\n"
+				+ "\t}\n"
+				+ "}\n",
+				"Hooks.hx"));
+		final handler = new ResolvedModule("Handler", "Handler.hx",
+			ParserStage.parse("class Handler {\n"
+				+ "\tpublic function new() {}\n"
+				+ "\tpublic function addEvent<T>(f:T->Void, timeout = 250) {\n"
+				+ "\t\treturn function(e:T) { f(e); };\n"
+				+ "\t}\n"
+				+ "\tpublic function bind():Void {\n"
+				+ "\t\tHooks.createEvent = this.addEvent;\n"
+				+ "\t}\n"
+				+ "\tpublic function unbind():Void {\n"
+				+ "\t\tHooks.createEvent = function(f, ?t) { return function(e) {}; };\n"
+				+ "\t}\n"
+				+ "}\n",
+				"Handler.hx"));
+		final index = TyperIndex.build([hooks, handler]);
+		final typed = TyperStage.typeResolvedModule(handler, index);
+		require(typed.getTypedClasses().length == 1, "expected Handler to type cleanly");
+		Sys.println("METHOD_INPUT_GENERIC_UNSETTLED_CAPTURE:PASS");
+	}
+
+	/**
+		Passing a method reference with an omitted parameter as a callback to a typed receiver must
+		seed the method's omitted input from the expected callback signature before body inference
+		runs, so width-subtyped structural dispatches inside the method body succeed.
+	**/
+	static function callbackExpectedMethodReferenceInput():Void {
+		final bus = new ResolvedModule("Bus", "Bus.hx",
+			ParserStage.parse("class Bus<T> {\n" + "\tpublic function new() {}\n" + "\tpublic function add(h:T->Void):Void {}\n"
+				+ "\tpublic function dispatch(e:T):Void {}\n" + "}\n",
+				"Bus.hx"));
+		final agg = new ResolvedModule("Agg", "Agg.hx",
+			ParserStage.parse("class Agg {\n"
+				+ "\tvar source:Bus<{ label:String, done:Int, total:Int }>;\n"
+				+ "\tvar sink:Bus<{ done:Int, total:Int }>;\n"
+				+ "\tpublic function new(s:Bus<{ label:String, done:Int, total:Int }>) {\n"
+				+ "\t\tsource = s;\n"
+				+ "\t\tsink = new Bus();\n"
+				+ "\t\tsource.add(onUpdate);\n"
+				+ "\t}\n"
+				+ "\tfunction onUpdate(e) {\n"
+				+ "\t\tfinal label:String = e.label;\n"
+				+ "\t\tsink.dispatch(e);\n"
+				+ "\t}\n"
+				+ "}\n",
+				"Agg.hx"));
+		final index = TyperIndex.build([bus, agg]);
+		final typed = TyperStage.typeResolvedModule(agg, index);
+		require(typed.getTypedClasses().length == 1, "expected Agg to type cleanly");
+		Sys.println("METHOD_INPUT_CALLBACK_REFERENCE:PASS");
+	}
+
 	static function main():Void {
 		final method = declaration("");
 		final original = method.getSignature();
@@ -123,6 +188,8 @@ class M14MethodInputStateTest {
 			case _: false;
 		}, "an arbitrary incomplete stored callable was admitted");
 		bodyPublication();
+		genericMethodUnsettledReturnCapture();
+		callbackExpectedMethodReferenceInput();
 		Sys.println("METHOD_INPUT_STATE:PASS");
 	}
 }

@@ -895,11 +895,32 @@ class TyFunctionInference {
 
 	/** A rest parameter has a known container. Only its omitted element needs a fresh variable. */
 	public function registerSourceParameter(symbol:TySymbol, rest:Bool):Void {
-		final type = symbol.getType().unwrapNull();
+		final fullType = symbol.getType();
+		final type = fullType.unwrapNull();
 		if (type.isUnknown())
 			registerOmittedParameter(symbol);
 		else if (rest && type.getNominalIdentity() != null && type.getTypeArguments().length == 1 && type.getTypeArguments()[0].isUnknown())
 			locals.set(symbol.getIdentity().getCanonicalKey(), Nominal(type.getNominalIdentity(), [solver.freshOmittedParameter()]));
+		else if (fullType.hasUnknownComponent())
+			locals.set(symbol.getIdentity().getCanonicalKey(), liftOmittedParameterTerm(fullType));
+	}
+
+	function liftOmittedParameterTerm(type:TyType):TyInferenceTerm {
+		if (type == null || !type.hasUnknownComponent())
+			return TyInferenceSolver.fromType(type);
+		if (type.isUnknown())
+			return solver.freshOmittedParameter();
+		if (type.isNullable())
+			return Nullable(liftOmittedParameterTerm(type.unwrapNull()));
+		if (type.isFunction())
+			return Function(type.getFunctionArguments().map(liftOmittedParameterTerm), liftOmittedParameterTerm(type.getFunctionReturn()), type);
+		if (type.isAnonymous())
+			return Structure(type.getAnonymousFieldTypes().map(liftOmittedParameterTerm), type);
+		final alias = type.getAliasDefinition();
+		if (alias != null && type.getTypeArguments().length > 0)
+			return Alias(alias, type.getTypeArguments().map(liftOmittedParameterTerm));
+		final nominal = type.getNominalIdentity();
+		return nominal == null ? Known(type) : Nominal(nominal, type.getTypeArguments().map(liftOmittedParameterTerm));
 	}
 
 	/** Register only source arguments whose annotation was omitted, before aliases can capture them. */
@@ -1575,17 +1596,20 @@ class TyFunctionInference {
 				isLocalGenericCapture: isLocalGenericCapture
 			});
 		}
-		return solver.isSealed() ? solver.requireSolved(captured) : solver.preview(captured);
+		return solver.isSealed() ? publishTerm(captured) : solver.preview(captured);
 	}
 
 	/** Allocate only binders still present in the applied callable, sharing each binder inside this one occurrence. */
 	function instantiateMethod(type:TyType, parameters:Array<TyTypeParameterId>):TyInferenceTerm
-		return instantiate(type, parameters, solver.freshMethodParameter);
+		return instantiate(type, parameters, solver.freshMethodParameter, true);
 
 	/** Replace each listed binder with one allocated term shared by all of its occurrences in `type`. */
-	function instantiate(type:TyType, parameters:Array<TyTypeParameterId>, allocate:TyTypeParameterId->TyInferenceTerm):TyInferenceTerm {
+	function instantiate(type:TyType, parameters:Array<TyTypeParameterId>, allocate:TyTypeParameterId->TyInferenceTerm,
+			liftUnknowns:Bool = false):TyInferenceTerm {
 		final bindings = new StringMap<TyInferenceTerm>();
 		function term(value:TyType):TyInferenceTerm {
+			if (liftUnknowns && value.isUnknown())
+				return solver.freshOpenFunctionResult();
 			final identity = value.getTypeParameterIdentity();
 			if (identity != null)
 				for (parameter in parameters)
