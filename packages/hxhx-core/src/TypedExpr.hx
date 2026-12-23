@@ -414,7 +414,10 @@ class TypedExpr {
 		final arguments = expressions.slice(1);
 		final kinds = operandKinds(arguments);
 		argumentBinding.assertCurrent(expressions[0].getType(), operandTypes(arguments, kinds), kinds);
-		if (type.getSemanticKey() != argumentBinding.getFunctionType().getFunctionReturn().getSemanticKey())
+		final boundReturn = argumentBinding.getFunctionType().getFunctionReturn();
+		final expectedReturn = expressions[0].getTag() == NullSafeFieldRead
+			&& !boundReturn.isNullable() ? TyType.nullable(boundReturn) : boundReturn;
+		if (type.getSemanticKey() != expectedReturn.getSemanticKey())
 			throw "function-value argument binding has a stale result type";
 	}
 

@@ -44,6 +44,7 @@ class M14MacroTypeStringTest {
 		checkGroup(macro(null : (Float, ?Bool->Void, ?scale:(Int->Float)) -> String), "(Float, (?Bool -> Void), ?scale : (Int -> Float)) -> String");
 
 		checkGroup(macro(null : (?x:Null<Bool>) -> Void), "(?x : Null<Bool>) -> Void");
+		checkNullSafeCalls(wire);
 		final mismatch = try {
 			hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro("paper" : (Bool)));
 			null;
@@ -160,6 +161,72 @@ class M14MacroTypeStringTest {
 		  before the type reaches the macro (the known gap of followed typedef names).
 	**/
 	static final KNOWN_GAPS:Array<Int> = [24];
+
+	static function checkNullSafeCalls(wire:MacroTypeWire):Void {
+		final cases:Array<{label:String, expr:Expr, expected:String}> = [
+			{
+				label: "null-safe function field call",
+				expr: macro {
+					final o:Null<{produce:() -> Array<{leaf:Null<Int>}>}> = null;
+					o?.produce();
+				},
+				expected: "Null<Array<{ leaf : Null<Int> }>>"
+			},
+			{
+				label: "null-safe function field call indexed field read",
+				expr: macro {
+					final o:Null<{produce:() -> Array<{leaf:Null<Int>}>}> = null;
+					o?.produce()[0].leaf;
+				},
+				expected: "Null<Int>"
+			},
+			{
+				label: "null-safe function field call with argument",
+				expr: macro {
+					final o:Null<{apply:Int->String}> = null;
+					o?.apply(1);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe void function field call",
+				expr: macro {
+					final o:Null<{noop:() -> Void}> = null;
+					o?.noop();
+				},
+				expected: "Null<Void>"
+			},
+			{
+				label: "null-safe instance method call",
+				expr: macro {
+					final s:Null<String> = null;
+					s?.substr(0, 1);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe instance method call with omitted optional arg",
+				expr: macro {
+					final s:Null<String> = null;
+					s?.substr(0);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe field read",
+				expr: macro {
+					final o:Null<{count:Int}> = null;
+					o?.count;
+				},
+				expected: "Null<Int>"
+			}
+		];
+		for (item in cases) {
+			final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, item.expr);
+			final actual = wire.toString(typed.t);
+			require(actual == item.expected, item.label + ": expected " + item.expected + ", got " + actual);
+		}
+	}
 
 	static function require(condition:Bool, message:String):Void {
 		if (!condition)
