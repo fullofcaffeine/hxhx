@@ -4,7 +4,11 @@ package reflaxe.ocaml.lowered;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
+#if macro
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
+#else
 import haxe.macro.TypeTools;
+#end
 import reflaxe.data.ClassFuncData;
 import reflaxe.ocaml.CompilationContext;
 import reflaxe.ocaml.lowered.OcamlAnonymousStructureModel.OcamlAnonymousStructureContract;
