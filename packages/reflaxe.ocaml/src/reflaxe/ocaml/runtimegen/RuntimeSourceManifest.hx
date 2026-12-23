@@ -1,8 +1,8 @@
 package reflaxe.ocaml.runtimegen;
 
 import haxe.Json;
-import haxe.crypto.Sha256;
 import haxe.io.Path;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.runtimegen.RuntimeSourceManifestModel.RuntimeSourceFile;
 import reflaxe.ocaml.runtimegen.RuntimeSourceManifestModel.RuntimeSourceManifestSnapshot;
 import reflaxe.ocaml.runtimegen.RuntimeSourceManifestModel.RuntimeSourceModule;
@@ -60,8 +60,13 @@ class RuntimeSourceManifest {
 	/** Resolves an exact, profile-checked transitive module closure. **/
 	public static function resolveClosure(snapshot:RuntimeSourceManifestSnapshot, roots:Array<String>, profile:String,
 			allowTooling:Bool):Array<RuntimeSourceModule> {
-		final normalizedProfile = validatedProfile(profile);
 		final byName:Map<String, RuntimeSourceModule> = [for (entry in snapshot.modules) entry.module => entry];
+		return resolveClosureWithIndex(snapshot, byName, roots, profile, allowTooling);
+	}
+
+	static function resolveClosureWithIndex(snapshot:RuntimeSourceManifestSnapshot, byName:Map<String, RuntimeSourceModule>, roots:Array<String>,
+			profile:String, allowTooling:Bool):Array<RuntimeSourceModule> {
+		final normalizedProfile = validatedProfile(profile);
 		final selected:Map<String, Bool> = [];
 		final visiting:Map<String, Bool> = [];
 
@@ -169,7 +174,7 @@ class RuntimeSourceManifest {
 			if (!FileSystem.exists(absolute) || FileSystem.isDirectory(absolute))
 				throw 'OCaml runtime source "$path" is missing.';
 			final bytes = File.getBytes(absolute);
-			final actual = Sha256.make(bytes).toHex();
+			final actual = Sha256.bytes(bytes);
 			if (actual != expected)
 				throw 'OCaml runtime source "$path" changed: expected $expected, found $actual.';
 			files.push({path: path, sha256: "sha256:" + actual, bytes: bytes.length});
@@ -190,9 +195,10 @@ class RuntimeSourceManifest {
 	}
 
 	static function validateDependencyEligibility(snapshot:RuntimeSourceManifestSnapshot):Void {
+		final byName:Map<String, RuntimeSourceModule> = [for (entry in snapshot.modules) entry.module => entry];
 		for (entry in snapshot.modules)
 			for (profile in entry.profiles)
-				resolveClosure(snapshot, [entry.module], profile, entry.scope == TOOLING_SCOPE);
+				resolveClosureWithIndex(snapshot, byName, [entry.module], profile, entry.scope == TOOLING_SCOPE);
 	}
 
 	static function validateSourceCoverage(root:String, modules:Array<RuntimeSourceModule>):Void {

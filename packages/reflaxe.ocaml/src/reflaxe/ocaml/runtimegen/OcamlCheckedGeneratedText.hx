@@ -1,7 +1,7 @@
 package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime || eval)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.ast.OcamlCodeIdentifierScanner;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementModel.OcamlRuntimeRequirement;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeReference;

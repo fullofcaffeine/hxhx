@@ -2,7 +2,7 @@ package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 #if macro
 import reflaxe.output.OutputManager;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestBuilder;

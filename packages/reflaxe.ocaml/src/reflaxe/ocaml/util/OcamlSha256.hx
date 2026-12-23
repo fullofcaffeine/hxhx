@@ -15,8 +15,11 @@ import haxe.io.Bytes;
 	  emulate 32-bit addition in interpreted code. Across thousands of lowered
 	  records and full generated OCaml files in large programs such as `hxhx`, that
 	  allocation churn dominates OCaml major GC time.
-	- Under `#if macro`, `encode` delegates to `reflaxe.lifecycle.MacroSha256.encode`,
-	  matching `haxe.crypto.Sha256.encode` bit-for-bit.
+	- Under `#if (macro || eval)`, `encode` streams ASCII strings directly through
+	  the reusable 64-byte block buffer (matching `haxe.crypto.Sha256.encode`
+	  bit-for-bit without allocating a per-call word vector or output buffer), and
+	  falls back to `reflaxe.lifecycle.MacroSha256.encode` / `haxe.crypto.Sha256.encode`
+	  for multi-byte UTF-8 inputs.
 	- For raw `Bytes` (`bytes`), `#if neko` uses native `sys.ssl.Digest`,
 	  `#if (macro || eval)` streams one 64-byte block at a time with native 32-bit
 	  evaluator bitwise operations (FIPS 180-4, matching `haxe.crypto.Sha256.make`),
@@ -36,12 +39,21 @@ class OcamlSha256 {
 	]);
 
 	static final HEX_CODES:Vector<Int> = Vector.fromArrayCopy([48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 97, 98, 99, 100, 101, 102]);
+	static final WORDS:Vector<Int> = new Vector<Int>(64);
+	static final HEX_OUT:Bytes = Bytes.alloc(64);
 	#end
 
 	/** Returns the lowercase 64-character SHA-256 digest of `value`. **/
 	public static inline function encode(value:String):String {
+		#if (macro || eval)
+		final inputBytes = Bytes.ofString(value);
+		if (inputBytes.length == value.length)
+			return encodeBytesEval(inputBytes);
 		#if macro
 		return reflaxe.lifecycle.MacroSha256.encode(value);
+		#else
+		return haxe.crypto.Sha256.encode(value);
+		#end
 		#else
 		return haxe.crypto.Sha256.encode(value);
 		#end
@@ -60,12 +72,14 @@ class OcamlSha256 {
 
 	#if (macro || eval)
 	static function encodeBytesEval(value:Bytes):String {
+		final data = value.getData();
 		final inputLength = value.length;
 		final blockCount = (inputLength + 72) >>> 6;
 		final paddedLength = blockCount << 6;
 		final bitLengthLow = (inputLength << 3) | 0;
 		final bitLengthHigh = inputLength >>> 29;
-		final words = new Vector<Int>(64);
+		final words = WORDS;
+		final roundConstants = ROUND_CONSTANTS;
 
 		var h0 = 0x6A09E667;
 		var h1 = 0xBB67AE85;
@@ -76,29 +90,41 @@ class OcamlSha256 {
 		var h6 = 0x1F83D9AB;
 		var h7 = 0x5BE0CD19;
 
-		for (block in 0...blockCount) {
+		var block = 0;
+		while (block < blockCount) {
 			final blockOffset = block << 6;
 			if (blockOffset + 64 <= inputLength) {
-				for (index in 0...16) {
-					final byteOffset = blockOffset + (index << 2);
-					words[index] = (value.get(byteOffset) << 24) | (value.get(byteOffset + 1) << 16) | (value.get(byteOffset + 2) << 8) | value.get(byteOffset
-						+ 3);
+				var index = 0;
+				var byteOffset = blockOffset;
+				while (index < 16) {
+					final b0 = Bytes.fastGet(data, byteOffset);
+					final b1 = Bytes.fastGet(data, byteOffset + 1);
+					final b2 = Bytes.fastGet(data, byteOffset + 2);
+					final b3 = Bytes.fastGet(data, byteOffset + 3);
+					words[index] = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
+					index++;
+					byteOffset += 4;
 				}
 			} else {
-				for (index in 0...16) {
+				var index = 0;
+				while (index < 16) {
 					final byteOffset = blockOffset + (index << 2);
-					words[index] = (paddedByte(value, inputLength, byteOffset, paddedLength, bitLengthLow,
-						bitLengthHigh) << 24) | (paddedByte(value, inputLength, byteOffset + 1, paddedLength, bitLengthLow,
-							bitLengthHigh) << 16) | (paddedByte(value, inputLength, byteOffset + 2, paddedLength, bitLengthLow,
-								bitLengthHigh) << 8) | paddedByte(value, inputLength, byteOffset + 3, paddedLength, bitLengthLow, bitLengthHigh);
+					final b0 = paddedByte(data, inputLength, byteOffset, paddedLength, bitLengthLow, bitLengthHigh);
+					final b1 = paddedByte(data, inputLength, byteOffset + 1, paddedLength, bitLengthLow, bitLengthHigh);
+					final b2 = paddedByte(data, inputLength, byteOffset + 2, paddedLength, bitLengthLow, bitLengthHigh);
+					final b3 = paddedByte(data, inputLength, byteOffset + 3, paddedLength, bitLengthLow, bitLengthHigh);
+					words[index] = (b0 << 24) | (b1 << 16) | (b2 << 8) | b3;
+					index++;
 				}
 			}
-			for (index in 16...64) {
+			var index = 16;
+			while (index < 64) {
 				final previous15 = words[index - 15];
 				final previous2 = words[index - 2];
-				final sigma0 = rotateRight(previous15, 7) ^ rotateRight(previous15, 18) ^ (previous15 >>> 3);
-				final sigma1 = rotateRight(previous2, 17) ^ rotateRight(previous2, 19) ^ (previous2 >>> 10);
+				final sigma0 = ((previous15 >>> 7) | (previous15 << 25)) ^ ((previous15 >>> 18) | (previous15 << 14)) ^ (previous15 >>> 3);
+				final sigma1 = ((previous2 >>> 17) | (previous2 << 15)) ^ ((previous2 >>> 19) | (previous2 << 13)) ^ (previous2 >>> 10);
 				words[index] = (words[index - 16] + sigma0 + words[index - 7] + sigma1) | 0;
+				index++;
 			}
 
 			var a = h0;
@@ -109,13 +135,13 @@ class OcamlSha256 {
 			var f = h5;
 			var g = h6;
 			var h = h7;
-			for (index in 0...64) {
-				final sigma1 = rotateRight(e, 6) ^ rotateRight(e, 11) ^ rotateRight(e, 25);
+			index = 0;
+			while (index < 64) {
+				final sigma1 = ((e >>> 6) | (e << 26)) ^ ((e >>> 11) | (e << 21)) ^ ((e >>> 25) | (e << 7));
 				final choice = (e & f) ^ (~e & g);
-				final temporary1 = (h + sigma1 + choice + ROUND_CONSTANTS[index] + words[index]) | 0;
-				final sigma0 = rotateRight(a, 2) ^ rotateRight(a, 13) ^ rotateRight(a, 22);
+				final temporary1 = (h + sigma1 + choice + roundConstants[index] + words[index]) | 0;
+				final sigma0 = ((a >>> 2) | (a << 30)) ^ ((a >>> 13) | (a << 19)) ^ ((a >>> 22) | (a << 10));
 				final majority = (a & b) ^ (a & c) ^ (b & c);
-				final temporary2 = (sigma0 + majority) | 0;
 				h = g;
 				g = f;
 				f = e;
@@ -123,7 +149,8 @@ class OcamlSha256 {
 				d = c;
 				c = b;
 				b = a;
-				a = (temporary1 + temporary2) | 0;
+				a = (temporary1 + sigma0 + majority) | 0;
+				index++;
 			}
 
 			h0 = (h0 + a) | 0;
@@ -134,23 +161,23 @@ class OcamlSha256 {
 			h5 = (h5 + f) | 0;
 			h6 = (h6 + g) | 0;
 			h7 = (h7 + h) | 0;
+			block++;
 		}
 
-		final buffer = new StringBuf();
-		appendHex32(buffer, h0);
-		appendHex32(buffer, h1);
-		appendHex32(buffer, h2);
-		appendHex32(buffer, h3);
-		appendHex32(buffer, h4);
-		appendHex32(buffer, h5);
-		appendHex32(buffer, h6);
-		appendHex32(buffer, h7);
-		return buffer.toString();
+		writeHex32(HEX_OUT, 0, h0);
+		writeHex32(HEX_OUT, 8, h1);
+		writeHex32(HEX_OUT, 16, h2);
+		writeHex32(HEX_OUT, 24, h3);
+		writeHex32(HEX_OUT, 32, h4);
+		writeHex32(HEX_OUT, 40, h5);
+		writeHex32(HEX_OUT, 48, h6);
+		writeHex32(HEX_OUT, 56, h7);
+		return HEX_OUT.getString(0, 64);
 	}
 
-	static inline function paddedByte(value:Bytes, inputLength:Int, index:Int, paddedLength:Int, bitLengthLow:Int, bitLengthHigh:Int):Int {
+	static inline function paddedByte(data:haxe.io.BytesData, inputLength:Int, index:Int, paddedLength:Int, bitLengthLow:Int, bitLengthHigh:Int):Int {
 		if (index < inputLength)
-			return value.get(index);
+			return Bytes.fastGet(data, index);
 		if (index == inputLength)
 			return 0x80;
 		final distanceFromEnd = paddedLength - 1 - index;
@@ -160,19 +187,16 @@ class OcamlSha256 {
 		return distanceFromEnd < 4 ? (bitLengthLow >>> shift) & 0xFF : (bitLengthHigh >>> shift) & 0xFF;
 	}
 
-	static inline function rotateRight(value:Int, distance:Int):Int {
-		return (value >>> distance) | (value << (32 - distance));
-	}
-
-	static inline function appendHex32(buffer:StringBuf, word:Int):Void {
-		buffer.addChar(HEX_CODES[(word >>> 28) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 24) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 20) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 16) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 12) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 8) & 0xF]);
-		buffer.addChar(HEX_CODES[(word >>> 4) & 0xF]);
-		buffer.addChar(HEX_CODES[word & 0xF]);
+	static inline function writeHex32(out:Bytes, offset:Int, word:Int):Void {
+		final hex = HEX_CODES;
+		out.set(offset, hex[(word >>> 28) & 0xF]);
+		out.set(offset + 1, hex[(word >>> 24) & 0xF]);
+		out.set(offset + 2, hex[(word >>> 20) & 0xF]);
+		out.set(offset + 3, hex[(word >>> 16) & 0xF]);
+		out.set(offset + 4, hex[(word >>> 12) & 0xF]);
+		out.set(offset + 5, hex[(word >>> 8) & 0xF]);
+		out.set(offset + 6, hex[(word >>> 4) & 0xF]);
+		out.set(offset + 7, hex[word & 0xF]);
 	}
 	#end
 }
