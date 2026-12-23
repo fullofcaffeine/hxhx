@@ -1314,6 +1314,13 @@ class MacroSyntaxImport {
 			// An optional field is stored as `var?x:Int;`, the parser's form of `var ?x:Int;`.
 			case FVar(type, null) if (type != null):
 				(isFinal ? "final" : "var") + (optional ? "?" : " ") + field.name + ":" + typeText(type) + ";";
+			case FProp("default", "never", type, null) if (type != null && isFinal):
+				"final"
+				+ (optional ? "?" : " ")
+				+ field.name
+				+ ":"
+				+ typeText(type)
+				+ ";";
 			case FProp(get, set, type, null) if (type != null && !isFinal):
 				"var"
 				+ (optional ? "?" : " ")

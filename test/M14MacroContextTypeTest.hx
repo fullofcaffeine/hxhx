@@ -137,6 +137,44 @@ class M14MacroContextTypeTest {
 		// Unbound monomorph (`null`, `[]`) converts to null, matching upstream Haxe 4.3.7.
 		require(printed(macro null) == null, "toComplexType(null literal mono) must be null");
 		require(printed(macro []) == null, "toComplexType(empty array mono) must be null");
+
+		// Round-trip `toComplexType` outputs back through `MacroSyntaxImport` and `MacroTypeSyntaxImport`
+		// (e.g. `Issue6063`: `{final s:String;}` produces `AFinal` + `FProp("default", "never", ...)`).
+		final roundTrips:Array<{label:String, expr:Expr, expectedTypeString:Null<String>}> = [
+			{
+				label: "final structure field",
+				expr: macro(null : {final s:String;}),
+				expectedTypeString: null
+			},
+			{
+				label: "optional final structure field",
+				expr: macro(null : {@:optional final k:Int;}),
+				expectedTypeString: null
+			},
+			{
+				label: "read-only property structure field",
+				expr: macro(null : {var x(default, null):Int;}),
+				expectedTypeString: null
+			},
+			{
+				label: "optional named function type",
+				expr: macro(null : (?a:String) -> Void),
+				expectedTypeString: "(?a : String) -> Void"
+			}
+		];
+		for (item in roundTrips) {
+			final ct = wire.toComplexType(wire.typeof(item.expr));
+			require(ct != null, item.label + ": toComplexType returned null");
+			final importedSyntax = MacroTypeSyntaxImport.complexType(ct, entry -> "@" + entry.name, item.label);
+			require(importedSyntax != null, item.label + ": MacroTypeSyntaxImport failed");
+			final pos:Position = {file: "Main.hx", min: 0, max: 0};
+			final checkExpr:Expr = {expr: ECheckType({expr: EConst(CIdent("null")), pos: pos}, ct), pos: pos};
+			final typed = wire.typeof(checkExpr);
+			if (item.expectedTypeString != null) {
+				final got = wire.toString(typed);
+				require(got == item.expectedTypeString, item.label + ": expected " + item.expectedTypeString + ", got " + got);
+			}
+		}
 	}
 
 	/**

@@ -222,6 +222,8 @@ class MacroTypeSyntaxImport {
 		final kind:HxTypeSyntaxFieldKind = switch writtenKind {
 			case FVar(type, null) if (type != null):
 				Variable(complexType(type, formatMeta, fieldLabel), isFinal, "", "");
+			case FProp("default", "never", type, null) if (type != null && isFinal):
+				Variable(complexType(type, formatMeta, fieldLabel), true, "", "");
 			case FProp(get, set, type, null) if (type != null && !isFinal && get != null && set != null):
 				Variable(complexType(type, formatMeta, fieldLabel), false, get, set);
 			case FFun(fn) if (fn != null && fn.expr == null && fn.ret != null && !isFinal):
