@@ -588,10 +588,11 @@ class M14MacroContextCallSiteTest {
 			"switchReturn",
 			"tryCatchReturn",
 			"tryBareReturn",
-			"doLoopReturn",
-			"coalSiblings"
+			"doLoopReturn"
 		])
 			require(seen.exists(label) && seen.get(label).length > 0, "expected typed result for " + label + ", got " + seen.get(label));
+		require(seen.get("coalSiblings") == "_ControlCaller.BaseNode",
+			"LeftNode ?? RightNode must join to common superclass _ControlCaller.BaseNode, got " + seen.get("coalSiblings"));
 		require(seen.get("coalPrec") == "Bool", "0 != 1 ?? 2 must group as 0 != (1 ?? 2) : Bool, got " + seen.get("coalPrec"));
 		require(seen.get("coalFloatInt") == "Float", "Null<Float> ?? 0 must type as Float, got " + seen.get("coalFloatInt"));
 		require(seen.get("coalFloatNullInt") == "Null<Float>", "Null<Float> ?? Null<Int> must type as Null<Float>, got " + seen.get("coalFloatNullInt"));

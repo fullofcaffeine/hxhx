@@ -31,7 +31,7 @@ private typedef StringifierClass = {
 	What
 	- Every generated class whose ancestry has an instance `toString` that
 	  can be called with no arguments registers one adapter with
-	  `HxDynamic.register_class_stringifier`, under the class's own runtime
+	  `HxDynamic.register_anon_class_stringifier`, under the class's own runtime
 	  name. The adapter calls the class's own `toString`, or the nearest
 	  superclass method it inherits. The runtime looks the adapter up by the
 	  receiver's runtime class, so a value typed as a supertype still reaches
@@ -95,7 +95,7 @@ class Stage3OcamlClassStringifiers {
 		// Eval calls toString with no arguments: each optional argument is
 		// omitted, so it receives null and the callee applies any default.
 		final omitted = [for (_ in owner.method.arguments) " (Obj.magic HxRuntime.hx_null)"].join("");
-		return "let () = HxDynamic.register_class_stringifier "
+		return "let () = HxDynamic.register_anon_class_stringifier "
 			+ quote(facts.requirePublicReflectionName())
 			+ " (fun (__hx_value : Obj.t) -> HxDynamic.toStdString (Obj.repr ("
 			+ callee

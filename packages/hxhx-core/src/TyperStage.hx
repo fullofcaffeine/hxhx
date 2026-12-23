@@ -4252,6 +4252,41 @@ class TyperStage {
 		};
 	}
 
+	static function commonNominalSupertype(left:TyType, right:TyType, index:Null<TyperIndex>):Null<TyType> {
+		if (index == null || left == null || right == null)
+			return null;
+		final leftRevealed = TyAliasExpansion.revealNonNullable(left);
+		final rightRevealed = TyAliasExpansion.revealNonNullable(right);
+		final leftIdentity = leftRevealed.getNominalIdentity();
+		final rightIdentity = rightRevealed.getNominalIdentity();
+		if (leftIdentity == null || rightIdentity == null)
+			return null;
+		final leftAncestors = new haxe.ds.StringMap<TyType>();
+		var cursor:Null<TyType> = leftRevealed;
+		var depth = 0;
+		while (cursor != null && depth++ < 32) {
+			final identity = cursor.getNominalIdentity();
+			if (identity == null || leftAncestors.exists(identity.getCanonicalName()))
+				break;
+			leftAncestors.set(identity.getCanonicalName(), cursor);
+			final info = index.getByFullName(identity.getCanonicalName());
+			cursor = Std.isOfType(info, TyClassInfo) ? (cast info : TyClassInfo).getSuperType() : null;
+		}
+		cursor = rightRevealed;
+		depth = 0;
+		while (cursor != null && depth++ < 32) {
+			final identity = cursor.getNominalIdentity();
+			if (identity == null)
+				break;
+			final matched = leftAncestors.get(identity.getCanonicalName());
+			if (matched != null)
+				return matched;
+			final info = index.getByFullName(identity.getCanonicalName());
+			cursor = Std.isOfType(info, TyClassInfo) ? (cast info : TyClassInfo).getSuperType() : null;
+		}
+		return null;
+	}
+
 	static function inferNullCoalesceType(left:TyType, right:TyType, ?expectedResult:TyType, ?index:TyperIndex):TyType {
 		if (right != null && right.isNoNormalCompletion())
 			return left == null || left.isUnknown() ? TyType.unknown() : (left.isNullWrapped() ? left.unwrapNull() : left);
@@ -4260,6 +4295,9 @@ class TyperStage {
 			final joined = TyConditionalResult.join(leftNonNull, right, expectedResult, index);
 			if (joined != null)
 				return joined;
+			final common = commonNominalSupertype(leftNonNull, right, index);
+			if (common != null)
+				return right.isNullable() && !common.isNullable() ? TyType.nullable(common) : common;
 		}
 		if (right != null && !right.isUnknown())
 			return right;
@@ -6098,12 +6136,27 @@ class TyperStage {
 					case "??":
 						final ta = inferExprType(a, scope, ctx, pos);
 						// Supply the non-null left value as fallback context for contextual
-						// literals (`[]`, `{}`, lambdas, enum constructors), without forcing
-						// unrelated concrete fallback expressions like `b ?? c` against `B`.
+						// literals (`[]`, `{}`, lambdas, enum/enum-abstract values), without
+						// forcing sibling nominal fallbacks (`b ?? c`) against `B`.
 						final leftContext = ta.isUnknown() || ta.isNullLiteral() ? null : ta.unwrapNull();
 						final rightExpected = expectedResult != null ? expectedResult : (leftContext != null
 							&& acceptsNullCoalesceFallbackContext(b, leftContext, ctx) ? leftContext : null);
 						final tb = inferExprType(b, scope, ctx, pos, rightExpected);
+						if (rightExpected == null
+							&& leftContext != null
+							&& !leftContext.isUnknown()
+							&& !leftContext.isDynamic()
+							&& !tb.isUnknown()
+							&& !tb.isDynamic()
+							&& !tb.isNullLiteral()
+							&& !tb.isNoNormalCompletion()
+							&& !scope.isUntypedContext()
+							&& !TyFieldAssignment.explicitlyUntyped(b)
+							&& TyConditionalResult.join(leftContext, tb, expectedResult, ctx.getIndex()) == null
+							&& commonNominalSupertype(leftContext, tb, ctx.getIndex()) == null
+							&& overloadArgScore(leftContext, tb, [], ctx.getIndex()) < 0
+							&& overloadArgScore(tb, leftContext, [], ctx.getIndex()) < 0)
+							throw new TyperError(ctx.getFilePath(), pos, "value " + tb.getDisplay() + " is not compatible with " + leftContext.getDisplay());
 						inferNullCoalesceType(ta, tb, expectedResult, ctx.getIndex());
 					case "=":
 						assertWritableLocal(a, scope, ctx, pos);

@@ -19,7 +19,7 @@ haxe_ocaml-x1ekz).
 
 Now each generated class whose ancestry has an instance `toString` that can be
 called with no arguments registers an adapter with
-`HxDynamic.register_class_stringifier` under its own class name. The planner is
+`HxDynamic.register_anon_class_stringifier` under its own class name. The planner is
 `backend/ocaml/Stage3OcamlClassStringifiers.hx`. The runtime selects the
 adapter from the receiver's runtime class, so the override wins. Like eval, the
 adapter passes no arguments (an optional argument is null, and a default value

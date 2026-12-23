@@ -6,7 +6,7 @@
       "model": "checked-runtime-source-selection-v1",
       "status": "complete",
       "message": "Every packaged runtime source is manifest-checked, and the selected runtime closure is revisioned for source replay.",
-      "revision": "sha256:7c10c4eb487a3b8aa092a2a50e4d0837b059e1882cde1ed0ed2055001a9bd38f"
+      "revision": "sha256:62136d099b48358a24a6f528060fb2342a537c0d1da5282ba41ca008946a1216"
     },
     "nativeDependencies": {
       "model": "normalized-native-source-declarations-v2",
@@ -28,11 +28,11 @@
   "summary": {
     "entryCount": 72,
     "volatileEvidenceEntryCount": 0,
-    "sourceBundleRevision": "sha256:6385a0954580b63dcb07f67555d95d72e00946df952ef2513989a0b8ee190993",
+    "sourceBundleRevision": "sha256:df73289209bbe76c448bd4db3cccbc4b9e6b6a9421ba66eabaebe94b2c23c863",
     "completeForSourceBundle": true,
     "sourceBundleEntryCount": 68,
     "blockers": [],
-    "artifactSetRevision": "sha256:318bee77beaa2b43b30ef52a4aa15863d75bab333bb78bcba93c15d88cebcc86"
+    "artifactSetRevision": "sha256:d6c0b8aaa637ce468740df54012281b2e7ecb23081ada9c818c4aab47d175390"
   },
   "entries": [
     {
@@ -85,14 +85,14 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "HxTypeRegistry.ml",
-      "sha256": "sha256:41cc6fd9584d0c92ad34080e2bab473ee0752e35c9e5241d852f9d3e306ad98f",
+      "sha256": "sha256:9d89dcbdbf5fc600f05a3830d6ab865c014113ab4f7c7df9b78189ee5ee722f7",
       "kind": "type-registry-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "ocaml-compiler",
-      "bytes": 16364,
+      "bytes": 16650,
       "sourceKind": "generated",
       "license": "generated-output",
       "includeInSourceBundle": true
@@ -630,7 +630,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_requirement_report.json",
-      "sha256": "sha256:e5b7673189585b24cd4ec464f585b1f46fd8ceece4180957e03d7c3ecd6f6ff4",
+      "sha256": "sha256:8086cb4e7e124e295d5b4f4d59bafe35de400092af5266d1cbcf9d0d285cfe06",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -646,7 +646,7 @@
       "sourcePath": null,
       "stability": "stable",
       "path": "ocaml_runtime_selection_shadow_report.json",
-      "sha256": "sha256:1dc827e5d16ebd2bd320844c051f2e5283bda58fc202a448195b1bc84ca7610f",
+      "sha256": "sha256:8461a6c0a9e1db2adcff1e8ff3f5de9aa41142d3c7a646bbd96039b3cf929389",
       "kind": "compiler-report",
       "profileEligibility": [
         "metal",
@@ -774,14 +774,14 @@
       "sourcePath": "std/runtime/HxDynamic.ml",
       "stability": "stable",
       "path": "runtime/HxDynamic.ml",
-      "sha256": "sha256:4b33619a7ae4da29e3ac6abb5799cd023ef8328fc5ac37ebb44e23d416fd3c5b",
+      "sha256": "sha256:f4a557df6e7bd2187a0909c98ba4c02943342d430f5b874c177e089788233fec",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 11974,
+      "bytes": 12761,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true
@@ -918,14 +918,14 @@
       "sourcePath": "std/runtime/HxMap.ml",
       "stability": "stable",
       "path": "runtime/HxMap.ml",
-      "sha256": "sha256:6aac9ef71fbb39694550b3c75e84aa69ebf3fc1665a77fb5dd6ec2590fa52b4c",
+      "sha256": "sha256:3f990d8eb2f9263f31e1ae3b64cb6bd9ee6338205385d6d395b76860d06c350b",
       "kind": "runtime-source",
       "profileEligibility": [
         "metal",
         "portable"
       ],
       "owner": "runtime-copier",
-      "bytes": 5002,
+      "bytes": 8270,
       "sourceKind": "copied-runtime",
       "license": "MIT",
       "includeInSourceBundle": true

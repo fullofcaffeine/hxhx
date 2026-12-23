@@ -1,6 +1,6 @@
 {
   "model": "requirements-only-runtime-selection-shadow",
-  "runtimeSourceRevision": "sha256:d0ed9d214242696fbf02f65c9c2bcfb82ecaf3f32a3636ef2b7bc1a5963ac4e8",
+  "runtimeSourceRevision": "sha256:e64376be60582b6cc50ff5f4183b379defc27ded8805e690881b0883a451602e",
   "requirementRevision": "sha256:1e4cbac8b1ec8433c68b7e584fde73dfce581049a5715e9cc1e8f77ca32d4bc4",
   "schemaVersion": 1,
   "selectionMode": "full",
@@ -41,8 +41,8 @@
       {
         "module": "HxDynamic",
         "path": "HxDynamic.ml",
-        "sha256": "sha256:4b33619a7ae4da29e3ac6abb5799cd023ef8328fc5ac37ebb44e23d416fd3c5b",
-        "bytes": 11974
+        "sha256": "sha256:f4a557df6e7bd2187a0909c98ba4c02943342d430f5b874c177e089788233fec",
+        "bytes": 12761
       },
       {
         "module": "HxEnum",
@@ -89,8 +89,8 @@
       {
         "module": "HxMap",
         "path": "HxMap.ml",
-        "sha256": "sha256:6aac9ef71fbb39694550b3c75e84aa69ebf3fc1665a77fb5dd6ec2590fa52b4c",
-        "bytes": 5002
+        "sha256": "sha256:3f990d8eb2f9263f31e1ae3b64cb6bd9ee6338205385d6d395b76860d06c350b",
+        "bytes": 8270
       },
       {
         "module": "HxRuntime",
@@ -741,7 +741,7 @@
       "HxSys",
       "HxType"
     ],
-    "revision": "sha256:42f07600461eeb33cdeeb377a91a0e822eea9934c23a221f64c6b57be18abbdb"
+    "revision": "sha256:d419dc43e0babbf79906b8ccff843bb2f1c6f745c1528c03b6335538988ada64"
   },
   "profile": "portable",
   "message": "Explicit requirements do not yet select the same checked runtime source bytes. This mismatch blocks a hard cut, while the current compiler selection remains authoritative.",
@@ -787,8 +787,8 @@
       {
         "module": "HxDynamic",
         "path": "HxDynamic.ml",
-        "sha256": "sha256:4b33619a7ae4da29e3ac6abb5799cd023ef8328fc5ac37ebb44e23d416fd3c5b",
-        "bytes": 11974
+        "sha256": "sha256:f4a557df6e7bd2187a0909c98ba4c02943342d430f5b874c177e089788233fec",
+        "bytes": 12761
       },
       {
         "module": "HxDynamicMethods",
@@ -841,8 +841,8 @@
       {
         "module": "HxMap",
         "path": "HxMap.ml",
-        "sha256": "sha256:6aac9ef71fbb39694550b3c75e84aa69ebf3fc1665a77fb5dd6ec2590fa52b4c",
-        "bytes": 5002
+        "sha256": "sha256:3f990d8eb2f9263f31e1ae3b64cb6bd9ee6338205385d6d395b76860d06c350b",
+        "bytes": 8270
       },
       {
         "module": "HxMethodDispatch",
@@ -1147,9 +1147,9 @@
       "Std",
       "haxe_CallStack"
     ],
-    "revision": "sha256:f0badff5dc32aa676d5417128a5a3d6c4459685f9a253a807245b269436572e8"
+    "revision": "sha256:4c4444a05526cabfe2f15e47de2c578232a1bb18a2187e55b0d7a88dd41f2cf8"
   },
-  "reportRevision": "sha256:46a307aa838f8e937146b798d9705ba109f23e481a2c10ecea659f4d8091ef62",
+  "reportRevision": "sha256:30bbb34b2c9cea3e7ca7249bdad949cd57a2f0347c317a00c27ad62ec1326768",
   "differences": {
     "currentOnlyRoots": [
       "Date",
