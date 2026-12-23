@@ -147621,31 +147621,106 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                       __assign_2516
                     )
                   ) else let left2 = Obj.magic _g1 in let right2 = Obj.magic _g2 in let typedLeft = Obj.magic (buildExpr (Obj.magic left2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let leftType = Obj.magic (TypedExpr.getType (Obj.magic typedLeft) ()) in let tempMaybeTyType14 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if TyType.isUnknown (Obj.magic leftType) () || TyType.isNullLiteral (Obj.magic leftType) () then let __assign_2517 = Obj.magic (Obj.magic expected) in (
+                    ignore (if expected != Obj.magic (HxRuntime.hx_null) then let __assign_2517 = Obj.magic (Obj.magic expected) in (
                       tempMaybeTyType14 := __assign_2517;
                       __assign_2517
-                    ) else let __assign_2518 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                    ) else if TyType.isUnknown (Obj.magic leftType) () || TyType.isNullLiteral (Obj.magic leftType) () then let __assign_2518 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
                       tempMaybeTyType14 := __assign_2518;
                       __assign_2518
+                    ) else let tempMaybeTyType15 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                      ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) then let __assign_2519 = Obj.magic (Obj.magic (let __typed_function_2520 = (Obj.obj (HxAnon.get typeResolver "contextualEnumExpected") : _ -> _ -> _ -> _) in let __typed_argument_2521 = Obj.magic right2 in let __typed_argument_2522 = Obj.magic leftType in let __typed_argument_2523 = Obj.magic environment in (let __callable_raw_2524 = Obj.repr __typed_function_2520 in if Obj.is_block __callable_raw_2524 && (Obj.tag __callable_raw_2524 = Obj.closure_tag || Obj.tag __callable_raw_2524 = Obj.infix_tag) then __typed_function_2520 else invalid_arg "Cannot call null") __typed_argument_2521 __typed_argument_2522 __typed_argument_2523)) in (
+                        tempMaybeTyType15 := __assign_2519;
+                        __assign_2519
+                      ) else let __assign_2525 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeTyType15 := __assign_2525;
+                        __assign_2525
+                      ));
+                      let enumExpected = Obj.magic (!tempMaybeTyType15) in if enumExpected != Obj.magic (HxRuntime.hx_null) then let __assign_2526 = Obj.magic (Obj.magic enumExpected) in (
+                        tempMaybeTyType14 := __assign_2526;
+                        __assign_2526
+                      ) else let unwrappedRight = ref (Obj.magic right2) in (
+                        ignore (try while true do ignore (match !unwrappedRight with
+                          | HxExpr.EParenthesized (_p0, _p1) -> ignore (let _g4 = Obj.magic _p0 in (
+                            ignore _p1;
+                            let inner = Obj.magic _g4 in let __assign_2527 = Obj.magic inner in (
+                              unwrappedRight := __assign_2527;
+                              __assign_2527
+                            )
+                          ))
+                          | HxExpr.EPrivateAccess (_p0, _p1) -> ignore (let _g4 = Obj.magic _p0 in (
+                            ignore _p1;
+                            let inner = Obj.magic _g4 in let __assign_2528 = Obj.magic inner in (
+                              unwrappedRight := __assign_2528;
+                              __assign_2528
+                            )
+                          ))
+                          | _ -> Stdlib.raise (HxRuntime.Hx_break)) done with
+                          | HxRuntime.Hx_break -> ());
+                        match !unwrappedRight with
+                          | HxExpr.ENull -> let __assign_2530 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                            tempMaybeTyType14 := __assign_2530;
+                            __assign_2530
+                          )
+                          | HxExpr.ELambda (_p0, _p1, _p2) -> (
+                            ignore _p0;
+                            ignore _p1;
+                            ignore _p2;
+                            let __assign_2531 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                              tempMaybeTyType14 := __assign_2531;
+                              __assign_2531
+                            )
+                          )
+                          | HxExpr.EAnon (_p0, _p1, _p2) -> (
+                            ignore _p0;
+                            ignore _p1;
+                            ignore _p2;
+                            let __assign_2532 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                              tempMaybeTyType14 := __assign_2532;
+                              __assign_2532
+                            )
+                          )
+                          | HxExpr.EArrayDecl (_p0, _p1) -> (
+                            ignore _p0;
+                            ignore _p1;
+                            let __assign_2533 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                              tempMaybeTyType14 := __assign_2533;
+                              __assign_2533
+                            )
+                          )
+                          | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> (
+                            ignore _p0;
+                            ignore _p1;
+                            ignore _p2;
+                            ignore _p3;
+                            let __assign_2534 = Obj.magic (Obj.magic (TyType.unwrapNull (Obj.magic leftType) ())) in (
+                              tempMaybeTyType14 := __assign_2534;
+                              __assign_2534
+                            )
+                          )
+                          | _ -> let __assign_2529 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                            tempMaybeTyType14 := __assign_2529;
+                            __assign_2529
+                          )
+                      )
                     ));
-                    let fallbackExpected = Obj.magic (!tempMaybeTyType14) in let typedRight = Obj.magic (buildExpr (Obj.magic right2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic fallbackExpected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2519 = Obj.magic (Obj.magic (TypedExpr.binary ("??" : string) (Obj.magic typedLeft) (Obj.magic typedRight) (Obj.magic nodeType) (Obj.magic position))) in (
-                      tempMaybeTypedExpr1 := __assign_2519;
-                      __assign_2519
+                    let fallbackExpected = Obj.magic (!tempMaybeTyType14) in let typedRight = Obj.magic (buildExpr (Obj.magic right2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic fallbackExpected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2535 = Obj.magic (Obj.magic (TypedExpr.binary ("??" : string) (Obj.magic typedLeft) (Obj.magic typedRight) (Obj.magic nodeType) (Obj.magic position))) in (
+                      tempMaybeTypedExpr1 := __assign_2535;
+                      __assign_2535
                     )
                   )
                   | "is" -> let value = Obj.magic _g1 in let operand = Obj.magic _g2 in let tempMaybeTypedRuntimeTypeTarget = ref (Obj.magic (HxRuntime.hx_null) : TypedRuntimeTypeTarget.t) in (
-                    ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) then let __assign_2520 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTypedRuntimeTypeTarget := __assign_2520;
-                      __assign_2520
-                    ) else let __assign_2521 = Obj.magic (Obj.magic (let __typed_function_2522 = (Obj.obj (HxAnon.get typeResolver "runtimeTypeTarget") : _ -> _ -> _ -> _) in let __typed_argument_2523 = Obj.magic operand in let __typed_argument_2524 = Obj.magic environment in let __typed_argument_2525 = Obj.magic (TypedRuntimeTypeNamespace.TypeOperand) in (let __callable_raw_2526 = Obj.repr __typed_function_2522 in if Obj.is_block __callable_raw_2526 && (Obj.tag __callable_raw_2526 = Obj.closure_tag || Obj.tag __callable_raw_2526 = Obj.infix_tag) then __typed_function_2522 else invalid_arg "Cannot call null") __typed_argument_2523 __typed_argument_2524 __typed_argument_2525)) in (
-                      tempMaybeTypedRuntimeTypeTarget := __assign_2521;
-                      __assign_2521
+                    ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) then let __assign_2536 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTypedRuntimeTypeTarget := __assign_2536;
+                      __assign_2536
+                    ) else let __assign_2537 = Obj.magic (Obj.magic (let __typed_function_2538 = (Obj.obj (HxAnon.get typeResolver "runtimeTypeTarget") : _ -> _ -> _ -> _) in let __typed_argument_2539 = Obj.magic operand in let __typed_argument_2540 = Obj.magic environment in let __typed_argument_2541 = Obj.magic (TypedRuntimeTypeNamespace.TypeOperand) in (let __callable_raw_2542 = Obj.repr __typed_function_2538 in if Obj.is_block __callable_raw_2542 && (Obj.tag __callable_raw_2542 = Obj.closure_tag || Obj.tag __callable_raw_2542 = Obj.infix_tag) then __typed_function_2538 else invalid_arg "Cannot call null") __typed_argument_2539 __typed_argument_2540 __typed_argument_2541)) in (
+                      tempMaybeTypedRuntimeTypeTarget := __assign_2537;
+                      __assign_2537
                     ));
                     let target = Obj.magic (!tempMaybeTypedRuntimeTypeTarget) in (
                       ignore (if target == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "runtime type test requires a resolved target") ["Dynamic"] else ());
-                      let __assign_2527 = Obj.magic (Obj.magic (TypedExpr.runtimeTypeTest (Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic target) (Obj.magic position))) in (
-                        tempMaybeTypedExpr1 := __assign_2527;
-                        __assign_2527
+                      let __assign_2543 = Obj.magic (Obj.magic (TypedExpr.runtimeTypeTest (Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic target) (Obj.magic position))) in (
+                        tempMaybeTypedExpr1 := __assign_2543;
+                        __assign_2543
                       )
                     )
                   )
@@ -147655,15 +147730,15 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                       tempMaybeTypedExpr1 := __assign_2481;
                       __assign_2481
                     )
-                  ) else let op2 = (_g : string) in let left2 = Obj.magic _g1 in let right2 = Obj.magic _g2 in let typedLeft = Obj.magic (buildExpr (Obj.magic left2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyType15 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                  ) else let op2 = (_g : string) in let left2 = Obj.magic _g1 in let right2 = Obj.magic _g2 in let typedLeft = Obj.magic (buildExpr (Obj.magic left2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyType16 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
                     ignore (if (let __call_arg_0_2482 = op2 in isComparisonOp __call_arg_0_2482) && typeResolver != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) then let __assign_2483 = Obj.magic (Obj.magic (let __typed_function_2484 = (Obj.obj (HxAnon.get typeResolver "contextualEnumExpected") : _ -> _ -> _ -> _) in let __typed_argument_2485 = Obj.magic right2 in let __typed_argument_2486 = Obj.magic (TypedExpr.getType (Obj.magic typedLeft) ()) in let __typed_argument_2487 = Obj.magic environment in (let __callable_raw_2488 = Obj.repr __typed_function_2484 in if Obj.is_block __callable_raw_2488 && (Obj.tag __callable_raw_2488 = Obj.closure_tag || Obj.tag __callable_raw_2488 = Obj.infix_tag) then __typed_function_2484 else invalid_arg "Cannot call null") __typed_argument_2485 __typed_argument_2486 __typed_argument_2487)) in (
-                      tempMaybeTyType15 := __assign_2483;
+                      tempMaybeTyType16 := __assign_2483;
                       __assign_2483
                     ) else let __assign_2489 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyType15 := __assign_2489;
+                      tempMaybeTyType16 := __assign_2489;
                       __assign_2489
                     ));
-                    let rightExpected = Obj.magic (!tempMaybeTyType15) in let typedRight = Obj.magic (buildExpr (Obj.magic right2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic rightExpected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2490 = Obj.magic (Obj.magic (TypedExpr.binary (op2 : string) (Obj.magic typedLeft) (Obj.magic typedRight) (Obj.magic nodeType) (Obj.magic position))) in (
+                    let rightExpected = Obj.magic (!tempMaybeTyType16) in let typedRight = Obj.magic (buildExpr (Obj.magic right2) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic rightExpected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2490 = Obj.magic (Obj.magic (TypedExpr.binary (op2 : string) (Obj.magic typedLeft) (Obj.magic typedRight) (Obj.magic nodeType) (Obj.magic position))) in (
                       tempMaybeTypedExpr1 := __assign_2490;
                       __assign_2490
                     )
@@ -147671,127 +147746,127 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
               )
               | HxExpr.ETernary (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
                 ignore _p3;
-                let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = Obj.magic _g2 in let typedCondition = Obj.magic (buildExpr (Obj.magic condition) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedWhenTrue = Obj.magic (buildExpr (Obj.magic whenTrue) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))) in let typedWhenFalse = Obj.magic (buildExpr (Obj.magic whenFalse) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2528 = Obj.magic (Obj.magic (TypedExpr.ternary (Obj.magic typedCondition) (Obj.magic (conditionalBranch (Obj.magic typedWhenTrue) (Obj.magic nodeType) typeResolver)) (Obj.magic (conditionalBranch (Obj.magic typedWhenFalse) (Obj.magic nodeType) typeResolver)) (Obj.magic nodeType) (Obj.magic position))) in (
-                  tempMaybeTypedExpr1 := __assign_2528;
-                  __assign_2528
+                let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = Obj.magic _g2 in let typedCondition = Obj.magic (buildExpr (Obj.magic condition) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedWhenTrue = Obj.magic (buildExpr (Obj.magic whenTrue) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))) in let typedWhenFalse = Obj.magic (buildExpr (Obj.magic whenFalse) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))) in let __assign_2544 = Obj.magic (Obj.magic (TypedExpr.ternary (Obj.magic typedCondition) (Obj.magic (conditionalBranch (Obj.magic typedWhenTrue) (Obj.magic nodeType) typeResolver)) (Obj.magic (conditionalBranch (Obj.magic typedWhenFalse) (Obj.magic nodeType) typeResolver)) (Obj.magic nodeType) (Obj.magic position))) in (
+                  tempMaybeTypedExpr1 := __assign_2544;
+                  __assign_2544
                 )
               )
               | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let whenTrue = Obj.magic _g1 in let whenFalse = _g2 in let sourcePosition = Obj.magic _g3 in let typedCondition = Obj.magic (buildExpr (Obj.magic condition) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
-                let tempMaybeTyType16 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                  ignore (if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_2529 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTyType16 := __assign_2529;
-                    __assign_2529
-                  ) else let __assign_2530 = Obj.magic (Obj.magic expected) in (
-                    tempMaybeTyType16 := __assign_2530;
-                    __assign_2530
+                let tempMaybeTyType17 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                  ignore (if whenFalse == Obj.magic (HxRuntime.hx_null) then let __assign_2545 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTyType17 := __assign_2545;
+                    __assign_2545
+                  ) else let __assign_2546 = Obj.magic (Obj.magic expected) in (
+                    tempMaybeTyType17 := __assign_2546;
+                    __assign_2546
                   ));
-                  let typedTrue = Obj.magic (buildExpr (Obj.magic whenTrue) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType16)) (Obj.magic (HxRuntime.hx_null))) in (
+                  let typedTrue = Obj.magic (buildExpr (Obj.magic whenTrue) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType17)) (Obj.magic (HxRuntime.hx_null))) in (
                     ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                     let typedFalse = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TypedExpr.t) in (
                       ignore (if whenFalse != Obj.magic (HxRuntime.hx_null) then ignore ((
                         ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
-                        ignore (let __assign_2531 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" whenFalse)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null)))) in (
-                          typedFalse := __assign_2531;
-                          __assign_2531
+                        ignore (let __assign_2547 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" whenFalse)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null)))) in (
+                          typedFalse := __assign_2547;
+                          __assign_2547
                         ));
                         if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ()
                       )) else ());
                       let tempMaybeTypedExpr4 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                        ignore (if !typedFalse == Obj.magic (HxRuntime.hx_null) then let __assign_2532 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                          tempMaybeTypedExpr4 := __assign_2532;
-                          __assign_2532
-                        ) else let __assign_2533 = Obj.magic (Obj.magic (conditionalBranch (Obj.magic (!typedFalse)) (Obj.magic nodeType) typeResolver)) in (
-                          tempMaybeTypedExpr4 := __assign_2533;
-                          __assign_2533
+                        ignore (if !typedFalse == Obj.magic (HxRuntime.hx_null) then let __assign_2548 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                          tempMaybeTypedExpr4 := __assign_2548;
+                          __assign_2548
+                        ) else let __assign_2549 = Obj.magic (Obj.magic (conditionalBranch (Obj.magic (!typedFalse)) (Obj.magic nodeType) typeResolver)) in (
+                          tempMaybeTypedExpr4 := __assign_2549;
+                          __assign_2549
                         ));
-                        let __assign_2534 = Obj.magic (Obj.magic (TypedExpr.sourceIf (Obj.magic typedCondition) (Obj.magic (conditionalBranch (Obj.magic typedTrue) (Obj.magic nodeType) typeResolver)) (Obj.magic (!tempMaybeTypedExpr4)) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
-                          tempMaybeTypedExpr1 := __assign_2534;
-                          __assign_2534
+                        let __assign_2550 = Obj.magic (Obj.magic (TypedExpr.sourceIf (Obj.magic typedCondition) (Obj.magic (conditionalBranch (Obj.magic typedTrue) (Obj.magic nodeType) typeResolver)) (Obj.magic (!tempMaybeTypedExpr4)) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
+                          tempMaybeTypedExpr1 := __assign_2550;
+                          __assign_2550
                         )
                       )
                     )
                   )
                 )
               )
-              | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let sourcePosition = Obj.magic _g1 in let typedValue = Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2535 = Obj.magic (Obj.magic (TypedExpr.throwExpr (Obj.magic typedValue) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
-                tempMaybeTypedExpr1 := __assign_2535;
-                __assign_2535
+              | HxExpr.EThrow (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let value = Obj.magic _g in let sourcePosition = Obj.magic _g1 in let typedValue = Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2551 = Obj.magic (Obj.magic (TypedExpr.throwExpr (Obj.magic typedValue) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
+                tempMaybeTypedExpr1 := __assign_2551;
+                __assign_2551
               )
               | HxExpr.EAnon (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
                 ignore _p2;
                 let fieldNames = Obj.magic _g in let fieldValues = Obj.magic _g1 in let contexts = Obj.magic (TypedAnonymousLiteral.fieldTypes (Obj.magic fieldNames) (Obj.magic nodeType)) in let children = Obj.magic (buildExpressions (Obj.magic fieldValues) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic contexts)) in let tempArray15 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t HxArray.t) in (
-                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2536 = Obj.magic children in (
-                    tempArray15 := __assign_2536;
-                    __assign_2536
-                  ) else let _g3 = Obj.magic (let __arr_2537 = HxArray.create () in __arr_2537) in let _g4 = ref 0 in let _g5 = HxArray.length children in (
-                    ignore (while !_g4 < _g5 do ignore (let index = let __old_2538 = !_g4 in let __new_2539 = HxInt.add __old_2538 1 in (
-                      ignore (_g4 := __new_2539);
-                      __old_2538
+                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2552 = Obj.magic children in (
+                    tempArray15 := __assign_2552;
+                    __assign_2552
+                  ) else let _g3 = Obj.magic (let __arr_2553 = HxArray.create () in __arr_2553) in let _g4 = ref 0 in let _g5 = HxArray.length children in (
+                    ignore (while !_g4 < _g5 do ignore (let index = let __old_2554 = !_g4 in let __new_2555 = HxInt.add __old_2554 1 in (
+                      ignore (_g4 := __new_2555);
+                      __old_2554
                     ) in let tempTypedExpr14 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                      ignore (if TyType.isUnknown (Obj.magic (let __array_read_receiver_2540 = contexts in let __array_read_index_2541 = index in HxArray.get (Obj.magic __array_read_receiver_2540) __array_read_index_2541)) () then let __assign_2542 = Obj.magic (let __array_read_receiver_2543 = children in let __array_read_index_2544 = index in HxArray.get (Obj.magic __array_read_receiver_2543) __array_read_index_2544) in (
-                        tempTypedExpr14 := __assign_2542;
-                        __assign_2542
-                      ) else let __assign_2545 = Obj.magic (let __typed_function_2550 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2551 = Obj.magic (let __array_read_receiver_2546 = children in let __array_read_index_2547 = index in HxArray.get (Obj.magic __array_read_receiver_2546) __array_read_index_2547) in let __typed_argument_2552 = Obj.magic (let __array_read_receiver_2548 = contexts in let __array_read_index_2549 = index in HxArray.get (Obj.magic __array_read_receiver_2548) __array_read_index_2549) in (let __callable_raw_2553 = Obj.repr __typed_function_2550 in if Obj.is_block __callable_raw_2553 && (Obj.tag __callable_raw_2553 = Obj.closure_tag || Obj.tag __callable_raw_2553 = Obj.infix_tag) then __typed_function_2550 else invalid_arg "Cannot call null") __typed_argument_2551 __typed_argument_2552) in (
-                        tempTypedExpr14 := __assign_2545;
-                        __assign_2545
+                      ignore (if TyType.isUnknown (Obj.magic (let __array_read_receiver_2556 = contexts in let __array_read_index_2557 = index in HxArray.get (Obj.magic __array_read_receiver_2556) __array_read_index_2557)) () then let __assign_2558 = Obj.magic (let __array_read_receiver_2559 = children in let __array_read_index_2560 = index in HxArray.get (Obj.magic __array_read_receiver_2559) __array_read_index_2560) in (
+                        tempTypedExpr14 := __assign_2558;
+                        __assign_2558
+                      ) else let __assign_2561 = Obj.magic (let __typed_function_2566 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2567 = Obj.magic (let __array_read_receiver_2562 = children in let __array_read_index_2563 = index in HxArray.get (Obj.magic __array_read_receiver_2562) __array_read_index_2563) in let __typed_argument_2568 = Obj.magic (let __array_read_receiver_2564 = contexts in let __array_read_index_2565 = index in HxArray.get (Obj.magic __array_read_receiver_2564) __array_read_index_2565) in (let __callable_raw_2569 = Obj.repr __typed_function_2566 in if Obj.is_block __callable_raw_2569 && (Obj.tag __callable_raw_2569 = Obj.closure_tag || Obj.tag __callable_raw_2569 = Obj.infix_tag) then __typed_function_2566 else invalid_arg "Cannot call null") __typed_argument_2567 __typed_argument_2568) in (
+                        tempTypedExpr14 := __assign_2561;
+                        __assign_2561
                       ));
-                      let __array_receiver_2554 = Obj.magic _g3 in let __array_arg_0_2555 = Obj.magic (!tempTypedExpr14) in HxArray.push __array_receiver_2554 __array_arg_0_2555
+                      let __array_receiver_2570 = Obj.magic _g3 in let __array_arg_0_2571 = Obj.magic (!tempTypedExpr14) in HxArray.push __array_receiver_2570 __array_arg_0_2571
                     )) done);
-                    let __assign_2556 = Obj.magic _g3 in (
-                      tempArray15 := __assign_2556;
-                      __assign_2556
+                    let __assign_2572 = Obj.magic _g3 in (
+                      tempArray15 := __assign_2572;
+                      __assign_2572
                     )
                   ));
                   let converted = Obj.magic (!tempArray15) in let tempArray16 = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                    ignore (if fieldNames == Obj.magic (HxRuntime.hx_null) then let __assign_2557 = Obj.magic (let __represented_array_2558 = HxArray.create () in __represented_array_2558) in (
-                      tempArray16 := __assign_2557;
-                      __assign_2557
-                    ) else let __assign_2559 = Obj.magic (let __array_receiver_2560 = Obj.magic fieldNames in HxArray.copy __array_receiver_2560) in (
-                      tempArray16 := __assign_2559;
-                      __assign_2559
+                    ignore (if fieldNames == Obj.magic (HxRuntime.hx_null) then let __assign_2573 = Obj.magic (let __represented_array_2574 = HxArray.create () in __represented_array_2574) in (
+                      tempArray16 := __assign_2573;
+                      __assign_2573
+                    ) else let __assign_2575 = Obj.magic (let __array_receiver_2576 = Obj.magic fieldNames in HxArray.copy __array_receiver_2576) in (
+                      tempArray16 := __assign_2575;
+                      __assign_2575
                     ));
-                    let __assign_2561 = Obj.magic (Obj.magic (TypedExpr.anonymous (Obj.magic (!tempArray16)) (Obj.magic converted) (Obj.magic nodeType) (Obj.magic position))) in (
-                      tempMaybeTypedExpr1 := __assign_2561;
-                      __assign_2561
+                    let __assign_2577 = Obj.magic (Obj.magic (TypedExpr.anonymous (Obj.magic (!tempArray16)) (Obj.magic converted) (Obj.magic nodeType) (Obj.magic position))) in (
+                      tempMaybeTypedExpr1 := __assign_2577;
+                      __assign_2577
                     )
                   )
                 )
               )
-              | HxExpr.EArrayComprehension (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let name = (_g : string) in let iterable = Obj.magic _g1 in let guard = _g2 in let value = Obj.magic _g3 in let typedIterable = Obj.magic (buildIterable (Obj.magic iterable) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2562 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2562))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2563 = Obj.magic (let __array_read_receiver_2564 = directBindings in let __array_read_index_2565 = 0 in HxArray.get (Obj.magic __array_read_receiver_2564) __array_read_index_2565) in (
-                  tempTyType := __assign_2563;
-                  __assign_2563
-                ) else let _g4 = Obj.magic (TyType.getTypeArguments (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) ()) in if HxArray.length _g4 = 1 then let _g5 = Obj.magic (let __array_read_receiver_2566 = _g4 in let __array_read_index_2567 = 0 in HxArray.get (Obj.magic __array_read_receiver_2566) __array_read_index_2567) in let element = Obj.magic _g5 in let __assign_2568 = Obj.magic element in (
-                  tempTyType := __assign_2568;
-                  __assign_2568
-                ) else let __assign_2569 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
-                  tempTyType := __assign_2569;
-                  __assign_2569
+              | HxExpr.EArrayComprehension (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let name = (_g : string) in let iterable = Obj.magic _g1 in let guard = _g2 in let value = Obj.magic _g3 in let typedIterable = Obj.magic (buildIterable (Obj.magic iterable) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2578 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2578))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                ignore (if directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2579 = Obj.magic (let __array_read_receiver_2580 = directBindings in let __array_read_index_2581 = 0 in HxArray.get (Obj.magic __array_read_receiver_2580) __array_read_index_2581) in (
+                  tempTyType := __assign_2579;
+                  __assign_2579
+                ) else let _g4 = Obj.magic (TyType.getTypeArguments (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) ()) in if HxArray.length _g4 = 1 then let _g5 = Obj.magic (let __array_read_receiver_2582 = _g4 in let __array_read_index_2583 = 0 in HxArray.get (Obj.magic __array_read_receiver_2582) __array_read_index_2583) in let element = Obj.magic _g5 in let __assign_2584 = Obj.magic element in (
+                  tempTyType := __assign_2584;
+                  __assign_2584
+                ) else let __assign_2585 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+                  tempTyType := __assign_2585;
+                  __assign_2585
                 ));
                 let elementType = Obj.magic (!tempTyType) in (
                   ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                   let tempMaybeTyLocalBinding = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
-                    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2570 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyLocalBinding := __assign_2570;
-                      __assign_2570
-                    ) else let __assign_2571 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic elementType) (Obj.magic (TyLocalDeclarationKind.ComprehensionVariable)))) ())) in (
-                      tempMaybeTyLocalBinding := __assign_2571;
-                      __assign_2571
+                    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2586 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyLocalBinding := __assign_2586;
+                      __assign_2586
+                    ) else let __assign_2587 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic elementType) (Obj.magic (TyLocalDeclarationKind.ComprehensionVariable)))) ())) in (
+                      tempMaybeTyLocalBinding := __assign_2587;
+                      __assign_2587
                     ));
                     let binding = Obj.magic (!tempMaybeTyLocalBinding) in let tempMaybeTypedExpr5 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                      ignore (if guard == Obj.magic (HxRuntime.hx_null) then let __assign_2572 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeTypedExpr5 := __assign_2572;
-                        __assign_2572
-                      ) else let __assign_2573 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guard)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
-                        tempMaybeTypedExpr5 := __assign_2573;
-                        __assign_2573
+                      ignore (if guard == Obj.magic (HxRuntime.hx_null) then let __assign_2588 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeTypedExpr5 := __assign_2588;
+                        __assign_2588
+                      ) else let __assign_2589 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guard)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
+                        tempMaybeTypedExpr5 := __assign_2589;
+                        __assign_2589
                       ));
                       let typedGuard = Obj.magic (!tempMaybeTypedExpr5) in let typedValue = Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
                         ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
-                        let __assign_2574 = Obj.magic (Obj.magic (TypedExpr.arrayComprehension (name : string) (Obj.magic typedIterable) (Obj.magic typedGuard) (Obj.magic typedValue) (Obj.magic nodeType) (Obj.magic position) (Obj.magic binding))) in (
-                          tempMaybeTypedExpr1 := __assign_2574;
-                          __assign_2574
+                        let __assign_2590 = Obj.magic (Obj.magic (TypedExpr.arrayComprehension (name : string) (Obj.magic typedIterable) (Obj.magic typedGuard) (Obj.magic typedValue) (Obj.magic nodeType) (Obj.magic position) (Obj.magic binding))) in (
+                          tempMaybeTypedExpr1 := __assign_2590;
+                          __assign_2590
                         )
                       )
                     )
@@ -147801,11 +147876,11 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
               | HxExpr.EArrayDecl (_p0, _p1) -> let _g = Obj.magic _p0 in (
                 ignore _p1;
                 let values = Obj.magic _g in let element = Obj.magic (TypedArrayLiteral.elementType (Obj.magic nodeType)) in let map = TypedMapLiteral.context (Obj.magic nodeType) (Obj.magic (HxRuntime.hx_null)) in (
-                  ignore (if map != Obj.magic (HxRuntime.hx_null) && TypedMapLiteral.isLiteral (Obj.magic expression) then let _g2 = Obj.magic (let __arr_2575 = HxArray.create () in __arr_2575) in let _g3 = ref 0 in (
-                    ignore (while !_g3 < HxArray.length values do ignore (let entry = Obj.magic (let __array_read_receiver_2576 = values in let __array_read_index_2577 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2576) __array_read_index_2577)))) in (
-                      ignore (let __old_2578 = !_g3 in let __new_2579 = HxInt.add __old_2578 1 in (
-                        ignore (_g3 := __new_2579);
-                        __new_2579
+                  ignore (if map != Obj.magic (HxRuntime.hx_null) && TypedMapLiteral.isLiteral (Obj.magic expression) then let _g2 = Obj.magic (let __arr_2591 = HxArray.create () in __arr_2591) in let _g3 = ref 0 in (
+                    ignore (while !_g3 < HxArray.length values do ignore (let entry = Obj.magic (let __array_read_receiver_2592 = values in let __array_read_index_2593 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2592) __array_read_index_2593)))) in (
+                      ignore (let __old_2594 = !_g3 in let __new_2595 = HxInt.add __old_2594 1 in (
+                        ignore (_g3 := __new_2595);
+                        __new_2595
                       ));
                       let tempTypedExpr15 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
                         ignore (if (match entry with
@@ -147857,63 +147932,63 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                           | HxExpr.ESourceFunction (_, _, _, _) -> 45
                           | HxExpr.EPrivateAccess (_, _) -> 46
                           | HxExpr.ERegexLiteral (_, _, _) -> 47) = 24 then let _g4 = (match entry with
-                          | HxExpr.EBinop (__enum_param_2580, _, _, _) -> __enum_param_2580
+                          | HxExpr.EBinop (__enum_param_2596, _, _, _) -> __enum_param_2596
                           | _ -> failwith "Unexpected enum parameter" : string) in let _g5 = Obj.magic (match entry with
-                          | HxExpr.EBinop (_, __enum_param_2581, _, _) -> __enum_param_2581
+                          | HxExpr.EBinop (_, __enum_param_2597, _, _) -> __enum_param_2597
                           | _ -> failwith "Unexpected enum parameter") in let _g6 = Obj.magic (match entry with
-                          | HxExpr.EBinop (_, _, __enum_param_2582, _) -> __enum_param_2582
+                          | HxExpr.EBinop (_, _, __enum_param_2598, _) -> __enum_param_2598
                           | _ -> failwith "Unexpected enum parameter") in (
                           ignore (match entry with
-                            | HxExpr.EBinop (_, _, _, __enum_param_2583) -> __enum_param_2583
+                            | HxExpr.EBinop (_, _, _, __enum_param_2599) -> __enum_param_2599
                             | _ -> failwith "Unexpected enum parameter");
-                          if let __string_eq_left_2584 = _g4 in let __string_eq_right_2585 = "=>" in HxString.equals __string_eq_left_2584 __string_eq_right_2585 then let key = Obj.magic _g5 in let value = Obj.magic _g6 in let tempMaybeTyType17 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                            ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic key) then let __assign_2586 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                              tempMaybeTyType17 := __assign_2586;
-                              __assign_2586
-                            ) else let __assign_2587 = Obj.magic (Obj.magic (let __structural_receiver_2588 = map in Obj.obj (HxAnon.get __structural_receiver_2588 "key"))) in (
-                              tempMaybeTyType17 := __assign_2587;
-                              __assign_2587
+                          if let __string_eq_left_2600 = _g4 in let __string_eq_right_2601 = "=>" in HxString.equals __string_eq_left_2600 __string_eq_right_2601 then let key = Obj.magic _g5 in let value = Obj.magic _g6 in let tempMaybeTyType18 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                            ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic key) then let __assign_2602 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                              tempMaybeTyType18 := __assign_2602;
+                              __assign_2602
+                            ) else let __assign_2603 = Obj.magic (Obj.magic (let __structural_receiver_2604 = map in Obj.obj (HxAnon.get __structural_receiver_2604 "key"))) in (
+                              tempMaybeTyType18 := __assign_2603;
+                              __assign_2603
                             ));
-                            let keyExpected = Obj.magic (!tempMaybeTyType17) in let tempMaybeTyType18 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                              ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic value) then let __assign_2589 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                                tempMaybeTyType18 := __assign_2589;
-                                __assign_2589
-                              ) else let __assign_2590 = Obj.magic (Obj.magic (let __structural_receiver_2591 = map in Obj.obj (HxAnon.get __structural_receiver_2591 "value"))) in (
-                                tempMaybeTyType18 := __assign_2590;
-                                __assign_2590
+                            let keyExpected = Obj.magic (!tempMaybeTyType18) in let tempMaybeTyType19 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                              ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic value) then let __assign_2605 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                                tempMaybeTyType19 := __assign_2605;
+                                __assign_2605
+                              ) else let __assign_2606 = Obj.magic (Obj.magic (let __structural_receiver_2607 = map in Obj.obj (HxAnon.get __structural_receiver_2607 "value"))) in (
+                                tempMaybeTyType19 := __assign_2606;
+                                __assign_2606
                               ));
-                              let valueExpected = Obj.magic (!tempMaybeTyType18) in let typedKey = Obj.magic (buildExpr (Obj.magic key) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic keyExpected) (Obj.magic (HxRuntime.hx_null))) in let typedValue = Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic valueExpected) (Obj.magic (HxRuntime.hx_null))) in let tempTypedExpr16 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                                ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2592 = Obj.magic typedKey in (
-                                  tempTypedExpr16 := __assign_2592;
-                                  __assign_2592
-                                ) else let __assign_2593 = Obj.magic (let __typed_function_2595 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2596 = Obj.magic typedKey in let __typed_argument_2597 = Obj.magic (let __structural_receiver_2594 = map in Obj.obj (HxAnon.get __structural_receiver_2594 "key")) in (let __callable_raw_2598 = Obj.repr __typed_function_2595 in if Obj.is_block __callable_raw_2598 && (Obj.tag __callable_raw_2598 = Obj.closure_tag || Obj.tag __callable_raw_2598 = Obj.infix_tag) then __typed_function_2595 else invalid_arg "Cannot call null") __typed_argument_2596 __typed_argument_2597) in (
-                                  tempTypedExpr16 := __assign_2593;
-                                  __assign_2593
+                              let valueExpected = Obj.magic (!tempMaybeTyType19) in let typedKey = Obj.magic (buildExpr (Obj.magic key) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic keyExpected) (Obj.magic (HxRuntime.hx_null))) in let typedValue = Obj.magic (buildExpr (Obj.magic value) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic valueExpected) (Obj.magic (HxRuntime.hx_null))) in let tempTypedExpr16 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
+                                ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2608 = Obj.magic typedKey in (
+                                  tempTypedExpr16 := __assign_2608;
+                                  __assign_2608
+                                ) else let __assign_2609 = Obj.magic (let __typed_function_2611 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2612 = Obj.magic typedKey in let __typed_argument_2613 = Obj.magic (let __structural_receiver_2610 = map in Obj.obj (HxAnon.get __structural_receiver_2610 "key")) in (let __callable_raw_2614 = Obj.repr __typed_function_2611 in if Obj.is_block __callable_raw_2614 && (Obj.tag __callable_raw_2614 = Obj.closure_tag || Obj.tag __callable_raw_2614 = Obj.infix_tag) then __typed_function_2611 else invalid_arg "Cannot call null") __typed_argument_2612 __typed_argument_2613) in (
+                                  tempTypedExpr16 := __assign_2609;
+                                  __assign_2609
                                 ));
                                 let tempTypedExpr17 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2599 = Obj.magic typedValue in (
-                                    tempTypedExpr17 := __assign_2599;
-                                    __assign_2599
-                                  ) else let __assign_2600 = Obj.magic (let __typed_function_2602 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2603 = Obj.magic typedValue in let __typed_argument_2604 = Obj.magic (let __structural_receiver_2601 = map in Obj.obj (HxAnon.get __structural_receiver_2601 "value")) in (let __callable_raw_2605 = Obj.repr __typed_function_2602 in if Obj.is_block __callable_raw_2605 && (Obj.tag __callable_raw_2605 = Obj.closure_tag || Obj.tag __callable_raw_2605 = Obj.infix_tag) then __typed_function_2602 else invalid_arg "Cannot call null") __typed_argument_2603 __typed_argument_2604) in (
-                                    tempTypedExpr17 := __assign_2600;
-                                    __assign_2600
+                                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2615 = Obj.magic typedValue in (
+                                    tempTypedExpr17 := __assign_2615;
+                                    __assign_2615
+                                  ) else let __assign_2616 = Obj.magic (let __typed_function_2618 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2619 = Obj.magic typedValue in let __typed_argument_2620 = Obj.magic (let __structural_receiver_2617 = map in Obj.obj (HxAnon.get __structural_receiver_2617 "value")) in (let __callable_raw_2621 = Obj.repr __typed_function_2618 in if Obj.is_block __callable_raw_2621 && (Obj.tag __callable_raw_2621 = Obj.closure_tag || Obj.tag __callable_raw_2621 = Obj.infix_tag) then __typed_function_2618 else invalid_arg "Cannot call null") __typed_argument_2619 __typed_argument_2620) in (
+                                    tempTypedExpr17 := __assign_2616;
+                                    __assign_2616
                                   ));
-                                  let __assign_2606 = Obj.magic (TypedExpr.binary ("=>" : string) (Obj.magic (!tempTypedExpr16)) (Obj.magic (!tempTypedExpr17)) (Obj.magic (TyType.unknown ())) (Obj.magic (Obj.magic (HxRuntime.hx_null)))) in (
-                                    tempTypedExpr15 := __assign_2606;
-                                    __assign_2606
+                                  let __assign_2622 = Obj.magic (TypedExpr.binary ("=>" : string) (Obj.magic (!tempTypedExpr16)) (Obj.magic (!tempTypedExpr17)) (Obj.magic (TyType.unknown ())) (Obj.magic (Obj.magic (HxRuntime.hx_null)))) in (
+                                    tempTypedExpr15 := __assign_2622;
+                                    __assign_2622
                                   )
                                 )
                               )
                             )
                           ) else HxType.hx_throw_typed_rtti (Obj.repr "typed Map literal lost an arrow entry") ["Dynamic"]
                         ) else HxType.hx_throw_typed_rtti (Obj.repr "typed Map literal lost an arrow entry") ["Dynamic"]);
-                        let __array_receiver_2607 = Obj.magic _g2 in let __array_arg_0_2608 = Obj.magic (!tempTypedExpr15) in HxArray.push __array_receiver_2607 __array_arg_0_2608
+                        let __array_receiver_2623 = Obj.magic _g2 in let __array_arg_0_2624 = Obj.magic (!tempTypedExpr15) in HxArray.push __array_receiver_2623 __array_arg_0_2624
                       )
                     )) done);
                     let tempArray17 = Obj.magic _g2 in let entries = Obj.magic tempArray17 in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.arrayDecl (Obj.magic entries) (Obj.magic nodeType) (Obj.magic position))))
                   ) else ());
                   let tempShortCircuit3 = ref (false : bool) in (
-                    ignore (if HxArray.length values = 1 then let _g2 = Obj.magic (let __array_read_receiver_2609 = values in let __array_read_index_2610 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2609) __array_read_index_2610)))) in if (match _g2 with
+                    ignore (if HxArray.length values = 1 then let _g2 = Obj.magic (let __array_read_receiver_2625 = values in let __array_read_index_2626 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2625) __array_read_index_2626)))) in if (match _g2 with
                       | HxExpr.EParenthesized (_, _) -> 0
                       | HxExpr.ESourceTry (_, _, _) -> 1
                       | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -147963,62 +148038,62 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                       | HxExpr.EPrivateAccess (_, _) -> 46
                       | HxExpr.ERegexLiteral (_, _, _) -> 47) = 2 then (
                       ignore (match _g2 with
-                        | HxExpr.ESourceFor (__enum_param_2611, _, _, _) -> __enum_param_2611
+                        | HxExpr.ESourceFor (__enum_param_2627, _, _, _) -> __enum_param_2627
                         | _ -> failwith "Unexpected enum parameter");
                       ignore (match _g2 with
-                        | HxExpr.ESourceFor (_, __enum_param_2612, _, _) -> __enum_param_2612
+                        | HxExpr.ESourceFor (_, __enum_param_2628, _, _) -> __enum_param_2628
                         | _ -> failwith "Unexpected enum parameter");
                       ignore (match _g2 with
-                        | HxExpr.ESourceFor (_, _, __enum_param_2613, _) -> __enum_param_2613
+                        | HxExpr.ESourceFor (_, _, __enum_param_2629, _) -> __enum_param_2629
                         | _ -> failwith "Unexpected enum parameter");
                       ignore (match _g2 with
-                        | HxExpr.ESourceFor (_, _, _, __enum_param_2614) -> __enum_param_2614
+                        | HxExpr.ESourceFor (_, _, _, __enum_param_2630) -> __enum_param_2630
                         | _ -> failwith "Unexpected enum parameter");
-                      let __assign_2615 = true in (
-                        tempShortCircuit3 := __assign_2615;
-                        __assign_2615
+                      let __assign_2631 = true in (
+                        tempShortCircuit3 := __assign_2631;
+                        __assign_2631
                       )
-                    ) else let __assign_2616 = false in (
-                      tempShortCircuit3 := __assign_2616;
-                      __assign_2616
-                    ) else let __assign_2617 = false in (
-                      tempShortCircuit3 := __assign_2617;
-                      __assign_2617
+                    ) else let __assign_2632 = false in (
+                      tempShortCircuit3 := __assign_2632;
+                      __assign_2632
+                    ) else let __assign_2633 = false in (
+                      tempShortCircuit3 := __assign_2633;
+                      __assign_2633
                     ));
                     let comprehension = !tempShortCircuit3 in (
-                      ignore (if comprehension && element != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic element) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.arrayDecl (Obj.magic (let __arr_2618 = HxArray.create () in (
-                        ignore (HxArray.push __arr_2618 (buildComprehensionYield (Obj.magic (let __array_read_receiver_2619 = values in let __array_read_index_2620 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2619) __array_read_index_2620))))) (Obj.magic element) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver));
-                        __arr_2618
+                      ignore (if comprehension && element != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic element) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.arrayDecl (Obj.magic (let __arr_2634 = HxArray.create () in (
+                        ignore (HxArray.push __arr_2634 (buildComprehensionYield (Obj.magic (let __array_read_receiver_2635 = values in let __array_read_index_2636 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2635) __array_read_index_2636))))) (Obj.magic element) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver));
+                        __arr_2634
                       ))) (Obj.magic nodeType) (Obj.magic position)))) else ());
                       let tempMaybeArray23 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
-                        ignore (if element == Obj.magic (HxRuntime.hx_null) || comprehension then let __assign_2621 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                          tempMaybeArray23 := __assign_2621;
-                          __assign_2621
-                        ) else let _g2 = Obj.magic (let __arr_2622 = HxArray.create () in __arr_2622) in let _g3 = ref 0 in (
-                          ignore (while !_g3 < HxArray.length values do ignore (let item = Obj.magic (let __array_read_receiver_2623 = values in let __array_read_index_2624 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2623) __array_read_index_2624)))) in (
-                            ignore (let __old_2625 = !_g3 in let __new_2626 = HxInt.add __old_2625 1 in (
-                              ignore (_g3 := __new_2626);
-                              __new_2626
+                        ignore (if element == Obj.magic (HxRuntime.hx_null) || comprehension then let __assign_2637 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                          tempMaybeArray23 := __assign_2637;
+                          __assign_2637
+                        ) else let _g2 = Obj.magic (let __arr_2638 = HxArray.create () in __arr_2638) in let _g3 = ref 0 in (
+                          ignore (while !_g3 < HxArray.length values do ignore (let item = Obj.magic (let __array_read_receiver_2639 = values in let __array_read_index_2640 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2639) __array_read_index_2640)))) in (
+                            ignore (let __old_2641 = !_g3 in let __new_2642 = HxInt.add __old_2641 1 in (
+                              ignore (_g3 := __new_2642);
+                              __new_2642
                             ));
-                            let tempMaybeTyType19 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                              ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic item) then let __assign_2627 = Obj.magic (Obj.magic (TyType.unknown ())) in (
-                                tempMaybeTyType19 := __assign_2627;
-                                __assign_2627
-                              ) else let __assign_2628 = Obj.magic (Obj.magic element) in (
-                                tempMaybeTyType19 := __assign_2628;
-                                __assign_2628
+                            let tempMaybeTyType20 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                              ignore (if expected == Obj.magic (HxRuntime.hx_null) && TypedAnonymousLiteral.isLiteral (Obj.magic item) then let __assign_2643 = Obj.magic (Obj.magic (TyType.unknown ())) in (
+                                tempMaybeTyType20 := __assign_2643;
+                                __assign_2643
+                              ) else let __assign_2644 = Obj.magic (Obj.magic element) in (
+                                tempMaybeTyType20 := __assign_2644;
+                                __assign_2644
                               ));
-                              let __array_receiver_2629 = Obj.magic _g2 in let __array_arg_0_2630 = Obj.magic (!tempMaybeTyType19) in HxArray.push __array_receiver_2629 __array_arg_0_2630
+                              let __array_receiver_2645 = Obj.magic _g2 in let __array_arg_0_2646 = Obj.magic (!tempMaybeTyType20) in HxArray.push __array_receiver_2645 __array_arg_0_2646
                             )
                           )) done);
-                          let __assign_2631 = Obj.magic (Obj.magic _g2) in (
-                            tempMaybeArray23 := __assign_2631;
-                            __assign_2631
+                          let __assign_2647 = Obj.magic (Obj.magic _g2) in (
+                            tempMaybeArray23 := __assign_2647;
+                            __assign_2647
                           )
                         ));
-                        let elementExpectations = Obj.magic (!tempMaybeArray23) in let __assign_2632 = Obj.magic (Obj.magic (TypedExpr.arrayDecl (Obj.magic (buildExpressions (Obj.magic values) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic elementExpectations))) (Obj.magic nodeType) (Obj.magic position))) in (
-                          tempMaybeTypedExpr1 := __assign_2632;
-                          __assign_2632
+                        let elementExpectations = Obj.magic (!tempMaybeArray23) in let __assign_2648 = Obj.magic (Obj.magic (TypedExpr.arrayDecl (Obj.magic (buildExpressions (Obj.magic values) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic elementExpectations))) (Obj.magic nodeType) (Obj.magic position))) in (
+                          tempMaybeTypedExpr1 := __assign_2648;
+                          __assign_2648
                         )
                       )
                     )
@@ -148029,30 +148104,30 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                 ignore _p2;
                 let array = Obj.magic _g in let index = Obj.magic _g1 in let indexed = Obj.magic (buildIndexedAccess (Obj.magic expression) (Obj.magic nodeType) (Obj.magic position) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver) in (
                   ignore (if indexed != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr indexed)) else ());
-                  let typedArray = Obj.magic (buildExpr (Obj.magic array) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedIndex = Obj.magic (buildExpr (Obj.magic index) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2633 = Obj.magic (Obj.magic (TypedExpr.arrayAccess (Obj.magic typedArray) (Obj.magic typedIndex) (Obj.magic nodeType) (Obj.magic position))) in (
-                    tempMaybeTypedExpr1 := __assign_2633;
-                    __assign_2633
+                  let typedArray = Obj.magic (buildExpr (Obj.magic array) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedIndex = Obj.magic (buildExpr (Obj.magic index) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2649 = Obj.magic (Obj.magic (TypedExpr.arrayAccess (Obj.magic typedArray) (Obj.magic typedIndex) (Obj.magic nodeType) (Obj.magic position))) in (
+                    tempMaybeTypedExpr1 := __assign_2649;
+                    __assign_2649
                   )
                 )
               )
               | HxExpr.ERange (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
                 ignore _p2;
-                let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let typedStart = Obj.magic (buildExpr (Obj.magic start) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedEnd = Obj.magic (buildExpr (Obj.magic hx_end) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2634 = Obj.magic (Obj.magic (TypedExpr.range (Obj.magic typedStart) (Obj.magic typedEnd) (Obj.magic nodeType) (Obj.magic position))) in (
-                  tempMaybeTypedExpr1 := __assign_2634;
-                  __assign_2634
-                ) else let arguments = Obj.magic (let __arr_2635 = HxArray.create () in (
-                  ignore (HxArray.push __arr_2635 typedStart);
-                  ignore (HxArray.push __arr_2635 typedEnd);
-                  __arr_2635
-                )) in let constructor = Obj.magic (let __typed_function_2637 = (Obj.obj (HxAnon.get typeResolver "constructorApplication") : _ -> _ -> _ -> _) in let __typed_argument_2638 = Obj.magic nodeType in let __typed_argument_2639 = Obj.magic (TypedExpr.operandTypes (Obj.magic arguments) (Obj.magic (TypedExpr.operandKinds (Obj.magic arguments)))) in let __typed_argument_2640 = Obj.magic (let __arr_2636 = HxArray.create () in (
-                  ignore (HxArray.push __arr_2636 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic start)))));
-                  ignore (HxArray.push __arr_2636 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic hx_end)))));
-                  __arr_2636
-                )) in (let __callable_raw_2641 = Obj.repr __typed_function_2637 in if Obj.is_block __callable_raw_2641 && (Obj.tag __callable_raw_2641 = Obj.closure_tag || Obj.tag __callable_raw_2641 = Obj.infix_tag) then __typed_function_2637 else invalid_arg "Cannot call null") __typed_argument_2638 __typed_argument_2639 __typed_argument_2640) in (
+                let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let typedStart = Obj.magic (buildExpr (Obj.magic start) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedEnd = Obj.magic (buildExpr (Obj.magic hx_end) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2650 = Obj.magic (Obj.magic (TypedExpr.range (Obj.magic typedStart) (Obj.magic typedEnd) (Obj.magic nodeType) (Obj.magic position))) in (
+                  tempMaybeTypedExpr1 := __assign_2650;
+                  __assign_2650
+                ) else let arguments = Obj.magic (let __arr_2651 = HxArray.create () in (
+                  ignore (HxArray.push __arr_2651 typedStart);
+                  ignore (HxArray.push __arr_2651 typedEnd);
+                  __arr_2651
+                )) in let constructor = Obj.magic (let __typed_function_2653 = (Obj.obj (HxAnon.get typeResolver "constructorApplication") : _ -> _ -> _ -> _) in let __typed_argument_2654 = Obj.magic nodeType in let __typed_argument_2655 = Obj.magic (TypedExpr.operandTypes (Obj.magic arguments) (Obj.magic (TypedExpr.operandKinds (Obj.magic arguments)))) in let __typed_argument_2656 = Obj.magic (let __arr_2652 = HxArray.create () in (
+                  ignore (HxArray.push __arr_2652 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic start)))));
+                  ignore (HxArray.push __arr_2652 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic hx_end)))));
+                  __arr_2652
+                )) in (let __callable_raw_2657 = Obj.repr __typed_function_2653 in if Obj.is_block __callable_raw_2657 && (Obj.tag __callable_raw_2657 = Obj.closure_tag || Obj.tag __callable_raw_2657 = Obj.infix_tag) then __typed_function_2653 else invalid_arg "Cannot call null") __typed_argument_2654 __typed_argument_2655 __typed_argument_2656) in (
                   ignore (if constructor == Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic nodeType) () == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create ("<typed-body>" : string) (Obj.magic diagnosticPosition) ("interval requires its exact core constructor application" : string))) ["Dynamic"] else ());
-                  let __assign_2642 = Obj.magic (Obj.magic (TypedExpr.newValue (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic nodeType) ())) () : string) (Obj.magic arguments) (Obj.magic nodeType) (Obj.magic position) (Obj.magic constructor))) in (
-                    tempMaybeTypedExpr1 := __assign_2642;
-                    __assign_2642
+                  let __assign_2658 = Obj.magic (Obj.magic (TypedExpr.newValue (TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic nodeType) ())) () : string) (Obj.magic arguments) (Obj.magic nodeType) (Obj.magic position) (Obj.magic constructor))) in (
+                    tempMaybeTypedExpr1 := __assign_2658;
+                    __assign_2658
                   )
                 )
               )
@@ -148108,96 +148183,96 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                     | HxExpr.ESourceFunction (_, _, _, _) -> 45
                     | HxExpr.EPrivateAccess (_, _) -> 46
                     | HxExpr.ERegexLiteral (_, _, _) -> 47) = 18 then let _g3 = Obj.magic (match inner with
-                    | HxExpr.ELambda (__enum_param_2643, _, _) -> __enum_param_2643
+                    | HxExpr.ELambda (__enum_param_2659, _, _) -> __enum_param_2659
                     | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (match inner with
-                    | HxExpr.ELambda (_, __enum_param_2644, _) -> __enum_param_2644
+                    | HxExpr.ELambda (_, __enum_param_2660, _) -> __enum_param_2660
                     | _ -> failwith "Unexpected enum parameter") in let _g5 = Obj.magic (match inner with
-                    | HxExpr.ELambda (_, _, __enum_param_2645) -> __enum_param_2645
-                    | _ -> failwith "Unexpected enum parameter") in let names = Obj.magic _g3 in let body = Obj.magic _g4 in let signature = Obj.magic _g5 in if TyType.isFunction (Obj.magic nodeType) () && HxArray.length (TyType.getFunctionArguments (Obj.magic nodeType) ()) = HxArray.length names then let __assign_2646 = Obj.magic (buildLambda (Obj.magic names) (Obj.magic body) (Obj.magic (TyType.getFunctionArguments (Obj.magic nodeType) ())) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic signature) (Obj.magic (HxRuntime.hx_null))) in (
-                    tempTypedExpr18 := __assign_2646;
-                    __assign_2646
-                  ) else let __assign_2647 = Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
-                    tempTypedExpr18 := __assign_2647;
-                    __assign_2647
-                  ) else let __assign_2648 = Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
-                    tempTypedExpr18 := __assign_2648;
-                    __assign_2648
+                    | HxExpr.ELambda (_, _, __enum_param_2661) -> __enum_param_2661
+                    | _ -> failwith "Unexpected enum parameter") in let names = Obj.magic _g3 in let body = Obj.magic _g4 in let signature = Obj.magic _g5 in if TyType.isFunction (Obj.magic nodeType) () && HxArray.length (TyType.getFunctionArguments (Obj.magic nodeType) ()) = HxArray.length names then let __assign_2662 = Obj.magic (buildLambda (Obj.magic names) (Obj.magic body) (Obj.magic (TyType.getFunctionArguments (Obj.magic nodeType) ())) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic signature) (Obj.magic (HxRuntime.hx_null))) in (
+                    tempTypedExpr18 := __assign_2662;
+                    __assign_2662
+                  ) else let __assign_2663 = Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
+                    tempTypedExpr18 := __assign_2663;
+                    __assign_2663
+                  ) else let __assign_2664 = Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
+                    tempTypedExpr18 := __assign_2664;
+                    __assign_2664
                   ));
-                  let typedInner = Obj.magic (!tempTypedExpr18) in let __assign_2649 = Obj.magic (Obj.magic (TypedExpr.castValue (Obj.magic typedInner) (typeHint : string) (Obj.magic nodeType) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)))) in (
-                    tempMaybeTypedExpr1 := __assign_2649;
-                    __assign_2649
+                  let typedInner = Obj.magic (!tempTypedExpr18) in let __assign_2665 = Obj.magic (Obj.magic (TypedExpr.castValue (Obj.magic typedInner) (typeHint : string) (Obj.magic nodeType) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)))) in (
+                    tempMaybeTypedExpr1 := __assign_2665;
+                    __assign_2665
                   )
                 )
               )
               | HxExpr.ECheckType (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
                 ignore _p2;
                 let inner = Obj.magic _g in let typeHint = (_g1 : string) in let operand = Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic nodeType) (Obj.magic (HxRuntime.hx_null))) in let tempTypedExpr19 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2650 = Obj.magic operand in (
-                    tempTypedExpr19 := __assign_2650;
-                    __assign_2650
-                  ) else let __assign_2651 = Obj.magic (let __typed_function_2652 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2653 = Obj.magic operand in let __typed_argument_2654 = Obj.magic nodeType in (let __callable_raw_2655 = Obj.repr __typed_function_2652 in if Obj.is_block __callable_raw_2655 && (Obj.tag __callable_raw_2655 = Obj.closure_tag || Obj.tag __callable_raw_2655 = Obj.infix_tag) then __typed_function_2652 else invalid_arg "Cannot call null") __typed_argument_2653 __typed_argument_2654) in (
-                    tempTypedExpr19 := __assign_2651;
-                    __assign_2651
+                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2666 = Obj.magic operand in (
+                    tempTypedExpr19 := __assign_2666;
+                    __assign_2666
+                  ) else let __assign_2667 = Obj.magic (let __typed_function_2668 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2669 = Obj.magic operand in let __typed_argument_2670 = Obj.magic nodeType in (let __callable_raw_2671 = Obj.repr __typed_function_2668 in if Obj.is_block __callable_raw_2671 && (Obj.tag __callable_raw_2671 = Obj.closure_tag || Obj.tag __callable_raw_2671 = Obj.infix_tag) then __typed_function_2668 else invalid_arg "Cannot call null") __typed_argument_2669 __typed_argument_2670) in (
+                    tempTypedExpr19 := __assign_2667;
+                    __assign_2667
                   ));
-                  let converted = Obj.magic (!tempTypedExpr19) in let __assign_2656 = Obj.magic (Obj.magic (TypedExpr.checkType (Obj.magic converted) (typeHint : string) (Obj.magic nodeType) (Obj.magic position))) in (
-                    tempMaybeTypedExpr1 := __assign_2656;
-                    __assign_2656
+                  let converted = Obj.magic (!tempTypedExpr19) in let __assign_2672 = Obj.magic (Obj.magic (TypedExpr.checkType (Obj.magic converted) (typeHint : string) (Obj.magic nodeType) (Obj.magic position))) in (
+                    tempMaybeTypedExpr1 := __assign_2672;
+                    __assign_2672
                   )
                 )
               )
               | HxExpr.EUntyped (_p0, _p1) -> let _g = Obj.magic _p0 in (
                 ignore _p1;
                 let inner = Obj.magic _g in let buildInner = fun () -> buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in let tempTypedExpr20 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2657 = Obj.magic (let __typed_function_2658 = buildInner in let __typed_argument_2659 = () in (let __callable_raw_2660 = Obj.repr __typed_function_2658 in if Obj.is_block __callable_raw_2660 && (Obj.tag __callable_raw_2660 = Obj.closure_tag || Obj.tag __callable_raw_2660 = Obj.infix_tag) then __typed_function_2658 else invalid_arg "Cannot call null") __typed_argument_2659) in (
-                    tempTypedExpr20 := __assign_2657;
-                    __assign_2657
-                  ) else let __assign_2661 = Obj.magic (let __generic_receiver_2662 = environment in let __generic_source_argument_2663 = buildInner in let __generic_argument_2664 = let __generic_callback_2665 = __generic_source_argument_2663 in fun () -> let __generic_callback_result_2666 = __generic_callback_2665 () in Obj.repr __generic_callback_result_2666 in let __generic_result_2667 = TyFunctionEnv.withUntyped __generic_receiver_2662 __generic_argument_2664 in Obj.obj __generic_result_2667) in (
-                    tempTypedExpr20 := __assign_2661;
-                    __assign_2661
+                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2673 = Obj.magic (let __typed_function_2674 = buildInner in let __typed_argument_2675 = () in (let __callable_raw_2676 = Obj.repr __typed_function_2674 in if Obj.is_block __callable_raw_2676 && (Obj.tag __callable_raw_2676 = Obj.closure_tag || Obj.tag __callable_raw_2676 = Obj.infix_tag) then __typed_function_2674 else invalid_arg "Cannot call null") __typed_argument_2675) in (
+                    tempTypedExpr20 := __assign_2673;
+                    __assign_2673
+                  ) else let __assign_2677 = Obj.magic (let __generic_receiver_2678 = environment in let __generic_source_argument_2679 = buildInner in let __generic_argument_2680 = let __generic_callback_2681 = __generic_source_argument_2679 in fun () -> let __generic_callback_result_2682 = __generic_callback_2681 () in Obj.repr __generic_callback_result_2682 in let __generic_result_2683 = TyFunctionEnv.withUntyped __generic_receiver_2678 __generic_argument_2680 in Obj.obj __generic_result_2683) in (
+                    tempTypedExpr20 := __assign_2677;
+                    __assign_2677
                   ));
                   let typedInner = Obj.magic (!tempTypedExpr20) in let tempTypedExpr21 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                    ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2668 = Obj.magic typedInner in (
-                      tempTypedExpr21 := __assign_2668;
-                      __assign_2668
-                    ) else let __assign_2669 = Obj.magic (TypedFeatureIntrinsic.capture (Obj.magic typedInner)) in (
-                      tempTypedExpr21 := __assign_2669;
-                      __assign_2669
+                    ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2684 = Obj.magic typedInner in (
+                      tempTypedExpr21 := __assign_2684;
+                      __assign_2684
+                    ) else let __assign_2685 = Obj.magic (TypedFeatureIntrinsic.capture (Obj.magic typedInner)) in (
+                      tempTypedExpr21 := __assign_2685;
+                      __assign_2685
                     ));
-                    let __assign_2670 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!tempTypedExpr21)) (Obj.magic nodeType) (Obj.magic position))) in (
-                      tempMaybeTypedExpr1 := __assign_2670;
-                      __assign_2670
+                    let __assign_2686 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!tempTypedExpr21)) (Obj.magic nodeType) (Obj.magic position))) in (
+                      tempMaybeTypedExpr1 := __assign_2686;
+                      __assign_2686
                     )
                   )
                 )
               )
-              | HxExpr.EUnsupported _p0 -> let _g = (_p0 : string) in let raw = (_g : string) in let __assign_2671 = Obj.magic (Obj.magic (TypedExpr.opaque (Obj.magic (TypedOpaqueExprKind.Unsupported)) (raw : string) (Obj.magic nodeType) (Obj.magic position))) in (
-                tempMaybeTypedExpr1 := __assign_2671;
-                __assign_2671
+              | HxExpr.EUnsupported _p0 -> let _g = (_p0 : string) in let raw = (_g : string) in let __assign_2687 = Obj.magic (Obj.magic (TypedExpr.opaque (Obj.magic (TypedOpaqueExprKind.Unsupported)) (raw : string) (Obj.magic nodeType) (Obj.magic position))) in (
+                tempMaybeTypedExpr1 := __assign_2687;
+                __assign_2687
               )
               | HxExpr.EReturn (_p0, _p1) -> let _g = _p0 in (
                 ignore _p1;
                 let inner = _g in let tempMaybeTypedExpr6 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                  ignore (if inner == Obj.magic (HxRuntime.hx_null) then let __assign_2672 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTypedExpr6 := __assign_2672;
-                    __assign_2672
-                  ) else let __assign_2673 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" inner)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
-                    tempMaybeTypedExpr6 := __assign_2673;
-                    __assign_2673
+                  ignore (if inner == Obj.magic (HxRuntime.hx_null) then let __assign_2688 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTypedExpr6 := __assign_2688;
+                    __assign_2688
+                  ) else let __assign_2689 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" inner)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
+                    tempMaybeTypedExpr6 := __assign_2689;
+                    __assign_2689
                   ));
                   let returned = Obj.magic (TypedExpr.returnExpr (Obj.magic (!tempMaybeTypedExpr6)) (Obj.magic nodeType) (Obj.magic position)) in let tempMaybeTyFunctionReturnState = ref (Obj.magic (HxRuntime.hx_null) : TyFunctionReturnState.t) in (
-                    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2674 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyFunctionReturnState := __assign_2674;
-                      __assign_2674
-                    ) else let __assign_2675 = Obj.magic (Obj.magic (TyFunctionEnv.currentSourceReturns (Obj.magic environment) ())) in (
-                      tempMaybeTyFunctionReturnState := __assign_2675;
-                      __assign_2675
+                    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2690 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyFunctionReturnState := __assign_2690;
+                      __assign_2690
+                    ) else let __assign_2691 = Obj.magic (Obj.magic (TyFunctionEnv.currentSourceReturns (Obj.magic environment) ())) in (
+                      tempMaybeTyFunctionReturnState := __assign_2691;
+                      __assign_2691
                     ));
-                    let state = Obj.magic (!tempMaybeTyFunctionReturnState) in if state == Obj.magic (HxRuntime.hx_null) then let __assign_2676 = Obj.magic (Obj.magic returned) in (
-                      tempMaybeTypedExpr1 := __assign_2676;
-                      __assign_2676
-                    ) else let __assign_2677 = Obj.magic (Obj.magic (TypedExpr.withControlTarget (Obj.magic returned) (Obj.magic ((Obj.magic state : TyFunctionReturnState.t).target)))) in (
-                      tempMaybeTypedExpr1 := __assign_2677;
-                      __assign_2677
+                    let state = Obj.magic (!tempMaybeTyFunctionReturnState) in if state == Obj.magic (HxRuntime.hx_null) then let __assign_2692 = Obj.magic (Obj.magic returned) in (
+                      tempMaybeTypedExpr1 := __assign_2692;
+                      __assign_2692
+                    ) else let __assign_2693 = Obj.magic (Obj.magic (TypedExpr.withControlTarget (Obj.magic returned) (Obj.magic ((Obj.magic state : TyFunctionReturnState.t).target)))) in (
+                      tempMaybeTypedExpr1 := __assign_2693;
+                      __assign_2693
                     )
                   )
                 )
@@ -148205,80 +148280,80 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
               | HxExpr.EVars (_p0, _p1) -> let _g = Obj.magic _p0 in (
                 ignore _p1;
                 let declarations = Obj.magic _g in let typedDeclarations = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in (
-                  ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_2678 = declarations in let __array_read_index_2679 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2678) __array_read_index_2679)))) in (
-                    ignore (let __old_2680 = !_g2 in let __new_2681 = HxInt.add __old_2680 1 in (
-                      ignore (_g2 := __new_2681);
-                      __new_2681
+                  ignore (while !_g2 < HxArray.length declarations do ignore (let declaration = Obj.magic (let __array_read_receiver_2694 = declarations in let __array_read_index_2695 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2694) __array_read_index_2695)))) in (
+                    ignore (let __old_2696 = !_g2 in let __new_2697 = HxInt.add __old_2696 1 in (
+                      ignore (_g2 := __new_2697);
+                      __new_2697
                     ));
-                    let declarationPosition = Obj.magic (exactPosition (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)))) in let hx_initializer = HxExprVarDecl.getInitializer (Obj.magic declaration) in let writtenType = let __call_arg_0_2682 = HxExprVarDecl.getTypeHint (Obj.magic declaration) in StringTools.trim __call_arg_0_2682 in let tempMaybeTyType20 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                      ignore (if (let __string_receiver_2683 = writtenType in HxString.length __string_receiver_2683) = 0 then let __assign_2684 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeTyType20 := __assign_2684;
-                        __assign_2684
-                      ) else if typeResolver != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) then let __assign_2685 = Obj.magic (Obj.magic (let __typed_function_2686 = (Obj.obj (HxAnon.get typeResolver "declaredType") : _ -> _ -> _) in let __typed_argument_2687 = (writtenType : string) in let __typed_argument_2688 = Obj.magic environment in (let __callable_raw_2689 = Obj.repr __typed_function_2686 in if Obj.is_block __callable_raw_2689 && (Obj.tag __callable_raw_2689 = Obj.closure_tag || Obj.tag __callable_raw_2689 = Obj.infix_tag) then __typed_function_2686 else invalid_arg "Cannot call null") __typed_argument_2687 __typed_argument_2688)) in (
-                        tempMaybeTyType20 := __assign_2685;
-                        __assign_2685
-                      ) else let __assign_2690 = Obj.magic (Obj.magic (TyType.fromHintText (writtenType : string))) in (
-                        tempMaybeTyType20 := __assign_2690;
-                        __assign_2690
+                    let declarationPosition = Obj.magic (exactPosition (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration)))) in let hx_initializer = HxExprVarDecl.getInitializer (Obj.magic declaration) in let writtenType = let __call_arg_0_2698 = HxExprVarDecl.getTypeHint (Obj.magic declaration) in StringTools.trim __call_arg_0_2698 in let tempMaybeTyType21 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                      ignore (if (let __string_receiver_2699 = writtenType in HxString.length __string_receiver_2699) = 0 then let __assign_2700 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeTyType21 := __assign_2700;
+                        __assign_2700
+                      ) else if typeResolver != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) then let __assign_2701 = Obj.magic (Obj.magic (let __typed_function_2702 = (Obj.obj (HxAnon.get typeResolver "declaredType") : _ -> _ -> _) in let __typed_argument_2703 = (writtenType : string) in let __typed_argument_2704 = Obj.magic environment in (let __callable_raw_2705 = Obj.repr __typed_function_2702 in if Obj.is_block __callable_raw_2705 && (Obj.tag __callable_raw_2705 = Obj.closure_tag || Obj.tag __callable_raw_2705 = Obj.infix_tag) then __typed_function_2702 else invalid_arg "Cannot call null") __typed_argument_2703 __typed_argument_2704)) in (
+                        tempMaybeTyType21 := __assign_2701;
+                        __assign_2701
+                      ) else let __assign_2706 = Obj.magic (Obj.magic (TyType.fromHintText (writtenType : string))) in (
+                        tempMaybeTyType21 := __assign_2706;
+                        __assign_2706
                       ));
-                      let rawExpected = Obj.magic (!tempMaybeTyType20) in let tempMaybeTyType21 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                        ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic rawExpected) ()) then let __assign_2691 = Obj.magic (Obj.magic rawExpected) in (
-                          tempMaybeTyType21 := __assign_2691;
-                          __assign_2691
-                        ) else let __assign_2692 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                          tempMaybeTyType21 := __assign_2692;
-                          __assign_2692
+                      let rawExpected = Obj.magic (!tempMaybeTyType21) in let tempMaybeTyType22 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                        ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic rawExpected) ()) then let __assign_2707 = Obj.magic (Obj.magic rawExpected) in (
+                          tempMaybeTyType22 := __assign_2707;
+                          __assign_2707
+                        ) else let __assign_2708 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                          tempMaybeTyType22 := __assign_2708;
+                          __assign_2708
                         ));
-                        let expected2 = Obj.magic (!tempMaybeTyType21) in let unchecked = expected2 != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) && TyFunctionEnv.isUntypedContext (Obj.magic environment) () in let tempMaybeTypedExpr7 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                          ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_2693 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                            tempMaybeTypedExpr7 := __assign_2693;
-                            __assign_2693
-                          ) else let tempMaybeTyType22 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                            ignore (if unchecked then let __assign_2694 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                              tempMaybeTyType22 := __assign_2694;
-                              __assign_2694
-                            ) else let __assign_2695 = Obj.magic (Obj.magic expected2) in (
-                              tempMaybeTyType22 := __assign_2695;
-                              __assign_2695
+                        let expected2 = Obj.magic (!tempMaybeTyType22) in let unchecked = expected2 != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) && TyFunctionEnv.isUntypedContext (Obj.magic environment) () in let tempMaybeTypedExpr7 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
+                          ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_2709 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                            tempMaybeTypedExpr7 := __assign_2709;
+                            __assign_2709
+                          ) else let tempMaybeTyType23 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                            ignore (if unchecked then let __assign_2710 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                              tempMaybeTyType23 := __assign_2710;
+                              __assign_2710
+                            ) else let __assign_2711 = Obj.magic (Obj.magic expected2) in (
+                              tempMaybeTyType23 := __assign_2711;
+                              __assign_2711
                             ));
-                            let __assign_2696 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration))) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType22)) (Obj.magic (HxRuntime.hx_null)))) in (
-                              tempMaybeTypedExpr7 := __assign_2696;
-                              __assign_2696
+                            let __assign_2712 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration))) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType23)) (Obj.magic (HxRuntime.hx_null)))) in (
+                              tempMaybeTypedExpr7 := __assign_2712;
+                              __assign_2712
                             )
                           ));
-                          let typedInitializer = ref (Obj.magic (!tempMaybeTypedExpr7)) in let tempMaybeTyType23 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                            ignore (if expected2 != Obj.magic (HxRuntime.hx_null) then let __assign_2697 = Obj.magic (Obj.magic expected2) in (
-                              tempMaybeTyType23 := __assign_2697;
-                              __assign_2697
-                            ) else if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2698 = Obj.magic (Obj.magic (TyType.unknown ())) in (
-                              tempMaybeTyType23 := __assign_2698;
-                              __assign_2698
-                            ) else let __assign_2699 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
-                              tempMaybeTyType23 := __assign_2699;
-                              __assign_2699
+                          let typedInitializer = ref (Obj.magic (!tempMaybeTypedExpr7)) in let tempMaybeTyType24 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                            ignore (if expected2 != Obj.magic (HxRuntime.hx_null) then let __assign_2713 = Obj.magic (Obj.magic expected2) in (
+                              tempMaybeTyType24 := __assign_2713;
+                              __assign_2713
+                            ) else if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2714 = Obj.magic (Obj.magic (TyType.unknown ())) in (
+                              tempMaybeTyType24 := __assign_2714;
+                              __assign_2714
+                            ) else let __assign_2715 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
+                              tempMaybeTyType24 := __assign_2715;
+                              __assign_2715
                             ));
-                            let declarationType = Obj.magic (!tempMaybeTyType23) in (
-                              ignore (if expected2 != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) && TyFunctionEnv.isUntypedContext (Obj.magic environment) () && !typedInitializer != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_2700 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) () in let __string_eq_right_2701 = TyType.getSemanticKey (Obj.magic declarationType) () in not (HxString.equals __string_eq_left_2700 __string_eq_right_2701)) then ignore (let __assign_2702 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!typedInitializer)) (Obj.magic declarationType) (Obj.magic declarationPosition))) in (
-                                typedInitializer := __assign_2702;
-                                __assign_2702
+                            let declarationType = Obj.magic (!tempMaybeTyType24) in (
+                              ignore (if expected2 != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) && TyFunctionEnv.isUntypedContext (Obj.magic environment) () && !typedInitializer != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_2716 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) () in let __string_eq_right_2717 = TyType.getSemanticKey (Obj.magic declarationType) () in not (HxString.equals __string_eq_left_2716 __string_eq_right_2717)) then ignore (let __assign_2718 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!typedInitializer)) (Obj.magic declarationType) (Obj.magic declarationPosition))) in (
+                                typedInitializer := __assign_2718;
+                                __assign_2718
                               )) else ());
                               let tempString1 = ref (HxString.hx_null_string : string) in (
-                                ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then let __assign_2703 = ("" : string) in (
-                                  tempString1 := __assign_2703;
-                                  __assign_2703
-                                ) else let __assign_2704 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in (
-                                  tempString1 := __assign_2704;
-                                  __assign_2704
+                                ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then let __assign_2719 = ("" : string) in (
+                                  tempString1 := __assign_2719;
+                                  __assign_2719
+                                ) else let __assign_2720 = (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) in (
+                                  tempString1 := __assign_2720;
+                                  __assign_2720
                                 ));
                                 let effectiveHint = (!tempString1 : string) in let tempMaybeTyLocalBinding1 = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
-                                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2705 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                                    tempMaybeTyLocalBinding1 := __assign_2705;
-                                    __assign_2705
-                                  ) else let __assign_2706 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (let __call_arg_0_2707 = Obj.magic environment in let __call_arg_1_2708 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __call_arg_2_2709 = Obj.magic declarationType in let __call_arg_3_2710 = Obj.magic (TyLocalDeclarationKind.Variable) in TyFunctionEnv.declareLocal __call_arg_0_2707 __call_arg_1_2708 __call_arg_2_2709 __call_arg_3_2710)) ())) in (
-                                    tempMaybeTyLocalBinding1 := __assign_2706;
-                                    __assign_2706
+                                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2721 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                                    tempMaybeTyLocalBinding1 := __assign_2721;
+                                    __assign_2721
+                                  ) else let __assign_2722 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (let __call_arg_0_2723 = Obj.magic environment in let __call_arg_1_2724 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in let __call_arg_2_2725 = Obj.magic declarationType in let __call_arg_3_2726 = Obj.magic (TyLocalDeclarationKind.Variable) in TyFunctionEnv.declareLocal __call_arg_0_2723 __call_arg_1_2724 __call_arg_2_2725 __call_arg_3_2726)) ())) in (
+                                    tempMaybeTyLocalBinding1 := __assign_2722;
+                                    __assign_2722
                                   ));
-                                  let binding = Obj.magic (!tempMaybeTyLocalBinding1) in let __array_receiver_2711 = Obj.magic typedDeclarations in let __array_arg_0_2712 = Obj.magic (TypedExpr.variableDeclaration (HxExprVarDecl.getName (Obj.magic declaration) : string) (effectiveHint : string) (Obj.magic (!typedInitializer)) (HxExprVarDecl.getIsFinal (Obj.magic declaration)) (HxExprVarDecl.getIsStatic (Obj.magic declaration)) (Obj.magic declarationType) (Obj.magic declarationPosition) (Obj.magic binding)) in HxArray.push __array_receiver_2711 __array_arg_0_2712
+                                  let binding = Obj.magic (!tempMaybeTyLocalBinding1) in let __array_receiver_2727 = Obj.magic typedDeclarations in let __array_arg_0_2728 = Obj.magic (TypedExpr.variableDeclaration (HxExprVarDecl.getName (Obj.magic declaration) : string) (effectiveHint : string) (Obj.magic (!typedInitializer)) (HxExprVarDecl.getIsFinal (Obj.magic declaration)) (HxExprVarDecl.getIsStatic (Obj.magic declaration)) (Obj.magic declarationType) (Obj.magic declarationPosition) (Obj.magic binding)) in HxArray.push __array_receiver_2727 __array_arg_0_2728
                                 )
                               )
                             )
@@ -148287,9 +148362,9 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                       )
                     )
                   )) done);
-                  let __assign_2713 = Obj.magic (Obj.magic (TypedExpr.variableDeclarations (Obj.magic typedDeclarations) (Obj.magic nodeType) (Obj.magic position))) in (
-                    tempMaybeTypedExpr1 := __assign_2713;
-                    __assign_2713
+                  let __assign_2729 = Obj.magic (Obj.magic (TypedExpr.variableDeclarations (Obj.magic typedDeclarations) (Obj.magic nodeType) (Obj.magic position))) in (
+                    tempMaybeTypedExpr1 := __assign_2729;
+                    __assign_2729
                   )
                 )
               )
@@ -148303,160 +148378,160 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                 HxType.hx_throw_typed_rtti (Obj.repr "expression-level variable declaration must be nested inside EVars") ["Dynamic"]
               )
               | HxExpr.EWhile (_p0, _p1, _p2, _p3, _p4) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = Obj.magic _p4 in let condition = Obj.magic _g in let body = Obj.magic _g1 in let bodyIsBlock = _g2 in let loopPosition = Obj.magic _g3 in let loopKind = Obj.magic _g4 in let typedCondition = Obj.magic (buildExpr (Obj.magic condition) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic loopPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyControlScope = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2714 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                  tempMaybeTyControlScope := __assign_2714;
-                  __assign_2714
-                ) else let __assign_2715 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-                  tempMaybeTyControlScope := __assign_2715;
-                  __assign_2715
+                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2730 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeTyControlScope := __assign_2730;
+                  __assign_2730
+                ) else let __assign_2731 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+                  tempMaybeTyControlScope := __assign_2731;
+                  __assign_2731
                 ));
                 let controls = Obj.magic (!tempMaybeTyControlScope) in let tempMaybeTyControlTarget = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                  ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2716 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTyControlTarget := __assign_2716;
-                    __assign_2716
-                  ) else let __assign_2717 = Obj.magic (Obj.magic (let __call_arg_0_2718 = Obj.magic controls in let __call_arg_1_2719 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2720 = (TypedBodyFingerprint.forExpression (Obj.repr expression) : string) in TyControlScope.enter __call_arg_0_2718 __call_arg_1_2719 __call_arg_2_2720)) in (
-                    tempMaybeTyControlTarget := __assign_2717;
-                    __assign_2717
+                  ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2732 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTyControlTarget := __assign_2732;
+                    __assign_2732
+                  ) else let __assign_2733 = Obj.magic (Obj.magic (let __call_arg_0_2734 = Obj.magic controls in let __call_arg_1_2735 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2736 = (TypedBodyFingerprint.forExpression (Obj.repr expression) : string) in TyControlScope.enter __call_arg_0_2734 __call_arg_1_2735 __call_arg_2_2736)) in (
+                    tempMaybeTyControlTarget := __assign_2733;
+                    __assign_2733
                   ));
                   let target = Obj.magic (!tempMaybeTyControlTarget) in (
                     ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                     let typedBody = Obj.magic (buildExpressions (Obj.magic body) (Obj.magic loopPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null))) in (
                       ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                       ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (TyControlScope.exit (Obj.magic controls) (Obj.magic target)) else ());
-                      let __assign_2721 = Obj.magic (Obj.magic (let __call_arg_0_2722 = Obj.magic (TypedExpr.whileExpr (Obj.magic typedCondition) (Obj.magic typedBody) bodyIsBlock (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic loopPosition))) (Obj.magic loopKind)) in let __call_arg_1_2723 = Obj.magic target in TypedExpr.withControlTarget __call_arg_0_2722 __call_arg_1_2723)) in (
-                        tempMaybeTypedExpr1 := __assign_2721;
-                        __assign_2721
+                      let __assign_2737 = Obj.magic (Obj.magic (let __call_arg_0_2738 = Obj.magic (TypedExpr.whileExpr (Obj.magic typedCondition) (Obj.magic typedBody) bodyIsBlock (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic loopPosition))) (Obj.magic loopKind)) in let __call_arg_1_2739 = Obj.magic target in TypedExpr.withControlTarget __call_arg_0_2738 __call_arg_1_2739)) in (
+                        tempMaybeTypedExpr1 := __assign_2737;
+                        __assign_2737
                       )
                     )
                   )
                 )
               )
               | HxExpr.EBreak _p0 -> let _g = Obj.magic _p0 in let controlPosition = Obj.magic _g in let tempTyControlTarget = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2724 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                  tempTyControlTarget := __assign_2724;
-                  __assign_2724
-                ) else let __assign_2725 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
-                  tempTyControlTarget := __assign_2725;
-                  __assign_2725
+                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2740 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                  tempTyControlTarget := __assign_2740;
+                  __assign_2740
+                ) else let __assign_2741 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
+                  tempTyControlTarget := __assign_2741;
+                  __assign_2741
                 ));
-                let __assign_2726 = Obj.magic (Obj.magic (let __call_arg_0_2727 = Obj.magic (TypedExpr.breakExpr (Obj.magic (exactPosition (Obj.magic controlPosition)))) in let __call_arg_1_2728 = Obj.magic (!tempTyControlTarget) in TypedExpr.withControlTarget __call_arg_0_2727 __call_arg_1_2728)) in (
-                  tempMaybeTypedExpr1 := __assign_2726;
-                  __assign_2726
+                let __assign_2742 = Obj.magic (Obj.magic (let __call_arg_0_2743 = Obj.magic (TypedExpr.breakExpr (Obj.magic (exactPosition (Obj.magic controlPosition)))) in let __call_arg_1_2744 = Obj.magic (!tempTyControlTarget) in TypedExpr.withControlTarget __call_arg_0_2743 __call_arg_1_2744)) in (
+                  tempMaybeTypedExpr1 := __assign_2742;
+                  __assign_2742
                 )
               )
               | HxExpr.EContinue _p0 -> let _g = Obj.magic _p0 in let controlPosition = Obj.magic _g in let tempTyControlTarget1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2729 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                  tempTyControlTarget1 := __assign_2729;
-                  __assign_2729
-                ) else let __assign_2730 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
-                  tempTyControlTarget1 := __assign_2730;
-                  __assign_2730
+                ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2745 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                  tempTyControlTarget1 := __assign_2745;
+                  __assign_2745
+                ) else let __assign_2746 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
+                  tempTyControlTarget1 := __assign_2746;
+                  __assign_2746
                 ));
-                let __assign_2731 = Obj.magic (Obj.magic (let __call_arg_0_2732 = Obj.magic (TypedExpr.continueExpr (Obj.magic (exactPosition (Obj.magic controlPosition)))) in let __call_arg_1_2733 = Obj.magic (!tempTyControlTarget1) in TypedExpr.withControlTarget __call_arg_0_2732 __call_arg_1_2733)) in (
-                  tempMaybeTypedExpr1 := __assign_2731;
-                  __assign_2731
+                let __assign_2747 = Obj.magic (Obj.magic (let __call_arg_0_2748 = Obj.magic (TypedExpr.continueExpr (Obj.magic (exactPosition (Obj.magic controlPosition)))) in let __call_arg_1_2749 = Obj.magic (!tempTyControlTarget1) in TypedExpr.withControlTarget __call_arg_0_2748 __call_arg_1_2749)) in (
+                  tempMaybeTypedExpr1 := __assign_2747;
+                  __assign_2747
                 )
               )
-              | HxExpr.EDiscardThen (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let typedEffect = Obj.magic (buildExpr (Obj.magic effect') (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyType24 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic typedEffect) ())) () then let __assign_2734 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                  tempMaybeTyType24 := __assign_2734;
-                  __assign_2734
-                ) else let __assign_2735 = Obj.magic (Obj.magic expected) in (
-                  tempMaybeTyType24 := __assign_2735;
-                  __assign_2735
+              | HxExpr.EDiscardThen (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let typedEffect = Obj.magic (buildExpr (Obj.magic effect') (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyType25 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                ignore (if TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic typedEffect) ())) () then let __assign_2750 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeTyType25 := __assign_2750;
+                  __assign_2750
+                ) else let __assign_2751 = Obj.magic (Obj.magic expected) in (
+                  tempMaybeTyType25 := __assign_2751;
+                  __assign_2751
                 ));
-                let typedContinuation = Obj.magic (buildExpr (Obj.magic continuation) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType24)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2736 = Obj.magic (Obj.magic (TypedExpr.block (Obj.magic (let __arr_2737 = HxArray.create () in (
-                  ignore (HxArray.push __arr_2737 typedEffect);
-                  ignore (HxArray.push __arr_2737 typedContinuation);
-                  __arr_2737
+                let typedContinuation = Obj.magic (buildExpr (Obj.magic continuation) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType25)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2752 = Obj.magic (Obj.magic (TypedExpr.block (Obj.magic (let __arr_2753 = HxArray.create () in (
+                  ignore (HxArray.push __arr_2753 typedEffect);
+                  ignore (HxArray.push __arr_2753 typedContinuation);
+                  __arr_2753
                 ))) (Obj.magic nodeType) (Obj.magic position))) in (
-                  tempMaybeTypedExpr1 := __assign_2736;
-                  __assign_2736
+                  tempMaybeTypedExpr1 := __assign_2752;
+                  __assign_2752
                 )
               )
               | HxExpr.ESourceGroup (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let children = Obj.magic _g in let sourcePosition = Obj.magic _g1 in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                 let typedChildren = Obj.magic (HxArray.create ()) in let completesNormally = ref true in let _g2 = ref 0 in let _g3 = HxArray.length children in (
-                  ignore (while !_g2 < _g3 do ignore (let index = let __old_2738 = !_g2 in let __new_2739 = HxInt.add __old_2738 1 in (
-                    ignore (_g2 := __new_2739);
-                    __old_2738
-                  ) in let tempMaybeTyType25 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if index = HxInt.sub (HxArray.length children) 1 && !completesNormally then let __assign_2740 = Obj.magic (Obj.magic expected) in (
-                      tempMaybeTyType25 := __assign_2740;
-                      __assign_2740
-                    ) else let __assign_2741 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyType25 := __assign_2741;
-                      __assign_2741
+                  ignore (while !_g2 < _g3 do ignore (let index = let __old_2754 = !_g2 in let __new_2755 = HxInt.add __old_2754 1 in (
+                    ignore (_g2 := __new_2755);
+                    __old_2754
+                  ) in let tempMaybeTyType26 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                    ignore (if index = HxInt.sub (HxArray.length children) 1 && !completesNormally then let __assign_2756 = Obj.magic (Obj.magic expected) in (
+                      tempMaybeTyType26 := __assign_2756;
+                      __assign_2756
+                    ) else let __assign_2757 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyType26 := __assign_2757;
+                      __assign_2757
                     ));
-                    let context = Obj.magic (!tempMaybeTyType25) in let child = Obj.magic (buildExpr (Obj.magic (let __array_read_receiver_2742 = children in let __array_read_index_2743 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2742) __array_read_index_2743))))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic context) (Obj.magic (HxRuntime.hx_null))) in (
-                      ignore (let __array_receiver_2744 = Obj.magic typedChildren in let __array_arg_0_2745 = Obj.magic child in HxArray.push __array_receiver_2744 __array_arg_0_2745);
-                      if TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic child) ())) () then ignore (let __assign_2746 = false in (
-                        completesNormally := __assign_2746;
-                        __assign_2746
+                    let context = Obj.magic (!tempMaybeTyType26) in let child = Obj.magic (buildExpr (Obj.magic (let __array_read_receiver_2758 = children in let __array_read_index_2759 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2758) __array_read_index_2759))))) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic context) (Obj.magic (HxRuntime.hx_null))) in (
+                      ignore (let __array_receiver_2760 = Obj.magic typedChildren in let __array_arg_0_2761 = Obj.magic child in HxArray.push __array_receiver_2760 __array_arg_0_2761);
+                      if TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic child) ())) () then ignore (let __assign_2762 = false in (
+                        completesNormally := __assign_2762;
+                        __assign_2762
                       )) else ()
                     )
                   )) done);
                   ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
-                  let __assign_2747 = Obj.magic (Obj.magic (TypedExpr.sourceGroup (Obj.magic typedChildren) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
-                    tempMaybeTypedExpr1 := __assign_2747;
-                    __assign_2747
+                  let __assign_2763 = Obj.magic (Obj.magic (TypedExpr.sourceGroup (Obj.magic typedChildren) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
+                    tempMaybeTypedExpr1 := __assign_2763;
+                    __assign_2763
                   )
                 )
               )
               | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let facts = Obj.magic _g in let body = Obj.magic _g1 in let defaults = Obj.magic _g2 in let sourcePosition = Obj.magic _g3 in (
                 ignore (HxSourceFunction.assertDefaultCount (Obj.magic facts) (HxArray.length defaults));
                 let bindings = Obj.magic (HxArray.create ()) in let declaredName = (HxSourceFunction.getDeclaredName (Obj.magic facts) () : string) in let tempMaybeTySymbol2 = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
-                  ignore (if environment != Obj.magic (HxRuntime.hx_null) && declaredName != Obj.magic (HxRuntime.hx_null) then let __assign_2748 = Obj.magic (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (declaredName : string) (Obj.magic nodeType) (Obj.magic (TyLocalDeclarationKind.NamedFunction)))) in (
-                    tempMaybeTySymbol2 := __assign_2748;
-                    __assign_2748
-                  ) else let __assign_2749 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTySymbol2 := __assign_2749;
-                    __assign_2749
+                  ignore (if environment != Obj.magic (HxRuntime.hx_null) && declaredName != Obj.magic (HxRuntime.hx_null) then let __assign_2764 = Obj.magic (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (declaredName : string) (Obj.magic nodeType) (Obj.magic (TyLocalDeclarationKind.NamedFunction)))) in (
+                    tempMaybeTySymbol2 := __assign_2764;
+                    __assign_2764
+                  ) else let __assign_2765 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTySymbol2 := __assign_2765;
+                    __assign_2765
                   ));
                   let declared = Obj.magic (!tempMaybeTySymbol2) in (
-                    ignore (if declared != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_2750 = Obj.magic bindings in let __array_arg_0_2751 = Obj.magic (TySymbol.toBinding (Obj.magic declared) ()) in HxArray.push __array_receiver_2750 __array_arg_0_2751) else ());
+                    ignore (if declared != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_2766 = Obj.magic bindings in let __array_arg_0_2767 = Obj.magic (TySymbol.toBinding (Obj.magic declared) ()) in HxArray.push __array_receiver_2766 __array_arg_0_2767) else ());
                     let tempMaybeTyLocalGenericScheme = ref (Obj.magic (HxRuntime.hx_null) : TyLocalGenericScheme.t) in (
-                      ignore (if declared == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) then let __assign_2752 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                        tempMaybeTyLocalGenericScheme := __assign_2752;
-                        __assign_2752
-                      ) else let __assign_2753 = Obj.magic (Obj.magic (let __call_arg_0_2754 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2755 = Obj.magic declared in TyFunctionInference.localGenericScheme __call_arg_0_2754 __call_arg_1_2755)) in (
-                        tempMaybeTyLocalGenericScheme := __assign_2753;
-                        __assign_2753
+                      ignore (if declared == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) then let __assign_2768 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                        tempMaybeTyLocalGenericScheme := __assign_2768;
+                        __assign_2768
+                      ) else let __assign_2769 = Obj.magic (Obj.magic (let __call_arg_0_2770 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2771 = Obj.magic declared in TyFunctionInference.localGenericScheme __call_arg_0_2770 __call_arg_1_2771)) in (
+                        tempMaybeTyLocalGenericScheme := __assign_2769;
+                        __assign_2769
                       ));
                       let localScheme = Obj.magic (!tempMaybeTyLocalGenericScheme) in let tempMaybeTyControlScope1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2756 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                          tempMaybeTyControlScope1 := __assign_2756;
-                          __assign_2756
-                        ) else let __assign_2757 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-                          tempMaybeTyControlScope1 := __assign_2757;
-                          __assign_2757
+                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2772 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                          tempMaybeTyControlScope1 := __assign_2772;
+                          __assign_2772
+                        ) else let __assign_2773 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+                          tempMaybeTyControlScope1 := __assign_2773;
+                          __assign_2773
                         ));
                         let controls = Obj.magic (!tempMaybeTyControlScope1) in let tempMaybeTyControlTarget1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                          ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2758 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                            tempMaybeTyControlTarget1 := __assign_2758;
-                            __assign_2758
-                          ) else let __assign_2759 = Obj.magic (Obj.magic (let __call_arg_0_2760 = Obj.magic controls in let __call_arg_1_2761 = Obj.magic (TyControlTarget.Function) in let __call_arg_2_2762 = (TypedBodyFingerprint.forExpression (Obj.repr expression) : string) in TyControlScope.enter __call_arg_0_2760 __call_arg_1_2761 __call_arg_2_2762)) in (
-                            tempMaybeTyControlTarget1 := __assign_2759;
-                            __assign_2759
+                          ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2774 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                            tempMaybeTyControlTarget1 := __assign_2774;
+                            __assign_2774
+                          ) else let __assign_2775 = Obj.magic (Obj.magic (let __call_arg_0_2776 = Obj.magic controls in let __call_arg_1_2777 = Obj.magic (TyControlTarget.Function) in let __call_arg_2_2778 = (TypedBodyFingerprint.forExpression (Obj.repr expression) : string) in TyControlScope.enter __call_arg_0_2776 __call_arg_1_2777 __call_arg_2_2778)) in (
+                            tempMaybeTyControlTarget1 := __assign_2775;
+                            __assign_2775
                           ));
                           let target = Obj.magic (!tempMaybeTyControlTarget1) in let names = Obj.magic (HxSourceFunction.getArguments (Obj.magic facts) ()) in let buildBodyAndDefaults = fun () -> (
                             ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore ((
                               ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ());
                               ignore (if not (TyType.isFunction (Obj.magic nodeType) ()) then HxType.hx_throw_typed_rtti (Obj.repr "source function replay requires its selected callable type") ["Dynamic"] else ());
-                              let arguments = Obj.magic (TyType.getFunctionArguments (Obj.magic nodeType) ()) in let _g4 = ref 0 in let _g5 = HxArray.length names in while !_g4 < _g5 do ignore (let index = let __old_2763 = !_g4 in let __new_2764 = HxInt.add __old_2763 1 in (
-                                ignore (_g4 := __new_2764);
-                                __old_2763
-                              ) in let __array_receiver_2765 = Obj.magic bindings in let __array_arg_0_2766 = Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (let __array_read_receiver_2767 = names in let __array_read_index_2768 = index in HxArray.get (Obj.magic __array_read_receiver_2767) __array_read_index_2768 : string) (Obj.magic (let __array_read_receiver_2769 = arguments in let __array_read_index_2770 = index in HxArray.get (Obj.magic __array_read_receiver_2769) __array_read_index_2770)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter)))) ()) in HxArray.push __array_receiver_2765 __array_arg_0_2766) done
+                              let arguments = Obj.magic (TyType.getFunctionArguments (Obj.magic nodeType) ()) in let _g4 = ref 0 in let _g5 = HxArray.length names in while !_g4 < _g5 do ignore (let index = let __old_2779 = !_g4 in let __new_2780 = HxInt.add __old_2779 1 in (
+                                ignore (_g4 := __new_2780);
+                                __old_2779
+                              ) in let __array_receiver_2781 = Obj.magic bindings in let __array_arg_0_2782 = Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (let __array_read_receiver_2783 = names in let __array_read_index_2784 = index in HxArray.get (Obj.magic __array_read_receiver_2783) __array_read_index_2784 : string) (Obj.magic (let __array_read_receiver_2785 = arguments in let __array_read_index_2786 = index in HxArray.get (Obj.magic __array_read_receiver_2785) __array_read_index_2786)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter)))) ()) in HxArray.push __array_receiver_2781 __array_arg_0_2782) done
                             )) else ());
                             let typedDefaults = Obj.magic (buildExpressions (Obj.magic defaults) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null))) in (
-                              ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_2771 = Obj.magic controls in let __call_arg_1_2772 = Obj.magic target in let __call_arg_2_2773 = Obj.magic (TyType.getFunctionReturn (Obj.magic nodeType) ()) in TyControlScope.beginReturns __call_arg_0_2771 __call_arg_1_2772 __call_arg_2_2773) else ());
+                              ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_2787 = Obj.magic controls in let __call_arg_1_2788 = Obj.magic target in let __call_arg_2_2789 = Obj.magic (TyType.getFunctionReturn (Obj.magic nodeType) ()) in TyControlScope.beginReturns __call_arg_0_2787 __call_arg_1_2788 __call_arg_2_2789) else ());
                               let builtBody = Obj.magic (buildExpr (Obj.magic body) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempTypedExpr22 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                                ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) && TyEmptySourceGroup.isEmpty (Obj.magic body) then let __assign_2774 = Obj.magic (TyEmptySourceGroup.functionBody (Obj.magic builtBody)) in (
-                                  tempTypedExpr22 := __assign_2774;
-                                  __assign_2774
-                                ) else let __assign_2775 = Obj.magic builtBody in (
-                                  tempTypedExpr22 := __assign_2775;
-                                  __assign_2775
+                                ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) && TyEmptySourceGroup.isEmpty (Obj.magic body) then let __assign_2790 = Obj.magic (TyEmptySourceGroup.functionBody (Obj.magic builtBody)) in (
+                                  tempTypedExpr22 := __assign_2790;
+                                  __assign_2790
+                                ) else let __assign_2791 = Obj.magic builtBody in (
+                                  tempTypedExpr22 := __assign_2791;
+                                  __assign_2791
                                 ));
                                 let typedBody = Obj.magic (!tempTypedExpr22) in (
                                   ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore ((
@@ -148464,28 +148539,28 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                                     ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ());
                                     TyControlScope.exit (Obj.magic controls) (Obj.magic target)
                                   )) else ());
-                                  let __anon_2776 = HxAnon.create () in (
-                                    ignore (HxAnon.set __anon_2776 "defaults" (Obj.repr typedDefaults));
-                                    ignore (HxAnon.set __anon_2776 "body" (Obj.repr typedBody));
-                                    __anon_2776
+                                  let __anon_2792 = HxAnon.create () in (
+                                    ignore (HxAnon.set __anon_2792 "defaults" (Obj.repr typedDefaults));
+                                    ignore (HxAnon.set __anon_2792 "body" (Obj.repr typedBody));
+                                    __anon_2792
                                   )
                                 )
                               )
                             )
                           ) in let tempStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                            ignore (if environment != Obj.magic (HxRuntime.hx_null) && localScheme != Obj.magic (HxRuntime.hx_null) then let __assign_2777 = Obj.magic (let __call_arg_0_2780 = Obj.magic environment in let __call_arg_1_2781 = Obj.magic (TyLocalGenericScheme.getTypeParameters (Obj.magic localScheme) ()) in let __call_arg_2_2782 = let __generic_cb_2778 = buildBodyAndDefaults in if Obj.repr __generic_cb_2778 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else fun () -> let __cb_res_2779 = __generic_cb_2778 () in __cb_res_2779 in TyFunctionEnv.withTypeParameters __call_arg_0_2780 __call_arg_1_2781 __call_arg_2_2782) in (
-                              tempStruct := __assign_2777;
-                              __assign_2777
-                            ) else let __assign_2783 = Obj.magic (let __typed_function_2784 = buildBodyAndDefaults in let __typed_argument_2785 = () in (let __callable_raw_2786 = Obj.repr __typed_function_2784 in if Obj.is_block __callable_raw_2786 && (Obj.tag __callable_raw_2786 = Obj.closure_tag || Obj.tag __callable_raw_2786 = Obj.infix_tag) then __typed_function_2784 else invalid_arg "Cannot call null") __typed_argument_2785) in (
-                              tempStruct := __assign_2783;
-                              __assign_2783
+                            ignore (if environment != Obj.magic (HxRuntime.hx_null) && localScheme != Obj.magic (HxRuntime.hx_null) then let __assign_2793 = Obj.magic (let __call_arg_0_2796 = Obj.magic environment in let __call_arg_1_2797 = Obj.magic (TyLocalGenericScheme.getTypeParameters (Obj.magic localScheme) ()) in let __call_arg_2_2798 = let __generic_cb_2794 = buildBodyAndDefaults in if Obj.repr __generic_cb_2794 == HxRuntime.hx_null then Obj.magic (HxRuntime.hx_null) else fun () -> let __cb_res_2795 = __generic_cb_2794 () in __cb_res_2795 in TyFunctionEnv.withTypeParameters __call_arg_0_2796 __call_arg_1_2797 __call_arg_2_2798) in (
+                              tempStruct := __assign_2793;
+                              __assign_2793
+                            ) else let __assign_2799 = Obj.magic (let __typed_function_2800 = buildBodyAndDefaults in let __typed_argument_2801 = () in (let __callable_raw_2802 = Obj.repr __typed_function_2800 in if Obj.is_block __callable_raw_2802 && (Obj.tag __callable_raw_2802 = Obj.closure_tag || Obj.tag __callable_raw_2802 = Obj.infix_tag) then __typed_function_2800 else invalid_arg "Cannot call null") __typed_argument_2801) in (
+                              tempStruct := __assign_2799;
+                              __assign_2799
                             ));
-                            let built = Obj.magic (!tempStruct) in let functionNode = Obj.magic (TypedExpr.sourceFunctionExpr (Obj.magic facts) (Obj.magic (Obj.obj (HxAnon.get built "body"))) (Obj.magic (Obj.obj (HxAnon.get built "defaults"))) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))) (Obj.magic bindings)) in if target == Obj.magic (HxRuntime.hx_null) then let __assign_2787 = Obj.magic (Obj.magic functionNode) in (
-                              tempMaybeTypedExpr1 := __assign_2787;
-                              __assign_2787
-                            ) else let __assign_2788 = Obj.magic (Obj.magic (TypedExpr.withControlTarget (Obj.magic functionNode) (Obj.magic target))) in (
-                              tempMaybeTypedExpr1 := __assign_2788;
-                              __assign_2788
+                            let built = Obj.magic (!tempStruct) in let functionNode = Obj.magic (TypedExpr.sourceFunctionExpr (Obj.magic facts) (Obj.magic (Obj.obj (HxAnon.get built "body"))) (Obj.magic (Obj.obj (HxAnon.get built "defaults"))) (Obj.magic nodeType) (Obj.magic (exactPosition (Obj.magic sourcePosition))) (Obj.magic bindings)) in if target == Obj.magic (HxRuntime.hx_null) then let __assign_2803 = Obj.magic (Obj.magic functionNode) in (
+                              tempMaybeTypedExpr1 := __assign_2803;
+                              __assign_2803
+                            ) else let __assign_2804 = Obj.magic (Obj.magic (TypedExpr.withControlTarget (Obj.magic functionNode) (Obj.magic target))) in (
+                              tempMaybeTypedExpr1 := __assign_2804;
+                              __assign_2804
                             )
                           )
                         )
@@ -148494,9 +148569,9 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
                   )
                 )
               )
-              | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let sourcePosition = Obj.magic _g1 in let __assign_2789 = Obj.magic (Obj.magic (TypedExpr.privateAccess (Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic selectedCallType))) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
-                tempMaybeTypedExpr1 := __assign_2789;
-                __assign_2789
+              | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let sourcePosition = Obj.magic _g1 in let __assign_2805 = Obj.magic (Obj.magic (TypedExpr.privateAccess (Obj.magic (buildExpr (Obj.magic inner) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic sourcePosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic selectedCallType))) (Obj.magic (exactPosition (Obj.magic sourcePosition))))) in (
+                tempMaybeTypedExpr1 := __assign_2805;
+                __assign_2805
               )
               | HxExpr.ERegexLiteral (_p0, _p1, _p2) -> (
                 ignore _p0;
@@ -148511,7 +148586,7 @@ and buildExpr = fun expression position diagnosticPosition environment typeResol
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_2790 -> (Obj.obj __ret_2790 : TypedExpr.t) : TypedExpr.t)
+  | HxRuntime.Hx_return __ret_2806 -> (Obj.obj __ret_2806 : TypedExpr.t) : TypedExpr.t)
 and buildIterable = fun expression position diagnosticPosition environment typeResolver callResolver memberResolver -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
   ignore (if (match expression with
     | HxExpr.EParenthesized (_, _) -> 0
@@ -148562,20 +148637,20 @@ and buildIterable = fun expression position diagnosticPosition environment typeR
     | HxExpr.ESourceFunction (_, _, _, _) -> 45
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _, _) -> 47) = 32 then let _g = Obj.magic (match expression with
-    | HxExpr.ERange (__enum_param_2793, _, _) -> __enum_param_2793
+    | HxExpr.ERange (__enum_param_2809, _, _) -> __enum_param_2809
     | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match expression with
-    | HxExpr.ERange (_, __enum_param_2794, _) -> __enum_param_2794
+    | HxExpr.ERange (_, __enum_param_2810, _) -> __enum_param_2810
     | _ -> failwith "Unexpected enum parameter") in (
     ignore (match expression with
-      | HxExpr.ERange (_, _, __enum_param_2795) -> __enum_param_2795
+      | HxExpr.ERange (_, _, __enum_param_2811) -> __enum_param_2811
       | _ -> failwith "Unexpected enum parameter");
-    let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let hx_type = Obj.magic (expressionType (Obj.magic expression) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver (Obj.magic (HxRuntime.hx_null))) in let first = Obj.magic (buildExpr (Obj.magic start) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let last = Obj.magic (buildExpr (Obj.magic hx_end) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2796 = Obj.magic (TypedExpr.range (Obj.magic first) (Obj.magic last) (Obj.magic hx_type) (Obj.magic position)) in (
-      tempResult := __assign_2796;
-      __assign_2796
+    let start = Obj.magic _g in let hx_end = Obj.magic _g1 in let hx_type = Obj.magic (expressionType (Obj.magic expression) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver (Obj.magic (HxRuntime.hx_null))) in let first = Obj.magic (buildExpr (Obj.magic start) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let last = Obj.magic (buildExpr (Obj.magic hx_end) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __assign_2812 = Obj.magic (TypedExpr.range (Obj.magic first) (Obj.magic last) (Obj.magic hx_type) (Obj.magic position)) in (
+      tempResult := __assign_2812;
+      __assign_2812
     )
-  ) else let __assign_2797 = Obj.magic (buildExpr (Obj.magic expression) (Obj.magic position) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
-    tempResult := __assign_2797;
-    __assign_2797
+  ) else let __assign_2813 = Obj.magic (buildExpr (Obj.magic expression) (Obj.magic position) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in (
+    tempResult := __assign_2813;
+    __assign_2813
   ));
   !tempResult
 )
@@ -148583,12 +148658,12 @@ and buildIterable = fun expression position diagnosticPosition environment typeR
 let buildExpression = fun expression diagnosticPosition environment typeResolver callResolver memberResolver expected -> (
   ignore (if expression == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "cannot build a null typed expression") ["Dynamic"] else ());
   let tempHxPos = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
-    ignore (if diagnosticPosition == Obj.magic (HxRuntime.hx_null) then let __assign_2791 = Obj.magic (HxPos.unknown ()) in (
-      tempHxPos := __assign_2791;
-      __assign_2791
-    ) else let __assign_2792 = Obj.magic diagnosticPosition in (
-      tempHxPos := __assign_2792;
-      __assign_2792
+    ignore (if diagnosticPosition == Obj.magic (HxRuntime.hx_null) then let __assign_2807 = Obj.magic (HxPos.unknown ()) in (
+      tempHxPos := __assign_2807;
+      __assign_2807
+    ) else let __assign_2808 = Obj.magic diagnosticPosition in (
+      tempHxPos := __assign_2808;
+      __assign_2808
     ));
     let position = Obj.magic (!tempHxPos) in buildExpr (Obj.magic expression) (Obj.magic (exactPosition (Obj.magic position))) (Obj.magic position) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))
   )
@@ -148600,9 +148675,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p0;
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
-        let position = Obj.magic _g2 in let __assign_2798 = Obj.magic position in (
-          tempHxPos := __assign_2798;
-          __assign_2798
+        let position = Obj.magic _g2 in let __assign_2814 = Obj.magic position in (
+          tempHxPos := __assign_2814;
+          __assign_2814
         )
       )
     )
@@ -148612,9 +148687,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p2;
       let _g4 = Obj.magic _p3 in (
         ignore _p4;
-        let position = Obj.magic _g4 in let __assign_2799 = Obj.magic position in (
-          tempHxPos := __assign_2799;
-          __assign_2799
+        let position = Obj.magic _g4 in let __assign_2815 = Obj.magic position in (
+          tempHxPos := __assign_2815;
+          __assign_2815
         )
       )
     )
@@ -148624,9 +148699,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p2;
       let _g4 = Obj.magic _p3 in (
         ignore _p4;
-        let position = Obj.magic _g4 in let __assign_2800 = Obj.magic position in (
-          tempHxPos := __assign_2800;
-          __assign_2800
+        let position = Obj.magic _g4 in let __assign_2816 = Obj.magic position in (
+          tempHxPos := __assign_2816;
+          __assign_2816
         )
       )
     )
@@ -148634,9 +148709,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p0;
       ignore _p1;
       ignore _p2;
-      let _g4 = Obj.magic _p3 in let position = Obj.magic _g4 in let __assign_2801 = Obj.magic position in (
-        tempHxPos := __assign_2801;
-        __assign_2801
+      let _g4 = Obj.magic _p3 in let position = Obj.magic _g4 in let __assign_2817 = Obj.magic position in (
+        tempHxPos := __assign_2817;
+        __assign_2817
       )
     )
     | HxStmt.SForKeyValue (_p0, _p1, _p2, _p3, _p4) -> (
@@ -148644,25 +148719,25 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p1;
       ignore _p2;
       ignore _p3;
-      let _g5 = Obj.magic _p4 in let position = Obj.magic _g5 in let __assign_2802 = Obj.magic position in (
-        tempHxPos := __assign_2802;
-        __assign_2802
+      let _g5 = Obj.magic _p4 in let position = Obj.magic _g5 in let __assign_2818 = Obj.magic position in (
+        tempHxPos := __assign_2818;
+        __assign_2818
       )
     )
     | HxStmt.SWhile (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
-      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2803 = Obj.magic position in (
-        tempHxPos := __assign_2803;
-        __assign_2803
+      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2819 = Obj.magic position in (
+        tempHxPos := __assign_2819;
+        __assign_2819
       )
     )
     | HxStmt.SDoWhile (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
-      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2804 = Obj.magic position in (
-        tempHxPos := __assign_2804;
-        __assign_2804
+      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2820 = Obj.magic position in (
+        tempHxPos := __assign_2820;
+        __assign_2820
       )
     )
     | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> (
@@ -148671,9 +148746,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       ignore _p2;
       let _g4 = Obj.magic _p3 in (
         ignore _p4;
-        let position = Obj.magic _g4 in let __assign_2805 = Obj.magic position in (
-          tempHxPos := __assign_2805;
-          __assign_2805
+        let position = Obj.magic _g4 in let __assign_2821 = Obj.magic position in (
+          tempHxPos := __assign_2821;
+          __assign_2821
         )
       )
     )
@@ -148688,42 +148763,42 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
     | HxStmt.STry (_p0, _p1, _p2) -> (
       ignore _p0;
       ignore _p1;
-      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2806 = Obj.magic position in (
-        tempHxPos := __assign_2806;
-        __assign_2806
+      let _g3 = Obj.magic _p2 in let position = Obj.magic _g3 in let __assign_2822 = Obj.magic position in (
+        tempHxPos := __assign_2822;
+        __assign_2822
       )
     )
-    | HxStmt.SBreak _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2807 = Obj.magic position in (
-      tempHxPos := __assign_2807;
-      __assign_2807
+    | HxStmt.SBreak _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2823 = Obj.magic position in (
+      tempHxPos := __assign_2823;
+      __assign_2823
     )
-    | HxStmt.SContinue _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2808 = Obj.magic position in (
-      tempHxPos := __assign_2808;
-      __assign_2808
+    | HxStmt.SContinue _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2824 = Obj.magic position in (
+      tempHxPos := __assign_2824;
+      __assign_2824
     )
     | HxStmt.SThrow (_p0, _p1) -> (
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2809 = Obj.magic position in (
-        tempHxPos := __assign_2809;
-        __assign_2809
+      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2825 = Obj.magic position in (
+        tempHxPos := __assign_2825;
+        __assign_2825
       )
     )
-    | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2810 = Obj.magic position in (
-      tempHxPos := __assign_2810;
-      __assign_2810
+    | HxStmt.SReturnVoid _p0 -> let _g = Obj.magic _p0 in let position = Obj.magic _g in let __assign_2826 = Obj.magic position in (
+      tempHxPos := __assign_2826;
+      __assign_2826
     )
     | HxStmt.SReturn (_p0, _p1) -> (
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2811 = Obj.magic position in (
-        tempHxPos := __assign_2811;
-        __assign_2811
+      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2827 = Obj.magic position in (
+        tempHxPos := __assign_2827;
+        __assign_2827
       )
     )
     | HxStmt.SExpr (_p0, _p1) -> (
       ignore _p0;
-      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2812 = Obj.magic position in (
-        tempHxPos := __assign_2812;
-        __assign_2812
+      let _g2 = Obj.magic _p1 in let position = Obj.magic _g2 in let __assign_2828 = Obj.magic position in (
+        tempHxPos := __assign_2828;
+        __assign_2828
       )
     )
     | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -148733,12 +148808,12 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
       HxType.hx_throw_typed_rtti (Obj.repr "native target scope is not valid in this source or target phase") ["Dynamic"]
     ));
   let sourcePosition = Obj.magic (!tempHxPos) in let storedPosition = Obj.magic (exactPosition (Obj.magic sourcePosition)) in let tempHxPos1 = ref (Obj.magic (HxRuntime.hx_null) : HxPos.t) in (
-    ignore (if sourcePosition == Obj.magic (HxRuntime.hx_null) then let __assign_2813 = Obj.magic (HxPos.unknown ()) in (
-      tempHxPos1 := __assign_2813;
-      __assign_2813
-    ) else let __assign_2814 = Obj.magic sourcePosition in (
-      tempHxPos1 := __assign_2814;
-      __assign_2814
+    ignore (if sourcePosition == Obj.magic (HxRuntime.hx_null) then let __assign_2829 = Obj.magic (HxPos.unknown ()) in (
+      tempHxPos1 := __assign_2829;
+      __assign_2829
+    ) else let __assign_2830 = Obj.magic sourcePosition in (
+      tempHxPos1 := __assign_2830;
+      __assign_2830
     ));
     let diagnosticPosition = Obj.magic (!tempHxPos1) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedStmt.t) in (
       ignore (match statement with
@@ -148749,9 +148824,9 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
             ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
             let typedStatements = Obj.magic (buildStatements (Obj.magic statements) (Obj.magic environment) typeResolver callResolver memberResolver) in (
               ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
-              let __assign_2815 = Obj.magic (TypedStmt.block (Obj.magic typedStatements) (Obj.magic storedPosition)) in (
-                tempResult := __assign_2815;
-                __assign_2815
+              let __assign_2831 = Obj.magic (TypedStmt.block (Obj.magic typedStatements) (Obj.magic storedPosition)) in (
+                tempResult := __assign_2831;
+                __assign_2831
               )
             )
           )
@@ -148759,101 +148834,101 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         | HxStmt.SVar (_p0, _p1, _p2, _p3, _p4) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in (
           ignore _p3;
           let _g4 = Obj.magic _p4 in let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let metadata = Obj.magic _g4 in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) || typeHint == HxString.hx_null_string || (let __string_receiver_2816 = let __call_arg_0_2817 = typeHint in StringTools.trim __call_arg_0_2817 in HxString.length __string_receiver_2816) = 0 then let __assign_2818 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyType := __assign_2818;
-              __assign_2818
-            ) else let __assign_2819 = Obj.magic (Obj.magic (let __typed_function_2820 = (Obj.obj (HxAnon.get typeResolver "declaredType") : _ -> _ -> _) in let __typed_argument_2821 = (typeHint : string) in let __typed_argument_2822 = Obj.magic environment in (let __callable_raw_2823 = Obj.repr __typed_function_2820 in if Obj.is_block __callable_raw_2823 && (Obj.tag __callable_raw_2823 = Obj.closure_tag || Obj.tag __callable_raw_2823 = Obj.infix_tag) then __typed_function_2820 else invalid_arg "Cannot call null") __typed_argument_2821 __typed_argument_2822)) in (
-              tempMaybeTyType := __assign_2819;
-              __assign_2819
+            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || environment == Obj.magic (HxRuntime.hx_null) || typeHint == HxString.hx_null_string || (let __string_receiver_2832 = let __call_arg_0_2833 = typeHint in StringTools.trim __call_arg_0_2833 in HxString.length __string_receiver_2832) = 0 then let __assign_2834 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyType := __assign_2834;
+              __assign_2834
+            ) else let __assign_2835 = Obj.magic (Obj.magic (let __typed_function_2836 = (Obj.obj (HxAnon.get typeResolver "declaredType") : _ -> _ -> _) in let __typed_argument_2837 = (typeHint : string) in let __typed_argument_2838 = Obj.magic environment in (let __callable_raw_2839 = Obj.repr __typed_function_2836 in if Obj.is_block __callable_raw_2839 && (Obj.tag __callable_raw_2839 = Obj.closure_tag || Obj.tag __callable_raw_2839 = Obj.infix_tag) then __typed_function_2836 else invalid_arg "Cannot call null") __typed_argument_2837 __typed_argument_2838)) in (
+              tempMaybeTyType := __assign_2835;
+              __assign_2835
             ));
             let rawExpected = Obj.magic (!tempMaybeTyType) in let tempMaybeTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-              ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic rawExpected) ()) then let __assign_2824 = Obj.magic (Obj.magic rawExpected) in (
-                tempMaybeTyType1 := __assign_2824;
-                __assign_2824
-              ) else let __assign_2825 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeTyType1 := __assign_2825;
-                __assign_2825
+              ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic rawExpected) ()) then let __assign_2840 = Obj.magic (Obj.magic rawExpected) in (
+                tempMaybeTyType1 := __assign_2840;
+                __assign_2840
+              ) else let __assign_2841 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTyType1 := __assign_2841;
+                __assign_2841
               ));
               let expected = Obj.magic (!tempMaybeTyType1) in let unchecked = expected != Obj.magic (HxRuntime.hx_null) && environment != Obj.magic (HxRuntime.hx_null) && TyFunctionEnv.isUntypedContext (Obj.magic environment) () in let tempMaybeTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_2826 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                  tempMaybeTypedExpr := __assign_2826;
-                  __assign_2826
+                ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_2842 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeTypedExpr := __assign_2842;
+                  __assign_2842
                 ) else let tempMaybeTyType2 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                  ignore (if unchecked then let __assign_2827 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTyType2 := __assign_2827;
-                    __assign_2827
-                  ) else let __assign_2828 = Obj.magic (Obj.magic expected) in (
-                    tempMaybeTyType2 := __assign_2828;
-                    __assign_2828
+                  ignore (if unchecked then let __assign_2843 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTyType2 := __assign_2843;
+                    __assign_2843
+                  ) else let __assign_2844 = Obj.magic (Obj.magic expected) in (
+                    tempMaybeTyType2 := __assign_2844;
+                    __assign_2844
                   ));
-                  let __assign_2829 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType2)) (Obj.magic (HxRuntime.hx_null)))) in (
-                    tempMaybeTypedExpr := __assign_2829;
-                    __assign_2829
+                  let __assign_2845 = Obj.magic (Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (!tempMaybeTyType2)) (Obj.magic (HxRuntime.hx_null)))) in (
+                    tempMaybeTypedExpr := __assign_2845;
+                    __assign_2845
                   )
                 ));
                 let typedInitializer = ref (Obj.magic (!tempMaybeTypedExpr)) in (
-                  ignore (if !typedInitializer != Obj.magic (HxRuntime.hx_null) && expected != Obj.magic (HxRuntime.hx_null) && typeResolver != Obj.magic (HxRuntime.hx_null) then ignore (if unchecked && (let __string_eq_left_2830 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) () in let __string_eq_right_2831 = TyType.getSemanticKey (Obj.magic expected) () in not (HxString.equals __string_eq_left_2830 __string_eq_right_2831)) then ignore (let __assign_2832 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!typedInitializer)) (Obj.magic expected) (Obj.magic storedPosition))) in (
-                    typedInitializer := __assign_2832;
-                    __assign_2832
-                  )) else ignore (let __assign_2833 = Obj.magic (Obj.magic (let __typed_function_2834 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2835 = Obj.magic (!typedInitializer) in let __typed_argument_2836 = Obj.magic expected in (let __callable_raw_2837 = Obj.repr __typed_function_2834 in if Obj.is_block __callable_raw_2837 && (Obj.tag __callable_raw_2837 = Obj.closure_tag || Obj.tag __callable_raw_2837 = Obj.infix_tag) then __typed_function_2834 else invalid_arg "Cannot call null") __typed_argument_2835 __typed_argument_2836)) in (
-                    typedInitializer := __assign_2833;
-                    __assign_2833
+                  ignore (if !typedInitializer != Obj.magic (HxRuntime.hx_null) && expected != Obj.magic (HxRuntime.hx_null) && typeResolver != Obj.magic (HxRuntime.hx_null) then ignore (if unchecked && (let __string_eq_left_2846 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) () in let __string_eq_right_2847 = TyType.getSemanticKey (Obj.magic expected) () in not (HxString.equals __string_eq_left_2846 __string_eq_right_2847)) then ignore (let __assign_2848 = Obj.magic (Obj.magic (TypedExpr.untypedValue (Obj.magic (!typedInitializer)) (Obj.magic expected) (Obj.magic storedPosition))) in (
+                    typedInitializer := __assign_2848;
+                    __assign_2848
+                  )) else ignore (let __assign_2849 = Obj.magic (Obj.magic (let __typed_function_2850 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_2851 = Obj.magic (!typedInitializer) in let __typed_argument_2852 = Obj.magic expected in (let __callable_raw_2853 = Obj.repr __typed_function_2850 in if Obj.is_block __callable_raw_2853 && (Obj.tag __callable_raw_2853 = Obj.closure_tag || Obj.tag __callable_raw_2853 = Obj.infix_tag) then __typed_function_2850 else invalid_arg "Cannot call null") __typed_argument_2851 __typed_argument_2852)) in (
+                    typedInitializer := __assign_2849;
+                    __assign_2849
                   ))) else ());
                   let tempString = ref (HxString.hx_null_string : string) in (
-                    ignore (if typeHint == HxString.hx_null_string then let __assign_2838 = ("" : string) in (
-                      tempString := __assign_2838;
-                      __assign_2838
-                    ) else let __assign_2839 = (typeHint : string) in (
-                      tempString := __assign_2839;
-                      __assign_2839
+                    ignore (if typeHint == HxString.hx_null_string then let __assign_2854 = ("" : string) in (
+                      tempString := __assign_2854;
+                      __assign_2854
+                    ) else let __assign_2855 = (typeHint : string) in (
+                      tempString := __assign_2855;
+                      __assign_2855
                     ));
-                    let writtenType = let __call_arg_0_2840 = !tempString in StringTools.trim __call_arg_0_2840 in let tempMaybeTyType3 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                      ignore (if expected != Obj.magic (HxRuntime.hx_null) then let __assign_2841 = Obj.magic (Obj.magic expected) in (
-                        tempMaybeTyType3 := __assign_2841;
-                        __assign_2841
-                      ) else if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2842 = Obj.magic (Obj.magic (TyType.unknown ())) in (
-                        tempMaybeTyType3 := __assign_2842;
-                        __assign_2842
-                      ) else let __assign_2843 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
-                        tempMaybeTyType3 := __assign_2843;
-                        __assign_2843
-                      ) else if (let __string_receiver_2844 = writtenType in HxString.length __string_receiver_2844) > 0 then let __assign_2845 = Obj.magic (Obj.magic (TyType.fromHintText (writtenType : string))) in (
-                        tempMaybeTyType3 := __assign_2845;
-                        __assign_2845
-                      ) else if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2846 = Obj.magic (Obj.magic (TyType.unknown ())) in (
-                        tempMaybeTyType3 := __assign_2846;
-                        __assign_2846
-                      ) else let __assign_2847 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
-                        tempMaybeTyType3 := __assign_2847;
-                        __assign_2847
+                    let writtenType = let __call_arg_0_2856 = !tempString in StringTools.trim __call_arg_0_2856 in let tempMaybeTyType3 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                      ignore (if expected != Obj.magic (HxRuntime.hx_null) then let __assign_2857 = Obj.magic (Obj.magic expected) in (
+                        tempMaybeTyType3 := __assign_2857;
+                        __assign_2857
+                      ) else if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2858 = Obj.magic (Obj.magic (TyType.unknown ())) in (
+                        tempMaybeTyType3 := __assign_2858;
+                        __assign_2858
+                      ) else let __assign_2859 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
+                        tempMaybeTyType3 := __assign_2859;
+                        __assign_2859
+                      ) else if (let __string_receiver_2860 = writtenType in HxString.length __string_receiver_2860) > 0 then let __assign_2861 = Obj.magic (Obj.magic (TyType.fromHintText (writtenType : string))) in (
+                        tempMaybeTyType3 := __assign_2861;
+                        __assign_2861
+                      ) else if !typedInitializer == Obj.magic (HxRuntime.hx_null) then let __assign_2862 = Obj.magic (Obj.magic (TyType.unknown ())) in (
+                        tempMaybeTyType3 := __assign_2862;
+                        __assign_2862
+                      ) else let __assign_2863 = Obj.magic (Obj.magic (TypedExpr.getType (Obj.magic (!typedInitializer)) ())) in (
+                        tempMaybeTyType3 := __assign_2863;
+                        __assign_2863
                       ));
                       let localType = Obj.magic (!tempMaybeTyType3) in let tempString1 = ref (HxString.hx_null_string : string) in (
-                        ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then let __assign_2848 = ("" : string) in (
-                          tempString1 := __assign_2848;
-                          __assign_2848
-                        ) else let __assign_2849 = (typeHint : string) in (
-                          tempString1 := __assign_2849;
-                          __assign_2849
+                        ignore (if rawExpected != Obj.magic (HxRuntime.hx_null) && TyType.isUnknown (Obj.magic rawExpected) () then let __assign_2864 = ("" : string) in (
+                          tempString1 := __assign_2864;
+                          __assign_2864
+                        ) else let __assign_2865 = (typeHint : string) in (
+                          tempString1 := __assign_2865;
+                          __assign_2865
                         ));
                         let effectiveHint = (!tempString1 : string) in let tempMaybeTyLocalBinding = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
-                          ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2850 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                            tempMaybeTyLocalBinding := __assign_2850;
-                            __assign_2850
-                          ) else let __assign_2851 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic localType) (Obj.magic (TyLocalDeclarationKind.Variable)))) ())) in (
-                            tempMaybeTyLocalBinding := __assign_2851;
-                            __assign_2851
+                          ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2866 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                            tempMaybeTyLocalBinding := __assign_2866;
+                            __assign_2866
+                          ) else let __assign_2867 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic localType) (Obj.magic (TyLocalDeclarationKind.Variable)))) ())) in (
+                            tempMaybeTyLocalBinding := __assign_2867;
+                            __assign_2867
                           ));
                           let binding = Obj.magic (!tempMaybeTyLocalBinding) in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-                            ignore (if metadata == Obj.magic (HxRuntime.hx_null) then let __assign_2852 = Obj.magic (Obj.magic (let __represented_array_2853 = HxArray.create () in __represented_array_2853)) in (
-                              tempMaybeArray := __assign_2852;
-                              __assign_2852
-                            ) else let __assign_2854 = Obj.magic (Obj.magic metadata) in (
-                              tempMaybeArray := __assign_2854;
-                              __assign_2854
+                            ignore (if metadata == Obj.magic (HxRuntime.hx_null) then let __assign_2868 = Obj.magic (Obj.magic (let __represented_array_2869 = HxArray.create () in __represented_array_2869)) in (
+                              tempMaybeArray := __assign_2868;
+                              __assign_2868
+                            ) else let __assign_2870 = Obj.magic (Obj.magic metadata) in (
+                              tempMaybeArray := __assign_2870;
+                              __assign_2870
                             ));
-                            let __assign_2855 = Obj.magic (TypedStmt.variable (name : string) (effectiveHint : string) (Obj.magic (!typedInitializer)) (Obj.magic storedPosition) (Obj.magic (!tempMaybeArray)) (Obj.magic binding)) in (
-                              tempResult := __assign_2855;
-                              __assign_2855
+                            let __assign_2871 = Obj.magic (TypedStmt.variable (name : string) (effectiveHint : string) (Obj.magic (!typedInitializer)) (Obj.magic storedPosition) (Obj.magic (!tempMaybeArray)) (Obj.magic binding)) in (
+                              tempResult := __assign_2871;
+                              __assign_2871
                             )
                           )
                         )
@@ -148875,15 +148950,15 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
               let typedWhenFalse = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TypedStmt.t) in (
                 ignore (if whenFalse != Obj.magic (HxRuntime.hx_null) then ignore ((
                   ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
-                  ignore (let __assign_2856 = Obj.magic (Obj.magic (buildStmt (Obj.obj (HxEnum.unbox_or_obj "HxStmt" whenFalse)) (Obj.magic environment) typeResolver callResolver memberResolver)) in (
-                    typedWhenFalse := __assign_2856;
-                    __assign_2856
+                  ignore (let __assign_2872 = Obj.magic (Obj.magic (buildStmt (Obj.obj (HxEnum.unbox_or_obj "HxStmt" whenFalse)) (Obj.magic environment) typeResolver callResolver memberResolver)) in (
+                    typedWhenFalse := __assign_2872;
+                    __assign_2872
                   ));
                   if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ()
                 )) else ());
-                let __assign_2857 = Obj.magic (TypedStmt.ifStmt (Obj.magic typedCondition) (Obj.magic typedWhenTrue) (Obj.magic (!typedWhenFalse)) (Obj.magic storedPosition)) in (
-                  tempResult := __assign_2857;
-                  __assign_2857
+                let __assign_2873 = Obj.magic (TypedStmt.ifStmt (Obj.magic typedCondition) (Obj.magic typedWhenTrue) (Obj.magic (!typedWhenFalse)) (Obj.magic storedPosition)) in (
+                  tempResult := __assign_2873;
+                  __assign_2873
                 )
               )
             )
@@ -148891,67 +148966,67 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         )
         | HxStmt.SForIn (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in (
           ignore _p3;
-          let name = (_g : string) in let iterable = Obj.magic _g1 in let body = Obj.magic _g2 in let typedIterable = Obj.magic (buildIterable (Obj.magic iterable) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2858 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2858))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2859 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeFunction := __assign_2859;
-              __assign_2859
-            ) else let __assign_2860 = Obj.magic (Obj.magic (Obj.repr (fun expression -> let __typed_function_2861 = (Obj.obj (HxAnon.get typeResolver "expressionType") : _ -> _ -> _ -> _ -> _) in let __typed_argument_2862 = Obj.magic expression in let __typed_argument_2863 = Obj.magic diagnosticPosition in let __typed_argument_2864 = Obj.magic environment in let __typed_argument_2865 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_2866 = Obj.repr __typed_function_2861 in if Obj.is_block __callable_raw_2866 && (Obj.tag __callable_raw_2866 = Obj.closure_tag || Obj.tag __callable_raw_2866 = Obj.infix_tag) then __typed_function_2861 else invalid_arg "Cannot call null") __typed_argument_2862 __typed_argument_2863 __typed_argument_2864 __typed_argument_2865))) in (
-              tempMaybeFunction := __assign_2860;
-              __assign_2860
+          let name = (_g : string) in let iterable = Obj.magic _g1 in let body = Obj.magic _g2 in let typedIterable = Obj.magic (buildIterable (Obj.magic iterable) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2874 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2874))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2875 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeFunction := __assign_2875;
+              __assign_2875
+            ) else let __assign_2876 = Obj.magic (Obj.magic (Obj.repr (fun expression -> let __typed_function_2877 = (Obj.obj (HxAnon.get typeResolver "expressionType") : _ -> _ -> _ -> _ -> _) in let __typed_argument_2878 = Obj.magic expression in let __typed_argument_2879 = Obj.magic diagnosticPosition in let __typed_argument_2880 = Obj.magic environment in let __typed_argument_2881 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_2882 = Obj.repr __typed_function_2877 in if Obj.is_block __callable_raw_2882 && (Obj.tag __callable_raw_2882 = Obj.closure_tag || Obj.tag __callable_raw_2882 = Obj.infix_tag) then __typed_function_2877 else invalid_arg "Cannot call null") __typed_argument_2878 __typed_argument_2879 __typed_argument_2880 __typed_argument_2881))) in (
+              tempMaybeFunction := __assign_2876;
+              __assign_2876
             ));
             let tempMaybeFunction1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2867 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeFunction1 := __assign_2867;
-                __assign_2867
-              ) else let __assign_2868 = Obj.magic (Obj.magic (Obj.repr (fun () -> let __call_arg_0_2869 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2870 = Obj.magic iterable in let __call_arg_2_2871 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2869 __call_arg_1_2870 __call_arg_2_2871))) in (
-                tempMaybeFunction1 := __assign_2868;
-                __assign_2868
+              ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2883 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeFunction1 := __assign_2883;
+                __assign_2883
+              ) else let __assign_2884 = Obj.magic (Obj.magic (Obj.repr (fun () -> let __call_arg_0_2885 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2886 = Obj.magic iterable in let __call_arg_2_2887 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2885 __call_arg_1_2886 __call_arg_2_2887))) in (
+                tempMaybeFunction1 := __assign_2884;
+                __assign_2884
               ));
-              let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2872 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2872))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (!tempMaybeFunction)) (Obj.magic (!tempMaybeFunction1))) in (
+              let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2888 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_2888))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (!tempMaybeFunction)) (Obj.magic (!tempMaybeFunction1))) in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) && bindingTypes == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create ("<typed-body>" : string) (Obj.magic diagnosticPosition) ("value loop requires a resolved iterator protocol" : string))) ["Dynamic"] else ());
                 let tempMaybeTyControlScope = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2873 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTyControlScope := __assign_2873;
-                    __assign_2873
-                  ) else let __assign_2874 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-                    tempMaybeTyControlScope := __assign_2874;
-                    __assign_2874
+                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2889 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTyControlScope := __assign_2889;
+                    __assign_2889
+                  ) else let __assign_2890 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+                    tempMaybeTyControlScope := __assign_2890;
+                    __assign_2890
                   ));
                   let controls = Obj.magic (!tempMaybeTyControlScope) in let tempMaybeTyControlTarget = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                    ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2875 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyControlTarget := __assign_2875;
-                      __assign_2875
-                    ) else let __assign_2876 = Obj.magic (Obj.magic (let __call_arg_0_2878 = Obj.magic controls in let __call_arg_1_2879 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2880 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2877 = HxArray.create () in (
-                      ignore (HxArray.push __arr_2877 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
-                      __arr_2877
-                    ))) : string) in TyControlScope.enter __call_arg_0_2878 __call_arg_1_2879 __call_arg_2_2880)) in (
-                      tempMaybeTyControlTarget := __assign_2876;
-                      __assign_2876
+                    ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2891 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyControlTarget := __assign_2891;
+                      __assign_2891
+                    ) else let __assign_2892 = Obj.magic (Obj.magic (let __call_arg_0_2894 = Obj.magic controls in let __call_arg_1_2895 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2896 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2893 = HxArray.create () in (
+                      ignore (HxArray.push __arr_2893 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
+                      __arr_2893
+                    ))) : string) in TyControlScope.enter __call_arg_0_2894 __call_arg_1_2895 __call_arg_2_2896)) in (
+                      tempMaybeTyControlTarget := __assign_2892;
+                      __assign_2892
                     ));
                     let target = Obj.magic (!tempMaybeTyControlTarget) in (
                       ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                       let tempMaybeTyLocalBinding1 = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
-                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2881 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                          tempMaybeTyLocalBinding1 := __assign_2881;
-                          __assign_2881
-                        ) else let __assign_2882 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic (let __array_read_receiver_2883 = bindingTypes in let __array_read_index_2884 = 0 in HxArray.get (Obj.magic __array_read_receiver_2883) __array_read_index_2884)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ())) in (
-                          tempMaybeTyLocalBinding1 := __assign_2882;
-                          __assign_2882
+                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2897 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                          tempMaybeTyLocalBinding1 := __assign_2897;
+                          __assign_2897
+                        ) else let __assign_2898 = Obj.magic (Obj.magic (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (name : string) (Obj.magic (let __array_read_receiver_2899 = bindingTypes in let __array_read_index_2900 = 0 in HxArray.get (Obj.magic __array_read_receiver_2899) __array_read_index_2900)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ())) in (
+                          tempMaybeTyLocalBinding1 := __assign_2898;
+                          __assign_2898
                         ));
                         let binding = Obj.magic (!tempMaybeTyLocalBinding1) in let typedBody = Obj.magic (buildStmt (Obj.magic body) (Obj.magic environment) typeResolver callResolver memberResolver) in (
                           ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                           ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (TyControlScope.exit (Obj.magic controls) (Obj.magic target)) else ());
                           let tempMaybeTypedExpr1 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                            ignore (if environment == Obj.magic (HxRuntime.hx_null) || directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2885 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                              tempMaybeTypedExpr1 := __assign_2885;
-                              __assign_2885
-                            ) else let __assign_2886 = Obj.magic (Obj.magic (let __generic_receiver_2887 = environment in let __generic_source_argument_2888 = iterable in let __generic_source_argument_2889 = TypedExpr.getType (Obj.magic typedIterable) () in let __generic_source_argument_2890 = fun () -> TypedIteratorProtocol.protocol (Obj.magic iterable) (Obj.magic (let __call_arg_0_2891 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2892 = Obj.magic iterable in let __call_arg_2_2893 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2891 __call_arg_1_2892 __call_arg_2_2893)) (fun source -> buildExpr (Obj.magic source) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __generic_source_argument_2894 = typedIterable in let __generic_argument_2895 = __generic_source_argument_2888 in let __generic_argument_2896 = __generic_source_argument_2889 in let __generic_argument_2897 = let __generic_callback_2898 = __generic_source_argument_2890 in fun () -> let __generic_callback_result_2899 = __generic_callback_2898 () in Obj.repr __generic_callback_result_2899 in let __generic_argument_2900 = __generic_source_argument_2894 in let __generic_result_2901 = TyFunctionEnv.withProtocolSource __generic_receiver_2887 __generic_argument_2895 __generic_argument_2896 __generic_argument_2897 __generic_argument_2900 in Obj.obj __generic_result_2901)) in (
-                              tempMaybeTypedExpr1 := __assign_2886;
-                              __assign_2886
-                            ));
-                            let protocol = Obj.magic (!tempMaybeTypedExpr1) in let __assign_2902 = Obj.magic (let __call_arg_0_2903 = Obj.magic (TypedStmt.forIn (name : string) (Obj.magic typedIterable) (Obj.magic typedBody) (Obj.magic storedPosition) (Obj.magic binding) (Obj.magic protocol)) in let __call_arg_1_2904 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2903 __call_arg_1_2904) in (
-                              tempResult := __assign_2902;
+                            ignore (if environment == Obj.magic (HxRuntime.hx_null) || directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2901 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                              tempMaybeTypedExpr1 := __assign_2901;
+                              __assign_2901
+                            ) else let __assign_2902 = Obj.magic (Obj.magic (let __generic_receiver_2903 = environment in let __generic_source_argument_2904 = iterable in let __generic_source_argument_2905 = TypedExpr.getType (Obj.magic typedIterable) () in let __generic_source_argument_2906 = fun () -> TypedIteratorProtocol.protocol (Obj.magic iterable) (Obj.magic (let __call_arg_0_2907 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2908 = Obj.magic iterable in let __call_arg_2_2909 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2907 __call_arg_1_2908 __call_arg_2_2909)) (fun source -> buildExpr (Obj.magic source) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __generic_source_argument_2910 = typedIterable in let __generic_argument_2911 = __generic_source_argument_2904 in let __generic_argument_2912 = __generic_source_argument_2905 in let __generic_argument_2913 = let __generic_callback_2914 = __generic_source_argument_2906 in fun () -> let __generic_callback_result_2915 = __generic_callback_2914 () in Obj.repr __generic_callback_result_2915 in let __generic_argument_2916 = __generic_source_argument_2910 in let __generic_result_2917 = TyFunctionEnv.withProtocolSource __generic_receiver_2903 __generic_argument_2911 __generic_argument_2912 __generic_argument_2913 __generic_argument_2916 in Obj.obj __generic_result_2917)) in (
+                              tempMaybeTypedExpr1 := __assign_2902;
                               __assign_2902
+                            ));
+                            let protocol = Obj.magic (!tempMaybeTypedExpr1) in let __assign_2918 = Obj.magic (let __call_arg_0_2919 = Obj.magic (TypedStmt.forIn (name : string) (Obj.magic typedIterable) (Obj.magic typedBody) (Obj.magic storedPosition) (Obj.magic binding) (Obj.magic protocol)) in let __call_arg_1_2920 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2919 __call_arg_1_2920) in (
+                              tempResult := __assign_2918;
+                              __assign_2918
                             )
                           )
                         )
@@ -148965,72 +149040,72 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         )
         | HxStmt.SForKeyValue (_p0, _p1, _p2, _p3, _p4) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in (
           ignore _p4;
-          let keyName = (_g : string) in let valueName = (_g1 : string) in let iterable = Obj.magic _g2 in let body = Obj.magic _g3 in let typedIterable = Obj.magic (buildExpr (Obj.magic iterable) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2905 = (keyName : string) in let __enum_arg_2906 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_2905, __enum_arg_2906))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeFunction2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2907 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeFunction2 := __assign_2907;
-              __assign_2907
-            ) else let __assign_2908 = Obj.magic (Obj.magic (Obj.repr (fun expression -> let __typed_function_2909 = (Obj.obj (HxAnon.get typeResolver "expressionType") : _ -> _ -> _ -> _ -> _) in let __typed_argument_2910 = Obj.magic expression in let __typed_argument_2911 = Obj.magic diagnosticPosition in let __typed_argument_2912 = Obj.magic environment in let __typed_argument_2913 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_2914 = Obj.repr __typed_function_2909 in if Obj.is_block __callable_raw_2914 && (Obj.tag __callable_raw_2914 = Obj.closure_tag || Obj.tag __callable_raw_2914 = Obj.infix_tag) then __typed_function_2909 else invalid_arg "Cannot call null") __typed_argument_2910 __typed_argument_2911 __typed_argument_2912 __typed_argument_2913))) in (
-              tempMaybeFunction2 := __assign_2908;
-              __assign_2908
+          let keyName = (_g : string) in let valueName = (_g1 : string) in let iterable = Obj.magic _g2 in let body = Obj.magic _g3 in let typedIterable = Obj.magic (buildExpr (Obj.magic iterable) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let directBindings = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2921 = (keyName : string) in let __enum_arg_2922 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_2921, __enum_arg_2922))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeFunction2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+            ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_2923 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeFunction2 := __assign_2923;
+              __assign_2923
+            ) else let __assign_2924 = Obj.magic (Obj.magic (Obj.repr (fun expression -> let __typed_function_2925 = (Obj.obj (HxAnon.get typeResolver "expressionType") : _ -> _ -> _ -> _ -> _) in let __typed_argument_2926 = Obj.magic expression in let __typed_argument_2927 = Obj.magic diagnosticPosition in let __typed_argument_2928 = Obj.magic environment in let __typed_argument_2929 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_2930 = Obj.repr __typed_function_2925 in if Obj.is_block __callable_raw_2930 && (Obj.tag __callable_raw_2930 = Obj.closure_tag || Obj.tag __callable_raw_2930 = Obj.infix_tag) then __typed_function_2925 else invalid_arg "Cannot call null") __typed_argument_2926 __typed_argument_2927 __typed_argument_2928 __typed_argument_2929))) in (
+              tempMaybeFunction2 := __assign_2924;
+              __assign_2924
             ));
             let tempMaybeFunction3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2915 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeFunction3 := __assign_2915;
-                __assign_2915
-              ) else let __assign_2916 = Obj.magic (Obj.magic (Obj.repr (fun () -> let __call_arg_0_2917 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2918 = Obj.magic iterable in let __call_arg_2_2919 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2917 __call_arg_1_2918 __call_arg_2_2919))) in (
-                tempMaybeFunction3 := __assign_2916;
-                __assign_2916
+              ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2931 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeFunction3 := __assign_2931;
+                __assign_2931
+              ) else let __assign_2932 = Obj.magic (Obj.magic (Obj.repr (fun () -> let __call_arg_0_2933 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2934 = Obj.magic iterable in let __call_arg_2_2935 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2933 __call_arg_1_2934 __call_arg_2_2935))) in (
+                tempMaybeFunction3 := __assign_2932;
+                __assign_2932
               ));
-              let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2920 = (keyName : string) in let __enum_arg_2921 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_2920, __enum_arg_2921))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (!tempMaybeFunction2)) (Obj.magic (!tempMaybeFunction3))) in (
+              let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_2936 = (keyName : string) in let __enum_arg_2937 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_2936, __enum_arg_2937))) (Obj.magic iterable) (Obj.magic (TypedExpr.getType (Obj.magic typedIterable) ())) (Obj.magic (!tempMaybeFunction2)) (Obj.magic (!tempMaybeFunction3))) in (
                 ignore (if bindingTypes == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create ("<typed-body>" : string) (Obj.magic diagnosticPosition) ("key/value loop requires a resolved iterator protocol" : string))) ["Dynamic"] else ());
                 let tempMaybeTyControlScope1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2922 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTyControlScope1 := __assign_2922;
-                    __assign_2922
-                  ) else let __assign_2923 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-                    tempMaybeTyControlScope1 := __assign_2923;
-                    __assign_2923
+                  ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2938 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTyControlScope1 := __assign_2938;
+                    __assign_2938
+                  ) else let __assign_2939 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+                    tempMaybeTyControlScope1 := __assign_2939;
+                    __assign_2939
                   ));
                   let controls = Obj.magic (!tempMaybeTyControlScope1) in let tempMaybeTyControlTarget1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-                    ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2924 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyControlTarget1 := __assign_2924;
-                      __assign_2924
-                    ) else let __assign_2925 = Obj.magic (Obj.magic (let __call_arg_0_2927 = Obj.magic controls in let __call_arg_1_2928 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2929 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2926 = HxArray.create () in (
-                      ignore (HxArray.push __arr_2926 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
-                      __arr_2926
-                    ))) : string) in TyControlScope.enter __call_arg_0_2927 __call_arg_1_2928 __call_arg_2_2929)) in (
-                      tempMaybeTyControlTarget1 := __assign_2925;
-                      __assign_2925
+                    ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2940 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyControlTarget1 := __assign_2940;
+                      __assign_2940
+                    ) else let __assign_2941 = Obj.magic (Obj.magic (let __call_arg_0_2943 = Obj.magic controls in let __call_arg_1_2944 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2945 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2942 = HxArray.create () in (
+                      ignore (HxArray.push __arr_2942 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
+                      __arr_2942
+                    ))) : string) in TyControlScope.enter __call_arg_0_2943 __call_arg_1_2944 __call_arg_2_2945)) in (
+                      tempMaybeTyControlTarget1 := __assign_2941;
+                      __assign_2941
                     ));
                     let target = Obj.magic (!tempMaybeTyControlTarget1) in (
                       ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                       let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t HxArray.t) in (
-                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2930 = Obj.magic (let __arr_2931 = HxArray.create () in __arr_2931) in (
-                          tempArray := __assign_2930;
-                          __assign_2930
+                        ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2946 = Obj.magic (let __arr_2947 = HxArray.create () in __arr_2947) in (
+                          tempArray := __assign_2946;
+                          __assign_2946
                         ) else let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                          ignore (if bindingTypes == Obj.magic (HxRuntime.hx_null) then let __assign_2932 = Obj.magic (TyType.fromHintText ("String" : string)) in (
-                            tempTyType := __assign_2932;
-                            __assign_2932
-                          ) else let __assign_2933 = Obj.magic (let __array_read_receiver_2934 = bindingTypes in let __array_read_index_2935 = 0 in HxArray.get (Obj.magic __array_read_receiver_2934) __array_read_index_2935) in (
-                            tempTyType := __assign_2933;
-                            __assign_2933
+                          ignore (if bindingTypes == Obj.magic (HxRuntime.hx_null) then let __assign_2948 = Obj.magic (TyType.fromHintText ("String" : string)) in (
+                            tempTyType := __assign_2948;
+                            __assign_2948
+                          ) else let __assign_2949 = Obj.magic (let __array_read_receiver_2950 = bindingTypes in let __array_read_index_2951 = 0 in HxArray.get (Obj.magic __array_read_receiver_2950) __array_read_index_2951) in (
+                            tempTyType := __assign_2949;
+                            __assign_2949
                           ));
                           let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                            ignore (if bindingTypes == Obj.magic (HxRuntime.hx_null) then let __assign_2936 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
-                              tempTyType1 := __assign_2936;
-                              __assign_2936
-                            ) else let __assign_2937 = Obj.magic (let __array_read_receiver_2938 = bindingTypes in let __array_read_index_2939 = 1 in HxArray.get (Obj.magic __array_read_receiver_2938) __array_read_index_2939) in (
-                              tempTyType1 := __assign_2937;
-                              __assign_2937
+                            ignore (if bindingTypes == Obj.magic (HxRuntime.hx_null) then let __assign_2952 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+                              tempTyType1 := __assign_2952;
+                              __assign_2952
+                            ) else let __assign_2953 = Obj.magic (let __array_read_receiver_2954 = bindingTypes in let __array_read_index_2955 = 1 in HxArray.get (Obj.magic __array_read_receiver_2954) __array_read_index_2955) in (
+                              tempTyType1 := __assign_2953;
+                              __assign_2953
                             ));
-                            let __assign_2940 = Obj.magic (let __arr_2941 = HxArray.create () in (
-                              ignore (HxArray.push __arr_2941 (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (keyName : string) (Obj.magic (!tempTyType)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ()));
-                              ignore (HxArray.push __arr_2941 (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (valueName : string) (Obj.magic (!tempTyType1)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ()));
-                              __arr_2941
+                            let __assign_2956 = Obj.magic (let __arr_2957 = HxArray.create () in (
+                              ignore (HxArray.push __arr_2957 (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (keyName : string) (Obj.magic (!tempTyType)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ()));
+                              ignore (HxArray.push __arr_2957 (TySymbol.toBinding (Obj.magic (TyFunctionEnv.declareLocal (Obj.magic environment) (valueName : string) (Obj.magic (!tempTyType1)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)))) ()));
+                              __arr_2957
                             )) in (
-                              tempArray := __assign_2940;
-                              __assign_2940
+                              tempArray := __assign_2956;
+                              __assign_2956
                             )
                           )
                         ));
@@ -149038,16 +149113,16 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
                           ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                           ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (TyControlScope.exit (Obj.magic controls) (Obj.magic target)) else ());
                           let tempMaybeTypedExpr2 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                            ignore (if directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2942 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                              tempMaybeTypedExpr2 := __assign_2942;
-                              __assign_2942
-                            ) else let __assign_2943 = Obj.magic (Obj.magic (let __generic_receiver_2944 = environment in let __generic_source_argument_2945 = iterable in let __generic_source_argument_2946 = TypedExpr.getType (Obj.magic typedIterable) () in let __generic_source_argument_2947 = fun () -> TypedIteratorProtocol.protocol (Obj.magic iterable) (Obj.magic (let __call_arg_0_2948 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2949 = Obj.magic iterable in let __call_arg_2_2950 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2948 __call_arg_1_2949 __call_arg_2_2950)) (fun source -> buildExpr (Obj.magic source) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __generic_source_argument_2951 = typedIterable in let __generic_argument_2952 = __generic_source_argument_2945 in let __generic_argument_2953 = __generic_source_argument_2946 in let __generic_argument_2954 = let __generic_callback_2955 = __generic_source_argument_2947 in fun () -> let __generic_callback_result_2956 = __generic_callback_2955 () in Obj.repr __generic_callback_result_2956 in let __generic_argument_2957 = __generic_source_argument_2951 in let __generic_result_2958 = TyFunctionEnv.withProtocolSource __generic_receiver_2944 __generic_argument_2952 __generic_argument_2953 __generic_argument_2954 __generic_argument_2957 in Obj.obj __generic_result_2958)) in (
-                              tempMaybeTypedExpr2 := __assign_2943;
-                              __assign_2943
-                            ));
-                            let protocol = Obj.magic (!tempMaybeTypedExpr2) in let __assign_2959 = Obj.magic (let __call_arg_0_2960 = Obj.magic (TypedStmt.forKeyValue (keyName : string) (valueName : string) (Obj.magic typedIterable) (Obj.magic typedBody) (Obj.magic storedPosition) (Obj.magic bindings) (Obj.magic protocol)) in let __call_arg_1_2961 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2960 __call_arg_1_2961) in (
-                              tempResult := __assign_2959;
+                            ignore (if directBindings != Obj.magic (HxRuntime.hx_null) then let __assign_2958 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                              tempMaybeTypedExpr2 := __assign_2958;
+                              __assign_2958
+                            ) else let __assign_2959 = Obj.magic (Obj.magic (let __generic_receiver_2960 = environment in let __generic_source_argument_2961 = iterable in let __generic_source_argument_2962 = TypedExpr.getType (Obj.magic typedIterable) () in let __generic_source_argument_2963 = fun () -> TypedIteratorProtocol.protocol (Obj.magic iterable) (Obj.magic (let __call_arg_0_2964 = Obj.magic (TyFunctionEnv.getInference (Obj.magic environment) ()) in let __call_arg_1_2965 = Obj.magic iterable in let __call_arg_2_2966 = Obj.magic (HxRuntime.hx_null) in TyFunctionInference.iteratorProtocolSource __call_arg_0_2964 __call_arg_1_2965 __call_arg_2_2966)) (fun source -> buildExpr (Obj.magic source) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let __generic_source_argument_2967 = typedIterable in let __generic_argument_2968 = __generic_source_argument_2961 in let __generic_argument_2969 = __generic_source_argument_2962 in let __generic_argument_2970 = let __generic_callback_2971 = __generic_source_argument_2963 in fun () -> let __generic_callback_result_2972 = __generic_callback_2971 () in Obj.repr __generic_callback_result_2972 in let __generic_argument_2973 = __generic_source_argument_2967 in let __generic_result_2974 = TyFunctionEnv.withProtocolSource __generic_receiver_2960 __generic_argument_2968 __generic_argument_2969 __generic_argument_2970 __generic_argument_2973 in Obj.obj __generic_result_2974)) in (
+                              tempMaybeTypedExpr2 := __assign_2959;
                               __assign_2959
+                            ));
+                            let protocol = Obj.magic (!tempMaybeTypedExpr2) in let __assign_2975 = Obj.magic (let __call_arg_0_2976 = Obj.magic (TypedStmt.forKeyValue (keyName : string) (valueName : string) (Obj.magic typedIterable) (Obj.magic typedBody) (Obj.magic storedPosition) (Obj.magic bindings) (Obj.magic protocol)) in let __call_arg_1_2977 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2976 __call_arg_1_2977) in (
+                              tempResult := __assign_2975;
+                              __assign_2975
                             )
                           )
                         )
@@ -149062,32 +149137,32 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         | HxStmt.SWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
           ignore _p2;
           let condition = Obj.magic _g in let body = Obj.magic _g1 in let typedCondition = Obj.magic (buildExpr (Obj.magic condition) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let tempMaybeTyControlScope2 = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2962 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyControlScope2 := __assign_2962;
-              __assign_2962
-            ) else let __assign_2963 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-              tempMaybeTyControlScope2 := __assign_2963;
-              __assign_2963
+            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2978 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyControlScope2 := __assign_2978;
+              __assign_2978
+            ) else let __assign_2979 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+              tempMaybeTyControlScope2 := __assign_2979;
+              __assign_2979
             ));
             let controls = Obj.magic (!tempMaybeTyControlScope2) in let tempMaybeTyControlTarget2 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-              ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2964 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeTyControlTarget2 := __assign_2964;
-                __assign_2964
-              ) else let __assign_2965 = Obj.magic (Obj.magic (let __call_arg_0_2967 = Obj.magic controls in let __call_arg_1_2968 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2969 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2966 = HxArray.create () in (
-                ignore (HxArray.push __arr_2966 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
-                __arr_2966
-              ))) : string) in TyControlScope.enter __call_arg_0_2967 __call_arg_1_2968 __call_arg_2_2969)) in (
-                tempMaybeTyControlTarget2 := __assign_2965;
-                __assign_2965
+              ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2980 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTyControlTarget2 := __assign_2980;
+                __assign_2980
+              ) else let __assign_2981 = Obj.magic (Obj.magic (let __call_arg_0_2983 = Obj.magic controls in let __call_arg_1_2984 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2985 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2982 = HxArray.create () in (
+                ignore (HxArray.push __arr_2982 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
+                __arr_2982
+              ))) : string) in TyControlScope.enter __call_arg_0_2983 __call_arg_1_2984 __call_arg_2_2985)) in (
+                tempMaybeTyControlTarget2 := __assign_2981;
+                __assign_2981
               ));
               let target = Obj.magic (!tempMaybeTyControlTarget2) in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                 let typedBody = Obj.magic (buildStmt (Obj.magic body) (Obj.magic environment) typeResolver callResolver memberResolver) in (
                   ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                   ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (TyControlScope.exit (Obj.magic controls) (Obj.magic target)) else ());
-                  let __assign_2970 = Obj.magic (let __call_arg_0_2971 = Obj.magic (TypedStmt.whileStmt (Obj.magic typedCondition) (Obj.magic typedBody) (Obj.magic storedPosition)) in let __call_arg_1_2972 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2971 __call_arg_1_2972) in (
-                    tempResult := __assign_2970;
-                    __assign_2970
+                  let __assign_2986 = Obj.magic (let __call_arg_0_2987 = Obj.magic (TypedStmt.whileStmt (Obj.magic typedCondition) (Obj.magic typedBody) (Obj.magic storedPosition)) in let __call_arg_1_2988 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2987 __call_arg_1_2988) in (
+                    tempResult := __assign_2986;
+                    __assign_2986
                   )
                 )
               )
@@ -149097,32 +149172,32 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
           ignore _p2;
           let body = Obj.magic _g in let condition = Obj.magic _g1 in let tempMaybeTyControlScope3 = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2973 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyControlScope3 := __assign_2973;
-              __assign_2973
-            ) else let __assign_2974 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
-              tempMaybeTyControlScope3 := __assign_2974;
-              __assign_2974
+            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_2989 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyControlScope3 := __assign_2989;
+              __assign_2989
+            ) else let __assign_2990 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) in (
+              tempMaybeTyControlScope3 := __assign_2990;
+              __assign_2990
             ));
             let controls = Obj.magic (!tempMaybeTyControlScope3) in let tempMaybeTyControlTarget3 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-              ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2975 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeTyControlTarget3 := __assign_2975;
-                __assign_2975
-              ) else let __assign_2976 = Obj.magic (Obj.magic (let __call_arg_0_2978 = Obj.magic controls in let __call_arg_1_2979 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2980 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2977 = HxArray.create () in (
-                ignore (HxArray.push __arr_2977 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
-                __arr_2977
-              ))) : string) in TyControlScope.enter __call_arg_0_2978 __call_arg_1_2979 __call_arg_2_2980)) in (
-                tempMaybeTyControlTarget3 := __assign_2976;
-                __assign_2976
+              ignore (if controls == Obj.magic (HxRuntime.hx_null) then let __assign_2991 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTyControlTarget3 := __assign_2991;
+                __assign_2991
+              ) else let __assign_2992 = Obj.magic (Obj.magic (let __call_arg_0_2994 = Obj.magic controls in let __call_arg_1_2995 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_2996 = (TypedBodyFingerprint.forStatements (Obj.magic (let __arr_2993 = HxArray.create () in (
+                ignore (HxArray.push __arr_2993 (Obj.magic (HxEnum.box_if_needed "HxStmt" (Obj.repr (Obj.magic statement)))));
+                __arr_2993
+              ))) : string) in TyControlScope.enter __call_arg_0_2994 __call_arg_1_2995 __call_arg_2_2996)) in (
+                tempMaybeTyControlTarget3 := __assign_2992;
+                __assign_2992
               ));
               let target = Obj.magic (!tempMaybeTyControlTarget3) in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
                 let typedBody = Obj.magic (buildStmt (Obj.magic body) (Obj.magic environment) typeResolver callResolver memberResolver) in (
                   ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
                   ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (TyControlScope.exit (Obj.magic controls) (Obj.magic target)) else ());
-                  let __assign_2981 = Obj.magic (let __call_arg_0_2982 = Obj.magic (TypedStmt.doWhile (Obj.magic typedBody) (Obj.magic (buildExpr (Obj.magic condition) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in let __call_arg_1_2983 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2982 __call_arg_1_2983) in (
-                    tempResult := __assign_2981;
-                    __assign_2981
+                  let __assign_2997 = Obj.magic (let __call_arg_0_2998 = Obj.magic (TypedStmt.doWhile (Obj.magic typedBody) (Obj.magic (buildExpr (Obj.magic condition) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in let __call_arg_1_2999 = Obj.magic target in TypedStmt.withControlTarget __call_arg_0_2998 __call_arg_1_2999) in (
+                    tempResult := __assign_2997;
+                    __assign_2997
                   )
                 )
               )
@@ -149133,72 +149208,72 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
           ignore _p3;
           ignore _p4;
           let scrutinee = Obj.magic _g in let patterns = Obj.magic _g1 in let bodies = Obj.magic _g2 in let typedScrutinee = Obj.magic (buildExpr (Obj.magic scrutinee) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let typedBodies = Obj.magic (HxArray.create ()) in let bindings = Obj.magic (HxArray.create ()) in let guards = Obj.magic (HxArray.create ()) in let extractors = Obj.magic (HxArray.create ()) in let extractorTypes = Obj.magic (HxArray.create ()) in let guarded = TypedSwitchGuards.has (Obj.magic patterns) in let tempNumber = ref (0 : int) in (
-            ignore (if patterns == Obj.magic (HxRuntime.hx_null) || bodies == Obj.magic (HxRuntime.hx_null) then let __assign_2984 = 0 in (
-              tempNumber := __assign_2984;
-              __assign_2984
-            ) else if HxArray.length patterns < HxArray.length bodies then let __assign_2985 = HxArray.length patterns in (
-              tempNumber := __assign_2985;
-              __assign_2985
-            ) else let __assign_2986 = HxArray.length bodies in (
-              tempNumber := __assign_2986;
-              __assign_2986
+            ignore (if patterns == Obj.magic (HxRuntime.hx_null) || bodies == Obj.magic (HxRuntime.hx_null) then let __assign_3000 = 0 in (
+              tempNumber := __assign_3000;
+              __assign_3000
+            ) else if HxArray.length patterns < HxArray.length bodies then let __assign_3001 = HxArray.length patterns in (
+              tempNumber := __assign_3001;
+              __assign_3001
+            ) else let __assign_3002 = HxArray.length bodies in (
+              tempNumber := __assign_3002;
+              __assign_3002
             ));
             let count = !tempNumber in let _g5 = ref 0 in let _g6 = count in (
-              ignore (while !_g5 < _g6 do ignore (let index = let __old_2987 = !_g5 in let __new_2988 = HxInt.add __old_2987 1 in (
-                ignore (_g5 := __new_2988);
-                __old_2987
+              ignore (while !_g5 < _g6 do ignore (let index = let __old_3003 = !_g5 in let __new_3004 = HxInt.add __old_3003 1 in (
+                ignore (_g5 := __new_3004);
+                __old_3003
               ) in (
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
-                let _g7 = ref 0 in let _g8 = Obj.magic (declarePatternBindings (Obj.magic environment) (Obj.magic (let __array_read_receiver_2989 = patterns in let __array_read_index_2990 = index in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2989) __array_read_index_2990))))) (Obj.magic typedScrutinee) typeResolver callResolver memberResolver (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic extractors) (Obj.magic extractorTypes)) in (
-                  ignore (while !_g7 < HxArray.length _g8 do ignore (let binding = Obj.magic (let __array_read_receiver_2991 = _g8 in let __array_read_index_2992 = !_g7 in HxArray.get (Obj.magic __array_read_receiver_2991) __array_read_index_2992) in (
-                    ignore (let __old_2993 = !_g7 in let __new_2994 = HxInt.add __old_2993 1 in (
-                      ignore (_g7 := __new_2994);
-                      __new_2994
+                let _g7 = ref 0 in let _g8 = Obj.magic (declarePatternBindings (Obj.magic environment) (Obj.magic (let __array_read_receiver_3005 = patterns in let __array_read_index_3006 = index in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3005) __array_read_index_3006))))) (Obj.magic typedScrutinee) typeResolver callResolver memberResolver (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic extractors) (Obj.magic extractorTypes)) in (
+                  ignore (while !_g7 < HxArray.length _g8 do ignore (let binding = Obj.magic (let __array_read_receiver_3007 = _g8 in let __array_read_index_3008 = !_g7 in HxArray.get (Obj.magic __array_read_receiver_3007) __array_read_index_3008) in (
+                    ignore (let __old_3009 = !_g7 in let __new_3010 = HxInt.add __old_3009 1 in (
+                      ignore (_g7 := __new_3010);
+                      __new_3010
                     ));
-                    let __array_receiver_2995 = Obj.magic bindings in let __array_arg_0_2996 = Obj.magic binding in HxArray.push __array_receiver_2995 __array_arg_0_2996
+                    let __array_receiver_3011 = Obj.magic bindings in let __array_arg_0_3012 = Obj.magic binding in HxArray.push __array_receiver_3011 __array_arg_0_3012
                   )) done);
-                  ignore (if guarded then ignore (let sourceGuard = TypedSwitchGuards.condition (Obj.magic (let __array_read_receiver_2997 = patterns in let __array_read_index_2998 = index in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_2997) __array_read_index_2998))))) in let tempTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                    ignore (if sourceGuard == Obj.magic (HxRuntime.hx_null) then let __assign_2999 = Obj.magic (TypedExpr.boolLiteral true (Obj.magic (TyType.fromHintText ("Bool" : string))) (Obj.magic storedPosition)) in (
-                      tempTypedExpr := __assign_2999;
-                      __assign_2999
-                    ) else let __assign_3000 = Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" sourceGuard)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (TyType.fromHintText ("Bool" : string))) (Obj.magic (HxRuntime.hx_null))) in (
-                      tempTypedExpr := __assign_3000;
-                      __assign_3000
+                  ignore (if guarded then ignore (let sourceGuard = TypedSwitchGuards.condition (Obj.magic (let __array_read_receiver_3013 = patterns in let __array_read_index_3014 = index in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3013) __array_read_index_3014))))) in let tempTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
+                    ignore (if sourceGuard == Obj.magic (HxRuntime.hx_null) then let __assign_3015 = Obj.magic (TypedExpr.boolLiteral true (Obj.magic (TyType.fromHintText ("Bool" : string))) (Obj.magic storedPosition)) in (
+                      tempTypedExpr := __assign_3015;
+                      __assign_3015
+                    ) else let __assign_3016 = Obj.magic (buildExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" sourceGuard)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (TyType.fromHintText ("Bool" : string))) (Obj.magic (HxRuntime.hx_null))) in (
+                      tempTypedExpr := __assign_3016;
+                      __assign_3016
                     ));
                     let guard = Obj.magic (!tempTypedExpr) in let tempTypedExpr1 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-                      ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic guard) ())) () then let __assign_3001 = Obj.magic guard in (
-                        tempTypedExpr1 := __assign_3001;
-                        __assign_3001
-                      ) else let __assign_3002 = Obj.magic (let __typed_function_3003 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3004 = Obj.magic guard in let __typed_argument_3005 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (let __callable_raw_3006 = Obj.repr __typed_function_3003 in if Obj.is_block __callable_raw_3006 && (Obj.tag __callable_raw_3006 = Obj.closure_tag || Obj.tag __callable_raw_3006 = Obj.infix_tag) then __typed_function_3003 else invalid_arg "Cannot call null") __typed_argument_3004 __typed_argument_3005) in (
-                        tempTypedExpr1 := __assign_3002;
-                        __assign_3002
+                      ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || TyType.isNoNormalCompletion (Obj.magic (TypedExpr.getType (Obj.magic guard) ())) () then let __assign_3017 = Obj.magic guard in (
+                        tempTypedExpr1 := __assign_3017;
+                        __assign_3017
+                      ) else let __assign_3018 = Obj.magic (let __typed_function_3019 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3020 = Obj.magic guard in let __typed_argument_3021 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (let __callable_raw_3022 = Obj.repr __typed_function_3019 in if Obj.is_block __callable_raw_3022 && (Obj.tag __callable_raw_3022 = Obj.closure_tag || Obj.tag __callable_raw_3022 = Obj.infix_tag) then __typed_function_3019 else invalid_arg "Cannot call null") __typed_argument_3020 __typed_argument_3021) in (
+                        tempTypedExpr1 := __assign_3018;
+                        __assign_3018
                       ));
-                      let __array_receiver_3007 = Obj.magic guards in let __array_arg_0_3008 = Obj.magic (!tempTypedExpr1) in HxArray.push __array_receiver_3007 __array_arg_0_3008
+                      let __array_receiver_3023 = Obj.magic guards in let __array_arg_0_3024 = Obj.magic (!tempTypedExpr1) in HxArray.push __array_receiver_3023 __array_arg_0_3024
                     )
                   )) else ());
-                  ignore (let __array_receiver_3009 = Obj.magic typedBodies in let __array_arg_0_3010 = Obj.magic (buildStmt (Obj.magic (let __array_read_receiver_3011 = bodies in let __array_read_index_3012 = index in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3011) __array_read_index_3012))))) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3009 __array_arg_0_3010);
+                  ignore (let __array_receiver_3025 = Obj.magic typedBodies in let __array_arg_0_3026 = Obj.magic (buildStmt (Obj.magic (let __array_read_receiver_3027 = bodies in let __array_read_index_3028 = index in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3027) __array_read_index_3028))))) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3025 __array_arg_0_3026);
                   if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ()
                 )
               )) done);
               let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern HxArray.t) in (
-                ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_3013 = Obj.magic (let __arr_3014 = HxArray.create () in __arr_3014) in (
-                  tempArray1 := __assign_3013;
-                  __assign_3013
-                ) else let __assign_3015 = Obj.magic (let __array_receiver_3016 = Obj.magic patterns in HxArray.copy __array_receiver_3016) in (
-                  tempArray1 := __assign_3015;
-                  __assign_3015
+                ignore (if patterns == Obj.magic (HxRuntime.hx_null) then let __assign_3029 = Obj.magic (let __arr_3030 = HxArray.create () in __arr_3030) in (
+                  tempArray1 := __assign_3029;
+                  __assign_3029
+                ) else let __assign_3031 = Obj.magic (let __array_receiver_3032 = Obj.magic patterns in HxArray.copy __array_receiver_3032) in (
+                  tempArray1 := __assign_3031;
+                  __assign_3031
                 ));
                 let tempMaybeTypedSwitchPatterns = ref (Obj.magic (HxRuntime.hx_null) : TypedSwitchPatterns.t) in (
-                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_3017 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                    tempMaybeTypedSwitchPatterns := __assign_3017;
-                    __assign_3017
-                  ) else let __assign_3018 = Obj.magic (Obj.magic (let __typed_function_3019 = (Obj.obj (HxAnon.get typeResolver "switchPatterns") : _ -> _ -> _ -> _ -> _) in let __typed_argument_3020 = Obj.magic (TypedExpr.getType (Obj.magic typedScrutinee) ()) in let __typed_argument_3021 = Obj.magic patterns in let __typed_argument_3022 = Obj.magic diagnosticPosition in let __typed_argument_3023 = lookupExtractorType (Obj.magic extractorTypes) in (let __callable_raw_3024 = Obj.repr __typed_function_3019 in if Obj.is_block __callable_raw_3024 && (Obj.tag __callable_raw_3024 = Obj.closure_tag || Obj.tag __callable_raw_3024 = Obj.infix_tag) then __typed_function_3019 else invalid_arg "Cannot call null") __typed_argument_3020 __typed_argument_3021 __typed_argument_3022 __typed_argument_3023)) in (
-                    tempMaybeTypedSwitchPatterns := __assign_3018;
-                    __assign_3018
+                  ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_3033 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeTypedSwitchPatterns := __assign_3033;
+                    __assign_3033
+                  ) else let __assign_3034 = Obj.magic (Obj.magic (let __typed_function_3035 = (Obj.obj (HxAnon.get typeResolver "switchPatterns") : _ -> _ -> _ -> _ -> _) in let __typed_argument_3036 = Obj.magic (TypedExpr.getType (Obj.magic typedScrutinee) ()) in let __typed_argument_3037 = Obj.magic patterns in let __typed_argument_3038 = Obj.magic diagnosticPosition in let __typed_argument_3039 = lookupExtractorType (Obj.magic extractorTypes) in (let __callable_raw_3040 = Obj.repr __typed_function_3035 in if Obj.is_block __callable_raw_3040 && (Obj.tag __callable_raw_3040 = Obj.closure_tag || Obj.tag __callable_raw_3040 = Obj.infix_tag) then __typed_function_3035 else invalid_arg "Cannot call null") __typed_argument_3036 __typed_argument_3037 __typed_argument_3038 __typed_argument_3039)) in (
+                    tempMaybeTypedSwitchPatterns := __assign_3034;
+                    __assign_3034
                   ));
-                  let __assign_3025 = Obj.magic (let __call_arg_0_3026 = Obj.magic (TypedStmt.switchStmt (Obj.magic typedScrutinee) (Obj.magic (!tempArray1)) (Obj.magic typedBodies) (Obj.magic storedPosition) (Obj.magic bindings) false (Obj.magic guards) (Obj.magic extractors)) in let __call_arg_1_3027 = Obj.magic (!tempMaybeTypedSwitchPatterns) in TypedStmt.withSwitchPatterns __call_arg_0_3026 __call_arg_1_3027) in (
-                    tempResult := __assign_3025;
-                    __assign_3025
+                  let __assign_3041 = Obj.magic (let __call_arg_0_3042 = Obj.magic (TypedStmt.switchStmt (Obj.magic typedScrutinee) (Obj.magic (!tempArray1)) (Obj.magic typedBodies) (Obj.magic storedPosition) (Obj.magic bindings) false (Obj.magic guards) (Obj.magic extractors)) in let __call_arg_1_3043 = Obj.magic (!tempMaybeTypedSwitchPatterns) in TypedStmt.withSwitchPatterns __call_arg_0_3042 __call_arg_1_3043) in (
+                    tempResult := __assign_3041;
+                    __assign_3041
                   )
                 )
               )
@@ -149219,31 +149294,31 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
             ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ()) else ());
             let typedTryBody = Obj.magic (buildStmt (Obj.magic body) (Obj.magic environment) typeResolver callResolver memberResolver) in (
               ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ());
-              ignore (if catches != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in while !_g3 < HxArray.length catches do ignore (let entry = let __array_read_receiver_3028 = catches in let __array_read_index_3029 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_3028) __array_read_index_3029 in (
-                ignore (let __old_3030 = !_g3 in let __new_3031 = HxInt.add __old_3030 1 in (
-                  ignore (_g3 := __new_3031);
-                  __new_3031
+              ignore (if catches != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in while !_g3 < HxArray.length catches do ignore (let entry = let __array_read_receiver_3044 = catches in let __array_read_index_3045 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_3044) __array_read_index_3045 in (
+                ignore (let __old_3046 = !_g3 in let __new_3047 = HxInt.add __old_3046 1 in (
+                  ignore (_g3 := __new_3047);
+                  __new_3047
                 ));
-                ignore (let __array_receiver_3032 = Obj.magic catchNames in let __array_arg_0_3033 = (Obj.obj (HxAnon.get entry "name") : string) in HxArray.push __array_receiver_3032 __array_arg_0_3033);
-                ignore (let __array_receiver_3034 = Obj.magic catchTypeHints in let __array_arg_0_3035 = (Obj.obj (HxAnon.get entry "typeHint") : string) in HxArray.push __array_receiver_3034 __array_arg_0_3035);
+                ignore (let __array_receiver_3048 = Obj.magic catchNames in let __array_arg_0_3049 = (Obj.obj (HxAnon.get entry "name") : string) in HxArray.push __array_receiver_3048 __array_arg_0_3049);
+                ignore (let __array_receiver_3050 = Obj.magic catchTypeHints in let __array_arg_0_3051 = (Obj.obj (HxAnon.get entry "typeHint") : string) in HxArray.push __array_receiver_3050 __array_arg_0_3051);
                 ignore (if environment != Obj.magic (HxRuntime.hx_null) then ignore ((
                   ignore (TyFunctionEnv.enterLexicalScope (Obj.magic environment) ());
-                  let __array_receiver_3036 = Obj.magic catchBindings in let __array_arg_0_3037 = Obj.magic (TySymbol.toBinding (Obj.magic (let __call_arg_0_3038 = Obj.magic environment in let __call_arg_1_3039 = (Obj.obj (HxAnon.get entry "name") : string) in let __call_arg_2_3040 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in let __call_arg_3_3041 = Obj.magic (TyLocalDeclarationKind.CatchVariable) in TyFunctionEnv.declareLocal __call_arg_0_3038 __call_arg_1_3039 __call_arg_2_3040 __call_arg_3_3041)) ()) in HxArray.push __array_receiver_3036 __array_arg_0_3037
+                  let __array_receiver_3052 = Obj.magic catchBindings in let __array_arg_0_3053 = Obj.magic (TySymbol.toBinding (Obj.magic (let __call_arg_0_3054 = Obj.magic environment in let __call_arg_1_3055 = (Obj.obj (HxAnon.get entry "name") : string) in let __call_arg_2_3056 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in let __call_arg_3_3057 = Obj.magic (TyLocalDeclarationKind.CatchVariable) in TyFunctionEnv.declareLocal __call_arg_0_3054 __call_arg_1_3055 __call_arg_2_3056 __call_arg_3_3057)) ()) in HxArray.push __array_receiver_3052 __array_arg_0_3053
                 )) else ());
-                ignore (let __array_receiver_3042 = Obj.magic catchBodies in let __array_arg_0_3043 = Obj.magic (buildStmt (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get entry "body")))) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3042 __array_arg_0_3043);
+                ignore (let __array_receiver_3058 = Obj.magic catchBodies in let __array_arg_0_3059 = Obj.magic (buildStmt (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get entry "body")))) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3058 __array_arg_0_3059);
                 if environment != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.exitLexicalScope (Obj.magic environment) ()) else ()
               )) done) else ());
               let uses = Obj.magic (HxArray.create ()) in (
-                ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in while !_g3 < HxArray.length catchBindings do ignore (let binding = Obj.magic (let __array_read_receiver_3044 = catchBindings in let __array_read_index_3045 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_3044) __array_read_index_3045) in (
-                  ignore (let __old_3046 = !_g3 in let __new_3047 = HxInt.add __old_3046 1 in (
-                    ignore (_g3 := __new_3047);
-                    __new_3047
+                ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in while !_g3 < HxArray.length catchBindings do ignore (let binding = Obj.magic (let __array_read_receiver_3060 = catchBindings in let __array_read_index_3061 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_3060) __array_read_index_3061) in (
+                  ignore (let __old_3062 = !_g3 in let __new_3063 = HxInt.add __old_3062 1 in (
+                    ignore (_g3 := __new_3063);
+                    __new_3063
                   ));
-                  let use = Obj.magic (let __typed_function_3048 = (Obj.obj (HxAnon.get typeResolver "catchUse") : _ -> _) in let __typed_argument_3049 = Obj.magic binding in (let __callable_raw_3050 = Obj.repr __typed_function_3048 in if Obj.is_block __callable_raw_3050 && (Obj.tag __callable_raw_3050 = Obj.closure_tag || Obj.tag __callable_raw_3050 = Obj.infix_tag) then __typed_function_3048 else invalid_arg "Cannot call null") __typed_argument_3049) in if use != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_3051 = Obj.magic uses in let __array_arg_0_3052 = Obj.magic use in HxArray.push __array_receiver_3051 __array_arg_0_3052) else ()
+                  let use = Obj.magic (let __typed_function_3064 = (Obj.obj (HxAnon.get typeResolver "catchUse") : _ -> _) in let __typed_argument_3065 = Obj.magic binding in (let __callable_raw_3066 = Obj.repr __typed_function_3064 in if Obj.is_block __callable_raw_3066 && (Obj.tag __callable_raw_3066 = Obj.closure_tag || Obj.tag __callable_raw_3066 = Obj.infix_tag) then __typed_function_3064 else invalid_arg "Cannot call null") __typed_argument_3065) in if use != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_3067 = Obj.magic uses in let __array_arg_0_3068 = Obj.magic use in HxArray.push __array_receiver_3067 __array_arg_0_3068) else ()
                 )) done) else ());
-                let __assign_3053 = Obj.magic (let __call_arg_0_3054 = Obj.magic (TypedStmt.tryStmt (Obj.magic typedTryBody) (Obj.magic catchNames) (Obj.magic catchTypeHints) (Obj.magic catchBodies) (Obj.magic storedPosition) (Obj.magic catchBindings)) in let __call_arg_1_3055 = Obj.magic uses in TypedStmt.withCatchUses __call_arg_0_3054 __call_arg_1_3055) in (
-                  tempResult := __assign_3053;
-                  __assign_3053
+                let __assign_3069 = Obj.magic (let __call_arg_0_3070 = Obj.magic (TypedStmt.tryStmt (Obj.magic typedTryBody) (Obj.magic catchNames) (Obj.magic catchTypeHints) (Obj.magic catchBodies) (Obj.magic storedPosition) (Obj.magic catchBindings)) in let __call_arg_1_3071 = Obj.magic uses in TypedStmt.withCatchUses __call_arg_0_3070 __call_arg_1_3071) in (
+                  tempResult := __assign_3069;
+                  __assign_3069
                 )
               )
             )
@@ -149252,79 +149327,79 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
         | HxStmt.SBreak _p0 -> (
           ignore _p0;
           let tempTyControlTarget = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3056 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempTyControlTarget := __assign_3056;
-              __assign_3056
-            ) else let __assign_3057 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
-              tempTyControlTarget := __assign_3057;
-              __assign_3057
+            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3072 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempTyControlTarget := __assign_3072;
+              __assign_3072
+            ) else let __assign_3073 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
+              tempTyControlTarget := __assign_3073;
+              __assign_3073
             ));
-            let __assign_3058 = Obj.magic (let __call_arg_0_3059 = Obj.magic (TypedStmt.breakStmt (Obj.magic storedPosition)) in let __call_arg_1_3060 = Obj.magic (!tempTyControlTarget) in TypedStmt.withControlTarget __call_arg_0_3059 __call_arg_1_3060) in (
-              tempResult := __assign_3058;
-              __assign_3058
+            let __assign_3074 = Obj.magic (let __call_arg_0_3075 = Obj.magic (TypedStmt.breakStmt (Obj.magic storedPosition)) in let __call_arg_1_3076 = Obj.magic (!tempTyControlTarget) in TypedStmt.withControlTarget __call_arg_0_3075 __call_arg_1_3076) in (
+              tempResult := __assign_3074;
+              __assign_3074
             )
           )
         )
         | HxStmt.SContinue _p0 -> (
           ignore _p0;
           let tempTyControlTarget1 = ref (Obj.magic (HxRuntime.hx_null) : TyControlTarget.t) in (
-            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3061 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempTyControlTarget1 := __assign_3061;
-              __assign_3061
-            ) else let __assign_3062 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
-              tempTyControlTarget1 := __assign_3062;
-              __assign_3062
+            ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3077 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempTyControlTarget1 := __assign_3077;
+              __assign_3077
+            ) else let __assign_3078 = Obj.magic (TyControlScope.loopTarget (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic environment) ())) ()) in (
+              tempTyControlTarget1 := __assign_3078;
+              __assign_3078
             ));
-            let __assign_3063 = Obj.magic (let __call_arg_0_3064 = Obj.magic (TypedStmt.continueStmt (Obj.magic storedPosition)) in let __call_arg_1_3065 = Obj.magic (!tempTyControlTarget1) in TypedStmt.withControlTarget __call_arg_0_3064 __call_arg_1_3065) in (
-              tempResult := __assign_3063;
-              __assign_3063
+            let __assign_3079 = Obj.magic (let __call_arg_0_3080 = Obj.magic (TypedStmt.continueStmt (Obj.magic storedPosition)) in let __call_arg_1_3081 = Obj.magic (!tempTyControlTarget1) in TypedStmt.withControlTarget __call_arg_0_3080 __call_arg_1_3081) in (
+              tempResult := __assign_3079;
+              __assign_3079
             )
           )
         )
         | HxStmt.SThrow (_p0, _p1) -> let _g = Obj.magic _p0 in (
           ignore _p1;
-          let expression = Obj.magic _g in let __assign_3066 = Obj.magic (TypedStmt.throwStmt (Obj.magic (buildExpr (Obj.magic expression) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in (
-            tempResult := __assign_3066;
-            __assign_3066
+          let expression = Obj.magic _g in let __assign_3082 = Obj.magic (TypedStmt.throwStmt (Obj.magic (buildExpr (Obj.magic expression) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in (
+            tempResult := __assign_3082;
+            __assign_3082
           )
         )
         | HxStmt.SReturnVoid _p0 -> (
           ignore _p0;
-          let __assign_3067 = Obj.magic (TypedStmt.returnVoid (Obj.magic storedPosition)) in (
-            tempResult := __assign_3067;
-            __assign_3067
+          let __assign_3083 = Obj.magic (TypedStmt.returnVoid (Obj.magic storedPosition)) in (
+            tempResult := __assign_3083;
+            __assign_3083
           )
         )
         | HxStmt.SReturn (_p0, _p1) -> let _g = Obj.magic _p0 in (
           ignore _p1;
           let expression = Obj.magic _g in let tempMaybeTyType4 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-            ignore (if environment == Obj.magic (HxRuntime.hx_null) || TyType.isUnknown (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ())) () then let __assign_3068 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyType4 := __assign_3068;
-              __assign_3068
-            ) else let __assign_3069 = Obj.magic (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ())) in (
-              tempMaybeTyType4 := __assign_3069;
-              __assign_3069
+            ignore (if environment == Obj.magic (HxRuntime.hx_null) || TyType.isUnknown (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ())) () then let __assign_3084 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyType4 := __assign_3084;
+              __assign_3084
+            ) else let __assign_3085 = Obj.magic (Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ())) in (
+              tempMaybeTyType4 := __assign_3085;
+              __assign_3085
             ));
             let expected = Obj.magic (!tempMaybeTyType4) in let value = Obj.magic (buildExpr (Obj.magic expression) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic expected) (Obj.magic (HxRuntime.hx_null))) in let tempTypedExpr2 = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-              ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || expected == Obj.magic (HxRuntime.hx_null) then let __assign_3070 = Obj.magic value in (
-                tempTypedExpr2 := __assign_3070;
-                __assign_3070
-              ) else let __assign_3071 = Obj.magic (let __typed_function_3072 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3073 = Obj.magic value in let __typed_argument_3074 = Obj.magic expected in (let __callable_raw_3075 = Obj.repr __typed_function_3072 in if Obj.is_block __callable_raw_3075 && (Obj.tag __callable_raw_3075 = Obj.closure_tag || Obj.tag __callable_raw_3075 = Obj.infix_tag) then __typed_function_3072 else invalid_arg "Cannot call null") __typed_argument_3073 __typed_argument_3074) in (
-                tempTypedExpr2 := __assign_3071;
-                __assign_3071
+              ignore (if typeResolver == Obj.magic (HxRuntime.hx_null) || expected == Obj.magic (HxRuntime.hx_null) then let __assign_3086 = Obj.magic value in (
+                tempTypedExpr2 := __assign_3086;
+                __assign_3086
+              ) else let __assign_3087 = Obj.magic (let __typed_function_3088 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3089 = Obj.magic value in let __typed_argument_3090 = Obj.magic expected in (let __callable_raw_3091 = Obj.repr __typed_function_3088 in if Obj.is_block __callable_raw_3091 && (Obj.tag __callable_raw_3091 = Obj.closure_tag || Obj.tag __callable_raw_3091 = Obj.infix_tag) then __typed_function_3088 else invalid_arg "Cannot call null") __typed_argument_3089 __typed_argument_3090) in (
+                tempTypedExpr2 := __assign_3087;
+                __assign_3087
               ));
-              let __assign_3076 = Obj.magic (TypedStmt.returnValue (Obj.magic (!tempTypedExpr2)) (Obj.magic storedPosition)) in (
-                tempResult := __assign_3076;
-                __assign_3076
+              let __assign_3092 = Obj.magic (TypedStmt.returnValue (Obj.magic (!tempTypedExpr2)) (Obj.magic storedPosition)) in (
+                tempResult := __assign_3092;
+                __assign_3092
               )
             )
           )
         )
         | HxStmt.SExpr (_p0, _p1) -> let _g = Obj.magic _p0 in (
           ignore _p1;
-          let expression = Obj.magic _g in let __assign_3077 = Obj.magic (TypedStmt.expressionStmt (Obj.magic (buildExpr (Obj.magic expression) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in (
-            tempResult := __assign_3077;
-            __assign_3077
+          let expression = Obj.magic _g in let __assign_3093 = Obj.magic (TypedStmt.expressionStmt (Obj.magic (buildExpr (Obj.magic expression) (Obj.magic storedPosition) (Obj.magic diagnosticPosition) (Obj.magic environment) typeResolver callResolver memberResolver (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic storedPosition)) in (
+            tempResult := __assign_3093;
+            __assign_3093
           )
         )
         | HxStmt.STargetScope (_p0, _p1, _p2) -> (
@@ -149338,72 +149413,72 @@ let rec buildStmt = fun statement environment typeResolver callResolver memberRe
   )
 )
 and buildStatements = fun statements environment typeResolver callResolver memberResolver -> (try (
-  ignore (if statements == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_3078 = HxArray.create () in __arr_3078))) else ());
-  let _g = Obj.magic (let __arr_3079 = HxArray.create () in __arr_3079) in let _g1 = ref 0 in (
-    ignore (while !_g1 < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_3080 = statements in let __array_read_index_3081 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3080) __array_read_index_3081)))) in (
-      ignore (let __old_3082 = !_g1 in let __new_3083 = HxInt.add __old_3082 1 in (
-        ignore (_g1 := __new_3083);
-        __new_3083
+  ignore (if statements == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_3094 = HxArray.create () in __arr_3094))) else ());
+  let _g = Obj.magic (let __arr_3095 = HxArray.create () in __arr_3095) in let _g1 = ref 0 in (
+    ignore (while !_g1 < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_3096 = statements in let __array_read_index_3097 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_3096) __array_read_index_3097)))) in (
+      ignore (let __old_3098 = !_g1 in let __new_3099 = HxInt.add __old_3098 1 in (
+        ignore (_g1 := __new_3099);
+        __new_3099
       ));
-      let __array_receiver_3084 = Obj.magic _g in let __array_arg_0_3085 = Obj.magic (buildStmt (Obj.magic statement) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3084 __array_arg_0_3085
+      let __array_receiver_3100 = Obj.magic _g in let __array_arg_0_3101 = Obj.magic (buildStmt (Obj.magic statement) (Obj.magic environment) typeResolver callResolver memberResolver) in HxArray.push __array_receiver_3100 __array_arg_0_3101
     )) done);
     _g
   )
 ) with
-  | HxRuntime.Hx_return __ret_3086 -> (Obj.obj __ret_3086 : TypedStmt.t HxArray.t) : TypedStmt.t HxArray.t)
+  | HxRuntime.Hx_return __ret_3102 -> (Obj.obj __ret_3102 : TypedStmt.t HxArray.t) : TypedStmt.t HxArray.t)
 
 let buildFunction = fun ownerName sourceOrdinal declaration semanticDeclaration environment typeResolver callResolver memberResolver -> let sourceBody = Obj.magic (HxFunctionDecl.getBody (Obj.magic declaration)) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : HxStmt.hxstmt HxArray.t) in (
-  ignore (if environment == Obj.magic (HxRuntime.hx_null) || typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_3087 = Obj.magic (expandStructuralStatements (Obj.magic sourceBody)) in (
-    tempArray := __assign_3087;
-    __assign_3087
-  ) else let __assign_3088 = Obj.magic (TyFunctionEnv.functionBodyForReplay (Obj.magic environment) (Obj.magic declaration)) in (
-    tempArray := __assign_3088;
-    __assign_3088
+  ignore (if environment == Obj.magic (HxRuntime.hx_null) || typeResolver == Obj.magic (HxRuntime.hx_null) then let __assign_3103 = Obj.magic (expandStructuralStatements (Obj.magic sourceBody)) in (
+    tempArray := __assign_3103;
+    __assign_3103
+  ) else let __assign_3104 = Obj.magic (TyFunctionEnv.functionBodyForReplay (Obj.magic environment) (Obj.magic declaration)) in (
+    tempArray := __assign_3104;
+    __assign_3104
   ));
   let semanticBody = Obj.magic (!tempArray) in let tempMaybeTyFunctionEnv = ref (Obj.magic (HxRuntime.hx_null) : TyFunctionEnv.t) in (
-    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3089 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTyFunctionEnv := __assign_3089;
-      __assign_3089
-    ) else let __assign_3090 = Obj.magic (Obj.magic (TyFunctionEnv.createBodyReplay (Obj.magic environment) (Obj.magic (HxRuntime.hx_null)))) in (
-      tempMaybeTyFunctionEnv := __assign_3090;
-      __assign_3090
+    ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3105 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTyFunctionEnv := __assign_3105;
+      __assign_3105
+    ) else let __assign_3106 = Obj.magic (Obj.magic (TyFunctionEnv.createBodyReplay (Obj.magic environment) (Obj.magic (HxRuntime.hx_null)))) in (
+      tempMaybeTyFunctionEnv := __assign_3106;
+      __assign_3106
     ));
     let lexicalReplay = Obj.magic (!tempMaybeTyFunctionEnv) in let defaults = Obj.magic (HxArray.create ()) in let arguments = Obj.magic (HxFunctionDecl.getArgs (Obj.magic declaration)) in let _g = ref 0 in let _g1 = HxArray.length arguments in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_3091 = !_g in let __new_3092 = HxInt.add __old_3091 1 in (
-        ignore (_g := __new_3092);
-        __old_3091
-      ) in let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic (let __array_read_receiver_3093 = arguments in let __array_read_index_3094 = index in HxArray.get (Obj.magic __array_read_receiver_3093) __array_read_index_3094))) in match _g2 with
+      ignore (while !_g < _g1 do ignore (let index = let __old_3107 = !_g in let __new_3108 = HxInt.add __old_3107 1 in (
+        ignore (_g := __new_3108);
+        __old_3107
+      ) in let _g2 = Obj.magic (HxFunctionArg.getDefaultValue (Obj.magic (let __array_read_receiver_3109 = arguments in let __array_read_index_3110 = index in HxArray.get (Obj.magic __array_read_receiver_3109) __array_read_index_3110))) in match _g2 with
         | HxDefaultValue.NoDefault -> ignore ()
         | HxDefaultValue.Default _p0 -> ignore (let _g3 = Obj.magic _p0 in let expression = Obj.magic _g3 in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3095 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-            tempMaybeTyType := __assign_3095;
-            __assign_3095
-          ) else let __assign_3096 = Obj.magic (Obj.magic (TySymbol.getType (Obj.magic (let __array_read_receiver_3097 = TyFunctionEnv.getParams (Obj.magic environment) () in let __array_read_index_3098 = index in HxArray.get (Obj.magic __array_read_receiver_3097) __array_read_index_3098)) ())) in (
-            tempMaybeTyType := __assign_3096;
-            __assign_3096
+          ignore (if environment == Obj.magic (HxRuntime.hx_null) then let __assign_3111 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+            tempMaybeTyType := __assign_3111;
+            __assign_3111
+          ) else let __assign_3112 = Obj.magic (Obj.magic (TySymbol.getType (Obj.magic (let __array_read_receiver_3113 = TyFunctionEnv.getParams (Obj.magic environment) () in let __array_read_index_3114 = index in HxArray.get (Obj.magic __array_read_receiver_3113) __array_read_index_3114)) ())) in (
+            tempMaybeTyType := __assign_3112;
+            __assign_3112
           ));
           let expected = Obj.magic (!tempMaybeTyType) in let value = ref (Obj.magic (buildExpression (Obj.magic expression) (Obj.magic (HxFunctionDecl.getPos (Obj.magic declaration))) (Obj.magic lexicalReplay) typeResolver callResolver memberResolver (Obj.magic expected))) in (
-            ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) && expected != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_3099 = Obj.magic (let __typed_function_3100 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3101 = Obj.magic (!value) in let __typed_argument_3102 = Obj.magic expected in (let __callable_raw_3103 = Obj.repr __typed_function_3100 in if Obj.is_block __callable_raw_3103 && (Obj.tag __callable_raw_3103 = Obj.closure_tag || Obj.tag __callable_raw_3103 = Obj.infix_tag) then __typed_function_3100 else invalid_arg "Cannot call null") __typed_argument_3101 __typed_argument_3102) in (
-              value := __assign_3099;
-              __assign_3099
+            ignore (if typeResolver != Obj.magic (HxRuntime.hx_null) && expected != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_3115 = Obj.magic (let __typed_function_3116 = (Obj.obj (HxAnon.get typeResolver "convertValue") : _ -> _ -> _) in let __typed_argument_3117 = Obj.magic (!value) in let __typed_argument_3118 = Obj.magic expected in (let __callable_raw_3119 = Obj.repr __typed_function_3116 in if Obj.is_block __callable_raw_3119 && (Obj.tag __callable_raw_3119 = Obj.closure_tag || Obj.tag __callable_raw_3119 = Obj.infix_tag) then __typed_function_3116 else invalid_arg "Cannot call null") __typed_argument_3117 __typed_argument_3118) in (
+              value := __assign_3115;
+              __assign_3115
             )) else ());
-            let __array_receiver_3104 = Obj.magic defaults in let __array_arg_0_3105 = Obj.magic (TypedFunctionDefault.create index (Obj.magic (!value))) in HxArray.push __array_receiver_3104 __array_arg_0_3105
+            let __array_receiver_3120 = Obj.magic defaults in let __array_arg_0_3121 = Obj.magic (TypedFunctionDefault.create index (Obj.magic (!value))) in HxArray.push __array_receiver_3120 __array_arg_0_3121
           )
         ))) done);
       let tempMaybeTyControlScope = ref (Obj.magic (HxRuntime.hx_null) : TyControlScope.t) in (
-        ignore (if lexicalReplay == Obj.magic (HxRuntime.hx_null) || TyFunctionEnv.getRootControlTarget (Obj.magic lexicalReplay) () == Obj.magic (HxRuntime.hx_null) then let __assign_3106 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempMaybeTyControlScope := __assign_3106;
-          __assign_3106
-        ) else let __assign_3107 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic lexicalReplay) ())) in (
-          tempMaybeTyControlScope := __assign_3107;
-          __assign_3107
+        ignore (if lexicalReplay == Obj.magic (HxRuntime.hx_null) || TyFunctionEnv.getRootControlTarget (Obj.magic lexicalReplay) () == Obj.magic (HxRuntime.hx_null) then let __assign_3122 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempMaybeTyControlScope := __assign_3122;
+          __assign_3122
+        ) else let __assign_3123 = Obj.magic (Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic lexicalReplay) ())) in (
+          tempMaybeTyControlScope := __assign_3123;
+          __assign_3123
         ));
         let controls = Obj.magic (!tempMaybeTyControlScope) in (
-          ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_3108 = Obj.magic controls in let __call_arg_1_3109 = Obj.magic (TyControlScope.getRoot (Obj.magic controls) ()) in let __call_arg_2_3110 = Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ()) in TyControlScope.beginReturns __call_arg_0_3108 __call_arg_1_3109 __call_arg_2_3110) else ());
+          ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_3124 = Obj.magic controls in let __call_arg_1_3125 = Obj.magic (TyControlScope.getRoot (Obj.magic controls) ()) in let __call_arg_2_3126 = Obj.magic (TyFunctionEnv.getReturnType (Obj.magic environment) ()) in TyControlScope.beginReturns __call_arg_0_3124 __call_arg_1_3125 __call_arg_2_3126) else ());
           let typedStatements = Obj.magic (buildStatements (Obj.magic semanticBody) (Obj.magic lexicalReplay) typeResolver callResolver memberResolver) in (
-            ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_3111 = Obj.magic controls in let __call_arg_1_3112 = Obj.magic (TyControlScope.getRoot (Obj.magic controls) ()) in TyControlScope.finishReturns __call_arg_0_3111 __call_arg_1_3112) else ());
+            ignore (if controls != Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_3127 = Obj.magic controls in let __call_arg_1_3128 = Obj.magic (TyControlScope.getRoot (Obj.magic controls) ()) in TyControlScope.finishReturns __call_arg_0_3127 __call_arg_1_3128) else ());
             ignore (if lexicalReplay != Obj.magic (HxRuntime.hx_null) then ignore (TyFunctionEnv.assertReplayComplete (Obj.magic lexicalReplay) ()) else ());
-            let typedBody = Obj.magic (let __ctor_arg_0_3113 = Obj.magic typedStatements in let __ctor_arg_1_3114 = (TypedBodyFingerprint.forStatements (Obj.magic sourceBody) : string) in TypedFunctionBody.create __ctor_arg_0_3113 __ctor_arg_1_3114) in TypedFunction.create (ownerName : string) sourceOrdinal (Obj.magic declaration) (Obj.magic semanticDeclaration) (Obj.magic environment) (Obj.magic typedBody) (Obj.magic defaults) (Obj.magic (HxRuntime.hx_null))
+            let typedBody = Obj.magic (let __ctor_arg_0_3129 = Obj.magic typedStatements in let __ctor_arg_1_3130 = (TypedBodyFingerprint.forStatements (Obj.magic sourceBody) : string) in TypedFunctionBody.create __ctor_arg_0_3129 __ctor_arg_1_3130) in TypedFunction.create (ownerName : string) sourceOrdinal (Obj.magic declaration) (Obj.magic semanticDeclaration) (Obj.magic environment) (Obj.magic typedBody) (Obj.magic defaults) (Obj.magic (HxRuntime.hx_null))
           )
         )
       )
@@ -149414,41 +149489,41 @@ let buildFunction = fun ownerName sourceOrdinal declaration semanticDeclaration 
 let buildFallbackModule = fun parsed environment -> (try let out = Obj.magic (HxArray.create ()) in (
   ignore (if parsed == Obj.magic (HxRuntime.hx_null) || ParsedModule.getDecl (Obj.magic parsed) () == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
   let moduleDeclaration = Obj.magic (ParsedModule.getDecl (Obj.magic parsed) ()) in let mainClass = Obj.magic (HxModuleDecl.getMainClass (Obj.magic moduleDeclaration)) in let _g = ref 0 in let _g1 = Obj.magic (HxModuleDecl.getClasses (Obj.magic moduleDeclaration)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let classDeclaration = Obj.magic (let __array_read_receiver_3115 = _g1 in let __array_read_index_3116 = !_g in HxArray.get (Obj.magic __array_read_receiver_3115) __array_read_index_3116) in (
-      ignore (let __old_3117 = !_g in let __new_3118 = HxInt.add __old_3117 1 in (
-        ignore (_g := __new_3118);
-        __new_3118
+    ignore (while !_g < HxArray.length _g1 do ignore (let classDeclaration = Obj.magic (let __array_read_receiver_3131 = _g1 in let __array_read_index_3132 = !_g in HxArray.get (Obj.magic __array_read_receiver_3131) __array_read_index_3132) in (
+      ignore (let __old_3133 = !_g in let __new_3134 = HxInt.add __old_3133 1 in (
+        ignore (_g := __new_3134);
+        __new_3134
       ));
       let functions = Obj.magic (HxArray.create ()) in let sourceFunctions = Obj.magic (HxClassDecl.getFunctions (Obj.magic classDeclaration)) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyFunctionEnv.t HxArray.t) in (
-        ignore (if Obj.repr classDeclaration == Obj.repr mainClass && environment != Obj.magic (HxRuntime.hx_null) && TyModuleEnv.getMainClass (Obj.magic environment) () != Obj.magic (HxRuntime.hx_null) then let __assign_3119 = Obj.magic (TyClassEnv.getFunctions (Obj.magic (TyModuleEnv.getMainClass (Obj.magic environment) ())) ()) in (
-          tempArray := __assign_3119;
-          __assign_3119
-        ) else let __assign_3120 = Obj.magic (let __arr_3121 = HxArray.create () in __arr_3121) in (
-          tempArray := __assign_3120;
-          __assign_3120
+        ignore (if Obj.repr classDeclaration == Obj.repr mainClass && environment != Obj.magic (HxRuntime.hx_null) && TyModuleEnv.getMainClass (Obj.magic environment) () != Obj.magic (HxRuntime.hx_null) then let __assign_3135 = Obj.magic (TyClassEnv.getFunctions (Obj.magic (TyModuleEnv.getMainClass (Obj.magic environment) ())) ()) in (
+          tempArray := __assign_3135;
+          __assign_3135
+        ) else let __assign_3136 = Obj.magic (let __arr_3137 = HxArray.create () in __arr_3137) in (
+          tempArray := __assign_3136;
+          __assign_3136
         ));
         let envFunctions = Obj.magic (!tempArray) in let _g2 = ref 0 in let _g3 = HxArray.length sourceFunctions in (
-          ignore (while !_g2 < _g3 do ignore (let index = let __old_3122 = !_g2 in let __new_3123 = HxInt.add __old_3122 1 in (
-            ignore (_g2 := __new_3123);
-            __old_3122
+          ignore (while !_g2 < _g3 do ignore (let index = let __old_3138 = !_g2 in let __new_3139 = HxInt.add __old_3138 1 in (
+            ignore (_g2 := __new_3139);
+            __old_3138
           ) in let tempMaybeTyFunctionEnv = ref (Obj.magic (HxRuntime.hx_null) : TyFunctionEnv.t) in (
-            ignore (if index < HxArray.length envFunctions then let __assign_3124 = Obj.magic (Obj.magic (let __array_read_receiver_3125 = envFunctions in let __array_read_index_3126 = index in HxArray.get (Obj.magic __array_read_receiver_3125) __array_read_index_3126)) in (
-              tempMaybeTyFunctionEnv := __assign_3124;
-              __assign_3124
-            ) else let __assign_3127 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyFunctionEnv := __assign_3127;
-              __assign_3127
+            ignore (if index < HxArray.length envFunctions then let __assign_3140 = Obj.magic (Obj.magic (let __array_read_receiver_3141 = envFunctions in let __array_read_index_3142 = index in HxArray.get (Obj.magic __array_read_receiver_3141) __array_read_index_3142)) in (
+              tempMaybeTyFunctionEnv := __assign_3140;
+              __assign_3140
+            ) else let __assign_3143 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyFunctionEnv := __assign_3143;
+              __assign_3143
             ));
-            let functionEnvironment = Obj.magic (!tempMaybeTyFunctionEnv) in let __array_receiver_3128 = Obj.magic functions in let __array_arg_0_3129 = Obj.magic (buildFunction (HxClassDecl.getName (Obj.magic classDeclaration) : string) index (Obj.magic (let __array_read_receiver_3130 = sourceFunctions in let __array_read_index_3131 = index in HxArray.get (Obj.magic __array_read_receiver_3130) __array_read_index_3131)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic functionEnvironment) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_3128 __array_arg_0_3129
+            let functionEnvironment = Obj.magic (!tempMaybeTyFunctionEnv) in let __array_receiver_3144 = Obj.magic functions in let __array_arg_0_3145 = Obj.magic (buildFunction (HxClassDecl.getName (Obj.magic classDeclaration) : string) index (Obj.magic (let __array_read_receiver_3146 = sourceFunctions in let __array_read_index_3147 = index in HxArray.get (Obj.magic __array_read_receiver_3146) __array_read_index_3147)) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic functionEnvironment) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_3144 __array_arg_0_3145
           )) done);
-          let __array_receiver_3132 = Obj.magic out in let __array_arg_0_3133 = Obj.magic (TypedClass.create (Obj.magic classDeclaration) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic functions) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_3132 __array_arg_0_3133
+          let __array_receiver_3148 = Obj.magic out in let __array_arg_0_3149 = Obj.magic (TypedClass.create (Obj.magic classDeclaration) (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic functions) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_3148 __array_arg_0_3149
         )
       )
     )) done);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_3134 -> (Obj.obj __ret_3134 : TypedClass.t HxArray.t) : TypedClass.t HxArray.t)
+  | HxRuntime.Hx_return __ret_3150 -> (Obj.obj __ret_3150 : TypedClass.t HxArray.t) : TypedClass.t HxArray.t)
 end
 and TypedBodyFingerprint : sig
 type t = { __hx_type : Obj.t }
