@@ -425,12 +425,17 @@ class M14MacroContextCallSiteTest {
 			"\t\tvar s:String = Macros.pick(\"varTyped\");",
 			"\t\tvar n:Null<Int> = Macros.pick(\"varNullInt\");",
 			"\t\tvar u = Macros.pick(\"varUntyped\");",
+			"\t\tvar dyn:Dynamic = Macros.pick(\"varDynamic\");",
+			"\t\tvar dynStr:Dynamic<String> = Macros.pick(\"varDynamicString\");",
 			"\t\tMacros.pick(\"stmt\");",
 			"\t\tvar c = (Macros.pick(\"checkType\") : Int);",
 			"\t\tvar nested:String = wrap(Macros.pick(\"nestedArg\"));",
 			"\t\tvar closure = function() { return Macros.pick(\"innerReturn\"); };",
 			"\t\tvar future:NotDefinedYet = Macros.pick(\"unresolvedHint\");",
 			"\t\treturn Macros.pick(\"retBool\");",
+			"\t}",
+			"\tpublic function genericMethod<T>():Void {",
+			"\t\tvar g:T = Macros.pick(\"varMethodParam\");",
 			"\t}",
 			"}"
 		].join("\n");
@@ -473,11 +478,14 @@ class M14MacroContextCallSiteTest {
 		};
 
 		final expanded = ExprMacroExpander.expandResolvedModules([resolved], session, [], {index: index, loader: loader});
-		require(expanded.expandedCount == 10, "expected 10 expanded calls, got " + expanded.expandedCount);
+		require(expanded.expandedCount == 13, "expected 13 expanded calls, got " + expanded.expandedCount);
 		require(seen.get("field") == "Caller<K>|Float", "field: " + seen.get("field"));
 		require(seen.get("varTyped") == "Caller<K>|String", "varTyped: " + seen.get("varTyped"));
 		require(seen.get("varNullInt") == "Caller<K>|Null<Int>", "varNullInt: " + seen.get("varNullInt"));
-		require(seen.get("varUntyped") == "Caller<K>|null", "varUntyped: " + seen.get("varUntyped"));
+		require(seen.get("varUntyped") == "Caller<K>|Unknown<0>", "varUntyped: " + seen.get("varUntyped"));
+		require(seen.get("varDynamic") == "Caller<K>|Dynamic", "varDynamic: " + seen.get("varDynamic"));
+		require(seen.get("varDynamicString") == "Caller<K>|Dynamic<String>", "varDynamicString: " + seen.get("varDynamicString"));
+		require(seen.get("varMethodParam") == "Caller<K>|genericMethod.T", "varMethodParam: " + seen.get("varMethodParam"));
 		require(seen.get("stmt") == "Caller<K>|null", "stmt: " + seen.get("stmt"));
 		require(seen.get("checkType") == "Caller<K>|Int", "checkType: " + seen.get("checkType"));
 		require(seen.get("nestedArg") == "Caller<K>|null", "nestedArg must not inherit outer var type: " + seen.get("nestedArg"));

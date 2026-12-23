@@ -61,7 +61,16 @@ class MacroTypeText {
 			return structure(type);
 		if (type.isTypeParameter()) {
 			final parameter = type.getTypeParameterIdentity();
-			return parameter == null ? type.getDisplay() : parameter.getName();
+			if (parameter == null)
+				return type.getDisplay();
+			final scope = parameter.getScopeIdentity();
+			if (StringTools.startsWith(scope, "method:")) {
+				final parts = scope.substr("method:".length).split("#");
+				final methodName = parts.length > 2 ? parts[2] : "";
+				if (methodName.length > 0)
+					return methodName + "." + parameter.getName();
+			}
+			return parameter.getName();
 		}
 		if (type.isConstExpr())
 			return type.getConstExprLiteral();
