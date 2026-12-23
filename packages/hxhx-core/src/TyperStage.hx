@@ -4233,6 +4233,9 @@ class TyperStage {
 	}
 
 	static function acceptsNullCoalesceFallbackContext(expr:HxExpr, leftContext:TyType, ctx:TyperContext):Bool {
+		if (TyperContext.expectedEnumOwner(ctx.getIndex(), leftContext) != null
+			|| TyperContext.expectedEnumAbstract(ctx.getIndex(), leftContext) != null)
+			return true;
 		var current = expr;
 		while (true)
 			switch current {
@@ -4244,8 +4247,6 @@ class TyperStage {
 		return switch current {
 			case EArrayDecl(_) | ELambda(_, _, _) | ESourceFunction(_, _, _, _) | EAnon(_, _) | ENull:
 				true;
-			case EIdent(_) | EEnumValue(_) | ECall(EIdent(_) | EEnumValue(_), _):
-				TyperContext.expectedEnumOwner(ctx.getIndex(), leftContext) != null;
 			case _:
 				false;
 		};
