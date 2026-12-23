@@ -106131,6 +106131,7 @@ val isSealed : t -> unit -> bool
 val solverRevision : t -> unit -> int
 val noteLocalBindingChange : t -> unit -> unit
 val notePendingFieldInput : t -> unit -> unit
+val liftOmittedParameterTerm : t -> TyType.t -> TyInferenceTerm.tyinferenceterm
 val registerOmittedParameter : t -> TySymbol.t -> unit
 val registerSourceParameter : t -> TySymbol.t -> bool -> unit
 val fork : t -> unit -> t
@@ -106158,7 +106159,7 @@ val bindReplayLocalGenericScheme : t -> TySymbol.t -> Obj.t -> unit
 val localGenericScheme : t -> TySymbol.t -> TyLocalGenericScheme.t
 val recordLocalGenericCall : t -> HxExpr.hxexpr -> TyType.t -> unit
 val localGenericCallType : t -> HxExpr.hxexpr -> TyType.t
-val instantiate : t -> TyType.t -> TyTypeParameterId.t HxArray.t -> (TyTypeParameterId.t -> TyInferenceTerm.tyinferenceterm) -> TyInferenceTerm.tyinferenceterm
+val instantiate : t -> TyType.t -> TyTypeParameterId.t HxArray.t -> (TyTypeParameterId.t -> TyInferenceTerm.tyinferenceterm) -> bool -> TyInferenceTerm.tyinferenceterm
 val construct : t -> HxExpr.hxexpr -> TyType.t -> int -> TyTypeParameterId.t HxArray.t -> TyType.t HxArray.t -> TyType.t
 val instantiateMethod : t -> TyType.t -> TyTypeParameterId.t HxArray.t -> TyInferenceTerm.tyinferenceterm
 val captureMethod : t -> HxExpr.hxexpr -> TyType.t -> TyTypeParameterId.t HxArray.t -> TyFunSig.t -> bool -> TyType.t
@@ -107021,200 +107022,222 @@ let notePendingFieldInput = fun self () -> ignore (ignore (let __place_receiver_
   __place_rhs_560
 )))
 
+let rec liftOmittedParameterTerm = fun self (hx_type : TyType.t) -> (try (
+  ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || not (TyType.hasUnknownComponent (Obj.magic hx_type) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.fromType (Obj.magic hx_type)))) else ());
+  ignore (if TyType.isUnknown (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.freshOmittedParameter (Obj.magic ((Obj.magic self : t).solver)) ()))) else ());
+  ignore (if TyType.isNullable (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_566 = Obj.magic (liftOmittedParameterTerm (Obj.magic self) (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()))) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_566)))) else ());
+  ignore (if TyType.isFunction (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_572 = Obj.magic (let __array_receiver_567 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in let __array_arg_0_568 = fun a0 -> liftOmittedParameterTerm self a0 in HxArray.map __array_receiver_567 (fun __arr_map_x_569 -> let __arr_map_arg_570 = __arr_map_x_569 in let __arr_map_res_571 = __array_arg_0_568 __arr_map_arg_570 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_571)))) in let __enum_arg_573 = Obj.magic (liftOmittedParameterTerm (Obj.magic self) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()))) in let __enum_arg_574 = Obj.magic hx_type in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_572, __enum_arg_573, __enum_arg_574)))) else ());
+  ignore (if TyType.isAnonymous (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_580 = Obj.magic (let __array_receiver_575 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in let __array_arg_0_576 = fun a0 -> liftOmittedParameterTerm self a0 in HxArray.map __array_receiver_575 (fun __arr_map_x_577 -> let __arr_map_arg_578 = __arr_map_x_577 in let __arr_map_res_579 = __array_arg_0_576 __arr_map_arg_578 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_579)))) in let __enum_arg_581 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_580, __enum_arg_581)))) else ());
+  let alias = Obj.magic (TyType.getAliasDefinition (Obj.magic hx_type) ()) in (
+    ignore (if alias != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_587 = Obj.magic alias in let __enum_arg_588 = Obj.magic (let __array_receiver_582 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_583 = fun a0 -> liftOmittedParameterTerm self a0 in HxArray.map __array_receiver_582 (fun __arr_map_x_584 -> let __arr_map_arg_585 = __arr_map_x_584 in let __arr_map_res_586 = __array_arg_0_583 __arr_map_arg_585 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_586)))) in TyInferenceTerm.Alias (Stdlib.Sys.opaque_identity __enum_arg_587, __enum_arg_588)))) else ());
+    let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
+      ignore (if nominal == Obj.magic (HxRuntime.hx_null) then let __assign_589 = Obj.magic (let __enum_arg_590 = Obj.magic hx_type in TyInferenceTerm.Known (Stdlib.Sys.opaque_identity __enum_arg_590)) in (
+        tempResult := __assign_589;
+        __assign_589
+      ) else let __assign_591 = Obj.magic (let __enum_arg_597 = Obj.magic nominal in let __enum_arg_598 = Obj.magic (let __array_receiver_592 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_593 = fun a0 -> liftOmittedParameterTerm self a0 in HxArray.map __array_receiver_592 (fun __arr_map_x_594 -> let __arr_map_arg_595 = __arr_map_x_594 in let __arr_map_res_596 = __array_arg_0_593 __arr_map_arg_595 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_596)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_597, __enum_arg_598)) in (
+        tempResult := __assign_591;
+        __assign_591
+      ));
+      !tempResult
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_599 -> (Obj.obj __ret_599 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
+
 let registerOmittedParameter = fun self (symbol : TySymbol.t) -> ignore (ignore ((
-  ignore (if (let __enum_eq_left_566 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_567 = TyLocalDeclarationKind.Parameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_566) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_567)) && (let __enum_eq_left_568 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_569 = TyLocalDeclarationKind.LambdaParameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_568) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_569)) || not (TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ())) ()) then HxType.hx_throw_typed_rtti (Obj.repr "omitted parameter registration requires an unknown declaration input") ["Dynamic"] else ());
+  ignore (if (let __enum_eq_left_600 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_601 = TyLocalDeclarationKind.Parameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_600) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_601)) && (let __enum_eq_left_602 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_603 = TyLocalDeclarationKind.LambdaParameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_602) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_603)) || not (TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ())) ()) then HxType.hx_throw_typed_rtti (Obj.repr "omitted parameter registration requires an unknown declaration input") ["Dynamic"] else ());
   let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let _this = Obj.magic ((Obj.magic self : t).locals) in let tempBool = HxMap.exists_string (Obj.magic _this) (key : string) in (
     ignore (if tempBool then HxType.hx_throw_typed_rtti (Obj.repr "omitted parameter was registered twice") ["Dynamic"] else ());
     let inferred = Obj.magic (TyInferenceSolver.freshOmittedParameter (Obj.magic ((Obj.magic self : t).solver)) ()) in let _this = Obj.magic ((Obj.magic self : t).locals) in let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-      ignore (if TyType.isNullable (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) () then let __assign_570 = Obj.magic (let __enum_arg_571 = Obj.magic inferred in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_571)) in (
-        tempTyInferenceTerm := __assign_570;
-        __assign_570
-      ) else let __assign_572 = Obj.magic inferred in (
-        tempTyInferenceTerm := __assign_572;
-        __assign_572
+      ignore (if TyType.isNullable (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) () then let __assign_604 = Obj.magic (let __enum_arg_605 = Obj.magic inferred in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_605)) in (
+        tempTyInferenceTerm := __assign_604;
+        __assign_604
+      ) else let __assign_606 = Obj.magic inferred in (
+        tempTyInferenceTerm := __assign_606;
+        __assign_606
       ));
       let value = Obj.magic (!tempTyInferenceTerm) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))
     )
   )
 )))
 
-let registerSourceParameter = fun self (symbol : TySymbol.t) (rest : bool) -> ignore (ignore (let hx_type = Obj.magic (TyType.unwrapNull (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ()) in if TyType.isUnknown (Obj.magic hx_type) () then ignore (registerOmittedParameter (Obj.magic self) (Obj.magic symbol)) else ignore (if rest && TyType.getNominalIdentity (Obj.magic hx_type) () != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) = 1 && TyType.isUnknown (Obj.magic (let __array_read_receiver_561 = TyType.getTypeArguments (Obj.magic hx_type) () in let __array_read_index_562 = 0 in HxArray.get (Obj.magic __array_read_receiver_561) __array_read_index_562)) () then ignore (let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let value = let __enum_arg_564 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __enum_arg_565 = Obj.magic (let __arr_563 = HxArray.create () in (
+let registerSourceParameter = fun self (symbol : TySymbol.t) (rest : bool) -> ignore (ignore (let fullType = Obj.magic (TySymbol.getType (Obj.magic symbol) ()) in let hx_type = Obj.magic (TyType.unwrapNull (Obj.magic fullType) ()) in if TyType.isUnknown (Obj.magic hx_type) () then ignore (registerOmittedParameter (Obj.magic self) (Obj.magic symbol)) else ignore (if rest && TyType.getNominalIdentity (Obj.magic hx_type) () != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) = 1 && TyType.isUnknown (Obj.magic (let __array_read_receiver_561 = TyType.getTypeArguments (Obj.magic hx_type) () in let __array_read_index_562 = 0 in HxArray.get (Obj.magic __array_read_receiver_561) __array_read_index_562)) () then ignore (let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let value = let __enum_arg_564 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __enum_arg_565 = Obj.magic (let __arr_563 = HxArray.create () in (
   ignore (HxArray.push __arr_563 (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSolver.freshOmittedParameter (Obj.magic ((Obj.magic self : t).solver)) ()))))));
   __arr_563
-)) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_564, __enum_arg_565) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) else ())))
+)) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_564, __enum_arg_565) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) else ignore (if TyType.hasUnknownComponent (Obj.magic fullType) () then ignore (let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let value = Obj.magic (liftOmittedParameterTerm (Obj.magic self) (Obj.magic fullType)) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) else ()))))
 
 let fork = fun self () -> let candidate = Obj.magic (create ((Obj.magic self : t).owner : string)) in let tempRight = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceSolver.t) in (
-  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let __assign_573 = Obj.magic ((Obj.magic self : t).solver) in (
-    tempRight := __assign_573;
-    __assign_573
-  ) else let __assign_574 = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in (
-    tempRight := __assign_574;
-    __assign_574
+  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let __assign_607 = Obj.magic ((Obj.magic self : t).solver) in (
+    tempRight := __assign_607;
+    __assign_607
+  ) else let __assign_608 = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in (
+    tempRight := __assign_608;
+    __assign_608
   ));
-  ignore (let __assign_575 = Obj.magic (!tempRight) in (
-    (Obj.magic candidate : t).solver <- __assign_575;
-    __assign_575
+  ignore (let __assign_609 = Obj.magic (!tempRight) in (
+    (Obj.magic candidate : t).solver <- __assign_609;
+    __assign_609
   ));
-  ignore (let __place_receiver_576 = candidate in let __place_rhs_577 = TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () in (
-    (__place_receiver_576 : t).speculativeReplay <- __place_rhs_577;
-    __place_rhs_577
+  ignore (let __place_receiver_610 = candidate in let __place_rhs_611 = TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () in (
+    (__place_receiver_610 : t).speculativeReplay <- __place_rhs_611;
+    __place_rhs_611
   ));
-  ignore (let __place_receiver_578 = candidate in let __place_rhs_579 = (Obj.magic self : t).backendRuntimeTypes in (
-    (__place_receiver_578 : t).backendRuntimeTypes <- __place_rhs_579;
-    __place_rhs_579
+  ignore (let __place_receiver_612 = candidate in let __place_rhs_613 = (Obj.magic self : t).backendRuntimeTypes in (
+    (__place_receiver_612 : t).backendRuntimeTypes <- __place_rhs_613;
+    __place_rhs_613
   ));
-  ignore (let __assign_580 = Obj.magic (let __array_receiver_581 = Obj.magic ((Obj.magic self : t).occurrences) in HxArray.copy __array_receiver_581) in (
-    (Obj.magic candidate : t).occurrences <- __assign_580;
-    __assign_580
+  ignore (let __assign_614 = Obj.magic (let __array_receiver_615 = Obj.magic ((Obj.magic self : t).occurrences) in HxArray.copy __array_receiver_615) in (
+    (Obj.magic candidate : t).occurrences <- __assign_614;
+    __assign_614
   ));
-  ignore (let __assign_582 = Obj.magic (let __array_receiver_583 = Obj.magic ((Obj.magic self : t).classValueUses) in HxArray.copy __array_receiver_583) in (
-    (Obj.magic candidate : t).classValueUses <- __assign_582;
-    __assign_582
+  ignore (let __assign_616 = Obj.magic (let __array_receiver_617 = Obj.magic ((Obj.magic self : t).classValueUses) in HxArray.copy __array_receiver_617) in (
+    (Obj.magic candidate : t).classValueUses <- __assign_616;
+    __assign_616
   ));
-  ignore (let __assign_584 = Obj.magic (let __array_receiver_585 = Obj.magic ((Obj.magic self : t).directCalls) in HxArray.copy __array_receiver_585) in (
-    (Obj.magic candidate : t).directCalls <- __assign_584;
-    __assign_584
+  ignore (let __assign_618 = Obj.magic (let __array_receiver_619 = Obj.magic ((Obj.magic self : t).directCalls) in HxArray.copy __array_receiver_619) in (
+    (Obj.magic candidate : t).directCalls <- __assign_618;
+    __assign_618
   ));
-  ignore (let __assign_586 = Obj.magic (let __array_receiver_587 = Obj.magic ((Obj.magic self : t).receiverCalls) in HxArray.copy __array_receiver_587) in (
-    (Obj.magic candidate : t).receiverCalls <- __assign_586;
-    __assign_586
+  ignore (let __assign_620 = Obj.magic (let __array_receiver_621 = Obj.magic ((Obj.magic self : t).receiverCalls) in HxArray.copy __array_receiver_621) in (
+    (Obj.magic candidate : t).receiverCalls <- __assign_620;
+    __assign_620
   ));
-  ignore (let __assign_588 = Obj.magic (let __array_receiver_589 = Obj.magic ((Obj.magic self : t).capturedCalls) in HxArray.copy __array_receiver_589) in (
-    (Obj.magic candidate : t).capturedCalls <- __assign_588;
-    __assign_588
+  ignore (let __assign_622 = Obj.magic (let __array_receiver_623 = Obj.magic ((Obj.magic self : t).capturedCalls) in HxArray.copy __array_receiver_623) in (
+    (Obj.magic candidate : t).capturedCalls <- __assign_622;
+    __assign_622
   ));
-  ignore (let __assign_590 = Obj.magic (let __array_receiver_591 = Obj.magic ((Obj.magic self : t).localGenericCalls) in HxArray.copy __array_receiver_591) in (
-    (Obj.magic candidate : t).localGenericCalls <- __assign_590;
-    __assign_590
+  ignore (let __assign_624 = Obj.magic (let __array_receiver_625 = Obj.magic ((Obj.magic self : t).localGenericCalls) in HxArray.copy __array_receiver_625) in (
+    (Obj.magic candidate : t).localGenericCalls <- __assign_624;
+    __assign_624
   ));
-  ignore (let __assign_592 = Obj.magic (let __array_receiver_593 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in HxArray.copy __array_receiver_593) in (
-    (Obj.magic candidate : t).sourceGenericSchemes <- __assign_592;
-    __assign_592
+  ignore (let __assign_626 = Obj.magic (let __array_receiver_627 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in HxArray.copy __array_receiver_627) in (
+    (Obj.magic candidate : t).sourceGenericSchemes <- __assign_626;
+    __assign_626
   ));
   let _this = Obj.magic ((Obj.magic self : t).localGenericSchemes) in let tempKeyValueIterator = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic _this))) in let _g = tempKeyValueIterator in (
-    ignore (while let __iterator_receiver_594 = _g in HxIterator.hasNext __iterator_receiver_594 do ignore (let _g2 = let __iterator_receiver_595 = _g in HxIterator.next __iterator_receiver_595 in let key = (let __structural_receiver_596 = _g2 in Stdlib.fst __structural_receiver_596 : string) in let value = Obj.magic (let __structural_receiver_597 = _g2 in Stdlib.snd __structural_receiver_597) in let _this = Obj.magic ((Obj.magic candidate : t).localGenericSchemes) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic value)) done);
-    ignore (let __assign_598 = Obj.magic (let __array_receiver_599 = Obj.magic ((Obj.magic self : t).callbackArguments) in HxArray.copy __array_receiver_599) in (
-      (Obj.magic candidate : t).callbackArguments <- __assign_598;
-      __assign_598
+    ignore (while let __iterator_receiver_628 = _g in HxIterator.hasNext __iterator_receiver_628 do ignore (let _g2 = let __iterator_receiver_629 = _g in HxIterator.next __iterator_receiver_629 in let key = (let __structural_receiver_630 = _g2 in Stdlib.fst __structural_receiver_630 : string) in let value = Obj.magic (let __structural_receiver_631 = _g2 in Stdlib.snd __structural_receiver_631) in let _this = Obj.magic ((Obj.magic candidate : t).localGenericSchemes) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic value)) done);
+    ignore (let __assign_632 = Obj.magic (let __array_receiver_633 = Obj.magic ((Obj.magic self : t).callbackArguments) in HxArray.copy __array_receiver_633) in (
+      (Obj.magic candidate : t).callbackArguments <- __assign_632;
+      __assign_632
     ));
-    ignore (let __assign_600 = Obj.magic (let __array_receiver_601 = Obj.magic ((Obj.magic self : t).sourceFunctions) in HxArray.copy __array_receiver_601) in (
-      (Obj.magic candidate : t).sourceFunctions <- __assign_600;
-      __assign_600
+    ignore (let __assign_634 = Obj.magic (let __array_receiver_635 = Obj.magic ((Obj.magic self : t).sourceFunctions) in HxArray.copy __array_receiver_635) in (
+      (Obj.magic candidate : t).sourceFunctions <- __assign_634;
+      __assign_634
     ));
-    ignore (let __assign_602 = Obj.magic (let __array_receiver_603 = Obj.magic ((Obj.magic self : t).iteratorProtocols) in HxArray.copy __array_receiver_603) in (
-      (Obj.magic candidate : t).iteratorProtocols <- __assign_602;
-      __assign_602
+    ignore (let __assign_636 = Obj.magic (let __array_receiver_637 = Obj.magic ((Obj.magic self : t).iteratorProtocols) in HxArray.copy __array_receiver_637) in (
+      (Obj.magic candidate : t).iteratorProtocols <- __assign_636;
+      __assign_636
     ));
-    ignore (let __assign_604 = Obj.magic (let __array_receiver_605 = Obj.magic ((Obj.magic self : t).extractorExpressions) in HxArray.copy __array_receiver_605) in (
-      (Obj.magic candidate : t).extractorExpressions <- __assign_604;
-      __assign_604
+    ignore (let __assign_638 = Obj.magic (let __array_receiver_639 = Obj.magic ((Obj.magic self : t).extractorExpressions) in HxArray.copy __array_receiver_639) in (
+      (Obj.magic candidate : t).extractorExpressions <- __assign_638;
+      __assign_638
     ));
-    ignore (let __assign_606 = Obj.magic ((Obj.magic self : t).extractorResults) in (
-      (Obj.magic candidate : t).extractorResults <- __assign_606;
-      __assign_606
+    ignore (let __assign_640 = Obj.magic ((Obj.magic self : t).extractorResults) in (
+      (Obj.magic candidate : t).extractorResults <- __assign_640;
+      __assign_640
     ));
-    ignore (let __assign_607 = Obj.magic (let __array_receiver_608 = Obj.magic ((Obj.magic self : t).loweredBinds) in HxArray.copy __array_receiver_608) in (
-      (Obj.magic candidate : t).loweredBinds <- __assign_607;
-      __assign_607
+    ignore (let __assign_641 = Obj.magic (let __array_receiver_642 = Obj.magic ((Obj.magic self : t).loweredBinds) in HxArray.copy __array_receiver_642) in (
+      (Obj.magic candidate : t).loweredBinds <- __assign_641;
+      __assign_641
     ));
-    ignore (let __assign_609 = Obj.magic (let __array_receiver_610 = Obj.magic ((Obj.magic self : t).genericBuildConstructors) in HxArray.copy __array_receiver_610) in (
-      (Obj.magic candidate : t).genericBuildConstructors <- __assign_609;
-      __assign_609
+    ignore (let __assign_643 = Obj.magic (let __array_receiver_644 = Obj.magic ((Obj.magic self : t).genericBuildConstructors) in HxArray.copy __array_receiver_644) in (
+      (Obj.magic candidate : t).genericBuildConstructors <- __assign_643;
+      __assign_643
     ));
-    ignore (let __place_receiver_611 = candidate in let __place_rhs_612 = (Obj.magic self : t).bindOrdinal in (
-      (__place_receiver_611 : t).bindOrdinal <- __place_rhs_612;
-      __place_rhs_612
+    ignore (let __place_receiver_645 = candidate in let __place_rhs_646 = (Obj.magic self : t).bindOrdinal in (
+      (__place_receiver_645 : t).bindOrdinal <- __place_rhs_646;
+      __place_rhs_646
     ));
-    ignore (let __assign_613 = Obj.magic (let __array_receiver_614 = Obj.magic ((Obj.magic self : t).indexedAccesses) in HxArray.copy __array_receiver_614) in (
-      (Obj.magic candidate : t).indexedAccesses <- __assign_613;
-      __assign_613
+    ignore (let __assign_647 = Obj.magic (let __array_receiver_648 = Obj.magic ((Obj.magic self : t).indexedAccesses) in HxArray.copy __array_receiver_648) in (
+      (Obj.magic candidate : t).indexedAccesses <- __assign_647;
+      __assign_647
     ));
-    ignore (let __assign_615 = Obj.magic (let __array_receiver_616 = Obj.magic ((Obj.magic self : t).indexedUpdates) in HxArray.copy __array_receiver_616) in (
-      (Obj.magic candidate : t).indexedUpdates <- __assign_615;
-      __assign_615
+    ignore (let __assign_649 = Obj.magic (let __array_receiver_650 = Obj.magic ((Obj.magic self : t).indexedUpdates) in HxArray.copy __array_receiver_650) in (
+      (Obj.magic candidate : t).indexedUpdates <- __assign_649;
+      __assign_649
     ));
-    ignore (let __assign_617 = Obj.magic (let __array_receiver_618 = Obj.magic ((Obj.magic self : t).indexedUpdateOutcomes) in HxArray.copy __array_receiver_618) in (
-      (Obj.magic candidate : t).indexedUpdateOutcomes <- __assign_617;
-      __assign_617
+    ignore (let __assign_651 = Obj.magic (let __array_receiver_652 = Obj.magic ((Obj.magic self : t).indexedUpdateOutcomes) in HxArray.copy __array_receiver_652) in (
+      (Obj.magic candidate : t).indexedUpdateOutcomes <- __assign_651;
+      __assign_651
     ));
-    ignore (let __assign_619 = Obj.magic (let __array_receiver_620 = Obj.magic ((Obj.magic self : t).diagnosticProbes) in HxArray.copy __array_receiver_620) in (
-      (Obj.magic candidate : t).diagnosticProbes <- __assign_619;
-      __assign_619
+    ignore (let __assign_653 = Obj.magic (let __array_receiver_654 = Obj.magic ((Obj.magic self : t).diagnosticProbes) in HxArray.copy __array_receiver_654) in (
+      (Obj.magic candidate : t).diagnosticProbes <- __assign_653;
+      __assign_653
     ));
-    ignore (let __assign_621 = Obj.magic ((Obj.magic self : t).selfResult) in (
-      (Obj.magic candidate : t).selfResult <- __assign_621;
-      __assign_621
+    ignore (let __assign_655 = Obj.magic ((Obj.magic self : t).selfResult) in (
+      (Obj.magic candidate : t).selfResult <- __assign_655;
+      __assign_655
     ));
-    ignore (let __assign_622 = Obj.magic ((Obj.magic self : t).selfResultBoundFirst) in (
-      (Obj.magic candidate : t).selfResultBoundFirst <- __assign_622;
-      __assign_622
+    ignore (let __assign_656 = Obj.magic ((Obj.magic self : t).selfResultBoundFirst) in (
+      (Obj.magic candidate : t).selfResultBoundFirst <- __assign_656;
+      __assign_656
     ));
-    ignore (let __assign_623 = Obj.magic ((Obj.magic self : t).activeBoundBeforeReturn) in (
-      (Obj.magic candidate : t).activeBoundBeforeReturn <- __assign_623;
-      __assign_623
+    ignore (let __assign_657 = Obj.magic ((Obj.magic self : t).activeBoundBeforeReturn) in (
+      (Obj.magic candidate : t).activeBoundBeforeReturn <- __assign_657;
+      __assign_657
     ));
-    ignore (let __assign_624 = Obj.magic (let __array_receiver_625 = Obj.magic ((Obj.magic self : t).activeMethodResults) in HxArray.copy __array_receiver_625) in (
-      (Obj.magic candidate : t).activeMethodResults <- __assign_624;
-      __assign_624
+    ignore (let __assign_658 = Obj.magic (let __array_receiver_659 = Obj.magic ((Obj.magic self : t).activeMethodResults) in HxArray.copy __array_receiver_659) in (
+      (Obj.magic candidate : t).activeMethodResults <- __assign_658;
+      __assign_658
     ));
-    ignore (let __place_receiver_626 = candidate in let __place_rhs_627 = (Obj.magic self : t).valueReturnDepth in (
-      (__place_receiver_626 : t).valueReturnDepth <- __place_rhs_627;
-      __place_rhs_627
+    ignore (let __place_receiver_660 = candidate in let __place_rhs_661 = (Obj.magic self : t).valueReturnDepth in (
+      (__place_receiver_660 : t).valueReturnDepth <- __place_rhs_661;
+      __place_rhs_661
     ));
-    ignore (let __place_receiver_628 = candidate in let __place_rhs_629 = (Obj.magic self : t).localBindingRevision in (
-      (__place_receiver_628 : t).localBindingRevision <- __place_rhs_629;
-      __place_rhs_629
+    ignore (let __place_receiver_662 = candidate in let __place_rhs_663 = (Obj.magic self : t).localBindingRevision in (
+      (__place_receiver_662 : t).localBindingRevision <- __place_rhs_663;
+      __place_rhs_663
     ));
     let _this = Obj.magic ((Obj.magic self : t).locals) in let tempKeyValueIterator1 = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic _this))) in let _g = tempKeyValueIterator1 in (
-      ignore (while let __iterator_receiver_630 = _g in HxIterator.hasNext __iterator_receiver_630 do ignore (let _g2 = let __iterator_receiver_631 = _g in HxIterator.next __iterator_receiver_631 in let key = (let __structural_receiver_632 = _g2 in Stdlib.fst __structural_receiver_632 : string) in let value = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_633 = _g2 in Stdlib.snd __structural_receiver_633)))) in let _this = Obj.magic ((Obj.magic candidate : t).locals) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) done);
+      ignore (while let __iterator_receiver_664 = _g in HxIterator.hasNext __iterator_receiver_664 do ignore (let _g2 = let __iterator_receiver_665 = _g in HxIterator.next __iterator_receiver_665 in let key = (let __structural_receiver_666 = _g2 in Stdlib.fst __structural_receiver_666 : string) in let value = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_667 = _g2 in Stdlib.snd __structural_receiver_667)))) in let _this = Obj.magic ((Obj.magic candidate : t).locals) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) done);
       candidate
     )
   )
 )
 
 let occurrence = fun self (expression : HxExpr.hxexpr) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).occurrences) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_634 = _g1 in let __array_read_index_635 = !_g in HxArray.get (Obj.magic __array_read_receiver_634) __array_read_index_635 in (
-    ignore (let __old_636 = !_g in let __new_637 = HxInt.add __old_636 1 in (
-      ignore (_g := __new_637);
-      __new_637
+  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_668 = _g1 in let __array_read_index_669 = !_g in HxArray.get (Obj.magic __array_read_receiver_668) __array_read_index_669 in (
+    ignore (let __old_670 = !_g in let __new_671 = HxInt.add __old_670 1 in (
+      ignore (_g := __new_671);
+      __new_671
     ));
-    if let __enum_eq_left_638 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_639 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_638) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_639) then (
-      ignore (if Obj.obj (HxAnon.get entry "sourceFingerprint") != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_640 = Obj.obj (HxAnon.get entry "sourceFingerprint") in let __string_eq_right_641 = TypedBodyFingerprint.exactExpression (Obj.magic expression) in not (HxString.equals __string_eq_left_640 __string_eq_right_641)) then HxType.hx_throw_typed_rtti (Obj.repr "inferred result source changed during inference") ["Dynamic"] else ());
+    if let __enum_eq_left_672 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_673 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_672) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_673) then (
+      ignore (if Obj.obj (HxAnon.get entry "sourceFingerprint") != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_674 = Obj.obj (HxAnon.get entry "sourceFingerprint") in let __string_eq_right_675 = TypedBodyFingerprint.exactExpression (Obj.magic expression) in not (HxString.equals __string_eq_left_674 __string_eq_right_675)) then HxType.hx_throw_typed_rtti (Obj.repr "inferred result source changed during inference") ["Dynamic"] else ());
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")))))
     ) else ()
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_642 -> (Obj.obj __ret_642 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_676 -> (Obj.obj __ret_676 : Obj.t) : Obj.t)
 
 let selfCallResult = fun self (expression : HxExpr.hxexpr) -> let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "self-call result is absent from sealed inference") ["Dynamic"] else ());
-    ignore (if (Obj.magic self : t).selfResult == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_643 = Obj.magic (Obj.repr (TyInferenceSolver.freshSelfCallResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
-      (Obj.magic self : t).selfResult <- __assign_643;
-      __assign_643
+    ignore (if (Obj.magic self : t).selfResult == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_677 = Obj.magic (Obj.repr (TyInferenceSolver.freshSelfCallResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
+      (Obj.magic self : t).selfResult <- __assign_677;
+      __assign_677
     )) else ());
-    ignore (let __assign_644 = Obj.magic ((Obj.magic self : t).selfResult) in (
-      term := __assign_644;
-      __assign_644
+    ignore (let __assign_678 = Obj.magic ((Obj.magic self : t).selfResult) in (
+      term := __assign_678;
+      __assign_678
     ));
-    let __array_receiver_645 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_646 = let __anon_647 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_647 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-      ignore (HxAnon.set __anon_647 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-      ignore (HxAnon.set __anon_647 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
-      __anon_647
-    ) in HxArray.push __array_receiver_645 __array_arg_0_646
+    let __array_receiver_679 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_680 = let __anon_681 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_681 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+      ignore (HxAnon.set __anon_681 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+      ignore (HxAnon.set __anon_681 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
+      __anon_681
+    ) in HxArray.push __array_receiver_679 __array_arg_0_680
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_648 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_648;
-      __assign_648
-    ) else let __assign_649 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_649;
-      __assign_649
-    ) else let __assign_650 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_650;
-      __assign_650
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_682 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_682;
+      __assign_682
+    ) else let __assign_683 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_683;
+      __assign_683
+    ) else let __assign_684 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_684;
+      __assign_684
     ));
     !tempResult
   )
@@ -107228,117 +107251,117 @@ let rec liftOpenFunctionTerm = fun self (hx_type : TyType.t) -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || not (TyType.hasUnknownComponent (Obj.magic hx_type) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.fromType (Obj.magic hx_type)))) else ());
   ignore (if TyType.isUnknown (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.freshOpenFunctionResult (Obj.magic ((Obj.magic self : t).solver)) ()))) else ());
   ignore (if TyType.isNullable (Obj.magic hx_type) () then let inner = Obj.magic (TyType.getNullableInner (Obj.magic hx_type) ()) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-    ignore (if inner == Obj.magic (HxRuntime.hx_null) then let __assign_659 = Obj.magic (TyInferenceSolver.fromType (Obj.magic hx_type)) in (
-      tempResult := __assign_659;
-      __assign_659
-    ) else let __assign_660 = Obj.magic (let __enum_arg_661 = Obj.magic (liftOpenFunctionTerm (Obj.magic self) (Obj.magic inner)) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_661)) in (
-      tempResult := __assign_660;
-      __assign_660
+    ignore (if inner == Obj.magic (HxRuntime.hx_null) then let __assign_693 = Obj.magic (TyInferenceSolver.fromType (Obj.magic hx_type)) in (
+      tempResult := __assign_693;
+      __assign_693
+    ) else let __assign_694 = Obj.magic (let __enum_arg_695 = Obj.magic (liftOpenFunctionTerm (Obj.magic self) (Obj.magic inner)) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_695)) in (
+      tempResult := __assign_694;
+      __assign_694
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
-  ignore (if TyType.isFunction (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_667 = Obj.magic (let __array_receiver_662 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in let __array_arg_0_663 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_662 (fun __arr_map_x_664 -> let __arr_map_arg_665 = __arr_map_x_664 in let __arr_map_res_666 = __array_arg_0_663 __arr_map_arg_665 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_666)))) in let __enum_arg_668 = Obj.magic (liftOpenFunctionTerm (Obj.magic self) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()))) in let __enum_arg_669 = Obj.magic hx_type in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_667, __enum_arg_668, __enum_arg_669)))) else ());
-  ignore (if TyType.isAnonymous (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_675 = Obj.magic (let __array_receiver_670 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in let __array_arg_0_671 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_670 (fun __arr_map_x_672 -> let __arr_map_arg_673 = __arr_map_x_672 in let __arr_map_res_674 = __array_arg_0_671 __arr_map_arg_673 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_674)))) in let __enum_arg_676 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_675, __enum_arg_676)))) else ());
+  ignore (if TyType.isFunction (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_701 = Obj.magic (let __array_receiver_696 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in let __array_arg_0_697 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_696 (fun __arr_map_x_698 -> let __arr_map_arg_699 = __arr_map_x_698 in let __arr_map_res_700 = __array_arg_0_697 __arr_map_arg_699 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_700)))) in let __enum_arg_702 = Obj.magic (liftOpenFunctionTerm (Obj.magic self) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()))) in let __enum_arg_703 = Obj.magic hx_type in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_701, __enum_arg_702, __enum_arg_703)))) else ());
+  ignore (if TyType.isAnonymous (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_709 = Obj.magic (let __array_receiver_704 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in let __array_arg_0_705 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_704 (fun __arr_map_x_706 -> let __arr_map_arg_707 = __arr_map_x_706 in let __arr_map_res_708 = __array_arg_0_705 __arr_map_arg_707 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_708)))) in let __enum_arg_710 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_709, __enum_arg_710)))) else ());
   let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in (
-    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && TyType.getAliasDefinition (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_682 = Obj.magic nominal in let __enum_arg_683 = Obj.magic (let __array_receiver_677 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_678 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_677 (fun __arr_map_x_679 -> let __arr_map_arg_680 = __arr_map_x_679 in let __arr_map_res_681 = __array_arg_0_678 __arr_map_arg_680 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_681)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_682, __enum_arg_683)))) else ());
+    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && TyType.getAliasDefinition (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_716 = Obj.magic nominal in let __enum_arg_717 = Obj.magic (let __array_receiver_711 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_712 = fun a0 -> liftOpenFunctionTerm self a0 in HxArray.map __array_receiver_711 (fun __arr_map_x_713 -> let __arr_map_arg_714 = __arr_map_x_713 in let __arr_map_res_715 = __array_arg_0_712 __arr_map_arg_714 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_715)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_716, __enum_arg_717)))) else ());
     TyInferenceSolver.fromType (Obj.magic hx_type)
   )
 ) with
-  | HxRuntime.Hx_return __ret_684 -> (Obj.obj __ret_684 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
+  | HxRuntime.Hx_return __ret_718 -> (Obj.obj __ret_718 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
 
 let openFunctionValue = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) -> (try let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr hx_type)) else ());
-    ignore (let __assign_651 = Obj.magic (Obj.repr (liftOpenFunctionTerm (Obj.magic self) (Obj.magic hx_type))) in (
-      term := __assign_651;
-      __assign_651
+    ignore (let __assign_685 = Obj.magic (Obj.repr (liftOpenFunctionTerm (Obj.magic self) (Obj.magic hx_type))) in (
+      term := __assign_685;
+      __assign_685
     ));
-    let __array_receiver_652 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_653 = let __anon_654 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_654 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-      ignore (HxAnon.set __anon_654 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-      ignore (HxAnon.set __anon_654 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
-      __anon_654
-    ) in HxArray.push __array_receiver_652 __array_arg_0_653
+    let __array_receiver_686 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_687 = let __anon_688 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_688 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+      ignore (HxAnon.set __anon_688 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+      ignore (HxAnon.set __anon_688 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
+      __anon_688
+    ) in HxArray.push __array_receiver_686 __array_arg_0_687
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_655 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_655;
-      __assign_655
-    ) else let __assign_656 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_656;
-      __assign_656
-    ) else let __assign_657 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_657;
-      __assign_657
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_689 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_689;
+      __assign_689
+    ) else let __assign_690 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_690;
+      __assign_690
+    ) else let __assign_691 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_691;
+      __assign_691
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_658 -> (Obj.obj __ret_658 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_692 -> (Obj.obj __ret_692 : TyType.t) : TyType.t)
 
 let activeMethodCallResult = fun self (expression : HxExpr.hxexpr) (declaration : TyDeclarationInfo.t) -> let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "active method call result is absent from sealed inference") ["Dynamic"] else ());
     let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).activeMethodResults) in (
-      ignore (try while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_685 = _g1 in let __array_read_index_686 = !_g in HxArray.get (Obj.magic __array_read_receiver_685) __array_read_index_686 in (
-        ignore (let __old_687 = !_g in let __new_688 = HxInt.add __old_687 1 in (
-          ignore (_g := __new_688);
-          __new_688
+      ignore (try while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_719 = _g1 in let __array_read_index_720 = !_g in HxArray.get (Obj.magic __array_read_receiver_719) __array_read_index_720 in (
+        ignore (let __old_721 = !_g in let __new_722 = HxInt.add __old_721 1 in (
+          ignore (_g := __new_722);
+          __new_722
         ));
         if Obj.repr (Obj.obj (HxAnon.get entry "declaration")) == Obj.repr declaration then ignore ((
-          ignore (let __assign_689 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")))) in (
-            term := __assign_689;
-            __assign_689
+          ignore (let __assign_723 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")))) in (
+            term := __assign_723;
+            __assign_723
           ));
           Stdlib.raise (HxRuntime.Hx_break)
         )) else ()
       )) done with
         | HxRuntime.Hx_break -> ());
       ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
-        ignore (let __assign_690 = Obj.magic (Obj.repr (TyInferenceSolver.freshSelfCallResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
-          term := __assign_690;
-          __assign_690
+        ignore (let __assign_724 = Obj.magic (Obj.repr (TyInferenceSolver.freshSelfCallResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
+          term := __assign_724;
+          __assign_724
         ));
-        let __array_receiver_691 = Obj.magic ((Obj.magic self : t).activeMethodResults) in let __array_arg_0_692 = let __anon_693 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_693 "declaration" (Obj.repr declaration));
-          ignore (HxAnon.set __anon_693 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-          __anon_693
-        ) in HxArray.push __array_receiver_691 __array_arg_0_692
+        let __array_receiver_725 = Obj.magic ((Obj.magic self : t).activeMethodResults) in let __array_arg_0_726 = let __anon_727 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_727 "declaration" (Obj.repr declaration));
+          ignore (HxAnon.set __anon_727 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+          __anon_727
+        ) in HxArray.push __array_receiver_725 __array_arg_0_726
       )) else ());
-      let __array_receiver_694 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_695 = let __anon_696 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_696 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_696 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-        ignore (HxAnon.set __anon_696 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
-        __anon_696
-      ) in HxArray.push __array_receiver_694 __array_arg_0_695
+      let __array_receiver_728 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_729 = let __anon_730 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_730 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_730 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+        ignore (HxAnon.set __anon_730 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
+        __anon_730
+      ) in HxArray.push __array_receiver_728 __array_arg_0_729
     )
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_697 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_697;
-      __assign_697
-    ) else let __assign_698 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_698;
-      __assign_698
-    ) else let __assign_699 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_699;
-      __assign_699
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_731 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_731;
+      __assign_731
+    ) else let __assign_732 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_732;
+      __assign_732
+    ) else let __assign_733 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_733;
+      __assign_733
     ));
     !tempResult
   )
 )
 
 let solvedActiveMethodResults = fun self () -> let solved = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).activeMethodResults) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_700 = _g1 in let __array_read_index_701 = !_g in HxArray.get (Obj.magic __array_read_receiver_700) __array_read_index_701 in (
-    ignore (let __old_702 = !_g in let __new_703 = HxInt.add __old_702 1 in (
-      ignore (_g := __new_703);
-      __new_703
+  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_734 = _g1 in let __array_read_index_735 = !_g in HxArray.get (Obj.magic __array_read_receiver_734) __array_read_index_735 in (
+    ignore (let __old_736 = !_g in let __new_737 = HxInt.add __old_736 1 in (
+      ignore (_g := __new_737);
+      __new_737
     ));
-    let preview = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term"))))) in if not (TyType.isUnknown (Obj.magic preview) ()) && not (TyType.hasUnknownComponent (Obj.magic preview) ()) then ignore (let __array_receiver_704 = Obj.magic solved in let __array_arg_0_705 = let __anon_706 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_706 "declaration" (Obj.repr (Obj.obj (HxAnon.get entry "declaration"))));
-      ignore (HxAnon.set __anon_706 "type" (Obj.repr preview));
-      __anon_706
-    ) in HxArray.push __array_receiver_704 __array_arg_0_705) else ()
+    let preview = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term"))))) in if not (TyType.isUnknown (Obj.magic preview) ()) && not (TyType.hasUnknownComponent (Obj.magic preview) ()) then ignore (let __array_receiver_738 = Obj.magic solved in let __array_arg_0_739 = let __anon_740 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_740 "declaration" (Obj.repr (Obj.obj (HxAnon.get entry "declaration"))));
+      ignore (HxAnon.set __anon_740 "type" (Obj.repr preview));
+      __anon_740
+    ) in HxArray.push __array_receiver_738 __array_arg_0_739) else ()
   )) done);
   solved
 )
@@ -107346,62 +107369,62 @@ let solvedActiveMethodResults = fun self () -> let solved = Obj.magic (HxArray.c
 let noteReturn = fun self (activeBound : TyType.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || (Obj.magic self : t).selfResultBoundFirst != HxRuntime.hx_null || (Obj.magic self : t).valueReturnDepth > 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let selfReady = (Obj.magic self : t).selfResult != Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" ((Obj.magic self : t).selfResult))))) ()) in let activeReady = activeBound != Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic activeBound) ()) in (
-    ignore (let __assign_707 = Obj.magic (Obj.repr (selfReady || activeReady)) in (
-      (Obj.magic self : t).selfResultBoundFirst <- __assign_707;
-      __assign_707
+    ignore (let __assign_741 = Obj.magic (Obj.repr (selfReady || activeReady)) in (
+      (Obj.magic self : t).selfResultBoundFirst <- __assign_741;
+      __assign_741
     ));
-    if not (selfReady) && activeReady then ignore (let __assign_708 = Obj.magic activeBound in (
-      (Obj.magic self : t).activeBoundBeforeReturn <- __assign_708;
-      __assign_708
+    if not (selfReady) && activeReady then ignore (let __assign_742 = Obj.magic activeBound in (
+      (Obj.magic self : t).activeBoundBeforeReturn <- __assign_742;
+      __assign_742
     )) else ()
   )
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
-let beginValueReturn = fun self () -> ignore (ignore (let __place_receiver_710 = self in let __place_old_711 = (__place_receiver_710 : t).valueReturnDepth in let __place_new_712 = HxInt.add __place_old_711 1 in (
-  (__place_receiver_710 : t).valueReturnDepth <- __place_new_712;
-  __place_old_711
+let beginValueReturn = fun self () -> ignore (ignore (let __place_receiver_744 = self in let __place_old_745 = (__place_receiver_744 : t).valueReturnDepth in let __place_new_746 = HxInt.add __place_old_745 1 in (
+  (__place_receiver_744 : t).valueReturnDepth <- __place_new_746;
+  __place_old_745
 )))
 
 let endValueReturn = fun self (activeBound : TyType.t) -> ignore (ignore ((
   ignore (if (Obj.magic self : t).valueReturnDepth = 0 then HxType.hx_throw_typed_rtti (Obj.repr "value return ended without a beginning") ["Dynamic"] else ());
-  ignore (let __place_receiver_713 = self in let __place_old_714 = (__place_receiver_713 : t).valueReturnDepth in let __place_new_715 = HxInt.add __place_old_714 (-1) in (
-    (__place_receiver_713 : t).valueReturnDepth <- __place_new_715;
-    __place_old_714
+  ignore (let __place_receiver_747 = self in let __place_old_748 = (__place_receiver_747 : t).valueReturnDepth in let __place_new_749 = HxInt.add __place_old_748 (-1) in (
+    (__place_receiver_747 : t).valueReturnDepth <- __place_new_749;
+    __place_old_748
   ));
   noteReturn (Obj.magic self) (Obj.magic activeBound)
 )))
 
 let selfBoundResult = fun self () -> (try (
-  ignore (if not (let __nullable_716 = (Obj.magic self : t).selfResultBoundFirst in if __nullable_716 == HxRuntime.hx_null then false else Obj.obj __nullable_716 = true) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if not (let __nullable_750 = (Obj.magic self : t).selfResultBoundFirst in if __nullable_750 == HxRuntime.hx_null then false else Obj.obj __nullable_750 = true) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   ignore (if (Obj.magic self : t).selfResult != Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" ((Obj.magic self : t).selfResult))))) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" ((Obj.magic self : t).selfResult)))))) else ());
   (Obj.magic self : t).activeBoundBeforeReturn
 ) with
-  | HxRuntime.Hx_return __ret_717 -> (Obj.obj __ret_717 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_751 -> (Obj.obj __ret_751 : TyType.t) : TyType.t)
 
 let untypedResult = fun self (expression : HxExpr.hxexpr) -> let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "untyped result is absent from sealed inference") ["Dynamic"] else ());
-    ignore (let __assign_718 = Obj.magic (Obj.repr (TyInferenceSolver.freshUntypedResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
-      term := __assign_718;
-      __assign_718
+    ignore (let __assign_752 = Obj.magic (Obj.repr (TyInferenceSolver.freshUntypedResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
+      term := __assign_752;
+      __assign_752
     ));
-    let __array_receiver_719 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_720 = let __anon_721 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_721 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-      ignore (HxAnon.set __anon_721 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-      __anon_721
-    ) in HxArray.push __array_receiver_719 __array_arg_0_720
+    let __array_receiver_753 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_754 = let __anon_755 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_755 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+      ignore (HxAnon.set __anon_755 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+      __anon_755
+    ) in HxArray.push __array_receiver_753 __array_arg_0_754
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_722 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_722;
-      __assign_722
-    ) else let __assign_723 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_723;
-      __assign_723
-    ) else let __assign_724 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_724;
-      __assign_724
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_756 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_756;
+      __assign_756
+    ) else let __assign_757 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_757;
+      __assign_757
+    ) else let __assign_758 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_758;
+      __assign_758
     ));
     !tempResult
   )
@@ -107458,51 +107481,51 @@ let uncheckedCastResult = fun self (expression : HxExpr.hxexpr) -> let tempBool 
     | HxExpr.EPrivateAccess (_, _) -> 46
     | HxExpr.ERegexLiteral (_, _, _) -> 47) = 33 then (
     ignore (match expression with
-      | HxExpr.ECast (__enum_param_725, _, _) -> __enum_param_725
+      | HxExpr.ECast (__enum_param_759, _, _) -> __enum_param_759
       | _ -> failwith "Unexpected enum parameter");
     let _g2 = (match expression with
-      | HxExpr.ECast (_, __enum_param_726, _) -> __enum_param_726
+      | HxExpr.ECast (_, __enum_param_760, _) -> __enum_param_760
       | _ -> failwith "Unexpected enum parameter" : string) in (
       ignore (match expression with
-        | HxExpr.ECast (_, _, __enum_param_727) -> __enum_param_727
+        | HxExpr.ECast (_, _, __enum_param_761) -> __enum_param_761
         | _ -> failwith "Unexpected enum parameter");
-      if let __string_eq_left_728 = _g2 in let __string_eq_right_729 = "" in HxString.equals __string_eq_left_728 __string_eq_right_729 then let __assign_730 = true in (
-        tempBool := __assign_730;
-        __assign_730
-      ) else let __assign_731 = false in (
-        tempBool := __assign_731;
-        __assign_731
+      if let __string_eq_left_762 = _g2 in let __string_eq_right_763 = "" in HxString.equals __string_eq_left_762 __string_eq_right_763 then let __assign_764 = true in (
+        tempBool := __assign_764;
+        __assign_764
+      ) else let __assign_765 = false in (
+        tempBool := __assign_765;
+        __assign_765
       )
     )
-  ) else let __assign_732 = false in (
-    tempBool := __assign_732;
-    __assign_732
+  ) else let __assign_766 = false in (
+    tempBool := __assign_766;
+    __assign_766
   ));
   ignore (if not (!tempBool) then HxType.hx_throw_typed_rtti (Obj.repr "unchecked cast inference requires an authored hint-free cast") ["Dynamic"] else ());
   let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
     ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "unchecked cast result is absent from sealed inference") ["Dynamic"] else ());
-      ignore (let __assign_733 = Obj.magic (Obj.repr (TyInferenceSolver.freshUncheckedCastResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
-        term := __assign_733;
-        __assign_733
+      ignore (let __assign_767 = Obj.magic (Obj.repr (TyInferenceSolver.freshUncheckedCastResult (Obj.magic ((Obj.magic self : t).solver)) ())) in (
+        term := __assign_767;
+        __assign_767
       ));
-      let __array_receiver_734 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_735 = let __anon_736 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_736 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_736 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-        ignore (HxAnon.set __anon_736 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
-        __anon_736
-      ) in HxArray.push __array_receiver_734 __array_arg_0_735
+      let __array_receiver_768 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_769 = let __anon_770 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_770 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_770 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+        ignore (HxAnon.set __anon_770 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
+        __anon_770
+      ) in HxArray.push __array_receiver_768 __array_arg_0_769
     )) else ());
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_737 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-        tempResult := __assign_737;
-        __assign_737
-      ) else let __assign_738 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-        tempResult := __assign_738;
-        __assign_738
-      ) else let __assign_739 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-        tempResult := __assign_739;
-        __assign_739
+      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_771 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+        tempResult := __assign_771;
+        __assign_771
+      ) else let __assign_772 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+        tempResult := __assign_772;
+        __assign_772
+      ) else let __assign_773 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+        tempResult := __assign_773;
+        __assign_773
       ));
       !tempResult
     )
@@ -107512,26 +107535,26 @@ let uncheckedCastResult = fun self (expression : HxExpr.hxexpr) -> let tempBool 
 let contextualCollection = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) -> let term = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "contextual collection occurrence is absent from sealed inference") ["Dynamic"] else ());
-    ignore (let __assign_951 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic hx_type))) in (
-      term := __assign_951;
-      __assign_951
+    ignore (let __assign_985 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic hx_type))) in (
+      term := __assign_985;
+      __assign_985
     ));
-    let __array_receiver_952 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_953 = let __anon_954 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_954 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-      ignore (HxAnon.set __anon_954 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-      __anon_954
-    ) in HxArray.push __array_receiver_952 __array_arg_0_953
+    let __array_receiver_986 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_987 = let __anon_988 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_988 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+      ignore (HxAnon.set __anon_988 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+      __anon_988
+    ) in HxArray.push __array_receiver_986 __array_arg_0_987
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_955 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_955;
-      __assign_955
-    ) else let __assign_956 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_956;
-      __assign_956
-    ) else let __assign_957 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_957;
-      __assign_957
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_989 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_989;
+      __assign_989
+    ) else let __assign_990 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_990;
+      __assign_990
+    ) else let __assign_991 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_991;
+      __assign_991
     ));
     !tempResult
   )
@@ -107541,37 +107564,37 @@ let inferredArray = fun self (expression : HxExpr.hxexpr) (identity : TyNominalT
   ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "empty array occurrence is absent from sealed inference") ["Dynamic"] else ());
     let element = Obj.magic (TyInferenceSolver.freshEmptyArrayElement (Obj.magic ((Obj.magic self : t).solver)) ()) in let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-      ignore (if nullableElement then let __assign_958 = Obj.magic (let __enum_arg_959 = Obj.magic element in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_959)) in (
-        tempTyInferenceTerm := __assign_958;
-        __assign_958
-      ) else let __assign_960 = Obj.magic element in (
-        tempTyInferenceTerm := __assign_960;
-        __assign_960
+      ignore (if nullableElement then let __assign_992 = Obj.magic (let __enum_arg_993 = Obj.magic element in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_993)) in (
+        tempTyInferenceTerm := __assign_992;
+        __assign_992
+      ) else let __assign_994 = Obj.magic element in (
+        tempTyInferenceTerm := __assign_994;
+        __assign_994
       ));
-      ignore (let __assign_961 = Obj.magic (Obj.repr (let __enum_arg_963 = Obj.magic identity in let __enum_arg_964 = Obj.magic (let __arr_962 = HxArray.create () in (
-        ignore (HxArray.push __arr_962 (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (!tempTyInferenceTerm))))));
-        __arr_962
-      )) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_963, __enum_arg_964))) in (
-        term := __assign_961;
-        __assign_961
+      ignore (let __assign_995 = Obj.magic (Obj.repr (let __enum_arg_997 = Obj.magic identity in let __enum_arg_998 = Obj.magic (let __arr_996 = HxArray.create () in (
+        ignore (HxArray.push __arr_996 (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (!tempTyInferenceTerm))))));
+        __arr_996
+      )) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_997, __enum_arg_998))) in (
+        term := __assign_995;
+        __assign_995
       ));
-      let __array_receiver_965 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_966 = let __anon_967 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_967 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_967 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-        __anon_967
-      ) in HxArray.push __array_receiver_965 __array_arg_0_966
+      let __array_receiver_999 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1000 = let __anon_1001 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_1001 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_1001 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+        __anon_1001
+      ) in HxArray.push __array_receiver_999 __array_arg_0_1000
     )
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_968 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_968;
-      __assign_968
-    ) else let __assign_969 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_969;
-      __assign_969
-    ) else let __assign_970 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-      tempResult := __assign_970;
-      __assign_970
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1002 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_1002;
+      __assign_1002
+    ) else let __assign_1003 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_1003;
+      __assign_1003
+    ) else let __assign_1004 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+      tempResult := __assign_1004;
+      __assign_1004
     ));
     !tempResult
   )
@@ -107579,88 +107602,88 @@ let inferredArray = fun self (expression : HxExpr.hxexpr) (identity : TyNominalT
 
 let conditionalArrayResult = fun self (expression : HxExpr.hxexpr) (leftType : TyType.t) (leftTerm : Obj.t) (rightType : TyType.t) (rightTerm : Obj.t) (index : TyperIndex.t) -> (try let _gthis = Obj.magic self in let retained = occurrence (Obj.magic self) (Obj.magic expression) in (
   ignore (if retained != Obj.magic (HxRuntime.hx_null) then let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_971 = Obj.magic (Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
-      tempResult := __assign_971;
-      __assign_971
-    ) else let __assign_972 = Obj.magic (Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
-      tempResult := __assign_972;
-      __assign_972
-    ) else let __assign_973 = Obj.magic (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
-      tempResult := __assign_973;
-      __assign_973
+    ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1005 = Obj.magic (Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
+      tempResult := __assign_1005;
+      __assign_1005
+    ) else let __assign_1006 = Obj.magic (Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
+      tempResult := __assign_1006;
+      __assign_1006
+    ) else let __assign_1007 = Obj.magic (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" retained)))) in (
+      tempResult := __assign_1007;
+      __assign_1007
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || index == Obj.magic (HxRuntime.hx_null) || TyType.isNullable (Obj.magic leftType) () || TyType.isNullable (Obj.magic rightType) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let left = Obj.magic (TyAliasExpansion.reveal (Obj.magic leftType)) in let right = Obj.magic (TyAliasExpansion.reveal (Obj.magic rightType)) in let array = Obj.magic (TyperIndex.getByFullName (Obj.magic index) ("Array" : string)) in (
-    ignore (if not (let __isOfTypeValue_974 = Obj.repr array in HxType.isOfType __isOfTypeValue_974 (HxType.class_ "TyClassInfo")) || TyType.isNullable (Obj.magic left) () || TyType.isNullable (Obj.magic right) () || TyType.getNominalIdentity (Obj.magic left) () == Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic right) () == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_975 = Obj.magic (TyType.getNominalIdentity (Obj.magic left) ()) in let __call_arg_1_976 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_975 __call_arg_1_976) || not (let __call_arg_0_977 = Obj.magic (TyType.getNominalIdentity (Obj.magic right) ()) in let __call_arg_1_978 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_977 __call_arg_1_978) || HxArray.length (TyType.getTypeArguments (Obj.magic left) ()) <> 1 || HxArray.length (TyType.getTypeArguments (Obj.magic right) ()) <> 1 || TyType.hasUnknownComponent (Obj.magic left) () = TyType.hasUnknownComponent (Obj.magic right) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    ignore (if not (let __isOfTypeValue_1008 = Obj.repr array in HxType.isOfType __isOfTypeValue_1008 (HxType.class_ "TyClassInfo")) || TyType.isNullable (Obj.magic left) () || TyType.isNullable (Obj.magic right) () || TyType.getNominalIdentity (Obj.magic left) () == Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic right) () == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_1009 = Obj.magic (TyType.getNominalIdentity (Obj.magic left) ()) in let __call_arg_1_1010 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1009 __call_arg_1_1010) || not (let __call_arg_0_1011 = Obj.magic (TyType.getNominalIdentity (Obj.magic right) ()) in let __call_arg_1_1012 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1011 __call_arg_1_1012) || HxArray.length (TyType.getTypeArguments (Obj.magic left) ()) <> 1 || HxArray.length (TyType.getTypeArguments (Obj.magic right) ()) <> 1 || TyType.hasUnknownComponent (Obj.magic left) () = TyType.hasUnknownComponent (Obj.magic right) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let agrees = fun hx_type term -> (try (
       ignore (if term == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-      let preview = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic _gthis : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (let __string_eq_left_979 = TyType.getSemanticKey (Obj.magic hx_type) () in let __string_eq_right_980 = TyType.getSemanticKey (Obj.magic preview) () in HxString.equals __string_eq_left_979 __string_eq_right_980) || TyAliasEquivalence.equivalentTypes (Obj.magic hx_type) (Obj.magic preview)
+      let preview = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic _gthis : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (let __string_eq_left_1013 = TyType.getSemanticKey (Obj.magic hx_type) () in let __string_eq_right_1014 = TyType.getSemanticKey (Obj.magic preview) () in HxString.equals __string_eq_left_1013 __string_eq_right_1014) || TyAliasEquivalence.equivalentTypes (Obj.magic hx_type) (Obj.magic preview)
     ) with
-      | HxRuntime.Hx_return __ret_981 -> (Obj.obj __ret_981 : bool) : bool) in (
-      ignore (if not (let __typed_function_982 = agrees in let __typed_argument_983 = Obj.magic leftType in let __typed_argument_984 = leftTerm in (let __callable_raw_985 = Obj.repr __typed_function_982 in if Obj.is_block __callable_raw_985 && (Obj.tag __callable_raw_985 = Obj.closure_tag || Obj.tag __callable_raw_985 = Obj.infix_tag) then __typed_function_982 else invalid_arg "Cannot call null") __typed_argument_983 __typed_argument_984) || not (let __typed_function_986 = agrees in let __typed_argument_987 = Obj.magic rightType in let __typed_argument_988 = rightTerm in (let __callable_raw_989 = Obj.repr __typed_function_986 in if Obj.is_block __callable_raw_989 && (Obj.tag __callable_raw_989 = Obj.closure_tag || Obj.tag __callable_raw_989 = Obj.infix_tag) then __typed_function_986 else invalid_arg "Cannot call null") __typed_argument_987 __typed_argument_988) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      | HxRuntime.Hx_return __ret_1015 -> (Obj.obj __ret_1015 : bool) : bool) in (
+      ignore (if not (let __typed_function_1016 = agrees in let __typed_argument_1017 = Obj.magic leftType in let __typed_argument_1018 = leftTerm in (let __callable_raw_1019 = Obj.repr __typed_function_1016 in if Obj.is_block __callable_raw_1019 && (Obj.tag __callable_raw_1019 = Obj.closure_tag || Obj.tag __callable_raw_1019 = Obj.infix_tag) then __typed_function_1016 else invalid_arg "Cannot call null") __typed_argument_1017 __typed_argument_1018) || not (let __typed_function_1020 = agrees in let __typed_argument_1021 = Obj.magic rightType in let __typed_argument_1022 = rightTerm in (let __callable_raw_1023 = Obj.repr __typed_function_1020 in if Obj.is_block __callable_raw_1023 && (Obj.tag __callable_raw_1023 = Obj.closure_tag || Obj.tag __callable_raw_1023 = Obj.infix_tag) then __typed_function_1020 else invalid_arg "Cannot call null") __typed_argument_1021 __typed_argument_1022) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_990 = Obj.magic leftTerm in (
-          tempMaybeTyInferenceTerm := __assign_990;
-          __assign_990
-        ) else let __assign_991 = Obj.magic rightTerm in (
-          tempMaybeTyInferenceTerm := __assign_991;
-          __assign_991
+        ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_1024 = Obj.magic leftTerm in (
+          tempMaybeTyInferenceTerm := __assign_1024;
+          __assign_1024
+        ) else let __assign_1025 = Obj.magic rightTerm in (
+          tempMaybeTyInferenceTerm := __assign_1025;
+          __assign_1025
         ));
         let incomplete = Obj.magic (!tempMaybeTyInferenceTerm) in let tempMaybeTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if incomplete == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else if (let __enum_idx_992 = incomplete in if __enum_idx_992 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_992 with
+          ignore (if incomplete == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else if (let __enum_idx_1026 = incomplete in if __enum_idx_1026 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_1026 with
             | TyInferenceTerm.Known _ -> 0
             | TyInferenceTerm.Variable _ -> 1
             | TyInferenceTerm.Nominal (_, _) -> 2
             | TyInferenceTerm.Alias (_, _) -> 3
             | TyInferenceTerm.Nullable _ -> 4
             | TyInferenceTerm.Function (_, _, _) -> 5
-            | TyInferenceTerm.Structure (_, _) -> 6) = 2 then let _g = Obj.magic (let __enum_param_994 = incomplete in if __enum_param_994 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_994 with
-            | TyInferenceTerm.Nominal (__enum_param_993, _) -> __enum_param_993
-            | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_996 = incomplete in if __enum_param_996 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_996 with
-            | TyInferenceTerm.Nominal (_, __enum_param_995) -> __enum_param_995
+            | TyInferenceTerm.Structure (_, _) -> 6) = 2 then let _g = Obj.magic (let __enum_param_1028 = incomplete in if __enum_param_1028 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1028 with
+            | TyInferenceTerm.Nominal (__enum_param_1027, _) -> __enum_param_1027
+            | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_1030 = incomplete in if __enum_param_1030 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1030 with
+            | TyInferenceTerm.Nominal (_, __enum_param_1029) -> __enum_param_1029
             | _ -> failwith "Unexpected enum parameter") in if HxArray.length _g1 = 1 then (
-            ignore (let __array_read_receiver_997 = _g1 in let __array_read_index_998 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_997) __array_read_index_998))));
-            let identity = Obj.magic _g in if let __call_arg_0_999 = Obj.magic identity in let __call_arg_1_1000 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_999 __call_arg_1_1000 then let __assign_1001 = Obj.magic incomplete in (
-              tempMaybeTyInferenceTerm1 := __assign_1001;
-              __assign_1001
+            ignore (let __array_read_receiver_1031 = _g1 in let __array_read_index_1032 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1031) __array_read_index_1032))));
+            let identity = Obj.magic _g in if let __call_arg_0_1033 = Obj.magic identity in let __call_arg_1_1034 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1033 __call_arg_1_1034 then let __assign_1035 = Obj.magic incomplete in (
+              tempMaybeTyInferenceTerm1 := __assign_1035;
+              __assign_1035
             ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
           ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
           let original = Obj.magic (!tempMaybeTyInferenceTerm1) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-            ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_1002 = Obj.magic right in (
-              tempTyType := __assign_1002;
-              __assign_1002
-            ) else let __assign_1003 = Obj.magic left in (
-              tempTyType := __assign_1003;
-              __assign_1003
+            ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_1036 = Obj.magic right in (
+              tempTyType := __assign_1036;
+              __assign_1036
+            ) else let __assign_1037 = Obj.magic left in (
+              tempTyType := __assign_1037;
+              __assign_1037
             ));
             let completeType = Obj.magic (!tempTyType) in let tempMaybeTyInferenceTerm2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_1004 = Obj.magic rightTerm in (
-                tempMaybeTyInferenceTerm2 := __assign_1004;
-                __assign_1004
-              ) else let __assign_1005 = Obj.magic leftTerm in (
-                tempMaybeTyInferenceTerm2 := __assign_1005;
-                __assign_1005
+              ignore (if TyType.hasUnknownComponent (Obj.magic left) () then let __assign_1038 = Obj.magic rightTerm in (
+                tempMaybeTyInferenceTerm2 := __assign_1038;
+                __assign_1038
+              ) else let __assign_1039 = Obj.magic leftTerm in (
+                tempMaybeTyInferenceTerm2 := __assign_1039;
+                __assign_1039
               ));
               let completeTerm = Obj.magic (!tempMaybeTyInferenceTerm2) in let fingerprint = (TypedBodyFingerprint.exactExpression (Obj.magic expression) : string) in let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-                ignore (if completeTerm == Obj.magic (HxRuntime.hx_null) then let __assign_1006 = Obj.magic (TyInferenceSolver.fromType (Obj.magic completeType)) in (
-                  tempTyInferenceTerm := __assign_1006;
-                  __assign_1006
-                ) else let __assign_1007 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" completeTerm) in (
-                  tempTyInferenceTerm := __assign_1007;
-                  __assign_1007
+                ignore (if completeTerm == Obj.magic (HxRuntime.hx_null) then let __assign_1040 = Obj.magic (TyInferenceSolver.fromType (Obj.magic completeType)) in (
+                  tempTyInferenceTerm := __assign_1040;
+                  __assign_1040
+                ) else let __assign_1041 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" completeTerm) in (
+                  tempTyInferenceTerm := __assign_1041;
+                  __assign_1041
                 ));
                 ignore (if not (TyStructuralConstraint.constrainTerms (Obj.magic index) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" original)) (Obj.magic (!tempTyInferenceTerm))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
                 let result = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" original))) in (
                   ignore (if TyType.hasUnknownComponent (Obj.magic result) () || not (TyAliasEquivalence.equivalentTypes (Obj.magic result) (Obj.magic completeType)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
                   ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate));
-                  ignore (let __array_receiver_1008 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1009 = let __anon_1010 = HxAnon.create () in (
-                    ignore (HxAnon.set __anon_1010 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-                    ignore (HxAnon.set __anon_1010 "term" (HxEnum.box_if_needed "TyInferenceTerm" original));
-                    ignore (HxAnon.set __anon_1010 "sourceFingerprint" (Obj.repr fingerprint));
-                    __anon_1010
-                  ) in HxArray.push __array_receiver_1008 __array_arg_0_1009);
+                  ignore (let __array_receiver_1042 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1043 = let __anon_1044 = HxAnon.create () in (
+                    ignore (HxAnon.set __anon_1044 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+                    ignore (HxAnon.set __anon_1044 "term" (HxEnum.box_if_needed "TyInferenceTerm" original));
+                    ignore (HxAnon.set __anon_1044 "sourceFingerprint" (Obj.repr fingerprint));
+                    __anon_1044
+                  ) in HxArray.push __array_receiver_1042 __array_arg_0_1043);
                   result
                 )
               )
@@ -107671,49 +107694,49 @@ let conditionalArrayResult = fun self (expression : HxExpr.hxexpr) (leftType : T
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1011 -> (Obj.obj __ret_1011 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1045 -> (Obj.obj __ret_1045 : TyType.t) : TyType.t)
 
 let completeArrayBranches = fun self (types : TyType.t HxArray.t) (terms : Obj.t HxArray.t) (index : TyperIndex.t) -> (try (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || index == Obj.magic (HxRuntime.hx_null) || HxArray.length types < 2 || HxArray.length types <> HxArray.length terms then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let array = Obj.magic (TyperIndex.getByFullName (Obj.magic index) ("Array" : string)) in (
-    ignore (if not (let __isOfTypeValue_1012 = Obj.repr array in HxType.isOfType __isOfTypeValue_1012 (HxType.class_ "TyClassInfo")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    ignore (if not (let __isOfTypeValue_1046 = Obj.repr array in HxType.isOfType __isOfTypeValue_1046 (HxType.class_ "TyClassInfo")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let complete = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let incomplete = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = HxArray.length types in (
-      ignore (while !_g < _g1 do try ignore (let branch = let __old_1013 = !_g in let __new_1014 = HxInt.add __old_1013 1 in (
-        ignore (_g := __new_1014);
-        __old_1013
-      ) in let hx_type = Obj.magic (TyAliasExpansion.reveal (Obj.magic (let __array_read_receiver_1015 = types in let __array_read_index_1016 = branch in HxArray.get (Obj.magic __array_read_receiver_1015) __array_read_index_1016))) in (
+      ignore (while !_g < _g1 do try ignore (let branch = let __old_1047 = !_g in let __new_1048 = HxInt.add __old_1047 1 in (
+        ignore (_g := __new_1048);
+        __old_1047
+      ) in let hx_type = Obj.magic (TyAliasExpansion.reveal (Obj.magic (let __array_read_receiver_1049 = types in let __array_read_index_1050 = branch in HxArray.get (Obj.magic __array_read_receiver_1049) __array_read_index_1050))) in (
         ignore (if TyType.isNoNormalCompletion (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
-        ignore (if TyType.isNullable (Obj.magic hx_type) () || TyType.getNominalIdentity (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_1017 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __call_arg_1_1018 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1017 __call_arg_1_1018) || HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+        ignore (if TyType.isNullable (Obj.magic hx_type) () || TyType.getNominalIdentity (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_1051 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __call_arg_1_1052 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1051 __call_arg_1_1052) || HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         ignore (if not (TyType.hasUnknownComponent (Obj.magic hx_type) ()) then ignore ((
-          ignore (if !complete == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_1019 = Obj.magic (Obj.magic hx_type) in (
-            complete := __assign_1019;
-            __assign_1019
-          )) else ignore (if (let __string_eq_left_1020 = TyType.getSemanticKey (Obj.magic (!complete)) () in let __string_eq_right_1021 = TyType.getSemanticKey (Obj.magic hx_type) () in not (HxString.equals __string_eq_left_1020 __string_eq_right_1021)) && not (TyAliasEquivalence.equivalentTypes (Obj.magic (!complete)) (Obj.magic hx_type)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()));
+          ignore (if !complete == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_1053 = Obj.magic (Obj.magic hx_type) in (
+            complete := __assign_1053;
+            __assign_1053
+          )) else ignore (if (let __string_eq_left_1054 = TyType.getSemanticKey (Obj.magic (!complete)) () in let __string_eq_right_1055 = TyType.getSemanticKey (Obj.magic hx_type) () in not (HxString.equals __string_eq_left_1054 __string_eq_right_1055)) && not (TyAliasEquivalence.equivalentTypes (Obj.magic (!complete)) (Obj.magic hx_type)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()));
           Stdlib.raise (HxRuntime.Hx_continue)
         )) else ());
-        let _g2 = let __array_read_receiver_1022 = terms in let __array_read_index_1023 = branch in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1022) __array_read_index_1023)))) in if _g2 == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ignore (if (let __enum_idx_1024 = _g2 in if __enum_idx_1024 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_1024 with
+        let _g2 = let __array_read_receiver_1056 = terms in let __array_read_index_1057 = branch in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1056) __array_read_index_1057)))) in if _g2 == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ignore (if (let __enum_idx_1058 = _g2 in if __enum_idx_1058 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_1058 with
           | TyInferenceTerm.Known _ -> 0
           | TyInferenceTerm.Variable _ -> 1
           | TyInferenceTerm.Nominal (_, _) -> 2
           | TyInferenceTerm.Alias (_, _) -> 3
           | TyInferenceTerm.Nullable _ -> 4
           | TyInferenceTerm.Function (_, _, _) -> 5
-          | TyInferenceTerm.Structure (_, _) -> 6) = 2 then ignore (let _g3 = Obj.magic (let __enum_param_1026 = _g2 in if __enum_param_1026 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1026 with
-          | TyInferenceTerm.Nominal (__enum_param_1025, _) -> __enum_param_1025
-          | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_1028 = _g2 in if __enum_param_1028 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1028 with
-          | TyInferenceTerm.Nominal (_, __enum_param_1027) -> __enum_param_1027
+          | TyInferenceTerm.Structure (_, _) -> 6) = 2 then ignore (let _g3 = Obj.magic (let __enum_param_1060 = _g2 in if __enum_param_1060 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1060 with
+          | TyInferenceTerm.Nominal (__enum_param_1059, _) -> __enum_param_1059
+          | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_1062 = _g2 in if __enum_param_1062 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_1062 with
+          | TyInferenceTerm.Nominal (_, __enum_param_1061) -> __enum_param_1061
           | _ -> failwith "Unexpected enum parameter") in if HxArray.length _g4 = 1 then ignore ((
-          ignore (let __array_read_receiver_1029 = _g4 in let __array_read_index_1030 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1029) __array_read_index_1030))));
-          let identity = Obj.magic _g3 in if let __call_arg_0_1031 = Obj.magic identity in let __call_arg_1_1032 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1031 __call_arg_1_1032 then ignore (let __array_receiver_1033 = Obj.magic incomplete in let __array_arg_0_1034 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1035 = terms in let __array_read_index_1036 = branch in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1035) __array_read_index_1036))))))))) in HxArray.push __array_receiver_1033 __array_arg_0_1034) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
+          ignore (let __array_read_receiver_1063 = _g4 in let __array_read_index_1064 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1063) __array_read_index_1064))));
+          let identity = Obj.magic _g3 in if let __call_arg_0_1065 = Obj.magic identity in let __call_arg_1_1066 = Obj.magic ((Obj.magic array : TyNominalInfo.t).getIdentity (Obj.magic array) ()) in TyNominalTypeId.equals __call_arg_0_1065 __call_arg_1_1066 then ignore (let __array_receiver_1067 = Obj.magic incomplete in let __array_arg_0_1068 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1069 = terms in let __array_read_index_1070 = branch in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1069) __array_read_index_1070))))))))) in HxArray.push __array_receiver_1067 __array_arg_0_1068) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))
         )) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null))))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))))
       )) with
         | HxRuntime.Hx_continue -> () done);
       ignore (if !complete == Obj.magic (HxRuntime.hx_null) || HxArray.length incomplete = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
       let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let _g = ref 0 in (
-        ignore (while !_g < HxArray.length incomplete do ignore (let term = Obj.magic (let __array_read_receiver_1037 = incomplete in let __array_read_index_1038 = !_g in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1037) __array_read_index_1038)))) in (
-          ignore (let __old_1039 = !_g in let __new_1040 = HxInt.add __old_1039 1 in (
-            ignore (_g := __new_1040);
-            __new_1040
+        ignore (while !_g < HxArray.length incomplete do ignore (let term = Obj.magic (let __array_read_receiver_1071 = incomplete in let __array_read_index_1072 = !_g in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1071) __array_read_index_1072)))) in (
+          ignore (let __old_1073 = !_g in let __new_1074 = HxInt.add __old_1073 1 in (
+            ignore (_g := __new_1074);
+            __new_1074
           ));
           ignore (if not (TyStructuralConstraint.constrainTerms (Obj.magic index) (Obj.magic candidate) (Obj.magic term) (Obj.magic (TyInferenceSolver.fromType (Obj.magic (!complete))))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           let result = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.magic term)) in if TyType.hasUnknownComponent (Obj.magic result) () || not (TyAliasEquivalence.equivalentTypes (Obj.magic result) (Obj.magic (!complete))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ()
@@ -107724,29 +107747,29 @@ let completeArrayBranches = fun self (types : TyType.t HxArray.t) (terms : Obj.t
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1041 -> (Obj.obj __ret_1041 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1075 -> (Obj.obj __ret_1075 : TyType.t) : TyType.t)
 
 let openCallbackInputs = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || not (TyType.isFunction (Obj.magic hx_type) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).sourceFunctions) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1042 = _g1 in let __array_read_index_1043 = !_g in HxArray.get (Obj.magic __array_read_receiver_1042) __array_read_index_1043 in (
-      ignore (let __old_1044 = !_g in let __new_1045 = HxInt.add __old_1044 1 in (
-        ignore (_g := __new_1045);
-        __new_1045
+    ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1076 = _g1 in let __array_read_index_1077 = !_g in HxArray.get (Obj.magic __array_read_receiver_1076) __array_read_index_1077 in (
+      ignore (let __old_1078 = !_g in let __new_1079 = HxInt.add __old_1078 1 in (
+        ignore (_g := __new_1079);
+        __new_1079
       ));
-      if let __enum_eq_left_1046 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_1047 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1046) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1047) then let parameters = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in (
+      if let __enum_eq_left_1080 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_1081 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1080) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1081) then let parameters = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in (
         ignore (if HxArray.length parameters <> HxArray.length (Obj.obj (HxAnon.get entry "arguments")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let changed = ref false in let opened = Obj.magic (HxArray.create ()) in let _g2 = ref 0 in let _g3 = HxArray.length parameters in (
-          ignore (while !_g2 < _g3 do ignore (let index = let __old_1048 = !_g2 in let __new_1049 = HxInt.add __old_1048 1 in (
-            ignore (_g2 := __new_1049);
-            __old_1048
+          ignore (while !_g2 < _g3 do ignore (let index = let __old_1082 = !_g2 in let __new_1083 = HxInt.add __old_1082 1 in (
+            ignore (_g2 := __new_1083);
+            __old_1082
           ) in let tempBool = ref (false : bool) in (
-            ignore (let _g4 = Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (let __array_read_receiver_1050 = Obj.obj (HxAnon.get entry "arguments") in let __array_read_index_1051 = index in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1050) __array_read_index_1051)))))) in match _g4 with
+            ignore (let _g4 = Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (let __array_read_receiver_1084 = Obj.obj (HxAnon.get entry "arguments") in let __array_read_index_1085 = index in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1084) __array_read_index_1085)))))) in match _g4 with
               | TyInferenceTerm.Variable _p0 -> (
                 ignore _p0;
-                let __assign_1053 = true in (
-                  tempBool := __assign_1053;
-                  __assign_1053
+                let __assign_1087 = true in (
+                  tempBool := __assign_1087;
+                  __assign_1087
                 )
               )
               | TyInferenceTerm.Nullable _p0 -> let _g5 = Obj.magic _p0 in let inner = Obj.magic _g5 in let _g6 = Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic inner)) in if (match _g6 with
@@ -107758,44 +107781,44 @@ let openCallbackInputs = fun self (expression : HxExpr.hxexpr) (hx_type : TyType
                 | TyInferenceTerm.Function (_, _, _) -> 5
                 | TyInferenceTerm.Structure (_, _) -> 6) = 1 then (
                 ignore (match _g6 with
-                  | TyInferenceTerm.Variable __enum_param_1054 -> __enum_param_1054
+                  | TyInferenceTerm.Variable __enum_param_1088 -> __enum_param_1088
                   | _ -> failwith "Unexpected enum parameter");
-                let __assign_1055 = true in (
-                  tempBool := __assign_1055;
-                  __assign_1055
+                let __assign_1089 = true in (
+                  tempBool := __assign_1089;
+                  __assign_1089
                 )
-              ) else let __assign_1056 = false in (
-                tempBool := __assign_1056;
-                __assign_1056
+              ) else let __assign_1090 = false in (
+                tempBool := __assign_1090;
+                __assign_1090
               )
-              | _ -> let __assign_1052 = false in (
-                tempBool := __assign_1052;
-                __assign_1052
+              | _ -> let __assign_1086 = false in (
+                tempBool := __assign_1086;
+                __assign_1086
               ));
             let hx_open = !tempBool in (
-              ignore (let __assign_1057 = !changed || hx_open in (
-                changed := __assign_1057;
-                __assign_1057
+              ignore (let __assign_1091 = !changed || hx_open in (
+                changed := __assign_1091;
+                __assign_1091
               ));
               let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if hx_open then let __assign_1058 = Obj.magic (TyType.unknown ()) in (
-                  tempTyType := __assign_1058;
-                  __assign_1058
-                ) else let __assign_1059 = Obj.magic (let __array_read_receiver_1060 = parameters in let __array_read_index_1061 = index in HxArray.get (Obj.magic __array_read_receiver_1060) __array_read_index_1061) in (
-                  tempTyType := __assign_1059;
-                  __assign_1059
+                ignore (if hx_open then let __assign_1092 = Obj.magic (TyType.unknown ()) in (
+                  tempTyType := __assign_1092;
+                  __assign_1092
+                ) else let __assign_1093 = Obj.magic (let __array_read_receiver_1094 = parameters in let __array_read_index_1095 = index in HxArray.get (Obj.magic __array_read_receiver_1094) __array_read_index_1095) in (
+                  tempTyType := __assign_1093;
+                  __assign_1093
                 ));
-                let __array_receiver_1062 = Obj.magic opened in let __array_arg_0_1063 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_1062 __array_arg_0_1063
+                let __array_receiver_1096 = Obj.magic opened in let __array_arg_0_1097 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_1096 __array_arg_0_1097
               )
             )
           )) done);
           let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-            ignore (if !changed then let __assign_1064 = Obj.magic (Obj.magic (let __call_arg_0_1065 = Obj.magic hx_type in let __call_arg_1_1066 = Obj.magic opened in let __call_arg_2_1067 = Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()) in TyType.withFunctionTypes __call_arg_0_1065 __call_arg_1_1066 __call_arg_2_1067)) in (
-              tempResult := __assign_1064;
-              __assign_1064
-            ) else let __assign_1068 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempResult := __assign_1068;
-              __assign_1068
+            ignore (if !changed then let __assign_1098 = Obj.magic (Obj.magic (let __call_arg_0_1099 = Obj.magic hx_type in let __call_arg_1_1100 = Obj.magic opened in let __call_arg_2_1101 = Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()) in TyType.withFunctionTypes __call_arg_0_1099 __call_arg_1_1100 __call_arg_2_1101)) in (
+              tempResult := __assign_1098;
+              __assign_1098
+            ) else let __assign_1102 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempResult := __assign_1102;
+              __assign_1102
             ));
             Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
           )
@@ -107805,29 +107828,29 @@ let openCallbackInputs = fun self (expression : HxExpr.hxexpr) (hx_type : TyType
     Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_1069 -> (Obj.obj __ret_1069 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1103 -> (Obj.obj __ret_1103 : TyType.t) : TyType.t)
 
 let setLocalGenericScheme = fun self (scheme : TyLocalGenericScheme.t) (source : Obj.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || scheme == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let _this = Obj.magic ((Obj.magic self : t).localGenericSchemes) in let key = (TyLocalGenericScheme.getSymbolKey (Obj.magic scheme) () : string) in (
     ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic scheme));
     if source != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in let _g1 = HxArray.length ((Obj.magic self : t).sourceGenericSchemes) in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_1070 = !_g in let __new_1071 = HxInt.add __old_1070 1 in (
-        ignore (_g := __new_1071);
-        __old_1070
-      ) in if let __enum_eq_left_1072 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1074 = (Obj.magic self : t).sourceGenericSchemes in let __array_read_index_1075 = index in HxArray.get (Obj.magic __array_read_receiver_1074) __array_read_index_1075) "source")) in let __enum_eq_right_1073 = source in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1072) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1073) then (
-        ignore (let __assign_1076 = let __anon_1077 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_1077 "source" (HxEnum.box_if_needed "HxExpr" source));
-          ignore (HxAnon.set __anon_1077 "scheme" (Obj.repr scheme));
-          __anon_1077
-        ) in HxArray.set (Obj.magic ((Obj.magic self : t).sourceGenericSchemes)) index __assign_1076);
+      ignore (while !_g < _g1 do ignore (let index = let __old_1104 = !_g in let __new_1105 = HxInt.add __old_1104 1 in (
+        ignore (_g := __new_1105);
+        __old_1104
+      ) in if let __enum_eq_left_1106 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1108 = (Obj.magic self : t).sourceGenericSchemes in let __array_read_index_1109 = index in HxArray.get (Obj.magic __array_read_receiver_1108) __array_read_index_1109) "source")) in let __enum_eq_right_1107 = source in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1106) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1107) then (
+        ignore (let __assign_1110 = let __anon_1111 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_1111 "source" (HxEnum.box_if_needed "HxExpr" source));
+          ignore (HxAnon.set __anon_1111 "scheme" (Obj.repr scheme));
+          __anon_1111
+        ) in HxArray.set (Obj.magic ((Obj.magic self : t).sourceGenericSchemes)) index __assign_1110);
         Stdlib.raise (HxRuntime.Hx_return_void)
       ) else ()) done);
-      let __array_receiver_1078 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in let __array_arg_0_1079 = let __anon_1080 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_1080 "source" (HxEnum.box_if_needed "HxExpr" source));
-        ignore (HxAnon.set __anon_1080 "scheme" (Obj.repr scheme));
-        __anon_1080
-      ) in HxArray.push __array_receiver_1078 __array_arg_0_1079
+      let __array_receiver_1112 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in let __array_arg_0_1113 = let __anon_1114 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_1114 "source" (HxEnum.box_if_needed "HxExpr" source));
+        ignore (HxAnon.set __anon_1114 "scheme" (Obj.repr scheme));
+        __anon_1114
+      ) in HxArray.push __array_receiver_1112 __array_arg_0_1113
     )) else ()
   )
 )) with
@@ -107835,12 +107858,12 @@ let setLocalGenericScheme = fun self (scheme : TyLocalGenericScheme.t) (source :
 
 let bindReplayLocalGenericScheme = fun self (symbol : TySymbol.t) (source : Obj.t) -> ignore (ignore (try ignore ((
   ignore (if symbol == Obj.magic (HxRuntime.hx_null) || source == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1082 = _g1 in let __array_read_index_1083 = !_g in HxArray.get (Obj.magic __array_read_receiver_1082) __array_read_index_1083 in (
-    ignore (let __old_1084 = !_g in let __new_1085 = HxInt.add __old_1084 1 in (
-      ignore (_g := __new_1085);
-      __new_1085
+  let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).sourceGenericSchemes) in while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1116 = _g1 in let __array_read_index_1117 = !_g in HxArray.get (Obj.magic __array_read_receiver_1116) __array_read_index_1117 in (
+    ignore (let __old_1118 = !_g in let __new_1119 = HxInt.add __old_1118 1 in (
+      ignore (_g := __new_1119);
+      __new_1119
     ));
-    if let __enum_eq_left_1086 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_1087 = source in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1086) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1087) then let _this = Obj.magic ((Obj.magic self : t).localGenericSchemes) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let value = Obj.magic (Obj.obj (HxAnon.get entry "scheme")) in (
+    if let __enum_eq_left_1120 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_1121 = source in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1120) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1121) then let _this = Obj.magic ((Obj.magic self : t).localGenericSchemes) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let value = Obj.magic (Obj.obj (HxAnon.get entry "scheme")) in (
       ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic value));
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ()
@@ -107852,27 +107875,27 @@ let localGenericScheme = fun self (symbol : TySymbol.t) -> (try (
   ignore (if symbol == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _this = Obj.magic ((Obj.magic self : t).localGenericSchemes) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let tempResult = Obj.magic (HxMap.get_string (Obj.magic _this) (key : string)) in tempResult
 ) with
-  | HxRuntime.Hx_return __ret_1089 -> (Obj.obj __ret_1089 : TyLocalGenericScheme.t) : TyLocalGenericScheme.t)
+  | HxRuntime.Hx_return __ret_1123 -> (Obj.obj __ret_1123 : TyLocalGenericScheme.t) : TyLocalGenericScheme.t)
 
 let recordLocalGenericCall = fun self (expression : HxExpr.hxexpr) (callable : TyType.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || expression == Obj.magic (HxRuntime.hx_null) || callable == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let _g = ref 0 in let _g1 = HxArray.length ((Obj.magic self : t).localGenericCalls) in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_1090 = !_g in let __new_1091 = HxInt.add __old_1090 1 in (
-      ignore (_g := __new_1091);
-      __old_1090
-    ) in if let __enum_eq_left_1092 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1094 = (Obj.magic self : t).localGenericCalls in let __array_read_index_1095 = index in HxArray.get (Obj.magic __array_read_receiver_1094) __array_read_index_1095) "expression")) in let __enum_eq_right_1093 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1092) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1093) then (
-      ignore (let __assign_1096 = let __anon_1097 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_1097 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_1097 "callable" (Obj.repr callable));
-        __anon_1097
-      ) in HxArray.set (Obj.magic ((Obj.magic self : t).localGenericCalls)) index __assign_1096);
+    ignore (while !_g < _g1 do ignore (let index = let __old_1124 = !_g in let __new_1125 = HxInt.add __old_1124 1 in (
+      ignore (_g := __new_1125);
+      __old_1124
+    ) in if let __enum_eq_left_1126 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1128 = (Obj.magic self : t).localGenericCalls in let __array_read_index_1129 = index in HxArray.get (Obj.magic __array_read_receiver_1128) __array_read_index_1129) "expression")) in let __enum_eq_right_1127 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1126) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1127) then (
+      ignore (let __assign_1130 = let __anon_1131 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_1131 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_1131 "callable" (Obj.repr callable));
+        __anon_1131
+      ) in HxArray.set (Obj.magic ((Obj.magic self : t).localGenericCalls)) index __assign_1130);
       Stdlib.raise (HxRuntime.Hx_return_void)
     ) else ()) done);
-    let __array_receiver_1098 = Obj.magic ((Obj.magic self : t).localGenericCalls) in let __array_arg_0_1099 = let __anon_1100 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_1100 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-      ignore (HxAnon.set __anon_1100 "callable" (Obj.repr callable));
-      __anon_1100
-    ) in HxArray.push __array_receiver_1098 __array_arg_0_1099
+    let __array_receiver_1132 = Obj.magic ((Obj.magic self : t).localGenericCalls) in let __array_arg_0_1133 = let __anon_1134 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_1134 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+      ignore (HxAnon.set __anon_1134 "callable" (Obj.repr callable));
+      __anon_1134
+    ) in HxArray.push __array_receiver_1132 __array_arg_0_1133
   )
 )) with
   | HxRuntime.Hx_return_void -> ()))
@@ -107880,55 +107903,55 @@ let recordLocalGenericCall = fun self (expression : HxExpr.hxexpr) (callable : T
 let localGenericCallType = fun self (expression : HxExpr.hxexpr) -> (try (
   ignore (if expression == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).localGenericCalls) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1102 = _g1 in let __array_read_index_1103 = !_g in HxArray.get (Obj.magic __array_read_receiver_1102) __array_read_index_1103 in (
-      ignore (let __old_1104 = !_g in let __new_1105 = HxInt.add __old_1104 1 in (
-        ignore (_g := __new_1105);
-        __new_1105
+    ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1136 = _g1 in let __array_read_index_1137 = !_g in HxArray.get (Obj.magic __array_read_receiver_1136) __array_read_index_1137 in (
+      ignore (let __old_1138 = !_g in let __new_1139 = HxInt.add __old_1138 1 in (
+        ignore (_g := __new_1139);
+        __new_1139
       ));
-      if let __enum_eq_left_1106 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_1107 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1106) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1107) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get entry "callable")))) else ()
+      if let __enum_eq_left_1140 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_1141 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1140) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1141) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxAnon.get entry "callable")))) else ()
     )) done);
     Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_1108 -> (Obj.obj __ret_1108 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1142 -> (Obj.obj __ret_1142 : TyType.t) : TyType.t)
 
-let instantiate = fun self (hx_type : TyType.t) (parameters : TyTypeParameterId.t HxArray.t) (allocate : TyTypeParameterId.t -> TyInferenceTerm.tyinferenceterm) -> (
-  ignore self;
-  let bindings = Obj.magic (HxMap.create_string ()) in let term = ref (Obj.magic (HxRuntime.hx_null) : TyType.t -> TyInferenceTerm.tyinferenceterm) in (
-    ignore (let __assign_1122 = Obj.magic (fun value -> (try let identity = Obj.magic (TyType.getTypeParameterIdentity (Obj.magic value) ()) in (
-      ignore (if identity != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_1123 = parameters in let __array_read_index_1124 = !_g in HxArray.get (Obj.magic __array_read_receiver_1123) __array_read_index_1124) in (
-        ignore (let __old_1125 = !_g in let __new_1126 = HxInt.add __old_1125 1 in (
-          ignore (_g := __new_1126);
-          __new_1126
+let instantiate = fun self (hx_type : TyType.t) (parameters : TyTypeParameterId.t HxArray.t) (allocate : TyTypeParameterId.t -> TyInferenceTerm.tyinferenceterm) (liftUnknowns : bool) -> let liftUnknowns = if Obj.repr liftUnknowns == HxRuntime.hx_null then false else liftUnknowns in let _gthis = Obj.magic self in let bindings = Obj.magic (HxMap.create_string ()) in let term = ref (Obj.magic (HxRuntime.hx_null) : TyType.t -> TyInferenceTerm.tyinferenceterm) in (
+  ignore (let __assign_1157 = Obj.magic (fun value -> (try (
+    ignore (if liftUnknowns && TyType.isUnknown (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.freshOpenFunctionResult (Obj.magic ((Obj.magic _gthis : t).solver)) ()))) else ());
+    let identity = Obj.magic (TyType.getTypeParameterIdentity (Obj.magic value) ()) in (
+      ignore (if identity != Obj.magic (HxRuntime.hx_null) then ignore (let _g = ref 0 in while !_g < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_1158 = parameters in let __array_read_index_1159 = !_g in HxArray.get (Obj.magic __array_read_receiver_1158) __array_read_index_1159) in (
+        ignore (let __old_1160 = !_g in let __new_1161 = HxInt.add __old_1160 1 in (
+          ignore (_g := __new_1161);
+          __new_1161
         ));
         if TyTypeParameterId.equals (Obj.magic parameter) (Obj.magic identity) then let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in (
-          ignore (if not (HxMap.exists_string (Obj.magic bindings) (key : string)) then ignore (let value = Obj.magic (let __typed_function_1127 = allocate in let __typed_argument_1128 = Obj.magic parameter in (let __callable_raw_1129 = Obj.repr __typed_function_1127 in if Obj.is_block __callable_raw_1129 && (Obj.tag __callable_raw_1129 = Obj.closure_tag || Obj.tag __callable_raw_1129 = Obj.infix_tag) then __typed_function_1127 else invalid_arg "Cannot call null") __typed_argument_1128) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) else ());
+          ignore (if not (HxMap.exists_string (Obj.magic bindings) (key : string)) then ignore (let value = Obj.magic (let __typed_function_1162 = allocate in let __typed_argument_1163 = Obj.magic parameter in (let __callable_raw_1164 = Obj.repr __typed_function_1162 in if Obj.is_block __callable_raw_1164 && (Obj.tag __callable_raw_1164 = Obj.closure_tag || Obj.tag __callable_raw_1164 = Obj.infix_tag) then __typed_function_1162 else invalid_arg "Cannot call null") __typed_argument_1163) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value))))) else ());
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic bindings) (key : string))))))))
         ) else ()
       )) done) else ());
       let alias = Obj.magic (TyType.getAliasDefinition (Obj.magic value) ()) in (
-        ignore (if alias != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic value) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1135 = Obj.magic alias in let __enum_arg_1136 = Obj.magic (let __array_receiver_1130 = Obj.magic (TyType.getTypeArguments (Obj.magic value) ()) in let __array_arg_0_1131 = !term in HxArray.map __array_receiver_1130 (fun __arr_map_x_1132 -> let __arr_map_arg_1133 = __arr_map_x_1132 in let __arr_map_res_1134 = __array_arg_0_1131 __arr_map_arg_1133 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1134)))) in TyInferenceTerm.Alias (Stdlib.Sys.opaque_identity __enum_arg_1135, __enum_arg_1136)))) else ());
-        ignore (if TyType.isNullable (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1140 = Obj.magic (let __typed_function_1137 = !term in let __typed_argument_1138 = Obj.magic (TyType.unwrapNull (Obj.magic value) ()) in (let __callable_raw_1139 = Obj.repr __typed_function_1137 in if Obj.is_block __callable_raw_1139 && (Obj.tag __callable_raw_1139 = Obj.closure_tag || Obj.tag __callable_raw_1139 = Obj.infix_tag) then __typed_function_1137 else invalid_arg "Cannot call null") __typed_argument_1138) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1140)))) else ());
-        ignore (if TyType.isFunction (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1149 = Obj.magic (let __array_receiver_1141 = Obj.magic (TyType.getFunctionArguments (Obj.magic value) ()) in let __array_arg_0_1142 = !term in HxArray.map __array_receiver_1141 (fun __arr_map_x_1143 -> let __arr_map_arg_1144 = __arr_map_x_1143 in let __arr_map_res_1145 = __array_arg_0_1142 __arr_map_arg_1144 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1145)))) in let __enum_arg_1150 = Obj.magic (let __typed_function_1146 = !term in let __typed_argument_1147 = Obj.magic (TyType.getFunctionReturn (Obj.magic value) ()) in (let __callable_raw_1148 = Obj.repr __typed_function_1146 in if Obj.is_block __callable_raw_1148 && (Obj.tag __callable_raw_1148 = Obj.closure_tag || Obj.tag __callable_raw_1148 = Obj.infix_tag) then __typed_function_1146 else invalid_arg "Cannot call null") __typed_argument_1147) in let __enum_arg_1151 = Obj.magic value in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_1149, __enum_arg_1150, __enum_arg_1151)))) else ());
-        ignore (if TyType.isAnonymous (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1157 = Obj.magic (let __array_receiver_1152 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic value) ()) in let __array_arg_0_1153 = !term in HxArray.map __array_receiver_1152 (fun __arr_map_x_1154 -> let __arr_map_arg_1155 = __arr_map_x_1154 in let __arr_map_res_1156 = __array_arg_0_1153 __arr_map_arg_1155 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1156)))) in let __enum_arg_1158 = Obj.magic value in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_1157, __enum_arg_1158)))) else ());
+        ignore (if alias != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic value) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1170 = Obj.magic alias in let __enum_arg_1171 = Obj.magic (let __array_receiver_1165 = Obj.magic (TyType.getTypeArguments (Obj.magic value) ()) in let __array_arg_0_1166 = !term in HxArray.map __array_receiver_1165 (fun __arr_map_x_1167 -> let __arr_map_arg_1168 = __arr_map_x_1167 in let __arr_map_res_1169 = __array_arg_0_1166 __arr_map_arg_1168 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1169)))) in TyInferenceTerm.Alias (Stdlib.Sys.opaque_identity __enum_arg_1170, __enum_arg_1171)))) else ());
+        ignore (if TyType.isNullable (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1175 = Obj.magic (let __typed_function_1172 = !term in let __typed_argument_1173 = Obj.magic (TyType.unwrapNull (Obj.magic value) ()) in (let __callable_raw_1174 = Obj.repr __typed_function_1172 in if Obj.is_block __callable_raw_1174 && (Obj.tag __callable_raw_1174 = Obj.closure_tag || Obj.tag __callable_raw_1174 = Obj.infix_tag) then __typed_function_1172 else invalid_arg "Cannot call null") __typed_argument_1173) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1175)))) else ());
+        ignore (if TyType.isFunction (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1184 = Obj.magic (let __array_receiver_1176 = Obj.magic (TyType.getFunctionArguments (Obj.magic value) ()) in let __array_arg_0_1177 = !term in HxArray.map __array_receiver_1176 (fun __arr_map_x_1178 -> let __arr_map_arg_1179 = __arr_map_x_1178 in let __arr_map_res_1180 = __array_arg_0_1177 __arr_map_arg_1179 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1180)))) in let __enum_arg_1185 = Obj.magic (let __typed_function_1181 = !term in let __typed_argument_1182 = Obj.magic (TyType.getFunctionReturn (Obj.magic value) ()) in (let __callable_raw_1183 = Obj.repr __typed_function_1181 in if Obj.is_block __callable_raw_1183 && (Obj.tag __callable_raw_1183 = Obj.closure_tag || Obj.tag __callable_raw_1183 = Obj.infix_tag) then __typed_function_1181 else invalid_arg "Cannot call null") __typed_argument_1182) in let __enum_arg_1186 = Obj.magic value in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_1184, __enum_arg_1185, __enum_arg_1186)))) else ());
+        ignore (if TyType.isAnonymous (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1192 = Obj.magic (let __array_receiver_1187 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic value) ()) in let __array_arg_0_1188 = !term in HxArray.map __array_receiver_1187 (fun __arr_map_x_1189 -> let __arr_map_arg_1190 = __arr_map_x_1189 in let __arr_map_res_1191 = __array_arg_0_1188 __arr_map_arg_1190 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1191)))) in let __enum_arg_1193 = Obj.magic value in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_1192, __enum_arg_1193)))) else ());
         let owner2 = Obj.magic (TyType.getNominalIdentity (Obj.magic value) ()) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-          ignore (if owner2 == Obj.magic (HxRuntime.hx_null) then let __assign_1159 = Obj.magic (let __enum_arg_1160 = Obj.magic value in TyInferenceTerm.Known (Stdlib.Sys.opaque_identity __enum_arg_1160)) in (
-            tempResult := __assign_1159;
-            __assign_1159
-          ) else let __assign_1161 = Obj.magic (let __enum_arg_1167 = Obj.magic owner2 in let __enum_arg_1168 = Obj.magic (let __array_receiver_1162 = Obj.magic (TyType.getTypeArguments (Obj.magic value) ()) in let __array_arg_0_1163 = !term in HxArray.map __array_receiver_1162 (fun __arr_map_x_1164 -> let __arr_map_arg_1165 = __arr_map_x_1164 in let __arr_map_res_1166 = __array_arg_0_1163 __arr_map_arg_1165 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1166)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1167, __enum_arg_1168)) in (
-            tempResult := __assign_1161;
-            __assign_1161
+          ignore (if owner2 == Obj.magic (HxRuntime.hx_null) then let __assign_1194 = Obj.magic (let __enum_arg_1195 = Obj.magic value in TyInferenceTerm.Known (Stdlib.Sys.opaque_identity __enum_arg_1195)) in (
+            tempResult := __assign_1194;
+            __assign_1194
+          ) else let __assign_1196 = Obj.magic (let __enum_arg_1202 = Obj.magic owner2 in let __enum_arg_1203 = Obj.magic (let __array_receiver_1197 = Obj.magic (TyType.getTypeArguments (Obj.magic value) ()) in let __array_arg_0_1198 = !term in HxArray.map __array_receiver_1197 (fun __arr_map_x_1199 -> let __arr_map_arg_1200 = __arr_map_x_1199 in let __arr_map_res_1201 = __array_arg_0_1198 __arr_map_arg_1200 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1201)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1202, __enum_arg_1203)) in (
+            tempResult := __assign_1196;
+            __assign_1196
           ));
           !tempResult
         )
       )
-    ) with
-      | HxRuntime.Hx_return __ret_1169 -> (Obj.obj __ret_1169 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)) in (
-      term := __assign_1122;
-      __assign_1122
-    ));
-    let __typed_function_1170 = !term in let __typed_argument_1171 = Obj.magic hx_type in (let __callable_raw_1172 = Obj.repr __typed_function_1170 in if Obj.is_block __callable_raw_1172 && (Obj.tag __callable_raw_1172 = Obj.closure_tag || Obj.tag __callable_raw_1172 = Obj.infix_tag) then __typed_function_1170 else invalid_arg "Cannot call null") __typed_argument_1171
-  )
+    )
+  ) with
+    | HxRuntime.Hx_return __ret_1204 -> (Obj.obj __ret_1204 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)) in (
+    term := __assign_1157;
+    __assign_1157
+  ));
+  let __typed_function_1205 = !term in let __typed_argument_1206 = Obj.magic hx_type in (let __callable_raw_1207 = Obj.repr __typed_function_1205 in if Obj.is_block __callable_raw_1207 && (Obj.tag __callable_raw_1207 = Obj.closure_tag || Obj.tag __callable_raw_1207 = Obj.infix_tag) then __typed_function_1205 else invalid_arg "Cannot call null") __typed_argument_1206
 )
 
 let construct = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) (arity : int) (omittedAliasParameters : TyTypeParameterId.t HxArray.t) (argumentBounds : TyType.t HxArray.t) -> (try let _gthis = Obj.magic self in let omittedAlias = omittedAliasParameters != Obj.magic (HxRuntime.hx_null) && HxArray.length omittedAliasParameters > 0 in (
@@ -107937,116 +107960,119 @@ let construct = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) (arit
     ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "constructor occurrence is absent from sealed inference") ["Dynamic"] else ());
       let tempRight = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if omittedAlias then let __assign_931 = Obj.magic (Obj.repr (instantiate (Obj.magic self) (Obj.magic hx_type) (Obj.magic omittedAliasParameters) (fun _hx -> (
+        ignore (if omittedAlias then let __assign_965 = Obj.magic (Obj.repr (instantiate (Obj.magic self) (Obj.magic hx_type) (Obj.magic omittedAliasParameters) (fun _hx -> (
           ignore _hx;
           TyInferenceSolver.freshConstructorArgument (Obj.magic ((Obj.magic _gthis : t).solver)) (Obj.magic (Obj.magic (HxRuntime.hx_null)))
-        )))) in (
-          tempRight := __assign_931;
-          __assign_931
-        ) else let _g = Obj.magic (let __arr_932 = HxArray.create () in __arr_932) in let _g1 = ref 0 in let _g2 = arity in (
-          ignore (while !_g1 < _g2 do ignore (let slot = let __old_933 = !_g1 in let __new_934 = HxInt.add __old_933 1 in (
-            ignore (_g1 := __new_934);
-            __old_933
+        )) (Obj.magic (HxRuntime.hx_null)))) in (
+          tempRight := __assign_965;
+          __assign_965
+        ) else let _g = Obj.magic (let __arr_966 = HxArray.create () in __arr_966) in let _g1 = ref 0 in let _g2 = arity in (
+          ignore (while !_g1 < _g2 do ignore (let slot = let __old_967 = !_g1 in let __new_968 = HxInt.add __old_967 1 in (
+            ignore (_g1 := __new_968);
+            __old_967
           ) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-            ignore (if argumentBounds != Obj.magic (HxRuntime.hx_null) && slot < HxArray.length argumentBounds then let __assign_935 = Obj.magic (Obj.magic (let __array_read_receiver_936 = argumentBounds in let __array_read_index_937 = slot in HxArray.get (Obj.magic __array_read_receiver_936) __array_read_index_937)) in (
-              tempMaybeTyType := __assign_935;
-              __assign_935
-            ) else let __assign_938 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeTyType := __assign_938;
-              __assign_938
+            ignore (if argumentBounds != Obj.magic (HxRuntime.hx_null) && slot < HxArray.length argumentBounds then let __assign_969 = Obj.magic (Obj.magic (let __array_read_receiver_970 = argumentBounds in let __array_read_index_971 = slot in HxArray.get (Obj.magic __array_read_receiver_970) __array_read_index_971)) in (
+              tempMaybeTyType := __assign_969;
+              __assign_969
+            ) else let __assign_972 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyType := __assign_972;
+              __assign_972
             ));
-            let __array_receiver_939 = Obj.magic _g in let __array_arg_0_940 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSolver.freshConstructorArgument (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!tempMaybeTyType)))))) in HxArray.push __array_receiver_939 __array_arg_0_940
+            let __array_receiver_973 = Obj.magic _g in let __array_arg_0_974 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSolver.freshConstructorArgument (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!tempMaybeTyType)))))) in HxArray.push __array_receiver_973 __array_arg_0_974
           )) done);
-          let tempArray = Obj.magic _g in let __assign_941 = Obj.magic (Obj.repr (let __enum_arg_942 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __enum_arg_943 = Obj.magic tempArray in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_942, __enum_arg_943))) in (
-            tempRight := __assign_941;
-            __assign_941
+          let tempArray = Obj.magic _g in let __assign_975 = Obj.magic (Obj.repr (let __enum_arg_976 = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let __enum_arg_977 = Obj.magic tempArray in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_976, __enum_arg_977))) in (
+            tempRight := __assign_975;
+            __assign_975
           )
         ));
-        ignore (let __assign_944 = Obj.magic (Obj.magic (!tempRight)) in (
-          term := __assign_944;
-          __assign_944
+        ignore (let __assign_978 = Obj.magic (Obj.magic (!tempRight)) in (
+          term := __assign_978;
+          __assign_978
         ));
-        let __array_receiver_945 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_946 = let __anon_947 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_947 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-          ignore (HxAnon.set __anon_947 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
-          __anon_947
-        ) in HxArray.push __array_receiver_945 __array_arg_0_946
+        let __array_receiver_979 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_980 = let __anon_981 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_981 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+          ignore (HxAnon.set __anon_981 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!term))));
+          __anon_981
+        ) in HxArray.push __array_receiver_979 __array_arg_0_980
       )
     )) else ());
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let __assign_948 = Obj.magic (TyInferenceSolver.requireSolved (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-        tempResult := __assign_948;
-        __assign_948
-      ) else let __assign_949 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
-        tempResult := __assign_949;
-        __assign_949
+      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let __assign_982 = Obj.magic (TyInferenceSolver.requireSolved (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+        tempResult := __assign_982;
+        __assign_982
+      ) else let __assign_983 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in (
+        tempResult := __assign_983;
+        __assign_983
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_950 -> (Obj.obj __ret_950 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_984 -> (Obj.obj __ret_984 : TyType.t) : TyType.t)
 
-let instantiateMethod = fun self (hx_type : TyType.t) (parameters : TyTypeParameterId.t HxArray.t) -> instantiate (Obj.magic self) (Obj.magic hx_type) (Obj.magic parameters) (fun a0 -> let __obj_1121 = (Obj.magic self : t).solver in TyInferenceSolver.freshMethodParameter __obj_1121 a0)
+let instantiateMethod = fun self (hx_type : TyType.t) (parameters : TyTypeParameterId.t HxArray.t) -> instantiate (Obj.magic self) (Obj.magic hx_type) (Obj.magic parameters) (fun a0 -> let __obj_1156 = (Obj.magic self : t).solver in TyInferenceSolver.freshMethodParameter __obj_1156 a0) true
 
 let captureMethod = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) (parameters : TyTypeParameterId.t HxArray.t) (signature : TyFunSig.t) (isLocalGenericCapture : bool) -> let isLocalGenericCapture = if Obj.repr isLocalGenericCapture == HxRuntime.hx_null then false else isLocalGenericCapture in (try (
   ignore (if HxArray.length parameters = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr hx_type)) else ());
   let captured = ref (occurrence (Obj.magic self) (Obj.magic expression)) in (
     ignore (if Obj.magic (!captured) == Obj.magic (HxRuntime.hx_null) then ignore ((
-      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1109 = "method capture is absent from sealed inference in " in let __string_part_1110 = HxString.toStdString ((Obj.magic self : t).owner) in let __string_part_1111 = " for " in let __string_part_1112 = HxString.toStdString (TyFunSig.getName (Obj.magic signature) ()) in ((__string_part_1109 ^ __string_part_1110) ^ __string_part_1111) ^ __string_part_1112)) ["Dynamic"] else ());
-      ignore (let __assign_1113 = Obj.magic (Obj.repr (instantiateMethod (Obj.magic self) (Obj.magic hx_type) (Obj.magic parameters))) in (
-        captured := __assign_1113;
-        __assign_1113
+      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1143 = "method capture is absent from sealed inference in " in let __string_part_1144 = HxString.toStdString ((Obj.magic self : t).owner) in let __string_part_1145 = " for " in let __string_part_1146 = HxString.toStdString (TyFunSig.getName (Obj.magic signature) ()) in ((__string_part_1143 ^ __string_part_1144) ^ __string_part_1145) ^ __string_part_1146)) ["Dynamic"] else ());
+      ignore (let __assign_1147 = Obj.magic (Obj.repr (instantiateMethod (Obj.magic self) (Obj.magic hx_type) (Obj.magic parameters))) in (
+        captured := __assign_1147;
+        __assign_1147
       ));
-      let __array_receiver_1114 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1115 = let __anon_1116 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_1116 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_1116 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!captured))));
-        ignore (HxAnon.set __anon_1116 "methodSignature" (Obj.repr signature));
-        ignore (HxAnon.set __anon_1116 "isLocalGenericCapture" (let __nullable_bool_1117 = Obj.repr isLocalGenericCapture in if __nullable_bool_1117 == HxRuntime.hx_null then __nullable_bool_1117 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_1117)));
-        __anon_1116
-      ) in HxArray.push __array_receiver_1114 __array_arg_0_1115
+      let __array_receiver_1148 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1149 = let __anon_1150 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_1150 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_1150 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!captured))));
+        ignore (HxAnon.set __anon_1150 "methodSignature" (Obj.repr signature));
+        ignore (HxAnon.set __anon_1150 "isLocalGenericCapture" (let __nullable_bool_1151 = Obj.repr isLocalGenericCapture in if __nullable_bool_1151 == HxRuntime.hx_null then __nullable_bool_1151 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_1151)));
+        __anon_1150
+      ) in HxArray.push __array_receiver_1148 __array_arg_0_1149
     )) else ());
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let __assign_1118 = Obj.magic (TyInferenceSolver.requireSolved (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!captured))))) in (
-        tempResult := __assign_1118;
-        __assign_1118
-      ) else let __assign_1119 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!captured))))) in (
-        tempResult := __assign_1119;
-        __assign_1119
+      ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1152 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!captured))))) in (
+        tempResult := __assign_1152;
+        __assign_1152
+      ) else let __assign_1153 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!captured))))) in (
+        tempResult := __assign_1153;
+        __assign_1153
+      ) else let __assign_1154 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!captured))))) in (
+        tempResult := __assign_1154;
+        __assign_1154
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1120 -> (Obj.obj __ret_1120 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1155 -> (Obj.obj __ret_1155 : TyType.t) : TyType.t)
 
 let directCallType = fun self (expression : HxExpr.hxexpr) (declaration : TyDeclarationInfo.t) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).directCalls) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1218 = _g1 in let __array_read_index_1219 = !_g in HxArray.get (Obj.magic __array_read_receiver_1218) __array_read_index_1219 in (
-    ignore (let __old_1220 = !_g in let __new_1221 = HxInt.add __old_1220 1 in (
-      ignore (_g := __new_1221);
-      __new_1221
+  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1253 = _g1 in let __array_read_index_1254 = !_g in HxArray.get (Obj.magic __array_read_receiver_1253) __array_read_index_1254 in (
+    ignore (let __old_1255 = !_g in let __new_1256 = HxInt.add __old_1255 1 in (
+      ignore (_g := __new_1256);
+      __new_1256
     ));
-    if let __enum_eq_left_1222 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_1223 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1222) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1223) then (
-      ignore (if let __string_eq_left_1224 = TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (Obj.obj (HxAnon.get entry "declaration"))) ())) () in let __string_eq_right_1225 = TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () in not (HxString.equals __string_eq_left_1224 __string_eq_right_1225) then HxType.hx_throw_typed_rtti (Obj.repr "direct generic call changed its selected declaration") ["Dynamic"] else ());
+    if let __enum_eq_left_1257 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_1258 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1257) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1258) then (
+      ignore (if let __string_eq_left_1259 = TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (Obj.obj (HxAnon.get entry "declaration"))) ())) () in let __string_eq_right_1260 = TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () in not (HxString.equals __string_eq_left_1259 __string_eq_right_1260) then HxType.hx_throw_typed_rtti (Obj.repr "direct generic call changed its selected declaration") ["Dynamic"] else ());
       ignore (if not (TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "callable"))))))) else ());
       try Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.requireSolved (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "callable"))))))) with
         | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
         | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-        | HxRuntime.Hx_return __ret_1231 -> Stdlib.raise (HxRuntime.Hx_return __ret_1231)
+        | HxRuntime.Hx_return __ret_1266 -> Stdlib.raise (HxRuntime.Hx_return __ret_1266)
         | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-        | HxRuntime.Hx_exception (__exn_v_1232, __exn_tags_1233) -> let __exn_is_value_exn_1234 = HxRuntime.tags_has __exn_tags_1233 "haxe.ValueException" in let __exn_unwrapped_v_1235 = if __exn_is_value_exn_1234 then (Obj.obj __exn_v_1232 : Haxe_ValueException.t).value else __exn_v_1232 in let __exn_unwrapped_tags_1236 = if __exn_is_value_exn_1234 then HxType.tags_for_value __exn_unwrapped_v_1235 else __exn_tags_1233 in if HxRuntime.tags_has __exn_unwrapped_tags_1236 "String" then let message = (Obj.obj __exn_unwrapped_v_1235 : string) in (
+        | HxRuntime.Hx_exception (__exn_v_1267, __exn_tags_1268) -> let __exn_is_value_exn_1269 = HxRuntime.tags_has __exn_tags_1268 "haxe.ValueException" in let __exn_unwrapped_v_1270 = if __exn_is_value_exn_1269 then (Obj.obj __exn_v_1267 : Haxe_ValueException.t).value else __exn_v_1267 in let __exn_unwrapped_tags_1271 = if __exn_is_value_exn_1269 then HxType.tags_for_value __exn_unwrapped_v_1270 else __exn_tags_1268 in if HxRuntime.tags_has __exn_unwrapped_tags_1271 "String" then let message = (Obj.obj __exn_unwrapped_v_1270 : string) in (
           ignore message;
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1226 = HxString.toStdString message in let __string_part_1227 = " while replaying " in let __string_part_1228 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in let __string_part_1229 = " in " in let __string_part_1230 = HxString.toStdString ((Obj.magic self : t).owner) in (((__string_part_1226 ^ __string_part_1227) ^ __string_part_1228) ^ __string_part_1229) ^ __string_part_1230)) ["Dynamic"]
-        ) else HxRuntime.hx_throw_typed __exn_v_1232 __exn_tags_1233
-        | __exn_1237 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let message = (Obj.obj (Obj.repr __exn_1237) : string) in (
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1261 = HxString.toStdString message in let __string_part_1262 = " while replaying " in let __string_part_1263 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in let __string_part_1264 = " in " in let __string_part_1265 = HxString.toStdString ((Obj.magic self : t).owner) in (((__string_part_1261 ^ __string_part_1262) ^ __string_part_1263) ^ __string_part_1264) ^ __string_part_1265)) ["Dynamic"]
+        ) else HxRuntime.hx_throw_typed __exn_v_1267 __exn_tags_1268
+        | __exn_1272 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let message = (Obj.obj (Obj.repr __exn_1272) : string) in (
           ignore message;
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1226 = HxString.toStdString message in let __string_part_1227 = " while replaying " in let __string_part_1228 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in let __string_part_1229 = " in " in let __string_part_1230 = HxString.toStdString ((Obj.magic self : t).owner) in (((__string_part_1226 ^ __string_part_1227) ^ __string_part_1228) ^ __string_part_1229) ^ __string_part_1230)) ["Dynamic"]
-        ) else Stdlib.raise (__exn_1237)
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1261 = HxString.toStdString message in let __string_part_1262 = " while replaying " in let __string_part_1263 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in let __string_part_1264 = " in " in let __string_part_1265 = HxString.toStdString ((Obj.magic self : t).owner) in (((__string_part_1261 ^ __string_part_1262) ^ __string_part_1263) ^ __string_part_1264) ^ __string_part_1265)) ["Dynamic"]
+        ) else Stdlib.raise (__exn_1272)
     ) else ()
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_1238 -> (Obj.obj __ret_1238 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1273 -> (Obj.obj __ret_1273 : TyType.t) : TyType.t)
 
 let inheritedConstructorOwner = fun self (provider : TyNominalInfo.t) (term : TyInferenceTerm.tyinferenceterm) (index : TyperIndex.t) -> (try let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm HxArray.t) in (
   ignore (let _g = Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in if (match _g with
@@ -108057,42 +108083,42 @@ let inheritedConstructorOwner = fun self (provider : TyNominalInfo.t) (term : Ty
     | TyInferenceTerm.Nullable _ -> 4
     | TyInferenceTerm.Function (_, _, _) -> 5
     | TyInferenceTerm.Structure (_, _) -> 6) = 2 then let _g1 = Obj.magic (match _g with
-    | TyInferenceTerm.Nominal (__enum_param_1350, _) -> __enum_param_1350
+    | TyInferenceTerm.Nominal (__enum_param_1385, _) -> __enum_param_1385
     | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (match _g with
-    | TyInferenceTerm.Nominal (_, __enum_param_1351) -> __enum_param_1351
-    | _ -> failwith "Unexpected enum parameter") in let identity = Obj.magic _g1 in let arguments = Obj.magic _g2 in if let __call_arg_0_1352 = Obj.magic identity in let __call_arg_1_1353 = Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ()) in TyNominalTypeId.equals __call_arg_0_1352 __call_arg_1_1353 then let __assign_1354 = Obj.magic arguments in (
-    tempArray := __assign_1354;
-    __assign_1354
+    | TyInferenceTerm.Nominal (_, __enum_param_1386) -> __enum_param_1386
+    | _ -> failwith "Unexpected enum parameter") in let identity = Obj.magic _g1 in let arguments = Obj.magic _g2 in if let __call_arg_0_1387 = Obj.magic identity in let __call_arg_1_1388 = Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ()) in TyNominalTypeId.equals __call_arg_0_1387 __call_arg_1_1388 then let __assign_1389 = Obj.magic arguments in (
+    tempArray := __assign_1389;
+    __assign_1389
   ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let arguments = Obj.magic (!tempArray) in let parameters = Obj.magic (TyNominalApplication.parameterIds (Obj.magic provider)) in (
     ignore (if HxArray.length parameters <> HxArray.length arguments then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let _g = Obj.magic (let __arr_1355 = HxArray.create () in __arr_1355) in let _g1 = ref 0 in (
-      ignore (while !_g1 < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_1356 = parameters in let __array_read_index_1357 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_1356) __array_read_index_1357) in (
-        ignore (let __old_1358 = !_g1 in let __new_1359 = HxInt.add __old_1358 1 in (
-          ignore (_g1 := __new_1359);
-          __new_1359
+    let _g = Obj.magic (let __arr_1390 = HxArray.create () in __arr_1390) in let _g1 = ref 0 in (
+      ignore (while !_g1 < HxArray.length parameters do ignore (let parameter = Obj.magic (let __array_read_receiver_1391 = parameters in let __array_read_index_1392 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_1391) __array_read_index_1392) in (
+        ignore (let __old_1393 = !_g1 in let __new_1394 = HxInt.add __old_1393 1 in (
+          ignore (_g1 := __new_1394);
+          __new_1394
         ));
-        let __array_receiver_1360 = Obj.magic _g in let __array_arg_0_1361 = Obj.magic (TyType.typeParameter (Obj.magic parameter)) in HxArray.push __array_receiver_1360 __array_arg_0_1361
+        let __array_receiver_1395 = Obj.magic _g in let __array_arg_0_1396 = Obj.magic (TyType.typeParameter (Obj.magic parameter)) in HxArray.push __array_receiver_1395 __array_arg_0_1396
       )) done);
       let tempArray1 = Obj.magic _g in let path = Obj.magic (TypedConstructorPath.select (Obj.magic index) (Obj.magic (TyType.nominal (Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ())) (Obj.magic tempArray1) (Obj.magic (HxRuntime.hx_null))))) in (
         ignore (if path == Obj.magic (HxRuntime.hx_null) || Obj.repr (TypedConstructorPath.getOwner (Obj.magic path) ()) == Obj.repr provider then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let bindings = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = HxArray.length parameters in (
-          ignore (while !_g < _g1 do ignore (let slot = let __old_1362 = !_g in let __new_1363 = HxInt.add __old_1362 1 in (
-            ignore (_g := __new_1363);
-            __old_1362
-          ) in let key = (TyTypeParameterId.getCanonicalKey (Obj.magic (let __array_read_receiver_1364 = parameters in let __array_read_index_1365 = slot in HxArray.get (Obj.magic __array_read_receiver_1364) __array_read_index_1365)) () : string) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __array_read_receiver_1366 = arguments in let __array_read_index_1367 = slot in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1366) __array_read_index_1367))))))))) done);
-          let _g = Obj.magic (let __arr_1368 = HxArray.create () in __arr_1368) in let _g1 = ref 0 in let _g2 = Obj.magic (TyType.getTypeArguments (Obj.magic (TypedConstructorPath.getOwnerType (Obj.magic path) ())) ()) in (
-            ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_1369 = _g2 in let __array_read_index_1370 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_1369) __array_read_index_1370) in (
-              ignore (let __old_1371 = !_g1 in let __new_1372 = HxInt.add __old_1371 1 in (
-                ignore (_g1 := __new_1372);
-                __new_1372
+          ignore (while !_g < _g1 do ignore (let slot = let __old_1397 = !_g in let __new_1398 = HxInt.add __old_1397 1 in (
+            ignore (_g := __new_1398);
+            __old_1397
+          ) in let key = (TyTypeParameterId.getCanonicalKey (Obj.magic (let __array_read_receiver_1399 = parameters in let __array_read_index_1400 = slot in HxArray.get (Obj.magic __array_read_receiver_1399) __array_read_index_1400)) () : string) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __array_read_receiver_1401 = arguments in let __array_read_index_1402 = slot in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1401) __array_read_index_1402))))))))) done);
+          let _g = Obj.magic (let __arr_1403 = HxArray.create () in __arr_1403) in let _g1 = ref 0 in let _g2 = Obj.magic (TyType.getTypeArguments (Obj.magic (TypedConstructorPath.getOwnerType (Obj.magic path) ())) ()) in (
+            ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_type = Obj.magic (let __array_read_receiver_1404 = _g2 in let __array_read_index_1405 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_1404) __array_read_index_1405) in (
+              ignore (let __old_1406 = !_g1 in let __new_1407 = HxInt.add __old_1406 1 in (
+                ignore (_g1 := __new_1407);
+                __new_1407
               ));
-              let __array_receiver_1373 = Obj.magic _g in let __array_arg_0_1374 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSubstitution.apply (Obj.magic hx_type) (Obj.magic bindings))))) in HxArray.push __array_receiver_1373 __array_arg_0_1374
+              let __array_receiver_1408 = Obj.magic _g in let __array_arg_0_1409 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSubstitution.apply (Obj.magic hx_type) (Obj.magic bindings))))) in HxArray.push __array_receiver_1408 __array_arg_0_1409
             )) done);
-            let tempArray2 = Obj.magic _g in let __anon_1375 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_1375 "owner" (Obj.repr (TypedConstructorPath.getOwner (Obj.magic path) ())));
-              ignore (HxAnon.set __anon_1375 "arguments" (Obj.repr tempArray2));
-              __anon_1375
+            let tempArray2 = Obj.magic _g in let __anon_1410 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_1410 "owner" (Obj.repr (TypedConstructorPath.getOwner (Obj.magic path) ())));
+              ignore (HxAnon.set __anon_1410 "arguments" (Obj.repr tempArray2));
+              __anon_1410
             )
           )
         )
@@ -108100,37 +108126,37 @@ let inheritedConstructorOwner = fun self (provider : TyNominalInfo.t) (term : Ty
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1376 -> (Obj.obj __ret_1376 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_1411 -> (Obj.obj __ret_1411 : Obj.t) : Obj.t)
 
 let rec contextParameter = fun self (expression : HxExpr.hxexpr) (environment : TyFunctionEnv.t) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1378 = Obj.magic (Obj.magic (contextParameter (Obj.magic self) (Obj.magic inner) (Obj.magic environment))) in (
-        tempResult := __assign_1378;
-        __assign_1378
+      let inner = Obj.magic _g in let __assign_1413 = Obj.magic (Obj.magic (contextParameter (Obj.magic self) (Obj.magic inner) (Obj.magic environment))) in (
+        tempResult := __assign_1413;
+        __assign_1413
       )
     )
     | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
       ignore _p1;
-      let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_1379 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_1380 = TyLocalDeclarationKind.LambdaParameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_1379) == HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_1380)) && TyType.isOpenValue (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) () then let __assign_1381 = Obj.magic (Obj.magic symbol) in (
-        tempResult := __assign_1381;
-        __assign_1381
-      ) else let __assign_1382 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_1382;
-        __assign_1382
+      let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_1414 = TySymbol.getKind (Obj.magic symbol) () in let __enum_eq_right_1415 = TyLocalDeclarationKind.LambdaParameter in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_1414) == HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_1415)) && TyType.isOpenValue (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) () then let __assign_1416 = Obj.magic (Obj.magic symbol) in (
+        tempResult := __assign_1416;
+        __assign_1416
+      ) else let __assign_1417 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_1417;
+        __assign_1417
       )
     )
     | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1383 = Obj.magic (Obj.magic (contextParameter (Obj.magic self) (Obj.magic inner) (Obj.magic environment))) in (
-        tempResult := __assign_1383;
-        __assign_1383
+      let inner = Obj.magic _g in let __assign_1418 = Obj.magic (Obj.magic (contextParameter (Obj.magic self) (Obj.magic inner) (Obj.magic environment))) in (
+        tempResult := __assign_1418;
+        __assign_1418
       )
     )
-    | _ -> let __assign_1377 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_1377;
-      __assign_1377
+    | _ -> let __assign_1412 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_1412;
+      __assign_1412
     ));
   !tempResult
 )
@@ -108139,49 +108165,49 @@ let rec emptyLiteralOccurrence = fun self (expression : HxExpr.hxexpr) -> let te
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1515 = emptyLiteralOccurrence (Obj.magic self) (Obj.magic inner) in (
-        tempResult := __assign_1515;
-        __assign_1515
+      let inner = Obj.magic _g in let __assign_1550 = emptyLiteralOccurrence (Obj.magic self) (Obj.magic inner) in (
+        tempResult := __assign_1550;
+        __assign_1550
       )
     )
     | HxExpr.EArrayDecl (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
       let values = Obj.magic _g in if HxArray.length values = 0 then let found = ref (-1) in let _g2 = ref 0 in let _g3 = HxArray.length ((Obj.magic self : t).occurrences) in (
-        ignore (while !_g2 < _g3 do ignore (let index = let __old_1516 = !_g2 in let __new_1517 = HxInt.add __old_1516 1 in (
-          ignore (_g2 := __new_1517);
-          __old_1516
-        ) in if let __enum_eq_left_1518 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1520 = (Obj.magic self : t).occurrences in let __array_read_index_1521 = index in HxArray.get (Obj.magic __array_read_receiver_1520) __array_read_index_1521) "expression")) in let __enum_eq_right_1519 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1518) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1519) then ignore (let __assign_1522 = index in (
-          found := __assign_1522;
-          __assign_1522
+        ignore (while !_g2 < _g3 do ignore (let index = let __old_1551 = !_g2 in let __new_1552 = HxInt.add __old_1551 1 in (
+          ignore (_g2 := __new_1552);
+          __old_1551
+        ) in if let __enum_eq_left_1553 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1555 = (Obj.magic self : t).occurrences in let __array_read_index_1556 = index in HxArray.get (Obj.magic __array_read_receiver_1555) __array_read_index_1556) "expression")) in let __enum_eq_right_1554 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1553) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1554) then ignore (let __assign_1557 = index in (
+          found := __assign_1557;
+          __assign_1557
         )) else ()) done);
-        let __assign_1523 = !found in (
-          tempResult := __assign_1523;
-          __assign_1523
+        let __assign_1558 = !found in (
+          tempResult := __assign_1558;
+          __assign_1558
         )
-      ) else let __assign_1524 = -1 in (
-        tempResult := __assign_1524;
-        __assign_1524
+      ) else let __assign_1559 = -1 in (
+        tempResult := __assign_1559;
+        __assign_1559
       )
     )
     | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1525 = emptyLiteralOccurrence (Obj.magic self) (Obj.magic inner) in (
-        tempResult := __assign_1525;
-        __assign_1525
+      let inner = Obj.magic _g in let __assign_1560 = emptyLiteralOccurrence (Obj.magic self) (Obj.magic inner) in (
+        tempResult := __assign_1560;
+        __assign_1560
       )
     )
-    | _ -> let __assign_1514 = -1 in (
-      tempResult := __assign_1514;
-      __assign_1514
+    | _ -> let __assign_1549 = -1 in (
+      tempResult := __assign_1549;
+      __assign_1549
     ));
   !tempResult
 )
 
 let recordLocal = fun self (symbol : TySymbol.t) (term : TyInferenceTerm.tyinferenceterm) (written : TyType.t) -> ignore (let term = ref term in ignore (try ignore (let tempShortCircuit = ref (false : bool) in (
   ignore (if written != Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic written) ()) then let tempShortCircuit1 = ref (false : bool) in (
-    ignore (if TyType.isFunction (Obj.magic written) () then let __assign_1613 = true in (
-      tempShortCircuit1 := __assign_1613;
-      __assign_1613
+    ignore (if TyType.isFunction (Obj.magic written) () then let __assign_1648 = true in (
+      tempShortCircuit1 := __assign_1648;
+      __assign_1648
     ) else let tempBool = ref (false : bool) in (
       ignore (if (match !term with
         | TyInferenceTerm.Known _ -> 0
@@ -108192,32 +108218,32 @@ let recordLocal = fun self (symbol : TySymbol.t) (term : TyInferenceTerm.tyinfer
         | TyInferenceTerm.Function (_, _, _) -> 5
         | TyInferenceTerm.Structure (_, _) -> 6) = 4 then (
         ignore (match !term with
-          | TyInferenceTerm.Nullable __enum_param_1614 -> __enum_param_1614
+          | TyInferenceTerm.Nullable __enum_param_1649 -> __enum_param_1649
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_1615 = true in (
-          tempBool := __assign_1615;
-          __assign_1615
+        let __assign_1650 = true in (
+          tempBool := __assign_1650;
+          __assign_1650
         )
-      ) else let __assign_1616 = false in (
-        tempBool := __assign_1616;
-        __assign_1616
+      ) else let __assign_1651 = false in (
+        tempBool := __assign_1651;
+        __assign_1651
       ));
-      let __assign_1617 = !tempBool && not (TyType.isNullable (Obj.magic written) ()) in (
-        tempShortCircuit1 := __assign_1617;
-        __assign_1617
+      let __assign_1652 = !tempBool && not (TyType.isNullable (Obj.magic written) ()) in (
+        tempShortCircuit1 := __assign_1652;
+        __assign_1652
       )
     ));
-    let __assign_1618 = !tempShortCircuit1 in (
-      tempShortCircuit := __assign_1618;
-      __assign_1618
+    let __assign_1653 = !tempShortCircuit1 in (
+      tempShortCircuit := __assign_1653;
+      __assign_1653
     )
-  ) else let __assign_1619 = false in (
-    tempShortCircuit := __assign_1619;
-    __assign_1619
+  ) else let __assign_1654 = false in (
+    tempShortCircuit := __assign_1654;
+    __assign_1654
   ));
-  ignore (if !tempShortCircuit then ignore (let __assign_1620 = Obj.magic (TyInferenceSolver.fromType (Obj.magic written)) in (
-    term := __assign_1620;
-    __assign_1620
+  ignore (if !tempShortCircuit then ignore (let __assign_1655 = Obj.magic (TyInferenceSolver.fromType (Obj.magic written)) in (
+    term := __assign_1655;
+    __assign_1655
   )) else ());
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let tempMaybeTyInferenceTerm = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string))))) in let recorded = tempMaybeTyInferenceTerm in (
     ignore (if recorded == Obj.magic (HxRuntime.hx_null) && (Obj.magic self : t).speculativeReplay then (
@@ -108228,57 +108254,57 @@ let recordLocal = fun self (symbol : TySymbol.t) (term : TyInferenceTerm.tyinfer
       )
     ) else ());
     let tempShortCircuit2 = ref (false : bool) in (
-      ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_1621 = true in (
-        tempShortCircuit2 := __assign_1621;
-        __assign_1621
+      ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_1656 = true in (
+        tempShortCircuit2 := __assign_1656;
+        __assign_1656
       ) else let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1622 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
-          tempTyType := __assign_1622;
-          __assign_1622
-        ) else let __assign_1623 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
-          tempTyType := __assign_1623;
-          __assign_1623
+        ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1657 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
+          tempTyType := __assign_1657;
+          __assign_1657
+        ) else let __assign_1658 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
+          tempTyType := __assign_1658;
+          __assign_1658
         ));
         let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1624 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
-            tempTyType1 := __assign_1624;
-            __assign_1624
-          ) else let __assign_1625 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
-            tempTyType1 := __assign_1625;
-            __assign_1625
+          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1659 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
+            tempTyType1 := __assign_1659;
+            __assign_1659
+          ) else let __assign_1660 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
+            tempTyType1 := __assign_1660;
+            __assign_1660
           ));
-          let __assign_1626 = let __string_eq_left_1627 = TyType.getSemanticKey (Obj.magic (!tempTyType)) () in let __string_eq_right_1628 = TyType.getSemanticKey (Obj.magic (!tempTyType1)) () in not (HxString.equals __string_eq_left_1627 __string_eq_right_1628) in (
-            tempShortCircuit2 := __assign_1626;
-            __assign_1626
+          let __assign_1661 = let __string_eq_left_1662 = TyType.getSemanticKey (Obj.magic (!tempTyType)) () in let __string_eq_right_1663 = TyType.getSemanticKey (Obj.magic (!tempTyType1)) () in not (HxString.equals __string_eq_left_1662 __string_eq_right_1663) in (
+            tempShortCircuit2 := __assign_1661;
+            __assign_1661
           )
         )
       ));
       ignore (if !tempShortCircuit2 then let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_1629 = ("absent" : string) in (
-          tempString := __assign_1629;
-          __assign_1629
+        ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_1664 = ("absent" : string) in (
+          tempString := __assign_1664;
+          __assign_1664
         ) else let tempTyType2 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1630 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
-            tempTyType2 := __assign_1630;
-            __assign_1630
-          ) else let __assign_1631 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
-            tempTyType2 := __assign_1631;
-            __assign_1631
+          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1665 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
+            tempTyType2 := __assign_1665;
+            __assign_1665
+          ) else let __assign_1666 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" recorded))) in (
+            tempTyType2 := __assign_1666;
+            __assign_1666
           ));
-          let __assign_1632 = (TyType.getSemanticKey (Obj.magic (!tempTyType2)) () : string) in (
-            tempString := __assign_1632;
-            __assign_1632
+          let __assign_1667 = (TyType.getSemanticKey (Obj.magic (!tempTyType2)) () : string) in (
+            tempString := __assign_1667;
+            __assign_1667
           )
         ));
         let tempTyType3 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1633 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
-            tempTyType3 := __assign_1633;
-            __assign_1633
-          ) else let __assign_1634 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
-            tempTyType3 := __assign_1634;
-            __assign_1634
+          ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1668 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
+            tempTyType3 := __assign_1668;
+            __assign_1668
+          ) else let __assign_1669 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic (!term))) in (
+            tempTyType3 := __assign_1669;
+            __assign_1669
           ));
-          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1635 = "local initializer differs from sealed function inference in " in let __string_part_1636 = HxString.toStdString ((Obj.magic self : t).owner) in let __string_part_1637 = " at " in let __string_part_1638 = HxString.toStdString (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) ()) in let __string_part_1639 = "; recorded=" in let __string_part_1640 = HxString.toStdString (!tempString) in let __string_part_1641 = "; replay=" in let __string_part_1642 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (!tempTyType3)) ()) in ((((((__string_part_1635 ^ __string_part_1636) ^ __string_part_1637) ^ __string_part_1638) ^ __string_part_1639) ^ __string_part_1640) ^ __string_part_1641) ^ __string_part_1642)) ["Dynamic"]
+          HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_1670 = "local initializer differs from sealed function inference in " in let __string_part_1671 = HxString.toStdString ((Obj.magic self : t).owner) in let __string_part_1672 = " at " in let __string_part_1673 = HxString.toStdString (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) ()) in let __string_part_1674 = "; recorded=" in let __string_part_1675 = HxString.toStdString (!tempString) in let __string_part_1676 = "; replay=" in let __string_part_1677 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (!tempTyType3)) ()) in ((((((__string_part_1670 ^ __string_part_1671) ^ __string_part_1672) ^ __string_part_1673) ^ __string_part_1674) ^ __string_part_1675) ^ __string_part_1676) ^ __string_part_1677)) ["Dynamic"]
         )
       ) else ());
       Stdlib.raise (HxRuntime.Hx_return_void)
@@ -108286,115 +108312,115 @@ let recordLocal = fun self (symbol : TySymbol.t) (term : TyInferenceTerm.tyinfer
   ) else ());
   if !term != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in (
     ignore (HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (!term))))));
-    let __place_receiver_1643 = self in let __place_old_1644 = (__place_receiver_1643 : t).localBindingRevision in let __place_new_1645 = HxInt.add __place_old_1644 1 in (
-      (__place_receiver_1643 : t).localBindingRevision <- __place_new_1645;
-      __place_old_1644
+    let __place_receiver_1678 = self in let __place_old_1679 = (__place_receiver_1678 : t).localBindingRevision in let __place_new_1680 = HxInt.add __place_old_1679 1 in (
+      (__place_receiver_1678 : t).localBindingRevision <- __place_new_1680;
+      __place_old_1679
     )
   )) else ()
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
 let termType = fun self (term : TyInferenceTerm.tyinferenceterm) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1655 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1655;
-    __assign_1655
-  ) else let __assign_1656 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1656;
-    __assign_1656
-  ) else let __assign_1657 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1657;
-    __assign_1657
+  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1690 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1690;
+    __assign_1690
+  ) else let __assign_1691 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1691;
+    __assign_1691
+  ) else let __assign_1692 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1692;
+    __assign_1692
   ));
   !tempResult
 )
 
 let previewDynamicUses = fun self (term : TyInferenceTerm.tyinferenceterm) -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1658 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1658;
-    __assign_1658
-  ) else let __assign_1659 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1659;
-    __assign_1659
-  ) else let __assign_1660 = Obj.magic (TyInferenceSolver.previewDynamicUses (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-    tempResult := __assign_1660;
-    __assign_1660
+  ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1693 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1693;
+    __assign_1693
+  ) else let __assign_1694 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1694;
+    __assign_1694
+  ) else let __assign_1695 = Obj.magic (TyInferenceSolver.previewDynamicUses (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+    tempResult := __assign_1695;
+    __assign_1695
   ));
   !tempResult
 )
 
 let localType = fun self (symbol : TySymbol.t) -> let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let tempMaybeTyInferenceTerm = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string))))) in let term = tempMaybeTyInferenceTerm in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1661 = Obj.magic (TySymbol.getType (Obj.magic symbol) ()) in (
-    tempResult := __assign_1661;
-    __assign_1661
-  ) else if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1662 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1662;
-    __assign_1662
-  ) else let __assign_1663 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1663;
-    __assign_1663
-  ) else let __assign_1664 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1664;
-    __assign_1664
+  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1696 = Obj.magic (TySymbol.getType (Obj.magic symbol) ()) in (
+    tempResult := __assign_1696;
+    __assign_1696
+  ) else if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1697 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1697;
+    __assign_1697
+  ) else let __assign_1698 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1698;
+    __assign_1698
+  ) else let __assign_1699 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1699;
+    __assign_1699
   ));
   !tempResult
 )
 
 let publishCapturedCallbacks = fun self () -> let _gthis = Obj.magic self in let published = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).capturedCalls) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let call = let __array_read_receiver_1665 = _g1 in let __array_read_index_1666 = !_g in HxArray.get (Obj.magic __array_read_receiver_1665) __array_read_index_1666 in (
-    ignore (let __old_1667 = !_g in let __new_1668 = HxInt.add __old_1667 1 in (
-      ignore (_g := __new_1668);
-      __new_1668
+  ignore (while !_g < HxArray.length _g1 do ignore (let call = let __array_read_receiver_1700 = _g1 in let __array_read_index_1701 = !_g in HxArray.get (Obj.magic __array_read_receiver_1700) __array_read_index_1701 in (
+    ignore (let __old_1702 = !_g in let __new_1703 = HxInt.add __old_1702 1 in (
+      ignore (_g := __new_1703);
+      __new_1703
     ));
-    let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in let _g2 = Obj.magic (let __arr_1669 = HxArray.create () in __arr_1669) in let _g3 = ref 0 in let _g4 = HxArray.length (Obj.obj (HxAnon.get call "types")) in (
-      ignore (while !_g3 < _g4 do ignore (let operand = let __old_1670 = !_g3 in let __new_1671 = HxInt.add __old_1670 1 in (
-        ignore (_g3 := __new_1671);
-        __old_1670
+    let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in let _g2 = Obj.magic (let __arr_1704 = HxArray.create () in __arr_1704) in let _g3 = ref 0 in let _g4 = HxArray.length (Obj.obj (HxAnon.get call "types")) in (
+      ignore (while !_g3 < _g4 do ignore (let operand = let __old_1705 = !_g3 in let __new_1706 = HxInt.add __old_1705 1 in (
+        ignore (_g3 := __new_1706);
+        __old_1705
       ) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if (let __array_read_receiver_1672 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1673 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1672) __array_read_index_1673))))) == Obj.magic (HxRuntime.hx_null) then let __assign_1674 = Obj.magic (let __array_read_receiver_1675 = Obj.obj (HxAnon.get call "types") in let __array_read_index_1676 = operand in HxArray.get (Obj.magic __array_read_receiver_1675) __array_read_index_1676) in (
-          tempTyType := __assign_1674;
-          __assign_1674
-        ) else let term = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1677 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1678 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1677) __array_read_index_1678)))))) in if (Obj.magic self : t).backendRuntimeTypes then let __assign_1679 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-          tempTyType := __assign_1679;
-          __assign_1679
-        ) else let __assign_1680 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-          tempTyType := __assign_1680;
-          __assign_1680
+        ignore (if (let __array_read_receiver_1707 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1708 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1707) __array_read_index_1708))))) == Obj.magic (HxRuntime.hx_null) then let __assign_1709 = Obj.magic (let __array_read_receiver_1710 = Obj.obj (HxAnon.get call "types") in let __array_read_index_1711 = operand in HxArray.get (Obj.magic __array_read_receiver_1710) __array_read_index_1711) in (
+          tempTyType := __assign_1709;
+          __assign_1709
+        ) else let term = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1712 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1713 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1712) __array_read_index_1713)))))) in if (Obj.magic self : t).backendRuntimeTypes then let __assign_1714 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+          tempTyType := __assign_1714;
+          __assign_1714
+        ) else let __assign_1715 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+          tempTyType := __assign_1715;
+          __assign_1715
         ));
-        let __array_receiver_1681 = Obj.magic _g2 in let __array_arg_0_1682 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_1681 __array_arg_0_1682
+        let __array_receiver_1716 = Obj.magic _g2 in let __array_arg_0_1717 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_1716 __array_arg_0_1717
       )) done);
-      ignore (let __assign_1683 = Obj.magic _g2 in (
-        tempArray := __assign_1683;
-        __assign_1683
+      ignore (let __assign_1718 = Obj.magic _g2 in (
+        tempArray := __assign_1718;
+        __assign_1718
       ));
       let types = Obj.magic (!tempArray) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in let term = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get call "callable"))) in (
-        ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1684 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-          tempTyType1 := __assign_1684;
-          __assign_1684
-        ) else let __assign_1685 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
-          tempTyType1 := __assign_1685;
-          __assign_1685
+        ignore (if (Obj.magic self : t).backendRuntimeTypes then let __assign_1719 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+          tempTyType1 := __assign_1719;
+          __assign_1719
+        ) else let __assign_1720 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic term)) in (
+          tempTyType1 := __assign_1720;
+          __assign_1720
         ));
         let signature = Obj.magic (TyCallableSignature.fromFunctionValue (Obj.magic (!tempTyType1))) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
-          ignore (if Obj.obj (HxAnon.get call "selectedSlots") == Obj.magic (HxRuntime.hx_null) then let __assign_1686 = Obj.magic types in (
-            tempArray1 := __assign_1686;
-            __assign_1686
-          ) else let __assign_1687 = Obj.magic (TyCallbackArgumentContext.dynamicInputTypes (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "selectedSlots"))) (Obj.magic types) (fun operand -> (let __array_read_receiver_1688 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1689 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1688) __array_read_index_1689))))) != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.isUnresolvedInput (Obj.magic ((Obj.magic _gthis : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1690 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1691 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1690) __array_read_index_1691))))))))) in (
-            tempArray1 := __assign_1687;
-            __assign_1687
+          ignore (if Obj.obj (HxAnon.get call "selectedSlots") == Obj.magic (HxRuntime.hx_null) then let __assign_1721 = Obj.magic types in (
+            tempArray1 := __assign_1721;
+            __assign_1721
+          ) else let __assign_1722 = Obj.magic (TyCallbackArgumentContext.dynamicInputTypes (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "selectedSlots"))) (Obj.magic types) (fun operand -> (let __array_read_receiver_1723 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1724 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1723) __array_read_index_1724))))) != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.isUnresolvedInput (Obj.magic ((Obj.magic _gthis : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_1725 = Obj.obj (HxAnon.get call "terms") in let __array_read_index_1726 = operand in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1725) __array_read_index_1726))))))))) in (
+            tempArray1 := __assign_1722;
+            __assign_1722
           ));
           let converted = Obj.magic (!tempArray1) in let tempTyCallArgumentBinding = ref (Obj.magic (HxRuntime.hx_null) : TyCallArgumentBinding.t) in (
-            ignore (if Obj.obj (HxAnon.get call "selectedSlots") == Obj.magic (HxRuntime.hx_null) then let __assign_1692 = Obj.magic (TyCallbackArgumentContext.publish (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "arguments"))) (Obj.magic types) (Obj.magic (Obj.obj (HxAnon.get call "index")))) in (
-              tempTyCallArgumentBinding := __assign_1692;
-              __assign_1692
-            ) else let __assign_1693 = Obj.magic (TyCallbackArgumentContext.publishSlots (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "arguments"))) (Obj.magic converted) (Obj.magic (Obj.obj (HxAnon.get call "index"))) (Obj.magic (Obj.obj (HxAnon.get call "selectedSlots")))) in (
-              tempTyCallArgumentBinding := __assign_1693;
-              __assign_1693
+            ignore (if Obj.obj (HxAnon.get call "selectedSlots") == Obj.magic (HxRuntime.hx_null) then let __assign_1727 = Obj.magic (TyCallbackArgumentContext.publish (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "arguments"))) (Obj.magic types) (Obj.magic (Obj.obj (HxAnon.get call "index")))) in (
+              tempTyCallArgumentBinding := __assign_1727;
+              __assign_1727
+            ) else let __assign_1728 = Obj.magic (TyCallbackArgumentContext.publishSlots (Obj.magic signature) (Obj.magic (Obj.obj (HxAnon.get call "arguments"))) (Obj.magic converted) (Obj.magic (Obj.obj (HxAnon.get call "index"))) (Obj.magic (Obj.obj (HxAnon.get call "selectedSlots")))) in (
+              tempTyCallArgumentBinding := __assign_1728;
+              __assign_1728
             ));
-            let binding = Obj.magic (!tempTyCallArgumentBinding) in let __array_receiver_1694 = Obj.magic published in let __array_arg_0_1695 = let __anon_1696 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_1696 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee"))))));
-              ignore (HxAnon.set __anon_1696 "binding" (Obj.repr binding));
-              __anon_1696
-            ) in HxArray.push __array_receiver_1694 __array_arg_0_1695
+            let binding = Obj.magic (!tempTyCallArgumentBinding) in let __array_receiver_1729 = Obj.magic published in let __array_arg_0_1730 = let __anon_1731 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_1731 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee"))))));
+              ignore (HxAnon.set __anon_1731 "binding" (Obj.repr binding));
+              __anon_1731
+            ) in HxArray.push __array_receiver_1729 __array_arg_0_1730
           )
         )
       )
@@ -108443,30 +108469,30 @@ let forSemanticReplay = fun self () -> (
 
 let seal = fun self (symbols : TySymbol.t HxArray.t) -> ignore (ignore ((
   ignore (TyInferenceSolver.seal (Obj.magic ((Obj.magic self : t).solver)) ());
-  ignore (let __assign_1697 = Obj.magic (publishCapturedCallbacks (Obj.magic self) ()) in (
-    (Obj.magic self : t).callbackArguments <- __assign_1697;
-    __assign_1697
+  ignore (let __assign_1732 = Obj.magic (publishCapturedCallbacks (Obj.magic self) ()) in (
+    (Obj.magic self : t).callbackArguments <- __assign_1732;
+    __assign_1732
   ));
-  let _g = ref 0 in while !_g < HxArray.length symbols do ignore (let symbol = Obj.magic (let __array_read_receiver_1698 = symbols in let __array_read_index_1699 = !_g in HxArray.get (Obj.magic __array_read_receiver_1698) __array_read_index_1699) in (
-    ignore (let __old_1700 = !_g in let __new_1701 = HxInt.add __old_1700 1 in (
-      ignore (_g := __new_1701);
-      __new_1701
+  let _g = ref 0 in while !_g < HxArray.length symbols do ignore (let symbol = Obj.magic (let __array_read_receiver_1733 = symbols in let __array_read_index_1734 = !_g in HxArray.get (Obj.magic __array_read_receiver_1733) __array_read_index_1734) in (
+    ignore (let __old_1735 = !_g in let __new_1736 = HxInt.add __old_1735 1 in (
+      ignore (_g := __new_1736);
+      __new_1736
     ));
-    let __call_arg_0_1702 = Obj.magic symbol in let __call_arg_1_1703 = Obj.magic (localType (Obj.magic self) (Obj.magic symbol)) in TySymbol.setType __call_arg_0_1702 __call_arg_1_1703
+    let __call_arg_0_1737 = Obj.magic symbol in let __call_arg_1_1738 = Obj.magic (localType (Obj.magic self) (Obj.magic symbol)) in TySymbol.setType __call_arg_0_1737 __call_arg_1_1738
   )) done
 )))
 
-let unchangedArray = fun (read : unit -> 'hx_element HxArray.t) -> let saved = Obj.magic (let __array_receiver_1704 = Obj.magic (let __typed_function_1705 = read in let __typed_argument_1706 = () in (let __callable_raw_1707 = Obj.repr __typed_function_1705 in if Obj.is_block __callable_raw_1707 && (Obj.tag __callable_raw_1707 = Obj.closure_tag || Obj.tag __callable_raw_1707 = Obj.infix_tag) then __typed_function_1705 else invalid_arg "Cannot call null") __typed_argument_1706) in HxArray.copy __array_receiver_1704) in fun () -> (try let current = Obj.magic (let __typed_function_1708 = read in let __typed_argument_1709 = () in (let __callable_raw_1710 = Obj.repr __typed_function_1708 in if Obj.is_block __callable_raw_1710 && (Obj.tag __callable_raw_1710 = Obj.closure_tag || Obj.tag __callable_raw_1710 = Obj.infix_tag) then __typed_function_1708 else invalid_arg "Cannot call null") __typed_argument_1709) in (
+let unchangedArray = fun (read : unit -> 'hx_element HxArray.t) -> let saved = Obj.magic (let __array_receiver_1739 = Obj.magic (let __typed_function_1740 = read in let __typed_argument_1741 = () in (let __callable_raw_1742 = Obj.repr __typed_function_1740 in if Obj.is_block __callable_raw_1742 && (Obj.tag __callable_raw_1742 = Obj.closure_tag || Obj.tag __callable_raw_1742 = Obj.infix_tag) then __typed_function_1740 else invalid_arg "Cannot call null") __typed_argument_1741) in HxArray.copy __array_receiver_1739) in fun () -> (try let current = Obj.magic (let __typed_function_1743 = read in let __typed_argument_1744 = () in (let __callable_raw_1745 = Obj.repr __typed_function_1743 in if Obj.is_block __callable_raw_1745 && (Obj.tag __callable_raw_1745 = Obj.closure_tag || Obj.tag __callable_raw_1745 = Obj.infix_tag) then __typed_function_1743 else invalid_arg "Cannot call null") __typed_argument_1744) in (
   ignore (if HxArray.length current <> HxArray.length saved then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let _g = ref 0 in let _g1 = HxArray.length saved in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_1711 = !_g in let __new_1712 = HxInt.add __old_1711 1 in (
-      ignore (_g := __new_1712);
-      __old_1711
-    ) in if not (HxRuntime.dynamic_equals (Obj.repr (let __array_read_receiver_1713 = saved in let __array_read_index_1714 = index in HxArray.get (Obj.magic __array_read_receiver_1713) __array_read_index_1714)) (Obj.repr (let __array_read_receiver_1715 = current in let __array_read_index_1716 = index in HxArray.get (Obj.magic __array_read_receiver_1715) __array_read_index_1716))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
+    ignore (while !_g < _g1 do ignore (let index = let __old_1746 = !_g in let __new_1747 = HxInt.add __old_1746 1 in (
+      ignore (_g := __new_1747);
+      __old_1746
+    ) in if not (HxRuntime.dynamic_equals (Obj.repr (let __array_read_receiver_1748 = saved in let __array_read_index_1749 = index in HxArray.get (Obj.magic __array_read_receiver_1748) __array_read_index_1749)) (Obj.repr (let __array_read_receiver_1750 = current in let __array_read_index_1751 = index in HxArray.get (Obj.magic __array_read_receiver_1750) __array_read_index_1751))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
     true
   )
 ) with
-  | HxRuntime.Hx_return __ret_1717 -> (Obj.obj __ret_1717 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1752 -> (Obj.obj __ret_1752 : bool) : bool)
 
 let unchangedFacts = fun self () -> let _gthis = Obj.magic self in let arrays = Obj.magic (let __arr_69 = HxArray.create () in (
   ignore (HxArray.push __arr_69 (let __transport_arg_70 = fun () -> (Obj.magic _gthis : t).occurrences in unchangedArray __transport_arg_70));
@@ -108531,13 +108557,13 @@ let rec nonNullableReceiver = fun term -> let tempResult = ref (Obj.magic (HxRun
     | TyInferenceTerm.Nullable _ -> 4
     | TyInferenceTerm.Function (_, _, _) -> 5
     | TyInferenceTerm.Structure (_, _) -> 6) = 4 then let _g = Obj.magic (match term with
-    | TyInferenceTerm.Nullable __enum_param_1718 -> __enum_param_1718
-    | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let __assign_1719 = Obj.magic (nonNullableReceiver (Obj.magic inner)) in (
-    tempResult := __assign_1719;
-    __assign_1719
-  ) else let __assign_1720 = Obj.magic term in (
-    tempResult := __assign_1720;
-    __assign_1720
+    | TyInferenceTerm.Nullable __enum_param_1753 -> __enum_param_1753
+    | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let __assign_1754 = Obj.magic (nonNullableReceiver (Obj.magic inner)) in (
+    tempResult := __assign_1754;
+    __assign_1754
+  ) else let __assign_1755 = Obj.magic term in (
+    tempResult := __assign_1755;
+    __assign_1755
   ));
   !tempResult
 )
@@ -108554,19 +108580,19 @@ let callableArgument = fun parameter argument -> (try (
       | TyInferenceTerm.Function (_, _, _) -> 5
       | TyInferenceTerm.Structure (_, _) -> 6) = 2 then (
       ignore (match argument with
-        | TyInferenceTerm.Nominal (__enum_param_1721, _) -> __enum_param_1721
+        | TyInferenceTerm.Nominal (__enum_param_1756, _) -> __enum_param_1756
         | _ -> failwith "Unexpected enum parameter");
       let _g2 = Obj.magic (match argument with
-        | TyInferenceTerm.Nominal (_, __enum_param_1722) -> __enum_param_1722
-        | _ -> failwith "Unexpected enum parameter") in if HxArray.length _g2 = 1 then let _g3 = Obj.magic (let __array_read_receiver_1723 = _g2 in let __array_read_index_1724 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1723) __array_read_index_1724)))) in let element = Obj.magic _g3 in let __assign_1725 = Obj.magic element in (
-        tempResult := __assign_1725;
-        __assign_1725
+        | TyInferenceTerm.Nominal (_, __enum_param_1757) -> __enum_param_1757
+        | _ -> failwith "Unexpected enum parameter") in if HxArray.length _g2 = 1 then let _g3 = Obj.magic (let __array_read_receiver_1758 = _g2 in let __array_read_index_1759 = 0 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1758) __array_read_index_1759)))) in let element = Obj.magic _g3 in let __assign_1760 = Obj.magic element in (
+        tempResult := __assign_1760;
+        __assign_1760
       ) else HxType.hx_throw_typed_rtti (Obj.repr "source rest parameter lost its inferred container") ["Dynamic"]
     ) else HxType.hx_throw_typed_rtti (Obj.repr "source rest parameter lost its inferred container") ["Dynamic"]);
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_1726 -> (Obj.obj __ret_1726 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
+  | HxRuntime.Hx_return __ret_1761 -> (Obj.obj __ret_1761 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
 
 let declareNamedFunction = fun self (symbol : TySymbol.t) (parameters : TySymbol.t HxArray.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return_void) else ());
@@ -108605,44 +108631,44 @@ let rec classValueSourceKey = fun expression environment -> let tempResult = ref
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1728 = (classValueSourceKey (Obj.magic inner) (Obj.magic environment) : string) in (
-        tempResult := __assign_1728;
-        __assign_1728
+      let inner = Obj.magic _g in let __assign_1763 = (classValueSourceKey (Obj.magic inner) (Obj.magic environment) : string) in (
+        tempResult := __assign_1763;
+        __assign_1763
       )
     )
     | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
       ignore _p1;
-      let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_1729 = ("literal" : string) in (
-        tempResult := __assign_1729;
-        __assign_1729
-      ) else let __assign_1730 = (let __string_part_1731 = HxString.toStdString (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) ()) in let __string_part_1732 = ":" in let __string_part_1733 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ()) in (__string_part_1731 ^ __string_part_1732) ^ __string_part_1733 : string) in (
-        tempResult := __assign_1730;
-        __assign_1730
+      let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_1764 = ("literal" : string) in (
+        tempResult := __assign_1764;
+        __assign_1764
+      ) else let __assign_1765 = (let __string_part_1766 = HxString.toStdString (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) ()) in let __string_part_1767 = ":" in let __string_part_1768 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ()) in (__string_part_1766 ^ __string_part_1767) ^ __string_part_1768 : string) in (
+        tempResult := __assign_1765;
+        __assign_1765
       )
     )
     | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_1734 = (classValueSourceKey (Obj.magic inner) (Obj.magic environment) : string) in (
-        tempResult := __assign_1734;
-        __assign_1734
+      let inner = Obj.magic _g in let __assign_1769 = (classValueSourceKey (Obj.magic inner) (Obj.magic environment) : string) in (
+        tempResult := __assign_1769;
+        __assign_1769
       )
     )
-    | _ -> let __assign_1727 = ("literal" : string) in (
-      tempResult := __assign_1727;
-      __assign_1727
+    | _ -> let __assign_1762 = ("literal" : string) in (
+      tempResult := __assign_1762;
+      __assign_1762
     ));
   !tempResult
 )
 
 let rec sourceTerm = fun self (expression : HxExpr.hxexpr) (environment : TyFunctionEnv.t) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).classValueUses) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_794 = _g1 in let __array_read_index_795 = !_g in HxArray.get (Obj.magic __array_read_receiver_794) __array_read_index_795 in (
-    ignore (let __old_796 = !_g in let __new_797 = HxInt.add __old_796 1 in (
-      ignore (_g := __new_797);
-      __new_797
+  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_828 = _g1 in let __array_read_index_829 = !_g in HxArray.get (Obj.magic __array_read_receiver_828) __array_read_index_829 in (
+    ignore (let __old_830 = !_g in let __new_831 = HxInt.add __old_830 1 in (
+      ignore (_g := __new_831);
+      __new_831
     ));
-    if let __enum_eq_left_798 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_799 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_798) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_799) then (
-      ignore (if let __string_eq_left_800 = Obj.obj (HxAnon.get entry "sourceKey") in let __string_eq_right_801 = classValueSourceKey (Obj.magic expression) (Obj.magic environment) in not (HxString.equals __string_eq_left_800 __string_eq_right_801) then HxType.hx_throw_typed_rtti (Obj.repr "class-value use changed its lexical declaration") ["Dynamic"] else ());
-      ignore (if let __string_eq_left_802 = Obj.obj (HxAnon.get entry "sourceFingerprint") in let __string_eq_right_803 = TypedBodyFingerprint.exactExpression (Obj.magic expression) in not (HxString.equals __string_eq_left_802 __string_eq_right_803) then HxType.hx_throw_typed_rtti (Obj.repr "class-value source changed during inference") ["Dynamic"] else ());
+    if let __enum_eq_left_832 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_833 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_832) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_833) then (
+      ignore (if let __string_eq_left_834 = Obj.obj (HxAnon.get entry "sourceKey") in let __string_eq_right_835 = classValueSourceKey (Obj.magic expression) (Obj.magic environment) in not (HxString.equals __string_eq_left_834 __string_eq_right_835) then HxType.hx_throw_typed_rtti (Obj.repr "class-value use changed its lexical declaration") ["Dynamic"] else ());
+      ignore (if let __string_eq_left_836 = Obj.obj (HxAnon.get entry "sourceFingerprint") in let __string_eq_right_837 = TypedBodyFingerprint.exactExpression (Obj.magic expression) in not (HxString.equals __string_eq_left_836 __string_eq_right_837) then HxType.hx_throw_typed_rtti (Obj.repr "class-value source changed during inference") ["Dynamic"] else ());
       Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")))))
     ) else ()
   )) done);
@@ -108650,43 +108676,43 @@ let rec sourceTerm = fun self (expression : HxExpr.hxexpr) (environment : TyFunc
     ignore (match expression with
       | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_805 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic inner) (Obj.magic environment)) in (
-          tempResult := __assign_805;
-          __assign_805
+        let inner = Obj.magic _g in let __assign_839 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic inner) (Obj.magic environment)) in (
+          tempResult := __assign_839;
+          __assign_839
         )
       )
       | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
         ignore _p1;
-        let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_806 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
-          tempResult := __assign_806;
-          __assign_806
-        ) else let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let tempMaybeTyInferenceTerm = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string))))) in let found = tempMaybeTyInferenceTerm in if found != Obj.magic (HxRuntime.hx_null) then let __assign_807 = Obj.magic found in (
-          tempResult := __assign_807;
-          __assign_807
-        ) else if localGenericScheme (Obj.magic self) (Obj.magic symbol) != Obj.magic (HxRuntime.hx_null) then let __assign_808 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
-          tempResult := __assign_808;
-          __assign_808
-        ) else let __assign_809 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_809;
-          __assign_809
+        let name = (_g : string) in let symbol = Obj.magic (TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string)) in if symbol == Obj.magic (HxRuntime.hx_null) then let __assign_840 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
+          tempResult := __assign_840;
+          __assign_840
+        ) else let _this = Obj.magic ((Obj.magic self : t).locals) in let key = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic symbol) ())) () : string) in let tempMaybeTyInferenceTerm = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic _this) (key : string))))) in let found = tempMaybeTyInferenceTerm in if found != Obj.magic (HxRuntime.hx_null) then let __assign_841 = Obj.magic found in (
+          tempResult := __assign_841;
+          __assign_841
+        ) else if localGenericScheme (Obj.magic self) (Obj.magic symbol) != Obj.magic (HxRuntime.hx_null) then let __assign_842 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
+          tempResult := __assign_842;
+          __assign_842
+        ) else let __assign_843 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_843;
+          __assign_843
         )
       )
       | HxExpr.EField (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = (_p1 : string) in (
         ignore _p2;
         let receiver = Obj.magic _g in let name = (_g1 : string) in let parent = sourceTerm (Obj.magic self) (Obj.magic receiver) (Obj.magic environment) in let tempMaybeTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_810 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempMaybeTyInferenceTerm1 := __assign_810;
-            __assign_810
-          ) else let __assign_811 = Obj.magic (TyInferenceSolver.field (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" parent)) (name : string) (Obj.magic (HxRuntime.hx_null))) in (
-            tempMaybeTyInferenceTerm1 := __assign_811;
-            __assign_811
+          ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_844 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempMaybeTyInferenceTerm1 := __assign_844;
+            __assign_844
+          ) else let __assign_845 = Obj.magic (TyInferenceSolver.field (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" parent)) (name : string) (Obj.magic (HxRuntime.hx_null))) in (
+            tempMaybeTyInferenceTerm1 := __assign_845;
+            __assign_845
           ));
-          let projected = Obj.magic (!tempMaybeTyInferenceTerm1) in if projected == Obj.magic (HxRuntime.hx_null) then let __assign_812 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
-            tempResult := __assign_812;
-            __assign_812
-          ) else let __assign_813 = Obj.magic projected in (
-            tempResult := __assign_813;
-            __assign_813
+          let projected = Obj.magic (!tempMaybeTyInferenceTerm1) in if projected == Obj.magic (HxRuntime.hx_null) then let __assign_846 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
+            tempResult := __assign_846;
+            __assign_846
+          ) else let __assign_847 = Obj.magic projected in (
+            tempResult := __assign_847;
+            __assign_847
           )
         )
       )
@@ -108694,22 +108720,22 @@ let rec sourceTerm = fun self (expression : HxExpr.hxexpr) (environment : TyFunc
         ignore _p1;
         ignore _p2;
         let callee = Obj.magic _g in let recorded = occurrence (Obj.magic self) (Obj.magic expression) in let tempMaybeTyInferenceTerm2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_814 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic callee) (Obj.magic environment)) in (
-            tempMaybeTyInferenceTerm2 := __assign_814;
-            __assign_814
-          ) else let __assign_815 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempMaybeTyInferenceTerm2 := __assign_815;
-            __assign_815
+          ignore (if recorded == Obj.magic (HxRuntime.hx_null) then let __assign_848 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic callee) (Obj.magic environment)) in (
+            tempMaybeTyInferenceTerm2 := __assign_848;
+            __assign_848
+          ) else let __assign_849 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempMaybeTyInferenceTerm2 := __assign_849;
+            __assign_849
           ));
-          let callable = Obj.magic (!tempMaybeTyInferenceTerm2) in if recorded != Obj.magic (HxRuntime.hx_null) then let __assign_816 = Obj.magic recorded in (
-            tempResult := __assign_816;
-            __assign_816
-          ) else if callable == Obj.magic (HxRuntime.hx_null) then let __assign_817 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_817;
-            __assign_817
-          ) else let __assign_818 = Obj.magic (TyInferenceSolver.inferredCallResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" callable))) in (
-            tempResult := __assign_818;
-            __assign_818
+          let callable = Obj.magic (!tempMaybeTyInferenceTerm2) in if recorded != Obj.magic (HxRuntime.hx_null) then let __assign_850 = Obj.magic recorded in (
+            tempResult := __assign_850;
+            __assign_850
+          ) else if callable == Obj.magic (HxRuntime.hx_null) then let __assign_851 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_851;
+            __assign_851
+          ) else let __assign_852 = Obj.magic (TyInferenceSolver.inferredCallResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" callable))) in (
+            tempResult := __assign_852;
+            __assign_852
           )
         )
       )
@@ -108719,26 +108745,26 @@ let rec sourceTerm = fun self (expression : HxExpr.hxexpr) (environment : TyFunc
         ignore _p2;
         ignore _p3;
         let term = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _g5 = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).sourceFunctions) in (
-          ignore (try while !_g5 < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_819 = _g1 in let __array_read_index_820 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_819) __array_read_index_820 in (
-            ignore (let __old_821 = !_g5 in let __new_822 = HxInt.add __old_821 1 in (
-              ignore (_g5 := __new_822);
-              __new_822
+          ignore (try while !_g5 < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_853 = _g1 in let __array_read_index_854 = !_g5 in HxArray.get (Obj.magic __array_read_receiver_853) __array_read_index_854 in (
+            ignore (let __old_855 = !_g5 in let __new_856 = HxInt.add __old_855 1 in (
+              ignore (_g5 := __new_856);
+              __new_856
             ));
-            if let __enum_eq_left_823 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_824 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_823) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_824) then ignore ((
-              ignore (if let __string_eq_left_825 = Obj.obj (HxAnon.get entry "fingerprint") in let __string_eq_right_826 = TypedBodyFingerprint.forExpression (Obj.repr expression) in not (HxString.equals __string_eq_left_825 __string_eq_right_826) then HxType.hx_throw_typed_rtti (Obj.repr "source function changed during inference") ["Dynamic"] else ());
-              let parameters = Obj.magic (TyType.getFunctionParameters (Obj.magic (Obj.obj (HxAnon.get entry "type"))) ()) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm HxArray.t) in let _g6 = Obj.magic (let __arr_827 = HxArray.create () in __arr_827) in let _g7 = ref 0 in let _g8 = HxArray.length (Obj.obj (HxAnon.get entry "arguments")) in (
-                ignore (while !_g7 < _g8 do ignore (let index = let __old_828 = !_g7 in let __new_829 = HxInt.add __old_828 1 in (
-                  ignore (_g7 := __new_829);
-                  __old_828
-                ) in let __array_receiver_830 = Obj.magic _g6 in let __array_arg_0_831 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (callableArgument (let __array_read_receiver_832 = parameters in let __array_read_index_833 = index in HxArray.get (Obj.magic __array_read_receiver_832) __array_read_index_833) (Obj.magic (let __array_read_receiver_834 = Obj.obj (HxAnon.get entry "arguments") in let __array_read_index_835 = index in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_834) __array_read_index_835))))))))) in HxArray.push __array_receiver_830 __array_arg_0_831) done);
-                ignore (let __assign_836 = Obj.magic _g6 in (
-                  tempArray := __assign_836;
-                  __assign_836
+            if let __enum_eq_left_857 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in let __enum_eq_right_858 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_857) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_858) then ignore ((
+              ignore (if let __string_eq_left_859 = Obj.obj (HxAnon.get entry "fingerprint") in let __string_eq_right_860 = TypedBodyFingerprint.forExpression (Obj.repr expression) in not (HxString.equals __string_eq_left_859 __string_eq_right_860) then HxType.hx_throw_typed_rtti (Obj.repr "source function changed during inference") ["Dynamic"] else ());
+              let parameters = Obj.magic (TyType.getFunctionParameters (Obj.magic (Obj.obj (HxAnon.get entry "type"))) ()) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm HxArray.t) in let _g6 = Obj.magic (let __arr_861 = HxArray.create () in __arr_861) in let _g7 = ref 0 in let _g8 = HxArray.length (Obj.obj (HxAnon.get entry "arguments")) in (
+                ignore (while !_g7 < _g8 do ignore (let index = let __old_862 = !_g7 in let __new_863 = HxInt.add __old_862 1 in (
+                  ignore (_g7 := __new_863);
+                  __old_862
+                ) in let __array_receiver_864 = Obj.magic _g6 in let __array_arg_0_865 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (callableArgument (let __array_read_receiver_866 = parameters in let __array_read_index_867 = index in HxArray.get (Obj.magic __array_read_receiver_866) __array_read_index_867) (Obj.magic (let __array_read_receiver_868 = Obj.obj (HxAnon.get entry "arguments") in let __array_read_index_869 = index in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_868) __array_read_index_869))))))))) in HxArray.push __array_receiver_864 __array_arg_0_865) done);
+                ignore (let __assign_870 = Obj.magic _g6 in (
+                  tempArray := __assign_870;
+                  __assign_870
                 ));
                 let arguments = Obj.magic (!tempArray) in (
-                  ignore (let __assign_837 = Obj.magic (Obj.repr (let __enum_arg_838 = Obj.magic arguments in let __enum_arg_839 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "result"))) in let __enum_arg_840 = Obj.magic (Obj.obj (HxAnon.get entry "type")) in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_838, __enum_arg_839, __enum_arg_840))) in (
-                    term := __assign_837;
-                    __assign_837
+                  ignore (let __assign_871 = Obj.magic (Obj.repr (let __enum_arg_872 = Obj.magic arguments in let __enum_arg_873 = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "result"))) in let __enum_arg_874 = Obj.magic (Obj.obj (HxAnon.get entry "type")) in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_872, __enum_arg_873, __enum_arg_874))) in (
+                    term := __assign_871;
+                    __assign_871
                   ));
                   Stdlib.raise (HxRuntime.Hx_break)
                 )
@@ -108746,27 +108772,27 @@ let rec sourceTerm = fun self (expression : HxExpr.hxexpr) (environment : TyFunc
             )) else ()
           )) done with
             | HxRuntime.Hx_break -> ());
-          let __assign_841 = Obj.magic (Obj.magic (!term)) in (
-            tempResult := __assign_841;
-            __assign_841
+          let __assign_875 = Obj.magic (Obj.magic (!term)) in (
+            tempResult := __assign_875;
+            __assign_875
           )
         )
       )
       | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_842 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic inner) (Obj.magic environment)) in (
-          tempResult := __assign_842;
-          __assign_842
+        let inner = Obj.magic _g in let __assign_876 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic inner) (Obj.magic environment)) in (
+          tempResult := __assign_876;
+          __assign_876
         )
       )
-      | _ -> let __assign_804 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
-        tempResult := __assign_804;
-        __assign_804
+      | _ -> let __assign_838 = Obj.magic (occurrence (Obj.magic self) (Obj.magic expression)) in (
+        tempResult := __assign_838;
+        __assign_838
       ));
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_843 -> (Obj.obj __ret_843 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_877 -> (Obj.obj __ret_877 : Obj.t) : Obj.t)
 
 let recordIndexedOutcome = fun self (trial : TyIndexedUpdateTrial.t) (outcome : TyIndexedUpdateOutcome.t) (environment : TyFunctionEnv.t) -> ignore (ignore ((
   ignore (if trial == Obj.magic (HxRuntime.hx_null) || Obj.repr ((Obj.magic trial : TyIndexedUpdateTrial.t).candidate) != Obj.repr self || (Obj.magic trial : TyIndexedUpdateTrial.t).committed || Obj.repr ((Obj.magic ((Obj.magic outcome : TyIndexedUpdateOutcome.t).selection) : TyIndexedUpdateSelection.t).query) != Obj.repr ((Obj.magic trial : TyIndexedUpdateTrial.t).query) || Obj.repr (TyFunctionEnv.getInference (Obj.magic environment) ()) != Obj.repr self || TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "indexed outcome belongs to another transaction") ["Dynamic"] else ());
@@ -109242,42 +109268,42 @@ let recordCallbackAlignment = fun self (callee : HxExpr.hxexpr) (signature : TyC
 let isUncheckedCallable = fun self (expression : HxExpr.hxexpr) (environment : TyFunctionEnv.t) -> let term = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in term != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.isUncheckedCastResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))
 
 let constrainInferredCallable = fun self (expression : HxExpr.hxexpr) (arguments : HxExpr.hxexpr HxArray.t) (actual : TyType.t HxArray.t) (environment : TyFunctionEnv.t) -> ignore (ignore (try ignore (let unresolvedHostName = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr -> bool) in (
-  ignore (let __assign_740 = Obj.magic (fun value -> let tempResult = ref (false : bool) in (
+  ignore (let __assign_774 = Obj.magic (fun value -> let tempResult = ref (false : bool) in (
     ignore (match value with
       | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_742 = let __typed_function_743 = !unresolvedHostName in let __typed_argument_744 = Obj.magic inner in (let __callable_raw_745 = Obj.repr __typed_function_743 in if Obj.is_block __callable_raw_745 && (Obj.tag __callable_raw_745 = Obj.closure_tag || Obj.tag __callable_raw_745 = Obj.infix_tag) then __typed_function_743 else invalid_arg "Cannot call null") __typed_argument_744 in (
-          tempResult := __assign_742;
-          __assign_742
+        let inner = Obj.magic _g in let __assign_776 = let __typed_function_777 = !unresolvedHostName in let __typed_argument_778 = Obj.magic inner in (let __callable_raw_779 = Obj.repr __typed_function_777 in if Obj.is_block __callable_raw_779 && (Obj.tag __callable_raw_779 = Obj.closure_tag || Obj.tag __callable_raw_779 = Obj.infix_tag) then __typed_function_777 else invalid_arg "Cannot call null") __typed_argument_778 in (
+          tempResult := __assign_776;
+          __assign_776
         )
       )
       | HxExpr.EIdent (_p0, _p1) -> let _g = (_p0 : string) in (
         ignore _p1;
-        let name = (_g : string) in let __assign_746 = TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string) == Obj.magic (HxRuntime.hx_null) in (
-          tempResult := __assign_746;
-          __assign_746
+        let name = (_g : string) in let __assign_780 = TyFunctionEnv.resolveSymbol (Obj.magic environment) (name : string) == Obj.magic (HxRuntime.hx_null) in (
+          tempResult := __assign_780;
+          __assign_780
         )
       )
       | HxExpr.EPrivateAccess (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_747 = let __typed_function_748 = !unresolvedHostName in let __typed_argument_749 = Obj.magic inner in (let __callable_raw_750 = Obj.repr __typed_function_748 in if Obj.is_block __callable_raw_750 && (Obj.tag __callable_raw_750 = Obj.closure_tag || Obj.tag __callable_raw_750 = Obj.infix_tag) then __typed_function_748 else invalid_arg "Cannot call null") __typed_argument_749 in (
-          tempResult := __assign_747;
-          __assign_747
+        let inner = Obj.magic _g in let __assign_781 = let __typed_function_782 = !unresolvedHostName in let __typed_argument_783 = Obj.magic inner in (let __callable_raw_784 = Obj.repr __typed_function_782 in if Obj.is_block __callable_raw_784 && (Obj.tag __callable_raw_784 = Obj.closure_tag || Obj.tag __callable_raw_784 = Obj.infix_tag) then __typed_function_782 else invalid_arg "Cannot call null") __typed_argument_783 in (
+          tempResult := __assign_781;
+          __assign_781
         )
       )
-      | _ -> let __assign_741 = false in (
-        tempResult := __assign_741;
-        __assign_741
+      | _ -> let __assign_775 = false in (
+        tempResult := __assign_775;
+        __assign_775
       ));
     !tempResult
   )) in (
-    unresolvedHostName := __assign_740;
-    __assign_740
+    unresolvedHostName := __assign_774;
+    __assign_774
   ));
-  ignore (if let __typed_function_751 = !unresolvedHostName in let __typed_argument_752 = Obj.magic expression in (let __callable_raw_753 = Obj.repr __typed_function_751 in if Obj.is_block __callable_raw_753 && (Obj.tag __callable_raw_753 = Obj.closure_tag || Obj.tag __callable_raw_753 = Obj.infix_tag) then __typed_function_751 else invalid_arg "Cannot call null") __typed_argument_752 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  ignore (if let __typed_function_785 = !unresolvedHostName in let __typed_argument_786 = Obj.magic expression in (let __callable_raw_787 = Obj.repr __typed_function_785 in if Obj.is_block __callable_raw_787 && (Obj.tag __callable_raw_787 = Obj.closure_tag || Obj.tag __callable_raw_787 = Obj.infix_tag) then __typed_function_785 else invalid_arg "Cannot call null") __typed_argument_786 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let term = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in (
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || term == Obj.magic (HxRuntime.hx_null) || not (TyInferenceSolver.isInferredCallableResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) || not (TyType.isUnknown (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)))) ()) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-    ignore (if HxArray.length (let __array_receiver_754 = Obj.magic arguments in let __array_arg_0_755 = fun argument -> let tempResult1 = ref (false : bool) in (
+    ignore (if HxArray.length (let __array_receiver_788 = Obj.magic arguments in let __array_arg_0_789 = fun argument -> let tempResult1 = ref (false : bool) in (
       ignore (if (match argument with
         | HxExpr.EParenthesized (_, _) -> 0
         | HxExpr.ESourceTry (_, _, _) -> 1
@@ -109327,12 +109353,12 @@ let constrainInferredCallable = fun self (expression : HxExpr.hxexpr) (arguments
         | HxExpr.ESourceFunction (_, _, _, _) -> 45
         | HxExpr.EPrivateAccess (_, _) -> 46
         | HxExpr.ERegexLiteral (_, _, _) -> 47) = 15 then let _g = Obj.magic (match argument with
-        | HxExpr.ECall (__enum_param_756, _, _) -> __enum_param_756
+        | HxExpr.ECall (__enum_param_790, _, _) -> __enum_param_790
         | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (match argument with
-        | HxExpr.ECall (_, __enum_param_757, _) -> __enum_param_757
+        | HxExpr.ECall (_, __enum_param_791, _) -> __enum_param_791
         | _ -> failwith "Unexpected enum parameter") in (
         ignore (match argument with
-          | HxExpr.ECall (_, _, __enum_param_758) -> __enum_param_758
+          | HxExpr.ECall (_, _, __enum_param_792) -> __enum_param_792
           | _ -> failwith "Unexpected enum parameter");
         if (match _g with
           | HxExpr.EParenthesized (_, _) -> 0
@@ -109383,58 +109409,58 @@ let constrainInferredCallable = fun self (expression : HxExpr.hxexpr) (arguments
           | HxExpr.ESourceFunction (_, _, _, _) -> 45
           | HxExpr.EPrivateAccess (_, _) -> 46
           | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then let _g3 = (match _g with
-          | HxExpr.EIdent (__enum_param_759, _) -> __enum_param_759
+          | HxExpr.EIdent (__enum_param_793, _) -> __enum_param_793
           | _ -> failwith "Unexpected enum parameter" : string) in (
           ignore (match _g with
-            | HxExpr.EIdent (_, __enum_param_760) -> __enum_param_760
+            | HxExpr.EIdent (_, __enum_param_794) -> __enum_param_794
             | _ -> failwith "Unexpected enum parameter");
-          if let __string_eq_left_761 = _g3 in let __string_eq_right_762 = "__hxhx_spread" in HxString.equals __string_eq_left_761 __string_eq_right_762 then if HxArray.length _g1 = 1 then (
-            ignore (let __array_read_receiver_763 = _g1 in let __array_read_index_764 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_763) __array_read_index_764))));
-            let __assign_765 = true in (
-              tempResult1 := __assign_765;
-              __assign_765
+          if let __string_eq_left_795 = _g3 in let __string_eq_right_796 = "__hxhx_spread" in HxString.equals __string_eq_left_795 __string_eq_right_796 then if HxArray.length _g1 = 1 then (
+            ignore (let __array_read_receiver_797 = _g1 in let __array_read_index_798 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_797) __array_read_index_798))));
+            let __assign_799 = true in (
+              tempResult1 := __assign_799;
+              __assign_799
             )
-          ) else let __assign_766 = false in (
-            tempResult1 := __assign_766;
-            __assign_766
-          ) else let __assign_767 = false in (
-            tempResult1 := __assign_767;
-            __assign_767
+          ) else let __assign_800 = false in (
+            tempResult1 := __assign_800;
+            __assign_800
+          ) else let __assign_801 = false in (
+            tempResult1 := __assign_801;
+            __assign_801
           )
-        ) else let __assign_768 = false in (
-          tempResult1 := __assign_768;
-          __assign_768
+        ) else let __assign_802 = false in (
+          tempResult1 := __assign_802;
+          __assign_802
         )
-      ) else let __assign_769 = false in (
-        tempResult1 := __assign_769;
-        __assign_769
+      ) else let __assign_803 = false in (
+        tempResult1 := __assign_803;
+        __assign_803
       ));
       !tempResult1
-    ) in HxArray.filter __array_receiver_754 (fun __arr_cb_x_770 -> let __arr_cb_arg_771 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_cb_x_770)) in __array_arg_0_755 __arr_cb_arg_771)) > 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-    let _g = Obj.magic (let __arr_772 = HxArray.create () in __arr_772) in let _g1 = ref 0 in let _g2 = HxArray.length arguments in (
-      ignore (while !_g1 < _g2 do ignore (let index = let __old_773 = !_g1 in let __new_774 = HxInt.add __old_773 1 in (
-        ignore (_g1 := __new_774);
-        __old_773
-      ) in let existing = sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_775 = arguments in let __array_read_index_776 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_775) __array_read_index_776))))) (Obj.magic environment) in let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if existing == Obj.magic (HxRuntime.hx_null) then let __assign_777 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic (let __array_read_receiver_778 = actual in let __array_read_index_779 = index in HxArray.get (Obj.magic __array_read_receiver_778) __array_read_index_779)))) in (
-          tempMaybeTyInferenceTerm := __assign_777;
-          __assign_777
-        ) else let __assign_780 = Obj.magic existing in (
-          tempMaybeTyInferenceTerm := __assign_780;
-          __assign_780
+    ) in HxArray.filter __array_receiver_788 (fun __arr_cb_x_804 -> let __arr_cb_arg_805 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_cb_x_804)) in __array_arg_0_789 __arr_cb_arg_805)) > 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+    let _g = Obj.magic (let __arr_806 = HxArray.create () in __arr_806) in let _g1 = ref 0 in let _g2 = HxArray.length arguments in (
+      ignore (while !_g1 < _g2 do ignore (let index = let __old_807 = !_g1 in let __new_808 = HxInt.add __old_807 1 in (
+        ignore (_g1 := __new_808);
+        __old_807
+      ) in let existing = sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_809 = arguments in let __array_read_index_810 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_809) __array_read_index_810))))) (Obj.magic environment) in let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+        ignore (if existing == Obj.magic (HxRuntime.hx_null) then let __assign_811 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic (let __array_read_receiver_812 = actual in let __array_read_index_813 = index in HxArray.get (Obj.magic __array_read_receiver_812) __array_read_index_813)))) in (
+          tempMaybeTyInferenceTerm := __assign_811;
+          __assign_811
+        ) else let __assign_814 = Obj.magic existing in (
+          tempMaybeTyInferenceTerm := __assign_814;
+          __assign_814
         ));
-        let __array_receiver_781 = Obj.magic _g in let __array_arg_0_782 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_781 __array_arg_0_782
+        let __array_receiver_815 = Obj.magic _g in let __array_arg_0_816 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_815 __array_arg_0_816
       )) done);
       let tempArray = Obj.magic _g in let inputs = Obj.magic tempArray in let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-        ignore (if TyInferenceSolver.isUncheckedCastResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) then let __assign_783 = Obj.magic (TyInferenceSolver.freshUncheckedCastResult (Obj.magic candidate) ()) in (
-          tempTyInferenceTerm := __assign_783;
-          __assign_783
-        ) else let __assign_784 = Obj.magic (TyInferenceSolver.freshUntypedResult (Obj.magic candidate) ()) in (
-          tempTyInferenceTerm := __assign_784;
-          __assign_784
+        ignore (if TyInferenceSolver.isUncheckedCastResult (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) then let __assign_817 = Obj.magic (TyInferenceSolver.freshUncheckedCastResult (Obj.magic candidate) ()) in (
+          tempTyInferenceTerm := __assign_817;
+          __assign_817
+        ) else let __assign_818 = Obj.magic (TyInferenceSolver.freshUntypedResult (Obj.magic candidate) ()) in (
+          tempTyInferenceTerm := __assign_818;
+          __assign_818
         ));
         let result = Obj.magic (!tempTyInferenceTerm) in (
-          ignore (if not (let __call_arg_0_788 = Obj.magic candidate in let __call_arg_1_789 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term) in let __call_arg_2_790 = Obj.magic (let __enum_arg_785 = Obj.magic inputs in let __enum_arg_786 = Obj.magic result in let __enum_arg_787 = Obj.magic (TyType.functionType (Obj.magic actual) (Obj.magic (TyType.unknown ())) (Obj.magic (HxRuntime.hx_null))) in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_785, __enum_arg_786, __enum_arg_787)) in let __call_arg_3_791 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_788 __call_arg_1_789 __call_arg_2_790 __call_arg_3_791) then HxType.hx_throw_typed_rtti (Obj.repr "unchecked callable conflicts with its inferred shape") ["Dynamic"] else ());
+          ignore (if not (let __call_arg_0_822 = Obj.magic candidate in let __call_arg_1_823 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term) in let __call_arg_2_824 = Obj.magic (let __enum_arg_819 = Obj.magic inputs in let __enum_arg_820 = Obj.magic result in let __enum_arg_821 = Obj.magic (TyType.functionType (Obj.magic actual) (Obj.magic (TyType.unknown ())) (Obj.magic (HxRuntime.hx_null))) in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_819, __enum_arg_820, __enum_arg_821)) in let __call_arg_3_825 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_822 __call_arg_1_823 __call_arg_2_824 __call_arg_3_825) then HxType.hx_throw_typed_rtti (Obj.repr "unchecked callable conflicts with its inferred shape") ["Dynamic"] else ());
           TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate)
         )
       )
@@ -109447,100 +109473,100 @@ let isUnresolvedInput = fun self (expression : HxExpr.hxexpr) (environment : TyF
   ignore (if not (TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let term = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in term != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.isUnresolvedInput (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))
 ) with
-  | HxRuntime.Hx_return __ret_793 -> (Obj.obj __ret_793 : bool) : bool)
+  | HxRuntime.Hx_return __ret_827 -> (Obj.obj __ret_827 : bool) : bool)
 
 let rec buildLiteralTerm = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t) (environment : TyFunctionEnv.t) (targetSolver : TyInferenceSolver.t) -> (try let tempMaybeTyInferenceSolver = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceSolver.t) in (
-  ignore (if targetSolver == Obj.magic (HxRuntime.hx_null) then let __assign_855 = Obj.magic (Obj.magic ((Obj.magic self : t).solver)) in (
-    tempMaybeTyInferenceSolver := __assign_855;
-    __assign_855
-  ) else let __assign_856 = Obj.magic (Obj.magic targetSolver) in (
-    tempMaybeTyInferenceSolver := __assign_856;
-    __assign_856
+  ignore (if targetSolver == Obj.magic (HxRuntime.hx_null) then let __assign_889 = Obj.magic (Obj.magic ((Obj.magic self : t).solver)) in (
+    tempMaybeTyInferenceSolver := __assign_889;
+    __assign_889
+  ) else let __assign_890 = Obj.magic (Obj.magic targetSolver) in (
+    tempMaybeTyInferenceSolver := __assign_890;
+    __assign_890
   ));
   let activeSolver = Obj.magic (!tempMaybeTyInferenceSolver) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (match expression with
       | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __assign_858 = Obj.magic (buildLiteralTerm (Obj.magic self) (Obj.magic inner) (Obj.magic hx_type) (Obj.magic environment) (Obj.magic activeSolver)) in (
-          tempResult := __assign_858;
-          __assign_858
+        let inner = Obj.magic _g in let __assign_892 = Obj.magic (buildLiteralTerm (Obj.magic self) (Obj.magic inner) (Obj.magic hx_type) (Obj.magic environment) (Obj.magic activeSolver)) in (
+          tempResult := __assign_892;
+          __assign_892
         )
       )
       | HxExpr.EAnon (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
         ignore _p2;
-        let names = Obj.magic _g in let values = Obj.magic _g1 in if TyType.isAnonymous (Obj.magic hx_type) () then let fields = Obj.magic (TyType.getAnonymousFields (Obj.magic hx_type) ()) in let _g3 = Obj.magic (let __arr_859 = HxArray.create () in __arr_859) in let _g4 = ref 0 in (
-          ignore (while !_g4 < HxArray.length fields do ignore (let field = let __array_read_receiver_860 = fields in let __array_read_index_861 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_860) __array_read_index_861 in (
-            ignore (let __old_862 = !_g4 in let __new_863 = HxInt.add __old_862 1 in (
-              ignore (_g4 := __new_863);
-              __new_863
+        let names = Obj.magic _g in let values = Obj.magic _g1 in if TyType.isAnonymous (Obj.magic hx_type) () then let fields = Obj.magic (TyType.getAnonymousFields (Obj.magic hx_type) ()) in let _g3 = Obj.magic (let __arr_893 = HxArray.create () in __arr_893) in let _g4 = ref 0 in (
+          ignore (while !_g4 < HxArray.length fields do ignore (let field = let __array_read_receiver_894 = fields in let __array_read_index_895 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_894) __array_read_index_895 in (
+            ignore (let __old_896 = !_g4 in let __new_897 = HxInt.add __old_896 1 in (
+              ignore (_g4 := __new_897);
+              __new_897
             ));
-            let at = let __array_receiver_864 = Obj.magic names in let __array_arg_0_865 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.indexOf_default __array_receiver_864 __array_arg_0_865 in let tempMaybeHxExpr = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if at < 0 then let __assign_866 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                tempMaybeHxExpr := __assign_866;
-                __assign_866
-              ) else let __assign_867 = Obj.magic (Obj.repr (let __array_read_receiver_868 = values in let __array_read_index_869 = at in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_868) __array_read_index_869))))) in (
-                tempMaybeHxExpr := __assign_867;
-                __assign_867
+            let at = let __array_receiver_898 = Obj.magic names in let __array_arg_0_899 = (Obj.obj (HxAnon.get field "name") : string) in HxArray.indexOf_default __array_receiver_898 __array_arg_0_899 in let tempMaybeHxExpr = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+              ignore (if at < 0 then let __assign_900 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                tempMaybeHxExpr := __assign_900;
+                __assign_900
+              ) else let __assign_901 = Obj.magic (Obj.repr (let __array_read_receiver_902 = values in let __array_read_index_903 = at in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_902) __array_read_index_903))))) in (
+                tempMaybeHxExpr := __assign_901;
+                __assign_901
               ));
               let value = Obj.magic (!tempMaybeHxExpr) in let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_870 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                  tempMaybeTyInferenceTerm := __assign_870;
-                  __assign_870
-                ) else let __assign_871 = Obj.magic (sourceTerm (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) (Obj.magic environment)) in (
-                  tempMaybeTyInferenceTerm := __assign_871;
-                  __assign_871
+                ignore (if value == Obj.magic (HxRuntime.hx_null) then let __assign_904 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                  tempMaybeTyInferenceTerm := __assign_904;
+                  __assign_904
+                ) else let __assign_905 = Obj.magic (sourceTerm (Obj.magic self) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" value)) (Obj.magic environment)) in (
+                  tempMaybeTyInferenceTerm := __assign_905;
+                  __assign_905
                 ));
                 let term = Obj.magic (!tempMaybeTyInferenceTerm) in let tempMaybeTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                  ignore (if term != Obj.magic (HxRuntime.hx_null) || value == Obj.magic (HxRuntime.hx_null) then let __assign_872 = Obj.magic term in (
-                    tempMaybeTyInferenceTerm1 := __assign_872;
-                    __assign_872
-                  ) else let __assign_873 = Obj.magic (let __call_arg_0_874 = Obj.magic self in let __call_arg_1_875 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" value) in let __call_arg_2_876 = Obj.magic (TyType.unwrapNull (Obj.magic (Obj.obj (HxAnon.get field "type"))) ()) in let __call_arg_3_877 = Obj.magic environment in let __call_arg_4_878 = Obj.magic activeSolver in buildLiteralTerm __call_arg_0_874 __call_arg_1_875 __call_arg_2_876 __call_arg_3_877 __call_arg_4_878) in (
-                    tempMaybeTyInferenceTerm1 := __assign_873;
-                    __assign_873
+                  ignore (if term != Obj.magic (HxRuntime.hx_null) || value == Obj.magic (HxRuntime.hx_null) then let __assign_906 = Obj.magic term in (
+                    tempMaybeTyInferenceTerm1 := __assign_906;
+                    __assign_906
+                  ) else let __assign_907 = Obj.magic (let __call_arg_0_908 = Obj.magic self in let __call_arg_1_909 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" value) in let __call_arg_2_910 = Obj.magic (TyType.unwrapNull (Obj.magic (Obj.obj (HxAnon.get field "type"))) ()) in let __call_arg_3_911 = Obj.magic environment in let __call_arg_4_912 = Obj.magic activeSolver in buildLiteralTerm __call_arg_0_908 __call_arg_1_909 __call_arg_2_910 __call_arg_3_911 __call_arg_4_912) in (
+                    tempMaybeTyInferenceTerm1 := __assign_907;
+                    __assign_907
                   ));
-                  let __array_receiver_879 = Obj.magic _g3 in let __array_arg_0_880 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm1)) in HxArray.push __array_receiver_879 __array_arg_0_880
+                  let __array_receiver_913 = Obj.magic _g3 in let __array_arg_0_914 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm1)) in HxArray.push __array_receiver_913 __array_arg_0_914
                 )
               )
             )
           )) done);
           let tempArray = Obj.magic _g3 in let retained = Obj.magic tempArray in (
-            ignore (if HxArray.length (let __array_receiver_881 = Obj.magic retained in let __array_arg_0_882 = fun term -> term != Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_881 (fun __arr_cb_x_883 -> let __arr_cb_arg_884 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __arr_cb_x_883))) in __array_arg_0_882 __arr_cb_arg_884)) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-            let _g3 = Obj.magic (let __arr_885 = HxArray.create () in __arr_885) in let _g4 = ref 0 in let _g5 = HxArray.length fields in (
-              ignore (while !_g4 < _g5 do ignore (let index = let __old_886 = !_g4 in let __new_887 = HxInt.add __old_886 1 in (
-                ignore (_g4 := __new_887);
-                __old_886
+            ignore (if HxArray.length (let __array_receiver_915 = Obj.magic retained in let __array_arg_0_916 = fun term -> term != Obj.magic (HxRuntime.hx_null) in HxArray.filter __array_receiver_915 (fun __arr_cb_x_917 -> let __arr_cb_arg_918 = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __arr_cb_x_917))) in __array_arg_0_916 __arr_cb_arg_918)) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+            let _g3 = Obj.magic (let __arr_919 = HxArray.create () in __arr_919) in let _g4 = ref 0 in let _g5 = HxArray.length fields in (
+              ignore (while !_g4 < _g5 do ignore (let index = let __old_920 = !_g4 in let __new_921 = HxInt.add __old_920 1 in (
+                ignore (_g4 := __new_921);
+                __old_920
               ) in let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-                ignore (if (let __array_read_receiver_888 = retained in let __array_read_index_889 = index in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_888) __array_read_index_889))))) != Obj.magic (HxRuntime.hx_null) then let __assign_890 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_891 = retained in let __array_read_index_892 = index in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_891) __array_read_index_892)))))) in (
-                  tempTyInferenceTerm := __assign_890;
-                  __assign_890
-                ) else if TyType.isNullLiteral (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_893 = fields in let __array_read_index_894 = index in HxArray.get (Obj.magic __array_read_receiver_893) __array_read_index_894) "type"))) () then let __assign_895 = Obj.magic (let __enum_arg_896 = Obj.magic (TyInferenceSolver.freshNullLiteralValue (Obj.magic activeSolver) ()) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_896)) in (
-                  tempTyInferenceTerm := __assign_895;
-                  __assign_895
-                ) else let __assign_897 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_898 = fields in let __array_read_index_899 = index in HxArray.get (Obj.magic __array_read_receiver_898) __array_read_index_899) "type")))) in (
-                  tempTyInferenceTerm := __assign_897;
-                  __assign_897
+                ignore (if (let __array_read_receiver_922 = retained in let __array_read_index_923 = index in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_922) __array_read_index_923))))) != Obj.magic (HxRuntime.hx_null) then let __assign_924 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (let __array_read_receiver_925 = retained in let __array_read_index_926 = index in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_925) __array_read_index_926)))))) in (
+                  tempTyInferenceTerm := __assign_924;
+                  __assign_924
+                ) else if TyType.isNullLiteral (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_927 = fields in let __array_read_index_928 = index in HxArray.get (Obj.magic __array_read_receiver_927) __array_read_index_928) "type"))) () then let __assign_929 = Obj.magic (let __enum_arg_930 = Obj.magic (TyInferenceSolver.freshNullLiteralValue (Obj.magic activeSolver) ()) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_930)) in (
+                  tempTyInferenceTerm := __assign_929;
+                  __assign_929
+                ) else let __assign_931 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_932 = fields in let __array_read_index_933 = index in HxArray.get (Obj.magic __array_read_receiver_932) __array_read_index_933) "type")))) in (
+                  tempTyInferenceTerm := __assign_931;
+                  __assign_931
                 ));
-                let __array_receiver_900 = Obj.magic _g3 in let __array_arg_0_901 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (!tempTyInferenceTerm)))) in HxArray.push __array_receiver_900 __array_arg_0_901
+                let __array_receiver_934 = Obj.magic _g3 in let __array_arg_0_935 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (!tempTyInferenceTerm)))) in HxArray.push __array_receiver_934 __array_arg_0_935
               )) done);
-              let tempArray1 = Obj.magic _g3 in let __assign_902 = Obj.magic (Obj.repr (let __enum_arg_903 = Obj.magic tempArray1 in let __enum_arg_904 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_903, __enum_arg_904))) in (
-                tempResult := __assign_902;
-                __assign_902
+              let tempArray1 = Obj.magic _g3 in let __assign_936 = Obj.magic (Obj.repr (let __enum_arg_937 = Obj.magic tempArray1 in let __enum_arg_938 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_937, __enum_arg_938))) in (
+                tempResult := __assign_936;
+                __assign_936
               )
             )
           )
-        ) else let __assign_905 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_905;
-          __assign_905
+        ) else let __assign_939 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_939;
+          __assign_939
         )
       )
-      | _ -> let __assign_857 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_857;
-        __assign_857
+      | _ -> let __assign_891 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_891;
+        __assign_891
       ));
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_906 -> (Obj.obj __ret_906 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_940 -> (Obj.obj __ret_940 : Obj.t) : Obj.t)
 
 let assignStructuralLocal = fun self (destination : HxExpr.hxexpr) (value : HxExpr.hxexpr) (valueType : TyType.t) (environment : TyFunctionEnv.t) (index : TyperIndex.t) -> (try (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -109571,17 +109597,17 @@ let rec literalTerm = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t)
   ignore (match expression with
     | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
       ignore _p1;
-      let inner = Obj.magic _g in let __assign_845 = Obj.magic (literalTerm (Obj.magic self) (Obj.magic inner) (Obj.magic hx_type) (Obj.magic environment)) in (
-        tempResult := __assign_845;
-        __assign_845
+      let inner = Obj.magic _g in let __assign_879 = Obj.magic (literalTerm (Obj.magic self) (Obj.magic inner) (Obj.magic hx_type) (Obj.magic environment)) in (
+        tempResult := __assign_879;
+        __assign_879
       )
     )
-    | HxExpr.ENull -> if TyType.isNullLiteral (Obj.magic hx_type) () && not (TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) ()) then let __assign_846 = Obj.magic (Obj.repr (let __enum_arg_847 = Obj.magic (TyInferenceSolver.freshNullLiteralValue (Obj.magic ((Obj.magic self : t).solver)) ()) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_847))) in (
-      tempResult := __assign_846;
-      __assign_846
-    ) else let __assign_848 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_848;
-      __assign_848
+    | HxExpr.ENull -> if TyType.isNullLiteral (Obj.magic hx_type) () && not (TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) ()) then let __assign_880 = Obj.magic (Obj.repr (let __enum_arg_881 = Obj.magic (TyInferenceSolver.freshNullLiteralValue (Obj.magic ((Obj.magic self : t).solver)) ()) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_881))) in (
+      tempResult := __assign_880;
+      __assign_880
+    ) else let __assign_882 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_882;
+      __assign_882
     )
     | HxExpr.EAnon (_p0, _p1, _p2) -> (
       ignore _p0;
@@ -109590,28 +109616,28 @@ let rec literalTerm = fun self (expression : HxExpr.hxexpr) (hx_type : TyType.t)
       if TyType.isAnonymous (Obj.magic hx_type) () then let recorded = occurrence (Obj.magic self) (Obj.magic expression) in (
         ignore (if recorded != Obj.magic (HxRuntime.hx_null) || TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr recorded)) else ());
         let term = buildLiteralTerm (Obj.magic self) (Obj.magic expression) (Obj.magic hx_type) (Obj.magic environment) (Obj.magic (HxRuntime.hx_null)) in (
-          ignore (if term != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_849 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_850 = let __anon_851 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_851 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-            ignore (HxAnon.set __anon_851 "term" (HxEnum.box_if_needed "TyInferenceTerm" term));
-            __anon_851
-          ) in HxArray.push __array_receiver_849 __array_arg_0_850) else ());
-          let __assign_852 = Obj.magic term in (
-            tempResult := __assign_852;
-            __assign_852
+          ignore (if term != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_883 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_884 = let __anon_885 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_885 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+            ignore (HxAnon.set __anon_885 "term" (HxEnum.box_if_needed "TyInferenceTerm" term));
+            __anon_885
+          ) in HxArray.push __array_receiver_883 __array_arg_0_884) else ());
+          let __assign_886 = Obj.magic term in (
+            tempResult := __assign_886;
+            __assign_886
           )
         )
-      ) else let __assign_853 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_853;
-        __assign_853
+      ) else let __assign_887 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_887;
+        __assign_887
       )
     )
-    | _ -> let __assign_844 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_844;
-      __assign_844
+    | _ -> let __assign_878 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_878;
+      __assign_878
     ));
   Obj.magic (!tempResult)
 ) with
-  | HxRuntime.Hx_return __ret_854 -> (Obj.obj __ret_854 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_888 -> (Obj.obj __ret_888 : Obj.t) : Obj.t)
 
 let linkAssignedTerm = fun self (destination : HxExpr.hxexpr) (value : HxExpr.hxexpr) (valueType : TyType.t) (environment : TyFunctionEnv.t) -> (try (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -109632,54 +109658,54 @@ let linkAssignedTerm = fun self (destination : HxExpr.hxexpr) (value : HxExpr.hx
   | HxRuntime.Hx_return __ret_452 -> (Obj.obj __ret_452 : bool) : bool)
 
 let classValueTerm = fun self (expression : HxExpr.hxexpr) (scheme : TyClassValueScheme.t) (environment : TyFunctionEnv.t) -> (try let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).classValueUses) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_907 = _g1 in let __array_read_index_908 = !_g in HxArray.get (Obj.magic __array_read_receiver_907) __array_read_index_908 in (
-    ignore (let __old_909 = !_g in let __new_910 = HxInt.add __old_909 1 in (
-      ignore (_g := __new_910);
-      __new_910
+  ignore (while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_941 = _g1 in let __array_read_index_942 = !_g in HxArray.get (Obj.magic __array_read_receiver_941) __array_read_index_942 in (
+    ignore (let __old_943 = !_g in let __new_944 = HxInt.add __old_943 1 in (
+      ignore (_g := __new_944);
+      __new_944
     ));
-    if (let __enum_eq_left_911 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_912 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_911) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_912)) && (let __string_eq_left_913 = Obj.obj (HxAnon.get entry "schemeKey") in let __string_eq_right_914 = TyClassValueScheme.getSemanticKey (Obj.magic scheme) () in not (HxString.equals __string_eq_left_913 __string_eq_right_914)) then HxType.hx_throw_typed_rtti (Obj.repr "class-value use changed its generic declaration") ["Dynamic"] else ()
+    if (let __enum_eq_left_945 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "expression")) in let __enum_eq_right_946 = expression in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_945) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_946)) && (let __string_eq_left_947 = Obj.obj (HxAnon.get entry "schemeKey") in let __string_eq_right_948 = TyClassValueScheme.getSemanticKey (Obj.magic scheme) () in not (HxString.equals __string_eq_left_947 __string_eq_right_948)) then HxType.hx_throw_typed_rtti (Obj.repr "class-value use changed its generic declaration") ["Dynamic"] else ()
   )) done);
   let existing = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in (
     ignore (if existing != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr existing)) else ());
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "class-value application is absent from sealed inference") ["Dynamic"] else ());
-    let _g = Obj.magic (let __arr_915 = HxArray.create () in __arr_915) in let _g1 = ref 0 in let _g2 = Obj.magic (TyClassValueScheme.getParameters (Obj.magic scheme) ()) in (
+    let _g = Obj.magic (let __arr_949 = HxArray.create () in __arr_949) in let _g1 = ref 0 in let _g2 = Obj.magic (TyClassValueScheme.getParameters (Obj.magic scheme) ()) in (
       ignore (while !_g1 < HxArray.length _g2 do ignore ((
-        ignore (let __array_read_receiver_916 = _g2 in let __array_read_index_917 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_916) __array_read_index_917);
-        ignore (let __old_918 = !_g1 in let __new_919 = HxInt.add __old_918 1 in (
-          ignore (_g1 := __new_919);
-          __new_919
+        ignore (let __array_read_receiver_950 = _g2 in let __array_read_index_951 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_950) __array_read_index_951);
+        ignore (let __old_952 = !_g1 in let __new_953 = HxInt.add __old_952 1 in (
+          ignore (_g1 := __new_953);
+          __new_953
         ));
-        let __array_receiver_920 = Obj.magic _g in let __array_arg_0_921 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSolver.freshClassValueArgument (Obj.magic ((Obj.magic self : t).solver)) ())))) in HxArray.push __array_receiver_920 __array_arg_0_921
+        let __array_receiver_954 = Obj.magic _g in let __array_arg_0_955 = Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (TyInferenceSolver.freshClassValueArgument (Obj.magic ((Obj.magic self : t).solver)) ())))) in HxArray.push __array_receiver_954 __array_arg_0_955
       )) done);
-      let tempArray = Obj.magic _g in let arguments = Obj.magic tempArray in let term = let __enum_arg_925 = Obj.magic (TyNominalTypeId.create ("Class" : string)) in let __enum_arg_926 = Obj.magic (let __arr_922 = HxArray.create () in (
-        ignore (HxArray.push __arr_922 (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __enum_arg_923 = Obj.magic (TyClassValueScheme.getIdentity (Obj.magic scheme) ()) in let __enum_arg_924 = Obj.magic arguments in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_923, __enum_arg_924)))))));
-        __arr_922
-      )) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_925, __enum_arg_926) in (
-        ignore (let __array_receiver_927 = Obj.magic ((Obj.magic self : t).classValueUses) in let __array_arg_0_928 = let __anon_929 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_929 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-          ignore (HxAnon.set __anon_929 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr term)));
-          ignore (HxAnon.set __anon_929 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
-          ignore (HxAnon.set __anon_929 "sourceKey" (Obj.repr (classValueSourceKey (Obj.magic expression) (Obj.magic environment))));
-          ignore (HxAnon.set __anon_929 "schemeKey" (Obj.repr (TyClassValueScheme.getSemanticKey (Obj.magic scheme) ())));
-          __anon_929
-        ) in HxArray.push __array_receiver_927 __array_arg_0_928);
+      let tempArray = Obj.magic _g in let arguments = Obj.magic tempArray in let term = let __enum_arg_959 = Obj.magic (TyNominalTypeId.create ("Class" : string)) in let __enum_arg_960 = Obj.magic (let __arr_956 = HxArray.create () in (
+        ignore (HxArray.push __arr_956 (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __enum_arg_957 = Obj.magic (TyClassValueScheme.getIdentity (Obj.magic scheme) ()) in let __enum_arg_958 = Obj.magic arguments in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_957, __enum_arg_958)))))));
+        __arr_956
+      )) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_959, __enum_arg_960) in (
+        ignore (let __array_receiver_961 = Obj.magic ((Obj.magic self : t).classValueUses) in let __array_arg_0_962 = let __anon_963 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_963 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+          ignore (HxAnon.set __anon_963 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr term)));
+          ignore (HxAnon.set __anon_963 "sourceFingerprint" (Obj.repr (TypedBodyFingerprint.exactExpression (Obj.magic expression))));
+          ignore (HxAnon.set __anon_963 "sourceKey" (Obj.repr (classValueSourceKey (Obj.magic expression) (Obj.magic environment))));
+          ignore (HxAnon.set __anon_963 "schemeKey" (Obj.repr (TyClassValueScheme.getSemanticKey (Obj.magic scheme) ())));
+          __anon_963
+        ) in HxArray.push __array_receiver_961 __array_arg_0_962);
         term
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_930 -> (Obj.obj __ret_930 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
+  | HxRuntime.Hx_return __ret_964 -> (Obj.obj __ret_964 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
 
 let inferDirectCall = fun self (input : Obj.t) -> let expression = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression"))) in let declaration = Obj.magic (Obj.obj (HxAnon.get input "declaration")) in (
   ignore (if directCallType (Obj.magic self) (Obj.magic expression) (Obj.magic declaration) == Obj.magic (HxRuntime.hx_null) then ignore ((
     ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then HxType.hx_throw_typed_rtti (Obj.repr "direct generic call is absent from sealed inference") ["Dynamic"] else ());
-    let candidate = Obj.magic (fork (Obj.magic self) ()) in let instantiated = Obj.magic (let __call_arg_0_1173 = Obj.magic candidate in let __call_arg_1_1174 = Obj.magic (Obj.obj (HxAnon.get input "callable")) in let __call_arg_2_1175 = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) in instantiateMethod __call_arg_0_1173 __call_arg_1_1174 __call_arg_2_1175) in (
+    let candidate = Obj.magic (fork (Obj.magic self) ()) in let instantiated = Obj.magic (let __call_arg_0_1208 = Obj.magic candidate in let __call_arg_1_1209 = Obj.magic (Obj.obj (HxAnon.get input "callable")) in let __call_arg_2_1210 = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) in instantiateMethod __call_arg_0_1208 __call_arg_1_1209 __call_arg_2_1210) in (
       ignore (if HxArray.length (Obj.obj (HxAnon.get input "arguments")) <> HxArray.length (Obj.obj (HxAnon.get input "actual")) then HxType.hx_throw_typed_rtti (Obj.repr "direct generic call requires one type per source operand") ["Dynamic"] else ());
-      let _g = Obj.magic (let __arr_1176 = HxArray.create () in __arr_1176) in let _g1 = ref 0 in let _g2 = HxArray.length (Obj.obj (HxAnon.get input "arguments")) in (
-        ignore (while !_g1 < _g2 do ignore (let offset = let __old_1177 = !_g1 in let __new_1178 = HxInt.add __old_1177 1 in (
-          ignore (_g1 := __new_1178);
-          __old_1177
-        ) in let argument = Obj.magic (let __array_read_receiver_1179 = Obj.obj (HxAnon.get input "arguments") in let __array_read_index_1180 = offset in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1179) __array_read_index_1180)))) in let tempHxExpr = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
+      let _g = Obj.magic (let __arr_1211 = HxArray.create () in __arr_1211) in let _g1 = ref 0 in let _g2 = HxArray.length (Obj.obj (HxAnon.get input "arguments")) in (
+        ignore (while !_g1 < _g2 do ignore (let offset = let __old_1212 = !_g1 in let __new_1213 = HxInt.add __old_1212 1 in (
+          ignore (_g1 := __new_1213);
+          __old_1212
+        ) in let argument = Obj.magic (let __array_read_receiver_1214 = Obj.obj (HxAnon.get input "arguments") in let __array_read_index_1215 = offset in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1214) __array_read_index_1215)))) in let tempHxExpr = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr) in (
           ignore (if (match argument with
             | HxExpr.EParenthesized (_, _) -> 0
             | HxExpr.ESourceTry (_, _, _) -> 1
@@ -109729,12 +109755,12 @@ let inferDirectCall = fun self (input : Obj.t) -> let expression = Obj.magic (Ob
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
             | HxExpr.ERegexLiteral (_, _, _) -> 47) = 15 then let _g3 = Obj.magic (match argument with
-            | HxExpr.ECall (__enum_param_1181, _, _) -> __enum_param_1181
+            | HxExpr.ECall (__enum_param_1216, _, _) -> __enum_param_1216
             | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (match argument with
-            | HxExpr.ECall (_, __enum_param_1182, _) -> __enum_param_1182
+            | HxExpr.ECall (_, __enum_param_1217, _) -> __enum_param_1217
             | _ -> failwith "Unexpected enum parameter") in (
             ignore (match argument with
-              | HxExpr.ECall (_, _, __enum_param_1183) -> __enum_param_1183
+              | HxExpr.ECall (_, _, __enum_param_1218) -> __enum_param_1218
               | _ -> failwith "Unexpected enum parameter");
             if (match _g3 with
               | HxExpr.EParenthesized (_, _) -> 0
@@ -109785,62 +109811,62 @@ let inferDirectCall = fun self (input : Obj.t) -> let expression = Obj.magic (Ob
               | HxExpr.ESourceFunction (_, _, _, _) -> 45
               | HxExpr.EPrivateAccess (_, _) -> 46
               | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then let _g6 = (match _g3 with
-              | HxExpr.EIdent (__enum_param_1184, _) -> __enum_param_1184
+              | HxExpr.EIdent (__enum_param_1219, _) -> __enum_param_1219
               | _ -> failwith "Unexpected enum parameter" : string) in (
               ignore (match _g3 with
-                | HxExpr.EIdent (_, __enum_param_1185) -> __enum_param_1185
+                | HxExpr.EIdent (_, __enum_param_1220) -> __enum_param_1220
                 | _ -> failwith "Unexpected enum parameter");
-              if let __string_eq_left_1186 = _g6 in let __string_eq_right_1187 = "__hxhx_spread" in HxString.equals __string_eq_left_1186 __string_eq_right_1187 then if HxArray.length _g4 = 1 then let _g8 = Obj.magic (let __array_read_receiver_1188 = _g4 in let __array_read_index_1189 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1188) __array_read_index_1189)))) in let container = Obj.magic _g8 in let __assign_1190 = Obj.magic container in (
-                tempHxExpr := __assign_1190;
-                __assign_1190
-              ) else let __assign_1191 = Obj.magic argument in (
-                tempHxExpr := __assign_1191;
-                __assign_1191
-              ) else let __assign_1192 = Obj.magic argument in (
-                tempHxExpr := __assign_1192;
-                __assign_1192
+              if let __string_eq_left_1221 = _g6 in let __string_eq_right_1222 = "__hxhx_spread" in HxString.equals __string_eq_left_1221 __string_eq_right_1222 then if HxArray.length _g4 = 1 then let _g8 = Obj.magic (let __array_read_receiver_1223 = _g4 in let __array_read_index_1224 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1223) __array_read_index_1224)))) in let container = Obj.magic _g8 in let __assign_1225 = Obj.magic container in (
+                tempHxExpr := __assign_1225;
+                __assign_1225
+              ) else let __assign_1226 = Obj.magic argument in (
+                tempHxExpr := __assign_1226;
+                __assign_1226
+              ) else let __assign_1227 = Obj.magic argument in (
+                tempHxExpr := __assign_1227;
+                __assign_1227
               )
-            ) else let __assign_1193 = Obj.magic argument in (
-              tempHxExpr := __assign_1193;
-              __assign_1193
+            ) else let __assign_1228 = Obj.magic argument in (
+              tempHxExpr := __assign_1228;
+              __assign_1228
             )
-          ) else let __assign_1194 = Obj.magic argument in (
-            tempHxExpr := __assign_1194;
-            __assign_1194
+          ) else let __assign_1229 = Obj.magic argument in (
+            tempHxExpr := __assign_1229;
+            __assign_1229
           ));
-          let term = ref (sourceTerm (Obj.magic candidate) (Obj.magic (!tempHxExpr)) (Obj.magic (Obj.obj (HxAnon.get input "environment")))) in let actual = Obj.magic (let __array_read_receiver_1195 = Obj.obj (HxAnon.get input "actual") in let __array_read_index_1196 = offset in HxArray.get (Obj.magic __array_read_receiver_1195) __array_read_index_1196) in let scheme = Obj.magic (TyType.getClassValueScheme (Obj.magic actual) ()) in let parameter = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1197 = TyType.getFunctionArguments (Obj.magic (Obj.obj (HxAnon.get input "callable"))) () in let __array_read_index_1198 = TyMethodArgumentOrder.parameterIndex (Obj.magic (Obj.obj (HxAnon.get input "order"))) offset in HxArray.get (Obj.magic __array_read_receiver_1197) __array_read_index_1198)) ()) in (
-            ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && scheme != Obj.magic (HxRuntime.hx_null) && TyType.getNominalIdentity (Obj.magic parameter) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_1199 = TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic parameter) ())) () in let __string_eq_right_1200 = "Class" in HxString.equals __string_eq_left_1199 __string_eq_right_1200) then ignore (let __assign_1201 = Obj.magic (Obj.repr (classValueTerm (Obj.magic candidate) (Obj.magic argument) (Obj.magic scheme) (Obj.magic (Obj.obj (HxAnon.get input "environment"))))) in (
-              term := __assign_1201;
-              __assign_1201
+          let term = ref (sourceTerm (Obj.magic candidate) (Obj.magic (!tempHxExpr)) (Obj.magic (Obj.obj (HxAnon.get input "environment")))) in let actual = Obj.magic (let __array_read_receiver_1230 = Obj.obj (HxAnon.get input "actual") in let __array_read_index_1231 = offset in HxArray.get (Obj.magic __array_read_receiver_1230) __array_read_index_1231) in let scheme = Obj.magic (TyType.getClassValueScheme (Obj.magic actual) ()) in let parameter = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1232 = TyType.getFunctionArguments (Obj.magic (Obj.obj (HxAnon.get input "callable"))) () in let __array_read_index_1233 = TyMethodArgumentOrder.parameterIndex (Obj.magic (Obj.obj (HxAnon.get input "order"))) offset in HxArray.get (Obj.magic __array_read_receiver_1232) __array_read_index_1233)) ()) in (
+            ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && scheme != Obj.magic (HxRuntime.hx_null) && TyType.getNominalIdentity (Obj.magic parameter) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_1234 = TyNominalTypeId.getCanonicalName (Obj.magic (TyType.getNominalIdentity (Obj.magic parameter) ())) () in let __string_eq_right_1235 = "Class" in HxString.equals __string_eq_left_1234 __string_eq_right_1235) then ignore (let __assign_1236 = Obj.magic (Obj.repr (classValueTerm (Obj.magic candidate) (Obj.magic argument) (Obj.magic scheme) (Obj.magic (Obj.obj (HxAnon.get input "environment"))))) in (
+              term := __assign_1236;
+              __assign_1236
             )) else ());
-            ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && TyType.isAnonymous (Obj.magic actual) () && TyType.hasUnknownComponent (Obj.magic actual) () then ignore (let __assign_1202 = Obj.magic (buildLiteralTerm (Obj.magic candidate) (Obj.magic argument) (Obj.magic actual) (Obj.magic (Obj.obj (HxAnon.get input "environment"))) (Obj.magic (HxRuntime.hx_null))) in (
-              term := __assign_1202;
-              __assign_1202
+            ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && TyType.isAnonymous (Obj.magic actual) () && TyType.hasUnknownComponent (Obj.magic actual) () then ignore (let __assign_1237 = Obj.magic (buildLiteralTerm (Obj.magic candidate) (Obj.magic argument) (Obj.magic actual) (Obj.magic (Obj.obj (HxAnon.get input "environment"))) (Obj.magic (HxRuntime.hx_null))) in (
+              term := __assign_1237;
+              __assign_1237
             )) else ());
             let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic actual) ()) then let __assign_1203 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic actual))) in (
-                tempMaybeTyInferenceTerm := __assign_1203;
-                __assign_1203
-              ) else let __assign_1204 = Obj.magic (Obj.magic (!term)) in (
-                tempMaybeTyInferenceTerm := __assign_1204;
-                __assign_1204
+              ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) && not (TyType.hasUnknownComponent (Obj.magic actual) ()) then let __assign_1238 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic actual))) in (
+                tempMaybeTyInferenceTerm := __assign_1238;
+                __assign_1238
+              ) else let __assign_1239 = Obj.magic (Obj.magic (!term)) in (
+                tempMaybeTyInferenceTerm := __assign_1239;
+                __assign_1239
               ));
-              let __array_receiver_1205 = Obj.magic _g in let __array_arg_0_1206 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_1205 __array_arg_0_1206
+              let __array_receiver_1240 = Obj.magic _g in let __array_arg_0_1241 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_1240 __array_arg_0_1241
             )
           )
         )) done);
         let tempArray = Obj.magic _g in let terms = Obj.magic tempArray in (
-          ignore (if not (TyDirectGenericCallConstraints.constrain (let __anon_1207 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_1207 "solver" (Obj.repr ((Obj.magic candidate : t).solver)));
-            ignore (HxAnon.set __anon_1207 "callable" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr instantiated)));
-            ignore (HxAnon.set __anon_1207 "signature" (Obj.repr (Obj.obj (HxAnon.get input "signature"))));
-            ignore (HxAnon.set __anon_1207 "order" (Obj.repr (Obj.obj (HxAnon.get input "order"))));
-            ignore (HxAnon.set __anon_1207 "arguments" (Obj.repr (Obj.obj (HxAnon.get input "arguments"))));
-            ignore (HxAnon.set __anon_1207 "terms" (Obj.repr terms));
-            ignore (HxAnon.set __anon_1207 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
-            ignore (HxAnon.set __anon_1207 "accepts" (Obj.repr (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _)));
-            ignore (HxAnon.set __anon_1207 "acceptsAt" (Obj.obj (HxAnon.get input "acceptsAt")));
-            __anon_1207
+          ignore (if not (TyDirectGenericCallConstraints.constrain (let __anon_1242 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_1242 "solver" (Obj.repr ((Obj.magic candidate : t).solver)));
+            ignore (HxAnon.set __anon_1242 "callable" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr instantiated)));
+            ignore (HxAnon.set __anon_1242 "signature" (Obj.repr (Obj.obj (HxAnon.get input "signature"))));
+            ignore (HxAnon.set __anon_1242 "order" (Obj.repr (Obj.obj (HxAnon.get input "order"))));
+            ignore (HxAnon.set __anon_1242 "arguments" (Obj.repr (Obj.obj (HxAnon.get input "arguments"))));
+            ignore (HxAnon.set __anon_1242 "terms" (Obj.repr terms));
+            ignore (HxAnon.set __anon_1242 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
+            ignore (HxAnon.set __anon_1242 "accepts" (Obj.repr (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _)));
+            ignore (HxAnon.set __anon_1242 "acceptsAt" (Obj.obj (HxAnon.get input "acceptsAt")));
+            __anon_1242
           ))) then HxType.hx_throw_typed_rtti (Obj.repr "selected direct generic call has conflicting operand constraints") ["Dynamic"] else ());
           if (match instantiated with
             | TyInferenceTerm.Known _ -> 0
@@ -109851,31 +109877,31 @@ let inferDirectCall = fun self (input : Obj.t) -> let expression = Obj.magic (Ob
             | TyInferenceTerm.Function (_, _, _) -> 5
             | TyInferenceTerm.Structure (_, _) -> 6) = 5 then ignore ((
             ignore (match instantiated with
-              | TyInferenceTerm.Function (__enum_param_1208, _, _) -> __enum_param_1208
+              | TyInferenceTerm.Function (__enum_param_1243, _, _) -> __enum_param_1243
               | _ -> failwith "Unexpected enum parameter");
             let _g2 = Obj.magic (match instantiated with
-              | TyInferenceTerm.Function (_, __enum_param_1209, _) -> __enum_param_1209
+              | TyInferenceTerm.Function (_, __enum_param_1244, _) -> __enum_param_1244
               | _ -> failwith "Unexpected enum parameter") in (
               ignore (match instantiated with
-                | TyInferenceTerm.Function (_, _, __enum_param_1210) -> __enum_param_1210
+                | TyInferenceTerm.Function (_, _, __enum_param_1245) -> __enum_param_1245
                 | _ -> failwith "Unexpected enum parameter");
               let result = Obj.magic _g2 in (
                 ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic ((Obj.magic candidate : t).solver)));
-                ignore (let __assign_1211 = Obj.magic ((Obj.magic candidate : t).classValueUses) in (
-                  (Obj.magic self : t).classValueUses <- __assign_1211;
-                  __assign_1211
+                ignore (let __assign_1246 = Obj.magic ((Obj.magic candidate : t).classValueUses) in (
+                  (Obj.magic self : t).classValueUses <- __assign_1246;
+                  __assign_1246
                 ));
-                ignore (let __array_receiver_1212 = Obj.magic ((Obj.magic self : t).directCalls) in let __array_arg_0_1213 = let __anon_1214 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_1214 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-                  ignore (HxAnon.set __anon_1214 "declaration" (Obj.repr declaration));
-                  ignore (HxAnon.set __anon_1214 "callable" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr instantiated)));
-                  __anon_1214
-                ) in HxArray.push __array_receiver_1212 __array_arg_0_1213);
-                let __array_receiver_1215 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1216 = let __anon_1217 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_1217 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-                  ignore (HxAnon.set __anon_1217 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr result)));
-                  __anon_1217
-                ) in HxArray.push __array_receiver_1215 __array_arg_0_1216
+                ignore (let __array_receiver_1247 = Obj.magic ((Obj.magic self : t).directCalls) in let __array_arg_0_1248 = let __anon_1249 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_1249 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+                  ignore (HxAnon.set __anon_1249 "declaration" (Obj.repr declaration));
+                  ignore (HxAnon.set __anon_1249 "callable" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr instantiated)));
+                  __anon_1249
+                ) in HxArray.push __array_receiver_1247 __array_arg_0_1248);
+                let __array_receiver_1250 = Obj.magic ((Obj.magic self : t).occurrences) in let __array_arg_0_1251 = let __anon_1252 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_1252 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+                  ignore (HxAnon.set __anon_1252 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr result)));
+                  __anon_1252
+                ) in HxArray.push __array_receiver_1250 __array_arg_0_1251
               )
             )
           )) else HxType.hx_throw_typed_rtti (Obj.repr "direct generic call requires a callable type") ["Dynamic"]
@@ -109889,31 +109915,31 @@ let inferDirectCall = fun self (input : Obj.t) -> let expression = Obj.magic (Ob
 let callCaptured = fun self (callee : HxExpr.hxexpr) (arguments : HxExpr.hxexpr HxArray.t) (actual : TyType.t HxArray.t) (environment : TyFunctionEnv.t) (index : TyperIndex.t) (accepts : TyType.t -> TyType.t -> bool) -> (try let captured = sourceTerm (Obj.magic self) (Obj.magic callee) (Obj.magic environment) in (
   ignore (if captured == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let signature = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyFunSig.t) in let localGenericCapture = ref false in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).occurrences) in (
-    ignore (try while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1239 = _g1 in let __array_read_index_1240 = !_g in HxArray.get (Obj.magic __array_read_receiver_1239) __array_read_index_1240 in (
-      ignore (let __old_1241 = !_g in let __new_1242 = HxInt.add __old_1241 1 in (
-        ignore (_g := __new_1242);
-        __new_1242
+    ignore (try while !_g < HxArray.length _g1 do ignore (let entry = let __array_read_receiver_1274 = _g1 in let __array_read_index_1275 = !_g in HxArray.get (Obj.magic __array_read_receiver_1274) __array_read_index_1275 in (
+      ignore (let __old_1276 = !_g in let __new_1277 = HxInt.add __old_1276 1 in (
+        ignore (_g := __new_1277);
+        __new_1277
       ));
-      if (let __enum_eq_left_1243 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")) in let __enum_eq_right_1244 = captured in HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __enum_eq_left_1243) == HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __enum_eq_right_1244)) && Obj.obj (HxAnon.get entry "methodSignature") != Obj.magic (HxRuntime.hx_null) then ignore ((
-        ignore (let __assign_1245 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get entry "methodSignature"))) in (
-          signature := __assign_1245;
-          __assign_1245
+      if (let __enum_eq_left_1278 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (HxAnon.get entry "term")) in let __enum_eq_right_1279 = captured in HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __enum_eq_left_1278) == HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr __enum_eq_right_1279)) && Obj.obj (HxAnon.get entry "methodSignature") != Obj.magic (HxRuntime.hx_null) then ignore ((
+        ignore (let __assign_1280 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get entry "methodSignature"))) in (
+          signature := __assign_1280;
+          __assign_1280
         ));
-        ignore (let __assign_1246 = let __nullable_1248 = let __nullable_bool_1247 = HxAnon.get entry "isLocalGenericCapture" in if __nullable_bool_1247 == HxRuntime.hx_null then __nullable_bool_1247 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_1247) in if __nullable_1248 == HxRuntime.hx_null then false else Obj.obj __nullable_1248 = true in (
-          localGenericCapture := __assign_1246;
-          __assign_1246
+        ignore (let __assign_1281 = let __nullable_1283 = let __nullable_bool_1282 = HxAnon.get entry "isLocalGenericCapture" in if __nullable_bool_1282 == HxRuntime.hx_null then __nullable_bool_1282 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_1282) in if __nullable_1283 == HxRuntime.hx_null then false else Obj.obj __nullable_1283 = true in (
+          localGenericCapture := __assign_1281;
+          __assign_1281
         ));
         Stdlib.raise (HxRuntime.Hx_break)
       )) else ()
     )) done with
       | HxRuntime.Hx_break -> ());
     let tempArray = ref (Obj.magic (HxRuntime.hx_null) : bool HxArray.t) in (
-      ignore (if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1249 = Obj.magic (let __arr_1250 = HxArray.create () in __arr_1250) in (
-        tempArray := __assign_1249;
-        __assign_1249
-      ) else let __assign_1251 = Obj.magic (TyFunSig.getArgOptional (Obj.magic (!signature)) ()) in (
-        tempArray := __assign_1251;
-        __assign_1251
+      ignore (if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1284 = Obj.magic (let __arr_1285 = HxArray.create () in __arr_1285) in (
+        tempArray := __assign_1284;
+        __assign_1284
+      ) else let __assign_1286 = Obj.magic (TyFunSig.getArgOptional (Obj.magic (!signature)) ()) in (
+        tempArray := __assign_1286;
+        __assign_1286
       ));
       let optional = Obj.magic (!tempArray) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
         ignore (let _g = Obj.magic (TyInferenceSolver.inferredCallable (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" captured))) in if (match _g with
@@ -109924,77 +109950,77 @@ let callCaptured = fun self (callee : HxExpr.hxexpr) (arguments : HxExpr.hxexpr 
           | TyInferenceTerm.Nullable _ -> 4
           | TyInferenceTerm.Function (_, _, _) -> 5
           | TyInferenceTerm.Structure (_, _) -> 6) = 5 then let _g1 = Obj.magic (match _g with
-          | TyInferenceTerm.Function (__enum_param_1252, _, _) -> __enum_param_1252
+          | TyInferenceTerm.Function (__enum_param_1287, _, _) -> __enum_param_1287
           | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (match _g with
-          | TyInferenceTerm.Function (_, __enum_param_1253, _) -> __enum_param_1253
+          | TyInferenceTerm.Function (_, __enum_param_1288, _) -> __enum_param_1288
           | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (match _g with
-          | TyInferenceTerm.Function (_, _, __enum_param_1254) -> __enum_param_1254
+          | TyInferenceTerm.Function (_, _, __enum_param_1289) -> __enum_param_1289
           | _ -> failwith "Unexpected enum parameter") in let parameters = Obj.magic _g1 in let result = Obj.magic _g2 in let shape = Obj.magic _g3 in let tempShortCircuit = ref (false : bool) in (
-          ignore (if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1255 = HxArray.length (let __array_receiver_1256 = Obj.magic (TyType.getFunctionParameters (Obj.magic shape) ()) in let __array_arg_0_1257 = fun parameter -> HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") in HxArray.filter __array_receiver_1256 __array_arg_0_1257) > 0 in (
-            tempShortCircuit := __assign_1255;
-            __assign_1255
-          ) else let __assign_1258 = false in (
-            tempShortCircuit := __assign_1258;
-            __assign_1258
+          ignore (if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1290 = HxArray.length (let __array_receiver_1291 = Obj.magic (TyType.getFunctionParameters (Obj.magic shape) ()) in let __array_arg_0_1292 = fun parameter -> HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") in HxArray.filter __array_receiver_1291 __array_arg_0_1292) > 0 in (
+            tempShortCircuit := __assign_1290;
+            __assign_1290
+          ) else let __assign_1293 = false in (
+            tempShortCircuit := __assign_1293;
+            __assign_1293
           ));
           ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           let tempShortCircuit1 = ref (false : bool) in (
-            ignore (if HxArray.length actual > HxArray.length parameters then let __assign_1259 = true in (
-              tempShortCircuit1 := __assign_1259;
-              __assign_1259
-            ) else if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1260 = HxArray.length parameters <> HxArray.length actual in (
-              tempShortCircuit1 := __assign_1260;
-              __assign_1260
-            ) else let __assign_1261 = not (TyFunSig.acceptsArity (Obj.magic (!signature)) (HxArray.length actual)) in (
-              tempShortCircuit1 := __assign_1261;
-              __assign_1261
+            ignore (if HxArray.length actual > HxArray.length parameters then let __assign_1294 = true in (
+              tempShortCircuit1 := __assign_1294;
+              __assign_1294
+            ) else if !signature == Obj.magic (HxRuntime.hx_null) then let __assign_1295 = HxArray.length parameters <> HxArray.length actual in (
+              tempShortCircuit1 := __assign_1295;
+              __assign_1295
+            ) else let __assign_1296 = not (TyFunSig.acceptsArity (Obj.magic (!signature)) (HxArray.length actual)) in (
+              tempShortCircuit1 := __assign_1296;
+              __assign_1296
             ));
             ignore (if !tempShortCircuit1 then HxType.hx_throw_typed_rtti (Obj.repr "captured callback argument count differs") ["Dynamic"] else ());
             ignore (if not (TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) ()) then ignore (let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let _g4 = ref 0 in let _g5 = HxArray.length actual in (
-              ignore (while !_g4 < _g5 do try ignore (let index2 = let __old_1262 = !_g4 in let __new_1263 = HxInt.add __old_1262 1 in (
-                ignore (_g4 := __new_1263);
-                __old_1262
+              ignore (while !_g4 < _g5 do try ignore (let index2 = let __old_1297 = !_g4 in let __new_1298 = HxInt.add __old_1297 1 in (
+                ignore (_g4 := __new_1298);
+                __old_1297
               ) in (
-                ignore (if index2 < HxArray.length optional && (let __array_read_receiver_1264 = optional in let __array_read_index_1265 = index2 in HxArray.get_bool (Obj.magic __array_read_receiver_1264) __array_read_index_1265) && TyType.isNullLiteral (Obj.magic (let __array_read_receiver_1266 = actual in let __array_read_index_1267 = index2 in HxArray.get (Obj.magic __array_read_receiver_1266) __array_read_index_1267)) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                let argument = sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1268 = arguments in let __array_read_index_1269 = index2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1268) __array_read_index_1269))))) (Obj.magic environment) in (
-                  ignore (if argument == Obj.magic (HxRuntime.hx_null) && (TyType.isDynamic (Obj.magic (let __array_read_receiver_1270 = actual in let __array_read_index_1271 = index2 in HxArray.get (Obj.magic __array_read_receiver_1270) __array_read_index_1271)) () || TyType.hasUnknownComponent (Obj.magic (let __array_read_receiver_1272 = actual in let __array_read_index_1273 = index2 in HxArray.get (Obj.magic __array_read_receiver_1272) __array_read_index_1273)) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  let expected = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1274 = parameters in let __array_read_index_1275 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1274) __array_read_index_1275)))))) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if argument == Obj.magic (HxRuntime.hx_null) then let __assign_1276 = Obj.magic (let __array_read_receiver_1277 = actual in let __array_read_index_1278 = index2 in HxArray.get (Obj.magic __array_read_receiver_1277) __array_read_index_1278) in (
-                      tempTyType := __assign_1276;
-                      __assign_1276
-                    ) else let __assign_1279 = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" argument))) in (
-                      tempTyType := __assign_1279;
-                      __assign_1279
+                ignore (if index2 < HxArray.length optional && (let __array_read_receiver_1299 = optional in let __array_read_index_1300 = index2 in HxArray.get_bool (Obj.magic __array_read_receiver_1299) __array_read_index_1300) && TyType.isNullLiteral (Obj.magic (let __array_read_receiver_1301 = actual in let __array_read_index_1302 = index2 in HxArray.get (Obj.magic __array_read_receiver_1301) __array_read_index_1302)) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                let argument = sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1303 = arguments in let __array_read_index_1304 = index2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1303) __array_read_index_1304))))) (Obj.magic environment) in (
+                  ignore (if argument == Obj.magic (HxRuntime.hx_null) && (TyType.isDynamic (Obj.magic (let __array_read_receiver_1305 = actual in let __array_read_index_1306 = index2 in HxArray.get (Obj.magic __array_read_receiver_1305) __array_read_index_1306)) () || TyType.hasUnknownComponent (Obj.magic (let __array_read_receiver_1307 = actual in let __array_read_index_1308 = index2 in HxArray.get (Obj.magic __array_read_receiver_1307) __array_read_index_1308)) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  let expected = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1309 = parameters in let __array_read_index_1310 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1309) __array_read_index_1310)))))) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                    ignore (if argument == Obj.magic (HxRuntime.hx_null) then let __assign_1311 = Obj.magic (let __array_read_receiver_1312 = actual in let __array_read_index_1313 = index2 in HxArray.get (Obj.magic __array_read_receiver_1312) __array_read_index_1313) in (
+                      tempTyType := __assign_1311;
+                      __assign_1311
+                    ) else let __assign_1314 = Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" argument))) in (
+                      tempTyType := __assign_1314;
+                      __assign_1314
                     ));
                     let supplied = Obj.magic (!tempTyType) in (
                       ignore (if not (TyType.hasUnknownComponent (Obj.magic expected) ()) && not (TyType.hasUnknownComponent (Obj.magic supplied) ()) then ignore ((
-                        ignore (if not (let __typed_function_1280 = accepts in let __typed_argument_1281 = Obj.magic expected in let __typed_argument_1282 = Obj.magic supplied in (let __callable_raw_1283 = Obj.repr __typed_function_1280 in if Obj.is_block __callable_raw_1283 && (Obj.tag __callable_raw_1283 = Obj.closure_tag || Obj.tag __callable_raw_1283 = Obj.infix_tag) then __typed_function_1280 else invalid_arg "Cannot call null") __typed_argument_1281 __typed_argument_1282) then let tempError = ref (HxString.hx_null_string : string) in (
-                          ignore (if !localGenericCapture then let __assign_1284 = let __string_part_1285 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_1286 = " should be " in let __string_part_1287 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in (__string_part_1285 ^ __string_part_1286) ^ __string_part_1287 in (
-                            tempError := __assign_1284;
-                            __assign_1284
-                          ) else let __assign_1288 = "captured callback argument conflicts with its inferred type" in (
-                            tempError := __assign_1288;
-                            __assign_1288
+                        ignore (if not (let __typed_function_1315 = accepts in let __typed_argument_1316 = Obj.magic expected in let __typed_argument_1317 = Obj.magic supplied in (let __callable_raw_1318 = Obj.repr __typed_function_1315 in if Obj.is_block __callable_raw_1318 && (Obj.tag __callable_raw_1318 = Obj.closure_tag || Obj.tag __callable_raw_1318 = Obj.infix_tag) then __typed_function_1315 else invalid_arg "Cannot call null") __typed_argument_1316 __typed_argument_1317) then let tempError = ref (HxString.hx_null_string : string) in (
+                          ignore (if !localGenericCapture then let __assign_1319 = let __string_part_1320 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_1321 = " should be " in let __string_part_1322 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in (__string_part_1320 ^ __string_part_1321) ^ __string_part_1322 in (
+                            tempError := __assign_1319;
+                            __assign_1319
+                          ) else let __assign_1323 = "captured callback argument conflicts with its inferred type" in (
+                            tempError := __assign_1323;
+                            __assign_1323
                           ));
                           HxType.hx_throw_typed_rtti (Obj.repr (!tempError)) ["Dynamic"]
                         ) else ());
                         Stdlib.raise (HxRuntime.Hx_continue)
                       )) else ());
                       let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-                        ignore (if argument == Obj.magic (HxRuntime.hx_null) then let __assign_1289 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (let __array_read_receiver_1290 = actual in let __array_read_index_1291 = index2 in HxArray.get (Obj.magic __array_read_receiver_1290) __array_read_index_1291))) in (
-                          tempTyInferenceTerm := __assign_1289;
-                          __assign_1289
-                        ) else let __assign_1292 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" argument) in (
-                          tempTyInferenceTerm := __assign_1292;
-                          __assign_1292
+                        ignore (if argument == Obj.magic (HxRuntime.hx_null) then let __assign_1324 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (let __array_read_receiver_1325 = actual in let __array_read_index_1326 = index2 in HxArray.get (Obj.magic __array_read_receiver_1325) __array_read_index_1326))) in (
+                          tempTyInferenceTerm := __assign_1324;
+                          __assign_1324
+                        ) else let __assign_1327 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" argument) in (
+                          tempTyInferenceTerm := __assign_1327;
+                          __assign_1327
                         ));
-                        if not (TyInferenceSolver.constrain (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1293 = parameters in let __array_read_index_1294 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1293) __array_read_index_1294))))) (Obj.magic (!tempTyInferenceTerm)) (Obj.magic (HxRuntime.hx_null))) then let tempError1 = ref (HxString.hx_null_string : string) in (
-                          ignore (if !localGenericCapture then let __assign_1295 = let __string_part_1296 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_1297 = " should be " in let __string_part_1298 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in (__string_part_1296 ^ __string_part_1297) ^ __string_part_1298 in (
-                            tempError1 := __assign_1295;
-                            __assign_1295
-                          ) else let __assign_1299 = "captured callback argument conflicts with its inferred type" in (
-                            tempError1 := __assign_1299;
-                            __assign_1299
+                        if not (TyInferenceSolver.constrain (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1328 = parameters in let __array_read_index_1329 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1328) __array_read_index_1329))))) (Obj.magic (!tempTyInferenceTerm)) (Obj.magic (HxRuntime.hx_null))) then let tempError1 = ref (HxString.hx_null_string : string) in (
+                          ignore (if !localGenericCapture then let __assign_1330 = let __string_part_1331 = HxString.toStdString (TyType.getDisplay (Obj.magic supplied) ()) in let __string_part_1332 = " should be " in let __string_part_1333 = HxString.toStdString (TyType.getDisplay (Obj.magic expected) ()) in (__string_part_1331 ^ __string_part_1332) ^ __string_part_1333 in (
+                            tempError1 := __assign_1330;
+                            __assign_1330
+                          ) else let __assign_1334 = "captured callback argument conflicts with its inferred type" in (
+                            tempError1 := __assign_1334;
+                            __assign_1334
                           ));
                           HxType.hx_throw_typed_rtti (Obj.repr (!tempError1)) ["Dynamic"]
                         ) else ()
@@ -110006,50 +110032,50 @@ let callCaptured = fun self (callee : HxExpr.hxexpr) (arguments : HxExpr.hxexpr 
                 | HxRuntime.Hx_continue -> () done);
               ignore (if TyInferenceSolver.isInferredCallableResult (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" captured)) then ignore (TyInferenceSolver.observeDynamicUse (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" captured)) (Obj.magic (HxRuntime.hx_null))) else ());
               ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate));
-              ignore (let __assign_1300 = Obj.magic (let __array_receiver_1301 = Obj.magic ((Obj.magic self : t).capturedCalls) in let __array_arg_0_1302 = fun call -> let __enum_eq_left_1303 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee")) in let __enum_eq_right_1304 = callee in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1303) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1304) in HxArray.filter __array_receiver_1301 __array_arg_0_1302) in (
-                (Obj.magic self : t).capturedCalls <- __assign_1300;
-                __assign_1300
+              ignore (let __assign_1335 = Obj.magic (let __array_receiver_1336 = Obj.magic ((Obj.magic self : t).capturedCalls) in let __array_arg_0_1337 = fun call -> let __enum_eq_left_1338 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get call "callee")) in let __enum_eq_right_1339 = callee in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_1338) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_1339) in HxArray.filter __array_receiver_1336 __array_arg_0_1337) in (
+                (Obj.magic self : t).capturedCalls <- __assign_1335;
+                __assign_1335
               ));
-              let _g4 = Obj.magic (let __arr_1305 = HxArray.create () in __arr_1305) in let _g5 = ref 0 in (
-                ignore (while !_g5 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_1306 = arguments in let __array_read_index_1307 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1306) __array_read_index_1307)))) in (
-                  ignore (let __old_1308 = !_g5 in let __new_1309 = HxInt.add __old_1308 1 in (
-                    ignore (_g5 := __new_1309);
-                    __new_1309
+              let _g4 = Obj.magic (let __arr_1340 = HxArray.create () in __arr_1340) in let _g5 = ref 0 in (
+                ignore (while !_g5 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_1341 = arguments in let __array_read_index_1342 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1341) __array_read_index_1342)))) in (
+                  ignore (let __old_1343 = !_g5 in let __new_1344 = HxInt.add __old_1343 1 in (
+                    ignore (_g5 := __new_1344);
+                    __new_1344
                   ));
-                  let __array_receiver_1310 = Obj.magic _g4 in let __array_arg_0_1311 = HxEnum.box_if_needed "TyInferenceTerm" (sourceTerm (Obj.magic self) (Obj.magic argument) (Obj.magic environment)) in HxArray.push __array_receiver_1310 __array_arg_0_1311
+                  let __array_receiver_1345 = Obj.magic _g4 in let __array_arg_0_1346 = HxEnum.box_if_needed "TyInferenceTerm" (sourceTerm (Obj.magic self) (Obj.magic argument) (Obj.magic environment)) in HxArray.push __array_receiver_1345 __array_arg_0_1346
                 )) done);
-                let tempArray1 = Obj.magic _g4 in let __array_receiver_1312 = Obj.magic ((Obj.magic self : t).capturedCalls) in let __array_arg_0_1313 = let __anon_1314 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_1314 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr callee)));
-                  ignore (HxAnon.set __anon_1314 "callable" (HxEnum.box_if_needed "TyInferenceTerm" captured));
-                  ignore (HxAnon.set __anon_1314 "arguments" (Obj.repr (let __array_receiver_1315 = Obj.magic arguments in HxArray.copy __array_receiver_1315)));
-                  ignore (HxAnon.set __anon_1314 "terms" (Obj.repr tempArray1));
-                  ignore (HxAnon.set __anon_1314 "types" (Obj.repr (let __array_receiver_1316 = Obj.magic actual in HxArray.copy __array_receiver_1316)));
-                  ignore (HxAnon.set __anon_1314 "index" (Obj.repr index));
-                  __anon_1314
-                ) in HxArray.push __array_receiver_1312 __array_arg_0_1313
+                let tempArray1 = Obj.magic _g4 in let __array_receiver_1347 = Obj.magic ((Obj.magic self : t).capturedCalls) in let __array_arg_0_1348 = let __anon_1349 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_1349 "callee" (HxEnum.box_if_needed "HxExpr" (Obj.repr callee)));
+                  ignore (HxAnon.set __anon_1349 "callable" (HxEnum.box_if_needed "TyInferenceTerm" captured));
+                  ignore (HxAnon.set __anon_1349 "arguments" (Obj.repr (let __array_receiver_1350 = Obj.magic arguments in HxArray.copy __array_receiver_1350)));
+                  ignore (HxAnon.set __anon_1349 "terms" (Obj.repr tempArray1));
+                  ignore (HxAnon.set __anon_1349 "types" (Obj.repr (let __array_receiver_1351 = Obj.magic actual in HxArray.copy __array_receiver_1351)));
+                  ignore (HxAnon.set __anon_1349 "index" (Obj.repr index));
+                  __anon_1349
+                ) in HxArray.push __array_receiver_1347 __array_arg_0_1348
               )
             )) else ());
-            if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1317 = Obj.magic (Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
-              tempResult := __assign_1317;
-              __assign_1317
-            ) else let __assign_1318 = Obj.magic (Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
-              tempResult := __assign_1318;
-              __assign_1318
-            ) else let __assign_1319 = Obj.magic (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
-              tempResult := __assign_1319;
-              __assign_1319
+            if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1352 = Obj.magic (Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
+              tempResult := __assign_1352;
+              __assign_1352
+            ) else let __assign_1353 = Obj.magic (Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
+              tempResult := __assign_1353;
+              __assign_1353
+            ) else let __assign_1354 = Obj.magic (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic result))) in (
+              tempResult := __assign_1354;
+              __assign_1354
             )
           )
-        ) else let __assign_1320 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempResult := __assign_1320;
-          __assign_1320
+        ) else let __assign_1355 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempResult := __assign_1355;
+          __assign_1355
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1321 -> (Obj.obj __ret_1321 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_1356 -> (Obj.obj __ret_1356 : TyType.t) : TyType.t)
 
 let bindNullComparison = fun self (expression : HxExpr.hxexpr) (environment : TyFunctionEnv.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return_void) else ());
@@ -110064,9 +110090,9 @@ let bindNullComparison = fun self (expression : HxExpr.hxexpr) (environment : Ty
       | TyInferenceTerm.Function (_, _, _) -> 5
       | TyInferenceTerm.Structure (_, _) -> 6) = 1 then ignore ((
       ignore (match _g with
-        | TyInferenceTerm.Variable __enum_param_1384 -> __enum_param_1384
+        | TyInferenceTerm.Variable __enum_param_1419 -> __enum_param_1419
         | _ -> failwith "Unexpected enum parameter");
-      let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let inner = Obj.magic (TyInferenceSolver.freshWithOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in if let __call_arg_0_1386 = Obj.magic candidate in let __call_arg_1_1387 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term) in let __call_arg_2_1388 = Obj.magic (let __enum_arg_1385 = Obj.magic inner in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1385)) in let __call_arg_3_1389 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1386 __call_arg_1_1387 __call_arg_2_1388 __call_arg_3_1389 then ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate)) else ()
+      let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let inner = Obj.magic (TyInferenceSolver.freshWithOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in if let __call_arg_0_1421 = Obj.magic candidate in let __call_arg_1_1422 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term) in let __call_arg_2_1423 = Obj.magic (let __enum_arg_1420 = Obj.magic inner in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1420)) in let __call_arg_3_1424 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1421 __call_arg_1_1422 __call_arg_2_1423 __call_arg_3_1424 then ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate)) else ()
     )) else ignore ()
   )
 )) with
@@ -110075,18 +110101,18 @@ let bindNullComparison = fun self (expression : HxExpr.hxexpr) (environment : Ty
 let canReceiveContext = fun self (expression : HxExpr.hxexpr) (environment : TyFunctionEnv.t) -> sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) != Obj.magic (HxRuntime.hx_null) || contextParameter (Obj.magic self) (Obj.magic expression) (Obj.magic environment) != Obj.magic (HxRuntime.hx_null)
 
 let expressionType = fun self (expression : HxExpr.hxexpr) (fallback : TyType.t) (environment : TyFunctionEnv.t) -> let term = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1647 = Obj.magic fallback in (
-    tempResult := __assign_1647;
-    __assign_1647
-  ) else if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1648 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1648;
-    __assign_1648
-  ) else let __assign_1649 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1649;
-    __assign_1649
-  ) else let __assign_1650 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempResult := __assign_1650;
-    __assign_1650
+  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1682 = Obj.magic fallback in (
+    tempResult := __assign_1682;
+    __assign_1682
+  ) else if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then if (Obj.magic self : t).backendRuntimeTypes then let __assign_1683 = Obj.magic (TyInferenceSolver.publishedForBackend (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1683;
+    __assign_1683
+  ) else let __assign_1684 = Obj.magic (TyInferenceSolver.published (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1684;
+    __assign_1684
+  ) else let __assign_1685 = Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempResult := __assign_1685;
+    __assign_1685
   ));
   !tempResult
 )
@@ -110108,20 +110134,20 @@ let recordIndexedComputed = fun self (trial : TyIndexedUpdateTrial.t) (result : 
   | HxRuntime.Hx_return_void -> ()))
 
 let callbackContextType = fun self (expression : HxExpr.hxexpr) (fallback : TyType.t) (environment : TyFunctionEnv.t) (expected : TyType.t) -> let term = sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1651 = Obj.magic fallback in (
-    tempTyType := __assign_1651;
-    __assign_1651
-  ) else let __assign_1652 = Obj.magic (TyInferenceSolver.previewDynamicUses (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
-    tempTyType := __assign_1652;
-    __assign_1652
+  ignore (if term == Obj.magic (HxRuntime.hx_null) then let __assign_1686 = Obj.magic fallback in (
+    tempTyType := __assign_1686;
+    __assign_1686
+  ) else let __assign_1687 = Obj.magic (TyInferenceSolver.previewDynamicUses (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))) in (
+    tempTyType := __assign_1687;
+    __assign_1687
   ));
   let hx_type = Obj.magic (!tempTyType) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if expected != Obj.magic (HxRuntime.hx_null) && TyType.isDynamic (Obj.magic expected) () && TyType.isOpenValue (Obj.magic hx_type) () && term != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.hasOmittedInputOrigin (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) then let __assign_1653 = Obj.magic expected in (
-      tempResult := __assign_1653;
-      __assign_1653
-    ) else let __assign_1654 = Obj.magic hx_type in (
-      tempResult := __assign_1654;
-      __assign_1654
+    ignore (if expected != Obj.magic (HxRuntime.hx_null) && TyType.isDynamic (Obj.magic expected) () && TyType.isOpenValue (Obj.magic hx_type) () && term != Obj.magic (HxRuntime.hx_null) && TyInferenceSolver.hasOmittedInputOrigin (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) then let __assign_1688 = Obj.magic expected in (
+      tempResult := __assign_1688;
+      __assign_1688
+    ) else let __assign_1689 = Obj.magic hx_type in (
+      tempResult := __assign_1689;
+      __assign_1689
     ));
     !tempResult
   )
@@ -110129,34 +110155,34 @@ let callbackContextType = fun self (expression : HxExpr.hxexpr) (fallback : TyTy
 
 let rec fromTypePreservingOpen = fun targetSolver hx_type -> (try (
   ignore (if TyType.isUnknown (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.freshClassValueArgument (Obj.magic targetSolver) ()))) else ());
-  ignore (if TyType.isNullable (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1761 = Obj.magic (fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()))) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1761)))) else ());
-  ignore (if TyType.isFunction (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1767 = Obj.magic (let __array_receiver_1762 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in let __array_arg_0_1763 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1762 (fun __arr_map_x_1764 -> let __arr_map_arg_1765 = __arr_map_x_1764 in let __arr_map_res_1766 = __array_arg_0_1763 __arr_map_arg_1765 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1766)))) in let __enum_arg_1768 = Obj.magic (fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()))) in let __enum_arg_1769 = Obj.magic hx_type in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_1767, __enum_arg_1768, __enum_arg_1769)))) else ());
-  ignore (if TyType.isAnonymous (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1775 = Obj.magic (let __array_receiver_1770 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in let __array_arg_0_1771 = fun field -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic field) in HxArray.map __array_receiver_1770 (fun __arr_map_x_1772 -> let __arr_map_arg_1773 = __arr_map_x_1772 in let __arr_map_res_1774 = __array_arg_0_1771 __arr_map_arg_1773 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1774)))) in let __enum_arg_1776 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_1775, __enum_arg_1776)))) else ());
+  ignore (if TyType.isNullable (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1796 = Obj.magic (fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()))) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1796)))) else ());
+  ignore (if TyType.isFunction (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1802 = Obj.magic (let __array_receiver_1797 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in let __array_arg_0_1798 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1797 (fun __arr_map_x_1799 -> let __arr_map_arg_1800 = __arr_map_x_1799 in let __arr_map_res_1801 = __array_arg_0_1798 __arr_map_arg_1800 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1801)))) in let __enum_arg_1803 = Obj.magic (fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ()))) in let __enum_arg_1804 = Obj.magic hx_type in TyInferenceTerm.Function (Stdlib.Sys.opaque_identity __enum_arg_1802, __enum_arg_1803, __enum_arg_1804)))) else ());
+  ignore (if TyType.isAnonymous (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1810 = Obj.magic (let __array_receiver_1805 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in let __array_arg_0_1806 = fun field -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic field) in HxArray.map __array_receiver_1805 (fun __arr_map_x_1807 -> let __arr_map_arg_1808 = __arr_map_x_1807 in let __arr_map_res_1809 = __array_arg_0_1806 __arr_map_arg_1808 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1809)))) in let __enum_arg_1811 = Obj.magic hx_type in TyInferenceTerm.Structure (Stdlib.Sys.opaque_identity __enum_arg_1810, __enum_arg_1811)))) else ());
   let alias = Obj.magic (TyType.getAliasDefinition (Obj.magic hx_type) ()) in (
-    ignore (if alias != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1782 = Obj.magic alias in let __enum_arg_1783 = Obj.magic (let __array_receiver_1777 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_1778 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1777 (fun __arr_map_x_1779 -> let __arr_map_arg_1780 = __arr_map_x_1779 in let __arr_map_res_1781 = __array_arg_0_1778 __arr_map_arg_1780 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1781)))) in TyInferenceTerm.Alias (Stdlib.Sys.opaque_identity __enum_arg_1782, __enum_arg_1783)))) else ());
+    ignore (if alias != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_1817 = Obj.magic alias in let __enum_arg_1818 = Obj.magic (let __array_receiver_1812 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_1813 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1812 (fun __arr_map_x_1814 -> let __arr_map_arg_1815 = __arr_map_x_1814 in let __arr_map_res_1816 = __array_arg_0_1813 __arr_map_arg_1815 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1816)))) in TyInferenceTerm.Alias (Stdlib.Sys.opaque_identity __enum_arg_1817, __enum_arg_1818)))) else ());
     let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-      ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_1784 = Obj.magic (let __enum_arg_1785 = Obj.magic hx_type in TyInferenceTerm.Known (Stdlib.Sys.opaque_identity __enum_arg_1785)) in (
-        tempResult := __assign_1784;
-        __assign_1784
-      ) else let __assign_1786 = Obj.magic (let __enum_arg_1792 = Obj.magic identity in let __enum_arg_1793 = Obj.magic (let __array_receiver_1787 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_1788 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1787 (fun __arr_map_x_1789 -> let __arr_map_arg_1790 = __arr_map_x_1789 in let __arr_map_res_1791 = __array_arg_0_1788 __arr_map_arg_1790 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1791)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1792, __enum_arg_1793)) in (
-        tempResult := __assign_1786;
-        __assign_1786
+      ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_1819 = Obj.magic (let __enum_arg_1820 = Obj.magic hx_type in TyInferenceTerm.Known (Stdlib.Sys.opaque_identity __enum_arg_1820)) in (
+        tempResult := __assign_1819;
+        __assign_1819
+      ) else let __assign_1821 = Obj.magic (let __enum_arg_1827 = Obj.magic identity in let __enum_arg_1828 = Obj.magic (let __array_receiver_1822 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let __array_arg_0_1823 = fun arg -> fromTypePreservingOpen (Obj.magic targetSolver) (Obj.magic arg) in HxArray.map __array_receiver_1822 (fun __arr_map_x_1824 -> let __arr_map_arg_1825 = __arr_map_x_1824 in let __arr_map_res_1826 = __array_arg_0_1823 __arr_map_arg_1825 in Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr __arr_map_res_1826)))) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1827, __enum_arg_1828)) in (
+        tempResult := __assign_1821;
+        __assign_1821
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1794 -> (Obj.obj __ret_1794 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
+  | HxRuntime.Hx_return __ret_1829 -> (Obj.obj __ret_1829 : TyInferenceTerm.tyinferenceterm) : TyInferenceTerm.tyinferenceterm)
 
 let constrainMember = fun self (receiver : HxExpr.hxexpr) (provider : TyNominalInfo.t) (signature : TyFunSig.t) (actual : TyType.t HxArray.t) (environment : TyFunctionEnv.t) (index : TyperIndex.t) (supplied : Obj.t) (providerArguments : TyInferenceTerm.tyinferenceterm HxArray.t) -> (try (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm HxArray.t) in (
-    ignore (if providerArguments != Obj.magic (HxRuntime.hx_null) then let __assign_1526 = Obj.magic providerArguments in (
-      tempArray := __assign_1526;
-      __assign_1526
+    ignore (if providerArguments != Obj.magic (HxRuntime.hx_null) then let __assign_1561 = Obj.magic providerArguments in (
+      tempArray := __assign_1561;
+      __assign_1561
     ) else let receiverTerm = sourceTerm (Obj.magic self) (Obj.magic receiver) (Obj.magic environment) in (
       ignore (if receiverTerm == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-      let _g = Obj.magic (let __call_arg_0_1527 = Obj.magic ((Obj.magic self : t).solver) in let __call_arg_1_1528 = Obj.magic (nonNullableReceiver (Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" receiverTerm))))) in TyInferenceSolver.follow __call_arg_0_1527 __call_arg_1_1528) in if (match _g with
+      let _g = Obj.magic (let __call_arg_0_1562 = Obj.magic ((Obj.magic self : t).solver) in let __call_arg_1_1563 = Obj.magic (nonNullableReceiver (Obj.magic (TyInferenceSolver.follow (Obj.magic ((Obj.magic self : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" receiverTerm))))) in TyInferenceSolver.follow __call_arg_0_1562 __call_arg_1_1563) in if (match _g with
         | TyInferenceTerm.Known _ -> 0
         | TyInferenceTerm.Variable _ -> 1
         | TyInferenceTerm.Nominal (_, _) -> 2
@@ -110164,30 +110190,30 @@ let constrainMember = fun self (receiver : HxExpr.hxexpr) (provider : TyNominalI
         | TyInferenceTerm.Nullable _ -> 4
         | TyInferenceTerm.Function (_, _, _) -> 5
         | TyInferenceTerm.Structure (_, _) -> 6) = 2 then let _g1 = Obj.magic (match _g with
-        | TyInferenceTerm.Nominal (__enum_param_1529, _) -> __enum_param_1529
+        | TyInferenceTerm.Nominal (__enum_param_1564, _) -> __enum_param_1564
         | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (match _g with
-        | TyInferenceTerm.Nominal (_, __enum_param_1530) -> __enum_param_1530
-        | _ -> failwith "Unexpected enum parameter") in let identity = Obj.magic _g1 in let arguments = Obj.magic _g2 in if let __call_arg_0_1531 = Obj.magic identity in let __call_arg_1_1532 = Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ()) in TyNominalTypeId.equals __call_arg_0_1531 __call_arg_1_1532 then let __assign_1533 = Obj.magic arguments in (
-        tempArray := __assign_1533;
-        __assign_1533
+        | TyInferenceTerm.Nominal (_, __enum_param_1565) -> __enum_param_1565
+        | _ -> failwith "Unexpected enum parameter") in let identity = Obj.magic _g1 in let arguments = Obj.magic _g2 in if let __call_arg_0_1566 = Obj.magic identity in let __call_arg_1_1567 = Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ()) in TyNominalTypeId.equals __call_arg_0_1566 __call_arg_1_1567 then let __assign_1568 = Obj.magic arguments in (
+        tempArray := __assign_1568;
+        __assign_1568
       ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
     ));
     let arguments = Obj.magic (!tempArray) in let parameters = Obj.magic (TyNominalApplication.parameterIds (Obj.magic provider)) in (
       ignore (if HxArray.length parameters <> HxArray.length arguments then HxType.hx_throw_typed_rtti (Obj.repr "generic receiver inference has inconsistent owner arity") ["Dynamic"] else ());
       let bindings = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in let _g1 = HxArray.length parameters in (
-        ignore (while !_g < _g1 do ignore (let index2 = let __old_1534 = !_g in let __new_1535 = HxInt.add __old_1534 1 in (
-          ignore (_g := __new_1535);
-          __old_1534
-        ) in let key = (TyTypeParameterId.getCanonicalKey (Obj.magic (let __array_read_receiver_1536 = parameters in let __array_read_index_1537 = index2 in HxArray.get (Obj.magic __array_read_receiver_1536) __array_read_index_1537)) () : string) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __array_read_receiver_1538 = arguments in let __array_read_index_1539 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1538) __array_read_index_1539))))))))) done);
+        ignore (while !_g < _g1 do ignore (let index2 = let __old_1569 = !_g in let __new_1570 = HxInt.add __old_1569 1 in (
+          ignore (_g := __new_1570);
+          __old_1569
+        ) in let key = (TyTypeParameterId.getCanonicalKey (Obj.magic (let __array_read_receiver_1571 = parameters in let __array_read_index_1572 = index2 in HxArray.get (Obj.magic __array_read_receiver_1571) __array_read_index_1572)) () : string) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic (let __array_read_receiver_1573 = arguments in let __array_read_index_1574 = index2 in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1573) __array_read_index_1574))))))))) done);
         let term = fun hx_type -> TyInferenceSubstitution.apply (Obj.magic hx_type) (Obj.magic bindings) in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-          ignore (if supplied == Obj.magic (HxRuntime.hx_null) then let __assign_1540 = Obj.magic (let __arr_1541 = HxArray.create () in __arr_1541) in (
-            tempArray1 := __assign_1540;
-            __assign_1540
-          ) else let _g = Obj.magic (let __arr_1542 = HxArray.create () in __arr_1542) in let _g1 = ref 0 in let _g2 = Obj.magic (TyMethodArgumentOrder.getSlots (Obj.magic (Obj.obj (HxAnon.get supplied "order"))) ()) in (
-            ignore (while !_g1 < HxArray.length _g2 do ignore (let slot = Obj.magic (let __array_read_receiver_1543 = _g2 in let __array_read_index_1544 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1543) __array_read_index_1544)))) in (
-              ignore (let __old_1545 = !_g1 in let __new_1546 = HxInt.add __old_1545 1 in (
-                ignore (_g1 := __new_1546);
-                __new_1546
+          ignore (if supplied == Obj.magic (HxRuntime.hx_null) then let __assign_1575 = Obj.magic (let __arr_1576 = HxArray.create () in __arr_1576) in (
+            tempArray1 := __assign_1575;
+            __assign_1575
+          ) else let _g = Obj.magic (let __arr_1577 = HxArray.create () in __arr_1577) in let _g1 = ref 0 in let _g2 = Obj.magic (TyMethodArgumentOrder.getSlots (Obj.magic (Obj.obj (HxAnon.get supplied "order"))) ()) in (
+            ignore (while !_g1 < HxArray.length _g2 do ignore (let slot = Obj.magic (let __array_read_receiver_1578 = _g2 in let __array_read_index_1579 = !_g1 in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1578) __array_read_index_1579)))) in (
+              ignore (let __old_1580 = !_g1 in let __new_1581 = HxInt.add __old_1580 1 in (
+                ignore (_g1 := __new_1581);
+                __new_1581
               ));
               let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
                 ignore (if (match slot with
@@ -110195,62 +110221,62 @@ let constrainMember = fun self (receiver : HxExpr.hxexpr) (provider : TyNominalI
                   | TyCallArgumentSlot.Supplied _ -> 1
                   | TyCallArgumentSlot.RestElements _ -> 2
                   | TyCallArgumentSlot.RestSpread _ -> 3) = 1 then let _g3 = match slot with
-                  | TyCallArgumentSlot.Supplied __enum_param_1547 -> __enum_param_1547
-                  | _ -> failwith "Unexpected enum parameter" in let source = _g3 in let __assign_1548 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1549 = Obj.obj (HxAnon.get supplied "expressions") in let __array_read_index_1550 = source in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1549) __array_read_index_1550))))) (Obj.magic environment)) in (
-                  tempMaybeTyInferenceTerm := __assign_1548;
-                  __assign_1548
-                ) else let __assign_1551 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                  tempMaybeTyInferenceTerm := __assign_1551;
-                  __assign_1551
+                  | TyCallArgumentSlot.Supplied __enum_param_1582 -> __enum_param_1582
+                  | _ -> failwith "Unexpected enum parameter" in let source = _g3 in let __assign_1583 = Obj.magic (sourceTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1584 = Obj.obj (HxAnon.get supplied "expressions") in let __array_read_index_1585 = source in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1584) __array_read_index_1585))))) (Obj.magic environment)) in (
+                  tempMaybeTyInferenceTerm := __assign_1583;
+                  __assign_1583
+                ) else let __assign_1586 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                  tempMaybeTyInferenceTerm := __assign_1586;
+                  __assign_1586
                 ));
-                let __array_receiver_1552 = Obj.magic _g in let __array_arg_0_1553 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_1552 __array_arg_0_1553
+                let __array_receiver_1587 = Obj.magic _g in let __array_arg_0_1588 = HxEnum.box_if_needed "TyInferenceTerm" (Obj.magic (!tempMaybeTyInferenceTerm)) in HxArray.push __array_receiver_1587 __array_arg_0_1588
               )
             )) done);
-            let __assign_1554 = Obj.magic _g in (
-              tempArray1 := __assign_1554;
-              __assign_1554
+            let __assign_1589 = Obj.magic _g in (
+              tempArray1 := __assign_1589;
+              __assign_1589
             )
           ));
           let sourceTerms = Obj.magic (!tempArray1) in let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let expected = Obj.magic (TyFunSig.getArgs (Obj.magic signature) ()) in let _g = ref 0 in let _g1 = HxArray.length actual in (
-            ignore (while !_g < _g1 do try ignore (let argumentIndex = let __old_1555 = !_g in let __new_1556 = HxInt.add __old_1555 1 in (
-              ignore (_g := __new_1556);
-              __old_1555
+            ignore (while !_g < _g1 do try ignore (let argumentIndex = let __old_1590 = !_g in let __new_1591 = HxInt.add __old_1590 1 in (
+              ignore (_g := __new_1591);
+              __old_1590
             ) in (
-              ignore (if argumentIndex >= HxArray.length expected || TyType.isNullLiteral (Obj.magic (let __array_read_receiver_1557 = actual in let __array_read_index_1558 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1557) __array_read_index_1558)) () || TyType.isDynamic (Obj.magic (let __array_read_receiver_1559 = actual in let __array_read_index_1560 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1559) __array_read_index_1560)) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
-              let referenced = Obj.magic (TyTypeSubstitution.parameterIdentities (Obj.magic (let __array_read_receiver_1561 = expected in let __array_read_index_1562 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1561) __array_read_index_1562))) in let tempShortCircuit = ref (false : bool) in (
-                ignore (if HxArray.length referenced = 0 then let __assign_1563 = true in (
-                  tempShortCircuit := __assign_1563;
-                  __assign_1563
-                ) else let __assign_1564 = HxArray.length (let __array_receiver_1565 = Obj.magic referenced in let __array_arg_0_1566 = fun parameter -> let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let tempResult = HxMap.exists_string (Obj.magic bindings) (key : string) in tempResult in HxArray.filter __array_receiver_1565 __array_arg_0_1566) = 0 in (
-                  tempShortCircuit := __assign_1564;
-                  __assign_1564
+              ignore (if argumentIndex >= HxArray.length expected || TyType.isNullLiteral (Obj.magic (let __array_read_receiver_1592 = actual in let __array_read_index_1593 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1592) __array_read_index_1593)) () || TyType.isDynamic (Obj.magic (let __array_read_receiver_1594 = actual in let __array_read_index_1595 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1594) __array_read_index_1595)) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              let referenced = Obj.magic (TyTypeSubstitution.parameterIdentities (Obj.magic (let __array_read_receiver_1596 = expected in let __array_read_index_1597 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1596) __array_read_index_1597))) in let tempShortCircuit = ref (false : bool) in (
+                ignore (if HxArray.length referenced = 0 then let __assign_1598 = true in (
+                  tempShortCircuit := __assign_1598;
+                  __assign_1598
+                ) else let __assign_1599 = HxArray.length (let __array_receiver_1600 = Obj.magic referenced in let __array_arg_0_1601 = fun parameter -> let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let tempResult = HxMap.exists_string (Obj.magic bindings) (key : string) in tempResult in HxArray.filter __array_receiver_1600 __array_arg_0_1601) = 0 in (
+                  tempShortCircuit := __assign_1599;
+                  __assign_1599
                 ));
                 ignore (if !tempShortCircuit then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                ignore (if HxArray.length (let __array_receiver_1567 = Obj.magic referenced in let __array_arg_0_1568 = fun parameter -> let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let tempBool = HxMap.exists_string (Obj.magic bindings) (key : string) in not (tempBool) in HxArray.filter __array_receiver_1567 __array_arg_0_1568) > 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                let expectedTerm = Obj.magic (let __typed_function_1571 = term in let __typed_argument_1572 = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1569 = expected in let __array_read_index_1570 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1569) __array_read_index_1570)) ()) in (let __callable_raw_1573 = Obj.repr __typed_function_1571 in if Obj.is_block __callable_raw_1573 && (Obj.tag __callable_raw_1573 = Obj.closure_tag || Obj.tag __callable_raw_1573 = Obj.infix_tag) then __typed_function_1571 else invalid_arg "Cannot call null") __typed_argument_1572) in (
+                ignore (if HxArray.length (let __array_receiver_1602 = Obj.magic referenced in let __array_arg_0_1603 = fun parameter -> let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let tempBool = HxMap.exists_string (Obj.magic bindings) (key : string) in not (tempBool) in HxArray.filter __array_receiver_1602 __array_arg_0_1603) > 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                let expectedTerm = Obj.magic (let __typed_function_1606 = term in let __typed_argument_1607 = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1604 = expected in let __array_read_index_1605 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1604) __array_read_index_1605)) ()) in (let __callable_raw_1608 = Obj.repr __typed_function_1606 in if Obj.is_block __callable_raw_1608 && (Obj.tag __callable_raw_1608 = Obj.closure_tag || Obj.tag __callable_raw_1608 = Obj.infix_tag) then __typed_function_1606 else invalid_arg "Cannot call null") __typed_argument_1607) in (
                   ignore (if not (TyType.hasUnknownComponent (Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.magic expectedTerm))) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  ignore (if TyType.hasUnknownComponent (Obj.magic (let __array_read_receiver_1574 = actual in let __array_read_index_1575 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1574) __array_read_index_1575)) () then ignore (let tempMaybeTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                    ignore (if argumentIndex < HxArray.length sourceTerms then let __assign_1576 = Obj.magic (let __array_read_receiver_1577 = sourceTerms in let __array_read_index_1578 = argumentIndex in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1577) __array_read_index_1578))))) in (
-                      tempMaybeTyInferenceTerm1 := __assign_1576;
-                      __assign_1576
-                    ) else let __assign_1579 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-                      tempMaybeTyInferenceTerm1 := __assign_1579;
-                      __assign_1579
+                  ignore (if TyType.hasUnknownComponent (Obj.magic (let __array_read_receiver_1609 = actual in let __array_read_index_1610 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1609) __array_read_index_1610)) () then ignore (let tempMaybeTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                    ignore (if argumentIndex < HxArray.length sourceTerms then let __assign_1611 = Obj.magic (let __array_read_receiver_1612 = sourceTerms in let __array_read_index_1613 = argumentIndex in Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1612) __array_read_index_1613))))) in (
+                      tempMaybeTyInferenceTerm1 := __assign_1611;
+                      __assign_1611
+                    ) else let __assign_1614 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+                      tempMaybeTyInferenceTerm1 := __assign_1614;
+                      __assign_1614
                     ));
                     let original = ref (Obj.magic (!tempMaybeTyInferenceTerm1)) in (
-                      ignore (if Obj.magic (!original) == Obj.magic (HxRuntime.hx_null) && TyType.isAnonymous (Obj.magic (let __array_read_receiver_1580 = actual in let __array_read_index_1581 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1580) __array_read_index_1581)) () && supplied != Obj.magic (HxRuntime.hx_null) then ignore (let slots = Obj.magic (TyMethodArgumentOrder.getSlots (Obj.magic (Obj.obj (HxAnon.get supplied "order"))) ()) in if argumentIndex < HxArray.length slots then ignore (let _g2 = Obj.magic (let __array_read_receiver_1582 = slots in let __array_read_index_1583 = argumentIndex in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1582) __array_read_index_1583)))) in if (match _g2 with
+                      ignore (if Obj.magic (!original) == Obj.magic (HxRuntime.hx_null) && TyType.isAnonymous (Obj.magic (let __array_read_receiver_1615 = actual in let __array_read_index_1616 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1615) __array_read_index_1616)) () && supplied != Obj.magic (HxRuntime.hx_null) then ignore (let slots = Obj.magic (TyMethodArgumentOrder.getSlots (Obj.magic (Obj.obj (HxAnon.get supplied "order"))) ()) in if argumentIndex < HxArray.length slots then ignore (let _g2 = Obj.magic (let __array_read_receiver_1617 = slots in let __array_read_index_1618 = argumentIndex in Obj.obj (HxEnum.unbox_or_obj "TyCallArgumentSlot" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1617) __array_read_index_1618)))) in if (match _g2 with
                         | TyCallArgumentSlot.Omitted -> 0
                         | TyCallArgumentSlot.Supplied _ -> 1
                         | TyCallArgumentSlot.RestElements _ -> 2
                         | TyCallArgumentSlot.RestSpread _ -> 3) = 1 then ignore (let _g3 = match _g2 with
-                        | TyCallArgumentSlot.Supplied __enum_param_1584 -> __enum_param_1584
-                        | _ -> failwith "Unexpected enum parameter" in let source = _g3 in let __assign_1585 = Obj.magic (buildLiteralTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1586 = Obj.obj (HxAnon.get supplied "expressions") in let __array_read_index_1587 = source in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1586) __array_read_index_1587))))) (Obj.magic (let __array_read_receiver_1588 = actual in let __array_read_index_1589 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1588) __array_read_index_1589)) (Obj.magic environment) (Obj.magic candidate)) in (
-                        original := __assign_1585;
-                        __assign_1585
+                        | TyCallArgumentSlot.Supplied __enum_param_1619 -> __enum_param_1619
+                        | _ -> failwith "Unexpected enum parameter" in let source = _g3 in let __assign_1620 = Obj.magic (buildLiteralTerm (Obj.magic self) (Obj.magic (let __array_read_receiver_1621 = Obj.obj (HxAnon.get supplied "expressions") in let __array_read_index_1622 = source in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1621) __array_read_index_1622))))) (Obj.magic (let __array_read_receiver_1623 = actual in let __array_read_index_1624 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1623) __array_read_index_1624)) (Obj.magic environment) (Obj.magic candidate)) in (
+                        original := __assign_1620;
+                        __assign_1620
                       )) else ignore ()) else ()) else ());
-                      ignore (if Obj.magic (!original) == Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic (let __array_read_receiver_1590 = actual in let __array_read_index_1591 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1590) __array_read_index_1591)) ()) then ignore (let __assign_1592 = Obj.magic (Obj.repr (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1593 = actual in let __array_read_index_1594 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1593) __array_read_index_1594)))) in (
-                        original := __assign_1592;
-                        __assign_1592
+                      ignore (if Obj.magic (!original) == Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic (let __array_read_receiver_1625 = actual in let __array_read_index_1626 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1625) __array_read_index_1626)) ()) then ignore (let __assign_1627 = Obj.magic (Obj.repr (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1628 = actual in let __array_read_index_1629 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1628) __array_read_index_1629)))) in (
+                        original := __assign_1627;
+                        __assign_1627
                       )) else ());
                       ignore (if Obj.magic (!original) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                       let projected = TyInferenceNominalContext.view (Obj.magic index) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!original)))) (Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.magic expectedTerm))) in (
@@ -110259,36 +110285,36 @@ let constrainMember = fun self (receiver : HxExpr.hxexpr) (provider : TyNominalI
                       )
                     )
                   )) else ());
-                  let actualType = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1595 = actual in let __array_read_index_1596 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1595) __array_read_index_1596)) ()) in let expectedIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1597 = expected in let __array_read_index_1598 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1597) __array_read_index_1598)) ())) ()) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if expectedIdentity == Obj.magic (HxRuntime.hx_null) then let __assign_1599 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                      tempMaybeTyType := __assign_1599;
-                      __assign_1599
-                    ) else let __assign_1600 = Obj.magic (Obj.magic (TyNominalAncestor.view (Obj.magic index) (Obj.magic actualType) (Obj.magic expectedIdentity))) in (
-                      tempMaybeTyType := __assign_1600;
-                      __assign_1600
+                  let actualType = Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1630 = actual in let __array_read_index_1631 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1630) __array_read_index_1631)) ()) in let expectedIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1632 = expected in let __array_read_index_1633 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1632) __array_read_index_1633)) ())) ()) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                    ignore (if expectedIdentity == Obj.magic (HxRuntime.hx_null) then let __assign_1634 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                      tempMaybeTyType := __assign_1634;
+                      __assign_1634
+                    ) else let __assign_1635 = Obj.magic (Obj.magic (TyNominalAncestor.view (Obj.magic index) (Obj.magic actualType) (Obj.magic expectedIdentity))) in (
+                      tempMaybeTyType := __assign_1635;
+                      __assign_1635
                     ));
                     let ancestor = Obj.magic (!tempMaybeTyType) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                      ignore (if ancestor == Obj.magic (HxRuntime.hx_null) then let __assign_1601 = Obj.magic actualType in (
-                        tempTyType := __assign_1601;
-                        __assign_1601
-                      ) else let __assign_1602 = Obj.magic ancestor in (
-                        tempTyType := __assign_1602;
-                        __assign_1602
+                      ignore (if ancestor == Obj.magic (HxRuntime.hx_null) then let __assign_1636 = Obj.magic actualType in (
+                        tempTyType := __assign_1636;
+                        __assign_1636
+                      ) else let __assign_1637 = Obj.magic ancestor in (
+                        tempTyType := __assign_1637;
+                        __assign_1637
                       ));
-                      if not (let __call_arg_0_1603 = Obj.magic candidate in let __call_arg_1_1604 = Obj.magic expectedTerm in let __call_arg_2_1605 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (!tempTyType))) in TyInferenceSolver.constrainNullableInput __call_arg_0_1603 __call_arg_1_1604 __call_arg_2_1605) && not (TyInferenceAbstractInput.constrain (let __anon_1606 = HxAnon.create () in (
-                        ignore (HxAnon.set __anon_1606 "solver" (Obj.repr candidate));
-                        ignore (HxAnon.set __anon_1606 "expected" (Obj.repr (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1607 = expected in let __array_read_index_1608 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1607) __array_read_index_1608)) ())));
-                        ignore (HxAnon.set __anon_1606 "actual" (Obj.repr actualType));
-                        ignore (HxAnon.set __anon_1606 "term" (Obj.repr term));
-                        ignore (HxAnon.set __anon_1606 "index" (Obj.repr index));
-                        __anon_1606
-                      ))) && not (TyInferenceAbstractOutput.constrain (let __anon_1609 = HxAnon.create () in (
-                        ignore (HxAnon.set __anon_1609 "solver" (Obj.repr candidate));
-                        ignore (HxAnon.set __anon_1609 "expected" (Obj.repr (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1610 = expected in let __array_read_index_1611 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1610) __array_read_index_1611)) ())));
-                        ignore (HxAnon.set __anon_1609 "actual" (Obj.repr actualType));
-                        ignore (HxAnon.set __anon_1609 "term" (Obj.repr term));
-                        ignore (HxAnon.set __anon_1609 "index" (Obj.repr index));
-                        __anon_1609
+                      if not (let __call_arg_0_1638 = Obj.magic candidate in let __call_arg_1_1639 = Obj.magic expectedTerm in let __call_arg_2_1640 = Obj.magic (TyInferenceSolver.fromType (Obj.magic (!tempTyType))) in TyInferenceSolver.constrainNullableInput __call_arg_0_1638 __call_arg_1_1639 __call_arg_2_1640) && not (TyInferenceAbstractInput.constrain (let __anon_1641 = HxAnon.create () in (
+                        ignore (HxAnon.set __anon_1641 "solver" (Obj.repr candidate));
+                        ignore (HxAnon.set __anon_1641 "expected" (Obj.repr (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1642 = expected in let __array_read_index_1643 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1642) __array_read_index_1643)) ())));
+                        ignore (HxAnon.set __anon_1641 "actual" (Obj.repr actualType));
+                        ignore (HxAnon.set __anon_1641 "term" (Obj.repr term));
+                        ignore (HxAnon.set __anon_1641 "index" (Obj.repr index));
+                        __anon_1641
+                      ))) && not (TyInferenceAbstractOutput.constrain (let __anon_1644 = HxAnon.create () in (
+                        ignore (HxAnon.set __anon_1644 "solver" (Obj.repr candidate));
+                        ignore (HxAnon.set __anon_1644 "expected" (Obj.repr (TyType.unwrapNull (Obj.magic (let __array_read_receiver_1645 = expected in let __array_read_index_1646 = argumentIndex in HxArray.get (Obj.magic __array_read_receiver_1645) __array_read_index_1646)) ())));
+                        ignore (HxAnon.set __anon_1644 "actual" (Obj.repr actualType));
+                        ignore (HxAnon.set __anon_1644 "term" (Obj.repr term));
+                        ignore (HxAnon.set __anon_1644 "index" (Obj.repr index));
+                        __anon_1644
                       ))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()
                     )
                   )
@@ -110304,61 +110330,61 @@ let constrainMember = fun self (receiver : HxExpr.hxexpr) (provider : TyNominalI
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1612 -> (Obj.obj __ret_1612 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1647 -> (Obj.obj __ret_1647 : bool) : bool)
 
 let constrainConstructor = fun self (input : Obj.t) -> (try let term = occurrence (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression")))) in (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () || term == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get input "provider") == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let owner2 = ref (Obj.magic (Obj.obj (HxAnon.get input "provider"))) in let ownerArguments = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyInferenceTerm.tyinferenceterm HxArray.t) in (
-    ignore (if HxArray.length (let __obj_1322 = !owner2 in (Obj.magic __obj_1322 : TyNominalInfo.t).instanceMethodCandidates (Obj.magic __obj_1322) ("new" : string)) = 0 then ignore (let inherited = inheritedConstructorOwner (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get input "provider"))) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) (Obj.magic (Obj.obj (HxAnon.get input "index"))) in (
+    ignore (if HxArray.length (let __obj_1357 = !owner2 in (Obj.magic __obj_1357 : TyNominalInfo.t).instanceMethodCandidates (Obj.magic __obj_1357) ("new" : string)) = 0 then ignore (let inherited = inheritedConstructorOwner (Obj.magic self) (Obj.magic (Obj.obj (HxAnon.get input "provider"))) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term)) (Obj.magic (Obj.obj (HxAnon.get input "index"))) in (
       ignore (if inherited == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-      ignore (let __assign_1323 = Obj.magic (Obj.obj (HxAnon.get inherited "owner")) in (
-        owner2 := __assign_1323;
-        __assign_1323
+      ignore (let __assign_1358 = Obj.magic (Obj.obj (HxAnon.get inherited "owner")) in (
+        owner2 := __assign_1358;
+        __assign_1358
       ));
-      let __assign_1324 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get inherited "arguments"))) in (
-        ownerArguments := __assign_1324;
-        __assign_1324
+      let __assign_1359 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get inherited "arguments"))) in (
+        ownerArguments := __assign_1359;
+        __assign_1359
       )
     )) else ());
     let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (if !ownerArguments == Obj.magic (HxRuntime.hx_null) then let __assign_1325 = Obj.magic term in (
-        tempMaybeTyInferenceTerm := __assign_1325;
-        __assign_1325
-      ) else let __assign_1326 = Obj.magic (Obj.repr (let __enum_arg_1328 = Obj.magic (let __obj_1327 = !owner2 in (Obj.magic __obj_1327 : TyNominalInfo.t).getIdentity (Obj.magic __obj_1327) ()) in let __enum_arg_1329 = Obj.magic (!ownerArguments) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1328, __enum_arg_1329))) in (
-        tempMaybeTyInferenceTerm := __assign_1326;
-        __assign_1326
+      ignore (if !ownerArguments == Obj.magic (HxRuntime.hx_null) then let __assign_1360 = Obj.magic term in (
+        tempMaybeTyInferenceTerm := __assign_1360;
+        __assign_1360
+      ) else let __assign_1361 = Obj.magic (Obj.repr (let __enum_arg_1363 = Obj.magic (let __obj_1362 = !owner2 in (Obj.magic __obj_1362 : TyNominalInfo.t).getIdentity (Obj.magic __obj_1362) ()) in let __enum_arg_1364 = Obj.magic (!ownerArguments) in TyInferenceTerm.Nominal (Stdlib.Sys.opaque_identity __enum_arg_1363, __enum_arg_1364))) in (
+        tempMaybeTyInferenceTerm := __assign_1361;
+        __assign_1361
       ));
-      let ownerTerm = Obj.magic (!tempMaybeTyInferenceTerm) in let candidates = Obj.magic (let __obj_1330 = !owner2 in (Obj.magic __obj_1330 : TyNominalInfo.t).instanceMethodCandidates (Obj.magic __obj_1330) ("new" : string)) in (
+      let ownerTerm = Obj.magic (!tempMaybeTyInferenceTerm) in let candidates = Obj.magic (let __obj_1365 = !owner2 in (Obj.magic __obj_1365 : TyNominalInfo.t).instanceMethodCandidates (Obj.magic __obj_1365) ("new" : string)) in (
         ignore (if HxArray.length candidates = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
         let best = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : t) in let selectedGroups = Obj.magic (HxArray.create ()) in let bestScore = ref (-1) in let tied = ref false in let _g = ref 0 in (
-          ignore (while !_g < HxArray.length candidates do try ignore (let signature = Obj.magic (let __array_read_receiver_1331 = candidates in let __array_read_index_1332 = !_g in HxArray.get (Obj.magic __array_read_receiver_1331) __array_read_index_1332) in (
-            ignore (let __old_1333 = !_g in let __new_1334 = HxInt.add __old_1333 1 in (
-              ignore (_g := __new_1334);
-              __new_1334
+          ignore (while !_g < HxArray.length candidates do try ignore (let signature = Obj.magic (let __array_read_receiver_1366 = candidates in let __array_read_index_1367 = !_g in HxArray.get (Obj.magic __array_read_receiver_1366) __array_read_index_1367) in (
+            ignore (let __old_1368 = !_g in let __new_1369 = HxInt.add __old_1368 1 in (
+              ignore (_g := __new_1369);
+              __new_1369
             ));
-            let declaration = Obj.magic (let __obj_1335 = !owner2 in (Obj.magic __obj_1335 : TyNominalInfo.t).declarationForSignature (Obj.magic __obj_1335) (Obj.magic signature)) in (
-              ignore (if declaration == Obj.magic (HxRuntime.hx_null) || TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || not (let __call_arg_0_1337 = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ()) in let __call_arg_1_1338 = Obj.magic (let __obj_1336 = !owner2 in (Obj.magic __obj_1336 : TyNominalInfo.t).getIdentity (Obj.magic __obj_1336) ()) in TyNominalTypeId.equals __call_arg_0_1337 __call_arg_1_1338) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-              let checkedSignature = Obj.magic (let __call_arg_0_1339 = Obj.magic (TyperIndex.getMethodBodyResults (Obj.magic (Obj.obj (HxAnon.get input "index"))) ()) in let __call_arg_1_1340 = Obj.magic declaration in TyMethodBodyResults.signature __call_arg_0_1339 __call_arg_1_1340) in let candidate = Obj.magic (fork (Obj.magic self) ()) in (
+            let declaration = Obj.magic (let __obj_1370 = !owner2 in (Obj.magic __obj_1370 : TyNominalInfo.t).declarationForSignature (Obj.magic __obj_1370) (Obj.magic signature)) in (
+              ignore (if declaration == Obj.magic (HxRuntime.hx_null) || TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || not (let __call_arg_0_1372 = Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ()) in let __call_arg_1_1373 = Obj.magic (let __obj_1371 = !owner2 in (Obj.magic __obj_1371 : TyNominalInfo.t).getIdentity (Obj.magic __obj_1371) ()) in TyNominalTypeId.equals __call_arg_0_1372 __call_arg_1_1373) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              let checkedSignature = Obj.magic (let __call_arg_0_1374 = Obj.magic (TyperIndex.getMethodBodyResults (Obj.magic (Obj.obj (HxAnon.get input "index"))) ()) in let __call_arg_1_1375 = Obj.magic declaration in TyMethodBodyResults.signature __call_arg_0_1374 __call_arg_1_1375) in let candidate = Obj.magic (fork (Obj.magic self) ()) in (
                 ignore (if not (constrainMember (Obj.magic candidate) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression")))) (Obj.magic (!owner2)) (Obj.magic checkedSignature) (Obj.magic (Obj.obj (HxAnon.get input "argumentTypes"))) (Obj.magic (Obj.obj (HxAnon.get input "environment"))) (Obj.magic (Obj.obj (HxAnon.get input "index"))) (HxRuntime.hx_null) (Obj.magic (!ownerArguments))) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                let applied = Obj.magic (TyNominalApplication.signature (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (!owner2)) (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic candidate : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" ownerTerm)))) (Obj.magic signature)) in let score = let __typed_function_1341 = (Obj.obj (HxAnon.get input "score") : _ -> _ -> _) in let __typed_argument_1342 = Obj.magic applied in let __typed_argument_1343 = Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration)) in (let __callable_raw_1344 = Obj.repr __typed_function_1341 in if Obj.is_block __callable_raw_1344 && (Obj.tag __callable_raw_1344 = Obj.closure_tag || Obj.tag __callable_raw_1344 = Obj.infix_tag) then __typed_function_1341 else invalid_arg "Cannot call null") __typed_argument_1342 __typed_argument_1343 in (
+                let applied = Obj.magic (TyNominalApplication.signature (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (!owner2)) (Obj.magic (TyInferenceSolver.preview (Obj.magic ((Obj.magic candidate : t).solver)) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" ownerTerm)))) (Obj.magic signature)) in let score = let __typed_function_1376 = (Obj.obj (HxAnon.get input "score") : _ -> _ -> _) in let __typed_argument_1377 = Obj.magic applied in let __typed_argument_1378 = Obj.magic (TyMethodGenericBinding.inferableTypeParameters (Obj.magic declaration)) in (let __callable_raw_1379 = Obj.repr __typed_function_1376 in if Obj.is_block __callable_raw_1379 && (Obj.tag __callable_raw_1379 = Obj.closure_tag || Obj.tag __callable_raw_1379 = Obj.infix_tag) then __typed_function_1376 else invalid_arg "Cannot call null") __typed_argument_1377 __typed_argument_1378 in (
                   ignore (if score < 0 then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   ignore (if not (TyMetadataOverloadOrder.accept (Obj.magic declaration) (Obj.magic selectedGroups)) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   if score > !bestScore then ignore ((
-                    ignore (let __assign_1345 = Obj.magic (Obj.magic candidate) in (
-                      best := __assign_1345;
-                      __assign_1345
+                    ignore (let __assign_1380 = Obj.magic (Obj.magic candidate) in (
+                      best := __assign_1380;
+                      __assign_1380
                     ));
-                    ignore (let __assign_1346 = score in (
-                      bestScore := __assign_1346;
-                      __assign_1346
+                    ignore (let __assign_1381 = score in (
+                      bestScore := __assign_1381;
+                      __assign_1381
                     ));
-                    let __assign_1347 = false in (
-                      tied := __assign_1347;
-                      __assign_1347
+                    let __assign_1382 = false in (
+                      tied := __assign_1382;
+                      __assign_1382
                     )
-                  )) else ignore (if score = !bestScore then ignore (let __assign_1348 = true in (
-                    tied := __assign_1348;
-                    __assign_1348
+                  )) else ignore (if score = !bestScore then ignore (let __assign_1383 = true in (
+                    tied := __assign_1383;
+                    __assign_1383
                   )) else ())
                 )
               )
@@ -110373,7 +110399,7 @@ let constrainConstructor = fun self (input : Obj.t) -> (try let term = occurrenc
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1349 -> (Obj.obj __ret_1349 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1384 -> (Obj.obj __ret_1384 : bool) : bool)
 
 let rec constrainPartialType = fun semanticIndex candidate actual expected -> (try (
   ignore (if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic expected) ())) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -110386,52 +110412,52 @@ let rec constrainPartialType = fun semanticIndex candidate actual expected -> (t
       | TyInferenceTerm.Variable _p0 -> (
         ignore _p0;
         let tempTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-          ignore (if TyType.hasUnknownComponent (Obj.magic expected) () then let __assign_1735 = Obj.magic (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic expected)) in (
-            tempTyInferenceTerm := __assign_1735;
-            __assign_1735
-          ) else let __assign_1736 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expected)) in (
-            tempTyInferenceTerm := __assign_1736;
-            __assign_1736
+          ignore (if TyType.hasUnknownComponent (Obj.magic expected) () then let __assign_1770 = Obj.magic (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic expected)) in (
+            tempTyInferenceTerm := __assign_1770;
+            __assign_1770
+          ) else let __assign_1771 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expected)) in (
+            tempTyInferenceTerm := __assign_1771;
+            __assign_1771
           ));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyInferenceSolver.constrain (Obj.magic candidate) (Obj.magic actualFollowed) (Obj.magic (!tempTyInferenceTerm)) (Obj.magic (HxRuntime.hx_null)))))
         )
       )
       | TyInferenceTerm.Nominal (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let actualIdentity = Obj.magic _g in let actualArgs = Obj.magic _g1 in let unwrapped = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in let expectedIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic unwrapped) ()) in let expectedArgs = Obj.magic (TyType.getTypeArguments (Obj.magic unwrapped) ()) in if expectedIdentity != Obj.magic (HxRuntime.hx_null) && TyNominalTypeId.equals (Obj.magic actualIdentity) (Obj.magic expectedIdentity) && HxArray.length actualArgs = HxArray.length expectedArgs then let _g2 = ref 0 in let _g3 = HxArray.length actualArgs in (
-        ignore (while !_g2 < _g3 do ignore (let argIndex = let __old_1737 = !_g2 in let __new_1738 = HxInt.add __old_1737 1 in (
-          ignore (_g2 := __new_1738);
-          __old_1737
-        ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1739 = actualArgs in let __array_read_index_1740 = argIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1739) __array_read_index_1740))))) (Obj.magic (let __array_read_receiver_1741 = expectedArgs in let __array_read_index_1742 = argIndex in HxArray.get (Obj.magic __array_read_receiver_1741) __array_read_index_1742))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
+        ignore (while !_g2 < _g3 do ignore (let argIndex = let __old_1772 = !_g2 in let __new_1773 = HxInt.add __old_1772 1 in (
+          ignore (_g2 := __new_1773);
+          __old_1772
+        ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1774 = actualArgs in let __array_read_index_1775 = argIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1774) __array_read_index_1775))))) (Obj.magic (let __array_read_receiver_1776 = expectedArgs in let __array_read_index_1777 = argIndex in HxArray.get (Obj.magic __array_read_receiver_1776) __array_read_index_1777))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
       ) else ())
       | TyInferenceTerm.Nullable _p0 -> let _g = Obj.magic _p0 in let actualInner = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic actualInner) (Obj.magic (TyType.unwrapNull (Obj.magic expected) ())))))
       | TyInferenceTerm.Structure (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let actualFields = Obj.magic _g in let actualSignature = Obj.magic _g1 in let unwrapped = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in if TyType.isAnonymous (Obj.magic unwrapped) () then ignore (let actualMeta = Obj.magic (TyType.getAnonymousFields (Obj.magic actualSignature) ()) in let expectedMeta = Obj.magic (TyType.getAnonymousFields (Obj.magic unwrapped) ()) in if HxArray.length actualMeta = HxArray.length expectedMeta then ignore (let sameShape = ref true in let _g2 = ref 0 in let _g3 = HxArray.length actualMeta in (
-        ignore (try while !_g2 < _g3 do ignore (let fieldIndex = let __old_1743 = !_g2 in let __new_1744 = HxInt.add __old_1743 1 in (
-          ignore (_g2 := __new_1744);
-          __old_1743
-        ) in if let __string_eq_left_1745 = TyAnonymousField.semanticKey (TyAnonymousField.withType (let __array_read_receiver_1747 = actualMeta in let __array_read_index_1748 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1747) __array_read_index_1748) (Obj.magic (TyType.unknown ()))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in let __string_eq_right_1746 = TyAnonymousField.semanticKey (TyAnonymousField.withType (let __array_read_receiver_1749 = expectedMeta in let __array_read_index_1750 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1749) __array_read_index_1750) (Obj.magic (TyType.unknown ()))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in not (HxString.equals __string_eq_left_1745 __string_eq_right_1746) then ignore ((
-          ignore (let __assign_1751 = false in (
-            sameShape := __assign_1751;
-            __assign_1751
+        ignore (try while !_g2 < _g3 do ignore (let fieldIndex = let __old_1778 = !_g2 in let __new_1779 = HxInt.add __old_1778 1 in (
+          ignore (_g2 := __new_1779);
+          __old_1778
+        ) in if let __string_eq_left_1780 = TyAnonymousField.semanticKey (TyAnonymousField.withType (let __array_read_receiver_1782 = actualMeta in let __array_read_index_1783 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1782) __array_read_index_1783) (Obj.magic (TyType.unknown ()))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in let __string_eq_right_1781 = TyAnonymousField.semanticKey (TyAnonymousField.withType (let __array_read_receiver_1784 = expectedMeta in let __array_read_index_1785 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1784) __array_read_index_1785) (Obj.magic (TyType.unknown ()))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in not (HxString.equals __string_eq_left_1780 __string_eq_right_1781) then ignore ((
+          ignore (let __assign_1786 = false in (
+            sameShape := __assign_1786;
+            __assign_1786
           ));
           Stdlib.raise (HxRuntime.Hx_break)
         )) else ()) done with
           | HxRuntime.Hx_break -> ());
         if !sameShape then let _g2 = ref 0 in let _g3 = HxArray.length actualFields in (
-          ignore (while !_g2 < _g3 do ignore (let fieldIndex = let __old_1752 = !_g2 in let __new_1753 = HxInt.add __old_1752 1 in (
-            ignore (_g2 := __new_1753);
-            __old_1752
-          ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1754 = actualFields in let __array_read_index_1755 = fieldIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1754) __array_read_index_1755))))) (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_1756 = expectedMeta in let __array_read_index_1757 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1756) __array_read_index_1757) "type")))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
+          ignore (while !_g2 < _g3 do ignore (let fieldIndex = let __old_1787 = !_g2 in let __new_1788 = HxInt.add __old_1787 1 in (
+            ignore (_g2 := __new_1788);
+            __old_1787
+          ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1789 = actualFields in let __array_read_index_1790 = fieldIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1789) __array_read_index_1790))))) (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_1791 = expectedMeta in let __array_read_index_1792 = fieldIndex in HxArray.get (Obj.magic __array_read_receiver_1791) __array_read_index_1792) "type")))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done);
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr true))
         ) else ()
       )) else ()) else ())
       | _ -> ignore ());
     let tempTyInferenceTerm1 = ref (Obj.magic (HxRuntime.hx_null) : TyInferenceTerm.tyinferenceterm) in (
-      ignore (if TyType.hasUnknownComponent (Obj.magic expected) () then let __assign_1758 = Obj.magic (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic expected)) in (
-        tempTyInferenceTerm1 := __assign_1758;
-        __assign_1758
-      ) else let __assign_1759 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expected)) in (
-        tempTyInferenceTerm1 := __assign_1759;
-        __assign_1759
+      ignore (if TyType.hasUnknownComponent (Obj.magic expected) () then let __assign_1793 = Obj.magic (fromTypePreservingOpen (Obj.magic candidate) (Obj.magic expected)) in (
+        tempTyInferenceTerm1 := __assign_1793;
+        __assign_1793
+      ) else let __assign_1794 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expected)) in (
+        tempTyInferenceTerm1 := __assign_1794;
+        __assign_1794
       ));
       let target = Obj.magic (!tempTyInferenceTerm1) in (
         ignore (if TyInferenceSolver.constrain (Obj.magic candidate) (Obj.magic actualFollowed) (Obj.magic target) (Obj.magic (HxRuntime.hx_null)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -110443,99 +110469,99 @@ let rec constrainPartialType = fun semanticIndex candidate actual expected -> (t
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1760 -> (Obj.obj __ret_1760 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1795 -> (Obj.obj __ret_1795 : bool) : bool)
 
 let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyType.t HxArray.t) (environment : TyFunctionEnv.t) (semanticIndex : TyperIndex.t) -> (try (
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let candidate = Obj.magic (TyInferenceSolver.fork (Obj.magic ((Obj.magic self : t).solver)) ()) in let parameters = Obj.magic (HxMap.create_string ()) in let collections = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Obj.t) in let inputs = Obj.magic (HxArray.create ()) in let partialNominals = Obj.magic (HxArray.create ()) in let append = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr -> TyType.t -> unit) in (
-    ignore (let __assign_1391 = Obj.magic (fun expression hx_type -> ignore (try ignore ((
+    ignore (let __assign_1426 = Obj.magic (fun expression hx_type -> ignore (try ignore ((
       ignore (if TyType.hasUnknownComponent (Obj.magic hx_type) () then let unwrapped = Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()) in (
-        ignore (if not (TyType.isUnknown (Obj.magic hx_type) ()) && TyType.getNominalIdentity (Obj.magic unwrapped) () != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic unwrapped) ()) > 0 then ignore (let __array_receiver_1392 = Obj.magic partialNominals in let __array_arg_0_1393 = let __anon_1394 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_1394 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-          ignore (HxAnon.set __anon_1394 "type" (Obj.repr unwrapped));
-          __anon_1394
-        ) in HxArray.push __array_receiver_1392 __array_arg_0_1393) else ());
+        ignore (if not (TyType.isUnknown (Obj.magic hx_type) ()) && TyType.getNominalIdentity (Obj.magic unwrapped) () != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic unwrapped) ()) > 0 then ignore (let __array_receiver_1427 = Obj.magic partialNominals in let __array_arg_0_1428 = let __anon_1429 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_1429 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+          ignore (HxAnon.set __anon_1429 "type" (Obj.repr unwrapped));
+          __anon_1429
+        ) in HxArray.push __array_receiver_1427 __array_arg_0_1428) else ());
         Stdlib.raise (HxRuntime.Hx_return_void)
       ) else ());
-      ignore (let __array_receiver_1395 = Obj.magic inputs in let __array_arg_0_1396 = let __anon_1397 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_1397 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-        ignore (HxAnon.set __anon_1397 "type" (Obj.repr hx_type));
-        __anon_1397
-      ) in HxArray.push __array_receiver_1395 __array_arg_0_1396);
+      ignore (let __array_receiver_1430 = Obj.magic inputs in let __array_arg_0_1431 = let __anon_1432 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_1432 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+        ignore (HxAnon.set __anon_1432 "type" (Obj.repr hx_type));
+        __anon_1432
+      ) in HxArray.push __array_receiver_1430 __array_arg_0_1431);
       match expression with
         | HxExpr.EParenthesized (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
           ignore _p1;
-          let inner = Obj.magic _g in let __typed_function_1398 = !append in let __typed_argument_1399 = Obj.magic inner in let __typed_argument_1400 = Obj.magic hx_type in (let __callable_raw_1401 = Obj.repr __typed_function_1398 in if Obj.is_block __callable_raw_1401 && (Obj.tag __callable_raw_1401 = Obj.closure_tag || Obj.tag __callable_raw_1401 = Obj.infix_tag) then __typed_function_1398 else invalid_arg "Cannot call null") __typed_argument_1399 __typed_argument_1400
+          let inner = Obj.magic _g in let __typed_function_1433 = !append in let __typed_argument_1434 = Obj.magic inner in let __typed_argument_1435 = Obj.magic hx_type in (let __callable_raw_1436 = Obj.repr __typed_function_1433 in if Obj.is_block __callable_raw_1436 && (Obj.tag __callable_raw_1436 = Obj.closure_tag || Obj.tag __callable_raw_1436 = Obj.infix_tag) then __typed_function_1433 else invalid_arg "Cannot call null") __typed_argument_1434 __typed_argument_1435
         ))
         | HxExpr.EAnon (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
           ignore _p2;
-          let names = Obj.magic _g in let values = Obj.magic _g1 in let fields = Obj.magic (TypedAnonymousLiteral.fieldTypes (Obj.magic names) (Obj.magic hx_type)) in let _g3 = ref 0 in let _g4 = HxArray.length values in while !_g3 < _g4 do ignore (let index = let __old_1402 = !_g3 in let __new_1403 = HxInt.add __old_1402 1 in (
-            ignore (_g3 := __new_1403);
-            __old_1402
-          ) in let __typed_function_1408 = !append in let __typed_argument_1409 = Obj.magic (let __array_read_receiver_1404 = values in let __array_read_index_1405 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1404) __array_read_index_1405)))) in let __typed_argument_1410 = Obj.magic (let __array_read_receiver_1406 = fields in let __array_read_index_1407 = index in HxArray.get (Obj.magic __array_read_receiver_1406) __array_read_index_1407) in (let __callable_raw_1411 = Obj.repr __typed_function_1408 in if Obj.is_block __callable_raw_1411 && (Obj.tag __callable_raw_1411 = Obj.closure_tag || Obj.tag __callable_raw_1411 = Obj.infix_tag) then __typed_function_1408 else invalid_arg "Cannot call null") __typed_argument_1409 __typed_argument_1410) done
+          let names = Obj.magic _g in let values = Obj.magic _g1 in let fields = Obj.magic (TypedAnonymousLiteral.fieldTypes (Obj.magic names) (Obj.magic hx_type)) in let _g3 = ref 0 in let _g4 = HxArray.length values in while !_g3 < _g4 do ignore (let index = let __old_1437 = !_g3 in let __new_1438 = HxInt.add __old_1437 1 in (
+            ignore (_g3 := __new_1438);
+            __old_1437
+          ) in let __typed_function_1443 = !append in let __typed_argument_1444 = Obj.magic (let __array_read_receiver_1439 = values in let __array_read_index_1440 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1439) __array_read_index_1440)))) in let __typed_argument_1445 = Obj.magic (let __array_read_receiver_1441 = fields in let __array_read_index_1442 = index in HxArray.get (Obj.magic __array_read_receiver_1441) __array_read_index_1442) in (let __callable_raw_1446 = Obj.repr __typed_function_1443 in if Obj.is_block __callable_raw_1446 && (Obj.tag __callable_raw_1446 = Obj.closure_tag || Obj.tag __callable_raw_1446 = Obj.infix_tag) then __typed_function_1443 else invalid_arg "Cannot call null") __typed_argument_1444 __typed_argument_1445) done
         ))
         | HxExpr.EArrayDecl (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
           ignore _p1;
-          let items = Obj.magic _g in if HxArray.length items > 0 then ignore (let revealed = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic revealed) ()) in if identity != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_1412 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_1413 = "Array" in HxString.equals __string_eq_left_1412 __string_eq_right_1413) && HxArray.length (TyType.getTypeArguments (Obj.magic revealed) ()) = 1 then ignore (let element = Obj.magic (let __array_read_receiver_1414 = TyType.getTypeArguments (Obj.magic revealed) () in let __array_read_index_1415 = 0 in HxArray.get (Obj.magic __array_read_receiver_1414) __array_read_index_1415) in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_1416 = items in let __array_read_index_1417 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1416) __array_read_index_1417)))) in (
-            ignore (let __old_1418 = !_g2 in let __new_1419 = HxInt.add __old_1418 1 in (
-              ignore (_g2 := __new_1419);
-              __new_1419
+          let items = Obj.magic _g in if HxArray.length items > 0 then ignore (let revealed = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic revealed) ()) in if identity != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_1447 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_1448 = "Array" in HxString.equals __string_eq_left_1447 __string_eq_right_1448) && HxArray.length (TyType.getTypeArguments (Obj.magic revealed) ()) = 1 then ignore (let element = Obj.magic (let __array_read_receiver_1449 = TyType.getTypeArguments (Obj.magic revealed) () in let __array_read_index_1450 = 0 in HxArray.get (Obj.magic __array_read_receiver_1449) __array_read_index_1450) in let _g2 = ref 0 in while !_g2 < HxArray.length items do ignore (let item = Obj.magic (let __array_read_receiver_1451 = items in let __array_read_index_1452 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1451) __array_read_index_1452)))) in (
+            ignore (let __old_1453 = !_g2 in let __new_1454 = HxInt.add __old_1453 1 in (
+              ignore (_g2 := __new_1454);
+              __new_1454
             ));
             match item with
               | HxExpr.EParenthesized (_p0, _p1) -> ignore ((
                 ignore _p0;
                 ignore _p1;
-                let __typed_function_1420 = !append in let __typed_argument_1421 = Obj.magic item in let __typed_argument_1422 = Obj.magic element in (let __callable_raw_1423 = Obj.repr __typed_function_1420 in if Obj.is_block __callable_raw_1423 && (Obj.tag __callable_raw_1423 = Obj.closure_tag || Obj.tag __callable_raw_1423 = Obj.infix_tag) then __typed_function_1420 else invalid_arg "Cannot call null") __typed_argument_1421 __typed_argument_1422
+                let __typed_function_1455 = !append in let __typed_argument_1456 = Obj.magic item in let __typed_argument_1457 = Obj.magic element in (let __callable_raw_1458 = Obj.repr __typed_function_1455 in if Obj.is_block __callable_raw_1458 && (Obj.tag __callable_raw_1458 = Obj.closure_tag || Obj.tag __callable_raw_1458 = Obj.infix_tag) then __typed_function_1455 else invalid_arg "Cannot call null") __typed_argument_1456 __typed_argument_1457
               ))
               | HxExpr.EAnon (_p0, _p1, _p2) -> ignore ((
                 ignore _p0;
                 ignore _p1;
                 ignore _p2;
-                let __typed_function_1424 = !append in let __typed_argument_1425 = Obj.magic item in let __typed_argument_1426 = Obj.magic element in (let __callable_raw_1427 = Obj.repr __typed_function_1424 in if Obj.is_block __callable_raw_1427 && (Obj.tag __callable_raw_1427 = Obj.closure_tag || Obj.tag __callable_raw_1427 = Obj.infix_tag) then __typed_function_1424 else invalid_arg "Cannot call null") __typed_argument_1425 __typed_argument_1426
+                let __typed_function_1459 = !append in let __typed_argument_1460 = Obj.magic item in let __typed_argument_1461 = Obj.magic element in (let __callable_raw_1462 = Obj.repr __typed_function_1459 in if Obj.is_block __callable_raw_1462 && (Obj.tag __callable_raw_1462 = Obj.closure_tag || Obj.tag __callable_raw_1462 = Obj.infix_tag) then __typed_function_1459 else invalid_arg "Cannot call null") __typed_argument_1460 __typed_argument_1461
               ))
               | HxExpr.EArrayDecl (_p0, _p1) -> ignore ((
                 ignore _p0;
                 ignore _p1;
-                let __typed_function_1428 = !append in let __typed_argument_1429 = Obj.magic item in let __typed_argument_1430 = Obj.magic element in (let __callable_raw_1431 = Obj.repr __typed_function_1428 in if Obj.is_block __callable_raw_1431 && (Obj.tag __callable_raw_1431 = Obj.closure_tag || Obj.tag __callable_raw_1431 = Obj.infix_tag) then __typed_function_1428 else invalid_arg "Cannot call null") __typed_argument_1429 __typed_argument_1430
+                let __typed_function_1463 = !append in let __typed_argument_1464 = Obj.magic item in let __typed_argument_1465 = Obj.magic element in (let __callable_raw_1466 = Obj.repr __typed_function_1463 in if Obj.is_block __callable_raw_1466 && (Obj.tag __callable_raw_1466 = Obj.closure_tag || Obj.tag __callable_raw_1466 = Obj.infix_tag) then __typed_function_1463 else invalid_arg "Cannot call null") __typed_argument_1464 __typed_argument_1465
               ))
               | HxExpr.EPrivateAccess (_p0, _p1) -> ignore ((
                 ignore _p0;
                 ignore _p1;
-                let __typed_function_1432 = !append in let __typed_argument_1433 = Obj.magic item in let __typed_argument_1434 = Obj.magic element in (let __callable_raw_1435 = Obj.repr __typed_function_1432 in if Obj.is_block __callable_raw_1435 && (Obj.tag __callable_raw_1435 = Obj.closure_tag || Obj.tag __callable_raw_1435 = Obj.infix_tag) then __typed_function_1432 else invalid_arg "Cannot call null") __typed_argument_1433 __typed_argument_1434
+                let __typed_function_1467 = !append in let __typed_argument_1468 = Obj.magic item in let __typed_argument_1469 = Obj.magic element in (let __callable_raw_1470 = Obj.repr __typed_function_1467 in if Obj.is_block __callable_raw_1470 && (Obj.tag __callable_raw_1470 = Obj.closure_tag || Obj.tag __callable_raw_1470 = Obj.infix_tag) then __typed_function_1467 else invalid_arg "Cannot call null") __typed_argument_1468 __typed_argument_1469
               ))
               | _ -> ignore ()
           )) done) else ()) else ignore ()
         ))
         | HxExpr.EPrivateAccess (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
           ignore _p1;
-          let inner = Obj.magic _g in let __typed_function_1436 = !append in let __typed_argument_1437 = Obj.magic inner in let __typed_argument_1438 = Obj.magic hx_type in (let __callable_raw_1439 = Obj.repr __typed_function_1436 in if Obj.is_block __callable_raw_1439 && (Obj.tag __callable_raw_1439 = Obj.closure_tag || Obj.tag __callable_raw_1439 = Obj.infix_tag) then __typed_function_1436 else invalid_arg "Cannot call null") __typed_argument_1437 __typed_argument_1438
+          let inner = Obj.magic _g in let __typed_function_1471 = !append in let __typed_argument_1472 = Obj.magic inner in let __typed_argument_1473 = Obj.magic hx_type in (let __callable_raw_1474 = Obj.repr __typed_function_1471 in if Obj.is_block __callable_raw_1474 && (Obj.tag __callable_raw_1474 = Obj.closure_tag || Obj.tag __callable_raw_1474 = Obj.infix_tag) then __typed_function_1471 else invalid_arg "Cannot call null") __typed_argument_1472 __typed_argument_1473
         ))
         | _ -> ignore ()
     )) with
       | HxRuntime.Hx_return_void -> ())) in (
-      append := __assign_1391;
-      __assign_1391
+      append := __assign_1426;
+      __assign_1426
     ));
     let _g = ref 0 in let _g1 = HxArray.length expressions in (
-      ignore (while !_g < _g1 do ignore (let index = let __old_1441 = !_g in let __new_1442 = HxInt.add __old_1441 1 in (
-        ignore (_g := __new_1442);
-        __old_1441
-      ) in if index < HxArray.length expected then ignore (let __typed_function_1447 = !append in let __typed_argument_1448 = Obj.magic (let __array_read_receiver_1443 = expressions in let __array_read_index_1444 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1443) __array_read_index_1444)))) in let __typed_argument_1449 = Obj.magic (let __array_read_receiver_1445 = expected in let __array_read_index_1446 = index in HxArray.get (Obj.magic __array_read_receiver_1445) __array_read_index_1446) in (let __callable_raw_1450 = Obj.repr __typed_function_1447 in if Obj.is_block __callable_raw_1450 && (Obj.tag __callable_raw_1450 = Obj.closure_tag || Obj.tag __callable_raw_1450 = Obj.infix_tag) then __typed_function_1447 else invalid_arg "Cannot call null") __typed_argument_1448 __typed_argument_1449) else ()) done);
+      ignore (while !_g < _g1 do ignore (let index = let __old_1476 = !_g in let __new_1477 = HxInt.add __old_1476 1 in (
+        ignore (_g := __new_1477);
+        __old_1476
+      ) in if index < HxArray.length expected then ignore (let __typed_function_1482 = !append in let __typed_argument_1483 = Obj.magic (let __array_read_receiver_1478 = expressions in let __array_read_index_1479 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1478) __array_read_index_1479)))) in let __typed_argument_1484 = Obj.magic (let __array_read_receiver_1480 = expected in let __array_read_index_1481 = index in HxArray.get (Obj.magic __array_read_receiver_1480) __array_read_index_1481) in (let __callable_raw_1485 = Obj.repr __typed_function_1482 in if Obj.is_block __callable_raw_1485 && (Obj.tag __callable_raw_1485 = Obj.closure_tag || Obj.tag __callable_raw_1485 = Obj.infix_tag) then __typed_function_1482 else invalid_arg "Cannot call null") __typed_argument_1483 __typed_argument_1484) else ()) done);
       let _g = ref 0 in (
-        ignore (while !_g < HxArray.length inputs do try ignore (let input = let __array_read_receiver_1451 = inputs in let __array_read_index_1452 = !_g in HxArray.get (Obj.magic __array_read_receiver_1451) __array_read_index_1452 in (
-          ignore (let __old_1453 = !_g in let __new_1454 = HxInt.add __old_1453 1 in (
-            ignore (_g := __new_1454);
-            __new_1454
+        ignore (while !_g < HxArray.length inputs do try ignore (let input = let __array_read_receiver_1486 = inputs in let __array_read_index_1487 = !_g in HxArray.get (Obj.magic __array_read_receiver_1486) __array_read_index_1487 in (
+          ignore (let __old_1488 = !_g in let __new_1489 = HxInt.add __old_1488 1 in (
+            ignore (_g := __new_1489);
+            __new_1489
           ));
           let expression = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "expression"))) in let expectedType = Obj.magic (Obj.obj (HxAnon.get input "type")) in let term = ref (sourceTerm (Obj.magic self) (Obj.magic expression) (Obj.magic environment)) in let collection = Obj.magic (TypedCollectionExpectation.select (Obj.magic expression) (Obj.magic expectedType)) in (
             ignore (if collection != Obj.magic (HxRuntime.hx_null) && Obj.magic (!term) != Obj.magic (HxRuntime.hx_null) && TyType.hasUnknownComponent (Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term)))))) () && not (TyMethodGenericBinding.sameTypeConstructor (Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term)))))) (Obj.magic collection)) then ignore (let occurrenceIndex = emptyLiteralOccurrence (Obj.magic self) (Obj.magic expression) in if occurrenceIndex >= 0 then ignore ((
-              ignore (let __assign_1455 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic collection))) in (
-                term := __assign_1455;
-                __assign_1455
+              ignore (let __assign_1490 = Obj.magic (Obj.repr (TyInferenceSolver.fromType (Obj.magic collection))) in (
+                term := __assign_1490;
+                __assign_1490
               ));
-              ignore (if let __map_eq_left_1456 = Obj.magic (!collections) in let __map_eq_right_1457 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1456 == Obj.repr __map_eq_right_1457 then ignore (let __assign_1458 = Obj.magic (Obj.magic (HxMap.create_int ())) in (
-                collections := __assign_1458;
-                __assign_1458
+              ignore (if let __map_eq_left_1491 = Obj.magic (!collections) in let __map_eq_right_1492 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1491 == Obj.repr __map_eq_right_1492 then ignore (let __assign_1493 = Obj.magic (Obj.magic (HxMap.create_int ())) in (
+                collections := __assign_1493;
+                __assign_1493
               )) else ());
               HxMap.set_int (Obj.magic (Obj.magic (!collections))) occurrenceIndex (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term)))))))
             )) else ()) else ());
@@ -110557,26 +110583,26 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
                 | TyInferenceTerm.Function (_, _, _) -> 5
                 | TyInferenceTerm.Structure (_, _) -> 6) = 1 then (
                 ignore (match _g2 with
-                  | TyInferenceTerm.Variable __enum_param_1459 -> __enum_param_1459
+                  | TyInferenceTerm.Variable __enum_param_1494 -> __enum_param_1494
                   | _ -> failwith "Unexpected enum parameter");
-                let __assign_1460 = true in (
-                  tempShortCircuit := __assign_1460;
-                  __assign_1460
+                let __assign_1495 = true in (
+                  tempShortCircuit := __assign_1495;
+                  __assign_1495
                 )
-              ) else let __assign_1461 = false in (
-                tempShortCircuit := __assign_1461;
-                __assign_1461
-              ) else let __assign_1462 = false in (
-                tempShortCircuit := __assign_1462;
-                __assign_1462
+              ) else let __assign_1496 = false in (
+                tempShortCircuit := __assign_1496;
+                __assign_1496
+              ) else let __assign_1497 = false in (
+                tempShortCircuit := __assign_1497;
+                __assign_1497
               ));
-              ignore (if !tempShortCircuit then ignore (let __call_arg_0_1464 = Obj.magic candidate in let __call_arg_1_1465 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))) in let __call_arg_2_1466 = Obj.magic (let __enum_arg_1463 = Obj.magic (TyInferenceSolver.freshWithOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1463)) in let __call_arg_3_1467 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1464 __call_arg_1_1465 __call_arg_2_1466 __call_arg_3_1467) else ());
+              ignore (if !tempShortCircuit then ignore (let __call_arg_0_1499 = Obj.magic candidate in let __call_arg_1_1500 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))) in let __call_arg_2_1501 = Obj.magic (let __enum_arg_1498 = Obj.magic (TyInferenceSolver.freshWithOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in TyInferenceTerm.Nullable (Stdlib.Sys.opaque_identity __enum_arg_1498)) in let __call_arg_3_1502 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1499 __call_arg_1_1500 __call_arg_2_1501 __call_arg_3_1502) else ());
               Stdlib.raise (HxRuntime.Hx_continue)
             )) else ());
             ignore (if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore (let parameter = Obj.magic (contextParameter (Obj.magic self) (Obj.magic expression) (Obj.magic environment)) in if parameter != Obj.magic (HxRuntime.hx_null) then ignore (let identity = (TyLocalId.getCanonicalKey (Obj.magic (TySymbol.getIdentity (Obj.magic parameter) ())) () : string) in (
-              ignore (let __assign_1468 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic parameters) (identity : string)))))) in (
-                term := __assign_1468;
-                __assign_1468
+              ignore (let __assign_1503 = Obj.magic (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxMap.get_string (Obj.magic parameters) (identity : string)))))) in (
+                term := __assign_1503;
+                __assign_1503
               ));
               if Obj.magic (!term) == Obj.magic (HxRuntime.hx_null) then ignore (let value = Obj.magic (TyInferenceSolver.fromType (Obj.magic expectedType)) in (
                 ignore (HxMap.set_string (Obj.magic parameters) (identity : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic value)))));
@@ -110584,7 +110610,7 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
               )) else ()
             )) else ()) else ());
             if Obj.magic (!term) != Obj.magic (HxRuntime.hx_null) then ignore (let context = Obj.magic (TyType.unwrapNull (Obj.magic expectedType) ()) in (
-              ignore (if TyType.isNullable (Obj.magic expectedType) () && not (TyType.isDynamic (Obj.magic context) ()) && TyInferenceSolver.hasOmittedInputOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term)))) && (let __call_arg_0_1469 = Obj.magic candidate in let __call_arg_1_1470 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))) in let __call_arg_2_1471 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expectedType)) in let __call_arg_3_1472 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1469 __call_arg_1_1470 __call_arg_2_1471 __call_arg_3_1472) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+              ignore (if TyType.isNullable (Obj.magic expectedType) () && not (TyType.isDynamic (Obj.magic context) ()) && TyInferenceSolver.hasOmittedInputOrigin (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term)))) && (let __call_arg_0_1504 = Obj.magic candidate in let __call_arg_1_1505 = Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))) in let __call_arg_2_1506 = Obj.magic (TyInferenceSolver.fromType (Obj.magic expectedType)) in let __call_arg_3_1507 = Obj.magic (HxRuntime.hx_null) in TyInferenceSolver.constrain __call_arg_0_1504 __call_arg_1_1505 __call_arg_2_1506 __call_arg_3_1507) then Stdlib.raise (HxRuntime.Hx_continue) else ());
               let tempMaybeTyInferenceTerm = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
                 ignore (let _g2 = Obj.magic (TyInferenceSolver.follow (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.magic (!term))))) in if (match _g2 with
                   | TyInferenceTerm.Known _ -> 0
@@ -110594,23 +110620,23 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
                   | TyInferenceTerm.Nullable _ -> 4
                   | TyInferenceTerm.Function (_, _, _) -> 5
                   | TyInferenceTerm.Structure (_, _) -> 6) = 4 then let _g3 = Obj.magic (match _g2 with
-                  | TyInferenceTerm.Nullable __enum_param_1473 -> __enum_param_1473
-                  | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g3 in let __assign_1474 = Obj.magic (Obj.repr inner) in (
-                  tempMaybeTyInferenceTerm := __assign_1474;
-                  __assign_1474
-                ) else let __assign_1475 = Obj.magic (Obj.magic (!term)) in (
-                  tempMaybeTyInferenceTerm := __assign_1475;
-                  __assign_1475
+                  | TyInferenceTerm.Nullable __enum_param_1508 -> __enum_param_1508
+                  | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g3 in let __assign_1509 = Obj.magic (Obj.repr inner) in (
+                  tempMaybeTyInferenceTerm := __assign_1509;
+                  __assign_1509
+                ) else let __assign_1510 = Obj.magic (Obj.magic (!term)) in (
+                  tempMaybeTyInferenceTerm := __assign_1510;
+                  __assign_1510
                 ));
                 let value = Obj.magic (!tempMaybeTyInferenceTerm) in (
                   ignore (if TyType.isDynamic (Obj.magic (TyInferenceSolver.preview (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)))) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
                   let projected = TyInferenceNominalContext.view (Obj.magic semanticIndex) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)) (Obj.magic context) in let revealedContext = Obj.magic (TyAliasExpansion.reveal (Obj.magic context)) in let tempBool = ref (false : bool) in (
-                    ignore (if TyType.isAnonymous (Obj.magic revealedContext) () || TyType.isFunction (Obj.magic revealedContext) () then let __assign_1476 = TyStructuralConstraint.constrain (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)) (Obj.magic context) in (
-                      tempBool := __assign_1476;
-                      __assign_1476
-                    ) else let __assign_1477 = projected != Obj.magic (HxRuntime.hx_null) && TyStructuralConstraint.constrainNominalAssignment (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" projected)) (Obj.magic context) in (
-                      tempBool := __assign_1477;
-                      __assign_1477
+                    ignore (if TyType.isAnonymous (Obj.magic revealedContext) () || TyType.isFunction (Obj.magic revealedContext) () then let __assign_1511 = TyStructuralConstraint.constrain (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)) (Obj.magic context) in (
+                      tempBool := __assign_1511;
+                      __assign_1511
+                    ) else let __assign_1512 = projected != Obj.magic (HxRuntime.hx_null) && TyStructuralConstraint.constrainNominalAssignment (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" projected)) (Obj.magic context) in (
+                      tempBool := __assign_1512;
+                      __assign_1512
                     ));
                     let direct = !tempBool in if not (direct) && not (TyInferenceAbstractDestination.constrain (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)) (Obj.magic context)) && TyAbstractMethodConversion.constrain (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" value)) (Obj.magic context) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()
                   )
@@ -110621,14 +110647,14 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
         )) with
           | HxRuntime.Hx_continue -> () done);
         let _g = ref 0 in (
-          ignore (while !_g < HxArray.length partialNominals do try ignore (let partial = let __array_read_receiver_1478 = partialNominals in let __array_read_index_1479 = !_g in HxArray.get (Obj.magic __array_read_receiver_1478) __array_read_index_1479 in (
-            ignore (let __old_1480 = !_g in let __new_1481 = HxInt.add __old_1480 1 in (
-              ignore (_g := __new_1481);
-              __new_1481
+          ignore (while !_g < HxArray.length partialNominals do try ignore (let partial = let __array_read_receiver_1513 = partialNominals in let __array_read_index_1514 = !_g in HxArray.get (Obj.magic __array_read_receiver_1513) __array_read_index_1514 in (
+            ignore (let __old_1515 = !_g in let __new_1516 = HxInt.add __old_1515 1 in (
+              ignore (_g := __new_1516);
+              __new_1516
             ));
             let term = sourceTerm (Obj.magic self) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get partial "expression")))) (Obj.magic environment) in (
               ignore (if term == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-              let expectedIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic (Obj.obj (HxAnon.get partial "type"))) ()) in let expectedArgs = Obj.magic (TyType.getTypeArguments (Obj.magic (Obj.obj (HxAnon.get partial "type"))) ()) in let _g2 = Obj.magic (let __call_arg_0_1482 = Obj.magic candidate in let __call_arg_1_1483 = Obj.magic (nonNullableReceiver (Obj.magic (TyInferenceSolver.follow (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))))) in TyInferenceSolver.follow __call_arg_0_1482 __call_arg_1_1483) in if (match _g2 with
+              let expectedIdentity = Obj.magic (TyType.getNominalIdentity (Obj.magic (Obj.obj (HxAnon.get partial "type"))) ()) in let expectedArgs = Obj.magic (TyType.getTypeArguments (Obj.magic (Obj.obj (HxAnon.get partial "type"))) ()) in let _g2 = Obj.magic (let __call_arg_0_1517 = Obj.magic candidate in let __call_arg_1_1518 = Obj.magic (nonNullableReceiver (Obj.magic (TyInferenceSolver.follow (Obj.magic candidate) (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" term))))) in TyInferenceSolver.follow __call_arg_0_1517 __call_arg_1_1518) in if (match _g2 with
                 | TyInferenceTerm.Known _ -> 0
                 | TyInferenceTerm.Variable _ -> 1
                 | TyInferenceTerm.Nominal (_, _) -> 2
@@ -110636,39 +110662,39 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
                 | TyInferenceTerm.Nullable _ -> 4
                 | TyInferenceTerm.Function (_, _, _) -> 5
                 | TyInferenceTerm.Structure (_, _) -> 6) = 2 then ignore (let _g1 = Obj.magic (match _g2 with
-                | TyInferenceTerm.Nominal (__enum_param_1484, _) -> __enum_param_1484
+                | TyInferenceTerm.Nominal (__enum_param_1519, _) -> __enum_param_1519
                 | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (match _g2 with
-                | TyInferenceTerm.Nominal (_, __enum_param_1485) -> __enum_param_1485
-                | _ -> failwith "Unexpected enum parameter") in let actualIdentity = Obj.magic _g1 in let actualArgs = Obj.magic _g3 in if expectedIdentity != Obj.magic (HxRuntime.hx_null) && TyNominalTypeId.equals (Obj.magic actualIdentity) (Obj.magic expectedIdentity) && HxArray.length actualArgs = HxArray.length expectedArgs then ignore (let _g4 = ref 0 in let _g5 = HxArray.length actualArgs in while !_g4 < _g5 do ignore (let argIndex = let __old_1486 = !_g4 in let __new_1487 = HxInt.add __old_1486 1 in (
-                ignore (_g4 := __new_1487);
-                __old_1486
-              ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1488 = actualArgs in let __array_read_index_1489 = argIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1488) __array_read_index_1489))))) (Obj.magic (let __array_read_receiver_1490 = expectedArgs in let __array_read_index_1491 = argIndex in HxArray.get (Obj.magic __array_read_receiver_1490) __array_read_index_1491))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done) else ignore ()) else ignore ()
+                | TyInferenceTerm.Nominal (_, __enum_param_1520) -> __enum_param_1520
+                | _ -> failwith "Unexpected enum parameter") in let actualIdentity = Obj.magic _g1 in let actualArgs = Obj.magic _g3 in if expectedIdentity != Obj.magic (HxRuntime.hx_null) && TyNominalTypeId.equals (Obj.magic actualIdentity) (Obj.magic expectedIdentity) && HxArray.length actualArgs = HxArray.length expectedArgs then ignore (let _g4 = ref 0 in let _g5 = HxArray.length actualArgs in while !_g4 < _g5 do ignore (let argIndex = let __old_1521 = !_g4 in let __new_1522 = HxInt.add __old_1521 1 in (
+                ignore (_g4 := __new_1522);
+                __old_1521
+              ) in if not (constrainPartialType (Obj.magic semanticIndex) (Obj.magic candidate) (Obj.magic (let __array_read_receiver_1523 = actualArgs in let __array_read_index_1524 = argIndex in Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_1523) __array_read_index_1524))))) (Obj.magic (let __array_read_receiver_1525 = expectedArgs in let __array_read_index_1526 = argIndex in HxArray.get (Obj.magic __array_read_receiver_1525) __array_read_index_1526))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ()) done) else ignore ()) else ignore ()
             )
           )) with
             | HxRuntime.Hx_continue -> () done);
           ignore (TyInferenceSolver.commit (Obj.magic ((Obj.magic self : t).solver)) (Obj.magic candidate));
-          ignore (if let __map_eq_left_1492 = Obj.magic (!collections) in let __map_eq_right_1493 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1492 != Obj.repr __map_eq_right_1493 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_int (Obj.magic (Obj.magic (!collections))))) in (
-            ignore (while let __iterator_receiver_1494 = _g in HxIterator.hasNext __iterator_receiver_1494 do ignore (let _g2 = let __iterator_receiver_1495 = _g in HxIterator.next __iterator_receiver_1495 in let index = let __structural_receiver_1496 = _g2 in Stdlib.fst __structural_receiver_1496 in let term = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_1497 = _g2 in Stdlib.snd __structural_receiver_1497)))) in let __assign_1498 = let __anon_1499 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_1499 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1500 = (Obj.magic self : t).occurrences in let __array_read_index_1501 = index in HxArray.get (Obj.magic __array_read_receiver_1500) __array_read_index_1501) "expression"))))));
-              ignore (HxAnon.set __anon_1499 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr term)));
-              __anon_1499
-            ) in HxArray.set (Obj.magic ((Obj.magic self : t).occurrences)) index __assign_1498) done);
-            let __place_receiver_1502 = self in let __place_old_1503 = (__place_receiver_1502 : t).localBindingRevision in let __place_new_1504 = HxInt.add __place_old_1503 1 in (
-              (__place_receiver_1502 : t).localBindingRevision <- __place_new_1504;
-              __place_old_1503
+          ignore (if let __map_eq_left_1527 = Obj.magic (!collections) in let __map_eq_right_1528 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1527 != Obj.repr __map_eq_right_1528 then ignore (let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_int (Obj.magic (Obj.magic (!collections))))) in (
+            ignore (while let __iterator_receiver_1529 = _g in HxIterator.hasNext __iterator_receiver_1529 do ignore (let _g2 = let __iterator_receiver_1530 = _g in HxIterator.next __iterator_receiver_1530 in let index = let __structural_receiver_1531 = _g2 in Stdlib.fst __structural_receiver_1531 in let term = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_1532 = _g2 in Stdlib.snd __structural_receiver_1532)))) in let __assign_1533 = let __anon_1534 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_1534 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_1535 = (Obj.magic self : t).occurrences in let __array_read_index_1536 = index in HxArray.get (Obj.magic __array_read_receiver_1535) __array_read_index_1536) "expression"))))));
+              ignore (HxAnon.set __anon_1534 "term" (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr term)));
+              __anon_1534
+            ) in HxArray.set (Obj.magic ((Obj.magic self : t).occurrences)) index __assign_1533) done);
+            let __place_receiver_1537 = self in let __place_old_1538 = (__place_receiver_1537 : t).localBindingRevision in let __place_new_1539 = HxInt.add __place_old_1538 1 in (
+              (__place_receiver_1537 : t).localBindingRevision <- __place_new_1539;
+              __place_old_1538
             )
           )) else ());
           let boundParameter = ref false in let _g = HxIterator.of_array (Obj.magic (HxMap.pairs_string (Obj.magic parameters))) in (
-            ignore (while let __iterator_receiver_1505 = _g in HxIterator.hasNext __iterator_receiver_1505 do ignore (let _g2 = let __iterator_receiver_1506 = _g in HxIterator.next __iterator_receiver_1506 in let identity = (let __structural_receiver_1507 = _g2 in Stdlib.fst __structural_receiver_1507 : string) in let term = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_1508 = _g2 in Stdlib.snd __structural_receiver_1508)))) in let _this = Obj.magic ((Obj.magic self : t).locals) in (
+            ignore (while let __iterator_receiver_1540 = _g in HxIterator.hasNext __iterator_receiver_1540 do ignore (let _g2 = let __iterator_receiver_1541 = _g in HxIterator.next __iterator_receiver_1541 in let identity = (let __structural_receiver_1542 = _g2 in Stdlib.fst __structural_receiver_1542 : string) in let term = Obj.magic (Obj.obj (HxEnum.unbox_or_obj "TyInferenceTerm" (Obj.repr (let __structural_receiver_1543 = _g2 in Stdlib.snd __structural_receiver_1543)))) in let _this = Obj.magic ((Obj.magic self : t).locals) in (
               ignore (HxMap.set_string (Obj.magic _this) (identity : string) (Obj.magic (HxEnum.box_if_needed "TyInferenceTerm" (Obj.repr (Obj.magic term)))));
-              let __assign_1509 = true in (
-                boundParameter := __assign_1509;
-                __assign_1509
+              let __assign_1544 = true in (
+                boundParameter := __assign_1544;
+                __assign_1544
               )
             )) done);
-            ignore (if !boundParameter then ignore (let __place_receiver_1510 = self in let __place_old_1511 = (__place_receiver_1510 : t).localBindingRevision in let __place_new_1512 = HxInt.add __place_old_1511 1 in (
-              (__place_receiver_1510 : t).localBindingRevision <- __place_new_1512;
-              __place_old_1511
+            ignore (if !boundParameter then ignore (let __place_receiver_1545 = self in let __place_old_1546 = (__place_receiver_1545 : t).localBindingRevision in let __place_new_1547 = HxInt.add __place_old_1546 1 in (
+              (__place_receiver_1545 : t).localBindingRevision <- __place_new_1547;
+              __place_old_1546
             )) else ());
             true
           )
@@ -110677,7 +110703,7 @@ let constrain = fun self (expressions : HxExpr.hxexpr HxArray.t) (expected : TyT
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_1513 -> (Obj.obj __ret_1513 : bool) : bool)
+  | HxRuntime.Hx_return __ret_1548 -> (Obj.obj __ret_1548 : bool) : bool)
 
 let constrainIndexedAccess = fun self (receiver : HxExpr.hxexpr) (receiverType : TyType.t) (subscript : HxExpr.hxexpr) (subscriptType : TyType.t) (environment : TyFunctionEnv.t) (index : TyperIndex.t) -> ignore (ignore (try ignore ((
   ignore (if TyInferenceSolver.isSealed (Obj.magic ((Obj.magic self : t).solver)) () then Stdlib.raise (HxRuntime.Hx_return_void) else ());

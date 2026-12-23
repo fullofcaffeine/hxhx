@@ -6,6 +6,7 @@ type exprlexer_t = { __hx_type : Obj.t; mutable s : string; mutable i : int }
 type token =
 | TIdent of string
 | TString of string
+| TNumber of string
 | TNot
 | TAnd
 | TOr
@@ -13,6 +14,10 @@ type token =
 | TRParen
 | TEq
 | TNeq
+| TLt
+| TLte
+| TGt
+| TGte
 | TEof
 
 type exprparser_t = { __hx_type : Obj.t; mutable lex : exprlexer_t; mutable defines : string HxMap.string_map; mutable observedAccessByName : Obj.t; mutable cur : token; mutable skipDepth : int }
@@ -216,182 +221,329 @@ let exprlexer_readString = fun self (q : int) -> (try (
 ) with
   | HxRuntime.Hx_return __ret_105 -> (Obj.obj __ret_105 : string) : string)
 
-let rec exprlexer_next = fun self () -> (try (
-  ignore (let __call_receiver_106 = self in exprlexer_skipWs __call_receiver_106 ());
-  ignore (if (self : exprlexer_t).i >= (let __string_receiver_107 = (self : exprlexer_t).s in HxString.length __string_receiver_107) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr TEof)) else ());
-  let tempResult = ref (Obj.magic (HxRuntime.hx_null) : token) in (
-    ignore (let tempNumber = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
-      ignore (if j >= (let __string_receiver_108 = (self : exprlexer_t).s in HxString.length __string_receiver_108) then let __assign_109 = -1 in (
+let exprlexer_isDigit = fun self (c : int) -> (
+  ignore self;
+  c >= 48 && c <= 57
+)
+
+let exprlexer_readNumber = fun self () -> (let start = (self : exprlexer_t).i in (
+  ignore (try while true do ignore (let tempShortCircuit = ref (false : bool) in (
+    ignore (if (self : exprlexer_t).i < (let __string_receiver_106 = (self : exprlexer_t).s in HxString.length __string_receiver_106) then let tempNumber = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
+      ignore (if j >= (let __string_receiver_107 = (self : exprlexer_t).s in HxString.length __string_receiver_107) then let __assign_108 = -1 in (
+        tempNumber := __assign_108;
+        __assign_108
+      ) else let __assign_109 = let __nullable_int_112 = let __string_receiver_110 = (self : exprlexer_t).s in let __string_argument_0_111 = j in HxString.charCodeAt __string_receiver_110 __string_argument_0_111 in if __nullable_int_112 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_112 in (
         tempNumber := __assign_109;
         __assign_109
-      ) else let __assign_110 = let __nullable_int_113 = let __string_receiver_111 = (self : exprlexer_t).s in let __string_argument_0_112 = j in HxString.charCodeAt __string_receiver_111 __string_argument_0_112 in if __nullable_int_113 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_113 in (
-        tempNumber := __assign_110;
-        __assign_110
+      ));
+      let c = !tempNumber in let __assign_113 = c >= 48 && c <= 57 in (
+        tempShortCircuit := __assign_113;
+        __assign_113
+      )
+    ) else let __assign_114 = false in (
+      tempShortCircuit := __assign_114;
+      __assign_114
+    ));
+    ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit))) then Stdlib.raise (HxRuntime.Hx_break) else ());
+    if (self : exprlexer_t).i >= (let __string_receiver_115 = (self : exprlexer_t).s in HxString.length __string_receiver_115) then -1 else let __nullable_int_121 = let __string_receiver_116 = (self : exprlexer_t).s in let __string_argument_0_117 = let __place_receiver_118 = self in let __place_old_119 = (__place_receiver_118 : exprlexer_t).i in let __place_new_120 = HxInt.add __place_old_119 1 in (
+      (__place_receiver_118 : exprlexer_t).i <- __place_new_120;
+      __place_old_119
+    ) in HxString.charCodeAt __string_receiver_116 __string_argument_0_117 in if __nullable_int_121 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_121
+  )) done with
+    | HxRuntime.Hx_break -> ());
+  let tempShortCircuit1 = ref (false : bool) in let tempShortCircuit2 = ref (false : bool) in (
+    ignore (if (self : exprlexer_t).i < (let __string_receiver_122 = (self : exprlexer_t).s in HxString.length __string_receiver_122) then let tempLeft = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
+      ignore (if j >= (let __string_receiver_123 = (self : exprlexer_t).s in HxString.length __string_receiver_123) then let __assign_124 = -1 in (
+        tempLeft := __assign_124;
+        __assign_124
+      ) else let __assign_125 = let __nullable_int_128 = let __string_receiver_126 = (self : exprlexer_t).s in let __string_argument_0_127 = j in HxString.charCodeAt __string_receiver_126 __string_argument_0_127 in if __nullable_int_128 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_128 in (
+        tempLeft := __assign_125;
+        __assign_125
+      ));
+      let __assign_129 = !tempLeft = 46 in (
+        tempShortCircuit2 := __assign_129;
+        __assign_129
+      )
+    ) else let __assign_130 = false in (
+      tempShortCircuit2 := __assign_130;
+      __assign_130
+    ));
+    ignore (if !tempShortCircuit2 && HxInt.add ((self : exprlexer_t).i) 1 < (let __string_receiver_131 = (self : exprlexer_t).s in HxString.length __string_receiver_131) then let c = let __nullable_int_134 = let __string_receiver_132 = (self : exprlexer_t).s in let __string_argument_0_133 = HxInt.add ((self : exprlexer_t).i) 1 in HxString.charCodeAt __string_receiver_132 __string_argument_0_133 in if __nullable_int_134 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_134 in let __assign_135 = c >= 48 && c <= 57 in (
+      tempShortCircuit1 := __assign_135;
+      __assign_135
+    ) else let __assign_136 = false in (
+      tempShortCircuit1 := __assign_136;
+      __assign_136
+    ));
+    ignore (if !tempShortCircuit1 then ignore ((
+      ignore (if (self : exprlexer_t).i >= (let __string_receiver_137 = (self : exprlexer_t).s in HxString.length __string_receiver_137) then -1 else let __nullable_int_143 = let __string_receiver_138 = (self : exprlexer_t).s in let __string_argument_0_139 = let __place_receiver_140 = self in let __place_old_141 = (__place_receiver_140 : exprlexer_t).i in let __place_new_142 = HxInt.add __place_old_141 1 in (
+        (__place_receiver_140 : exprlexer_t).i <- __place_new_142;
+        __place_old_141
+      ) in HxString.charCodeAt __string_receiver_138 __string_argument_0_139 in if __nullable_int_143 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_143);
+      try while true do ignore (let tempShortCircuit3 = ref (false : bool) in (
+        ignore (if (self : exprlexer_t).i < (let __string_receiver_144 = (self : exprlexer_t).s in HxString.length __string_receiver_144) then let tempNumber1 = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
+          ignore (if j >= (let __string_receiver_145 = (self : exprlexer_t).s in HxString.length __string_receiver_145) then let __assign_146 = -1 in (
+            tempNumber1 := __assign_146;
+            __assign_146
+          ) else let __assign_147 = let __nullable_int_150 = let __string_receiver_148 = (self : exprlexer_t).s in let __string_argument_0_149 = j in HxString.charCodeAt __string_receiver_148 __string_argument_0_149 in if __nullable_int_150 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_150 in (
+            tempNumber1 := __assign_147;
+            __assign_147
+          ));
+          let c = !tempNumber1 in let __assign_151 = c >= 48 && c <= 57 in (
+            tempShortCircuit3 := __assign_151;
+            __assign_151
+          )
+        ) else let __assign_152 = false in (
+          tempShortCircuit3 := __assign_152;
+          __assign_152
+        ));
+        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit3))) then Stdlib.raise (HxRuntime.Hx_break) else ());
+        if (self : exprlexer_t).i >= (let __string_receiver_153 = (self : exprlexer_t).s in HxString.length __string_receiver_153) then -1 else let __nullable_int_159 = let __string_receiver_154 = (self : exprlexer_t).s in let __string_argument_0_155 = let __place_receiver_156 = self in let __place_old_157 = (__place_receiver_156 : exprlexer_t).i in let __place_new_158 = HxInt.add __place_old_157 1 in (
+          (__place_receiver_156 : exprlexer_t).i <- __place_new_158;
+          __place_old_157
+        ) in HxString.charCodeAt __string_receiver_154 __string_argument_0_155 in if __nullable_int_159 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_159
+      )) done with
+        | HxRuntime.Hx_break -> ()
+    )) else ());
+    let __string_receiver_160 = (self : exprlexer_t).s in let __string_argument_0_161 = start in let __string_argument_1_162 = HxInt.sub ((self : exprlexer_t).i) start in HxString.substr __string_receiver_160 __string_argument_0_161 __string_argument_1_162
+  )
+) : string)
+
+let rec exprlexer_next = fun self () -> (try (
+  ignore (let __call_receiver_163 = self in exprlexer_skipWs __call_receiver_163 ());
+  ignore (if (self : exprlexer_t).i >= (let __string_receiver_164 = (self : exprlexer_t).s in HxString.length __string_receiver_164) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr TEof)) else ());
+  let tempResult = ref (Obj.magic (HxRuntime.hx_null) : token) in (
+    ignore (let tempNumber = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
+      ignore (if j >= (let __string_receiver_165 = (self : exprlexer_t).s in HxString.length __string_receiver_165) then let __assign_166 = -1 in (
+        tempNumber := __assign_166;
+        __assign_166
+      ) else let __assign_167 = let __nullable_int_170 = let __string_receiver_168 = (self : exprlexer_t).s in let __string_argument_0_169 = j in HxString.charCodeAt __string_receiver_168 __string_argument_0_169 in if __nullable_int_170 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_170 in (
+        tempNumber := __assign_167;
+        __assign_167
       ));
       let _g = !tempNumber in match _g with
         | 33 -> let tempLeft = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
-          ignore (if j >= (let __string_receiver_121 = (self : exprlexer_t).s in HxString.length __string_receiver_121) then let __assign_122 = -1 in (
-            tempLeft := __assign_122;
-            __assign_122
-          ) else let __assign_123 = let __nullable_int_126 = let __string_receiver_124 = (self : exprlexer_t).s in let __string_argument_0_125 = j in HxString.charCodeAt __string_receiver_124 __string_argument_0_125 in if __nullable_int_126 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_126 in (
-            tempLeft := __assign_123;
-            __assign_123
+          ignore (if j >= (let __string_receiver_181 = (self : exprlexer_t).s in HxString.length __string_receiver_181) then let __assign_182 = -1 in (
+            tempLeft := __assign_182;
+            __assign_182
+          ) else let __assign_183 = let __nullable_int_186 = let __string_receiver_184 = (self : exprlexer_t).s in let __string_argument_0_185 = j in HxString.charCodeAt __string_receiver_184 __string_argument_0_185 in if __nullable_int_186 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_186 in (
+            tempLeft := __assign_183;
+            __assign_183
           ));
           if !tempLeft = 61 then (
-            ignore (let __place_receiver_127 = self in let __place_old_128 = (__place_receiver_127 : exprlexer_t).i in let __place_rhs_129 = 2 in let __place_new_130 = HxInt.add __place_old_128 __place_rhs_129 in (
-              (__place_receiver_127 : exprlexer_t).i <- __place_new_130;
-              __place_new_130
+            ignore (let __place_receiver_187 = self in let __place_old_188 = (__place_receiver_187 : exprlexer_t).i in let __place_rhs_189 = 2 in let __place_new_190 = HxInt.add __place_old_188 __place_rhs_189 in (
+              (__place_receiver_187 : exprlexer_t).i <- __place_new_190;
+              __place_new_190
             ));
-            let __assign_131 = Obj.magic TNeq in (
-              tempResult := __assign_131;
-              __assign_131
+            let __assign_191 = Obj.magic TNeq in (
+              tempResult := __assign_191;
+              __assign_191
             )
           ) else (
-            ignore (let __place_receiver_132 = self in let __place_old_133 = (__place_receiver_132 : exprlexer_t).i in let __place_new_134 = HxInt.add __place_old_133 1 in (
-              (__place_receiver_132 : exprlexer_t).i <- __place_new_134;
-              __place_old_133
+            ignore (let __place_receiver_192 = self in let __place_old_193 = (__place_receiver_192 : exprlexer_t).i in let __place_new_194 = HxInt.add __place_old_193 1 in (
+              (__place_receiver_192 : exprlexer_t).i <- __place_new_194;
+              __place_old_193
             ));
-            let __assign_135 = Obj.magic TNot in (
-              tempResult := __assign_135;
-              __assign_135
+            let __assign_195 = Obj.magic TNot in (
+              tempResult := __assign_195;
+              __assign_195
             )
           )
         )
         | 38 -> let tempLeft1 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
-          ignore (if j >= (let __string_receiver_136 = (self : exprlexer_t).s in HxString.length __string_receiver_136) then let __assign_137 = -1 in (
-            tempLeft1 := __assign_137;
-            __assign_137
-          ) else let __assign_138 = let __nullable_int_141 = let __string_receiver_139 = (self : exprlexer_t).s in let __string_argument_0_140 = j in HxString.charCodeAt __string_receiver_139 __string_argument_0_140 in if __nullable_int_141 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_141 in (
-            tempLeft1 := __assign_138;
-            __assign_138
+          ignore (if j >= (let __string_receiver_196 = (self : exprlexer_t).s in HxString.length __string_receiver_196) then let __assign_197 = -1 in (
+            tempLeft1 := __assign_197;
+            __assign_197
+          ) else let __assign_198 = let __nullable_int_201 = let __string_receiver_199 = (self : exprlexer_t).s in let __string_argument_0_200 = j in HxString.charCodeAt __string_receiver_199 __string_argument_0_200 in if __nullable_int_201 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_201 in (
+            tempLeft1 := __assign_198;
+            __assign_198
           ));
           if !tempLeft1 = 38 then (
-            ignore (let __place_receiver_142 = self in let __place_old_143 = (__place_receiver_142 : exprlexer_t).i in let __place_rhs_144 = 2 in let __place_new_145 = HxInt.add __place_old_143 __place_rhs_144 in (
-              (__place_receiver_142 : exprlexer_t).i <- __place_new_145;
-              __place_new_145
+            ignore (let __place_receiver_202 = self in let __place_old_203 = (__place_receiver_202 : exprlexer_t).i in let __place_rhs_204 = 2 in let __place_new_205 = HxInt.add __place_old_203 __place_rhs_204 in (
+              (__place_receiver_202 : exprlexer_t).i <- __place_new_205;
+              __place_new_205
             ));
-            let __assign_146 = Obj.magic TAnd in (
-              tempResult := __assign_146;
-              __assign_146
+            let __assign_206 = Obj.magic TAnd in (
+              tempResult := __assign_206;
+              __assign_206
             )
           ) else (
-            ignore (let __place_receiver_147 = self in let __place_old_148 = (__place_receiver_147 : exprlexer_t).i in let __place_new_149 = HxInt.add __place_old_148 1 in (
-              (__place_receiver_147 : exprlexer_t).i <- __place_new_149;
-              __place_old_148
+            ignore (let __place_receiver_207 = self in let __place_old_208 = (__place_receiver_207 : exprlexer_t).i in let __place_new_209 = HxInt.add __place_old_208 1 in (
+              (__place_receiver_207 : exprlexer_t).i <- __place_new_209;
+              __place_old_208
             ));
-            let __assign_150 = Obj.magic TEof in (
-              tempResult := __assign_150;
-              __assign_150
+            let __assign_210 = Obj.magic TEof in (
+              tempResult := __assign_210;
+              __assign_210
             )
           )
         )
         | 34 | 39 -> let tempNumber1 = ref (0 : int) in let off = 0 in let j = HxInt.add ((self : exprlexer_t).i) off in (
-          ignore (if j >= (let __string_receiver_151 = (self : exprlexer_t).s in HxString.length __string_receiver_151) then let __assign_152 = -1 in (
-            tempNumber1 := __assign_152;
-            __assign_152
-          ) else let __assign_153 = let __nullable_int_156 = let __string_receiver_154 = (self : exprlexer_t).s in let __string_argument_0_155 = j in HxString.charCodeAt __string_receiver_154 __string_argument_0_155 in if __nullable_int_156 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_156 in (
-            tempNumber1 := __assign_153;
-            __assign_153
+          ignore (if j >= (let __string_receiver_211 = (self : exprlexer_t).s in HxString.length __string_receiver_211) then let __assign_212 = -1 in (
+            tempNumber1 := __assign_212;
+            __assign_212
+          ) else let __assign_213 = let __nullable_int_216 = let __string_receiver_214 = (self : exprlexer_t).s in let __string_argument_0_215 = j in HxString.charCodeAt __string_receiver_214 __string_argument_0_215 in if __nullable_int_216 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_216 in (
+            tempNumber1 := __assign_213;
+            __assign_213
           ));
-          let q = !tempNumber1 in let __assign_157 = Obj.magic (let __enum_arg_160 = (let __call_receiver_158 = self in let __call_arg_0_159 = q in exprlexer_readString __call_receiver_158 __call_arg_0_159 : string) in TString (Stdlib.Sys.opaque_identity __enum_arg_160)) in (
-            tempResult := __assign_157;
-            __assign_157
+          let q = !tempNumber1 in let __assign_217 = Obj.magic (let __enum_arg_220 = (let __call_receiver_218 = self in let __call_arg_0_219 = q in exprlexer_readString __call_receiver_218 __call_arg_0_219 : string) in TString (Stdlib.Sys.opaque_identity __enum_arg_220)) in (
+            tempResult := __assign_217;
+            __assign_217
           )
         )
         | 40 -> (
-          ignore (let __place_receiver_161 = self in let __place_old_162 = (__place_receiver_161 : exprlexer_t).i in let __place_new_163 = HxInt.add __place_old_162 1 in (
-            (__place_receiver_161 : exprlexer_t).i <- __place_new_163;
-            __place_old_162
+          ignore (let __place_receiver_221 = self in let __place_old_222 = (__place_receiver_221 : exprlexer_t).i in let __place_new_223 = HxInt.add __place_old_222 1 in (
+            (__place_receiver_221 : exprlexer_t).i <- __place_new_223;
+            __place_old_222
           ));
-          let __assign_164 = Obj.magic TLParen in (
-            tempResult := __assign_164;
-            __assign_164
+          let __assign_224 = Obj.magic TLParen in (
+            tempResult := __assign_224;
+            __assign_224
           )
         )
         | 41 -> (
-          ignore (let __place_receiver_165 = self in let __place_old_166 = (__place_receiver_165 : exprlexer_t).i in let __place_new_167 = HxInt.add __place_old_166 1 in (
-            (__place_receiver_165 : exprlexer_t).i <- __place_new_167;
-            __place_old_166
+          ignore (let __place_receiver_225 = self in let __place_old_226 = (__place_receiver_225 : exprlexer_t).i in let __place_new_227 = HxInt.add __place_old_226 1 in (
+            (__place_receiver_225 : exprlexer_t).i <- __place_new_227;
+            __place_old_226
           ));
-          let __assign_168 = Obj.magic TRParen in (
-            tempResult := __assign_168;
-            __assign_168
+          let __assign_228 = Obj.magic TRParen in (
+            tempResult := __assign_228;
+            __assign_228
           )
         )
-        | 61 -> let tempLeft2 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
-          ignore (if j >= (let __string_receiver_169 = (self : exprlexer_t).s in HxString.length __string_receiver_169) then let __assign_170 = -1 in (
-            tempLeft2 := __assign_170;
-            __assign_170
-          ) else let __assign_171 = let __nullable_int_174 = let __string_receiver_172 = (self : exprlexer_t).s in let __string_argument_0_173 = j in HxString.charCodeAt __string_receiver_172 __string_argument_0_173 in if __nullable_int_174 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_174 in (
-            tempLeft2 := __assign_171;
-            __assign_171
+        | 60 -> let tempLeft2 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
+          ignore (if j >= (let __string_receiver_229 = (self : exprlexer_t).s in HxString.length __string_receiver_229) then let __assign_230 = -1 in (
+            tempLeft2 := __assign_230;
+            __assign_230
+          ) else let __assign_231 = let __nullable_int_234 = let __string_receiver_232 = (self : exprlexer_t).s in let __string_argument_0_233 = j in HxString.charCodeAt __string_receiver_232 __string_argument_0_233 in if __nullable_int_234 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_234 in (
+            tempLeft2 := __assign_231;
+            __assign_231
           ));
           if !tempLeft2 = 61 then (
-            ignore (let __place_receiver_175 = self in let __place_old_176 = (__place_receiver_175 : exprlexer_t).i in let __place_rhs_177 = 2 in let __place_new_178 = HxInt.add __place_old_176 __place_rhs_177 in (
-              (__place_receiver_175 : exprlexer_t).i <- __place_new_178;
-              __place_new_178
+            ignore (let __place_receiver_235 = self in let __place_old_236 = (__place_receiver_235 : exprlexer_t).i in let __place_rhs_237 = 2 in let __place_new_238 = HxInt.add __place_old_236 __place_rhs_237 in (
+              (__place_receiver_235 : exprlexer_t).i <- __place_new_238;
+              __place_new_238
             ));
-            let __assign_179 = Obj.magic TEq in (
-              tempResult := __assign_179;
-              __assign_179
+            let __assign_239 = Obj.magic TLte in (
+              tempResult := __assign_239;
+              __assign_239
             )
           ) else (
-            ignore (let __place_receiver_180 = self in let __place_old_181 = (__place_receiver_180 : exprlexer_t).i in let __place_new_182 = HxInt.add __place_old_181 1 in (
-              (__place_receiver_180 : exprlexer_t).i <- __place_new_182;
-              __place_old_181
+            ignore (let __place_receiver_240 = self in let __place_old_241 = (__place_receiver_240 : exprlexer_t).i in let __place_new_242 = HxInt.add __place_old_241 1 in (
+              (__place_receiver_240 : exprlexer_t).i <- __place_new_242;
+              __place_old_241
             ));
-            let __assign_183 = Obj.magic TEof in (
-              tempResult := __assign_183;
-              __assign_183
+            let __assign_243 = Obj.magic TLt in (
+              tempResult := __assign_243;
+              __assign_243
             )
           )
         )
-        | 124 -> let tempLeft3 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
-          ignore (if j >= (let __string_receiver_184 = (self : exprlexer_t).s in HxString.length __string_receiver_184) then let __assign_185 = -1 in (
-            tempLeft3 := __assign_185;
-            __assign_185
-          ) else let __assign_186 = let __nullable_int_189 = let __string_receiver_187 = (self : exprlexer_t).s in let __string_argument_0_188 = j in HxString.charCodeAt __string_receiver_187 __string_argument_0_188 in if __nullable_int_189 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_189 in (
-            tempLeft3 := __assign_186;
-            __assign_186
+        | 61 -> let tempLeft3 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
+          ignore (if j >= (let __string_receiver_244 = (self : exprlexer_t).s in HxString.length __string_receiver_244) then let __assign_245 = -1 in (
+            tempLeft3 := __assign_245;
+            __assign_245
+          ) else let __assign_246 = let __nullable_int_249 = let __string_receiver_247 = (self : exprlexer_t).s in let __string_argument_0_248 = j in HxString.charCodeAt __string_receiver_247 __string_argument_0_248 in if __nullable_int_249 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_249 in (
+            tempLeft3 := __assign_246;
+            __assign_246
           ));
-          if !tempLeft3 = 124 then (
-            ignore (let __place_receiver_190 = self in let __place_old_191 = (__place_receiver_190 : exprlexer_t).i in let __place_rhs_192 = 2 in let __place_new_193 = HxInt.add __place_old_191 __place_rhs_192 in (
-              (__place_receiver_190 : exprlexer_t).i <- __place_new_193;
-              __place_new_193
+          if !tempLeft3 = 61 then (
+            ignore (let __place_receiver_250 = self in let __place_old_251 = (__place_receiver_250 : exprlexer_t).i in let __place_rhs_252 = 2 in let __place_new_253 = HxInt.add __place_old_251 __place_rhs_252 in (
+              (__place_receiver_250 : exprlexer_t).i <- __place_new_253;
+              __place_new_253
             ));
-            let __assign_194 = Obj.magic TOr in (
-              tempResult := __assign_194;
-              __assign_194
+            let __assign_254 = Obj.magic TEq in (
+              tempResult := __assign_254;
+              __assign_254
             )
           ) else (
-            ignore (let __place_receiver_195 = self in let __place_old_196 = (__place_receiver_195 : exprlexer_t).i in let __place_new_197 = HxInt.add __place_old_196 1 in (
-              (__place_receiver_195 : exprlexer_t).i <- __place_new_197;
-              __place_old_196
+            ignore (let __place_receiver_255 = self in let __place_old_256 = (__place_receiver_255 : exprlexer_t).i in let __place_new_257 = HxInt.add __place_old_256 1 in (
+              (__place_receiver_255 : exprlexer_t).i <- __place_new_257;
+              __place_old_256
             ));
-            let __assign_198 = Obj.magic TEof in (
-              tempResult := __assign_198;
-              __assign_198
+            let __assign_258 = Obj.magic TEof in (
+              tempResult := __assign_258;
+              __assign_258
             )
           )
         )
-        | _ -> let c = _g in if c >= 65 && c <= 90 || c >= 97 && c <= 122 || c = 95 then let __assign_114 = Obj.magic (let __enum_arg_116 = (let __call_receiver_115 = self in exprlexer_readIdent __call_receiver_115 () : string) in TIdent (Stdlib.Sys.opaque_identity __enum_arg_116)) in (
-          tempResult := __assign_114;
-          __assign_114
+        | 62 -> let tempLeft4 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
+          ignore (if j >= (let __string_receiver_259 = (self : exprlexer_t).s in HxString.length __string_receiver_259) then let __assign_260 = -1 in (
+            tempLeft4 := __assign_260;
+            __assign_260
+          ) else let __assign_261 = let __nullable_int_264 = let __string_receiver_262 = (self : exprlexer_t).s in let __string_argument_0_263 = j in HxString.charCodeAt __string_receiver_262 __string_argument_0_263 in if __nullable_int_264 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_264 in (
+            tempLeft4 := __assign_261;
+            __assign_261
+          ));
+          if !tempLeft4 = 61 then (
+            ignore (let __place_receiver_265 = self in let __place_old_266 = (__place_receiver_265 : exprlexer_t).i in let __place_rhs_267 = 2 in let __place_new_268 = HxInt.add __place_old_266 __place_rhs_267 in (
+              (__place_receiver_265 : exprlexer_t).i <- __place_new_268;
+              __place_new_268
+            ));
+            let __assign_269 = Obj.magic TGte in (
+              tempResult := __assign_269;
+              __assign_269
+            )
+          ) else (
+            ignore (let __place_receiver_270 = self in let __place_old_271 = (__place_receiver_270 : exprlexer_t).i in let __place_new_272 = HxInt.add __place_old_271 1 in (
+              (__place_receiver_270 : exprlexer_t).i <- __place_new_272;
+              __place_old_271
+            ));
+            let __assign_273 = Obj.magic TGt in (
+              tempResult := __assign_273;
+              __assign_273
+            )
+          )
+        )
+        | 124 -> let tempLeft5 = ref (0 : int) in let j = HxInt.add ((self : exprlexer_t).i) 1 in (
+          ignore (if j >= (let __string_receiver_274 = (self : exprlexer_t).s in HxString.length __string_receiver_274) then let __assign_275 = -1 in (
+            tempLeft5 := __assign_275;
+            __assign_275
+          ) else let __assign_276 = let __nullable_int_279 = let __string_receiver_277 = (self : exprlexer_t).s in let __string_argument_0_278 = j in HxString.charCodeAt __string_receiver_277 __string_argument_0_278 in if __nullable_int_279 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_279 in (
+            tempLeft5 := __assign_276;
+            __assign_276
+          ));
+          if !tempLeft5 = 124 then (
+            ignore (let __place_receiver_280 = self in let __place_old_281 = (__place_receiver_280 : exprlexer_t).i in let __place_rhs_282 = 2 in let __place_new_283 = HxInt.add __place_old_281 __place_rhs_282 in (
+              (__place_receiver_280 : exprlexer_t).i <- __place_new_283;
+              __place_new_283
+            ));
+            let __assign_284 = Obj.magic TOr in (
+              tempResult := __assign_284;
+              __assign_284
+            )
+          ) else (
+            ignore (let __place_receiver_285 = self in let __place_old_286 = (__place_receiver_285 : exprlexer_t).i in let __place_new_287 = HxInt.add __place_old_286 1 in (
+              (__place_receiver_285 : exprlexer_t).i <- __place_new_287;
+              __place_old_286
+            ));
+            let __assign_288 = Obj.magic TEof in (
+              tempResult := __assign_288;
+              __assign_288
+            )
+          )
+        )
+        | _ -> let c = _g in if c >= 48 && c <= 57 then let __assign_171 = Obj.magic (let __enum_arg_173 = (let __call_receiver_172 = self in exprlexer_readNumber __call_receiver_172 () : string) in TNumber (Stdlib.Sys.opaque_identity __enum_arg_173)) in (
+          tempResult := __assign_171;
+          __assign_171
+        ) else let c2 = _g in if c2 >= 65 && c2 <= 90 || c2 >= 97 && c2 <= 122 || c2 = 95 then let __assign_174 = Obj.magic (let __enum_arg_176 = (let __call_receiver_175 = self in exprlexer_readIdent __call_receiver_175 () : string) in TIdent (Stdlib.Sys.opaque_identity __enum_arg_176)) in (
+          tempResult := __assign_174;
+          __assign_174
         ) else (
-          ignore (let __place_receiver_117 = self in let __place_old_118 = (__place_receiver_117 : exprlexer_t).i in let __place_new_119 = HxInt.add __place_old_118 1 in (
-            (__place_receiver_117 : exprlexer_t).i <- __place_new_119;
-            __place_old_118
+          ignore (let __place_receiver_177 = self in let __place_old_178 = (__place_receiver_177 : exprlexer_t).i in let __place_new_179 = HxInt.add __place_old_178 1 in (
+            (__place_receiver_177 : exprlexer_t).i <- __place_new_179;
+            __place_old_178
           ));
-          let __assign_120 = Obj.magic (exprlexer_next (Obj.magic self) ()) in (
-            tempResult := __assign_120;
-            __assign_120
+          let __assign_180 = Obj.magic (exprlexer_next (Obj.magic self) ()) in (
+            tempResult := __assign_180;
+            __assign_180
           )
         )
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_199 -> (Obj.obj __ret_199 : token) : token)
+  | HxRuntime.Hx_return __ret_289 -> (Obj.obj __ret_289 : token) : token)
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: _HxConditionalCompilation.ExprParser *)
@@ -440,65 +592,150 @@ let exprparser_bump = fun self () -> ignore (ignore (let __assign_11 = Obj.magic
   __assign_11
 )))
 
-let exprparser_parseStringLit = fun self () -> let tempResult = ref (HxString.hx_null_string : string) in (
+let exprparser_parseComparisonRhs = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (let _g = Obj.magic ((Obj.magic self : exprparser_t).cur) in match _g with
     | TIdent _p0 -> let _g2 = (_p0 : string) in let s = (_g2 : string) in (
-      ignore (let __assign_81 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
-        (Obj.magic self : exprparser_t).cur <- __assign_81;
-        __assign_81
+      ignore (let __assign_112 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+        (Obj.magic self : exprparser_t).cur <- __assign_112;
+        __assign_112
       ));
-      let __assign_82 = (s : string) in (
-        tempResult := __assign_82;
-        __assign_82
+      let __assign_113 = Obj.magic (let __anonymous_value_114 = HxAnon.create () in (
+        let __anonymous_field_value_115 = s in ignore (HxAnon.set __anonymous_value_114 "value" (Obj.repr __anonymous_field_value_115));
+        let __anonymous_field_value_116 = false in ignore (HxAnon.set __anonymous_value_114 "isNumber" (HxRuntime.box_bool __anonymous_field_value_116));
+        __anonymous_value_114
+      )) in (
+        tempResult := __assign_113;
+        __assign_113
       )
     )
     | TString _p0 -> let _g2 = (_p0 : string) in let s = (_g2 : string) in (
-      ignore (let __assign_83 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
-        (Obj.magic self : exprparser_t).cur <- __assign_83;
-        __assign_83
+      ignore (let __assign_117 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+        (Obj.magic self : exprparser_t).cur <- __assign_117;
+        __assign_117
       ));
-      let __assign_84 = (s : string) in (
-        tempResult := __assign_84;
-        __assign_84
+      let __assign_118 = Obj.magic (let __anonymous_value_119 = HxAnon.create () in (
+        let __anonymous_field_value_120 = s in ignore (HxAnon.set __anonymous_value_119 "value" (Obj.repr __anonymous_field_value_120));
+        let __anonymous_field_value_121 = false in ignore (HxAnon.set __anonymous_value_119 "isNumber" (HxRuntime.box_bool __anonymous_field_value_121));
+        __anonymous_value_119
+      )) in (
+        tempResult := __assign_118;
+        __assign_118
       )
     )
-    | _ -> let __assign_80 = ("" : string) in (
-      tempResult := __assign_80;
-      __assign_80
+    | TNumber _p0 -> let _g2 = (_p0 : string) in let n = (_g2 : string) in (
+      ignore (let __assign_122 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+        (Obj.magic self : exprparser_t).cur <- __assign_122;
+        __assign_122
+      ));
+      let __assign_123 = Obj.magic (let __anonymous_value_124 = HxAnon.create () in (
+        let __anonymous_field_value_125 = n in ignore (HxAnon.set __anonymous_value_124 "value" (Obj.repr __anonymous_field_value_125));
+        let __anonymous_field_value_126 = true in ignore (HxAnon.set __anonymous_value_124 "isNumber" (HxRuntime.box_bool __anonymous_field_value_126));
+        __anonymous_value_124
+      )) in (
+        tempResult := __assign_123;
+        __assign_123
+      )
+    )
+    | _ -> let __assign_108 = Obj.magic (let __anonymous_value_109 = HxAnon.create () in (
+      let __anonymous_field_value_110 = "" in ignore (HxAnon.set __anonymous_value_109 "value" (Obj.repr __anonymous_field_value_110));
+      let __anonymous_field_value_111 = false in ignore (HxAnon.set __anonymous_value_109 "isNumber" (HxRuntime.box_bool __anonymous_field_value_111));
+      __anonymous_value_109
+    )) in (
+      tempResult := __assign_108;
+      __assign_108
     ));
-  !tempResult
+  Obj.magic (!tempResult)
 )
 
 let exprparser_definedValue = fun self (name : string) -> (try (
-  ignore (if name == HxString.hx_null_string || (let __string_receiver_85 = name in HxString.length __string_receiver_85) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  ignore (if name == HxString.hx_null_string || (let __string_receiver_127 = name in HxString.length __string_receiver_127) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
   let access = CompilerConditionalDefineAccess.Value in (
-    ignore (if (Obj.magic self : exprparser_t).skipDepth > 0 || (let __map_eq_left_86 = (Obj.magic self : exprparser_t).observedAccessByName in let __map_eq_right_87 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_86 == Obj.repr __map_eq_right_87) || name == HxString.hx_null_string || (let __string_receiver_88 = name in HxString.length __string_receiver_88) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in let tempMaybeCompilerConditionalDefineAccess = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr (HxMap.get_string (Obj.magic _this) (name : string))))) in let previous = tempMaybeCompilerConditionalDefineAccess in if previous == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_89 = access in let __enum_eq_right_90 = CompilerConditionalDefineAccess.Value in HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_left_89) == HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_right_90)) then ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in HxMap.set_string (Obj.magic _this) (name : string) (Obj.magic (HxEnum.box_if_needed "CompilerConditionalDefineAccess" (Obj.repr (Obj.magic access))))) else ()));
+    ignore (if (Obj.magic self : exprparser_t).skipDepth > 0 || (let __map_eq_left_128 = (Obj.magic self : exprparser_t).observedAccessByName in let __map_eq_right_129 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_128 == Obj.repr __map_eq_right_129) || name == HxString.hx_null_string || (let __string_receiver_130 = name in HxString.length __string_receiver_130) = 0 then ignore (Obj.magic (HxRuntime.hx_null)) else ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in let tempMaybeCompilerConditionalDefineAccess = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr (HxMap.get_string (Obj.magic _this) (name : string))))) in let previous = tempMaybeCompilerConditionalDefineAccess in if previous == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_131 = access in let __enum_eq_right_132 = CompilerConditionalDefineAccess.Value in HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_left_131) == HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_right_132)) then ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in HxMap.set_string (Obj.magic _this) (name : string) (Obj.magic (HxEnum.box_if_needed "CompilerConditionalDefineAccess" (Obj.repr (Obj.magic access))))) else ()));
     let tempResult = ref (HxString.hx_null_string : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempBool = HxMap.exists_string (Obj.magic _this) (name : string) in (
-      ignore (if tempBool then let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let __assign_91 = (HxMap.get_string (Obj.magic _this) (name : string) : string) in (
-        tempResult := __assign_91;
-        __assign_91
-      ) else let __assign_92 = ("" : string) in (
-        tempResult := __assign_92;
-        __assign_92
+      ignore (if tempBool then let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let __assign_133 = (HxMap.get_string (Obj.magic _this) (name : string) : string) in (
+        tempResult := __assign_133;
+        __assign_133
+      ) else let __assign_134 = ("" : string) in (
+        tempResult := __assign_134;
+        __assign_134
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_93 -> (Obj.obj __ret_93 : string) : string)
+  | HxRuntime.Hx_return __ret_135 -> (Obj.obj __ret_135 : string) : string)
+
+let exprparser_observe = fun self (name : string) (access : CompilerConditionalDefineAccess.compilerconditionaldefineaccess) -> ignore (ignore (try ignore ((
+  ignore (if (Obj.magic self : exprparser_t).skipDepth > 0 || (let __map_eq_left_136 = (Obj.magic self : exprparser_t).observedAccessByName in let __map_eq_right_137 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_136 == Obj.repr __map_eq_right_137) || name == HxString.hx_null_string || (let __string_receiver_138 = name in HxString.length __string_receiver_138) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in let tempMaybeCompilerConditionalDefineAccess = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr (HxMap.get_string (Obj.magic _this) (name : string))))) in let previous = tempMaybeCompilerConditionalDefineAccess in if previous == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_139 = access in let __enum_eq_right_140 = CompilerConditionalDefineAccess.Value in HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_left_139) == HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_right_140)) then ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in HxMap.set_string (Obj.magic _this) (name : string) (Obj.magic (HxEnum.box_if_needed "CompilerConditionalDefineAccess" (Obj.repr (Obj.magic access))))) else ()
+)) with
+  | HxRuntime.Hx_return_void -> ()))
+
+let exprparser_isNumericText = fun (s : string) -> (try (
+  ignore (if s == HxString.hx_null_string || (let __string_receiver_142 = s in HxString.length __string_receiver_142) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let dots = ref 0 in let digits = ref 0 in let _g = ref 0 in let _g1 = let __string_receiver_143 = s in HxString.length __string_receiver_143 in (
+    ignore (while !_g < _g1 do ignore (let idx = let __old_144 = !_g in let __new_145 = HxInt.add __old_144 1 in (
+      ignore (_g := __new_145);
+      __old_144
+    ) in let c = let __string_receiver_146 = s in let __string_argument_0_147 = idx in HxString.charCodeAt __string_receiver_146 __string_argument_0_147 in if (let __nullable_148 = c in let __nullable_149 = 48 in if __nullable_148 == HxRuntime.hx_null then false else Obj.obj __nullable_148 >= __nullable_149) && (let __nullable_150 = c in let __nullable_151 = 57 in if __nullable_150 == HxRuntime.hx_null then false else Obj.obj __nullable_150 <= __nullable_151) then ignore (let __old_152 = !digits in let __new_153 = HxInt.add __old_152 1 in (
+      ignore (digits := __new_153);
+      __old_152
+    )) else ignore (if (let __nullable_154 = c in if __nullable_154 == HxRuntime.hx_null then false else Obj.obj __nullable_154 = 46) && !dots = 0 then ignore (let __old_155 = !dots in let __new_156 = HxInt.add __old_155 1 in (
+      ignore (dots := __new_156);
+      __old_155
+    )) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)))) done);
+    !digits > 0
+  )
+) with
+  | HxRuntime.Hx_return __ret_157 -> (Obj.obj __ret_157 : bool) : bool)
+
+let exprparser_compareValues = fun (left : string) (right : string) (rhsIsNumber : bool) -> (try (
+  ignore (if rhsIsNumber && (let __call_arg_0_158 = left in exprparser_isNumericText __call_arg_0_158) && (let __call_arg_0_159 = right in exprparser_isNumericText __call_arg_0_159) then let a = Std.parseFloat (left : string) in let b = Std.parseFloat (right : string) in let tempResult = ref (0 : int) in (
+    ignore (if a < b then let __assign_160 = -1 in (
+      tempResult := __assign_160;
+      __assign_160
+    ) else if a > b then let __assign_161 = 1 in (
+      tempResult := __assign_161;
+      __assign_161
+    ) else let __assign_162 = 0 in (
+      tempResult := __assign_162;
+      __assign_162
+    ));
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
+  ) else ());
+  let tempResult1 = ref (0 : int) in (
+    ignore (if left < right then let __assign_163 = -1 in (
+      tempResult1 := __assign_163;
+      __assign_163
+    ) else if left > right then let __assign_164 = 1 in (
+      tempResult1 := __assign_164;
+      __assign_164
+    ) else let __assign_165 = 0 in (
+      tempResult1 := __assign_165;
+      __assign_165
+    ));
+    !tempResult1
+  )
+) with
+  | HxRuntime.Hx_return __ret_166 -> (Obj.obj __ret_166 : int) : int)
 
 let exprparser_parseIdentTail = fun self (name : string) -> (try let tempShortCircuit = ref (false : bool) in (
   ignore (if let __string_eq_left_44 = name in let __string_eq_right_45 = "defined" in HxString.equals __string_eq_left_44 __string_eq_right_45 then let _g = Obj.magic ((Obj.magic self : exprparser_t).cur) in if (match _g with
     | TIdent _ -> 0
     | TString _ -> 1
-    | TNot -> 2
-    | TAnd -> 3
-    | TOr -> 4
-    | TLParen -> 5
-    | TRParen -> 6
-    | TEq -> 7
-    | TNeq -> 8
-    | TEof -> 9) = 5 then let __assign_46 = true in (
+    | TNumber _ -> 2
+    | TNot -> 3
+    | TAnd -> 4
+    | TOr -> 5
+    | TLParen -> 6
+    | TRParen -> 7
+    | TEq -> 8
+    | TNeq -> 9
+    | TLt -> 10
+    | TLte -> 11
+    | TGt -> 12
+    | TGte -> 13
+    | TEof -> 14) = 6 then let __assign_46 = true in (
     tempShortCircuit := __assign_46;
     __assign_46
   ) else let __assign_47 = false in (
@@ -540,14 +777,19 @@ let exprparser_parseIdentTail = fun self (name : string) -> (try let tempShortCi
         ignore (if (match _g with
           | TIdent _ -> 0
           | TString _ -> 1
-          | TNot -> 2
-          | TAnd -> 3
-          | TOr -> 4
-          | TLParen -> 5
-          | TRParen -> 6
-          | TEq -> 7
-          | TNeq -> 8
-          | TEof -> 9) = 6 then let __assign_54 = true in (
+          | TNumber _ -> 2
+          | TNot -> 3
+          | TAnd -> 4
+          | TOr -> 5
+          | TLParen -> 6
+          | TRParen -> 7
+          | TEq -> 8
+          | TNeq -> 9
+          | TLt -> 10
+          | TLte -> 11
+          | TGt -> 12
+          | TGte -> 13
+          | TEof -> 14) = 7 then let __assign_54 = true in (
           tempBool := __assign_54;
           __assign_54
         ) else let __assign_55 = false in (
@@ -581,19 +823,59 @@ let exprparser_parseIdentTail = fun self (name : string) -> (try let tempShortCi
           (Obj.magic self : exprparser_t).cur <- __assign_71;
           __assign_71
         ));
-        let lit = (exprparser_parseStringLit (Obj.magic self) () : string) in let __assign_72 = let __string_eq_left_73 = exprparser_definedValue (Obj.magic self) (name : string) in let __string_eq_right_74 = lit in HxString.equals __string_eq_left_73 __string_eq_right_74 in (
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempLeft = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_72 = tempLeft && (let __call_arg_0_73 = value in let __call_arg_1_74 = let __structural_receiver_75 = lit in Obj.obj (HxAnon.get __structural_receiver_75 "value") in let __call_arg_2_76 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_73 __call_arg_1_74 __call_arg_2_76) = 0 in (
           tempResult := __assign_72;
           __assign_72
         )
       )
       | TNeq -> (
-        ignore (let __assign_75 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
-          (Obj.magic self : exprparser_t).cur <- __assign_75;
-          __assign_75
+        ignore (let __assign_77 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+          (Obj.magic self : exprparser_t).cur <- __assign_77;
+          __assign_77
         ));
-        let lit = (exprparser_parseStringLit (Obj.magic self) () : string) in let __assign_76 = let __string_eq_left_77 = exprparser_definedValue (Obj.magic self) (name : string) in let __string_eq_right_78 = lit in not (HxString.equals __string_eq_left_77 __string_eq_right_78) in (
-          tempResult := __assign_76;
-          __assign_76
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempBool1 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_78 = not (tempBool1) || (let __call_arg_0_79 = value in let __call_arg_1_80 = let __structural_receiver_81 = lit in Obj.obj (HxAnon.get __structural_receiver_81 "value") in let __call_arg_2_82 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_79 __call_arg_1_80 __call_arg_2_82) <> 0 in (
+          tempResult := __assign_78;
+          __assign_78
+        )
+      )
+      | TLt -> (
+        ignore (let __assign_83 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+          (Obj.magic self : exprparser_t).cur <- __assign_83;
+          __assign_83
+        ));
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempLeft1 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_84 = tempLeft1 && (let __call_arg_0_85 = value in let __call_arg_1_86 = let __structural_receiver_87 = lit in Obj.obj (HxAnon.get __structural_receiver_87 "value") in let __call_arg_2_88 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_85 __call_arg_1_86 __call_arg_2_88) < 0 in (
+          tempResult := __assign_84;
+          __assign_84
+        )
+      )
+      | TLte -> (
+        ignore (let __assign_89 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+          (Obj.magic self : exprparser_t).cur <- __assign_89;
+          __assign_89
+        ));
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempLeft2 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_90 = tempLeft2 && (let __call_arg_0_91 = value in let __call_arg_1_92 = let __structural_receiver_93 = lit in Obj.obj (HxAnon.get __structural_receiver_93 "value") in let __call_arg_2_94 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_91 __call_arg_1_92 __call_arg_2_94) <= 0 in (
+          tempResult := __assign_90;
+          __assign_90
+        )
+      )
+      | TGt -> (
+        ignore (let __assign_95 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+          (Obj.magic self : exprparser_t).cur <- __assign_95;
+          __assign_95
+        ));
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempLeft3 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_96 = tempLeft3 && (let __call_arg_0_97 = value in let __call_arg_1_98 = let __structural_receiver_99 = lit in Obj.obj (HxAnon.get __structural_receiver_99 "value") in let __call_arg_2_100 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_97 __call_arg_1_98 __call_arg_2_100) > 0 in (
+          tempResult := __assign_96;
+          __assign_96
+        )
+      )
+      | TGte -> (
+        ignore (let __assign_101 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
+          (Obj.magic self : exprparser_t).cur <- __assign_101;
+          __assign_101
+        ));
+        let lit = exprparser_parseComparisonRhs (Obj.magic self) () in let value = (exprparser_definedValue (Obj.magic self) (name : string) : string) in let _this = Obj.magic ((Obj.magic self : exprparser_t).defines) in let tempLeft4 = HxMap.exists_string (Obj.magic _this) (name : string) in let __assign_102 = tempLeft4 && (let __call_arg_0_103 = value in let __call_arg_1_104 = let __structural_receiver_105 = lit in Obj.obj (HxAnon.get __structural_receiver_105 "value") in let __call_arg_2_106 = HxRuntime.unbox_bool_or_obj (HxAnon.get lit "isNumber") in exprparser_compareValues __call_arg_0_103 __call_arg_1_104 __call_arg_2_106) >= 0 in (
+          tempResult := __assign_102;
+          __assign_102
         )
       )
       | _ -> let access = CompilerConditionalDefineAccess.Presence in (
@@ -606,20 +888,25 @@ let exprparser_parseIdentTail = fun self (name : string) -> (try let tempShortCi
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_79 -> (Obj.obj __ret_79 : bool) : bool)
+  | HxRuntime.Hx_return __ret_107 -> (Obj.obj __ret_107 : bool) : bool)
 
 let rec exprparser_parseOr = fun self () -> (try let left = ref (exprparser_parseAnd (Obj.magic self) ()) in let rec __while_loop_20 = fun () -> (
   ignore (let _g = Obj.magic ((Obj.magic self : exprparser_t).cur) in if (match _g with
     | TIdent _ -> 0
     | TString _ -> 1
-    | TNot -> 2
-    | TAnd -> 3
-    | TOr -> 4
-    | TLParen -> 5
-    | TRParen -> 6
-    | TEq -> 7
-    | TNeq -> 8
-    | TEof -> 9) = 4 then ignore ((
+    | TNumber _ -> 2
+    | TNot -> 3
+    | TAnd -> 4
+    | TOr -> 5
+    | TLParen -> 6
+    | TRParen -> 7
+    | TEq -> 8
+    | TNeq -> 9
+    | TLt -> 10
+    | TLte -> 11
+    | TGt -> 12
+    | TGte -> 13
+    | TEof -> 14) = 5 then ignore ((
     ignore (let __assign_12 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
       (Obj.magic self : exprparser_t).cur <- __assign_12;
       __assign_12
@@ -646,14 +933,19 @@ and exprparser_parseAnd = fun self () -> (try let left = ref (exprparser_parseUn
   ignore (let _g = Obj.magic ((Obj.magic self : exprparser_t).cur) in if (match _g with
     | TIdent _ -> 0
     | TString _ -> 1
-    | TNot -> 2
-    | TAnd -> 3
-    | TOr -> 4
-    | TLParen -> 5
-    | TRParen -> 6
-    | TEq -> 7
-    | TNeq -> 8
-    | TEof -> 9) = 3 then ignore ((
+    | TNumber _ -> 2
+    | TNot -> 3
+    | TAnd -> 4
+    | TOr -> 5
+    | TLParen -> 6
+    | TRParen -> 7
+    | TEq -> 8
+    | TNeq -> 9
+    | TLt -> 10
+    | TLte -> 11
+    | TGt -> 12
+    | TGte -> 13
+    | TEof -> 14) = 4 then ignore ((
     ignore (let __assign_22 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
       (Obj.magic self : exprparser_t).cur <- __assign_22;
       __assign_22
@@ -680,14 +972,19 @@ and exprparser_parseUnary = fun self () -> let tempResult = ref (false : bool) i
   ignore (let _g = Obj.magic ((Obj.magic self : exprparser_t).cur) in if (match _g with
     | TIdent _ -> 0
     | TString _ -> 1
-    | TNot -> 2
-    | TAnd -> 3
-    | TOr -> 4
-    | TLParen -> 5
-    | TRParen -> 6
-    | TEq -> 7
-    | TNeq -> 8
-    | TEof -> 9) = 2 then (
+    | TNumber _ -> 2
+    | TNot -> 3
+    | TAnd -> 4
+    | TOr -> 5
+    | TLParen -> 6
+    | TRParen -> 7
+    | TEq -> 8
+    | TNeq -> 9
+    | TLt -> 10
+    | TLte -> 11
+    | TGt -> 12
+    | TGte -> 13
+    | TEof -> 14) = 3 then (
     ignore (let __assign_32 = Obj.magic (exprlexer_next (Obj.magic ((Obj.magic self : exprparser_t).lex)) ()) in (
       (Obj.magic self : exprparser_t).cur <- __assign_32;
       __assign_32
@@ -723,14 +1020,19 @@ and exprparser_parsePrimary = fun self () -> let tempResult = ref (false : bool)
         ignore (if (match _g2 with
           | TIdent _ -> 0
           | TString _ -> 1
-          | TNot -> 2
-          | TAnd -> 3
-          | TOr -> 4
-          | TLParen -> 5
-          | TRParen -> 6
-          | TEq -> 7
-          | TNeq -> 8
-          | TEof -> 9) = 6 then let __assign_40 = true in (
+          | TNumber _ -> 2
+          | TNot -> 3
+          | TAnd -> 4
+          | TOr -> 5
+          | TLParen -> 6
+          | TRParen -> 7
+          | TEq -> 8
+          | TNeq -> 9
+          | TLt -> 10
+          | TLte -> 11
+          | TGt -> 12
+          | TGte -> 13
+          | TEof -> 14) = 7 then let __assign_40 = true in (
           tempBool := __assign_40;
           __assign_40
         ) else let __assign_41 = false in (
@@ -761,12 +1063,6 @@ and exprparser_parsePrimary = fun self () -> let tempResult = ref (false : bool)
 )
 
 let exprparser_parse = fun self () -> let v = exprparser_parseOr (Obj.magic self) () in v
-
-let exprparser_observe = fun self (name : string) (access : CompilerConditionalDefineAccess.compilerconditionaldefineaccess) -> ignore (ignore (try ignore ((
-  ignore (if (Obj.magic self : exprparser_t).skipDepth > 0 || (let __map_eq_left_94 = (Obj.magic self : exprparser_t).observedAccessByName in let __map_eq_right_95 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_94 == Obj.repr __map_eq_right_95) || name == HxString.hx_null_string || (let __string_receiver_96 = name in HxString.length __string_receiver_96) = 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in let tempMaybeCompilerConditionalDefineAccess = Obj.repr (Obj.obj (HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr (HxMap.get_string (Obj.magic _this) (name : string))))) in let previous = tempMaybeCompilerConditionalDefineAccess in if previous == Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_97 = access in let __enum_eq_right_98 = CompilerConditionalDefineAccess.Value in HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_left_97) == HxEnum.unbox_or_obj "CompilerConditionalDefineAccess" (Obj.repr __enum_eq_right_98)) then ignore (let _this = Obj.magic ((Obj.magic self : exprparser_t).observedAccessByName) in HxMap.set_string (Obj.magic _this) (name : string) (Obj.magic (HxEnum.box_if_needed "CompilerConditionalDefineAccess" (Obj.repr (Obj.magic access))))) else ()
-)) with
-  | HxRuntime.Hx_return_void -> ()))
 
 (* Generated by reflaxe.ocaml (WIP) *)
 (* Haxe type: HxConditionalCompilation *)
