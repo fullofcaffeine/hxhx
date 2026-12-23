@@ -54,7 +54,7 @@ let isFunctionBody = fun body -> let tempResult = ref (false : bool) in (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -210,7 +210,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -327,7 +327,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -431,7 +431,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -527,7 +527,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -625,7 +625,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -734,7 +734,7 @@ let rec renderEntries = fun entries target result indent scope services loop -> 
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -862,7 +862,7 @@ let renderFunction = fun body result scope services -> (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -952,7 +952,7 @@ let renderInitializer = fun projection destination indent services -> (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42

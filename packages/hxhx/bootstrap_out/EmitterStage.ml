@@ -870,7 +870,7 @@ let isRootSysReceiverExpr = fun e -> let tempResult = ref (false : bool) in (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -1760,7 +1760,7 @@ let tryExprToOcamlStage3StaticField = fun obj field staticImportByIdent currentP
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -1963,7 +1963,7 @@ let stage3MapLiteral = fun expr -> (try let tempBool = ref (false : bool) in (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -2168,7 +2168,7 @@ let rec stage3IsInt64Expr = fun expr tyByIdent -> let tempResult = ref (false : 
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -2224,7 +2224,7 @@ let rec stage3IsInt64Expr = fun expr tyByIdent -> let tempResult = ref (false : 
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -2578,7 +2578,7 @@ let rec stage3ExactExprType = fun expr -> (try (
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -2688,7 +2688,7 @@ let rec stage3ExactExprType = fun expr -> (try (
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -2868,7 +2868,7 @@ let exactConstructor = fun expr -> (try let tempShortCircuit = ref (false : bool
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -2935,7 +2935,7 @@ let exactConstructor = fun expr -> (try let tempShortCircuit = ref (false : bool
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -2992,7 +2992,7 @@ let exactConstructor = fun expr -> (try let tempShortCircuit = ref (false : bool
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -3099,7 +3099,7 @@ let intBitwise = fun expr -> (try let tempBool = ref (false : bool) in (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -3499,7 +3499,7 @@ let stage3IsUnknownNumericIdent = fun expr tyByIdent -> let tempResult = ref (fa
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -3603,7 +3603,7 @@ let rec stage3IsNullableIntExpr = fun expr -> let tempResult = ref (false : bool
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -3659,7 +3659,7 @@ let rec stage3IsNullableIntExpr = fun expr -> let tempResult = ref (false : bool
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -3799,7 +3799,7 @@ let isLocalCompoundValue = fun op target -> let tempShortCircuit = ref (false : 
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -3879,7 +3879,7 @@ let rec localCompoundValueType = fun expr -> let tempResult = ref (Obj.magic (Hx
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -3988,7 +3988,7 @@ let rec stage3IsStringExpr = fun expr tyByIdent -> (try let exact = Obj.magic (o
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -4044,7 +4044,7 @@ let rec stage3IsStringExpr = fun expr tyByIdent -> (try let exact = Obj.magic (o
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -4242,7 +4242,7 @@ let rec stage3IsDynamicMemberCall = fun expr tyByIdent callSigByCallee -> let te
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -4573,7 +4573,7 @@ let rec stage3CallArgumentType = fun expr tyByIdent callSigByCallee staticImport
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -4936,7 +4936,7 @@ let rec stage3IsIntExpr = fun expr tyByIdent -> (try (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -5223,7 +5223,7 @@ let rec stage3PromotesToFloat = fun expr destination tyByIdent callSigByCallee s
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -5353,7 +5353,7 @@ let rec stage3IsLikelyArrayExpr = fun expr tyByIdent -> let tempResult = ref (fa
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -5499,7 +5499,7 @@ let rec stage3IsLikelyStringArrayExpr = fun expr tyByIdent -> let tempResult = r
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -5659,7 +5659,7 @@ let stage3RootCallArgs = fun e owner field arity -> let tempResult = ref (Obj.ma
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -5715,7 +5715,7 @@ let stage3RootCallArgs = fun e owner field arity -> let tempResult = ref (Obj.ma
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -5771,7 +5771,7 @@ let stage3RootCallArgs = fun e owner field arity -> let tempResult = ref (Obj.ma
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -5848,7 +5848,7 @@ let stage3RootField = fun e owner field -> let tempResult = ref (false : bool) i
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -5904,7 +5904,7 @@ let stage3RootField = fun e owner field -> let tempResult = ref (false : bool) i
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -6107,7 +6107,7 @@ let localStorageValue = fun name operand rendered -> (try (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -6281,7 +6281,7 @@ let rec collectAssignedNamesInExprRec = fun e out -> ignore (try ignore ((
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -6348,7 +6348,7 @@ let rec collectAssignedNamesInExprRec = fun e out -> ignore (try ignore ((
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -6444,13 +6444,14 @@ let rec collectAssignedNamesInExprRec = fun e out -> ignore (try ignore ((
         collectAssignedNamesInExprRec (Obj.magic entry) out
       )) done
     ))
-    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> ignore ((
+    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> ignore ((
       ignore _p0;
       ignore _p1;
       let _g3 = _p2 in (
         ignore _p3;
         ignore _p4;
         ignore _p5;
+        ignore _p6;
         let hx_initializer = _g3 in collectAssignedNamesInExprRec (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) out
       )
     ))
@@ -7724,7 +7725,7 @@ let stage3Int64CarrierValue = fun expectedType expression rendered tyByIdent -> 
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -8076,7 +8077,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -8159,7 +8160,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -8340,7 +8341,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -8394,7 +8395,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
                   | HxExpr.EUnsupported _ -> 36
                   | HxExpr.EReturn (_, _) -> 37
                   | HxExpr.EVars (_, _) -> 38
-                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                   | HxExpr.EBreak _ -> 41
                   | HxExpr.EContinue _ -> 42
@@ -8540,7 +8541,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
                       | HxExpr.EUnsupported _ -> 36
                       | HxExpr.EReturn (_, _) -> 37
                       | HxExpr.EVars (_, _) -> 38
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                       | HxExpr.EBreak _ -> 41
                       | HxExpr.EContinue _ -> 42
@@ -8596,7 +8597,7 @@ let rec exprToOcamlString = fun e tyByIdent arityByIdent staticImportByIdent cur
                         | HxExpr.EUnsupported _ -> 36
                         | HxExpr.EReturn (_, _) -> 37
                         | HxExpr.EVars (_, _) -> 38
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                         | HxExpr.EBreak _ -> 41
                         | HxExpr.EContinue _ -> 42
@@ -8841,7 +8842,7 @@ and exprToOcamlArrayComprehension = fun name iterable guardExpr yieldExpr arityB
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -8924,7 +8925,7 @@ and exprToOcamlArrayComprehension = fun name iterable guardExpr yieldExpr arityB
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -9023,7 +9024,7 @@ and exprToOcamlNewStage3 = fun typePath args arityByIdent tyByIdent staticImport
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -9457,7 +9458,7 @@ and tryExprToOcamlStage3NumericStringIntrinsic = fun e arityByIdent tyByIdent st
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -9513,7 +9514,7 @@ and tryExprToOcamlStage3NumericStringIntrinsic = fun e arityByIdent tyByIdent st
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -9569,7 +9570,7 @@ and tryExprToOcamlStage3NumericStringIntrinsic = fun e arityByIdent tyByIdent st
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -9651,7 +9652,7 @@ and tryExprToOcamlStage3MathCallIntrinsic = fun e arityByIdent tyByIdent staticI
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -9707,7 +9708,7 @@ and tryExprToOcamlStage3MathCallIntrinsic = fun e arityByIdent tyByIdent staticI
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -9763,7 +9764,7 @@ and tryExprToOcamlStage3MathCallIntrinsic = fun e arityByIdent tyByIdent staticI
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -9829,7 +9830,7 @@ and tryExprToOcamlStage3Int64Intrinsic = fun e arityByIdent tyByIdent staticImpo
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -9885,7 +9886,7 @@ and tryExprToOcamlStage3Int64Intrinsic = fun e arityByIdent tyByIdent staticImpo
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -9941,7 +9942,7 @@ and tryExprToOcamlStage3Int64Intrinsic = fun e arityByIdent tyByIdent staticImpo
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -10016,7 +10017,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -10074,7 +10075,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -10130,7 +10131,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -10187,7 +10188,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
                       | HxExpr.EUnsupported _ -> 36
                       | HxExpr.EReturn (_, _) -> 37
                       | HxExpr.EVars (_, _) -> 38
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                       | HxExpr.EBreak _ -> 41
                       | HxExpr.EContinue _ -> 42
@@ -10241,7 +10242,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
                         | HxExpr.EUnsupported _ -> 36
                         | HxExpr.EReturn (_, _) -> 37
                         | HxExpr.EVars (_, _) -> 38
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                         | HxExpr.EBreak _ -> 41
                         | HxExpr.EContinue _ -> 42
@@ -10298,7 +10299,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
                           | HxExpr.EUnsupported _ -> 36
                           | HxExpr.EReturn (_, _) -> 37
                           | HxExpr.EVars (_, _) -> 38
-                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                           | HxExpr.EBreak _ -> 41
                           | HxExpr.EContinue _ -> 42
@@ -10356,7 +10357,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
                             | HxExpr.EUnsupported _ -> 36
                             | HxExpr.EReturn (_, _) -> 37
                             | HxExpr.EVars (_, _) -> 38
-                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                             | HxExpr.EBreak _ -> 41
                             | HxExpr.EContinue _ -> 42
@@ -10460,7 +10461,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -10536,7 +10537,7 @@ and tryExprToOcamlStage3LambdaTryIntrinsic = fun e arityByIdent tyByIdent static
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -10618,7 +10619,7 @@ and tryExprToOcamlStage3StdStringIntrinsic = fun e arityByIdent tyByIdent static
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -10677,7 +10678,7 @@ and tryExprToOcamlStage3StdStringIntrinsic = fun e arityByIdent tyByIdent static
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -10733,7 +10734,7 @@ and tryExprToOcamlStage3StdStringIntrinsic = fun e arityByIdent tyByIdent static
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -10842,7 +10843,7 @@ and tryExprToOcamlStage3StdStringIntrinsic = fun e arityByIdent tyByIdent static
                     | HxExpr.EUnsupported _ -> 36
                     | HxExpr.EReturn (_, _) -> 37
                     | HxExpr.EVars (_, _) -> 38
-                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                     | HxExpr.EBreak _ -> 41
                     | HxExpr.EContinue _ -> 42
@@ -10911,7 +10912,7 @@ and tryExprToOcamlStage3FsPrintIntrinsic = fun e arityByIdent tyByIdent staticIm
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -10986,7 +10987,7 @@ and tryExprToOcamlStage3FsPrintIntrinsic = fun e arityByIdent tyByIdent staticIm
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -11042,7 +11043,7 @@ and tryExprToOcamlStage3FsPrintIntrinsic = fun e arityByIdent tyByIdent staticIm
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -11112,7 +11113,7 @@ and tryExprToOcamlStage3FsPrintIntrinsic = fun e arityByIdent tyByIdent staticIm
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -11202,7 +11203,7 @@ and tryExprToOcamlStage3RuntimeIntrinsic = fun callee args arityByIdent tyByIden
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -11273,7 +11274,7 @@ and tryExprToOcamlStage3StringCallIntrinsic = fun callee args arityByIdent tyByI
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -11338,7 +11339,7 @@ and tryExprToOcamlStage3StringCallIntrinsic = fun callee args arityByIdent tyByI
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -11481,7 +11482,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -11568,7 +11569,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -11733,7 +11734,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -11792,7 +11793,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -11887,7 +11888,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -11946,7 +11947,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                 | HxExpr.EUnsupported _ -> 36
                 | HxExpr.EReturn (_, _) -> 37
                 | HxExpr.EVars (_, _) -> 38
-                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                 | HxExpr.EBreak _ -> 41
                 | HxExpr.EContinue _ -> 42
@@ -12040,7 +12041,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -12284,7 +12285,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                       | HxExpr.EUnsupported _ -> 36
                       | HxExpr.EReturn (_, _) -> 37
                       | HxExpr.EVars (_, _) -> 38
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                       | HxExpr.EBreak _ -> 41
                       | HxExpr.EContinue _ -> 42
@@ -12353,7 +12354,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                       | HxExpr.EUnsupported _ -> 36
                       | HxExpr.EReturn (_, _) -> 37
                       | HxExpr.EVars (_, _) -> 38
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                       | HxExpr.EBreak _ -> 41
                       | HxExpr.EContinue _ -> 42
@@ -12434,7 +12435,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                         | HxExpr.EUnsupported _ -> 36
                         | HxExpr.EReturn (_, _) -> 37
                         | HxExpr.EVars (_, _) -> 38
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                         | HxExpr.EBreak _ -> 41
                         | HxExpr.EContinue _ -> 42
@@ -12846,7 +12847,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                     | HxExpr.EUnsupported _ -> 36
                                     | HxExpr.EReturn (_, _) -> 37
                                     | HxExpr.EVars (_, _) -> 38
-                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                     | HxExpr.EBreak _ -> 41
                                     | HxExpr.EContinue _ -> 42
@@ -12907,7 +12908,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                         | HxExpr.EUnsupported _ -> 36
                                         | HxExpr.EReturn (_, _) -> 37
                                         | HxExpr.EVars (_, _) -> 38
-                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                         | HxExpr.EBreak _ -> 41
                                         | HxExpr.EContinue _ -> 42
@@ -12975,7 +12976,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -13046,7 +13047,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -13150,7 +13151,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -13235,7 +13236,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -13291,7 +13292,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -13461,7 +13462,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -13522,7 +13523,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -13601,7 +13602,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -13657,7 +13658,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -13713,7 +13714,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                     | HxExpr.EUnsupported _ -> 36
                                                     | HxExpr.EReturn (_, _) -> 37
                                                     | HxExpr.EVars (_, _) -> 38
-                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                     | HxExpr.EBreak _ -> 41
                                                     | HxExpr.EContinue _ -> 42
@@ -13776,7 +13777,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -13832,7 +13833,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -13896,7 +13897,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -13980,7 +13981,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -14100,7 +14101,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -14163,7 +14164,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -14300,7 +14301,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                       | HxExpr.EUnsupported _ -> 36
                                                       | HxExpr.EReturn (_, _) -> 37
                                                       | HxExpr.EVars (_, _) -> 38
-                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                       | HxExpr.EBreak _ -> 41
                                                       | HxExpr.EContinue _ -> 42
@@ -14456,7 +14457,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                           | HxExpr.EUnsupported _ -> 36
                                                           | HxExpr.EReturn (_, _) -> 37
                                                           | HxExpr.EVars (_, _) -> 38
-                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                           | HxExpr.EBreak _ -> 41
                                                           | HxExpr.EContinue _ -> 42
@@ -14550,7 +14551,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                 | HxExpr.EUnsupported _ -> 36
                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                 | HxExpr.EBreak _ -> 41
                                                                 | HxExpr.EContinue _ -> 42
@@ -14769,7 +14770,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                           | HxExpr.EUnsupported _ -> 36
                                                           | HxExpr.EReturn (_, _) -> 37
                                                           | HxExpr.EVars (_, _) -> 38
-                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                           | HxExpr.EBreak _ -> 41
                                                           | HxExpr.EContinue _ -> 42
@@ -14874,7 +14875,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                 | HxExpr.EUnsupported _ -> 36
                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                 | HxExpr.EBreak _ -> 41
                                                                 | HxExpr.EContinue _ -> 42
@@ -14950,7 +14951,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                       | HxExpr.EUnsupported _ -> 36
                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                       | HxExpr.EBreak _ -> 41
                                                                       | HxExpr.EContinue _ -> 42
@@ -15014,7 +15015,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                       | HxExpr.EUnsupported _ -> 36
                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                       | HxExpr.EBreak _ -> 41
                                                                       | HxExpr.EContinue _ -> 42
@@ -15098,7 +15099,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                               | HxExpr.EUnsupported _ -> 36
                                                                               | HxExpr.EReturn (_, _) -> 37
                                                                               | HxExpr.EVars (_, _) -> 38
-                                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                               | HxExpr.EBreak _ -> 41
                                                                               | HxExpr.EContinue _ -> 42
@@ -15279,7 +15280,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                       | HxExpr.EUnsupported _ -> 36
                                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                       | HxExpr.EBreak _ -> 41
                                                                                       | HxExpr.EContinue _ -> 42
@@ -15413,7 +15414,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                     | HxExpr.EUnsupported _ -> 36
                                                                                     | HxExpr.EReturn (_, _) -> 37
                                                                                     | HxExpr.EVars (_, _) -> 38
-                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                     | HxExpr.EBreak _ -> 41
                                                                                     | HxExpr.EContinue _ -> 42
@@ -15529,7 +15530,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                         | HxExpr.EUnsupported _ -> 36
                                                                                         | HxExpr.EReturn (_, _) -> 37
                                                                                         | HxExpr.EVars (_, _) -> 38
-                                                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                         | HxExpr.EBreak _ -> 41
                                                                                         | HxExpr.EContinue _ -> 42
@@ -15633,7 +15634,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                         | HxExpr.EUnsupported _ -> 36
                                         | HxExpr.EReturn (_, _) -> 37
                                         | HxExpr.EVars (_, _) -> 38
-                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                         | HxExpr.EBreak _ -> 41
                                         | HxExpr.EContinue _ -> 42
@@ -15701,7 +15702,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -15772,7 +15773,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -15876,7 +15877,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -15961,7 +15962,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -16017,7 +16018,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -16187,7 +16188,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -16248,7 +16249,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -16327,7 +16328,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -16383,7 +16384,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -16439,7 +16440,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                     | HxExpr.EUnsupported _ -> 36
                                                     | HxExpr.EReturn (_, _) -> 37
                                                     | HxExpr.EVars (_, _) -> 38
-                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                     | HxExpr.EBreak _ -> 41
                                                     | HxExpr.EContinue _ -> 42
@@ -16502,7 +16503,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -16558,7 +16559,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -16622,7 +16623,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -16706,7 +16707,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -16826,7 +16827,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -16889,7 +16890,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -17026,7 +17027,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                       | HxExpr.EUnsupported _ -> 36
                                                       | HxExpr.EReturn (_, _) -> 37
                                                       | HxExpr.EVars (_, _) -> 38
-                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                       | HxExpr.EBreak _ -> 41
                                                       | HxExpr.EContinue _ -> 42
@@ -17182,7 +17183,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                           | HxExpr.EUnsupported _ -> 36
                                                           | HxExpr.EReturn (_, _) -> 37
                                                           | HxExpr.EVars (_, _) -> 38
-                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                           | HxExpr.EBreak _ -> 41
                                                           | HxExpr.EContinue _ -> 42
@@ -17276,7 +17277,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                 | HxExpr.EUnsupported _ -> 36
                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                 | HxExpr.EBreak _ -> 41
                                                                 | HxExpr.EContinue _ -> 42
@@ -17495,7 +17496,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                           | HxExpr.EUnsupported _ -> 36
                                                           | HxExpr.EReturn (_, _) -> 37
                                                           | HxExpr.EVars (_, _) -> 38
-                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                           | HxExpr.EBreak _ -> 41
                                                           | HxExpr.EContinue _ -> 42
@@ -17600,7 +17601,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                 | HxExpr.EUnsupported _ -> 36
                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                 | HxExpr.EBreak _ -> 41
                                                                 | HxExpr.EContinue _ -> 42
@@ -17676,7 +17677,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                       | HxExpr.EUnsupported _ -> 36
                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                       | HxExpr.EBreak _ -> 41
                                                                       | HxExpr.EContinue _ -> 42
@@ -17740,7 +17741,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                       | HxExpr.EUnsupported _ -> 36
                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                       | HxExpr.EBreak _ -> 41
                                                                       | HxExpr.EContinue _ -> 42
@@ -17824,7 +17825,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                               | HxExpr.EUnsupported _ -> 36
                                                                               | HxExpr.EReturn (_, _) -> 37
                                                                               | HxExpr.EVars (_, _) -> 38
-                                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                               | HxExpr.EBreak _ -> 41
                                                                               | HxExpr.EContinue _ -> 42
@@ -18005,7 +18006,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                       | HxExpr.EUnsupported _ -> 36
                                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                       | HxExpr.EBreak _ -> 41
                                                                                       | HxExpr.EContinue _ -> 42
@@ -18139,7 +18140,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                     | HxExpr.EUnsupported _ -> 36
                                                                                     | HxExpr.EReturn (_, _) -> 37
                                                                                     | HxExpr.EVars (_, _) -> 38
-                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                     | HxExpr.EBreak _ -> 41
                                                                                     | HxExpr.EContinue _ -> 42
@@ -18255,7 +18256,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                         | HxExpr.EUnsupported _ -> 36
                                                                                         | HxExpr.EReturn (_, _) -> 37
                                                                                         | HxExpr.EVars (_, _) -> 38
-                                                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                         | HxExpr.EBreak _ -> 41
                                                                                         | HxExpr.EContinue _ -> 42
@@ -18360,7 +18361,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                       | HxExpr.EUnsupported _ -> 36
                                       | HxExpr.EReturn (_, _) -> 37
                                       | HxExpr.EVars (_, _) -> 38
-                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                       | HxExpr.EBreak _ -> 41
                                       | HxExpr.EContinue _ -> 42
@@ -18428,7 +18429,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -18499,7 +18500,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -18603,7 +18604,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -18688,7 +18689,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -18744,7 +18745,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -18914,7 +18915,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -18975,7 +18976,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -19054,7 +19055,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -19110,7 +19111,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -19166,7 +19167,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -19229,7 +19230,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -19285,7 +19286,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -19349,7 +19350,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -19433,7 +19434,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -19553,7 +19554,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -19616,7 +19617,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -19753,7 +19754,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                     | HxExpr.EUnsupported _ -> 36
                                                     | HxExpr.EReturn (_, _) -> 37
                                                     | HxExpr.EVars (_, _) -> 38
-                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                     | HxExpr.EBreak _ -> 41
                                                     | HxExpr.EContinue _ -> 42
@@ -19909,7 +19910,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                         | HxExpr.EUnsupported _ -> 36
                                                         | HxExpr.EReturn (_, _) -> 37
                                                         | HxExpr.EVars (_, _) -> 38
-                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                         | HxExpr.EBreak _ -> 41
                                                         | HxExpr.EContinue _ -> 42
@@ -20003,7 +20004,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                               | HxExpr.EUnsupported _ -> 36
                                                               | HxExpr.EReturn (_, _) -> 37
                                                               | HxExpr.EVars (_, _) -> 38
-                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                               | HxExpr.EBreak _ -> 41
                                                               | HxExpr.EContinue _ -> 42
@@ -20222,7 +20223,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                         | HxExpr.EUnsupported _ -> 36
                                                         | HxExpr.EReturn (_, _) -> 37
                                                         | HxExpr.EVars (_, _) -> 38
-                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                         | HxExpr.EBreak _ -> 41
                                                         | HxExpr.EContinue _ -> 42
@@ -20327,7 +20328,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                               | HxExpr.EUnsupported _ -> 36
                                                               | HxExpr.EReturn (_, _) -> 37
                                                               | HxExpr.EVars (_, _) -> 38
-                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                               | HxExpr.EBreak _ -> 41
                                                               | HxExpr.EContinue _ -> 42
@@ -20403,7 +20404,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                     | HxExpr.EUnsupported _ -> 36
                                                                     | HxExpr.EReturn (_, _) -> 37
                                                                     | HxExpr.EVars (_, _) -> 38
-                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                     | HxExpr.EBreak _ -> 41
                                                                     | HxExpr.EContinue _ -> 42
@@ -20467,7 +20468,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                     | HxExpr.EUnsupported _ -> 36
                                                                     | HxExpr.EReturn (_, _) -> 37
                                                                     | HxExpr.EVars (_, _) -> 38
-                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                     | HxExpr.EBreak _ -> 41
                                                                     | HxExpr.EContinue _ -> 42
@@ -20551,7 +20552,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                             | HxExpr.EUnsupported _ -> 36
                                                                             | HxExpr.EReturn (_, _) -> 37
                                                                             | HxExpr.EVars (_, _) -> 38
-                                                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                             | HxExpr.EBreak _ -> 41
                                                                             | HxExpr.EContinue _ -> 42
@@ -20732,7 +20733,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                     | HxExpr.EUnsupported _ -> 36
                                                                                     | HxExpr.EReturn (_, _) -> 37
                                                                                     | HxExpr.EVars (_, _) -> 38
-                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                     | HxExpr.EBreak _ -> 41
                                                                                     | HxExpr.EContinue _ -> 42
@@ -20866,7 +20867,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                   | HxExpr.EUnsupported _ -> 36
                                                                                   | HxExpr.EReturn (_, _) -> 37
                                                                                   | HxExpr.EVars (_, _) -> 38
-                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                   | HxExpr.EBreak _ -> 41
                                                                                   | HxExpr.EContinue _ -> 42
@@ -20982,7 +20983,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                                       | HxExpr.EUnsupported _ -> 36
                                                                                       | HxExpr.EReturn (_, _) -> 37
                                                                                       | HxExpr.EVars (_, _) -> 38
-                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                       | HxExpr.EBreak _ -> 41
                                                                                       | HxExpr.EContinue _ -> 42
@@ -21092,7 +21093,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                         | HxExpr.EUnsupported _ -> 36
                                         | HxExpr.EReturn (_, _) -> 37
                                         | HxExpr.EVars (_, _) -> 38
-                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                         | HxExpr.EBreak _ -> 41
                                         | HxExpr.EContinue _ -> 42
@@ -21310,7 +21311,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -21399,7 +21400,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -21455,7 +21456,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -21516,7 +21517,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -21572,7 +21573,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -21666,7 +21667,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -21722,7 +21723,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -21817,7 +21818,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -21873,7 +21874,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -21968,7 +21969,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                             | HxExpr.EUnsupported _ -> 36
                                             | HxExpr.EReturn (_, _) -> 37
                                             | HxExpr.EVars (_, _) -> 38
-                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                             | HxExpr.EBreak _ -> 41
                                             | HxExpr.EContinue _ -> 42
@@ -22024,7 +22025,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                               | HxExpr.EUnsupported _ -> 36
                                               | HxExpr.EReturn (_, _) -> 37
                                               | HxExpr.EVars (_, _) -> 38
-                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                               | HxExpr.EBreak _ -> 41
                                               | HxExpr.EContinue _ -> 42
@@ -22127,7 +22128,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                     | HxExpr.EUnsupported _ -> 36
                                     | HxExpr.EReturn (_, _) -> 37
                                     | HxExpr.EVars (_, _) -> 38
-                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                     | HxExpr.EBreak _ -> 41
                                     | HxExpr.EContinue _ -> 42
@@ -22480,7 +22481,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                               | HxExpr.EUnsupported _ -> 36
                                                               | HxExpr.EReturn (_, _) -> 37
                                                               | HxExpr.EVars (_, _) -> 38
-                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                               | HxExpr.EBreak _ -> 41
                                                               | HxExpr.EContinue _ -> 42
@@ -22564,7 +22565,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                                 | HxExpr.EUnsupported _ -> 36
                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                 | HxExpr.EBreak _ -> 41
                                                                 | HxExpr.EContinue _ -> 42
@@ -23346,7 +23347,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                             | HxExpr.EUnsupported _ -> 36
                                                             | HxExpr.EReturn (_, _) -> 37
                                                             | HxExpr.EVars (_, _) -> 38
-                                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                             | HxExpr.EBreak _ -> 41
                                                             | HxExpr.EContinue _ -> 42
@@ -23430,7 +23431,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                                               | HxExpr.EUnsupported _ -> 36
                                                               | HxExpr.EReturn (_, _) -> 37
                                                               | HxExpr.EVars (_, _) -> 38
-                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                               | HxExpr.EBreak _ -> 41
                                                               | HxExpr.EContinue _ -> 42
@@ -24028,7 +24029,7 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                       | HxExpr.EUnsupported _ -> 36
                                       | HxExpr.EReturn (_, _) -> 37
                                       | HxExpr.EVars (_, _) -> 38
-                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                       | HxExpr.EBreak _ -> 41
                                       | HxExpr.EContinue _ -> 42
@@ -24201,13 +24202,14 @@ and exprToOcamlRaw = fun e arityByIdent tyByIdent staticImportByIdent currentPac
                                   ignore _p1;
                                   HxType.hx_throw_typed_rtti (Obj.repr "stage3 emitter: expression-position variable declarations must be consumed by macro expansion before OCaml emission") ["Dynamic"]
                                 )
-                                | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> (
+                                | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> (
                                   ignore _p0;
                                   ignore _p1;
                                   ignore _p2;
                                   ignore _p3;
                                   ignore _p4;
                                   ignore _p5;
+                                  ignore _p6;
                                   HxType.hx_throw_typed_rtti (Obj.repr "stage3 emitter: a variable declaration must remain inside its expression declaration list") ["Dynamic"]
                                 )
                                 | HxExpr.EWhile (_p0, _p1, _p2, _p3, _p4) -> (
@@ -24406,7 +24408,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                     | HxExpr.EUnsupported _ -> 36
                     | HxExpr.EReturn (_, _) -> 37
                     | HxExpr.EVars (_, _) -> 38
-                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                     | HxExpr.EBreak _ -> 41
                     | HxExpr.EContinue _ -> 42
@@ -24463,7 +24465,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                           | HxExpr.EUnsupported _ -> 36
                           | HxExpr.EReturn (_, _) -> 37
                           | HxExpr.EVars (_, _) -> 38
-                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                           | HxExpr.EBreak _ -> 41
                           | HxExpr.EContinue _ -> 42
@@ -24762,7 +24764,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                               | HxExpr.EUnsupported _ -> 36
                               | HxExpr.EReturn (_, _) -> 37
                               | HxExpr.EVars (_, _) -> 38
-                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                               | HxExpr.EBreak _ -> 41
                               | HxExpr.EContinue _ -> 42
@@ -24838,7 +24840,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                                     | HxExpr.EUnsupported _ -> 36
                                     | HxExpr.EReturn (_, _) -> 37
                                     | HxExpr.EVars (_, _) -> 38
-                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                     | HxExpr.EBreak _ -> 41
                                     | HxExpr.EContinue _ -> 42
@@ -24895,7 +24897,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                                       | HxExpr.EUnsupported _ -> 36
                                       | HxExpr.EReturn (_, _) -> 37
                                       | HxExpr.EVars (_, _) -> 38
-                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                       | HxExpr.EBreak _ -> 41
                                       | HxExpr.EContinue _ -> 42
@@ -25167,7 +25169,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
                               | HxExpr.EUnsupported _ -> 36
                               | HxExpr.EReturn (_, _) -> 37
                               | HxExpr.EVars (_, _) -> 38
-                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                               | HxExpr.EWhile (_, _, _, _, _) -> 40
                               | HxExpr.EBreak _ -> 41
                               | HxExpr.EContinue _ -> 42
@@ -25440,7 +25442,7 @@ and returnExprToOcaml = fun expr allowedValueIdents expectedReturnType arityById
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -25814,7 +25816,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                             | HxExpr.EUnsupported _ -> 36
                             | HxExpr.EReturn (_, _) -> 37
                             | HxExpr.EVars (_, _) -> 38
-                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                             | HxExpr.EWhile (_, _, _, _, _) -> 40
                             | HxExpr.EBreak _ -> 41
                             | HxExpr.EContinue _ -> 42
@@ -26704,7 +26706,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                     | HxExpr.EUnsupported _ -> 36
                                     | HxExpr.EReturn (_, _) -> 37
                                     | HxExpr.EVars (_, _) -> 38
-                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                     | HxExpr.EBreak _ -> 41
                                     | HxExpr.EContinue _ -> 42
@@ -27666,7 +27668,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -28030,7 +28032,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                         | HxExpr.EUnsupported _ -> 36
                                         | HxExpr.EReturn (_, _) -> 37
                                         | HxExpr.EVars (_, _) -> 38
-                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                         | HxExpr.EWhile (_, _, _, _, _) -> 40
                                         | HxExpr.EBreak _ -> 41
                                         | HxExpr.EContinue _ -> 42
@@ -28134,7 +28136,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -28207,7 +28209,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                           | HxExpr.EUnsupported _ -> 36
                                           | HxExpr.EReturn (_, _) -> 37
                                           | HxExpr.EVars (_, _) -> 38
-                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                           | HxExpr.EWhile (_, _, _, _, _) -> 40
                                           | HxExpr.EBreak _ -> 41
                                           | HxExpr.EContinue _ -> 42
@@ -28294,7 +28296,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                   | HxExpr.EUnsupported _ -> 36
                                                   | HxExpr.EReturn (_, _) -> 37
                                                   | HxExpr.EVars (_, _) -> 38
-                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                   | HxExpr.EBreak _ -> 41
                                                   | HxExpr.EContinue _ -> 42
@@ -28465,7 +28467,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -28561,7 +28563,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                     | HxExpr.EUnsupported _ -> 36
                                                     | HxExpr.EReturn (_, _) -> 37
                                                     | HxExpr.EVars (_, _) -> 38
-                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                     | HxExpr.EBreak _ -> 41
                                                     | HxExpr.EContinue _ -> 42
@@ -28619,7 +28621,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                       | HxExpr.EUnsupported _ -> 36
                                                       | HxExpr.EReturn (_, _) -> 37
                                                       | HxExpr.EVars (_, _) -> 38
-                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                       | HxExpr.EBreak _ -> 41
                                                       | HxExpr.EContinue _ -> 42
@@ -28703,7 +28705,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                 | HxExpr.EUnsupported _ -> 36
                                                 | HxExpr.EReturn (_, _) -> 37
                                                 | HxExpr.EVars (_, _) -> 38
-                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                 | HxExpr.EBreak _ -> 41
                                                 | HxExpr.EContinue _ -> 42
@@ -28762,7 +28764,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                     | HxExpr.EUnsupported _ -> 36
                                                     | HxExpr.EReturn (_, _) -> 37
                                                     | HxExpr.EVars (_, _) -> 38
-                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                     | HxExpr.EBreak _ -> 41
                                                     | HxExpr.EContinue _ -> 42
@@ -28826,7 +28828,7 @@ and stmtListToOcaml = fun stmts allowedValueIdents returnExc arityByIdent tyById
                                                       | HxExpr.EUnsupported _ -> 36
                                                       | HxExpr.EReturn (_, _) -> 37
                                                       | HxExpr.EVars (_, _) -> 38
-                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                       | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                       | HxExpr.EBreak _ -> 41
                                                       | HxExpr.EContinue _ -> 42
@@ -29809,7 +29811,7 @@ let emitToDirWithEnumOwner = fun p outDir buildExecutable ocamlProfile -> (try l
                                                                                                                 | HxExpr.EUnsupported _ -> 36
                                                                                                                 | HxExpr.EReturn (_, _) -> 37
                                                                                                                 | HxExpr.EVars (_, _) -> 38
-                                                                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                                                | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                                                 | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                                                 | HxExpr.EBreak _ -> 41
                                                                                                                 | HxExpr.EContinue _ -> 42
@@ -29870,7 +29872,7 @@ let emitToDirWithEnumOwner = fun p outDir buildExecutable ocamlProfile -> (try l
                                                                                                                   | HxExpr.EUnsupported _ -> 36
                                                                                                                   | HxExpr.EReturn (_, _) -> 37
                                                                                                                   | HxExpr.EVars (_, _) -> 38
-                                                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                                                   | HxExpr.EBreak _ -> 41
                                                                                                                   | HxExpr.EContinue _ -> 42
@@ -31775,7 +31777,7 @@ let emitToDirWithEnumOwner = fun p outDir buildExecutable ocamlProfile -> (try l
                                                                                                                                                                                                   | HxExpr.EUnsupported _ -> 36
                                                                                                                                                                                                   | HxExpr.EReturn (_, _) -> 37
                                                                                                                                                                                                   | HxExpr.EVars (_, _) -> 38
-                                                                                                                                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                                                                                                                                                                                                  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                                                                                                                                                                                                   | HxExpr.EWhile (_, _, _, _, _) -> 40
                                                                                                                                                                                                   | HxExpr.EBreak _ -> 41
                                                                                                                                                                                                   | HxExpr.EContinue _ -> 42

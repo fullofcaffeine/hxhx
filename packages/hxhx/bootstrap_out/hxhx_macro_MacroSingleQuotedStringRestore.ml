@@ -13,18 +13,18 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "hxhx.ma
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.MacroSingleQuotedStringRestore" } : t)
 
-let keyOf = fun range -> let __string_part_605 = HxString.toStdString ((Obj.magic range : HxSourceRange.t).file) in let __string_part_606 = ":" in let __string_part_607 = string_of_int ((Obj.magic range : HxSourceRange.t).min) in let __string_part_608 = ":" in let __string_part_609 = string_of_int ((Obj.magic range : HxSourceRange.t).max) in (((__string_part_605 ^ __string_part_606) ^ __string_part_607) ^ __string_part_608) ^ __string_part_609
+let keyOf = fun range -> let __string_part_608 = HxString.toStdString ((Obj.magic range : HxSourceRange.t).file) in let __string_part_609 = ":" in let __string_part_610 = string_of_int ((Obj.magic range : HxSourceRange.t).min) in let __string_part_611 = ":" in let __string_part_612 = string_of_int ((Obj.magic range : HxSourceRange.t).max) in (((__string_part_608 ^ __string_part_609) ^ __string_part_610) ^ __string_part_611) ^ __string_part_612
 
 let lookup = fun singleQuotedStrings range -> (try (
   ignore (if range == Obj.magic (HxRuntime.hx_null) || HxSourceRange.isUnknown (Obj.magic range) () || (Obj.magic range : HxSourceRange.t).max <= (Obj.magic range : HxSourceRange.t).min then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let key = let __string_part_610 = HxString.toStdString ((Obj.magic range : HxSourceRange.t).file) in let __string_part_611 = ":" in let __string_part_612 = string_of_int ((Obj.magic range : HxSourceRange.t).min) in let __string_part_613 = ":" in let __string_part_614 = string_of_int ((Obj.magic range : HxSourceRange.t).max) in (((__string_part_610 ^ __string_part_611) ^ __string_part_612) ^ __string_part_613) ^ __string_part_614 in let tempResult = (HxMap.get_string (Obj.magic singleQuotedStrings) (key : string) : string) in tempResult
+  let key = let __string_part_613 = HxString.toStdString ((Obj.magic range : HxSourceRange.t).file) in let __string_part_614 = ":" in let __string_part_615 = string_of_int ((Obj.magic range : HxSourceRange.t).min) in let __string_part_616 = ":" in let __string_part_617 = string_of_int ((Obj.magic range : HxSourceRange.t).max) in (((__string_part_613 ^ __string_part_614) ^ __string_part_615) ^ __string_part_616) ^ __string_part_617 in let tempResult = (HxMap.get_string (Obj.magic singleQuotedStrings) (key : string) : string) in tempResult
 ) with
-  | HxRuntime.Hx_return __ret_615 -> (Obj.obj __ret_615 : string) : string)
+  | HxRuntime.Hx_return __ret_618 -> (Obj.obj __ret_618 : string) : string)
 
 let rec restore = fun expression singleQuotedStrings -> (try (
   ignore (if expression == Obj.magic (HxRuntime.hx_null) || (let __map_eq_left_4 = singleQuotedStrings in let __map_eq_right_5 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_4 == Obj.repr __map_eq_right_5) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr expression)) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (match let __enum_idx_530 = expression in if __enum_idx_530 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_530 with
+    ignore (match let __enum_idx_533 = expression in if __enum_idx_533 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_533 with
       | HxExpr.EParenthesized (_, _) -> 0
       | HxExpr.ESourceTry (_, _, _) -> 1
       | HxExpr.ESourceFor (_, _, _, _) -> 2
@@ -64,7 +64,7 @@ let rec restore = fun expression singleQuotedStrings -> (try (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -549,297 +549,302 @@ let rec restore = fun expression singleQuotedStrings -> (try (
         __assign_427
       )
       | 39 -> let _g = (let __enum_param_431 = expression in if __enum_param_431 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_431 with
-        | HxExpr.EVariableDeclaration (__enum_param_430, _, _, _, _, _) -> __enum_param_430
+        | HxExpr.EVariableDeclaration (__enum_param_430, _, _, _, _, _, _) -> __enum_param_430
         | _ -> failwith "Unexpected enum parameter" : string) in let _g1 = (let __enum_param_433 = expression in if __enum_param_433 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_433 with
-        | HxExpr.EVariableDeclaration (_, __enum_param_432, _, _, _, _) -> __enum_param_432
+        | HxExpr.EVariableDeclaration (_, __enum_param_432, _, _, _, _, _) -> __enum_param_432
         | _ -> failwith "Unexpected enum parameter" : string) in let _g2 = let __enum_param_435 = expression in if __enum_param_435 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_435 with
-        | HxExpr.EVariableDeclaration (_, _, __enum_param_434, _, _, _) -> __enum_param_434
+        | HxExpr.EVariableDeclaration (_, _, __enum_param_434, _, _, _, _) -> __enum_param_434
         | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_437 = expression in if __enum_param_437 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_437 with
-        | HxExpr.EVariableDeclaration (_, _, _, __enum_param_436, _, _) -> __enum_param_436
+        | HxExpr.EVariableDeclaration (_, _, _, __enum_param_436, _, _, _) -> __enum_param_436
         | _ -> failwith "Unexpected enum parameter") in let _g4 = let __enum_param_439 = expression in if __enum_param_439 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_439 with
-        | HxExpr.EVariableDeclaration (_, _, _, _, __enum_param_438, _) -> __enum_param_438
+        | HxExpr.EVariableDeclaration (_, _, _, _, __enum_param_438, _, _) -> __enum_param_438
         | _ -> failwith "Unexpected enum parameter" in let _g5 = let __enum_param_441 = expression in if __enum_param_441 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_441 with
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, __enum_param_440) -> __enum_param_440
-        | _ -> failwith "Unexpected enum parameter" in let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let pos = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let next = restore hx_initializer (Obj.magic singleQuotedStrings) in if let __enum_eq_left_442 = next in let __enum_eq_right_443 = hx_initializer in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_442) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_443) then let __assign_444 = Obj.magic expression in (
-        tempResult := __assign_444;
-        __assign_444
-      ) else let __assign_445 = Obj.magic (Obj.repr (let __enum_arg_446 = (name : string) in let __enum_arg_447 = (typeHint : string) in let __enum_arg_448 = next in let __enum_arg_449 = Obj.magic pos in let __enum_arg_450 = isFinal in let __enum_arg_451 = isStatic in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_446, __enum_arg_447, __enum_arg_448, __enum_arg_449, __enum_arg_450, __enum_arg_451))) in (
-        tempResult := __assign_445;
-        __assign_445
-      )
-      | 40 -> let _g = Obj.magic (let __enum_param_453 = expression in if __enum_param_453 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_453 with
-        | HxExpr.EWhile (__enum_param_452, _, _, _, _) -> __enum_param_452
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_455 = expression in if __enum_param_455 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_455 with
-        | HxExpr.EWhile (_, __enum_param_454, _, _, _) -> __enum_param_454
-        | _ -> failwith "Unexpected enum parameter") in let _g2 = let __enum_param_457 = expression in if __enum_param_457 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_457 with
-        | HxExpr.EWhile (_, _, __enum_param_456, _, _) -> __enum_param_456
-        | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_459 = expression in if __enum_param_459 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_459 with
-        | HxExpr.EWhile (_, _, _, __enum_param_458, _) -> __enum_param_458
-        | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_461 = expression in if __enum_param_461 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_461 with
-        | HxExpr.EWhile (_, _, _, _, __enum_param_460) -> __enum_param_460
-        | _ -> failwith "Unexpected enum parameter") in let condition = Obj.magic _g in let body = Obj.magic _g1 in let bodyIsBlock = _g2 in let pos = Obj.magic _g3 in let loopKind = Obj.magic _g4 in let nextCond = restore (Obj.repr condition) (Obj.magic singleQuotedStrings) in let nextBody = Obj.magic (restoreArray (Obj.magic body) (Obj.obj singleQuotedStrings)) in if (let __enum_eq_left_462 = nextCond in let __enum_eq_right_463 = condition in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_462) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_463)) && Obj.repr nextBody == Obj.repr body then let __assign_464 = Obj.magic expression in (
-        tempResult := __assign_464;
-        __assign_464
-      ) else let __assign_465 = Obj.magic (Obj.repr (let __enum_arg_466 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCond) in let __enum_arg_467 = Obj.magic nextBody in let __enum_arg_468 = bodyIsBlock in let __enum_arg_469 = Obj.magic pos in let __enum_arg_470 = Obj.magic loopKind in HxExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_466, __enum_arg_467, __enum_arg_468, __enum_arg_469, __enum_arg_470))) in (
-        tempResult := __assign_465;
-        __assign_465
-      )
-      | 41 -> (
-        ignore (let __enum_param_472 = expression in if __enum_param_472 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_472 with
-          | HxExpr.EBreak __enum_param_471 -> __enum_param_471
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, __enum_param_440, _) -> __enum_param_440
+        | _ -> failwith "Unexpected enum parameter" in (
+        ignore (let __enum_param_443 = expression in if __enum_param_443 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_443 with
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, __enum_param_442) -> __enum_param_442
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_473 = Obj.magic expression in (
-          tempResult := __assign_473;
-          __assign_473
+        let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let pos = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let next = restore hx_initializer (Obj.magic singleQuotedStrings) in if let __enum_eq_left_444 = next in let __enum_eq_right_445 = hx_initializer in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_444) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_445) then let __assign_446 = Obj.magic expression in (
+          tempResult := __assign_446;
+          __assign_446
+        ) else let __assign_447 = Obj.magic (Obj.repr (let __enum_arg_448 = (name : string) in let __enum_arg_449 = (typeHint : string) in let __enum_arg_450 = next in let __enum_arg_451 = Obj.magic pos in let __enum_arg_452 = isFinal in let __enum_arg_453 = isStatic in let __enum_arg_454 = Obj.magic (HxRuntime.hx_null) in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_448, __enum_arg_449, __enum_arg_450, __enum_arg_451, __enum_arg_452, __enum_arg_453, __enum_arg_454))) in (
+          tempResult := __assign_447;
+          __assign_447
         )
       )
-      | 42 -> (
+      | 40 -> let _g = Obj.magic (let __enum_param_456 = expression in if __enum_param_456 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_456 with
+        | HxExpr.EWhile (__enum_param_455, _, _, _, _) -> __enum_param_455
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_458 = expression in if __enum_param_458 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_458 with
+        | HxExpr.EWhile (_, __enum_param_457, _, _, _) -> __enum_param_457
+        | _ -> failwith "Unexpected enum parameter") in let _g2 = let __enum_param_460 = expression in if __enum_param_460 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_460 with
+        | HxExpr.EWhile (_, _, __enum_param_459, _, _) -> __enum_param_459
+        | _ -> failwith "Unexpected enum parameter" in let _g3 = Obj.magic (let __enum_param_462 = expression in if __enum_param_462 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_462 with
+        | HxExpr.EWhile (_, _, _, __enum_param_461, _) -> __enum_param_461
+        | _ -> failwith "Unexpected enum parameter") in let _g4 = Obj.magic (let __enum_param_464 = expression in if __enum_param_464 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_464 with
+        | HxExpr.EWhile (_, _, _, _, __enum_param_463) -> __enum_param_463
+        | _ -> failwith "Unexpected enum parameter") in let condition = Obj.magic _g in let body = Obj.magic _g1 in let bodyIsBlock = _g2 in let pos = Obj.magic _g3 in let loopKind = Obj.magic _g4 in let nextCond = restore (Obj.repr condition) (Obj.magic singleQuotedStrings) in let nextBody = Obj.magic (restoreArray (Obj.magic body) (Obj.obj singleQuotedStrings)) in if (let __enum_eq_left_465 = nextCond in let __enum_eq_right_466 = condition in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_465) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_466)) && Obj.repr nextBody == Obj.repr body then let __assign_467 = Obj.magic expression in (
+        tempResult := __assign_467;
+        __assign_467
+      ) else let __assign_468 = Obj.magic (Obj.repr (let __enum_arg_469 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCond) in let __enum_arg_470 = Obj.magic nextBody in let __enum_arg_471 = bodyIsBlock in let __enum_arg_472 = Obj.magic pos in let __enum_arg_473 = Obj.magic loopKind in HxExpr.EWhile (Stdlib.Sys.opaque_identity __enum_arg_469, __enum_arg_470, __enum_arg_471, __enum_arg_472, __enum_arg_473))) in (
+        tempResult := __assign_468;
+        __assign_468
+      )
+      | 41 -> (
         ignore (let __enum_param_475 = expression in if __enum_param_475 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_475 with
-          | HxExpr.EContinue __enum_param_474 -> __enum_param_474
+          | HxExpr.EBreak __enum_param_474 -> __enum_param_474
           | _ -> failwith "Unexpected enum parameter");
         let __assign_476 = Obj.magic expression in (
           tempResult := __assign_476;
           __assign_476
         )
       )
-      | 43 -> let _g = Obj.magic (let __enum_param_478 = expression in if __enum_param_478 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_478 with
-        | HxExpr.EDiscardThen (__enum_param_477, _) -> __enum_param_477
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_480 = expression in if __enum_param_480 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_480 with
-        | HxExpr.EDiscardThen (_, __enum_param_479) -> __enum_param_479
-        | _ -> failwith "Unexpected enum parameter") in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let nextEffect = restore (Obj.repr effect') (Obj.magic singleQuotedStrings) in let nextCont = restore (Obj.repr continuation) (Obj.magic singleQuotedStrings) in if (let __enum_eq_left_481 = nextEffect in let __enum_eq_right_482 = effect' in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_481) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_482)) && (let __enum_eq_left_483 = nextCont in let __enum_eq_right_484 = continuation in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_483) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_484)) then let __assign_485 = Obj.magic expression in (
-        tempResult := __assign_485;
-        __assign_485
-      ) else let __assign_486 = Obj.magic (Obj.repr (let __enum_arg_487 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextEffect) in let __enum_arg_488 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCont) in HxExpr.EDiscardThen (Stdlib.Sys.opaque_identity __enum_arg_487, __enum_arg_488))) in (
-        tempResult := __assign_486;
-        __assign_486
+      | 42 -> (
+        ignore (let __enum_param_478 = expression in if __enum_param_478 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_478 with
+          | HxExpr.EContinue __enum_param_477 -> __enum_param_477
+          | _ -> failwith "Unexpected enum parameter");
+        let __assign_479 = Obj.magic expression in (
+          tempResult := __assign_479;
+          __assign_479
+        )
       )
-      | 44 -> let _g = Obj.magic (let __enum_param_490 = expression in if __enum_param_490 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_490 with
-        | HxExpr.ESourceGroup (__enum_param_489, _) -> __enum_param_489
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_492 = expression in if __enum_param_492 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_492 with
-        | HxExpr.ESourceGroup (_, __enum_param_491) -> __enum_param_491
-        | _ -> failwith "Unexpected enum parameter") in let expressions = Obj.magic _g in let pos = Obj.magic _g1 in let next = Obj.magic (restoreArray (Obj.magic expressions) (Obj.obj singleQuotedStrings)) in if Obj.repr next == Obj.repr expressions then let __assign_493 = Obj.magic expression in (
-        tempResult := __assign_493;
-        __assign_493
-      ) else let __assign_494 = Obj.magic (Obj.repr (let __enum_arg_495 = Obj.magic next in let __enum_arg_496 = Obj.magic pos in HxExpr.ESourceGroup (Stdlib.Sys.opaque_identity __enum_arg_495, __enum_arg_496))) in (
-        tempResult := __assign_494;
-        __assign_494
+      | 43 -> let _g = Obj.magic (let __enum_param_481 = expression in if __enum_param_481 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_481 with
+        | HxExpr.EDiscardThen (__enum_param_480, _) -> __enum_param_480
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_483 = expression in if __enum_param_483 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_483 with
+        | HxExpr.EDiscardThen (_, __enum_param_482) -> __enum_param_482
+        | _ -> failwith "Unexpected enum parameter") in let effect' = Obj.magic _g in let continuation = Obj.magic _g1 in let nextEffect = restore (Obj.repr effect') (Obj.magic singleQuotedStrings) in let nextCont = restore (Obj.repr continuation) (Obj.magic singleQuotedStrings) in if (let __enum_eq_left_484 = nextEffect in let __enum_eq_right_485 = effect' in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_484) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_485)) && (let __enum_eq_left_486 = nextCont in let __enum_eq_right_487 = continuation in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_486) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_487)) then let __assign_488 = Obj.magic expression in (
+        tempResult := __assign_488;
+        __assign_488
+      ) else let __assign_489 = Obj.magic (Obj.repr (let __enum_arg_490 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextEffect) in let __enum_arg_491 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCont) in HxExpr.EDiscardThen (Stdlib.Sys.opaque_identity __enum_arg_490, __enum_arg_491))) in (
+        tempResult := __assign_489;
+        __assign_489
       )
-      | 45 -> let _g = Obj.magic (let __enum_param_498 = expression in if __enum_param_498 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_498 with
-        | HxExpr.ESourceFunction (__enum_param_497, _, _, _) -> __enum_param_497
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_500 = expression in if __enum_param_500 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_500 with
-        | HxExpr.ESourceFunction (_, __enum_param_499, _, _) -> __enum_param_499
-        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_502 = expression in if __enum_param_502 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_502 with
-        | HxExpr.ESourceFunction (_, _, __enum_param_501, _) -> __enum_param_501
-        | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (let __enum_param_504 = expression in if __enum_param_504 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_504 with
-        | HxExpr.ESourceFunction (_, _, _, __enum_param_503) -> __enum_param_503
-        | _ -> failwith "Unexpected enum parameter") in let facts = Obj.magic _g in let body = Obj.magic _g1 in let defaults = Obj.magic _g2 in let pos = Obj.magic _g3 in let nextBody = restore (Obj.repr body) (Obj.magic singleQuotedStrings) in let nextDefaults = Obj.magic (restoreArray (Obj.magic defaults) (Obj.obj singleQuotedStrings)) in if (let __enum_eq_left_505 = nextBody in let __enum_eq_right_506 = body in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_505) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_506)) && Obj.repr nextDefaults == Obj.repr defaults then let __assign_507 = Obj.magic expression in (
-        tempResult := __assign_507;
-        __assign_507
-      ) else let __assign_508 = Obj.magic (Obj.repr (let __enum_arg_509 = Obj.magic facts in let __enum_arg_510 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextBody) in let __enum_arg_511 = Obj.magic nextDefaults in let __enum_arg_512 = Obj.magic pos in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_509, __enum_arg_510, __enum_arg_511, __enum_arg_512))) in (
-        tempResult := __assign_508;
-        __assign_508
+      | 44 -> let _g = Obj.magic (let __enum_param_493 = expression in if __enum_param_493 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_493 with
+        | HxExpr.ESourceGroup (__enum_param_492, _) -> __enum_param_492
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_495 = expression in if __enum_param_495 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_495 with
+        | HxExpr.ESourceGroup (_, __enum_param_494) -> __enum_param_494
+        | _ -> failwith "Unexpected enum parameter") in let expressions = Obj.magic _g in let pos = Obj.magic _g1 in let next = Obj.magic (restoreArray (Obj.magic expressions) (Obj.obj singleQuotedStrings)) in if Obj.repr next == Obj.repr expressions then let __assign_496 = Obj.magic expression in (
+        tempResult := __assign_496;
+        __assign_496
+      ) else let __assign_497 = Obj.magic (Obj.repr (let __enum_arg_498 = Obj.magic next in let __enum_arg_499 = Obj.magic pos in HxExpr.ESourceGroup (Stdlib.Sys.opaque_identity __enum_arg_498, __enum_arg_499))) in (
+        tempResult := __assign_497;
+        __assign_497
       )
-      | 46 -> let _g = Obj.magic (let __enum_param_514 = expression in if __enum_param_514 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_514 with
-        | HxExpr.EPrivateAccess (__enum_param_513, _) -> __enum_param_513
-        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_516 = expression in if __enum_param_516 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_516 with
-        | HxExpr.EPrivateAccess (_, __enum_param_515) -> __enum_param_515
-        | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let pos = Obj.magic _g1 in let next = restore (Obj.repr inner) (Obj.magic singleQuotedStrings) in if let __enum_eq_left_517 = next in let __enum_eq_right_518 = inner in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_517) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_518) then let __assign_519 = Obj.magic expression in (
-        tempResult := __assign_519;
-        __assign_519
-      ) else let __assign_520 = Obj.magic (Obj.repr (let __enum_arg_521 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" next) in let __enum_arg_522 = Obj.magic pos in HxExpr.EPrivateAccess (Stdlib.Sys.opaque_identity __enum_arg_521, __enum_arg_522))) in (
-        tempResult := __assign_520;
-        __assign_520
+      | 45 -> let _g = Obj.magic (let __enum_param_501 = expression in if __enum_param_501 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_501 with
+        | HxExpr.ESourceFunction (__enum_param_500, _, _, _) -> __enum_param_500
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_503 = expression in if __enum_param_503 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_503 with
+        | HxExpr.ESourceFunction (_, __enum_param_502, _, _) -> __enum_param_502
+        | _ -> failwith "Unexpected enum parameter") in let _g2 = Obj.magic (let __enum_param_505 = expression in if __enum_param_505 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_505 with
+        | HxExpr.ESourceFunction (_, _, __enum_param_504, _) -> __enum_param_504
+        | _ -> failwith "Unexpected enum parameter") in let _g3 = Obj.magic (let __enum_param_507 = expression in if __enum_param_507 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_507 with
+        | HxExpr.ESourceFunction (_, _, _, __enum_param_506) -> __enum_param_506
+        | _ -> failwith "Unexpected enum parameter") in let facts = Obj.magic _g in let body = Obj.magic _g1 in let defaults = Obj.magic _g2 in let pos = Obj.magic _g3 in let nextBody = restore (Obj.repr body) (Obj.magic singleQuotedStrings) in let nextDefaults = Obj.magic (restoreArray (Obj.magic defaults) (Obj.obj singleQuotedStrings)) in if (let __enum_eq_left_508 = nextBody in let __enum_eq_right_509 = body in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_508) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_509)) && Obj.repr nextDefaults == Obj.repr defaults then let __assign_510 = Obj.magic expression in (
+        tempResult := __assign_510;
+        __assign_510
+      ) else let __assign_511 = Obj.magic (Obj.repr (let __enum_arg_512 = Obj.magic facts in let __enum_arg_513 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextBody) in let __enum_arg_514 = Obj.magic nextDefaults in let __enum_arg_515 = Obj.magic pos in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_512, __enum_arg_513, __enum_arg_514, __enum_arg_515))) in (
+        tempResult := __assign_511;
+        __assign_511
+      )
+      | 46 -> let _g = Obj.magic (let __enum_param_517 = expression in if __enum_param_517 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_517 with
+        | HxExpr.EPrivateAccess (__enum_param_516, _) -> __enum_param_516
+        | _ -> failwith "Unexpected enum parameter") in let _g1 = Obj.magic (let __enum_param_519 = expression in if __enum_param_519 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_519 with
+        | HxExpr.EPrivateAccess (_, __enum_param_518) -> __enum_param_518
+        | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g in let pos = Obj.magic _g1 in let next = restore (Obj.repr inner) (Obj.magic singleQuotedStrings) in if let __enum_eq_left_520 = next in let __enum_eq_right_521 = inner in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_520) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_521) then let __assign_522 = Obj.magic expression in (
+        tempResult := __assign_522;
+        __assign_522
+      ) else let __assign_523 = Obj.magic (Obj.repr (let __enum_arg_524 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" next) in let __enum_arg_525 = Obj.magic pos in HxExpr.EPrivateAccess (Stdlib.Sys.opaque_identity __enum_arg_524, __enum_arg_525))) in (
+        tempResult := __assign_523;
+        __assign_523
       )
       | 47 -> (
-        ignore (let __enum_param_524 = expression in if __enum_param_524 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_524 with
-          | HxExpr.ERegexLiteral (__enum_param_523, _, _) -> __enum_param_523
+        ignore (let __enum_param_527 = expression in if __enum_param_527 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_527 with
+          | HxExpr.ERegexLiteral (__enum_param_526, _, _) -> __enum_param_526
           | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_526 = expression in if __enum_param_526 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_526 with
-          | HxExpr.ERegexLiteral (_, __enum_param_525, _) -> __enum_param_525
+        ignore (let __enum_param_529 = expression in if __enum_param_529 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_529 with
+          | HxExpr.ERegexLiteral (_, __enum_param_528, _) -> __enum_param_528
           | _ -> failwith "Unexpected enum parameter");
-        ignore (let __enum_param_528 = expression in if __enum_param_528 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_528 with
-          | HxExpr.ERegexLiteral (_, _, __enum_param_527) -> __enum_param_527
+        ignore (let __enum_param_531 = expression in if __enum_param_531 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_531 with
+          | HxExpr.ERegexLiteral (_, _, __enum_param_530) -> __enum_param_530
           | _ -> failwith "Unexpected enum parameter");
-        let __assign_529 = Obj.magic expression in (
-          tempResult := __assign_529;
-          __assign_529
+        let __assign_532 = Obj.magic expression in (
+          tempResult := __assign_532;
+          __assign_532
         )
       )
       | _ -> failwith "Non-exhaustive switch");
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_531 -> (Obj.obj __ret_531 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_534 -> (Obj.obj __ret_534 : Obj.t) : Obj.t)
 and restoreArray = fun values singleQuotedStrings -> (try (
   ignore (if values == Obj.magic (HxRuntime.hx_null) || HxArray.length values = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr values)) else ());
   let changed = ref false in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_532 = values in let __array_read_index_533 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_532) __array_read_index_533)))) in (
-      ignore (let __old_534 = !_g in let __new_535 = HxInt.add __old_534 1 in (
-        ignore (_g := __new_535);
-        __new_535
+    ignore (while !_g < HxArray.length values do ignore (let value = Obj.magic (let __array_read_receiver_535 = values in let __array_read_index_536 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_535) __array_read_index_536)))) in (
+      ignore (let __old_537 = !_g in let __new_538 = HxInt.add __old_537 1 in (
+        ignore (_g := __new_538);
+        __new_538
       ));
       let next = restore (Obj.repr value) (Obj.magic singleQuotedStrings) in (
-        ignore (if let __enum_eq_left_536 = next in let __enum_eq_right_537 = value in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_536) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_537) then ignore (let __assign_538 = true in (
-          changed := __assign_538;
-          __assign_538
+        ignore (if let __enum_eq_left_539 = next in let __enum_eq_right_540 = value in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_539) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_540) then ignore (let __assign_541 = true in (
+          changed := __assign_541;
+          __assign_541
         )) else ());
-        let __array_receiver_539 = Obj.magic out in let __array_arg_0_540 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" next)))) in HxArray.push __array_receiver_539 __array_arg_0_540
+        let __array_receiver_542 = Obj.magic out in let __array_arg_0_543 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" next)))) in HxArray.push __array_receiver_542 __array_arg_0_543
       )
     )) done);
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxExpr.hxexpr HxArray.t) in (
-      ignore (if !changed then let __assign_541 = Obj.magic out in (
-        tempResult := __assign_541;
-        __assign_541
-      ) else let __assign_542 = Obj.magic values in (
-        tempResult := __assign_542;
-        __assign_542
+      ignore (if !changed then let __assign_544 = Obj.magic out in (
+        tempResult := __assign_544;
+        __assign_544
+      ) else let __assign_545 = Obj.magic values in (
+        tempResult := __assign_545;
+        __assign_545
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_543 -> (Obj.obj __ret_543 : HxExpr.hxexpr HxArray.t) : HxExpr.hxexpr HxArray.t)
+  | HxRuntime.Hx_return __ret_546 -> (Obj.obj __ret_546 : HxExpr.hxexpr HxArray.t) : HxExpr.hxexpr HxArray.t)
 and restorePatterns = fun patterns singleQuotedStrings -> (try (
   ignore (if patterns == Obj.magic (HxRuntime.hx_null) || HxArray.length patterns = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr patterns)) else ());
   let changed = ref false in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_544 = patterns in let __array_read_index_545 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_544) __array_read_index_545)))) in (
-      ignore (let __old_546 = !_g in let __new_547 = HxInt.add __old_546 1 in (
-        ignore (_g := __new_547);
-        __new_547
+    ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_547 = patterns in let __array_read_index_548 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_547) __array_read_index_548)))) in (
+      ignore (let __old_549 = !_g in let __new_550 = HxInt.add __old_549 1 in (
+        ignore (_g := __new_550);
+        __new_550
       ));
       let next = Obj.magic (restorePattern (Obj.magic pattern) (Obj.magic singleQuotedStrings)) in (
-        ignore (if let __enum_eq_left_548 = next in let __enum_eq_right_549 = pattern in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_548) != HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_549) then ignore (let __assign_550 = true in (
-          changed := __assign_550;
-          __assign_550
+        ignore (if let __enum_eq_left_551 = next in let __enum_eq_right_552 = pattern in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_551) != HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_552) then ignore (let __assign_553 = true in (
+          changed := __assign_553;
+          __assign_553
         )) else ());
-        let __array_receiver_551 = Obj.magic out in let __array_arg_0_552 = Obj.magic (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.magic next))) in HxArray.push __array_receiver_551 __array_arg_0_552
+        let __array_receiver_554 = Obj.magic out in let __array_arg_0_555 = Obj.magic (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.magic next))) in HxArray.push __array_receiver_554 __array_arg_0_555
       )
     )) done);
     let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern HxArray.t) in (
-      ignore (if !changed then let __assign_553 = Obj.magic out in (
-        tempResult := __assign_553;
-        __assign_553
-      ) else let __assign_554 = Obj.magic patterns in (
-        tempResult := __assign_554;
-        __assign_554
+      ignore (if !changed then let __assign_556 = Obj.magic out in (
+        tempResult := __assign_556;
+        __assign_556
+      ) else let __assign_557 = Obj.magic patterns in (
+        tempResult := __assign_557;
+        __assign_557
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_555 -> (Obj.obj __ret_555 : HxSwitchPattern.hxswitchpattern HxArray.t) : HxSwitchPattern.hxswitchpattern HxArray.t)
+  | HxRuntime.Hx_return __ret_558 -> (Obj.obj __ret_558 : HxSwitchPattern.hxswitchpattern HxArray.t) : HxSwitchPattern.hxswitchpattern HxArray.t)
 and restorePattern = fun pattern singleQuotedStrings -> (try (
   ignore (if pattern == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern) in (
     ignore (match pattern with
-      | HxSwitchPattern.PNull | HxSwitchPattern.PWildcard -> let __assign_556 = Obj.magic pattern in (
-        tempResult := __assign_556;
-        __assign_556
+      | HxSwitchPattern.PNull | HxSwitchPattern.PWildcard -> let __assign_559 = Obj.magic pattern in (
+        tempResult := __assign_559;
+        __assign_559
       )
       | HxSwitchPattern.PBool _p0 -> (
-        ignore _p0;
-        let __assign_557 = Obj.magic pattern in (
-          tempResult := __assign_557;
-          __assign_557
-        )
-      )
-      | HxSwitchPattern.PString _p0 -> (
-        ignore _p0;
-        let __assign_558 = Obj.magic pattern in (
-          tempResult := __assign_558;
-          __assign_558
-        )
-      )
-      | HxSwitchPattern.PInt (_p0, _p1) -> (
-        ignore _p0;
-        ignore _p1;
-        let __assign_559 = Obj.magic pattern in (
-          tempResult := __assign_559;
-          __assign_559
-        )
-      )
-      | HxSwitchPattern.PFloat _p0 -> (
         ignore _p0;
         let __assign_560 = Obj.magic pattern in (
           tempResult := __assign_560;
           __assign_560
         )
       )
-      | HxSwitchPattern.PEnumValue (_p0, _p1) -> (
+      | HxSwitchPattern.PString _p0 -> (
         ignore _p0;
-        ignore _p1;
         let __assign_561 = Obj.magic pattern in (
           tempResult := __assign_561;
           __assign_561
         )
       )
-      | HxSwitchPattern.PEnumExtract (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let name = (_g : string) in let args = Obj.magic _g1 in let bareWildcardSuffix = _g2 in let next = Obj.magic (restorePatterns (Obj.magic args) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr args then let __assign_562 = Obj.magic pattern in (
-        tempResult := __assign_562;
-        __assign_562
-      ) else let __assign_563 = Obj.magic (let __enum_arg_564 = (name : string) in let __enum_arg_565 = Obj.magic next in let __enum_arg_566 = bareWildcardSuffix in HxSwitchPattern.PEnumExtract (Stdlib.Sys.opaque_identity __enum_arg_564, __enum_arg_565, __enum_arg_566)) in (
-        tempResult := __assign_563;
-        __assign_563
+      | HxSwitchPattern.PInt (_p0, _p1) -> (
+        ignore _p0;
+        ignore _p1;
+        let __assign_562 = Obj.magic pattern in (
+          tempResult := __assign_562;
+          __assign_562
+        )
       )
-      | HxSwitchPattern.PObject (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fieldNames = Obj.magic _g in let fieldPatterns = Obj.magic _g1 in let next = Obj.magic (restorePatterns (Obj.magic fieldPatterns) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr fieldPatterns then let __assign_567 = Obj.magic pattern in (
-        tempResult := __assign_567;
-        __assign_567
-      ) else let __assign_568 = Obj.magic (let __enum_arg_569 = Obj.magic fieldNames in let __enum_arg_570 = Obj.magic next in HxSwitchPattern.PObject (Stdlib.Sys.opaque_identity __enum_arg_569, __enum_arg_570)) in (
-        tempResult := __assign_568;
-        __assign_568
+      | HxSwitchPattern.PFloat _p0 -> (
+        ignore _p0;
+        let __assign_563 = Obj.magic pattern in (
+          tempResult := __assign_563;
+          __assign_563
+        )
       )
-      | HxSwitchPattern.PCapture (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let inner = Obj.magic _g1 in let next = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_571 = next in let __enum_eq_right_572 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_571) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_572) then let __assign_573 = Obj.magic pattern in (
-        tempResult := __assign_573;
-        __assign_573
-      ) else let __assign_574 = Obj.magic (let __enum_arg_575 = (name : string) in let __enum_arg_576 = Obj.magic next in HxSwitchPattern.PCapture (Stdlib.Sys.opaque_identity __enum_arg_575, __enum_arg_576)) in (
-        tempResult := __assign_574;
-        __assign_574
+      | HxSwitchPattern.PEnumValue (_p0, _p1) -> (
+        ignore _p0;
+        ignore _p1;
+        let __assign_564 = Obj.magic pattern in (
+          tempResult := __assign_564;
+          __assign_564
+        )
       )
-      | HxSwitchPattern.PArray _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let next = Obj.magic (restorePatterns (Obj.magic items) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr items then let __assign_577 = Obj.magic pattern in (
+      | HxSwitchPattern.PEnumExtract (_p0, _p1, _p2) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let name = (_g : string) in let args = Obj.magic _g1 in let bareWildcardSuffix = _g2 in let next = Obj.magic (restorePatterns (Obj.magic args) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr args then let __assign_565 = Obj.magic pattern in (
+        tempResult := __assign_565;
+        __assign_565
+      ) else let __assign_566 = Obj.magic (let __enum_arg_567 = (name : string) in let __enum_arg_568 = Obj.magic next in let __enum_arg_569 = bareWildcardSuffix in HxSwitchPattern.PEnumExtract (Stdlib.Sys.opaque_identity __enum_arg_567, __enum_arg_568, __enum_arg_569)) in (
+        tempResult := __assign_566;
+        __assign_566
+      )
+      | HxSwitchPattern.PObject (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fieldNames = Obj.magic _g in let fieldPatterns = Obj.magic _g1 in let next = Obj.magic (restorePatterns (Obj.magic fieldPatterns) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr fieldPatterns then let __assign_570 = Obj.magic pattern in (
+        tempResult := __assign_570;
+        __assign_570
+      ) else let __assign_571 = Obj.magic (let __enum_arg_572 = Obj.magic fieldNames in let __enum_arg_573 = Obj.magic next in HxSwitchPattern.PObject (Stdlib.Sys.opaque_identity __enum_arg_572, __enum_arg_573)) in (
+        tempResult := __assign_571;
+        __assign_571
+      )
+      | HxSwitchPattern.PCapture (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let inner = Obj.magic _g1 in let next = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_574 = next in let __enum_eq_right_575 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_574) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_575) then let __assign_576 = Obj.magic pattern in (
+        tempResult := __assign_576;
+        __assign_576
+      ) else let __assign_577 = Obj.magic (let __enum_arg_578 = (name : string) in let __enum_arg_579 = Obj.magic next in HxSwitchPattern.PCapture (Stdlib.Sys.opaque_identity __enum_arg_578, __enum_arg_579)) in (
         tempResult := __assign_577;
         __assign_577
-      ) else let __assign_578 = Obj.magic (let __enum_arg_579 = Obj.magic next in HxSwitchPattern.PArray (Stdlib.Sys.opaque_identity __enum_arg_579)) in (
-        tempResult := __assign_578;
-        __assign_578
       )
-      | HxSwitchPattern.PExtractor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let text = (_g : string) in let resultPattern = Obj.magic _g1 in let next = Obj.magic (restorePattern (Obj.magic resultPattern) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_580 = next in let __enum_eq_right_581 = resultPattern in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_580) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_581) then let __assign_582 = Obj.magic pattern in (
-        tempResult := __assign_582;
-        __assign_582
-      ) else let __assign_583 = Obj.magic (let __enum_arg_584 = (text : string) in let __enum_arg_585 = Obj.magic next in HxSwitchPattern.PExtractor (Stdlib.Sys.opaque_identity __enum_arg_584, __enum_arg_585)) in (
-        tempResult := __assign_583;
-        __assign_583
+      | HxSwitchPattern.PArray _p0 -> let _g = Obj.magic _p0 in let items = Obj.magic _g in let next = Obj.magic (restorePatterns (Obj.magic items) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr items then let __assign_580 = Obj.magic pattern in (
+        tempResult := __assign_580;
+        __assign_580
+      ) else let __assign_581 = Obj.magic (let __enum_arg_582 = Obj.magic next in HxSwitchPattern.PArray (Stdlib.Sys.opaque_identity __enum_arg_582)) in (
+        tempResult := __assign_581;
+        __assign_581
       )
-      | HxSwitchPattern.PGuard (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let condition = Obj.magic _g1 in let nextInner = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in let nextCond = restore (Obj.repr condition) (Obj.magic singleQuotedStrings) in if (let __enum_eq_left_586 = nextInner in let __enum_eq_right_587 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_586) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_587)) && (let __enum_eq_left_588 = nextCond in let __enum_eq_right_589 = condition in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_588) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_589)) then let __assign_590 = Obj.magic pattern in (
-        tempResult := __assign_590;
-        __assign_590
-      ) else let __assign_591 = Obj.magic (let __enum_arg_592 = Obj.magic nextInner in let __enum_arg_593 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCond) in HxSwitchPattern.PGuard (Stdlib.Sys.opaque_identity __enum_arg_592, __enum_arg_593)) in (
-        tempResult := __assign_591;
-        __assign_591
+      | HxSwitchPattern.PExtractor (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let text = (_g : string) in let resultPattern = Obj.magic _g1 in let next = Obj.magic (restorePattern (Obj.magic resultPattern) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_583 = next in let __enum_eq_right_584 = resultPattern in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_583) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_584) then let __assign_585 = Obj.magic pattern in (
+        tempResult := __assign_585;
+        __assign_585
+      ) else let __assign_586 = Obj.magic (let __enum_arg_587 = (text : string) in let __enum_arg_588 = Obj.magic next in HxSwitchPattern.PExtractor (Stdlib.Sys.opaque_identity __enum_arg_587, __enum_arg_588)) in (
+        tempResult := __assign_586;
+        __assign_586
       )
-      | HxSwitchPattern.PUnsupportedPattern _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let next = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_594 = next in let __enum_eq_right_595 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_594) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_595) then let __assign_596 = Obj.magic pattern in (
-        tempResult := __assign_596;
-        __assign_596
-      ) else let __assign_597 = Obj.magic (let __enum_arg_598 = Obj.magic next in HxSwitchPattern.PUnsupportedPattern (Stdlib.Sys.opaque_identity __enum_arg_598)) in (
-        tempResult := __assign_597;
-        __assign_597
+      | HxSwitchPattern.PGuard (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let inner = Obj.magic _g in let condition = Obj.magic _g1 in let nextInner = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in let nextCond = restore (Obj.repr condition) (Obj.magic singleQuotedStrings) in if (let __enum_eq_left_589 = nextInner in let __enum_eq_right_590 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_589) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_590)) && (let __enum_eq_left_591 = nextCond in let __enum_eq_right_592 = condition in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_591) == HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_592)) then let __assign_593 = Obj.magic pattern in (
+        tempResult := __assign_593;
+        __assign_593
+      ) else let __assign_594 = Obj.magic (let __enum_arg_595 = Obj.magic nextInner in let __enum_arg_596 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" nextCond) in HxSwitchPattern.PGuard (Stdlib.Sys.opaque_identity __enum_arg_595, __enum_arg_596)) in (
+        tempResult := __assign_594;
+        __assign_594
+      )
+      | HxSwitchPattern.PUnsupportedPattern _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let next = Obj.magic (restorePattern (Obj.magic inner) (Obj.magic singleQuotedStrings)) in if let __enum_eq_left_597 = next in let __enum_eq_right_598 = inner in HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_left_597) == HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr __enum_eq_right_598) then let __assign_599 = Obj.magic pattern in (
+        tempResult := __assign_599;
+        __assign_599
+      ) else let __assign_600 = Obj.magic (let __enum_arg_601 = Obj.magic next in HxSwitchPattern.PUnsupportedPattern (Stdlib.Sys.opaque_identity __enum_arg_601)) in (
+        tempResult := __assign_600;
+        __assign_600
       )
       | HxSwitchPattern.PBind _p0 -> (
         ignore _p0;
-        let __assign_599 = Obj.magic pattern in (
-          tempResult := __assign_599;
-          __assign_599
+        let __assign_602 = Obj.magic pattern in (
+          tempResult := __assign_602;
+          __assign_602
         )
       )
-      | HxSwitchPattern.POr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = _p1 in let items = Obj.magic _g in let caseList = _g1 in let next = Obj.magic (restorePatterns (Obj.magic items) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr items then let __assign_600 = Obj.magic pattern in (
-        tempResult := __assign_600;
-        __assign_600
-      ) else let __assign_601 = Obj.magic (let __enum_arg_602 = Obj.magic next in let __enum_arg_603 = caseList in HxSwitchPattern.POr (Stdlib.Sys.opaque_identity __enum_arg_602, __enum_arg_603)) in (
-        tempResult := __assign_601;
-        __assign_601
+      | HxSwitchPattern.POr (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = _p1 in let items = Obj.magic _g in let caseList = _g1 in let next = Obj.magic (restorePatterns (Obj.magic items) (Obj.magic singleQuotedStrings)) in if Obj.repr next == Obj.repr items then let __assign_603 = Obj.magic pattern in (
+        tempResult := __assign_603;
+        __assign_603
+      ) else let __assign_604 = Obj.magic (let __enum_arg_605 = Obj.magic next in let __enum_arg_606 = caseList in HxSwitchPattern.POr (Stdlib.Sys.opaque_identity __enum_arg_605, __enum_arg_606)) in (
+        tempResult := __assign_604;
+        __assign_604
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_604 -> (Obj.obj __ret_604 : HxSwitchPattern.hxswitchpattern) : HxSwitchPattern.hxswitchpattern)
+  | HxRuntime.Hx_return __ret_607 -> (Obj.obj __ret_607 : HxSwitchPattern.hxswitchpattern) : HxSwitchPattern.hxswitchpattern)
 
 let restoreAll = fun arguments singleQuotedStrings -> (try (
   ignore (if arguments == Obj.magic (HxRuntime.hx_null) || HxArray.length arguments = 0 || (let __map_eq_left_1 = singleQuotedStrings in let __map_eq_right_2 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_1 == Obj.repr __map_eq_right_2) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr arguments)) else ());

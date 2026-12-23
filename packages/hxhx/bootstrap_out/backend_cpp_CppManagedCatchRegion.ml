@@ -114,7 +114,7 @@ let requireSource = fun owner source -> ignore (match source with
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -255,7 +255,7 @@ let render = fun input -> (
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -581,7 +581,7 @@ let value = fun self (expression : HxExpr.hxexpr) -> let tempResult = ref (HxStr
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -827,7 +827,7 @@ let render = fun input indent -> (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -1186,7 +1186,7 @@ let methodValue = fun self (expression : HxExpr.hxexpr) -> (try let tempBool = r
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -1629,7 +1629,7 @@ let invocation = fun self (expression : HxExpr.hxexpr) -> (try let exact = Typed
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -1922,7 +1922,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                         | HxExpr.EUnsupported _ -> "EUnsupported"
                         | HxExpr.EReturn (_, _) -> "EReturn"
                         | HxExpr.EVars (_, _) -> "EVars"
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                         | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                         | HxExpr.EBreak _ -> "EBreak"
                         | HxExpr.EContinue _ -> "EContinue"
@@ -1980,7 +1980,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                         | HxExpr.EUnsupported _ -> "EUnsupported"
                         | HxExpr.EReturn (_, _) -> "EReturn"
                         | HxExpr.EVars (_, _) -> "EVars"
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                         | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                         | HxExpr.EBreak _ -> "EBreak"
                         | HxExpr.EContinue _ -> "EContinue"
@@ -2037,7 +2037,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                         | HxExpr.EUnsupported _ -> "EUnsupported"
                         | HxExpr.EReturn (_, _) -> "EReturn"
                         | HxExpr.EVars (_, _) -> "EVars"
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                         | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                         | HxExpr.EBreak _ -> "EBreak"
                         | HxExpr.EContinue _ -> "EContinue"
@@ -2086,7 +2086,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                         | HxExpr.EUnsupported _ -> "EUnsupported"
                         | HxExpr.EReturn (_, _) -> "EReturn"
                         | HxExpr.EVars (_, _) -> "EVars"
-                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                         | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                         | HxExpr.EBreak _ -> "EBreak"
                         | HxExpr.EContinue _ -> "EContinue"
@@ -2250,7 +2250,7 @@ and declaredValueType = fun self (value : HxExpr.hxexpr) -> (try (
                     | HxExpr.EUnsupported _ -> "EUnsupported"
                     | HxExpr.EReturn (_, _) -> "EReturn"
                     | HxExpr.EVars (_, _) -> "EVars"
-                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                     | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                     | HxExpr.EBreak _ -> "EBreak"
                     | HxExpr.EContinue _ -> "EContinue"
@@ -2316,7 +2316,7 @@ and instanceMember = fun self (field__local : TypedBackendFieldOccurrence.t) -> 
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -2763,7 +2763,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                       | HxExpr.EUnsupported _ -> "EUnsupported"
                       | HxExpr.EReturn (_, _) -> "EReturn"
                       | HxExpr.EVars (_, _) -> "EVars"
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                       | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                       | HxExpr.EBreak _ -> "EBreak"
                       | HxExpr.EContinue _ -> "EContinue"
@@ -2811,7 +2811,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                       | HxExpr.EUnsupported _ -> "EUnsupported"
                       | HxExpr.EReturn (_, _) -> "EReturn"
                       | HxExpr.EVars (_, _) -> "EVars"
-                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                       | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                       | HxExpr.EBreak _ -> "EBreak"
                       | HxExpr.EContinue _ -> "EContinue"
@@ -3095,7 +3095,7 @@ and render = fun self (value : HxExpr.hxexpr) (destination : string) (indent : s
                     | HxExpr.EUnsupported _ -> "EUnsupported"
                     | HxExpr.EReturn (_, _) -> "EReturn"
                     | HxExpr.EVars (_, _) -> "EVars"
-                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> "EVariableDeclaration"
+                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> "EVariableDeclaration"
                     | HxExpr.EWhile (_, _, _, _, _) -> "EWhile"
                     | HxExpr.EBreak _ -> "EBreak"
                     | HxExpr.EContinue _ -> "EContinue"
@@ -3194,7 +3194,7 @@ and renderSelectedUpdate = fun self (target : HxExpr.hxexpr) (op : HxUnaryOperat
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -3258,7 +3258,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -3315,7 +3315,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -3494,7 +3494,7 @@ and renderCall = fun self (expression : HxExpr.hxexpr) (destination : string) (i
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -3959,7 +3959,7 @@ let renderFor = fun self (binding : HxForBinding.hxforbinding) (iterable : HxExp
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42

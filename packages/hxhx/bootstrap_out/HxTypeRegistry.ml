@@ -2584,7 +2584,8 @@ let init () : unit =
     let a3 = if len > 3 then Obj.magic ((HxArray.get args 3)) else failwith "Type.createEnum: missing ctor arg 'position' for HxExpr.EVariableDeclaration" in
     let a4 = if len > 4 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 4)) else failwith "Type.createEnum: missing ctor arg 'isFinal' for HxExpr.EVariableDeclaration" in
     let a5 = if len > 5 then HxRuntime.unbox_bool_or_obj ((HxArray.get args 5)) else failwith "Type.createEnum: missing ctor arg 'isStatic' for HxExpr.EVariableDeclaration" in
-    Obj.repr (HxExpr.EVariableDeclaration (a0, a1, a2, a3, a4, a5) : HxExpr.hxexpr)
+    let a6 = if len > 6 then Obj.magic ((HxArray.get args 6)) else Obj.magic HxRuntime.hx_null in
+    Obj.repr (HxExpr.EVariableDeclaration (a0, a1, a2, a3, a4, a5, a6) : HxExpr.hxexpr)
   );
   HxType.register_enum_ctor "HxExpr" "EWhile" (fun (args : Obj.t HxArray.t) ->
     let len = HxArray.length args in
@@ -11109,7 +11110,7 @@ let init () : unit =
   HxType.register_class_static_fields "MacroReificationSyntax" [ "bool"; "constantHoleName"; "exprRecord"; "list"; "optionalBool"; "optionalString"; "record"; "str"; "typeHoleName" ];
   HxType.register_class_instance_fields "MacroStage" [];
   HxType.register_class_static_fields "MacroStage" [ "expand"; "expandProgram" ];
-  HxType.register_class_instance_fields "MacroSyntaxExport" [ "argument"; "child"; "convert"; "definition"; "ignoreOwnPositions"; "inMacroQuote"; "isType"; "optionalChild"; "patternExpr"; "positions"; "quotation"; "splice"; "switchDefinition"; "switchPattern"; "typeOrNull"; "typePathOf"; "typeSplice"; "variable" ];
+  HxType.register_class_instance_fields "MacroSyntaxExport" [ "argument"; "child"; "convert"; "definition"; "ignoreOwnPositions"; "inMacroQuote"; "isType"; "metadataEntries"; "optionalChild"; "patternExpr"; "positions"; "quotation"; "splice"; "switchDefinition"; "switchPattern"; "typeOrNull"; "typePathOf"; "typeSplice"; "variable" ];
   HxType.register_class_static_fields "MacroSyntaxExport" [ "admittedRange"; "binop"; "dottedPath"; "failure"; "inheritsParentPosition"; "isTraceLineMarker"; "metadataArguments"; "ownPosition"; "unop"; "writtenMetadata" ];
   HxType.register_class_instance_fields "MacroSyntaxImport" [ "armBody"; "constantOf"; "convert"; "declaration"; "fieldOwner"; "isOperand"; "markup"; "optional"; "position"; "positions"; "result"; "singleQuotedOut"; "sourceFor"; "sourceFunction"; "statementExpr"; "statements"; "switchSyntax"; "values" ];
   HxType.register_class_static_fields "MacroSyntaxImport" [ "alternatives"; "anonymousField"; "assignCapturePattern"; "binopToken"; "blockStatementText"; "declarationField"; "declarationForm"; "endsWithBlock"; "escapeRegexPattern"; "exprSourceText"; "extractorBinopPrec"; "extractorText"; "failure"; "floatPattern"; "formatMetadataEntry"; "functionKind"; "identifier"; "integerConstant"; "integerPattern"; "isAsciiDigit"; "isConstructorName"; "isEnumValueName"; "isHexDigits"; "isLoopName"; "isRightAssocExtractorBinop"; "isValidUnsignedFloatText"; "loopName"; "metadataArgumentText"; "methodArgumentText"; "needsSamePrecLeftParens"; "negatedPattern"; "patternOf"; "patternPath"; "quoteStringText"; "rangeOf"; "restElement"; "suffixedFloatConstant"; "suffixedIntegerConstant"; "tryCharCodePattern"; "typeParameterText"; "typePathText"; "typeText"; "unop"; "unopText" ];
@@ -11544,7 +11545,7 @@ let init () : unit =
   HxType.register_class_instance_fields "_HxConditionalCompilation.ExprParser" [ "bump"; "cur"; "definedValue"; "defines"; "lex"; "observe"; "observedAccessByName"; "parse"; "parseAnd"; "parseIdentTail"; "parseOr"; "parsePrimary"; "parseStringLit"; "parseUnary"; "skipDepth" ];
   HxType.register_class_static_fields "_HxConditionalCompilation.ExprParser" [];
   HxType.register_class_instance_fields "_HxExprVarDecl.HxExprVarDecl_Impl_" [];
-  HxType.register_class_static_fields "_HxExprVarDecl.HxExprVarDecl_Impl_" [ "getInitializer"; "getIsFinal"; "getIsStatic"; "getName"; "getPosition"; "getTypeHint"; "invalidMessage"; "make" ];
+  HxType.register_class_static_fields "_HxExprVarDecl.HxExprVarDecl_Impl_" [ "getInitializer"; "getIsFinal"; "getIsStatic"; "getMetadata"; "getName"; "getPosition"; "getTypeHint"; "invalidMessage"; "make" ];
   HxType.register_class_instance_fields "_HxForBinding.HxForBinding_Fields_" [];
   HxType.register_class_static_fields "_HxForBinding.HxForBinding_Fields_" [ "fromNames"; "names" ];
   HxType.register_class_instance_fields "_HxImplicitDependencies.HxImplicitDependencies_Fields_" [];

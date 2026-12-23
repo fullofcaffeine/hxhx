@@ -125,7 +125,7 @@ let notUnrolled = fun self (e : HxExpr.hxexpr) -> let tempResult = ref (false : 
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -238,7 +238,7 @@ let literalBound = fun e -> let tempResult = ref (HxRuntime.hx_null : Obj.t) in 
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -675,7 +675,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -743,7 +743,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -805,7 +805,7 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -967,11 +967,12 @@ let rec expression = fun self (e : HxExpr.hxexpr) (assigned : bool) (pos : HxPos
         )
       )
     )
-    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> let _g = (_p0 : string) in (
+    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> let _g = (_p0 : string) in (
       ignore _p1;
       let _g2 = _p2 in let _g3 = Obj.magic _p3 in (
         ignore _p4;
         ignore _p5;
+        ignore _p6;
         let name = (_g : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let tempBool1 = ref (false : bool) in (
           ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_210 = assigned in (
             tempBool1 := __assign_210;

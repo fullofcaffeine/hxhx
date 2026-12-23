@@ -651,7 +651,7 @@ let rec rewriteExpr = fun e rewriter context scope depth returnHint fieldRewrite
                   changed := __assign_906;
                   __assign_906
                 )) else ());
-                ignore (let __array_receiver_907 = Obj.magic rewrittenDeclarations in let __array_arg_0_908 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (HxExprVarDecl.make (HxExprVarDecl.getName (Obj.magic declaration) : string) (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) rewritten (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration))) (HxExprVarDecl.getIsFinal (Obj.magic declaration)) (HxExprVarDecl.getIsStatic (Obj.magic declaration)))))) in HxArray.push __array_receiver_907 __array_arg_0_908);
+                ignore (let __array_receiver_907 = Obj.magic rewrittenDeclarations in let __array_arg_0_908 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (HxExprVarDecl.make (HxExprVarDecl.getName (Obj.magic declaration) : string) (HxExprVarDecl.getTypeHint (Obj.magic declaration) : string) rewritten (Obj.magic (HxExprVarDecl.getPosition (Obj.magic declaration))) (HxExprVarDecl.getIsFinal (Obj.magic declaration)) (HxExprVarDecl.getIsStatic (Obj.magic declaration)) (Obj.magic (HxRuntime.hx_null)))))) in HxArray.push __array_receiver_907 __array_arg_0_908);
                 let __call_arg_0_909 = Obj.magic scope in let __call_arg_1_910 = (HxExprVarDecl.getName (Obj.magic declaration) : string) in Hxhx_ExprMacroLexicalScope.declare __call_arg_0_909 __call_arg_1_910
               )
             )
@@ -665,22 +665,25 @@ let rec rewriteExpr = fun e rewriter context scope depth returnHint fieldRewrite
           __assign_914
         )
       )
-      | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = _p4 in let _g5 = _p5 in let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let declContext = withExpectedOrOpenHint plainContext (typeHint : string) in let tempMaybeHxExpr3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_915 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempMaybeHxExpr3 := __assign_915;
-          __assign_915
-        ) else let __assign_916 = Obj.magic (Obj.repr (rewriteExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) rewriter declContext (Obj.magic scope) depth (returnHint : string) fieldRewriter (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
-          tempMaybeHxExpr3 := __assign_916;
-          __assign_916
-        ));
-        let rewritten = Obj.magic (!tempMaybeHxExpr3) in (
-          ignore (Hxhx_ExprMacroLexicalScope.declare (Obj.magic scope) (name : string));
-          if let __enum_eq_left_917 = rewritten in let __enum_eq_right_918 = hx_initializer in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_917) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_918) then let __assign_919 = Obj.magic (HxExprVarDecl.make (name : string) (typeHint : string) rewritten (Obj.magic position) isFinal isStatic) in (
-            tempResult := __assign_919;
-            __assign_919
-          ) else let __assign_920 = Obj.magic e in (
-            tempResult := __assign_920;
-            __assign_920
+      | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let _g4 = _p4 in let _g5 = _p5 in (
+        ignore _p6;
+        let name = (_g : string) in let typeHint = (_g1 : string) in let hx_initializer = _g2 in let position = Obj.magic _g3 in let isFinal = _g4 in let isStatic = _g5 in let declContext = withExpectedOrOpenHint plainContext (typeHint : string) in let tempMaybeHxExpr3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+          ignore (if hx_initializer == Obj.magic (HxRuntime.hx_null) then let __assign_915 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempMaybeHxExpr3 := __assign_915;
+            __assign_915
+          ) else let __assign_916 = Obj.magic (Obj.repr (rewriteExpr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" hx_initializer)) rewriter declContext (Obj.magic scope) depth (returnHint : string) fieldRewriter (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) in (
+            tempMaybeHxExpr3 := __assign_916;
+            __assign_916
+          ));
+          let rewritten = Obj.magic (!tempMaybeHxExpr3) in (
+            ignore (Hxhx_ExprMacroLexicalScope.declare (Obj.magic scope) (name : string));
+            if let __enum_eq_left_917 = rewritten in let __enum_eq_right_918 = hx_initializer in HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_left_917) != HxEnum.unbox_or_obj "HxExpr" (Obj.repr __enum_eq_right_918) then let __assign_919 = Obj.magic (HxExprVarDecl.make (name : string) (typeHint : string) rewritten (Obj.magic position) isFinal isStatic (Obj.magic (HxRuntime.hx_null))) in (
+              tempResult := __assign_919;
+              __assign_919
+            ) else let __assign_920 = Obj.magic e in (
+              tempResult := __assign_920;
+              __assign_920
+            )
           )
         )
       )
@@ -1570,13 +1573,14 @@ let exprKind = fun e -> let tempResult = ref (HxString.hx_null_string : string) 
         __assign_1051
       )
     )
-    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> (
+    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
       ignore _p3;
       ignore _p4;
       ignore _p5;
+      ignore _p6;
       let __assign_1052 = "VariableDeclaration" in (
         tempResult := __assign_1052;
         __assign_1052
@@ -1854,7 +1858,7 @@ let calleeLabel = fun call -> let tempResult = ref (HxString.hx_null_string : st
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -1968,7 +1972,7 @@ let renderSimpleCall = fun callee args -> (try (
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -2164,7 +2168,7 @@ let expandResolvedModules = fun modules session allowlist selection -> (try (
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -2297,7 +2301,7 @@ let expandResolvedModules = fun modules session allowlist selection -> (try (
                     | HxExpr.EUnsupported _ -> 36
                     | HxExpr.EReturn (_, _) -> 37
                     | HxExpr.EVars (_, _) -> 38
-                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+                    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
                     | HxExpr.EWhile (_, _, _, _, _) -> 40
                     | HxExpr.EBreak _ -> 41
                     | HxExpr.EContinue _ -> 42
