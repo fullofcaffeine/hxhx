@@ -121,6 +121,8 @@ class TyMacroCallSiteBuilder {
 			case ExprPrefix(expressions):
 				for (expression in expressions)
 					TyperStage.inferExprType(expression, scope, ctx, HxPos.unknown());
+			case LoopBody:
+				scope.requireControlScope().enter(Loop, "<macro-call-site-loop>");
 			case ForIn(name, iterable, position):
 				final iterableType = TyperStage.inferExprType(iterable, scope, ctx, position);
 				final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType,

@@ -560,9 +560,11 @@ class TyFunctionEnv {
 			copies.set(key, copied);
 			return copied;
 		}
-		final standalone = new TyFunctionEnv(name, [], [], returnType, returnExprType, ownerIdentity, [[]], false, 0, staticContext,
-			new TyControlScope(ownerIdentity, TypedBodyFingerprint.forExpression(expression), Initializer), new TyFunctionInference(ownerIdentity),
-			typeParameters, settledOpenFunctionReturn);
+		final expressionRevision = TypedBodyFingerprint.forExpression(expression);
+		final standaloneControls = controlScope != null ? controlScope.forStandaloneReplay(expressionRevision) : new TyControlScope(ownerIdentity,
+			expressionRevision, Initializer);
+		final standalone = new TyFunctionEnv(name, [], [], returnType, returnExprType, ownerIdentity, [[]], false, 0, staticContext, standaloneControls,
+			new TyFunctionInference(ownerIdentity), typeParameters, settledOpenFunctionReturn);
 		standalone.untypedContext = untypedContext;
 		standalone.speculative = true;
 		standalone.protocolSource = protocolSource;

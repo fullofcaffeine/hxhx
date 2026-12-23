@@ -528,10 +528,12 @@ class ExprMacroExpander {
 					(rCond != cond || rThen != thenBranch || rElse != elseBranch) ? SIf(rCond, rThen, rElse, pos) : s;
 			case SWhile(cond, body, pos):
 				final rCond = rewriteExpr(cond, rewriter, stmtContext, scope, 0, returnHint, fieldRewriter);
-				final rBody = rewriteStmt(body, rewriter, stmtContext, scope.childExprPrefix([rCond]).childStatements(), returnHint, fieldRewriter);
+				final rBody = rewriteStmt(body, rewriter, stmtContext, scope.childExprPrefix([rCond])
+					.childLoop()
+					.childStatements(), returnHint, fieldRewriter);
 				(rCond != cond || rBody != body) ? SWhile(rCond, rBody, pos) : s;
 			case SDoWhile(body, cond, pos):
-				final rBody = rewriteStmt(body, rewriter, stmtContext, scope.childStatements(), returnHint, fieldRewriter);
+				final rBody = rewriteStmt(body, rewriter, stmtContext, scope.childLoop().childStatements(), returnHint, fieldRewriter);
 				final rCond = rewriteExpr(cond, rewriter, stmtContext, scope, 0, returnHint, fieldRewriter);
 				(rBody != body || rCond != cond) ? SDoWhile(rBody, rCond, pos) : s;
 			case SForIn(name, iterable, body, pos):
@@ -709,7 +711,9 @@ class ExprMacroExpander {
 				if (loopKind == Normal)
 					rewrittenCondition = rewriteExpr(condition, rewriter, plainContext, scope, depth, returnHint, fieldRewriter);
 				var changed = rewrittenCondition != condition;
-				final bodyScope = loopKind == Normal ? scope.childExprPrefix([rewrittenCondition]).childExprBlock() : scope.childExprBlock();
+				final bodyScope = loopKind == Normal ? scope.childExprPrefix([rewrittenCondition])
+					.childLoop()
+					.childExprBlock() : scope.childLoop().childExprBlock();
 				final rewrittenBody = new Array<HxExpr>();
 				for (entry in body) {
 					final rewritten = rewriteExpr(entry, rewriter, plainContext, bodyScope, depth, returnHint, fieldRewriter);

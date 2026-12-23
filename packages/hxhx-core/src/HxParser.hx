@@ -3063,19 +3063,18 @@ class HxParser {
 		return switch (op) {
 			case "=>" | "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "??=": 1;
 			case "?": 2;
-			case "??": 2;
-			case "||": 2;
-			case "&&": 3;
-			case "==" | "!=": 4;
-			case "|" | "&" | "^": 5;
-			case "<<" | ">>" | ">>>": 5;
-			case "<" | "<=" | ">" | ">=": 5;
-			case "+" | "-": 6;
-			case "*" | "/": 7;
-			case "%": 8;
+			case "||": 3;
+			case "&&": 4;
+			case "==" | "!=" | "<" | "<=" | ">" | ">=": 5;
+			case "??": 6;
+			case "|" | "&" | "^": 7;
+			case "<<" | ">>" | ">>>": 8;
+			case "+" | "-": 9;
+			case "*" | "/": 10;
+			case "%": 11;
 			// Upstream parses `is` in `expr_next`, tighter than all binary operators
 			// while prefix unary operators bind inside its left operand (`!x is T` is `(!x) is T`).
-			case "is": 9;
+			case "is": 12;
 			case _:
 				0;
 		}

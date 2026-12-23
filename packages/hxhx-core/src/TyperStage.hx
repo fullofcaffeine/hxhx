@@ -2479,6 +2479,8 @@ class TyperStage {
 			viewDepth:Int = 0):Int {
 		if (expected == null || actual == null)
 			return -1;
+		if (actual.isNoNormalCompletion())
+			return 0;
 		final classScheme = actual.getClassValueScheme();
 		if (classScheme != null
 			&& expected.unwrapNull().getNominalIdentity() != null
@@ -4230,9 +4232,34 @@ class TyperStage {
 		return result;
 	}
 
-	static function inferNullCoalesceType(left:TyType, right:TyType):TyType {
+	static function acceptsNullCoalesceFallbackContext(expr:HxExpr, leftContext:TyType, ctx:TyperContext):Bool {
+		var current = expr;
+		while (true)
+			switch current {
+				case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+					current = inner;
+				case _:
+					break;
+			}
+		return switch current {
+			case EArrayDecl(_) | ELambda(_, _, _) | ESourceFunction(_, _, _, _) | EAnon(_, _) | ENull:
+				true;
+			case EIdent(_) | EEnumValue(_) | ECall(EIdent(_) | EEnumValue(_), _):
+				TyperContext.expectedEnumOwner(ctx.getIndex(), leftContext) != null;
+			case _:
+				false;
+		};
+	}
+
+	static function inferNullCoalesceType(left:TyType, right:TyType, ?expectedResult:TyType, ?index:TyperIndex):TyType {
 		if (right != null && right.isNoNormalCompletion())
 			return left == null || left.isUnknown() ? TyType.unknown() : (left.isNullWrapped() ? left.unwrapNull() : left);
+		if (left != null && !left.isUnknown() && !left.isNullLiteral() && right != null && !right.isUnknown()) {
+			final leftNonNull = left.isNullWrapped() ? left.unwrapNull() : left;
+			final joined = TyConditionalResult.join(leftNonNull, right, expectedResult, index);
+			if (joined != null)
+				return joined;
+		}
 		if (right != null && !right.isUnknown())
 			return right;
 		if (left != null && !left.isUnknown())
@@ -6069,11 +6096,14 @@ class TyperStage {
 						TyType.fromHintText("Bool");
 					case "??":
 						final ta = inferExprType(a, scope, ctx, pos);
-						// The non-null left value supplies fallback context, including
-						// whether [] constructs a Map or Array and callback input types.
-						final tb = inferExprType(b, scope, ctx, pos, ta.isUnknown()
-							|| ta.isNullLiteral() ? expectedResult : ta.unwrapNull());
-						inferNullCoalesceType(ta, tb);
+						// Supply the non-null left value as fallback context for contextual
+						// literals (`[]`, `{}`, lambdas, enum constructors), without forcing
+						// unrelated concrete fallback expressions like `b ?? c` against `B`.
+						final leftContext = ta.isUnknown() || ta.isNullLiteral() ? null : ta.unwrapNull();
+						final rightExpected = expectedResult != null ? expectedResult : (leftContext != null
+							&& acceptsNullCoalesceFallbackContext(b, leftContext, ctx) ? leftContext : null);
+						final tb = inferExprType(b, scope, ctx, pos, rightExpected);
+						inferNullCoalesceType(ta, tb, expectedResult, ctx.getIndex());
 					case "=":
 						assertWritableLocal(a, scope, ctx, pos);
 						var indexedDestination:Null<TyType> = null;
