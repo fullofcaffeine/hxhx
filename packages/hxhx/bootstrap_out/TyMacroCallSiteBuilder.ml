@@ -94,96 +94,96 @@ let callSiteTypeParameters = fun callSite context -> (try (
   | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : TyTypeParameterId.t HxArray.t) : TyTypeParameterId.t HxArray.t)
 
 let replayLocalFunction = fun facts defaults position scope ctx -> ignore (let signature = Obj.magic (HxSourceFunction.getSignature (Obj.magic facts) ()) in let parameters = Obj.magic (HxLambdaSignature.getParameters (Obj.magic signature) ()) in let names = Obj.magic (HxSourceFunction.getArguments (Obj.magic facts) ()) in let argumentTypes = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = HxArray.length parameters in (
-  ignore (while !_g < _g1 do ignore (let index = let __old_210 = !_g in let __new_211 = HxInt.add __old_210 1 in (
-    ignore (_g := __new_211);
-    __old_210
-  ) in let parameter = let __array_read_receiver_212 = parameters in let __array_read_index_213 = index in HxArray.get (Obj.magic __array_read_receiver_212) __array_read_index_213 in let selected = Obj.magic (TyperStage.sourceParameterType parameter (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position)) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if (HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "hasDefault") && (let __enum_eq_left_214 = HxSourceFunction.getKind (Obj.magic facts) () in let __enum_eq_right_215 = HxSourceFunction.Arrow in HxEnum.unbox_or_obj "HxSourceFunctionKind" (Obj.repr __enum_eq_left_214) == HxEnum.unbox_or_obj "HxSourceFunctionKind" (Obj.repr __enum_eq_right_215))) && not (TyType.isNullable (Obj.magic selected) ()) then let __assign_216 = Obj.magic (TyType.nullable (Obj.magic selected) (Obj.magic (HxRuntime.hx_null))) in (
-      tempTyType := __assign_216;
-      __assign_216
-    ) else let __assign_217 = Obj.magic selected in (
-      tempTyType := __assign_217;
-      __assign_217
+  ignore (while !_g < _g1 do ignore (let index = let __old_213 = !_g in let __new_214 = HxInt.add __old_213 1 in (
+    ignore (_g := __new_214);
+    __old_213
+  ) in let parameter = let __array_read_receiver_215 = parameters in let __array_read_index_216 = index in HxArray.get (Obj.magic __array_read_receiver_215) __array_read_index_216 in let selected = Obj.magic (TyperStage.sourceParameterType parameter (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position)) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+    ignore (if (HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isOptional") || HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "hasDefault") && (let __enum_eq_left_217 = HxSourceFunction.getKind (Obj.magic facts) () in let __enum_eq_right_218 = HxSourceFunction.Arrow in HxEnum.unbox_or_obj "HxSourceFunctionKind" (Obj.repr __enum_eq_left_217) == HxEnum.unbox_or_obj "HxSourceFunctionKind" (Obj.repr __enum_eq_right_218))) && not (TyType.isNullable (Obj.magic selected) ()) then let __assign_219 = Obj.magic (TyType.nullable (Obj.magic selected) (Obj.magic (HxRuntime.hx_null))) in (
+      tempTyType := __assign_219;
+      __assign_219
+    ) else let __assign_220 = Obj.magic selected in (
+      tempTyType := __assign_220;
+      __assign_220
     ));
-    let __array_receiver_218 = Obj.magic argumentTypes in let __array_arg_0_219 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_218 __array_arg_0_219
+    let __array_receiver_221 = Obj.magic argumentTypes in let __array_arg_0_222 = Obj.magic (!tempTyType) in HxArray.push __array_receiver_221 __array_arg_0_222
   )) done);
   let written = (HxLambdaSignature.getReturnTypeHint (Obj.magic signature) () : string) in let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if written == Obj.magic (HxRuntime.hx_null) then let __assign_220 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTyType := __assign_220;
-      __assign_220
-    ) else let __assign_221 = Obj.magic (Obj.magic (TyperStage.typeFromHintInContext (written : string) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position))) in (
-      tempMaybeTyType := __assign_221;
-      __assign_221
+    ignore (if written == Obj.magic (HxRuntime.hx_null) then let __assign_223 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTyType := __assign_223;
+      __assign_223
+    ) else let __assign_224 = Obj.magic (Obj.magic (TyperStage.typeFromHintInContext (written : string) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position))) in (
+      tempMaybeTyType := __assign_224;
+      __assign_224
     ));
     let expected = Obj.magic (!tempMaybeTyType) in let declaredName = (HxSourceFunction.getDeclaredName (Obj.magic facts) () : string) in let tempMaybeTySymbol = ref (Obj.magic (HxRuntime.hx_null) : TySymbol.t) in (
-      ignore (if declaredName == Obj.magic (HxRuntime.hx_null) then let __assign_222 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTySymbol := __assign_222;
-        __assign_222
+      ignore (if declaredName == Obj.magic (HxRuntime.hx_null) then let __assign_225 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTySymbol := __assign_225;
+        __assign_225
       ) else let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if expected == Obj.magic (HxRuntime.hx_null) then let __assign_223 = Obj.magic (TyType.unknown ()) in (
-          tempTyType1 := __assign_223;
-          __assign_223
-        ) else let __assign_224 = Obj.magic expected in (
-          tempTyType1 := __assign_224;
-          __assign_224
+        ignore (if expected == Obj.magic (HxRuntime.hx_null) then let __assign_226 = Obj.magic (TyType.unknown ()) in (
+          tempTyType1 := __assign_226;
+          __assign_226
+        ) else let __assign_227 = Obj.magic expected in (
+          tempTyType1 := __assign_227;
+          __assign_227
         ));
-        let __assign_225 = Obj.magic (Obj.magic (let __call_arg_0_226 = Obj.magic scope in let __call_arg_1_227 = (declaredName : string) in let __call_arg_2_228 = Obj.magic (TyCallableSignature.sourceFunctionType (Obj.magic names) (Obj.magic signature) (Obj.magic argumentTypes) (Obj.magic (!tempTyType1))) in let __call_arg_3_229 = Obj.magic (TyLocalDeclarationKind.NamedFunction) in TyFunctionEnv.declareLocal __call_arg_0_226 __call_arg_1_227 __call_arg_2_228 __call_arg_3_229)) in (
-          tempMaybeTySymbol := __assign_225;
-          __assign_225
+        let __assign_228 = Obj.magic (Obj.magic (let __call_arg_0_229 = Obj.magic scope in let __call_arg_1_230 = (declaredName : string) in let __call_arg_2_231 = Obj.magic (TyCallableSignature.sourceFunctionType (Obj.magic names) (Obj.magic signature) (Obj.magic argumentTypes) (Obj.magic (!tempTyType1))) in let __call_arg_3_232 = Obj.magic (TyLocalDeclarationKind.NamedFunction) in TyFunctionEnv.declareLocal __call_arg_0_229 __call_arg_1_230 __call_arg_2_231 __call_arg_3_232)) in (
+          tempMaybeTySymbol := __assign_228;
+          __assign_228
         )
       ));
       let declared = Obj.magic (!tempMaybeTySymbol) in let controls = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-        ignore (if declaredName == Obj.magic (HxRuntime.hx_null) then let __assign_230 = Obj.magic ("anon" : string) in (
-          tempMaybeString := __assign_230;
-          __assign_230
-        ) else let __assign_231 = Obj.magic (declaredName : string) in (
-          tempMaybeString := __assign_231;
-          __assign_231
+        ignore (if declaredName == Obj.magic (HxRuntime.hx_null) then let __assign_233 = Obj.magic ("anon" : string) in (
+          tempMaybeString := __assign_233;
+          __assign_233
+        ) else let __assign_234 = Obj.magic (declaredName : string) in (
+          tempMaybeString := __assign_234;
+          __assign_234
         ));
-        let target = Obj.magic (let __call_arg_0_232 = Obj.magic controls in let __call_arg_1_233 = Obj.magic (TyControlTarget.Function) in let __call_arg_2_234 = (("<macro-call-site-local-fn:" ^ HxString.toStdString (!tempMaybeString)) ^ ">" : string) in TyControlScope.enter __call_arg_0_232 __call_arg_1_233 __call_arg_2_234) in (
+        let target = Obj.magic (let __call_arg_0_235 = Obj.magic controls in let __call_arg_1_236 = Obj.magic (TyControlTarget.Function) in let __call_arg_2_237 = (("<macro-call-site-local-fn:" ^ HxString.toStdString (!tempMaybeString)) ^ ">" : string) in TyControlScope.enter __call_arg_0_235 __call_arg_1_236 __call_arg_2_237) in (
           ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
-          let _g = Obj.magic (let __arr_235 = HxArray.create () in __arr_235) in let _g1 = ref 0 in let _g2 = HxArray.length names in (
-            ignore (while !_g1 < _g2 do ignore (let index = let __old_236 = !_g1 in let __new_237 = HxInt.add __old_236 1 in (
-              ignore (_g1 := __new_237);
-              __old_236
-            ) in let __array_receiver_238 = Obj.magic _g in let __array_arg_0_239 = Obj.magic (TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_240 = names in let __array_read_index_241 = index in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241 : string) (Obj.magic (let __array_read_receiver_242 = argumentTypes in let __array_read_index_243 = index in HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter))) in HxArray.push __array_receiver_238 __array_arg_0_239) done);
+          let _g = Obj.magic (let __arr_238 = HxArray.create () in __arr_238) in let _g1 = ref 0 in let _g2 = HxArray.length names in (
+            ignore (while !_g1 < _g2 do ignore (let index = let __old_239 = !_g1 in let __new_240 = HxInt.add __old_239 1 in (
+              ignore (_g1 := __new_240);
+              __old_239
+            ) in let __array_receiver_241 = Obj.magic _g in let __array_arg_0_242 = Obj.magic (TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_243 = names in let __array_read_index_244 = index in HxArray.get (Obj.magic __array_read_receiver_243) __array_read_index_244 : string) (Obj.magic (let __array_read_receiver_245 = argumentTypes in let __array_read_index_246 = index in HxArray.get (Obj.magic __array_read_receiver_245) __array_read_index_246)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter))) in HxArray.push __array_receiver_241 __array_arg_0_242) done);
             let tempArray = Obj.magic _g in let parameterSymbols = Obj.magic tempArray in let defaultIndexes = HxSourceFunction.getDefaultParameterIndexes (Obj.magic facts) () in let _g = ref 0 in let _g1 = HxArray.length defaults in (
-              ignore (try while !_g < _g1 do try ignore (let index = let __old_244 = !_g in let __new_245 = HxInt.add __old_244 1 in (
-                ignore (_g := __new_245);
-                __old_244
+              ignore (try while !_g < _g1 do try ignore (let index = let __old_247 = !_g in let __new_248 = HxInt.add __old_247 1 in (
+                ignore (_g := __new_248);
+                __old_247
               ) in (
                 ignore (if index >= HxArray.length defaultIndexes then Stdlib.raise (HxRuntime.Hx_break) else ());
-                let valueType = Obj.magic (TyperStage.inferExprType (Obj.magic (let __array_read_receiver_246 = defaults in let __array_read_index_247 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_246) __array_read_index_247))))) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let parameterIndex = let __array_read_receiver_248 = defaultIndexes in let __array_read_index_249 = index in HxArray.get_int __array_read_receiver_248 __array_read_index_249 in (
+                let valueType = Obj.magic (TyperStage.inferExprType (Obj.magic (let __array_read_receiver_249 = defaults in let __array_read_index_250 = index in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_249) __array_read_index_250))))) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let parameterIndex = let __array_read_receiver_251 = defaultIndexes in let __array_read_index_252 = index in HxArray.get_int __array_read_receiver_251 __array_read_index_252 in (
                   ignore (if parameterIndex < 0 || parameterIndex >= HxArray.length argumentTypes then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                  let parameterType = Obj.magic (let __array_read_receiver_250 = argumentTypes in let __array_read_index_251 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_250) __array_read_index_251) in if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic parameterType) ())) () && TyType.isNullLiteral (Obj.magic valueType) () then ignore (if not (TyType.isNullable (Obj.magic parameterType) ()) then ignore ((
-                    ignore (let __assign_252 = Obj.magic (TyType.nullable (Obj.magic parameterType) (Obj.magic (HxRuntime.hx_null))) in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_252);
-                    TySymbol.setType (Obj.magic (let __array_read_receiver_255 = parameterSymbols in let __array_read_index_256 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_255) __array_read_index_256)) (Obj.magic (let __array_read_receiver_253 = argumentTypes in let __array_read_index_254 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_253) __array_read_index_254))
+                  let parameterType = Obj.magic (let __array_read_receiver_253 = argumentTypes in let __array_read_index_254 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_253) __array_read_index_254) in if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic parameterType) ())) () && TyType.isNullLiteral (Obj.magic valueType) () then ignore (if not (TyType.isNullable (Obj.magic parameterType) ()) then ignore ((
+                    ignore (let __assign_255 = Obj.magic (TyType.nullable (Obj.magic parameterType) (Obj.magic (HxRuntime.hx_null))) in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_255);
+                    TySymbol.setType (Obj.magic (let __array_read_receiver_258 = parameterSymbols in let __array_read_index_259 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_258) __array_read_index_259)) (Obj.magic (let __array_read_receiver_256 = argumentTypes in let __array_read_index_257 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_256) __array_read_index_257))
                   )) else ()) else ignore (if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic parameterType) ())) () then ignore (let tempTyType2 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if TyType.isNullable (Obj.magic parameterType) () && not (TyType.isNullable (Obj.magic valueType) ()) then let __assign_257 = Obj.magic (TyType.nullable (Obj.magic valueType) (Obj.magic (HxRuntime.hx_null))) in (
-                      tempTyType2 := __assign_257;
-                      __assign_257
-                    ) else let __assign_258 = Obj.magic valueType in (
-                      tempTyType2 := __assign_258;
-                      __assign_258
+                    ignore (if TyType.isNullable (Obj.magic parameterType) () && not (TyType.isNullable (Obj.magic valueType) ()) then let __assign_260 = Obj.magic (TyType.nullable (Obj.magic valueType) (Obj.magic (HxRuntime.hx_null))) in (
+                      tempTyType2 := __assign_260;
+                      __assign_260
+                    ) else let __assign_261 = Obj.magic valueType in (
+                      tempTyType2 := __assign_261;
+                      __assign_261
                     ));
                     let selected = Obj.magic (!tempTyType2) in (
-                      ignore (let __assign_259 = Obj.magic selected in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_259);
-                      TySymbol.setType (Obj.magic (let __array_read_receiver_260 = parameterSymbols in let __array_read_index_261 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_260) __array_read_index_261)) (Obj.magic selected)
+                      ignore (let __assign_262 = Obj.magic selected in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_262);
+                      TySymbol.setType (Obj.magic (let __array_read_receiver_263 = parameterSymbols in let __array_read_index_264 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_263) __array_read_index_264)) (Obj.magic selected)
                     )
                   )) else ignore (if TyType.isNullLiteral (Obj.magic valueType) () && not (TyType.isNullable (Obj.magic parameterType) ()) then ignore (let selected = Obj.magic (TyType.nullable (Obj.magic parameterType) (Obj.magic (HxRuntime.hx_null))) in (
-                    ignore (let __assign_262 = Obj.magic selected in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_262);
-                    TySymbol.setType (Obj.magic (let __array_read_receiver_263 = parameterSymbols in let __array_read_index_264 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_263) __array_read_index_264)) (Obj.magic selected)
+                    ignore (let __assign_265 = Obj.magic selected in HxArray.set (Obj.magic argumentTypes) parameterIndex __assign_265);
+                    TySymbol.setType (Obj.magic (let __array_read_receiver_266 = parameterSymbols in let __array_read_index_267 = parameterIndex in HxArray.get (Obj.magic __array_read_receiver_266) __array_read_index_267)) (Obj.magic selected)
                   )) else ()))
                 )
               )) with
                 | HxRuntime.Hx_continue -> () done with
                 | HxRuntime.Hx_break -> ());
               let _g = ref 0 in let _g1 = HxArray.length parameterSymbols in (
-                ignore (while !_g < _g1 do ignore (let index = let __old_265 = !_g in let __new_266 = HxInt.add __old_265 1 in (
-                  ignore (_g := __new_266);
-                  __old_265
-                ) in let __call_arg_0_271 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_272 = Obj.magic (let __array_read_receiver_267 = parameterSymbols in let __array_read_index_268 = index in HxArray.get (Obj.magic __array_read_receiver_267) __array_read_index_268) in let __call_arg_2_273 = HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_269 = parameters in let __array_read_index_270 = index in HxArray.get (Obj.magic __array_read_receiver_269) __array_read_index_270) "isRest") in TyFunctionInference.registerSourceParameter __call_arg_0_271 __call_arg_1_272 __call_arg_2_273) done);
-                ignore (if declared != Obj.magic (HxRuntime.hx_null) && expected == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_274 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_275 = Obj.magic declared in let __call_arg_2_276 = Obj.magic parameterSymbols in TyFunctionInference.declareNamedFunction __call_arg_0_274 __call_arg_1_275 __call_arg_2_276) else ());
+                ignore (while !_g < _g1 do ignore (let index = let __old_268 = !_g in let __new_269 = HxInt.add __old_268 1 in (
+                  ignore (_g := __new_269);
+                  __old_268
+                ) in let __call_arg_0_274 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_275 = Obj.magic (let __array_read_receiver_270 = parameterSymbols in let __array_read_index_271 = index in HxArray.get (Obj.magic __array_read_receiver_270) __array_read_index_271) in let __call_arg_2_276 = HxRuntime.unbox_bool_or_obj (HxAnon.get (let __array_read_receiver_272 = parameters in let __array_read_index_273 = index in HxArray.get (Obj.magic __array_read_receiver_272) __array_read_index_273) "isRest") in TyFunctionInference.registerSourceParameter __call_arg_0_274 __call_arg_1_275 __call_arg_2_276) done);
+                ignore (if declared != Obj.magic (HxRuntime.hx_null) && expected == Obj.magic (HxRuntime.hx_null) then ignore (let __call_arg_0_277 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_278 = Obj.magic declared in let __call_arg_2_279 = Obj.magic parameterSymbols in TyFunctionInference.declareNamedFunction __call_arg_0_277 __call_arg_1_278 __call_arg_2_279) else ());
                 TyControlScope.beginReturns (Obj.magic controls) (Obj.magic target) (Obj.magic expected)
               )
             )
@@ -222,39 +222,40 @@ let replayFrame = fun frame scope ctx -> ignore (match frame with
     ));
     TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic (HxPos.unknown ())) (Obj.magic (HxRuntime.hx_null))
   )) done)
-  | TyMacroCallSiteScope.ForIn (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let name = (_g : string) in let iterable = Obj.magic _g1 in let position = Obj.magic _g2 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_79 = scope in let __generic_source_argument_80 = iterable in let __generic_source_argument_81 = iterableType in let __generic_source_argument_82 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_83 = __generic_source_argument_80 in let __generic_argument_84 = __generic_source_argument_81 in let __generic_argument_85 = let __generic_callback_86 = __generic_source_argument_82 in fun () -> let __generic_callback_result_87 = __generic_callback_86 () in Obj.repr __generic_callback_result_87 in let __generic_omitted_argument_88 = Obj.obj HxRuntime.hx_null in let __generic_result_89 = TyFunctionEnv.withProtocolSource __generic_receiver_79 __generic_argument_83 __generic_argument_84 __generic_argument_85 __generic_omitted_argument_88 in Obj.obj __generic_result_89 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_90 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_90))) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_91 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_92 = Obj.magic iterable in let __call_arg_2_93 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.Values))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_91 __call_arg_1_92 __call_arg_2_93))) in (
-    ignore (let __call_arg_0_94 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_95 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_96 = (("<macro-call-site-for-in:" ^ HxString.toStdString name) ^ ">" : string) in TyControlScope.enter __call_arg_0_94 __call_arg_1_95 __call_arg_2_96);
+  | TyMacroCallSiteScope.LoopBody -> ignore (let __call_arg_0_79 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_80 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_81 = ("<macro-call-site-loop>" : string) in TyControlScope.enter __call_arg_0_79 __call_arg_1_80 __call_arg_2_81)
+  | TyMacroCallSiteScope.ForIn (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let name = (_g : string) in let iterable = Obj.magic _g1 in let position = Obj.magic _g2 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_82 = scope in let __generic_source_argument_83 = iterable in let __generic_source_argument_84 = iterableType in let __generic_source_argument_85 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_86 = __generic_source_argument_83 in let __generic_argument_87 = __generic_source_argument_84 in let __generic_argument_88 = let __generic_callback_89 = __generic_source_argument_85 in fun () -> let __generic_callback_result_90 = __generic_callback_89 () in Obj.repr __generic_callback_result_90 in let __generic_omitted_argument_91 = Obj.obj HxRuntime.hx_null in let __generic_result_92 = TyFunctionEnv.withProtocolSource __generic_receiver_82 __generic_argument_86 __generic_argument_87 __generic_argument_88 __generic_omitted_argument_91 in Obj.obj __generic_result_92 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_93 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_93))) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_94 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_95 = Obj.magic iterable in let __call_arg_2_96 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.Values))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_94 __call_arg_1_95 __call_arg_2_96))) in (
+    ignore (let __call_arg_0_97 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_98 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_99 = (("<macro-call-site-for-in:" ^ HxString.toStdString name) ^ ">" : string) in TyControlScope.enter __call_arg_0_97 __call_arg_1_98 __call_arg_2_99);
     ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
     let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then let __assign_97 = Obj.magic (let __array_read_receiver_98 = bindingTypes in let __array_read_index_99 = 0 in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99) in (
-        tempTyType := __assign_97;
-        __assign_97
-      ) else let __assign_100 = Obj.magic (TyType.unknown ()) in (
+      ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then let __assign_100 = Obj.magic (let __array_read_receiver_101 = bindingTypes in let __array_read_index_102 = 0 in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102) in (
         tempTyType := __assign_100;
         __assign_100
+      ) else let __assign_103 = Obj.magic (TyType.unknown ()) in (
+        tempTyType := __assign_103;
+        __assign_103
       ));
       TyFunctionEnv.declareLocal (Obj.magic scope) (name : string) (Obj.magic (!tempTyType)) (Obj.magic (TyLocalDeclarationKind.LoopVariable))
     )
   ))
-  | TyMacroCallSiteScope.ForKeyValue (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let keyName = (_g : string) in let valueName = (_g1 : string) in let iterable = Obj.magic _g2 in let position = Obj.magic _g3 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_101 = scope in let __generic_source_argument_102 = iterable in let __generic_source_argument_103 = iterableType in let __generic_source_argument_104 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_105 = __generic_source_argument_102 in let __generic_argument_106 = __generic_source_argument_103 in let __generic_argument_107 = let __generic_callback_108 = __generic_source_argument_104 in fun () -> let __generic_callback_result_109 = __generic_callback_108 () in Obj.repr __generic_callback_result_109 in let __generic_omitted_argument_110 = Obj.obj HxRuntime.hx_null in let __generic_result_111 = TyFunctionEnv.withProtocolSource __generic_receiver_101 __generic_argument_105 __generic_argument_106 __generic_argument_107 __generic_omitted_argument_110 in Obj.obj __generic_result_111 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_112 = (keyName : string) in let __enum_arg_113 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_112, __enum_arg_113))) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_114 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_115 = Obj.magic iterable in let __call_arg_2_116 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.KeyValues))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_114 __call_arg_1_115 __call_arg_2_116))) in (
-    ignore (let __call_arg_0_117 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_118 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_119 = (((("<macro-call-site-for-kv:" ^ HxString.toStdString keyName) ^ ":") ^ HxString.toStdString valueName) ^ ">" : string) in TyControlScope.enter __call_arg_0_117 __call_arg_1_118 __call_arg_2_119);
+  | TyMacroCallSiteScope.ForKeyValue (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = Obj.magic _p2 in let _g3 = Obj.magic _p3 in let keyName = (_g : string) in let valueName = (_g1 : string) in let iterable = Obj.magic _g2 in let position = Obj.magic _g3 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_104 = scope in let __generic_source_argument_105 = iterable in let __generic_source_argument_106 = iterableType in let __generic_source_argument_107 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_108 = __generic_source_argument_105 in let __generic_argument_109 = __generic_source_argument_106 in let __generic_argument_110 = let __generic_callback_111 = __generic_source_argument_107 in fun () -> let __generic_callback_result_112 = __generic_callback_111 () in Obj.repr __generic_callback_result_112 in let __generic_omitted_argument_113 = Obj.obj HxRuntime.hx_null in let __generic_result_114 = TyFunctionEnv.withProtocolSource __generic_receiver_104 __generic_argument_108 __generic_argument_109 __generic_argument_110 __generic_omitted_argument_113 in Obj.obj __generic_result_114 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_115 = (keyName : string) in let __enum_arg_116 = (valueName : string) in HxForBinding.KeyValue (Stdlib.Sys.opaque_identity __enum_arg_115, __enum_arg_116))) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_117 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_118 = Obj.magic iterable in let __call_arg_2_119 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.KeyValues))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_117 __call_arg_1_118 __call_arg_2_119))) in (
+    ignore (let __call_arg_0_120 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_121 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_122 = (((("<macro-call-site-for-kv:" ^ HxString.toStdString keyName) ^ ":") ^ HxString.toStdString valueName) ^ ">" : string) in TyControlScope.enter __call_arg_0_120 __call_arg_1_121 __call_arg_2_122);
     ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
     let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then let __assign_120 = Obj.magic (let __array_read_receiver_121 = bindingTypes in let __array_read_index_122 = 0 in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122) in (
-        tempTyType1 := __assign_120;
-        __assign_120
-      ) else let __assign_123 = Obj.magic (TyType.fromHintText ("String" : string)) in (
+      ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then let __assign_123 = Obj.magic (let __array_read_receiver_124 = bindingTypes in let __array_read_index_125 = 0 in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125) in (
         tempTyType1 := __assign_123;
         __assign_123
+      ) else let __assign_126 = Obj.magic (TyType.fromHintText ("String" : string)) in (
+        tempTyType1 := __assign_126;
+        __assign_126
       ));
       ignore (TyFunctionEnv.declareLocal (Obj.magic scope) (keyName : string) (Obj.magic (!tempTyType1)) (Obj.magic (TyLocalDeclarationKind.LoopVariable)));
       let tempTyType2 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 1 then let __assign_124 = Obj.magic (let __array_read_receiver_125 = bindingTypes in let __array_read_index_126 = 1 in HxArray.get (Obj.magic __array_read_receiver_125) __array_read_index_126) in (
-          tempTyType2 := __assign_124;
-          __assign_124
-        ) else let __assign_127 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+        ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 1 then let __assign_127 = Obj.magic (let __array_read_receiver_128 = bindingTypes in let __array_read_index_129 = 1 in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129) in (
           tempTyType2 := __assign_127;
           __assign_127
+        ) else let __assign_130 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+          tempTyType2 := __assign_130;
+          __assign_130
         ));
         TyFunctionEnv.declareLocal (Obj.magic scope) (valueName : string) (Obj.magic (!tempTyType2)) (Obj.magic (TyLocalDeclarationKind.LoopVariable))
       )
@@ -263,109 +264,109 @@ let replayFrame = fun frame scope ctx -> ignore (match frame with
   | TyMacroCallSiteScope.Catch (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in let _g1 = (_p1 : string) in let _g2 = Obj.magic _p2 in let name = (_g : string) in let typeHint = (_g1 : string) in let position = Obj.magic _g2 in (
     ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if typeHint == HxString.hx_null_string then let __assign_128 = ("" : string) in (
-        tempString := __assign_128;
-        __assign_128
-      ) else let __assign_129 = (typeHint : string) in (
-        tempString := __assign_129;
-        __assign_129
+      ignore (if typeHint == HxString.hx_null_string then let __assign_131 = ("" : string) in (
+        tempString := __assign_131;
+        __assign_131
+      ) else let __assign_132 = (typeHint : string) in (
+        tempString := __assign_132;
+        __assign_132
       ));
-      let written = let __call_arg_0_130 = !tempString in StringTools.trim __call_arg_0_130 in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if (let __string_receiver_131 = written in HxString.length __string_receiver_131) = 0 then let __assign_132 = "haxe.Exception" in (
-          tempString1 := __assign_132;
-          __assign_132
-        ) else let __assign_133 = written in (
-          tempString1 := __assign_133;
-          __assign_133
+      let written = let __call_arg_0_133 = !tempString in StringTools.trim __call_arg_0_133 in let tempString1 = ref (HxString.hx_null_string : string) in (
+        ignore (if (let __string_receiver_134 = written in HxString.length __string_receiver_134) = 0 then let __assign_135 = "haxe.Exception" in (
+          tempString1 := __assign_135;
+          __assign_135
+        ) else let __assign_136 = written in (
+          tempString1 := __assign_136;
+          __assign_136
         ));
         let catchType = Obj.magic (TyperStage.typeFromHintInContext (!tempString1 : string) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position)) in TyFunctionEnv.declareLocal (Obj.magic scope) (name : string) (Obj.magic catchType) (Obj.magic (TyLocalDeclarationKind.CatchVariable))
       )
     )
   ))
-  | TyMacroCallSiteScope.SwitchCase (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let scrutinee = Obj.magic _g in let pattern = Obj.magic _g1 in let position = Obj.magic _g2 in let scrutTy = Obj.magic (TyperStage.inferSwitchInput (Obj.magic scrutinee) (Obj.magic (let __arr_134 = HxArray.create () in (
-    ignore (HxArray.push __arr_134 (Obj.magic (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.magic pattern)))));
-    __arr_134
+  | TyMacroCallSiteScope.SwitchCase (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let scrutinee = Obj.magic _g in let pattern = Obj.magic _g1 in let position = Obj.magic _g2 in let scrutTy = Obj.magic (TyperStage.inferSwitchInput (Obj.magic scrutinee) (Obj.magic (let __arr_137 = HxArray.create () in (
+    ignore (HxArray.push __arr_137 (Obj.magic (HxEnum.box_if_needed "HxSwitchPattern" (Obj.repr (Obj.magic pattern)))));
+    __arr_137
   ))) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position)) in let subjectElements = Obj.magic (TySwitchPatternBindings.literalElements (Obj.magic scrutinee) (fun value -> TyperStage.inferExprType (Obj.magic value) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)))) in (
     ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
     ignore (TyperStage.declarePatternBindings (Obj.magic scope) (Obj.magic pattern) (Obj.magic scrutTy) (Obj.magic ctx) (Obj.magic position) (Obj.magic subjectElements));
     let guard = TypedSwitchGuards.condition (Obj.magic pattern) in if guard != Obj.magic (HxRuntime.hx_null) then ignore (TyperStage.inferSwitchGuard (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guard)) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position)) else ()
   ))
-  | TyMacroCallSiteScope.SourceFor (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let binding = Obj.magic _g in let iterable = Obj.magic _g1 in let position = Obj.magic _g2 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_135 = scope in let __generic_source_argument_136 = iterable in let __generic_source_argument_137 = iterableType in let __generic_source_argument_138 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_139 = __generic_source_argument_136 in let __generic_argument_140 = __generic_source_argument_137 in let __generic_argument_141 = let __generic_callback_142 = __generic_source_argument_138 in fun () -> let __generic_callback_result_143 = __generic_callback_142 () in Obj.repr __generic_callback_result_143 in let __generic_omitted_argument_144 = Obj.obj HxRuntime.hx_null in let __generic_result_145 = TyFunctionEnv.withProtocolSource __generic_receiver_135 __generic_argument_139 __generic_argument_140 __generic_argument_141 __generic_omitted_argument_144 in Obj.obj __generic_result_145 in let tempTyIteratorProtocolKind = ref (Obj.magic (HxRuntime.hx_null) : TyIteratorProtocolSource.tyiteratorprotocolkind) in (
+  | TyMacroCallSiteScope.SourceFor (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let binding = Obj.magic _g in let iterable = Obj.magic _g1 in let position = Obj.magic _g2 in let iterableType = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let inferProtocol = fun expression -> let __generic_receiver_138 = scope in let __generic_source_argument_139 = iterable in let __generic_source_argument_140 = iterableType in let __generic_source_argument_141 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_142 = __generic_source_argument_139 in let __generic_argument_143 = __generic_source_argument_140 in let __generic_argument_144 = let __generic_callback_145 = __generic_source_argument_141 in fun () -> let __generic_callback_result_146 = __generic_callback_145 () in Obj.repr __generic_callback_result_146 in let __generic_omitted_argument_147 = Obj.obj HxRuntime.hx_null in let __generic_result_148 = TyFunctionEnv.withProtocolSource __generic_receiver_138 __generic_argument_142 __generic_argument_143 __generic_argument_144 __generic_omitted_argument_147 in Obj.obj __generic_result_148 in let tempTyIteratorProtocolKind = ref (Obj.magic (HxRuntime.hx_null) : TyIteratorProtocolSource.tyiteratorprotocolkind) in (
     ignore (match binding with
       | HxForBinding.Value _p0 -> (
         ignore _p0;
-        let __assign_146 = Obj.magic (TyIteratorProtocolSource.Values) in (
-          tempTyIteratorProtocolKind := __assign_146;
-          __assign_146
+        let __assign_149 = Obj.magic (TyIteratorProtocolSource.Values) in (
+          tempTyIteratorProtocolKind := __assign_149;
+          __assign_149
         )
       )
       | HxForBinding.KeyValue (_p0, _p1) -> (
         ignore _p0;
         ignore _p1;
-        let __assign_147 = Obj.magic (TyIteratorProtocolSource.KeyValues) in (
-          tempTyIteratorProtocolKind := __assign_147;
-          __assign_147
+        let __assign_150 = Obj.magic (TyIteratorProtocolSource.KeyValues) in (
+          tempTyIteratorProtocolKind := __assign_150;
+          __assign_150
         )
       ));
-    let mode = Obj.magic (!tempTyIteratorProtocolKind) in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic binding) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_148 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_149 = Obj.magic iterable in let __call_arg_2_150 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic mode)) in TyFunctionInference.iteratorProtocolSource __call_arg_0_148 __call_arg_1_149 __call_arg_2_150))) in let names = Obj.magic (HxForBinding.names (Obj.magic binding)) in (
-      ignore (let __call_arg_0_154 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_155 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_156 = (let __string_part_151 = "<macro-call-site-source-for:" in let __string_part_152 = HxString.toStdString (HxArray.join names "," (HxString.toStdString)) in let __string_part_153 = ">" in (__string_part_151 ^ __string_part_152) ^ __string_part_153 : string) in TyControlScope.enter __call_arg_0_154 __call_arg_1_155 __call_arg_2_156);
+    let mode = Obj.magic (!tempTyIteratorProtocolKind) in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic binding) (Obj.magic iterable) (Obj.magic iterableType) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_151 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_152 = Obj.magic iterable in let __call_arg_2_153 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic mode)) in TyFunctionInference.iteratorProtocolSource __call_arg_0_151 __call_arg_1_152 __call_arg_2_153))) in let names = Obj.magic (HxForBinding.names (Obj.magic binding)) in (
+      ignore (let __call_arg_0_157 = Obj.magic (TyFunctionEnv.requireControlScope (Obj.magic scope) ()) in let __call_arg_1_158 = Obj.magic (TyControlTarget.Loop) in let __call_arg_2_159 = (let __string_part_154 = "<macro-call-site-source-for:" in let __string_part_155 = HxString.toStdString (HxArray.join names "," (HxString.toStdString)) in let __string_part_156 = ">" in (__string_part_154 ^ __string_part_155) ^ __string_part_156 : string) in TyControlScope.enter __call_arg_0_157 __call_arg_1_158 __call_arg_2_159);
       ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
-      let _g3 = ref 0 in let _g4 = HxArray.length names in while !_g3 < _g4 do ignore (let index = let __old_157 = !_g3 in let __new_158 = HxInt.add __old_157 1 in (
-        ignore (_g3 := __new_158);
-        __old_157
+      let _g3 = ref 0 in let _g4 = HxArray.length names in while !_g3 < _g4 do ignore (let index = let __old_160 = !_g3 in let __new_161 = HxInt.add __old_160 1 in (
+        ignore (_g3 := __new_161);
+        __old_160
       ) in let tempTyType3 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && index < HxArray.length bindingTypes then let __assign_159 = Obj.magic (let __array_read_receiver_160 = bindingTypes in let __array_read_index_161 = index in HxArray.get (Obj.magic __array_read_receiver_160) __array_read_index_161) in (
-          tempTyType3 := __assign_159;
-          __assign_159
-        ) else let __assign_162 = Obj.magic (TyType.unknown ()) in (
+        ignore (if bindingTypes != Obj.magic (HxRuntime.hx_null) && index < HxArray.length bindingTypes then let __assign_162 = Obj.magic (let __array_read_receiver_163 = bindingTypes in let __array_read_index_164 = index in HxArray.get (Obj.magic __array_read_receiver_163) __array_read_index_164) in (
           tempTyType3 := __assign_162;
           __assign_162
+        ) else let __assign_165 = Obj.magic (TyType.unknown ()) in (
+          tempTyType3 := __assign_165;
+          __assign_165
         ));
-        let ty = Obj.magic (!tempTyType3) in TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_163 = names in let __array_read_index_164 = index in HxArray.get (Obj.magic __array_read_receiver_163) __array_read_index_164 : string) (Obj.magic ty) (Obj.magic (TyLocalDeclarationKind.LoopVariable))
+        let ty = Obj.magic (!tempTyType3) in TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_166 = names in let __array_read_index_167 = index in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167 : string) (Obj.magic ty) (Obj.magic (TyLocalDeclarationKind.LoopVariable))
       )) done
     )
   ))
   | TyMacroCallSiteScope.LocalFunction (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let facts = Obj.magic _g in let defaults = Obj.magic _g1 in let position = Obj.magic _g2 in replayLocalFunction (Obj.magic facts) (Obj.magic defaults) (Obj.magic position) (Obj.magic scope) (Obj.magic ctx))
-  | TyMacroCallSiteScope.Lambda (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let arguments = Obj.magic _g in let signature = Obj.magic _g1 in let position = Obj.magic _g2 in let _g3 = Obj.magic (let __arr_165 = HxArray.create () in __arr_165) in let _g4 = ref 0 in (
+  | TyMacroCallSiteScope.Lambda (_p0, _p1, _p2) -> ignore (let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = Obj.magic _p2 in let arguments = Obj.magic _g in let signature = Obj.magic _g1 in let position = Obj.magic _g2 in let _g3 = Obj.magic (let __arr_168 = HxArray.create () in __arr_168) in let _g4 = ref 0 in (
     ignore (while !_g4 < HxArray.length arguments do ignore ((
-      ignore (let __array_read_receiver_166 = arguments in let __array_read_index_167 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167);
-      ignore (let __old_168 = !_g4 in let __new_169 = HxInt.add __old_168 1 in (
-        ignore (_g4 := __new_169);
-        __new_169
+      ignore (let __array_read_receiver_169 = arguments in let __array_read_index_170 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_169) __array_read_index_170);
+      ignore (let __old_171 = !_g4 in let __new_172 = HxInt.add __old_171 1 in (
+        ignore (_g4 := __new_172);
+        __new_172
       ));
-      let __array_receiver_170 = Obj.magic _g3 in let __array_arg_0_171 = Obj.magic (TyType.unknown ()) in HxArray.push __array_receiver_170 __array_arg_0_171
+      let __array_receiver_173 = Obj.magic _g3 in let __array_arg_0_174 = Obj.magic (TyType.unknown ()) in HxArray.push __array_receiver_173 __array_arg_0_174
     )) done);
     let tempArray = Obj.magic _g3 in let selectedArguments = Obj.magic tempArray in (
-      ignore (if signature != Obj.magic (HxRuntime.hx_null) then ignore (let parameters = Obj.magic (HxLambdaSignature.getParameters (Obj.magic signature) ()) in if HxArray.length parameters = HxArray.length arguments then ignore (let _g3 = ref 0 in let _g4 = HxArray.length parameters in while !_g3 < _g4 do ignore (let index = let __old_172 = !_g3 in let __new_173 = HxInt.add __old_172 1 in (
-        ignore (_g3 := __new_173);
-        __old_172
-      ) in let parameter = let __array_read_receiver_174 = parameters in let __array_read_index_175 = index in HxArray.get (Obj.magic __array_read_receiver_174) __array_read_index_175 in if Obj.obj (HxAnon.get parameter "typeHint") != Obj.magic (HxRuntime.hx_null) then ignore (let hint = ref (Obj.obj (HxAnon.get parameter "typeHint") : string) in (
-        ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") && not (let __call_arg_0_176 = !hint in let __call_arg_1_177 = "haxe.Rest<" in StringTools.startsWith __call_arg_0_176 __call_arg_1_177) && not (let __call_arg_0_178 = !hint in let __call_arg_1_179 = "Rest<" in StringTools.startsWith __call_arg_0_178 __call_arg_1_179) then ignore (let __assign_180 = Obj.magic (("haxe.Rest<" ^ HxString.toStdString (!hint)) ^ ">" : string) in (
-          hint := __assign_180;
-          __assign_180
+      ignore (if signature != Obj.magic (HxRuntime.hx_null) then ignore (let parameters = Obj.magic (HxLambdaSignature.getParameters (Obj.magic signature) ()) in if HxArray.length parameters = HxArray.length arguments then ignore (let _g3 = ref 0 in let _g4 = HxArray.length parameters in while !_g3 < _g4 do ignore (let index = let __old_175 = !_g3 in let __new_176 = HxInt.add __old_175 1 in (
+        ignore (_g3 := __new_176);
+        __old_175
+      ) in let parameter = let __array_read_receiver_177 = parameters in let __array_read_index_178 = index in HxArray.get (Obj.magic __array_read_receiver_177) __array_read_index_178 in if Obj.obj (HxAnon.get parameter "typeHint") != Obj.magic (HxRuntime.hx_null) then ignore (let hint = ref (Obj.obj (HxAnon.get parameter "typeHint") : string) in (
+        ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") && not (let __call_arg_0_179 = !hint in let __call_arg_1_180 = "haxe.Rest<" in StringTools.startsWith __call_arg_0_179 __call_arg_1_180) && not (let __call_arg_0_181 = !hint in let __call_arg_1_182 = "Rest<" in StringTools.startsWith __call_arg_0_181 __call_arg_1_182) then ignore (let __assign_183 = Obj.magic (("haxe.Rest<" ^ HxString.toStdString (!hint)) ^ ">" : string) in (
+          hint := __assign_183;
+          __assign_183
         )) else ());
-        let __assign_181 = Obj.magic (TyperStage.typeFromHintInContext (!hint : string) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position)) in HxArray.set (Obj.magic selectedArguments) index __assign_181
+        let __assign_184 = Obj.magic (TyperStage.typeFromHintInContext (!hint : string) (Obj.magic ctx) (Obj.magic scope) (Obj.magic position)) in HxArray.set (Obj.magic selectedArguments) index __assign_184
       )) else ()) done) else ()) else ());
       ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
-      let _g3 = ref 0 in let _g4 = HxArray.length arguments in while !_g3 < _g4 do ignore (let index = let __old_182 = !_g3 in let __new_183 = HxInt.add __old_182 1 in (
-        ignore (_g3 := __new_183);
-        __old_182
-      ) in let symbol = Obj.magic (TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_184 = arguments in let __array_read_index_185 = index in HxArray.get (Obj.magic __array_read_receiver_184) __array_read_index_185 : string) (Obj.magic (let __array_read_receiver_186 = selectedArguments in let __array_read_index_187 = index in HxArray.get (Obj.magic __array_read_receiver_186) __array_read_index_187)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter))) in if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ())) () then ignore (let __call_arg_0_188 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_189 = Obj.magic symbol in TyFunctionInference.registerOmittedParameter __call_arg_0_188 __call_arg_1_189) else ()) done
+      let _g3 = ref 0 in let _g4 = HxArray.length arguments in while !_g3 < _g4 do ignore (let index = let __old_185 = !_g3 in let __new_186 = HxInt.add __old_185 1 in (
+        ignore (_g3 := __new_186);
+        __old_185
+      ) in let symbol = Obj.magic (TyFunctionEnv.declareLocal (Obj.magic scope) (let __array_read_receiver_187 = arguments in let __array_read_index_188 = index in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188 : string) (Obj.magic (let __array_read_receiver_189 = selectedArguments in let __array_read_index_190 = index in HxArray.get (Obj.magic __array_read_receiver_189) __array_read_index_190)) (Obj.magic (TyLocalDeclarationKind.LambdaParameter))) in if TyType.isUnknown (Obj.magic (TyType.unwrapNull (Obj.magic (TySymbol.getType (Obj.magic symbol) ())) ())) () then ignore (let __call_arg_0_191 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_192 = Obj.magic symbol in TyFunctionInference.registerOmittedParameter __call_arg_0_191 __call_arg_1_192) else ()) done
     )
   ))
   | TyMacroCallSiteScope.ArrayComprehension (_p0, _p1, _p2, _p3) -> ignore (let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let name = (_g : string) in let iterable = Obj.magic _g1 in let guardExpr = _g2 in let position = Obj.magic _g3 in let itTy = Obj.magic (TyperStage.inferExprType (Obj.magic iterable) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) in let elemTy = ref (Obj.magic (TyperStage.arrayElementType (Obj.magic itTy))) in (
-    ignore (if !elemTy == Obj.magic (HxRuntime.hx_null) || TyType.isUnknown (Obj.magic (!elemTy)) () then ignore (let inferProtocol = fun expression -> let __generic_receiver_190 = scope in let __generic_source_argument_191 = iterable in let __generic_source_argument_192 = itTy in let __generic_source_argument_193 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_194 = __generic_source_argument_191 in let __generic_argument_195 = __generic_source_argument_192 in let __generic_argument_196 = let __generic_callback_197 = __generic_source_argument_193 in fun () -> let __generic_callback_result_198 = __generic_callback_197 () in Obj.repr __generic_callback_result_198 in let __generic_omitted_argument_199 = Obj.obj HxRuntime.hx_null in let __generic_result_200 = TyFunctionEnv.withProtocolSource __generic_receiver_190 __generic_argument_194 __generic_argument_195 __generic_argument_196 __generic_omitted_argument_199 in Obj.obj __generic_result_200 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_201 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_201))) (Obj.magic iterable) (Obj.magic itTy) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_202 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_203 = Obj.magic iterable in let __call_arg_2_204 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.Values))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_202 __call_arg_1_203 __call_arg_2_204))) in if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then ignore (let __assign_205 = Obj.magic (Obj.magic (let __array_read_receiver_206 = bindingTypes in let __array_read_index_207 = 0 in HxArray.get (Obj.magic __array_read_receiver_206) __array_read_index_207)) in (
-      elemTy := __assign_205;
-      __assign_205
+    ignore (if !elemTy == Obj.magic (HxRuntime.hx_null) || TyType.isUnknown (Obj.magic (!elemTy)) () then ignore (let inferProtocol = fun expression -> let __generic_receiver_193 = scope in let __generic_source_argument_194 = iterable in let __generic_source_argument_195 = itTy in let __generic_source_argument_196 = fun () -> TyperStage.inferExprType (Obj.magic expression) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null)) in let __generic_argument_197 = __generic_source_argument_194 in let __generic_argument_198 = __generic_source_argument_195 in let __generic_argument_199 = let __generic_callback_200 = __generic_source_argument_196 in fun () -> let __generic_callback_result_201 = __generic_callback_200 () in Obj.repr __generic_callback_result_201 in let __generic_omitted_argument_202 = Obj.obj HxRuntime.hx_null in let __generic_result_203 = TyFunctionEnv.withProtocolSource __generic_receiver_193 __generic_argument_197 __generic_argument_198 __generic_argument_199 __generic_omitted_argument_202 in Obj.obj __generic_result_203 in let bindingTypes = Obj.magic (TySourceFor.bindingTypes (Obj.magic (let __enum_arg_204 = (name : string) in HxForBinding.Value (Stdlib.Sys.opaque_identity __enum_arg_204))) (Obj.magic iterable) (Obj.magic itTy) (Obj.repr inferProtocol) (Obj.repr (fun () -> let __call_arg_0_205 = Obj.magic (TyFunctionEnv.getInference (Obj.magic scope) ()) in let __call_arg_1_206 = Obj.magic iterable in let __call_arg_2_207 = Obj.repr (fun source -> TySourceFor.selectProtocol (Obj.magic source) inferProtocol (TyFunctionEnv.getOwnerIdentity (Obj.magic scope) () : string) (Obj.magic (TyIteratorProtocolSource.Values))) in TyFunctionInference.iteratorProtocolSource __call_arg_0_205 __call_arg_1_206 __call_arg_2_207))) in if bindingTypes != Obj.magic (HxRuntime.hx_null) && HxArray.length bindingTypes > 0 then ignore (let __assign_208 = Obj.magic (Obj.magic (let __array_read_receiver_209 = bindingTypes in let __array_read_index_210 = 0 in HxArray.get (Obj.magic __array_read_receiver_209) __array_read_index_210)) in (
+      elemTy := __assign_208;
+      __assign_208
     )) else ()) else ());
     ignore (TyFunctionEnv.enterLexicalScope (Obj.magic scope) ());
     let tempTyType4 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if !elemTy != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic (!elemTy)) ()) then let __assign_208 = Obj.magic (!elemTy) in (
-        tempTyType4 := __assign_208;
-        __assign_208
-      ) else let __assign_209 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
-        tempTyType4 := __assign_209;
-        __assign_209
+      ignore (if !elemTy != Obj.magic (HxRuntime.hx_null) && not (TyType.isUnknown (Obj.magic (!elemTy)) ()) then let __assign_211 = Obj.magic (!elemTy) in (
+        tempTyType4 := __assign_211;
+        __assign_211
+      ) else let __assign_212 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+        tempTyType4 := __assign_212;
+        __assign_212
       ));
       ignore (TyFunctionEnv.declareLocal (Obj.magic scope) (name : string) (Obj.magic (!tempTyType4)) (Obj.magic (TyLocalDeclarationKind.ComprehensionVariable)));
       if guardExpr != Obj.magic (HxRuntime.hx_null) then ignore (TyperStage.inferExprType (Obj.obj (HxEnum.unbox_or_obj "HxExpr" guardExpr)) (Obj.magic scope) (Obj.magic ctx) (Obj.magic position) (Obj.magic (HxRuntime.hx_null))) else ()
