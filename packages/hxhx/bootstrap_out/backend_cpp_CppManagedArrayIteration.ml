@@ -61,32 +61,32 @@ let render = fun input indent -> (
               ignore (let __array_receiver_47 = Obj.magic lines in let __array_arg_0_48 = (let __string_part_49 = HxString.toStdString indent in let __string_part_50 = "    hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_51 = HxString.toStdString element in let __string_part_52 = "(" in let __string_part_53 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_54 = ", " in let __string_part_55 = HxString.toStdString payload in let __string_part_56 = "->read(" in let __string_part_57 = HxString.toStdString index in let __string_part_58 = "));" in ((((((((__string_part_49 ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56) ^ __string_part_57) ^ __string_part_58 : string) in HxArray.push __array_receiver_47 __array_arg_0_48);
               ignore (if keyBinding != Obj.magic (HxRuntime.hx_null) then ignore (let key = let __string_part_59 = HxString.toStdString (Obj.obj (HxAnon.get input "prefix")) in let __string_part_60 = "key" in __string_part_59 ^ __string_part_60 in (
                 ignore (let __array_receiver_61 = Obj.magic lines in let __array_arg_0_62 = (let __string_part_63 = HxString.toStdString indent in let __string_part_64 = "    hxhx::managed::Root<hxhx::managed::Value> " in let __string_part_65 = HxString.toStdString key in let __string_part_66 = "(" in let __string_part_67 = HxString.toStdString (Obj.obj (HxAnon.get input "heap")) in let __string_part_68 = ", hxhx::managed::Value::integer(static_cast<std::int32_t>(" in let __string_part_69 = HxString.toStdString index in let __string_part_70 = ")));" in ((((((__string_part_63 ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70 : string) in HxArray.push __array_receiver_61 __array_arg_0_62);
-                let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderIteration (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get input "access")) : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic keyBinding) (key : string) (Obj.obj (HxAnon.get input "heap") : string) (HxString.toStdString indent ^ "    " : string)) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_71 = _g1 in let __array_read_index_72 = !_g in HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72 : string) in (
-                  ignore (let __old_73 = !_g in let __new_74 = HxInt.add __old_73 1 in (
-                    ignore (_g := __new_74);
-                    __new_74
+                let _g = ref 0 in let _g1 = Obj.magic (let __call_arg_0_71 = Obj.magic ((Obj.magic (Obj.obj (HxAnon.get input "access")) : Backend_cpp_CppManagedLocalAccess.t).locals) in let __call_arg_1_72 = Obj.magic keyBinding in let __call_arg_2_73 = (key : string) in let __call_arg_3_74 = (Obj.obj (HxAnon.get input "heap") : string) in let __call_arg_4_75 = (HxString.toStdString indent ^ "    " : string) in Backend_cpp_CppManagedLocalStorage.renderIteration __call_arg_0_71 __call_arg_1_72 __call_arg_2_73 __call_arg_3_74 __call_arg_4_75) in while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_76 = _g1 in let __array_read_index_77 = !_g in HxArray.get (Obj.magic __array_read_receiver_76) __array_read_index_77 : string) in (
+                  ignore (let __old_78 = !_g in let __new_79 = HxInt.add __old_78 1 in (
+                    ignore (_g := __new_79);
+                    __new_79
                   ));
-                  let __array_receiver_75 = Obj.magic lines in let __array_arg_0_76 = (line : string) in HxArray.push __array_receiver_75 __array_arg_0_76
+                  let __array_receiver_80 = Obj.magic lines in let __array_arg_0_81 = (line : string) in HxArray.push __array_receiver_80 __array_arg_0_81
                 )) done
               )) else ());
-              let _g = ref 0 in let _g1 = Obj.magic (Backend_cpp_CppManagedLocalStorage.renderIteration (Obj.magic ((Obj.magic (Obj.obj (HxAnon.get input "access")) : Backend_cpp_CppManagedLocalAccess.t).locals)) (Obj.magic binding) (element : string) (Obj.obj (HxAnon.get input "heap") : string) (HxString.toStdString indent ^ "    " : string)) in (
-                ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_77 = _g1 in let __array_read_index_78 = !_g in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78 : string) in (
-                  ignore (let __old_79 = !_g in let __new_80 = HxInt.add __old_79 1 in (
-                    ignore (_g := __new_80);
-                    __new_80
+              let _g = ref 0 in let _g1 = Obj.magic (let __call_arg_0_82 = Obj.magic ((Obj.magic (Obj.obj (HxAnon.get input "access")) : Backend_cpp_CppManagedLocalAccess.t).locals) in let __call_arg_1_83 = Obj.magic binding in let __call_arg_2_84 = (element : string) in let __call_arg_3_85 = (Obj.obj (HxAnon.get input "heap") : string) in let __call_arg_4_86 = (HxString.toStdString indent ^ "    " : string) in Backend_cpp_CppManagedLocalStorage.renderIteration __call_arg_0_82 __call_arg_1_83 __call_arg_2_84 __call_arg_3_85 __call_arg_4_86) in (
+                ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_87 = _g1 in let __array_read_index_88 = !_g in HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88 : string) in (
+                  ignore (let __old_89 = !_g in let __new_90 = HxInt.add __old_89 1 in (
+                    ignore (_g := __new_90);
+                    __new_90
                   ));
-                  let __array_receiver_81 = Obj.magic lines in let __array_arg_0_82 = (line : string) in HxArray.push __array_receiver_81 __array_arg_0_82
+                  let __array_receiver_91 = Obj.magic lines in let __array_arg_0_92 = (line : string) in HxArray.push __array_receiver_91 __array_arg_0_92
                 )) done);
-                let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_83 = (Obj.obj (HxAnon.get input "renderBody") : _ -> _) in let __typed_argument_84 = (HxString.toStdString indent ^ "    " : string) in (let __callable_raw_85 = Obj.repr __typed_function_83 in if Obj.is_block __callable_raw_85 && (Obj.tag __callable_raw_85 = Obj.closure_tag || Obj.tag __callable_raw_85 = Obj.infix_tag) then __typed_function_83 else invalid_arg "Cannot call null") __typed_argument_84) in (
-                  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_86 = _g1 in let __array_read_index_87 = !_g in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87 : string) in (
-                    ignore (let __old_88 = !_g in let __new_89 = HxInt.add __old_88 1 in (
-                      ignore (_g := __new_89);
-                      __new_89
+                let _g = ref 0 in let _g1 = Obj.magic (let __typed_function_93 = (Obj.obj (HxAnon.get input "renderBody") : _ -> _) in let __typed_argument_94 = (HxString.toStdString indent ^ "    " : string) in (let __callable_raw_95 = Obj.repr __typed_function_93 in if Obj.is_block __callable_raw_95 && (Obj.tag __callable_raw_95 = Obj.closure_tag || Obj.tag __callable_raw_95 = Obj.infix_tag) then __typed_function_93 else invalid_arg "Cannot call null") __typed_argument_94) in (
+                  ignore (while !_g < HxArray.length _g1 do ignore (let line = (let __array_read_receiver_96 = _g1 in let __array_read_index_97 = !_g in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 : string) in (
+                    ignore (let __old_98 = !_g in let __new_99 = HxInt.add __old_98 1 in (
+                      ignore (_g := __new_99);
+                      __new_99
                     ));
-                    let __array_receiver_90 = Obj.magic lines in let __array_arg_0_91 = (line : string) in HxArray.push __array_receiver_90 __array_arg_0_91
+                    let __array_receiver_100 = Obj.magic lines in let __array_arg_0_101 = (line : string) in HxArray.push __array_receiver_100 __array_arg_0_101
                   )) done);
-                  ignore (let __array_receiver_92 = Obj.magic lines in let __array_arg_0_93 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_92 __array_arg_0_93);
-                  ignore (let __array_receiver_94 = Obj.magic lines in let __array_arg_0_95 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_94 __array_arg_0_95);
+                  ignore (let __array_receiver_102 = Obj.magic lines in let __array_arg_0_103 = (HxString.toStdString indent ^ "  }" : string) in HxArray.push __array_receiver_102 __array_arg_0_103);
+                  ignore (let __array_receiver_104 = Obj.magic lines in let __array_arg_0_105 = (HxString.toStdString indent ^ "}" : string) in HxArray.push __array_receiver_104 __array_arg_0_105);
                   lines
                 )
               )

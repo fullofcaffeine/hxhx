@@ -9,7 +9,7 @@ let selects = fun program hx_type -> (try (
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in (
     ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_1 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_2 = "Enum" in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     ignore (Backend_cpp_CppTypedProgramProjection.assertPlanningCurrent (Obj.magic program) ());
-    let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClass (Obj.magic program) (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("Enum" : string))))) ()) in (
+    let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (let __call_arg_0_3 = Obj.magic program in let __call_arg_1_4 = Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("Enum" : string)) in Backend_cpp_CppTypedProgramProjection.requireClass __call_arg_0_3 __call_arg_1_4)) ()) in (
       ignore (if HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 1 || HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ()) <> 1 then HxType.hx_throw_typed_rtti (Obj.repr "managed enum handle requires the exact Enum type parameter") ["Dynamic"] else ());
       let tempResult = ref (false : bool) in (
         ignore (let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in if (match _g with
@@ -17,11 +17,11 @@ let selects = fun program hx_type -> (try (
           | TypedBackendClassSemanticFacts.EnumValue -> 1
           | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 2 then (
           ignore (match _g with
-            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_3 -> __enum_param_3
+            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_5 -> __enum_param_5
             | _ -> failwith "Unexpected enum parameter");
-          let __assign_4 = true in (
-            tempResult := __assign_4;
-            __assign_4
+          let __assign_6 = true in (
+            tempResult := __assign_6;
+            __assign_6
           )
         ) else HxType.hx_throw_typed_rtti (Obj.repr "managed enum handle requires the core abstract declaration") ["Dynamic"]);
         !tempResult
@@ -29,36 +29,36 @@ let selects = fun program hx_type -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_5 -> (Obj.obj __ret_5 : bool) : bool)
+  | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : bool) : bool)
 
 let selectsInstanceView = fun program hx_type -> (try (
   ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic hx_type));
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in (
-    ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_6 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_7 = "EnumValue" in not (HxString.equals __string_eq_left_6 __string_eq_right_7)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_8 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_9 = "EnumValue" in not (HxString.equals __string_eq_left_8 __string_eq_right_9)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     ignore (Backend_cpp_CppTypedProgramProjection.assertPlanningCurrent (Obj.magic program) ());
-    let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClass (Obj.magic program) (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("EnumValue" : string))))) ()) in let tempShortCircuit = ref (false : bool) in (
-      ignore (if HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 0 || HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ()) <> 0 then let __assign_8 = true in (
-        tempShortCircuit := __assign_8;
-        __assign_8
+    let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (let __call_arg_0_10 = Obj.magic program in let __call_arg_1_11 = Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) ("EnumValue" : string)) in Backend_cpp_CppTypedProgramProjection.requireClass __call_arg_0_10 __call_arg_1_11)) ()) in let tempShortCircuit = ref (false : bool) in (
+      ignore (if HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 0 || HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ()) <> 0 then let __assign_12 = true in (
+        tempShortCircuit := __assign_12;
+        __assign_12
       ) else let tempBool = ref (false : bool) in let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
         ignore (if (match _g with
           | TypedBackendClassSemanticFacts.ClassInstance -> 0
           | TypedBackendClassSemanticFacts.EnumValue -> 1
           | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 2 then (
           ignore (match _g with
-            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_9 -> __enum_param_9
+            | TypedBackendClassSemanticFacts.AbstractValue __enum_param_13 -> __enum_param_13
             | _ -> failwith "Unexpected enum parameter");
-          let __assign_10 = true in (
-            tempBool := __assign_10;
-            __assign_10
+          let __assign_14 = true in (
+            tempBool := __assign_14;
+            __assign_14
           )
-        ) else let __assign_11 = false in (
-          tempBool := __assign_11;
-          __assign_11
+        ) else let __assign_15 = false in (
+          tempBool := __assign_15;
+          __assign_15
         ));
-        let __assign_12 = not (!tempBool) in (
-          tempShortCircuit := __assign_12;
-          __assign_12
+        let __assign_16 = not (!tempBool) in (
+          tempShortCircuit := __assign_16;
+          __assign_16
         )
       ));
       ignore (if !tempShortCircuit then HxType.hx_throw_typed_rtti (Obj.repr "managed enum instance view requires the exact core abstract") ["Dynamic"] else ());
@@ -66,7 +66,7 @@ let selectsInstanceView = fun program hx_type -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_13 -> (Obj.obj __ret_13 : bool) : bool)
+  | HxRuntime.Hx_return __ret_17 -> (Obj.obj __ret_17 : bool) : bool)
 
 let permitsInstanceView = fun program target source -> (try (
   ignore (if not (selectsInstanceView (Obj.magic program) (Obj.magic (TyType.unwrapNull (Obj.magic target) ()))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
@@ -74,20 +74,20 @@ let permitsInstanceView = fun program target source -> (try (
     ignore (if TyType.isDynamic (Obj.magic selected) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
     let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic selected) ()) in (
       ignore (if identity == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-      let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClass (Obj.magic program) (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string))))) ()) in let tempLeft = ref (false : bool) in let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
+      let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (let __call_arg_0_20 = Obj.magic program in let __call_arg_1_21 = Obj.magic (let __call_arg_0_18 = Obj.magic program in let __call_arg_1_19 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in Backend_cpp_CppTypedProgramProjection.requireClassIdentity __call_arg_0_18 __call_arg_1_19) in Backend_cpp_CppTypedProgramProjection.requireClass __call_arg_0_20 __call_arg_1_21)) ()) in let tempLeft = ref (false : bool) in let _g = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in (
         ignore (if (match _g with
           | TypedBackendClassSemanticFacts.ClassInstance -> 0
           | TypedBackendClassSemanticFacts.EnumValue -> 1
-          | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 1 then let __assign_14 = true in (
-          tempLeft := __assign_14;
-          __assign_14
-        ) else let __assign_15 = false in (
-          tempLeft := __assign_15;
-          __assign_15
+          | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 1 then let __assign_22 = true in (
+          tempLeft := __assign_22;
+          __assign_22
+        ) else let __assign_23 = false in (
+          tempLeft := __assign_23;
+          __assign_23
         ));
         !tempLeft && not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) && HxArray.length (TyType.getTypeArguments (Obj.magic selected) ()) = HxArray.length (TypedBackendClassSemanticFacts.getTypeParameterIds (Obj.magic facts) ())
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_16 -> (Obj.obj __ret_16 : bool) : bool)
+  | HxRuntime.Hx_return __ret_24 -> (Obj.obj __ret_24 : bool) : bool)

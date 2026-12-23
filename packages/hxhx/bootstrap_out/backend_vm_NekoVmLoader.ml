@@ -6,52 +6,52 @@ let __reflaxe_ocaml__ = ()
 
 let renderValue = fun context projectedName -> let sourceName = ref (projectedName : string) in (
   ignore (if context != Obj.magic (HxRuntime.hx_null) && Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) != Obj.magic (HxRuntime.hx_null) then ignore (let tempTypedBackendLocalCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalCatalog.t) in (
-    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_7 = _g in if __enum_idx_7 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_7 with
+    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_11 = _g in if __enum_idx_11 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_11 with
       | Backend_vm_NekoExecutableProjection.FunctionBody _ -> 0
       | Backend_vm_NekoExecutableProjection.FieldInitializer _ -> 1 with
       | 0 -> let _g2 = let __enum_param_2 = _g in if __enum_param_2 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_2 with
         | Backend_vm_NekoExecutableProjection.FunctionBody __enum_param_1 -> __enum_param_1
-        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ())) in (
+        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = let __call_arg_0_3 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_4 = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction __call_arg_0_3 __call_arg_1_4 in (
         ignore (if Obj.repr (Obj.obj (HxAnon.get current "body")) != Obj.repr (Obj.obj (HxAnon.get selected "body")) || Obj.repr (Obj.obj (HxAnon.get current "owner")) != Obj.repr (Obj.obj (HxAnon.get selected "owner")) then HxType.hx_throw_typed_rtti (Obj.repr "Neko loader read belongs to another function projection") ["Dynamic"] else ());
-        let __assign_3 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic (Obj.obj (HxAnon.get current "body"))) ()) in (
-          tempTypedBackendLocalCatalog := __assign_3;
-          __assign_3
+        let __assign_5 = Obj.magic (TypedBackendFunctionProjection.getLocalCatalog (Obj.magic (Obj.obj (HxAnon.get current "body"))) ()) in (
+          tempTypedBackendLocalCatalog := __assign_5;
+          __assign_5
         )
       )
-      | 1 -> let _g2 = Obj.magic (let __enum_param_5 = _g in if __enum_param_5 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_5 with
-        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_4 -> __enum_param_4
+      | 1 -> let _g2 = Obj.magic (let __enum_param_7 = _g in if __enum_param_7 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_7 with
+        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_6 -> __enum_param_6
         | _ -> failwith "Unexpected enum parameter") in let selected = Obj.magic _g2 in (
-        ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()))) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko loader read belongs to another initializer projection") ["Dynamic"] else ());
-        let __assign_6 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic selected) ()) in (
-          tempTypedBackendLocalCatalog := __assign_6;
-          __assign_6
+        ignore (if Obj.repr (let __call_arg_0_8 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_9 = Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer __call_arg_0_8 __call_arg_1_9) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko loader read belongs to another initializer projection") ["Dynamic"] else ());
+        let __assign_10 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic selected) ()) in (
+          tempTypedBackendLocalCatalog := __assign_10;
+          __assign_10
         )
       )
       | _ -> failwith "Non-exhaustive switch");
-    let catalog = Obj.magic (!tempTypedBackendLocalCatalog) in let local = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic catalog) (projectedName : string)) in if local != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_8 = (TyLocalBinding.getSourceName (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ())) () : string) in (
-      sourceName := __assign_8;
-      __assign_8
+    let catalog = Obj.magic (!tempTypedBackendLocalCatalog) in let local = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic catalog) (projectedName : string)) in if local != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_12 = (TyLocalBinding.getSourceName (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic local) ())) () : string) in (
+      sourceName := __assign_12;
+      __assign_12
     )) else ()
   )) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (match !sourceName with
       | "__dollar__exports" -> (
         ignore (if context == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get context "symbolTable") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Neko exports read requires the program symbol table") ["Dynamic"] else ());
-        let __assign_10 = Obj.magic (let __string_part_11 = HxString.toStdString (Obj.obj (HxAnon.get context "symbolTable")) in let __string_part_12 = "." in let __string_part_13 = HxString.toStdString (Backend_vm_NekoTypedProgramProjection.runtimeHelperName (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) ("__hxhx_entry_exports" : string)) in (__string_part_11 ^ __string_part_12) ^ __string_part_13 : string) in (
-          tempResult := __assign_10;
-          __assign_10
+        let __assign_14 = Obj.magic (let __string_part_15 = HxString.toStdString (Obj.obj (HxAnon.get context "symbolTable")) in let __string_part_16 = "." in let __string_part_17 = HxString.toStdString (Backend_vm_NekoTypedProgramProjection.runtimeHelperName (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) ("__hxhx_entry_exports" : string)) in (__string_part_15 ^ __string_part_16) ^ __string_part_17 : string) in (
+          tempResult := __assign_14;
+          __assign_14
         )
       )
-      | "__dollar__loader" -> let __assign_14 = Obj.magic ("$loader" : string) in (
-        tempResult := __assign_14;
-        __assign_14
+      | "__dollar__loader" -> let __assign_18 = Obj.magic ("$loader" : string) in (
+        tempResult := __assign_18;
+        __assign_18
       )
-      | _ -> let __assign_9 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_9;
-        __assign_9
+      | _ -> let __assign_13 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_13;
+        __assign_13
       ));
     !tempResult
   )
 )
 
-let renderEntryExports = fun out symbols program -> ignore (let __array_receiver_15 = Obj.magic out in let __array_arg_0_16 = (let __string_part_17 = HxString.toStdString symbols in let __string_part_18 = "." in let __string_part_19 = HxString.toStdString (Backend_vm_NekoTypedProgramProjection.runtimeHelperName (Obj.magic program) ("__hxhx_entry_exports" : string)) in let __string_part_20 = " = $exports;" in ((__string_part_17 ^ __string_part_18) ^ __string_part_19) ^ __string_part_20 : string) in HxArray.push __array_receiver_15 __array_arg_0_16)
+let renderEntryExports = fun out symbols program -> ignore (let __array_receiver_19 = Obj.magic out in let __array_arg_0_20 = (let __string_part_21 = HxString.toStdString symbols in let __string_part_22 = "." in let __string_part_23 = HxString.toStdString (Backend_vm_NekoTypedProgramProjection.runtimeHelperName (Obj.magic program) ("__hxhx_entry_exports" : string)) in let __string_part_24 = " = $exports;" in ((__string_part_21 ^ __string_part_22) ^ __string_part_23) ^ __string_part_24 : string) in HxArray.push __array_receiver_19 __array_arg_0_20)

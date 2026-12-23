@@ -176,11 +176,9 @@ class MacroSyntaxWire {
 
 	Outside the macro context the standard library declares `Position` as exactly this structure.
 	When hxhx compiles `haxe.macro.Expr` for a plugin it applies the macro-context definition, in
-	which `Position` is an opaque compiler type. hxhx's plugin runtime has no separate native
-	position value: it stores this record. `MacroSyntaxWire` converts between the opaque type and the
-	record on the plugin boundary, and lowered macro quotations (`MacroReificationSyntax`) write the
-	same record for the positions of quoted syntax; macro code itself keeps using positions only as
-	opaque values until the macro context services land (`haxe_ocaml-9sj5p.6`).
+	which `Position` is an opaque compiler type. The plugin stores the same three facts in a
+	record carrying the runtime class of a macro position. The class descriptor is private to
+	the runtime. Only the three facts cross the wire or appear in `Context.getPosInfos` results.
 **/
 typedef MacroSyntaxWirePosition = {
 	final file:String;
@@ -1119,8 +1117,9 @@ class MacroSyntaxWireReader {
 		final file = string();
 		final min = int();
 		final max = int();
-		final facts:MacroSyntaxWirePosition = {file: file, min: min, max: max};
-		return cast facts;
+		// The core type is opaque in a plugin. A fresh literal at this boundary
+		// lets the runtime mark only the position, never a caller's facts record.
+		return cast {file: file, min: min, max: max};
 	}
 
 	public function optionalPosition():Null<Position>

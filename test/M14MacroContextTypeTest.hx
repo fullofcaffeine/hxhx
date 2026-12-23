@@ -109,6 +109,7 @@ class M14MacroContextTypeTest {
 		// Every unsupported answer is counted; this test asks for none.
 		checkToComplexType(laterWire);
 		checkPrivateToComplexType();
+		checkExtendedAnonymous();
 		require(MacroState.getContextUnsupported() == 0, "no Context answer here is unsupported");
 		Sys.println("M14_MACRO_CONTEXT_TYPE:PASS");
 	}
@@ -136,6 +137,44 @@ class M14MacroContextTypeTest {
 		// Unbound monomorph (`null`, `[]`) converts to null, matching upstream Haxe 4.3.7.
 		require(printed(macro null) == null, "toComplexType(null literal mono) must be null");
 		require(printed(macro []) == null, "toComplexType(empty array mono) must be null");
+
+		// Round-trip `toComplexType` outputs back through `MacroSyntaxImport` and `MacroTypeSyntaxImport`
+		// (e.g. `Issue6063`: `{final s:String;}` produces `AFinal` + `FProp("default", "never", ...)`).
+		final roundTrips:Array<{label:String, expr:Expr, expectedTypeString:Null<String>}> = [
+			{
+				label: "final structure field",
+				expr: macro(null : {final s:String;}),
+				expectedTypeString: null
+			},
+			{
+				label: "optional final structure field",
+				expr: macro(null : {@:optional final k:Int;}),
+				expectedTypeString: null
+			},
+			{
+				label: "read-only property structure field",
+				expr: macro(null : {var x(default, null):Int;}),
+				expectedTypeString: null
+			},
+			{
+				label: "optional named function type",
+				expr: macro(null : (?a:String) -> Void),
+				expectedTypeString: "(?a : String) -> Void"
+			}
+		];
+		for (item in roundTrips) {
+			final ct = wire.toComplexType(wire.typeof(item.expr));
+			require(ct != null, item.label + ": toComplexType returned null");
+			final importedSyntax = MacroTypeSyntaxImport.complexType(ct, entry -> "@" + entry.name, item.label);
+			require(importedSyntax != null, item.label + ": MacroTypeSyntaxImport failed");
+			final pos:Position = {file: "Main.hx", min: 0, max: 0};
+			final checkExpr:Expr = {expr: ECheckType({expr: EConst(CIdent("null")), pos: pos}, ct), pos: pos};
+			final typed = wire.typeof(checkExpr);
+			if (item.expectedTypeString != null) {
+				final got = wire.toString(typed);
+				require(got == item.expectedTypeString, item.label + ": expected " + item.expectedTypeString + ", got " + got);
+			}
+		}
 	}
 
 	/**
@@ -225,6 +264,114 @@ class M14MacroContextTypeTest {
 				throw "private typedef alias expected TPath, got " + other;
 		}
 		require(printer.printComplexType(privAliasCt) == "PrivAlias<StdTypes.Int>", "private typedef alias printed: " + printer.printComplexType(privAliasCt));
+	}
+
+	/** Structural extensions and intersections report `AnonStatus.AExtend` bases in order, matching Haxe 4.3.7. */
+	static function checkExtendedAnonymous():Void {
+		final dir = sys.FileSystem.absolutePath(".tmp/macro_context_type_aextend");
+		sys.FileSystem.createDirectory(dir);
+		final file = dir + "/Sample.hx";
+		File.saveContent(file,
+			"private typedef Left = {alpha:Int};\nprivate typedef Right = {beta:Int};\nprivate typedef One = {> Left,};\nprivate typedef Both = {> Left, > Right,};\nprivate typedef EmptyAndLeft = {} & Left;\nprivate typedef LeftAndRight = Left & Right;\nprivate typedef WithExtra = {> Left, extra:String};\nclass Sample { static function main():Void {} }\n");
+		final source = File.getContent(file);
+		final parsed = ParserStage.parse(source, file);
+		final resolved = new ResolvedModule("Sample", file, parsed);
+		final index = TyperIndex.buildHeaders([resolved]);
+		final std = sys.FileSystem.absolutePath(M14Stage0StdPath.locate());
+		final loader = new ModuleLoader([dir, std], new haxe.ds.StringMap<String>(), index, _ -> false);
+		loader.markResolvedAlready([resolved]);
+		final declaration = parsed.getDecl();
+		final directives = HxModuleDecl.getDirectives(declaration);
+		final resolvedDirectives = TyperStage.resolveModuleDirectives(directives, "", "Sample", index, loader);
+		final typer:hxhx.macro.MacroCallTyper = {
+			context: new TyperContext(index, file, "Sample", "", directives, "Sample", loader, resolvedDirectives),
+			loader: loader
+		};
+		final services = MacroContextHostServices.forCall(file, null, typer);
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+
+		function statusOf(expr:Expr):{status:String, fields:String} {
+			return switch wire.follow(wire.typeof(expr), false) {
+				case TAnonymous(ref):
+					final anon = ref.get();
+					final names = [for (field in anon.fields) field.name];
+					names.sort((x, y) -> x < y ? -1 : x > y ? 1 : 0);
+					final label = switch anon.status {
+						case AClosed: "AClosed";
+						case AOpened: "AOpened";
+						case AConst: "AConst";
+						case AExtend(tl):
+							"AExtend[" + [
+								for (entry in tl.get())
+									switch entry {
+										case TType(dt, params):
+											"TType(" + dt.get().name + "," + params.length + ")";
+										case TAnonymous(_):
+											"TAnonymous";
+										case other:
+											Std.string(other);
+									}
+							].join(",") + "]";
+						case other:
+							Std.string(other);
+					};
+					{status: label, fields: names.join(",")};
+				case other:
+					throw "expected TAnonymous, got " + show(other);
+			};
+		}
+
+		final cases = [
+			{
+				label: "plain",
+				expr: macro(null : Left),
+				status: "AClosed",
+				fields: "alpha"
+			},
+			{
+				label: "single extension",
+				expr: macro(null : One),
+				status: "AExtend[TType(Left,0)]",
+				fields: "alpha"
+			},
+			{
+				label: "multiple extensions",
+				expr: macro(null : Both),
+				status: "AExtend[TType(Left,0),TType(Right,0)]",
+				fields: "alpha,beta"
+			},
+			{
+				label: "empty intersection",
+				expr: macro(null : EmptyAndLeft),
+				status: "AExtend[TAnonymous,TType(Left,0)]",
+				fields: "alpha"
+			},
+			{
+				label: "named intersection",
+				expr: macro(null : LeftAndRight),
+				status: "AExtend[TType(Left,0),TType(Right,0)]",
+				fields: "alpha,beta"
+			},
+			{
+				label: "extension with field",
+				expr: macro(null : WithExtra),
+				status: "AExtend[TType(Left,0)]",
+				fields: "alpha,extra"
+			}
+		];
+		for (item in cases) {
+			final got = statusOf(item.expr);
+			require(got.status == item.status && got.fields == item.fields,
+				item.label
+				+ ": expected "
+				+ item.status
+				+ " fields="
+				+ item.fields
+				+ ", got "
+				+ got.status
+				+ " fields="
+				+ got.fields);
+		}
 	}
 
 	/** The typer of the fixture's `Main` class, as the expression macro pass builds it for a call. */

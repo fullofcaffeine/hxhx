@@ -21,6 +21,8 @@ import haxe.Constraints.Function;
 
 typedef Pt = {x:Int, y:Int};
 typedef AliasInt = Int;
+typedef Shade<Channel> = Float;
+abstract Ink(Float) to Shade<Bool> {}
 typedef AliasAliasInt = AliasInt;
 typedef AliasStr = String;
 typedef AliasMap<V> = Map<String, V>;
@@ -86,6 +88,13 @@ class Sub extends Base {
 	public function new() super();
 }
 
+class Brushes {
+  public static function wet(@stroke(3) @wash shade:Int, label:String):Int return shade;
+  public static function dry(@fine tip:Bool):Void {}
+}
+
+class PairBox<K, V> {}
+
 class BaseBox<T> {
 	public var value:T;
 	public function new(v:T) value = v;
@@ -111,14 +120,60 @@ class Main {
 }
 ';
 
+	/** Haxe 4.3.7 exposes parameter metadata on each variable, including in an empty method. */
+	static function checkMethodExpressions(wire:MacroTypeWire):Void {
+		switch wire.getType("IFace") {
+			case TInst(contract, _):
+				require(contract.get().fields.get()[0].expr() == null, "a declaration without a body has no expression");
+			case _:
+				throw "expected IFace";
+		}
+		final fields = switch wire.getType("Brushes") {
+			case TInst(ref, _): ref.get().statics.get();
+			case _: throw "expected Brushes class";
+		};
+		final rows:Array<String> = [];
+		for (field in fields) {
+			final typed = field.expr();
+			require(typed != null, "method must have a typed expression");
+			switch typed.expr {
+				case TFunction(fn):
+					for (arg in fn.args) {
+						final names = [for (entry in arg.v.meta.get()) entry.name];
+						rows.push([
+							field.name,
+							arg.v.name,
+							wire.toString(arg.v.t),
+							names.join(","),
+							Type.enumConstructor(fn.expr.expr)
+						].join("|"));
+					}
+					if (field.name == "wet") {
+						switch fn.expr.expr {
+							case TReturn({expr: TLocal(local)}): require(local == fn.args[0].v, "method body lost parameter identity");
+							case _: throw "expected a return of the first parameter";
+						}
+						switch fn.args[0].v.meta.get()[0].params[0].expr {
+							case EConst(CInt("3", _)):
+							case _: throw "lost metadata value";
+						}
+					}
+				case _:
+					throw "expected typed function";
+			}
+		}
+		require(rows.join("/") == "wet|shade|Int|stroke,wash|TReturn/wet|label|String||TReturn/dry|tip|Bool|fine|TBlock", rows.join("/"));
+	}
+
 	static function main():Void {
 		MacroState.reset();
 		final file = "Main.hx";
 		final typer = buildTyper(file, FIXTURE_SOURCE);
 		final services = MacroContextHostServices.forCall(file, null, typer);
-		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
 		final pos:Position = {file: file, min: 10, max: 20};
 
+		checkMethodExpressions(wire);
 		checkResolveType(wire, pos);
 		checkGetType(wire, services, typer, pos);
 		checkFollowWithAbstracts(wire, pos);
@@ -174,7 +229,7 @@ class Main {
 		require(wire.toString(wire.resolveType(macro :haxe.macro.Expr.Expr, pos)) == "haxe.macro.Expr", "resolveType haxe.macro.Expr.Expr");
 
 		// Functions, anonymous structures, TParent, TExtend, TIntersection.
-		require(wire.toString(wire.resolveType(macro :(a:Int, ?b:String) -> Void, pos)) == "(a : Int, ?b : Null<String>) -> Void", "resolveType function");
+		require(wire.toString(wire.resolveType(macro :(a:Int, ?b:String) -> Void, pos)) == "(a : Int, ?b : String) -> Void", "resolveType function");
 		require(wire.toString(wire.resolveType(macro :{a:Int, ?b:String}, pos)) == "{ ?b : Null<String>, a : Int }", "resolveType anon");
 		require(wire.toString(wire.resolveType(TParent(macro :Int), pos)) == "Int", "resolveType TParent");
 		final extended = wire.resolveType(macro :{ > Pt, z:Bool}, pos);
@@ -485,6 +540,31 @@ class Main {
 	}
 
 	static function checkUnify(wire:MacroTypeWire, pos:Position):Void {
+		final open = wire.makeMonomorph();
+		final separate = wire.makeMonomorph();
+		final binding = switch open {
+			case TMono(ref): ref;
+			case _: throw "expected a fresh monomorph";
+		};
+		require(binding.get() == null, "fresh monomorph starts unbound");
+		final destination = switch wire.getType("Shade") {
+			case TType(ref, _): TType(ref, [open]);
+			case _: throw "expected a typedef";
+		};
+		require(wire.unify(wire.getType("Ink"), destination), "abstract converts through a parameterized alias");
+		require(wire.toString(open) == "Bool"
+			&& shape(binding.get()) == "TAbstract(Bool,[])", "conversion must retain the alias argument");
+		require(!wire.unify(open, wire.getType("String")), "bound monomorph cannot change type");
+		require(wire.unify(separate, wire.getType("String")) && wire.toString(separate) == "String", "fresh monomorphs are independent");
+
+		final repeated = wire.makeMonomorph();
+		final pair = switch wire.getType("PairBox") {
+			case TInst(ref, _): TInst(ref, [repeated, repeated]);
+			case _: throw "expected a class";
+		};
+		require(!wire.unify(wire.resolveType(macro :PairBox<Bool, String>, pos), pair), "one variable cannot have two types");
+		require(wire.unify(repeated, wire.getType("Int")), "a failed match must leave the ref unbound");
+
 		final tInt = wire.resolveType(macro :Int, pos);
 		final tFloat = wire.resolveType(macro :Float, pos);
 		final tStr = wire.resolveType(macro :String, pos);

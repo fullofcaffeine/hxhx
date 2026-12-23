@@ -76,6 +76,10 @@ class ExprMacroLexicalScope {
 	public function childExprPrefix(expressions:Array<HxExpr>, ?bindings:Array<String>):ExprMacroLexicalScope
 		return spawn(bindings, ExprPrefix(expressions.copy()));
 
+	/** Enter a `while` / `do-while` loop body (establishes a `Loop` control target). */
+	public function childLoop():ExprMacroLexicalScope
+		return spawn(null, Fixed(LoopBody));
+
 	/** Enter a `for (name in iterable)` statement body after `iterable` has been rewritten. */
 	public function childForIn(name:String, iterable:HxExpr, position:HxPos):ExprMacroLexicalScope
 		return spawn([name], Fixed(ForIn(name, iterable, position)));

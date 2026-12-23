@@ -5,6 +5,8 @@ and hxtypesyntaxkind =
 | FunctionType of Obj.t HxArray.t * t
 | ArrowType of t * t
 | GroupedType of t
+| OptionalType of t
+| NamedType of string * t
 | IntersectionType of t HxArray.t
 | AnonymousType of Obj.t HxArray.t * t HxArray.t
 | ConstExprType of string
@@ -102,36 +104,44 @@ let copyKind = fun kind2 -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) 
       tempResult := __assign_59;
       __assign_59
     )
-    | IntersectionType _p0 -> let _g = Obj.magic _p0 in let members = Obj.magic _g in let __assign_61 = Obj.magic (let __enum_arg_63 = Obj.magic (let __array_receiver_62 = Obj.magic members in HxArray.copy __array_receiver_62) in IntersectionType (Stdlib.Sys.opaque_identity __enum_arg_63)) in (
+    | OptionalType _p0 -> let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __assign_61 = Obj.magic (let __enum_arg_62 = Obj.magic inner in OptionalType (Stdlib.Sys.opaque_identity __enum_arg_62)) in (
       tempResult := __assign_61;
       __assign_61
     )
-    | AnonymousType (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fields = Obj.magic _g in let extensions = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_64 = HxArray.create () in __arr_64) in let _g3 = ref 0 in (
-      ignore (while !_g3 < HxArray.length fields do ignore (let field = let __array_read_receiver_65 = fields in let __array_read_index_66 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66 in (
-        ignore (let __old_67 = !_g3 in let __new_68 = HxInt.add __old_67 1 in (
-          ignore (_g3 := __new_68);
-          __new_68
+    | NamedType (_p0, _p1) -> let _g = (_p0 : string) in let _g1 = Obj.magic _p1 in let name = (_g : string) in let inner = Obj.magic _g1 in let __assign_63 = Obj.magic (let __enum_arg_64 = (name : string) in let __enum_arg_65 = Obj.magic inner in NamedType (Stdlib.Sys.opaque_identity __enum_arg_64, __enum_arg_65)) in (
+      tempResult := __assign_63;
+      __assign_63
+    )
+    | IntersectionType _p0 -> let _g = Obj.magic _p0 in let members = Obj.magic _g in let __assign_66 = Obj.magic (let __enum_arg_68 = Obj.magic (let __array_receiver_67 = Obj.magic members in HxArray.copy __array_receiver_67) in IntersectionType (Stdlib.Sys.opaque_identity __enum_arg_68)) in (
+      tempResult := __assign_66;
+      __assign_66
+    )
+    | AnonymousType (_p0, _p1) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let fields = Obj.magic _g in let extensions = Obj.magic _g1 in let _g2 = Obj.magic (let __arr_69 = HxArray.create () in __arr_69) in let _g3 = ref 0 in (
+      ignore (while !_g3 < HxArray.length fields do ignore (let field = let __array_read_receiver_70 = fields in let __array_read_index_71 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_70) __array_read_index_71 in (
+        ignore (let __old_72 = !_g3 in let __new_73 = HxInt.add __old_72 1 in (
+          ignore (_g3 := __new_73);
+          __new_73
         ));
-        let __array_receiver_69 = Obj.magic _g2 in let __array_arg_0_70 = let __anon_71 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_71 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
-          ignore (HxAnon.set __anon_71 "kind" (HxEnum.box_if_needed "HxTypeSyntaxFieldKind" (Obj.repr (copyFieldKind (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxTypeSyntaxFieldKind" (HxAnon.get field "kind"))))))));
-          ignore (HxAnon.set __anon_71 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isOptional"))));
-          ignore (HxAnon.set __anon_71 "visibility" (HxEnum.box_if_needed "HxVisibility" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get field "visibility"))))));
-          ignore (HxAnon.set __anon_71 "isVisibilityExplicit" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isVisibilityExplicit"))));
-          ignore (HxAnon.set __anon_71 "metadata" (Obj.repr (let __array_receiver_72 = Obj.magic (Obj.obj (HxAnon.get field "metadata")) in HxArray.copy __array_receiver_72)));
-          ignore (HxAnon.set __anon_71 "pos" (Obj.repr (Obj.obj (HxAnon.get field "pos"))));
-          ignore (HxAnon.set __anon_71 "endPos" (Obj.repr (Obj.obj (HxAnon.get field "endPos"))));
-          __anon_71
-        ) in HxArray.push __array_receiver_69 __array_arg_0_70
+        let __array_receiver_74 = Obj.magic _g2 in let __array_arg_0_75 = let __anon_76 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_76 "name" (Obj.repr (Obj.obj (HxAnon.get field "name"))));
+          ignore (HxAnon.set __anon_76 "kind" (HxEnum.box_if_needed "HxTypeSyntaxFieldKind" (Obj.repr (copyFieldKind (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxTypeSyntaxFieldKind" (HxAnon.get field "kind"))))))));
+          ignore (HxAnon.set __anon_76 "isOptional" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isOptional"))));
+          ignore (HxAnon.set __anon_76 "visibility" (HxEnum.box_if_needed "HxVisibility" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get field "visibility"))))));
+          ignore (HxAnon.set __anon_76 "isVisibilityExplicit" (HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj (HxAnon.get field "isVisibilityExplicit"))));
+          ignore (HxAnon.set __anon_76 "metadata" (Obj.repr (let __array_receiver_77 = Obj.magic (Obj.obj (HxAnon.get field "metadata")) in HxArray.copy __array_receiver_77)));
+          ignore (HxAnon.set __anon_76 "pos" (Obj.repr (Obj.obj (HxAnon.get field "pos"))));
+          ignore (HxAnon.set __anon_76 "endPos" (Obj.repr (Obj.obj (HxAnon.get field "endPos"))));
+          __anon_76
+        ) in HxArray.push __array_receiver_74 __array_arg_0_75
       )) done);
-      let tempArray = Obj.magic _g2 in let __assign_73 = Obj.magic (let __enum_arg_75 = Obj.magic tempArray in let __enum_arg_76 = Obj.magic (let __array_receiver_74 = Obj.magic extensions in HxArray.copy __array_receiver_74) in AnonymousType (Stdlib.Sys.opaque_identity __enum_arg_75, __enum_arg_76)) in (
-        tempResult := __assign_73;
-        __assign_73
+      let tempArray = Obj.magic _g2 in let __assign_78 = Obj.magic (let __enum_arg_80 = Obj.magic tempArray in let __enum_arg_81 = Obj.magic (let __array_receiver_79 = Obj.magic extensions in HxArray.copy __array_receiver_79) in AnonymousType (Stdlib.Sys.opaque_identity __enum_arg_80, __enum_arg_81)) in (
+        tempResult := __assign_78;
+        __assign_78
       )
     )
-    | ConstExprType _p0 -> let _g = (_p0 : string) in let rawLiteral = (_g : string) in let __assign_77 = Obj.magic (let __enum_arg_78 = (rawLiteral : string) in ConstExprType (Stdlib.Sys.opaque_identity __enum_arg_78)) in (
-      tempResult := __assign_77;
-      __assign_77
+    | ConstExprType _p0 -> let _g = (_p0 : string) in let rawLiteral = (_g : string) in let __assign_82 = Obj.magic (let __enum_arg_83 = (rawLiteral : string) in ConstExprType (Stdlib.Sys.opaque_identity __enum_arg_83)) in (
+      tempResult := __assign_82;
+      __assign_82
     ));
   !tempResult
 )
@@ -162,9 +172,11 @@ let rec ungroup = fun syntax -> let tempResult = ref (Obj.magic (HxRuntime.hx_nu
     | FunctionType (_, _) -> 1
     | ArrowType (_, _) -> 2
     | GroupedType _ -> 3
-    | IntersectionType _ -> 4
-    | AnonymousType (_, _) -> 5
-    | ConstExprType _ -> 6) = 3 then let _g2 = Obj.magic (match _g with
+    | OptionalType _ -> 4
+    | NamedType (_, _) -> 5
+    | IntersectionType _ -> 6
+    | AnonymousType (_, _) -> 7
+    | ConstExprType _ -> 8) = 3 then let _g2 = Obj.magic (match _g with
     | GroupedType __enum_param_17 -> __enum_param_17
     | _ -> failwith "Unexpected enum parameter") in let inner = Obj.magic _g2 in let __assign_18 = Obj.magic (ungroup (Obj.magic inner)) in (
     tempResult := __assign_18;
@@ -187,9 +199,11 @@ let constraintMembers = fun constraints -> let members = Obj.magic (HxArray.crea
       | FunctionType (_, _) -> 1
       | ArrowType (_, _) -> 2
       | GroupedType _ -> 3
-      | IntersectionType _ -> 4
-      | AnonymousType (_, _) -> 5
-      | ConstExprType _ -> 6) = 4 then ignore (let _g3 = Obj.magic (match _g2 with
+      | OptionalType _ -> 4
+      | NamedType (_, _) -> 5
+      | IntersectionType _ -> 6
+      | AnonymousType (_, _) -> 7
+      | ConstExprType _ -> 8) = 6 then ignore (let _g3 = Obj.magic (match _g2 with
       | IntersectionType __enum_param_8 -> __enum_param_8
       | _ -> failwith "Unexpected enum parameter") in let parts = Obj.magic _g3 in let _g4 = ref 0 in while !_g4 < HxArray.length parts do ignore (let part = Obj.magic (let __array_read_receiver_9 = parts in let __array_read_index_10 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_9) __array_read_index_10) in (
       ignore (let __old_11 = !_g4 in let __new_12 = HxInt.add __old_11 1 in (

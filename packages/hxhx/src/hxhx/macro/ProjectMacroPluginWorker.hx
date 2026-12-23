@@ -47,6 +47,9 @@ class ProjectMacroPluginWorker {
 		`1` if plugin loading fails.
 	**/
 	public static function serve(artifactPath:String, pluginId:String, input:Input, output:Output, ops:ProjectMacroPluginWorkerOps):Int {
+		// Force the host compiler's lazy `HxTypeRegistry.init` before dynlinking a plugin so
+		// host startup metadata never overwrites plugin class registrations on first reflection.
+		Type.resolveClass("haxe.Exception");
 		final declarations = try {
 			ops.loadPlugin(artifactPath, pluginId);
 		} catch (error:String) {

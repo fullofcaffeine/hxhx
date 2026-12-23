@@ -44,7 +44,7 @@ let bound = fun declared -> (try (
           )) done
         )
       )) done);
-      TyType.declaredAnonymous (Obj.magic fields)
+      TyType.declaredAnonymous (Obj.magic fields) (Obj.magic (HxRuntime.hx_null))
     )
   )
 ) with

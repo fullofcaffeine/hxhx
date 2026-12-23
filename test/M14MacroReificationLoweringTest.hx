@@ -289,6 +289,7 @@ class M14MacroReificationLoweringTest {
 
 		// Inside a macro compilation with the plugin support classpath, both Null<T> and Array<T> type cleanly.
 		typeQuotes("maybe:Null<Int>, words:Array<String>", "return macro [$v{maybe}, $v{words}];", true, true);
+		typeQuotes("labels:Array<String>", "return macro $v{[for (label in labels) label.toUpperCase()]};", true, true);
 
 		// Path splices (`$p{parts}`) must type against the standard library alone without pulling
 		// macro-only `haxe.macro.MacroStringTools` into target builds.
@@ -335,6 +336,7 @@ class M14MacroReificationLoweringTest {
 			"s" => "String",
 			"b" => "Bool",
 			"maybe" => "Null<Int>",
+			"tag" => "Null<ComplexType>",
 			"words" => "Array<String>",
 			"grid" => "Array<Null<Int>>",
 			"obj" => "{a:Int}",
@@ -399,6 +401,8 @@ class M14MacroReificationLoweringTest {
 		expect("value nullable (macro)", "macro $v{maybe}", "hxhxmacrohost.MacroReificationValues.nullableInt(maybe, " + rangePos(6, 15) + ")", true);
 		// The helper reads a nullable payload once; a call payload must not be repeated.
 		expect("value nullable call (macro)", "macro $v{next()}", "hxhxmacrohost.MacroReificationValues.nullableInt(next(), " + rangePos(6, 16) + ")", true);
+		expect("nullable enum in macro", "macro $v{tag}", "haxe.macro.Context.makeExpr(tag, " + rangePos(6, 13) + ")", true);
+		expectFailure("nullable enum outside macro", "macro $v{tag}", "Class<haxe.macro.Context> has no field makeExpr", false);
 		expect("value array (macro)", "macro $v{words}", "hxhxmacrohost.MacroReificationValues.strings(words, " + rangePos(6, 15) + ")", true);
 		// Outside a macro context, helper-backed `$v{}` fails like upstream rather than naming `hxhxmacrohost`.
 		expectFailure("value nullable outside macro context", "macro $v{maybe}", "Class<haxe.macro.Context> has no field makeExpr", false,

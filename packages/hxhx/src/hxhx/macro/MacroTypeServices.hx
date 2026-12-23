@@ -61,6 +61,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
+	final variables = new MacroTypeVariables();
 	final baseContext:TyperContext;
 	var activeContext:TyperContext;
 	final importScopeStack:Array<TyperContext>;
@@ -339,7 +340,7 @@ class MacroTypeServices {
 				definition.getCanonicalName();
 			case TypeParameter(_):
 				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
-			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | ConstExpr(_):
+			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) | ConstExpr(_):
 				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
 		};
 	}
@@ -608,11 +609,15 @@ class MacroTypeServices {
 		return respond(followAbstracts(type, once));
 	}
 
+	/** Give the plugin a new unbound ref in this call's handle scope. */
+	public function makeMonomorph():String
+		return respond(variables.fresh());
+
 	public function unify(reader:MacroSyntaxWireReader):String {
 		final t1 = importType(reader);
 		final t2 = importType(reader);
 		reader.finish();
-		return MacroContextWire.respondBool(MacroTypeUnify.unifies(t1, t2, index));
+		return MacroContextWire.respondBool(variables.unify(t1, t2, index));
 	}
 
 	/**
@@ -876,6 +881,11 @@ class MacroTypeServices {
 		final writer = MacroContextWire.response();
 		try {
 			record(writer, entry);
+		} catch (error:MacroContextExportError) {
+			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
+		} catch (error:TyperError) {
+			final message = TyperStage.extractRawDiagnostic(error.message);
+			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message);
 		} catch (error:MacroTypeUnsupported) {
 			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
 		}
@@ -971,7 +981,7 @@ class MacroTypeServices {
 			for (parameter in parameters) {
 				writer.string(parameter.name == null ? "" : parameter.name);
 				writer.bool(parameter.isOptional);
-				writeType(writer, parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type);
+				writeType(writer, TyFunctionParameter.macroType(parameter));
 			}
 			final result = type.getFunctionReturn();
 			writeType(writer, result == null ? TyType.unknown() : result);
@@ -1167,10 +1177,22 @@ class MacroTypeServices {
 				writer.count(fields.length);
 				for (field in fields)
 					anonymousField(writer, field);
-				writer.string("AClosed");
-			case Mono(_):
+				final extensions = type.getAnonymousExtensions();
+				if (extensions.length == 0) {
+					writer.string("AClosed");
+				} else {
+					writer.string("AExtend");
+					writer.count(extensions.length);
+					for (base in extensions)
+						writeType(writer, base);
+				}
+			case Mono(type):
 				writer.string("mono");
-				writer.absent();
+				final bound = variables.binding(type);
+				if (bound == null)
+					writer.absent();
+				else
+					writeType(writer, bound);
 			case TypeParameter(type):
 				final parameter = type.getTypeParameterIdentity();
 				final owner = typeParameterOwner(parameter);
@@ -1192,6 +1214,10 @@ class MacroTypeServices {
 					writer.count(0);
 				else
 					classFields(writer, info, statics);
+			case MethodExpression(info, declaration):
+				writer.string("method");
+				final at = exportPosition(info, declaration.getPosition(), declarationPosition(info));
+				MacroMethodExpression.write(typedExprExportHost(), writer, declaration, loader, at);
 			case Overloads(info, declarations):
 				writer.string("fields");
 				final position = declarationPosition(info);
@@ -1476,6 +1502,7 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.absent();
 		writer.absent();
+		writer.string(field.getHasInitializer() ? "unsupported" : "absent");
 	}
 
 	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
@@ -1498,6 +1525,14 @@ class MacroTypeServices {
 			writer.absent();
 		else
 			writeRef(writer, MacroTypeHandles.issue(null, Overloads(info, overloads)), "overloads");
+		if (declaration.hasMacroTargetView())
+			writer.string("unsupported");
+		else if (!declaration.getHasBody())
+			writer.string("absent");
+		else {
+			writer.string("method");
+			writer.int(MacroTypeHandles.issue(null, MethodExpression(info, declaration)));
+		}
 	}
 
 	/** Filter out `@:overload` before parsing, matching Haxe 4.3.7 where `@:overload` lives on `ClassField.overloads`. */
@@ -1554,6 +1589,7 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.absent();
 		writer.absent();
+		writer.string("absent");
 	}
 
 	static function hasMetadataName(entries:Metadata, name:String):Bool {
@@ -1564,19 +1600,9 @@ class MacroTypeServices {
 	}
 
 	static function functionOf(signature:TyFunSig, result:Null<TyType>):TyType {
-		final names = signature.getArgNames();
-		final types = signature.getArgs();
-		final optional = signature.getArgOptional();
-		final rest = signature.getArgRest();
 		final parameters:Array<TyFunctionParameter> = [
-			for (index in 0...types.length)
-				{
-					name: index < names.length ? names[index] : "",
-					type: types[index],
-					isOptional: index < optional.length && optional[index],
-					isRest: index < rest.length && rest[index],
-					metadata: []
-				}
+			for (index in 0...signature.getArgs().length)
+				TyCallableSignature.argumentParameter(signature, index)
 		];
 		return TyType.functionSignature(parameters, result == null ? signature.getReturnType() : result);
 	}
@@ -1648,6 +1674,7 @@ class MacroTypeServices {
 						name: name,
 						type: type,
 						isOptional: optional,
+						preserveOptionalType: true,
 						isRest: false,
 						metadata: []
 					});
@@ -1730,7 +1757,7 @@ class MacroTypeServices {
 		return TyType.declaredAnonymous(fields);
 	}
 
-	static function entryType(handle:Int, parameters:Array<TyType>):TyType {
+	function entryType(handle:Int, parameters:Array<TyType>):TyType {
 		return switch MacroTypeHandles.get(handle) {
 			case Nominal(info): TyType.nominal(info.getIdentity(), parameters);
 			case AbstractImpl(info): TyType.nominal(info.getIdentity(), parameters);
@@ -1740,9 +1767,10 @@ class MacroTypeServices {
 					throw "Null takes one type parameter";
 				TyType.nullable(parameters[0]);
 			case Alias(definition): TyType.aliasApplication(definition, parameters);
-			case Anonymous(type) | Mono(type) | TypeParameter(type): type;
+			case Anonymous(type) | TypeParameter(type): type;
+			case Mono(type): variables.binding(type) ?? type;
 			case ConstExpr(rawLiteral): TyType.constExpr(rawLiteral);
-			case Fields(_, _) | Overloads(_, _): throw "type handle " + handle + " names class fields, not a type";
+			case Fields(_, _) | Overloads(_, _) | MethodExpression(_, _): throw "type handle " + handle + " names class fields, not a type";
 		};
 	}
 }

@@ -26,13 +26,29 @@ function applyType(index:TyperIndex, owner:TyNominalInfo, receiver:TyType, type:
 /**
 	Apply an instance field through its declaring owner, preserving the shared declaration.
 	A Child<String> may inherit Parent<Int, String>.right: the parent's binder
-	must become String even when lookup began at the child. Static storage has
-	no instance application and keeps its declaration type.
+	must become String even when lookup began at the child. Ordinary static storage
+	keeps its declaration type. Enum singletons can specialize separately at each use.
  */
 function fieldType(index:TyperIndex, field:TyFieldInfo, receiver:TyType):TyType {
 	final effective = index == null ? field.getType() : index.getFieldInitializerTypes().result(field);
-	if (field.getIsStatic() || index == null)
+	if (index == null)
 		return effective;
+	if (field.getIsStatic()) {
+		final result = effective.getNominalIdentity();
+		if (result == null || !result.equals(field.getOwner()) || !effective.hasTypeParameter())
+			return effective;
+		final owner = index.getByFullName(result.getCanonicalName());
+		if (owner == null || !owner.getIsEnum())
+			return effective;
+		// A nullary constructor can fix some result arguments and leave others
+		// free. Give each read its own inference holes without changing the
+		// declaration or discarding constraints on bounded parameters.
+		final bindings = new haxe.ds.StringMap<TyType>();
+		for (parameter in parameterIds(owner))
+			if (index.getParameterBounds(parameter).length == 0)
+				bindings.set(parameter.getCanonicalKey(), TyType.unknown());
+		return TyTypeSubstitution.apply(effective, bindings);
+	}
 	final owner = index.getByFullName(field.getOwner().getCanonicalName());
 	return owner == null ? effective : applyType(index, owner, receiver, effective);
 }

@@ -10,20 +10,20 @@ let render = fun input -> (
     ignore (while !_g1 < _g2 do ignore (let index = let __old_2 = !_g1 in let __new_3 = HxInt.add __old_2 1 in (
       ignore (_g1 := __new_3);
       __old_2
-    ) in let __array_receiver_4 = Obj.magic _g in let __array_arg_0_5 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic (Obj.obj (HxAnon.get input "names"))) ("__hx_call_argument_" ^ string_of_int index : string) : string) in HxArray.push __array_receiver_4 __array_arg_0_5) done);
-    let body = ref (let __string_part_6 = HxString.toStdString callee in let __string_part_7 = " " in let __string_part_8 = HxString.toStdString (HxArray.join _g " " (HxString.toStdString)) in (__string_part_6 ^ __string_part_7) ^ __string_part_8) in let index = ref (HxArray.length (Obj.obj (HxAnon.get input "arguments"))) in (
+    ) in let __array_receiver_4 = Obj.magic _g in let __array_arg_0_5 = (let __call_arg_0_6 = Obj.magic (Obj.obj (HxAnon.get input "names")) in let __call_arg_1_7 = ("__hx_call_argument_" ^ string_of_int index : string) in Backend_ocaml_Stage3OcamlLocalNames.internalName __call_arg_0_6 __call_arg_1_7 : string) in HxArray.push __array_receiver_4 __array_arg_0_5) done);
+    let body = ref (let __string_part_8 = HxString.toStdString callee in let __string_part_9 = " " in let __string_part_10 = HxString.toStdString (HxArray.join _g " " (HxString.toStdString)) in (__string_part_8 ^ __string_part_9) ^ __string_part_10) in let index = ref (HxArray.length (Obj.obj (HxAnon.get input "arguments"))) in (
       ignore (try while true do ignore ((
-        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_9 = !index in let __new_10 = HxInt.add __old_9 (-1) in (
-          ignore (index := __new_10);
-          __old_9
+        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not ((let __old_11 = !index in let __new_12 = HxInt.add __old_11 (-1) in (
+          ignore (index := __new_12);
+          __old_11
         )) > 0))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-        let __assign_11 = let __string_part_16 = "let " in let __string_part_17 = HxString.toStdString (let __array_read_receiver_12 = _g in let __array_read_index_13 = !index in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13) in let __string_part_18 = " = (" in let __string_part_19 = HxString.toStdString (let __array_read_receiver_14 = Obj.obj (HxAnon.get input "arguments") in let __array_read_index_15 = !index in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15) in let __string_part_20 = ") in " in let __string_part_21 = HxString.toStdString (!body) in ((((__string_part_16 ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21 in (
-          body := __assign_11;
-          __assign_11
+        let __assign_13 = let __string_part_18 = "let " in let __string_part_19 = HxString.toStdString (let __array_read_receiver_14 = _g in let __array_read_index_15 = !index in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15) in let __string_part_20 = " = (" in let __string_part_21 = HxString.toStdString (let __array_read_receiver_16 = Obj.obj (HxAnon.get input "arguments") in let __array_read_index_17 = !index in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17) in let __string_part_22 = ") in " in let __string_part_23 = HxString.toStdString (!body) in ((((__string_part_18 ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23 in (
+          body := __assign_13;
+          __assign_13
         )
       )) done with
         | HxRuntime.Hx_break -> ());
-      let __string_part_22 = "(let " in let __string_part_23 = HxString.toStdString callee in let __string_part_24 = " = (" in let __string_part_25 = HxString.toStdString (Obj.obj (HxAnon.get input "callee")) in let __string_part_26 = ") in " in let __string_part_27 = HxString.toStdString (!body) in let __string_part_28 = ")" in (((((__string_part_22 ^ __string_part_23) ^ __string_part_24) ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28
+      let __string_part_24 = "(let " in let __string_part_25 = HxString.toStdString callee in let __string_part_26 = " = (" in let __string_part_27 = HxString.toStdString (Obj.obj (HxAnon.get input "callee")) in let __string_part_28 = ") in " in let __string_part_29 = HxString.toStdString (!body) in let __string_part_30 = ")" in (((((__string_part_24 ^ __string_part_25) ^ __string_part_26) ^ __string_part_27) ^ __string_part_28) ^ __string_part_29) ^ __string_part_30
     )
   )
 )

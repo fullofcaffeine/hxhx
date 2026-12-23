@@ -28,46 +28,46 @@ let fromExpression = fun context expression -> (try (
     ))
     | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
   let tempMaybeTypedExpr = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_11 = _g in if __enum_idx_11 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_11 with
+    ignore (let _g = Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")) in match let __enum_idx_15 = _g in if __enum_idx_15 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_15 with
       | Backend_vm_NekoExecutableProjection.FunctionBody _ -> 0
       | Backend_vm_NekoExecutableProjection.FieldInitializer _ -> 1 with
       | 0 -> let _g2 = let __enum_param_6 = _g in if __enum_param_6 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_6 with
         | Backend_vm_NekoExecutableProjection.FunctionBody __enum_param_5 -> __enum_param_5
-        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ())) in (
+        | _ -> failwith "Unexpected enum parameter" in let selected = _g2 in let current = let __call_arg_0_7 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_8 = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic (Obj.obj (HxAnon.get selected "body"))) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredFunction __call_arg_0_7 __call_arg_1_8 in (
         ignore (if Obj.repr (Obj.obj (HxAnon.get current "body")) != Obj.repr (Obj.obj (HxAnon.get selected "body")) || Obj.repr (Obj.obj (HxAnon.get current "owner")) != Obj.repr (Obj.obj (HxAnon.get selected "owner")) then HxType.hx_throw_typed_rtti (Obj.repr "Neko static function value belongs to another function projection") ["Dynamic"] else ());
-        let __assign_7 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.findCallableExpression (Obj.magic (Obj.obj (HxAnon.get selected "body"))) (Obj.magic expression))) in (
-          tempMaybeTypedExpr := __assign_7;
-          __assign_7
+        let __assign_9 = Obj.magic (Obj.magic (TypedBackendFunctionProjection.findCallableExpression (Obj.magic (Obj.obj (HxAnon.get selected "body"))) (Obj.magic expression))) in (
+          tempMaybeTypedExpr := __assign_9;
+          __assign_9
         )
       )
-      | 1 -> let _g2 = Obj.magic (let __enum_param_9 = _g in if __enum_param_9 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_9 with
-        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_8 -> __enum_param_8
+      | 1 -> let _g2 = Obj.magic (let __enum_param_11 = _g in if __enum_param_11 == HxRuntime.hx_null then failwith "Unexpected enum parameter" else match Obj.obj __enum_param_11 with
+        | Backend_vm_NekoExecutableProjection.FieldInitializer __enum_param_10 -> __enum_param_10
         | _ -> failwith "Unexpected enum parameter") in let selected = Obj.magic _g2 in (
-        ignore (if Obj.repr (Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()))) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko static function value belongs to another initializer projection") ["Dynamic"] else ());
-        let __assign_10 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCallableExpression (Obj.magic selected) (Obj.magic expression))) in (
-          tempMaybeTypedExpr := __assign_10;
-          __assign_10
+        ignore (if Obj.repr (let __call_arg_0_12 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_13 = Obj.magic (TypedBackendFieldInitializerProjection.getDeclaration (Obj.magic selected) ()) in Backend_vm_NekoTypedProgramProjection.requireDeclaredInitializer __call_arg_0_12 __call_arg_1_13) != Obj.repr selected then HxType.hx_throw_typed_rtti (Obj.repr "Neko static function value belongs to another initializer projection") ["Dynamic"] else ());
+        let __assign_14 = Obj.magic (Obj.magic (TypedBackendFieldInitializerProjection.findCallableExpression (Obj.magic selected) (Obj.magic expression))) in (
+          tempMaybeTypedExpr := __assign_14;
+          __assign_14
         )
       )
       | _ -> failwith "Non-exhaustive switch");
     let source = Obj.magic (!tempMaybeTypedExpr) in let tempMaybeTyDeclarationInfo = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
-      ignore (if source == Obj.magic (HxRuntime.hx_null) then let __assign_12 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTyDeclarationInfo := __assign_12;
-        __assign_12
-      ) else let __assign_13 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic source) ())) in (
-        tempMaybeTyDeclarationInfo := __assign_13;
-        __assign_13
+      ignore (if source == Obj.magic (HxRuntime.hx_null) then let __assign_16 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTyDeclarationInfo := __assign_16;
+        __assign_16
+      ) else let __assign_17 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic source) ())) in (
+        tempMaybeTyDeclarationInfo := __assign_17;
+        __assign_17
       ));
       let declaration = Obj.magic (!tempMaybeTyDeclarationInfo) in (
         ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) || TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         ignore (let _g = Obj.magic (TypedExpr.getTag (Obj.magic source) ()) in match _g with
           | TypedExpr.NameRead -> ignore ()
-          | TypedExpr.FieldRead -> ignore (if HxArray.length (TypedExpr.getExpressions (Obj.magic source) ()) = 1 && (let __enum_eq_left_14 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_16 = TypedExpr.getExpressions (Obj.magic source) () in let __array_read_index_17 = 0 in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17)) () in let __enum_eq_right_15 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_14) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_15)) then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))))
+          | TypedExpr.FieldRead -> ignore (if HxArray.length (TypedExpr.getExpressions (Obj.magic source) ()) = 1 && (let __enum_eq_left_18 = TypedExpr.getTag (Obj.magic (let __array_read_receiver_20 = TypedExpr.getExpressions (Obj.magic source) () in let __array_read_index_21 = 0 in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21)) () in let __enum_eq_right_19 = TypedExpr.RuntimeTypeValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_18) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_19)) then ignore () else Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))))
           | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))));
         ignore (TyDeclarationInfo.requireSupportedImplementation (Obj.magic declaration) ());
-        Backend_vm_NekoTypedProgramProjection.requireFunction (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string)
+        let __call_arg_0_22 = Obj.magic (Obj.obj (HxAnon.get context "typedProgram")) in let __call_arg_1_23 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) in let __call_arg_2_24 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string) in Backend_vm_NekoTypedProgramProjection.requireFunction __call_arg_0_22 __call_arg_1_23 __call_arg_2_24
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : Obj.t) : Obj.t)

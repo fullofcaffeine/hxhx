@@ -63,6 +63,7 @@ module Stage3JsPreparation = Hxhx_Stage3JsPreparation
 module Stage3LazyExprMacroExpander = Hxhx_Stage3LazyExprMacroExpander
 module Stage3MacroFileDependencySupport = Hxhx_Stage3MacroFileDependencySupport
 module Stage3MacroHostSupport = Hxhx_Stage3MacroHostSupport
+module Stage3MacroPluginPreparation = Hxhx_Stage3MacroPluginPreparation
 module Stage3PathSupport = Hxhx_Stage3PathSupport
 module Stage3ProjectMacroPlugins = Hxhx_Stage3ProjectMacroPlugins
 module Stage3RunSupport = Hxhx_Stage3RunSupport

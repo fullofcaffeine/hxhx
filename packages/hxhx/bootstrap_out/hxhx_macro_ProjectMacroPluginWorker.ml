@@ -162,67 +162,70 @@ let rec handleRun = fun fields input output ops previousHostService -> ignore (t
 )) with
   | HxRuntime.Hx_return_void -> ())
 
-let serve = fun artifactPath pluginId input output ops -> (try let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
-  ignore (try let __assign_19 = Obj.magic (let __typed_function_20 = (Obj.obj (HxAnon.get ops "loadPlugin") : _ -> _ -> _) in let __typed_argument_21 = (artifactPath : string) in let __typed_argument_22 = (pluginId : string) in (let __callable_raw_23 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21 __typed_argument_22) in (
-    tempArray := __assign_19;
-    __assign_19
-  ) with
-    | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
-    | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_12 -> Stdlib.raise (HxRuntime.Hx_return __ret_12)
-    | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_13, __exn_tags_14) -> let __exn_is_value_exn_15 = HxRuntime.tags_has __exn_tags_14 "haxe.ValueException" in let __exn_unwrapped_v_16 = if __exn_is_value_exn_15 then (Obj.obj __exn_v_13 : Haxe_ValueException.t).value else __exn_v_13 in let __exn_unwrapped_tags_17 = if __exn_is_value_exn_15 then HxType.tags_for_value __exn_unwrapped_v_16 else __exn_tags_14 in if HxRuntime.tags_has __exn_unwrapped_tags_17 "String" then let error = (Obj.obj __exn_unwrapped_v_16 : string) in (
-      ignore error;
-      (
-        ignore (writeLine (Obj.magic output) (let __call_arg_0_4 = error in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_4 : string));
-        ignore (let __typed_function_5 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6);
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
-      )
-    ) else if true then let error = (if HxRuntime.tags_has __exn_tags_14 "haxe.Exception" then Obj.obj __exn_v_13 else Obj.magic (Haxe_ValueException.create __exn_v_13 (Obj.magic (HxRuntime.hx_null)) __exn_v_13) : Haxe_Exception.t) in (
-      ignore error;
-      (
-        ignore (writeLine (Obj.magic output) (let __call_arg_0_8 = (Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_8 : string));
-        ignore (let __typed_function_9 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_10 = () in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10);
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
-      )
-    ) else HxRuntime.hx_throw_typed __exn_v_13 __exn_tags_14
-    | __exn_18 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_18) : string) in (
-      ignore error;
-      (
-        ignore (writeLine (Obj.magic output) (let __call_arg_0_4 = error in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_4 : string));
-        ignore (let __typed_function_5 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6);
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
-      )
-    ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_18) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_18) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_18)) : Haxe_Exception.t) in (
-      ignore error;
-      (
-        ignore (writeLine (Obj.magic output) (let __call_arg_0_8 = (Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_8 : string));
-        ignore (let __typed_function_9 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_10 = () in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10);
-        Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
-      )
-    ) else Stdlib.raise (__exn_18));
-  let declarations = Obj.magic (!tempArray) in (
-    ignore (writeLine (Obj.magic output) (Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeReady (Obj.magic declarations) : string));
-    let rec __while_loop_31 = fun () -> (
-      ignore (try ignore (let line = (readLineOrNull (Obj.magic input) : string) in (
-        ignore (if line == Obj.magic (HxRuntime.hx_null) then (
-          ignore (let __typed_function_24 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_25 = () in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25);
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-        ) else ());
-        let message = Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeLine (line : string) in (
-          ignore (if message == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-          let _g = (Obj.obj (HxAnon.get message "tag") : string) in match _g with
-            | "QUIT" -> (
-              ignore (let __typed_function_28 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_29 = () in (let __callable_raw_30 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_30 && (Obj.tag __callable_raw_30 = Obj.closure_tag || Obj.tag __callable_raw_30 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29);
-              Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
-            )
-            | "RUN" -> ignore (handleRun (Obj.obj (HxAnon.get message "fields")) (Obj.magic input) (Obj.magic output) ops noContextService)
-            | _ -> ignore (let other = (_g : string) in writeLine (Obj.magic output) (let __call_arg_0_27 = ("unexpected worker command `" ^ HxString.toStdString other) ^ "`" in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_27 : string))
+let serve = fun artifactPath pluginId input output ops -> (try (
+  ignore (HxType.resolveClass "haxe.Exception");
+  let tempArray = ref (Obj.magic (HxRuntime.hx_null) : string HxArray.t) in (
+    ignore (try let __assign_19 = Obj.magic (let __typed_function_20 = (Obj.obj (HxAnon.get ops "loadPlugin") : _ -> _ -> _) in let __typed_argument_21 = (artifactPath : string) in let __typed_argument_22 = (pluginId : string) in (let __callable_raw_23 = Obj.repr __typed_function_20 in if Obj.is_block __callable_raw_23 && (Obj.tag __callable_raw_23 = Obj.closure_tag || Obj.tag __callable_raw_23 = Obj.infix_tag) then __typed_function_20 else invalid_arg "Cannot call null") __typed_argument_21 __typed_argument_22) in (
+      tempArray := __assign_19;
+      __assign_19
+    ) with
+      | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
+      | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
+      | HxRuntime.Hx_return __ret_12 -> Stdlib.raise (HxRuntime.Hx_return __ret_12)
+      | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
+      | HxRuntime.Hx_exception (__exn_v_13, __exn_tags_14) -> let __exn_is_value_exn_15 = HxRuntime.tags_has __exn_tags_14 "haxe.ValueException" in let __exn_unwrapped_v_16 = if __exn_is_value_exn_15 then (Obj.obj __exn_v_13 : Haxe_ValueException.t).value else __exn_v_13 in let __exn_unwrapped_tags_17 = if __exn_is_value_exn_15 then HxType.tags_for_value __exn_unwrapped_v_16 else __exn_tags_14 in if HxRuntime.tags_has __exn_unwrapped_tags_17 "String" then let error = (Obj.obj __exn_unwrapped_v_16 : string) in (
+        ignore error;
+        (
+          ignore (writeLine (Obj.magic output) (let __call_arg_0_4 = error in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_4 : string));
+          ignore (let __typed_function_5 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6);
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
         )
-      )) with
-        | HxRuntime.Hx_continue -> ());
-      __while_loop_31 ()
-    ) in __while_loop_31 ()
+      ) else if true then let error = (if HxRuntime.tags_has __exn_tags_14 "haxe.Exception" then Obj.obj __exn_v_13 else Obj.magic (Haxe_ValueException.create __exn_v_13 (Obj.magic (HxRuntime.hx_null)) __exn_v_13) : Haxe_Exception.t) in (
+        ignore error;
+        (
+          ignore (writeLine (Obj.magic output) (let __call_arg_0_8 = (Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_8 : string));
+          ignore (let __typed_function_9 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_10 = () in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10);
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
+        )
+      ) else HxRuntime.hx_throw_typed __exn_v_13 __exn_tags_14
+      | __exn_18 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_18) : string) in (
+        ignore error;
+        (
+          ignore (writeLine (Obj.magic output) (let __call_arg_0_4 = error in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_4 : string));
+          ignore (let __typed_function_5 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_6 = () in (let __callable_raw_7 = Obj.repr __typed_function_5 in if Obj.is_block __callable_raw_7 && (Obj.tag __callable_raw_7 = Obj.closure_tag || Obj.tag __callable_raw_7 = Obj.infix_tag) then __typed_function_5 else invalid_arg "Cannot call null") __typed_argument_6);
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
+        )
+      ) else if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_18) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_18) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_18)) : Haxe_Exception.t) in (
+        ignore error;
+        (
+          ignore (writeLine (Obj.magic output) (let __call_arg_0_8 = (Obj.magic error : Haxe_Exception.t).get_message (Obj.magic error) () in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_8 : string));
+          ignore (let __typed_function_9 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_10 = () in (let __callable_raw_11 = Obj.repr __typed_function_9 in if Obj.is_block __callable_raw_11 && (Obj.tag __callable_raw_11 = Obj.closure_tag || Obj.tag __callable_raw_11 = Obj.infix_tag) then __typed_function_9 else invalid_arg "Cannot call null") __typed_argument_10);
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1))
+        )
+      ) else Stdlib.raise (__exn_18));
+    let declarations = Obj.magic (!tempArray) in (
+      ignore (writeLine (Obj.magic output) (Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeReady (Obj.magic declarations) : string));
+      let rec __while_loop_31 = fun () -> (
+        ignore (try ignore (let line = (readLineOrNull (Obj.magic input) : string) in (
+          ignore (if line == Obj.magic (HxRuntime.hx_null) then (
+            ignore (let __typed_function_24 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_25 = () in (let __callable_raw_26 = Obj.repr __typed_function_24 in if Obj.is_block __callable_raw_26 && (Obj.tag __callable_raw_26 = Obj.closure_tag || Obj.tag __callable_raw_26 = Obj.infix_tag) then __typed_function_24 else invalid_arg "Cannot call null") __typed_argument_25);
+            Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
+          ) else ());
+          let message = Hxhx_macro_ProjectMacroPluginWorkerProtocol.decodeLine (line : string) in (
+            ignore (if message == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+            let _g = (Obj.obj (HxAnon.get message "tag") : string) in match _g with
+              | "QUIT" -> (
+                ignore (let __typed_function_28 = (Obj.obj (HxAnon.get ops "clearHost") : unit -> _) in let __typed_argument_29 = () in (let __callable_raw_30 = Obj.repr __typed_function_28 in if Obj.is_block __callable_raw_30 && (Obj.tag __callable_raw_30 = Obj.closure_tag || Obj.tag __callable_raw_30 = Obj.infix_tag) then __typed_function_28 else invalid_arg "Cannot call null") __typed_argument_29);
+                Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0))
+              )
+              | "RUN" -> ignore (handleRun (Obj.obj (HxAnon.get message "fields")) (Obj.magic input) (Obj.magic output) ops noContextService)
+              | _ -> ignore (let other = (_g : string) in writeLine (Obj.magic output) (let __call_arg_0_27 = ("unexpected worker command `" ^ HxString.toStdString other) ^ "`" in Hxhx_macro_ProjectMacroPluginWorkerProtocol.encodeError __call_arg_0_27 : string))
+          )
+        )) with
+          | HxRuntime.Hx_continue -> ());
+        __while_loop_31 ()
+      ) in __while_loop_31 ()
+    )
   )
 ) with
   | HxRuntime.Hx_return __ret_32 -> (Obj.obj __ret_32 : int) : int)

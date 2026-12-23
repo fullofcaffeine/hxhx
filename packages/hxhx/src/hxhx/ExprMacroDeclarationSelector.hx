@@ -232,9 +232,21 @@ private function lookupInstanceMacro(start:TyNominalInfo, name:String, context:T
 		final field = cursor.fieldInfo(name);
 		if ((field != null && !field.getIsStatic()) || cursor.propertyInfo(name) != null)
 			return null;
-		final candidates = cursor.instanceMethodCandidates(name);
-		if (candidates.length > 0) {
-			final declarations = [for (candidate in candidates) cursor.declarationForSignature(candidate)];
+		final declarations = [
+			for (candidate in cursor.instanceMethodCandidates(name))
+				cursor.declarationForSignature(candidate)
+		];
+		// The plugin indexes an instance macro as a static function with an explicit
+		// receiver. Only recover that source form when no ordinary member shadows it.
+		if (declarations.length == 0)
+			for (candidate in cursor.staticMethodCandidates(name)) {
+				final member = cursor.declarationForSignature(candidate);
+				if (TyMacroCallSignature.isMacro(member)
+					&& member.getSourceDeclaration() != null
+					&& !HxFunctionDecl.getIsStatic(member.getSourceDeclaration()))
+					declarations.push(member);
+			}
+		if (declarations.length > 0) {
 			final macros = declarations.filter(value -> value != null && value.getMetadata().indexOf("macro") >= 0);
 			if (macros.length == 0)
 				return null;

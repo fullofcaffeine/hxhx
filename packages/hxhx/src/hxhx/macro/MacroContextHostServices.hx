@@ -293,6 +293,9 @@ class MacroContextHostServices {
 					return services.types == null ? noTyping(opened.name) : services.types.follow(reader);
 				case MacroContextWire.FOLLOW_WITH_ABSTRACTS:
 					return services.types == null ? noTyping(opened.name) : services.types.followWithAbstracts(reader);
+				case MacroContextWire.MAKE_MONOMORPH:
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.makeMonomorph();
 				case MacroContextWire.UNIFY:
 					return services.types == null ? noTyping(opened.name) : services.types.unify(reader);
 				case MacroContextWire.TYPE_TO_STRING:

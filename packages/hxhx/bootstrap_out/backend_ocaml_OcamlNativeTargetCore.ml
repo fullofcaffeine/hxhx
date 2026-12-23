@@ -47,7 +47,7 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
             tempString1 := __assign_10;
             __assign_10
           ));
-          Backend_EmitResult.create (entryPath : string) (Obj.magic (let __arr_11 = HxArray.create () in (
+          let __ctor_arg_0_14 = (entryPath : string) in let __ctor_arg_1_15 = Obj.magic (let __arr_11 = HxArray.create () in (
             ignore (HxArray.push __arr_11 (Backend_EmitArtifact.create ("shared_target_report" : string) (Haxe_io_Path.join (Obj.magic (let __arr_12 = HxArray.create () in (
               ignore (HxArray.push __arr_12 ((Obj.magic context : Backend_BackendContext.t).outputDir));
               ignore (HxArray.push __arr_12 "ocaml_shared_target_report.json");
@@ -60,7 +60,7 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
             ))) : string)));
             ignore (HxArray.push __arr_11 (Backend_EmitArtifact.create (!tempString1 : string) (entryPath : string)));
             __arr_11
-          ))) ((Obj.magic context : Backend_BackendContext.t).buildExecutable)
+          )) in let __ctor_arg_2_16 = (Obj.magic context : Backend_BackendContext.t).buildExecutable in Backend_EmitResult.create __ctor_arg_0_14 __ctor_arg_1_15 __ctor_arg_2_16
         )
       )
     )
@@ -68,7 +68,7 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
 )
 
 let create = fun () -> let self = let __hx_method_class = HxType.instance_marker "backend.ocaml.OcamlNativeTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:a8d54422653017d4b5b78b8d2c4f1204621ac09c7278ca4e60a7ffa987c78895" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:1a39e2f43937ffb13a6f9ce88c02df64af43eb9c64c2d1b8bf3ffe3dd85fdba6" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 ) in (
   ignore ((
@@ -79,7 +79,7 @@ let create = fun () -> let self = let __hx_method_class = HxType.instance_marker
 )
 
 let __empty = fun () -> let __hx_method_class = HxType.instance_marker "backend.ocaml.OcamlNativeTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:a8d54422653017d4b5b78b8d2c4f1204621ac09c7278ca4e60a7ffa987c78895" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:1a39e2f43937ffb13a6f9ce88c02df64af43eb9c64c2d1b8bf3ffe3dd85fdba6" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 )
 

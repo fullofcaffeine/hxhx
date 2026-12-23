@@ -56,44 +56,44 @@ let rec abstractDisplay = fun hx_type index -> (try (
     ignore (if identity == Obj.magic (HxRuntime.hx_null) || index == Obj.magic (HxRuntime.hx_null) then let __assign_50 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
       tempMaybeTyNominalInfo := __assign_50;
       __assign_50
-    ) else let __assign_51 = Obj.magic (Obj.magic (TyperIndex.getByFullName (Obj.magic index) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string))) in (
+    ) else let __assign_51 = Obj.magic (Obj.magic (let __call_arg_0_52 = Obj.magic index in let __call_arg_1_53 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_52 __call_arg_1_53)) in (
       tempMaybeTyNominalInfo := __assign_51;
       __assign_51
     ));
     let owner = Obj.magic (!tempMaybeTyNominalInfo) in (
       ignore (if owner == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.getDisplay (Obj.magic hx_type) ()))) else ());
-      let hx_module = ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () : string) in let dot = let __string_receiver_52 = hx_module in let __string_argument_0_53 = "." in HxString.lastIndexOf __string_receiver_52 __string_argument_0_53 (HxString.length __string_receiver_52) in let arguments = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if dot < 0 then let __assign_54 = ("" : string) in (
-          tempString := __assign_54;
-          __assign_54
-        ) else let __assign_55 = (let __string_receiver_56 = hx_module in let __string_argument_0_57 = 0 in let __string_argument_1_58 = HxInt.add dot 1 in HxString.substr __string_receiver_56 __string_argument_0_57 __string_argument_1_58 : string) in (
-          tempString := __assign_55;
-          __assign_55
+      let hx_module = ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () : string) in let dot = let __string_receiver_54 = hx_module in let __string_argument_0_55 = "." in HxString.lastIndexOf __string_receiver_54 __string_argument_0_55 (HxString.length __string_receiver_54) in let arguments = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in let tempString = ref (HxString.hx_null_string : string) in (
+        ignore (if dot < 0 then let __assign_56 = ("" : string) in (
+          tempString := __assign_56;
+          __assign_56
+        ) else let __assign_57 = (let __string_receiver_58 = hx_module in let __string_argument_0_59 = 0 in let __string_argument_1_60 = HxInt.add dot 1 in HxString.substr __string_receiver_58 __string_argument_0_59 __string_argument_1_60 : string) in (
+          tempString := __assign_57;
+          __assign_57
         ));
         let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if HxArray.length arguments = 0 then let __assign_59 = "" in (
-            tempString1 := __assign_59;
-            __assign_59
-          ) else let _g = Obj.magic (let __represented_array_60 = HxArray.create () in __represented_array_60) in let _g1 = ref 0 in (
-            ignore (while !_g1 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_61 = arguments in let __array_read_index_62 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_61) __array_read_index_62) in (
-              ignore (let __old_63 = !_g1 in let __new_64 = HxInt.add __old_63 1 in (
-                ignore (_g1 := __new_64);
-                __new_64
+          ignore (if HxArray.length arguments = 0 then let __assign_61 = "" in (
+            tempString1 := __assign_61;
+            __assign_61
+          ) else let _g = Obj.magic (let __represented_array_62 = HxArray.create () in __represented_array_62) in let _g1 = ref 0 in (
+            ignore (while !_g1 < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_63 = arguments in let __array_read_index_64 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64) in (
+              ignore (let __old_65 = !_g1 in let __new_66 = HxInt.add __old_65 1 in (
+                ignore (_g1 := __new_66);
+                __new_66
               ));
-              let __array_receiver_65 = Obj.magic _g in let __array_arg_0_66 = (abstractDisplay (Obj.magic argument) (Obj.magic index) : string) in HxArray.push __array_receiver_65 __array_arg_0_66
+              let __array_receiver_67 = Obj.magic _g in let __array_arg_0_68 = (abstractDisplay (Obj.magic argument) (Obj.magic index) : string) in HxArray.push __array_receiver_67 __array_arg_0_68
             )) done);
-            let tempArray = Obj.magic _g in let __assign_67 = let __string_part_68 = "<" in let __string_part_69 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_70 = ">" in (__string_part_68 ^ __string_part_69) ^ __string_part_70 in (
-              tempString1 := __assign_67;
-              __assign_67
+            let tempArray = Obj.magic _g in let __assign_69 = let __string_part_70 = "<" in let __string_part_71 = HxString.toStdString (HxArray.join tempArray ", " (HxString.toStdString)) in let __string_part_72 = ">" in (__string_part_70 ^ __string_part_71) ^ __string_part_72 in (
+              tempString1 := __assign_69;
+              __assign_69
             )
           ));
-          let __string_part_71 = HxString.toStdString (!tempString) in let __string_part_72 = HxString.toStdString ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ()) in let __string_part_73 = HxString.toStdString (!tempString1) in (__string_part_71 ^ __string_part_72) ^ __string_part_73
+          let __string_part_73 = HxString.toStdString (!tempString) in let __string_part_74 = HxString.toStdString ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ()) in let __string_part_75 = HxString.toStdString (!tempString1) in (__string_part_73 ^ __string_part_74) ^ __string_part_75
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_74 -> (Obj.obj __ret_74 : string) : string)
+  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : string) : string)
 
 let abstractFailure = fun op place value index -> (try let right = Obj.magic (TyType.unwrapNull (Obj.magic value) ()) in (
   ignore (if not (isNumber (Obj.magic right)) || not (TyAbstractBinaryBinding.declaresOperator (Obj.magic index) (Obj.magic place) (Obj.magic value) (op : string)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());

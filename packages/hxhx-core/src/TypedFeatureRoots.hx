@@ -26,9 +26,21 @@ function select(input:{
 		case "std" | "no": true;
 		case _: throw "unsupported feature retention mode: " + input.mode;
 	};
-	input.program.assertTypedBodyRevisionsCurrent();
+	return collect(input.program, input.entryPoint, module -> !input.sources.isStandardLibrary(input.program, module) && retainProject);
+}
+
+/**
+	A macro plugin is a library of registered methods. An ancestor's target
+	`@:keepSub` exports descendants to the application, not to the macro ABI.
+	Direct keep, keepInit and export annotations remain roots in either context.
+ */
+function explicit(program:MacroExpandedProgram):TypedFeatureRootSet
+	return collect(program, null, null);
+
+private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunction>, keepModule:Null<TypedModule->Bool>):TypedFeatureRootSet {
+	program.assertTypedBodyRevisionsCurrent();
 	final providers = new haxe.ds.StringMap<TypedClass>();
-	for (module in input.program.getTypedModules())
+	for (module in program.getTypedModules())
 		for (owner in module.getTypedClasses()) {
 			final info = owner.getSemanticInfo();
 			if (info == null || providers.exists(info.getIdentity().getCanonicalName()))
@@ -39,24 +51,24 @@ function select(input:{
 	final functions = new Array<TypedFunction>();
 	final fields = new Array<TyFieldInfo>();
 	// A library request has no entry; its project/keep roots still use the same policy.
-	var entryFound = input.entryPoint == null;
-	for (module in input.program.getTypedModules()) {
-		final project = !input.sources.isStandardLibrary(input.program, module);
+	var entryFound = entryPoint == null;
+	for (module in program.getTypedModules()) {
+		final project = keepModule != null && keepModule(module);
 		for (owner in module.getTypedClasses()) {
 			final metadata = HxClassDecl.getMetadata(owner.getSourceDeclaration());
-			final retainAll = (retainProject && project) || has(metadata, "keep") || has(metadata, "expose") || inheritsKeepSub(owner, providers);
+			final retainAll = project
+				|| has(metadata, "keep")
+				|| has(metadata, "expose")
+				|| (keepModule != null && inheritsKeepSub(owner, providers));
 			if (retainAll || has(metadata, "keepInit"))
 				classes.push(owner);
 			for (fn in owner.getFunctions()) {
-				if (fn == input.entryPoint)
+				if (fn == entryPoint)
 					entryFound = true;
 				final declaration = fn.getDeclaration();
 				if (declaration == null)
 					throw "feature roots require exact function declarations";
-				if (fn == input.entryPoint
-					|| retainAll
-					|| has(declaration.getMetadata(), "keep")
-					|| has(declaration.getMetadata(), "expose"))
+				if (fn == entryPoint || retainAll || has(declaration.getMetadata(), "keep") || has(declaration.getMetadata(), "expose"))
 					functions.push(fn);
 			}
 			final info = owner.getSemanticInfo();
@@ -75,7 +87,7 @@ function select(input:{
 	if (!entryFound)
 		throw "feature roots require an owned entry function";
 	return {
-		program: input.program,
+		program: program,
 		classes: classes,
 		functions: functions,
 		fields: fields

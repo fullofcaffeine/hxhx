@@ -83,38 +83,38 @@ let renderMethodCall = fun receiver hx_method args scope services -> (try let te
           ignore (if underlying == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_92 = underlying in HxString.length __string_receiver_92) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           ignore (if not (let __typed_function_93 = (Obj.obj (HxAnon.get services "hasMetadata") : _ -> _ -> _) in let __typed_argument_94 = Obj.magic fn in let __typed_argument_95 = ("inline" : string) in (let __callable_raw_96 = Obj.repr __typed_function_93 in if Obj.is_block __callable_raw_96 && (Obj.tag __callable_raw_96 = Obj.closure_tag || Obj.tag __callable_raw_96 = Obj.infix_tag) then __typed_function_93 else invalid_arg "Cannot call null") __typed_argument_94 __typed_argument_95) then let representation = Obj.magic (let __typed_function_100 = (Obj.obj (HxAnon.get services "representation") : _ -> _ -> _) in let __typed_argument_101 = Obj.magic (!cls) in let __typed_argument_102 = let __typed_function_97 = (Obj.obj (HxAnon.get services "lookupForScope") : _ -> _) in let __typed_argument_98 = scope in (let __callable_raw_99 = Obj.repr __typed_function_97 in if Obj.is_block __callable_raw_99 && (Obj.tag __callable_raw_99 = Obj.closure_tag || Obj.tag __callable_raw_99 = Obj.infix_tag) then __typed_function_97 else invalid_arg "Cannot call null") __typed_argument_98 in (let __callable_raw_103 = Obj.repr __typed_function_100 in if Obj.is_block __callable_raw_103 && (Obj.tag __callable_raw_103 = Obj.closure_tag || Obj.tag __callable_raw_103 = Obj.infix_tag) then __typed_function_100 else invalid_arg "Cannot call null") __typed_argument_101 __typed_argument_102) in (
             ignore (if representation == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-            let renderedReceiver = (let __typed_function_104 = (Obj.obj (HxAnon.get services "valueForExpectedType") : _ -> _ -> _ -> _) in let __typed_argument_105 = Obj.magic receiver in let __typed_argument_106 = (Backend_cpp_CppAbstractRepresentation.getCarrierCppType (Obj.magic representation) () : string) in let __typed_argument_107 = scope in (let __callable_raw_108 = Obj.repr __typed_function_104 in if Obj.is_block __callable_raw_108 && (Obj.tag __callable_raw_108 = Obj.closure_tag || Obj.tag __callable_raw_108 = Obj.infix_tag) then __typed_function_104 else invalid_arg "Cannot call null") __typed_argument_105 __typed_argument_106 __typed_argument_107 : string) in let parameterTypes = Obj.magic (let __typed_function_109 = (Obj.obj (HxAnon.get services "inferredArgumentTypes") : _ -> _ -> _ -> _) in let __typed_argument_110 = Obj.magic fn in let __typed_argument_111 = Obj.magic (!cls) in let __typed_argument_112 = scope in (let __callable_raw_113 = Obj.repr __typed_function_109 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_109 else invalid_arg "Cannot call null") __typed_argument_110 __typed_argument_111 __typed_argument_112) in let renderedArguments = Obj.magic (let __typed_function_114 = (Obj.obj (HxAnon.get services "renderCallArguments") : _ -> _ -> _ -> _ -> _) in let __typed_argument_115 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let __typed_argument_116 = Obj.magic args in let __typed_argument_117 = scope in let __typed_argument_118 = Obj.magic parameterTypes in (let __callable_raw_119 = Obj.repr __typed_function_114 in if Obj.is_block __callable_raw_119 && (Obj.tag __callable_raw_119 = Obj.closure_tag || Obj.tag __callable_raw_119 = Obj.infix_tag) then __typed_function_114 else invalid_arg "Cannot call null") __typed_argument_115 __typed_argument_116 __typed_argument_117 __typed_argument_118) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppAbstractRepresentation.instanceHelperCall (Obj.magic representation) (let __typed_function_120 = (Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) in let __typed_argument_121 = (hx_method : string) in (let __callable_raw_122 = Obj.repr __typed_function_120 in if Obj.is_block __callable_raw_122 && (Obj.tag __callable_raw_122 = Obj.closure_tag || Obj.tag __callable_raw_122 = Obj.infix_tag) then __typed_function_120 else invalid_arg "Cannot call null") __typed_argument_121 : string) (renderedReceiver : string) (Obj.magic renderedArguments))))
+            let renderedReceiver = (let __typed_function_104 = (Obj.obj (HxAnon.get services "valueForExpectedType") : _ -> _ -> _ -> _) in let __typed_argument_105 = Obj.magic receiver in let __typed_argument_106 = (Backend_cpp_CppAbstractRepresentation.getCarrierCppType (Obj.magic representation) () : string) in let __typed_argument_107 = scope in (let __callable_raw_108 = Obj.repr __typed_function_104 in if Obj.is_block __callable_raw_108 && (Obj.tag __callable_raw_108 = Obj.closure_tag || Obj.tag __callable_raw_108 = Obj.infix_tag) then __typed_function_104 else invalid_arg "Cannot call null") __typed_argument_105 __typed_argument_106 __typed_argument_107 : string) in let parameterTypes = Obj.magic (let __typed_function_109 = (Obj.obj (HxAnon.get services "inferredArgumentTypes") : _ -> _ -> _ -> _) in let __typed_argument_110 = Obj.magic fn in let __typed_argument_111 = Obj.magic (!cls) in let __typed_argument_112 = scope in (let __callable_raw_113 = Obj.repr __typed_function_109 in if Obj.is_block __callable_raw_113 && (Obj.tag __callable_raw_113 = Obj.closure_tag || Obj.tag __callable_raw_113 = Obj.infix_tag) then __typed_function_109 else invalid_arg "Cannot call null") __typed_argument_110 __typed_argument_111 __typed_argument_112) in let renderedArguments = Obj.magic (let __typed_function_114 = (Obj.obj (HxAnon.get services "renderCallArguments") : _ -> _ -> _ -> _ -> _) in let __typed_argument_115 = Obj.magic (HxFunctionDecl.getArgs (Obj.magic fn)) in let __typed_argument_116 = Obj.magic args in let __typed_argument_117 = scope in let __typed_argument_118 = Obj.magic parameterTypes in (let __callable_raw_119 = Obj.repr __typed_function_114 in if Obj.is_block __callable_raw_119 && (Obj.tag __callable_raw_119 = Obj.closure_tag || Obj.tag __callable_raw_119 = Obj.infix_tag) then __typed_function_114 else invalid_arg "Cannot call null") __typed_argument_115 __typed_argument_116 __typed_argument_117 __typed_argument_118) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_123 = Obj.magic representation in let __call_arg_1_124 = (let __typed_function_120 = (Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) in let __typed_argument_121 = (hx_method : string) in (let __callable_raw_122 = Obj.repr __typed_function_120 in if Obj.is_block __callable_raw_122 && (Obj.tag __callable_raw_122 = Obj.closure_tag || Obj.tag __callable_raw_122 = Obj.infix_tag) then __typed_function_120 else invalid_arg "Cannot call null") __typed_argument_121 : string) in let __call_arg_2_125 = (renderedReceiver : string) in let __call_arg_3_126 = Obj.magic renderedArguments in Backend_cpp_CppAbstractRepresentation.instanceHelperCall __call_arg_0_123 __call_arg_1_124 __call_arg_2_125 __call_arg_3_126)))
           ) else ());
           ignore (if HxArray.length args <> 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-          let __typed_function_123 = (Obj.obj (HxAnon.get services "inlineBody") : _ -> _ -> _ -> _) in let __typed_argument_124 = Obj.magic receiver in let __typed_argument_125 = Obj.magic fn in let __typed_argument_126 = scope in (let __callable_raw_127 = Obj.repr __typed_function_123 in if Obj.is_block __callable_raw_127 && (Obj.tag __callable_raw_127 = Obj.closure_tag || Obj.tag __callable_raw_127 = Obj.infix_tag) then __typed_function_123 else invalid_arg "Cannot call null") __typed_argument_124 __typed_argument_125 __typed_argument_126
+          let __typed_function_127 = (Obj.obj (HxAnon.get services "inlineBody") : _ -> _ -> _ -> _) in let __typed_argument_128 = Obj.magic receiver in let __typed_argument_129 = Obj.magic fn in let __typed_argument_130 = scope in (let __callable_raw_131 = Obj.repr __typed_function_127 in if Obj.is_block __callable_raw_131 && (Obj.tag __callable_raw_131 = Obj.closure_tag || Obj.tag __callable_raw_131 = Obj.infix_tag) then __typed_function_127 else invalid_arg "Cannot call null") __typed_argument_128 __typed_argument_129 __typed_argument_130
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_128 -> (Obj.obj __ret_128 : string) : string)
+  | HxRuntime.Hx_return __ret_132 -> (Obj.obj __ret_132 : string) : string)
 
 let isInlineBinaryOperator = fun (op : string) -> (let tempResult = ref (false : bool) in (
   ignore (match op with
-    | "%" | "*" | "+" | "-" | "/" -> let __assign_182 = true in (
-      tempResult := __assign_182;
-      __assign_182
+    | "%" | "*" | "+" | "-" | "/" -> let __assign_186 = true in (
+      tempResult := __assign_186;
+      __assign_186
     )
-    | _ -> let __assign_181 = false in (
-      tempResult := __assign_181;
-      __assign_181
+    | _ -> let __assign_185 = false in (
+      tempResult := __assign_185;
+      __assign_185
     ));
   !tempResult
 ) : bool)
 
 let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (let _g = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in if HxArray.length _g = 1 then let _g2 = Obj.magic (let __array_read_receiver_129 = _g in let __array_read_index_130 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130)))) in match _g2 with
+  ignore (let _g = Obj.magic (HxFunctionDecl.getBody (Obj.magic fn)) in if HxArray.length _g = 1 then let _g2 = Obj.magic (let __array_read_receiver_133 = _g in let __array_read_index_134 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134)))) in match _g2 with
     | HxStmt.SReturn (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
       ignore _p1;
       match _g1 with
-        | HxExpr.EThis -> let __assign_133 = Obj.magic (receiver : string) in (
-          tempResult := __assign_133;
-          __assign_133
+        | HxExpr.EThis -> let __assign_137 = Obj.magic (receiver : string) in (
+          tempResult := __assign_137;
+          __assign_137
         )
         | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in (
           ignore _p3;
@@ -158,7 +158,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -166,15 +166,15 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let op = (_g4 : string) in let right = Obj.magic _g6 in if let __call_arg_0_134 = op in isInlineBinaryOperator __call_arg_0_134 then let __assign_135 = Obj.magic (let __string_part_139 = "(" in let __string_part_140 = HxString.toStdString receiver in let __string_part_141 = " " in let __string_part_142 = HxString.toStdString op in let __string_part_143 = " " in let __string_part_144 = HxString.toStdString (let __typed_function_136 = renderExpression in let __typed_argument_137 = Obj.magic right in (let __callable_raw_138 = Obj.repr __typed_function_136 in if Obj.is_block __callable_raw_138 && (Obj.tag __callable_raw_138 = Obj.closure_tag || Obj.tag __callable_raw_138 = Obj.infix_tag) then __typed_function_136 else invalid_arg "Cannot call null") __typed_argument_137) in let __string_part_145 = ")" in (((((__string_part_139 ^ __string_part_140) ^ __string_part_141) ^ __string_part_142) ^ __string_part_143) ^ __string_part_144) ^ __string_part_145 : string) in (
-            tempResult := __assign_135;
-            __assign_135
-          ) else let __assign_146 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_146;
-            __assign_146
-          ) else let __assign_147 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_147;
-            __assign_147
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let op = (_g4 : string) in let right = Obj.magic _g6 in if let __call_arg_0_138 = op in isInlineBinaryOperator __call_arg_0_138 then let __assign_139 = Obj.magic (let __string_part_143 = "(" in let __string_part_144 = HxString.toStdString receiver in let __string_part_145 = " " in let __string_part_146 = HxString.toStdString op in let __string_part_147 = " " in let __string_part_148 = HxString.toStdString (let __typed_function_140 = renderExpression in let __typed_argument_141 = Obj.magic right in (let __callable_raw_142 = Obj.repr __typed_function_140 in if Obj.is_block __callable_raw_142 && (Obj.tag __callable_raw_142 = Obj.closure_tag || Obj.tag __callable_raw_142 = Obj.infix_tag) then __typed_function_140 else invalid_arg "Cannot call null") __typed_argument_141) in let __string_part_149 = ")" in (((((__string_part_143 ^ __string_part_144) ^ __string_part_145) ^ __string_part_146) ^ __string_part_147) ^ __string_part_148) ^ __string_part_149 : string) in (
+            tempResult := __assign_139;
+            __assign_139
+          ) else let __assign_150 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_150;
+            __assign_150
+          ) else let __assign_151 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_151;
+            __assign_151
           )
         )
         | HxExpr.ECast (_p0, _p1, _p2) -> let _g4 = Obj.magic _p0 in (
@@ -220,7 +220,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -228,12 +228,12 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_148 = Obj.magic (receiver : string) in (
-            tempResult := __assign_148;
-            __assign_148
-          ) else let __assign_149 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_149;
-            __assign_149
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_152 = Obj.magic (receiver : string) in (
+            tempResult := __assign_152;
+            __assign_152
+          ) else let __assign_153 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_153;
+            __assign_153
           )
         )
         | HxExpr.ECheckType (_p0, _p1, _p2) -> let _g4 = Obj.magic _p0 in (
@@ -279,7 +279,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -287,17 +287,17 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_150 = Obj.magic (receiver : string) in (
-            tempResult := __assign_150;
-            __assign_150
-          ) else let __assign_151 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_151;
-            __assign_151
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let __assign_154 = Obj.magic (receiver : string) in (
+            tempResult := __assign_154;
+            __assign_154
+          ) else let __assign_155 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_155;
+            __assign_155
           )
         )
-        | _ -> let __assign_132 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_132;
-          __assign_132
+        | _ -> let __assign_136 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_136;
+          __assign_136
         )
     )
     | HxStmt.SExpr (_p0, _p1) -> let _g1 = Obj.magic _p0 in (
@@ -345,7 +345,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.EUnsupported _ -> 36
             | HxExpr.EReturn (_, _) -> 37
             | HxExpr.EVars (_, _) -> 38
-            | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+            | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
             | HxExpr.EWhile (_, _, _, _, _) -> 40
             | HxExpr.EBreak _ -> 41
             | HxExpr.EContinue _ -> 42
@@ -353,18 +353,18 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
             | HxExpr.ESourceGroup (_, _) -> 44
             | HxExpr.ESourceFunction (_, _, _, _) -> 45
             | HxExpr.EPrivateAccess (_, _) -> 46
-            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let fixity = Obj.magic _g5 in let op = Obj.magic _g4 in if (let __enum_eq_left_153 = op in let __enum_eq_right_154 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_153) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_154)) || (let __enum_eq_left_155 = op in let __enum_eq_right_156 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_155) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_156)) then let token = (HxUnaryOperatorTools.sourceToken (Obj.magic op) : string) in if let __enum_eq_left_157 = fixity in let __enum_eq_right_158 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_158) then let __assign_159 = Obj.magic ((("(" ^ HxString.toStdString receiver) ^ HxString.toStdString token) ^ ")" : string) in (
-            tempResult := __assign_159;
-            __assign_159
-          ) else let __assign_160 = Obj.magic ((("(" ^ HxString.toStdString token) ^ HxString.toStdString receiver) ^ ")" : string) in (
-            tempResult := __assign_160;
-            __assign_160
-          ) else let __assign_161 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_161;
-            __assign_161
-          ) else let __assign_162 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-            tempResult := __assign_162;
-            __assign_162
+            | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let fixity = Obj.magic _g5 in let op = Obj.magic _g4 in if (let __enum_eq_left_157 = op in let __enum_eq_right_158 = HxUnaryOperator.Increment in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_158)) || (let __enum_eq_left_159 = op in let __enum_eq_right_160 = HxUnaryOperator.Decrement in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_159) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_160)) then let token = (HxUnaryOperatorTools.sourceToken (Obj.magic op) : string) in if let __enum_eq_left_161 = fixity in let __enum_eq_right_162 = HxUnaryFixity.Postfix in HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_left_161) == HxEnum.unbox_or_obj "HxUnaryFixity" (Obj.repr __enum_eq_right_162) then let __assign_163 = Obj.magic ((("(" ^ HxString.toStdString receiver) ^ HxString.toStdString token) ^ ")" : string) in (
+            tempResult := __assign_163;
+            __assign_163
+          ) else let __assign_164 = Obj.magic ((("(" ^ HxString.toStdString token) ^ HxString.toStdString receiver) ^ ")" : string) in (
+            tempResult := __assign_164;
+            __assign_164
+          ) else let __assign_165 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_165;
+            __assign_165
+          ) else let __assign_166 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+            tempResult := __assign_166;
+            __assign_166
           )
         )
         | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g4 = (_p0 : string) in let _g5 = Obj.magic _p1 in let _g6 = Obj.magic _p2 in (
@@ -410,7 +410,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -418,12 +418,12 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
               | HxExpr.ESourceGroup (_, _) -> 44
               | HxExpr.ESourceFunction (_, _, _, _) -> 45
               | HxExpr.EPrivateAccess (_, _) -> 46
-              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_164 = Obj.magic (let __string_part_168 = HxString.toStdString receiver in let __string_part_169 = " += " in let __string_part_170 = HxString.toStdString (let __typed_function_165 = renderExpression in let __typed_argument_166 = Obj.magic right in (let __callable_raw_167 = Obj.repr __typed_function_165 in if Obj.is_block __callable_raw_167 && (Obj.tag __callable_raw_167 = Obj.closure_tag || Obj.tag __callable_raw_167 = Obj.infix_tag) then __typed_function_165 else invalid_arg "Cannot call null") __typed_argument_166) in (__string_part_168 ^ __string_part_169) ^ __string_part_170 : string) in (
-              tempResult := __assign_164;
-              __assign_164
-            ) else let __assign_171 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempResult := __assign_171;
-              __assign_171
+              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_168 = Obj.magic (let __string_part_172 = HxString.toStdString receiver in let __string_part_173 = " += " in let __string_part_174 = HxString.toStdString (let __typed_function_169 = renderExpression in let __typed_argument_170 = Obj.magic right in (let __callable_raw_171 = Obj.repr __typed_function_169 in if Obj.is_block __callable_raw_171 && (Obj.tag __callable_raw_171 = Obj.closure_tag || Obj.tag __callable_raw_171 = Obj.infix_tag) then __typed_function_169 else invalid_arg "Cannot call null") __typed_argument_170) in (__string_part_172 ^ __string_part_173) ^ __string_part_174 : string) in (
+              tempResult := __assign_168;
+              __assign_168
+            ) else let __assign_175 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_175;
+              __assign_175
             )
             | "-=" -> if (match _g5 with
               | HxExpr.EParenthesized (_, _) -> 0
@@ -465,7 +465,7 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
               | HxExpr.EUnsupported _ -> 36
               | HxExpr.EReturn (_, _) -> 37
               | HxExpr.EVars (_, _) -> 38
-              | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+              | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
               | HxExpr.EWhile (_, _, _, _, _) -> 40
               | HxExpr.EBreak _ -> 41
               | HxExpr.EContinue _ -> 42
@@ -473,29 +473,29 @@ let renderInlineMethodBody = fun receiver fn renderExpression -> let tempResult 
               | HxExpr.ESourceGroup (_, _) -> 44
               | HxExpr.ESourceFunction (_, _, _, _) -> 45
               | HxExpr.EPrivateAccess (_, _) -> 46
-              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_172 = Obj.magic (let __string_part_176 = HxString.toStdString receiver in let __string_part_177 = " -= " in let __string_part_178 = HxString.toStdString (let __typed_function_173 = renderExpression in let __typed_argument_174 = Obj.magic right in (let __callable_raw_175 = Obj.repr __typed_function_173 in if Obj.is_block __callable_raw_175 && (Obj.tag __callable_raw_175 = Obj.closure_tag || Obj.tag __callable_raw_175 = Obj.infix_tag) then __typed_function_173 else invalid_arg "Cannot call null") __typed_argument_174) in (__string_part_176 ^ __string_part_177) ^ __string_part_178 : string) in (
-              tempResult := __assign_172;
-              __assign_172
-            ) else let __assign_179 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempResult := __assign_179;
-              __assign_179
+              | HxExpr.ERegexLiteral (_, _, _) -> 47) = 10 then let right = Obj.magic _g6 in let __assign_176 = Obj.magic (let __string_part_180 = HxString.toStdString receiver in let __string_part_181 = " -= " in let __string_part_182 = HxString.toStdString (let __typed_function_177 = renderExpression in let __typed_argument_178 = Obj.magic right in (let __callable_raw_179 = Obj.repr __typed_function_177 in if Obj.is_block __callable_raw_179 && (Obj.tag __callable_raw_179 = Obj.closure_tag || Obj.tag __callable_raw_179 = Obj.infix_tag) then __typed_function_177 else invalid_arg "Cannot call null") __typed_argument_178) in (__string_part_180 ^ __string_part_181) ^ __string_part_182 : string) in (
+              tempResult := __assign_176;
+              __assign_176
+            ) else let __assign_183 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_183;
+              __assign_183
             )
-            | _ -> let __assign_163 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-              tempResult := __assign_163;
-              __assign_163
+            | _ -> let __assign_167 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+              tempResult := __assign_167;
+              __assign_167
             )
         )
-        | _ -> let __assign_152 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult := __assign_152;
-          __assign_152
+        | _ -> let __assign_156 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult := __assign_156;
+          __assign_156
         )
     )
-    | _ -> let __assign_131 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_131;
-      __assign_131
-    ) else let __assign_180 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_180;
-    __assign_180
+    | _ -> let __assign_135 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_135;
+      __assign_135
+    ) else let __assign_184 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_184;
+    __assign_184
   ));
   !tempResult
 )
@@ -504,23 +504,23 @@ let renderPrimitiveIntLike = fun (hx_method : string) (receiverIsIntLike : bool)
   ignore (if not (receiverIsIntLike) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (match hx_method with
-      | "incr" -> let __assign_184 = Obj.magic (("(" ^ HxString.toStdString receiver) ^ "++)" : string) in (
-        tempResult := __assign_184;
-        __assign_184
+      | "incr" -> let __assign_188 = Obj.magic (("(" ^ HxString.toStdString receiver) ^ "++)" : string) in (
+        tempResult := __assign_188;
+        __assign_188
       )
-      | "toFloat" -> let __assign_185 = Obj.magic (("static_cast<double>(" ^ HxString.toStdString receiver) ^ ")" : string) in (
-        tempResult := __assign_185;
-        __assign_185
+      | "toFloat" -> let __assign_189 = Obj.magic (("static_cast<double>(" ^ HxString.toStdString receiver) ^ ")" : string) in (
+        tempResult := __assign_189;
+        __assign_189
       )
-      | "toInt" -> let __assign_186 = Obj.magic (receiver : string) in (
-        tempResult := __assign_186;
-        __assign_186
+      | "toInt" -> let __assign_190 = Obj.magic (receiver : string) in (
+        tempResult := __assign_190;
+        __assign_190
       )
-      | _ -> let __assign_183 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-        tempResult := __assign_183;
-        __assign_183
+      | _ -> let __assign_187 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+        tempResult := __assign_187;
+        __assign_187
       ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_187 -> (Obj.obj __ret_187 : string) : string)
+  | HxRuntime.Hx_return __ret_191 -> (Obj.obj __ret_191 : string) : string)

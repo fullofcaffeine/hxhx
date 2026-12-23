@@ -10,6 +10,7 @@ import hxhxmacrohost.MacroSyntaxWire;
 	`Stage3Compiler` request path (`--hxhx-stage3`, the plugin's emitter) decodes each payload and
 	encodes it again. Its output must equal the interpreter's input byte for byte. A decode or
 	encode difference between the two backends, including a changed field order, fails here.
+	The native side also observes the class of a decoded position, and distinguishes it from the plain record of position facts.
 **/
 class M14MacroSyntaxWireNativeTest {
 	static final directory = ".tmp/macro_syntax_wire_native";
@@ -150,7 +151,8 @@ class M14MacroSyntaxWireNativeTest {
 	static function main():Void {
 		sys.FileSystem.createDirectory(directory + "/src");
 		final payloads = [identityPayload(), coveragePayload()];
-		// The payloads are embedded as string literals: the program only exercises the codec.
+		// Haxe 4.3.7 reports haxe.macro.Position with no declared instance fields.
+		// A record with the same fields stays anonymous. Keep the payload check byte-exact.
 		final literals = [for (payload in payloads) quote(payload)];
 		sys.io.File.saveContent(directory
 			+ "/src/Main.hx", "class Main {
@@ -158,7 +160,18 @@ class M14MacroSyntaxWireNativeTest {
 				for (payload in ["
 			+ literals.join(", ")
 			+ "])
-					Sys.println(hxhxmacrohost.MacroSyntaxWire.encodeResult(hxhxmacrohost.MacroSyntaxWire.decodeResult(payload)));
+				{
+					final tree = hxhxmacrohost.MacroSyntaxWire.decodeResult(payload);
+					final position = tree.pos;
+					final descriptor = Type.getClass(position);
+					if (descriptor == null || Type.getClassName(descriptor) != \"haxe.macro.Position\")
+						throw \"decoded position has no macro class\";
+					if (Type.getInstanceFields(descriptor).length != 0)
+						throw \"position facts leaked into class reflection\";
+					if (Type.getClass({file: \"Plain.hx\", min: 3, max: 9}) != null)
+						throw \"plain position facts must stay anonymous\";
+					Sys.println(hxhxmacrohost.MacroSyntaxWire.encodeResult(tree));
+				}
 			}
 		}");
 		final request = hxhx.CompilationRequestContext.server(1);

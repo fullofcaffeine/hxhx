@@ -61,7 +61,16 @@ class MacroTypeText {
 			return structure(type);
 		if (type.isTypeParameter()) {
 			final parameter = type.getTypeParameterIdentity();
-			return parameter == null ? type.getDisplay() : parameter.getName();
+			if (parameter == null)
+				return type.getDisplay();
+			final scope = parameter.getScopeIdentity();
+			if (StringTools.startsWith(scope, "method:")) {
+				final parts = scope.substr("method:".length).split("#");
+				final methodName = parts.length > 2 ? parts[2] : "";
+				if (methodName.length > 0)
+					return methodName + "." + parameter.getName();
+			}
+			return parameter.getName();
 		}
 		if (type.isConstExpr())
 			return type.getConstExprLiteral();
@@ -94,8 +103,7 @@ class MacroTypeText {
 			return "() -> " + shownResult;
 		final parts = new Array<String>();
 		for (parameter in parameters) {
-			// `writeType` sends an optional argument as `Null<T>`, as upstream types `?x:T`.
-			final sent = parameter.isOptional && !parameter.type.isNullable() ? TyType.nullable(parameter.type) : parameter.type;
+			final sent = TyFunctionParameter.macroType(parameter);
 			final name = parameter.name == null ? "" : parameter.name;
 			parts.push((parameter.isOptional ? "?" : "") + (name.length == 0 ? "" : name + " : ") + argumentOrResult(sent, true));
 		}

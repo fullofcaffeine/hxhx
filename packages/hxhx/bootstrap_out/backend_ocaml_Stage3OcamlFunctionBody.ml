@@ -6,9 +6,9 @@ let __reflaxe_ocaml__ = ()
 
 let isArray = fun hx_type -> (try (
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || TyType.isNullable (Obj.magic hx_type) () || TyType.hasUnknownComponent (Obj.magic hx_type) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic revealed) ()) in identity != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_131 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_132 = "Array" in HxString.equals __string_eq_left_131 __string_eq_right_132) && HxArray.length (TyType.getTypeArguments (Obj.magic revealed) ()) = 1
+  let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic revealed) ()) in identity != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_132 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_133 = "Array" in HxString.equals __string_eq_left_132 __string_eq_right_133) && HxArray.length (TyType.getTypeArguments (Obj.magic revealed) ()) = 1
 ) with
-  | HxRuntime.Hx_return __ret_133 -> (Obj.obj __ret_133 : bool) : bool)
+  | HxRuntime.Hx_return __ret_134 -> (Obj.obj __ret_134 : bool) : bool)
 
 let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) in (
   ignore (match statement with
@@ -16,16 +16,16 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
       ignore _p1;
       ignore _p2;
       let entries = Obj.magic _g in let count = ref 0 in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_91 = entries in let __array_read_index_92 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92)))) in (
-          ignore (let __old_93 = !_g3 in let __new_94 = HxInt.add __old_93 1 in (
-            ignore (_g3 := __new_94);
-            __new_94
+        ignore (while !_g3 < HxArray.length entries do ignore (let entry = Obj.magic (let __array_read_receiver_92 = entries in let __array_read_index_93 = !_g3 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_92) __array_read_index_93)))) in (
+          ignore (let __old_94 = !_g3 in let __new_95 = HxInt.add __old_94 1 in (
+            ignore (_g3 := __new_95);
+            __new_95
           ));
           count := HxInt.add (!count) (validate (Obj.magic entry) iterableType)
         )) done);
-        let __assign_95 = !count in (
-          tempResult := __assign_95;
-          __assign_95
+        let __assign_96 = !count in (
+          tempResult := __assign_96;
+          __assign_96
         )
       )
     )
@@ -35,9 +35,9 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
       ignore _p2;
       ignore _p3;
       ignore _p4;
-      let __assign_96 = 0 in (
-        tempResult := __assign_96;
-        __assign_96
+      let __assign_97 = 0 in (
+        tempResult := __assign_97;
+        __assign_97
       )
     )
     | HxStmt.SIf (_p0, _p1, _p2, _p3, _p4) -> (
@@ -46,16 +46,16 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
         ignore _p3;
         ignore _p4;
         let yes = Obj.magic _g2 in let no = _g1 in let tempNumber = ref (0 : int) in (
-          ignore (if no == Obj.magic (HxRuntime.hx_null) then let __assign_97 = 0 in (
-            tempNumber := __assign_97;
-            __assign_97
-          ) else let __assign_98 = validate (Obj.obj (HxEnum.unbox_or_obj "HxStmt" no)) iterableType in (
+          ignore (if no == Obj.magic (HxRuntime.hx_null) then let __assign_98 = 0 in (
             tempNumber := __assign_98;
             __assign_98
-          ));
-          let __assign_99 = HxInt.add (validate (Obj.magic yes) iterableType) (!tempNumber) in (
-            tempResult := __assign_99;
+          ) else let __assign_99 = validate (Obj.obj (HxEnum.unbox_or_obj "HxStmt" no)) iterableType in (
+            tempNumber := __assign_99;
             __assign_99
+          ));
+          let __assign_100 = HxInt.add (validate (Obj.magic yes) iterableType) (!tempNumber) in (
+            tempResult := __assign_100;
+            __assign_100
           )
         )
       )
@@ -104,7 +104,7 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -114,21 +114,21 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
           | HxExpr.EPrivateAccess (_, _) -> 46
           | HxExpr.ERegexLiteral (_, _, _) -> 47) = 32 then (
           ignore (match _g2 with
-            | HxExpr.ERange (__enum_param_100, _, _) -> __enum_param_100
+            | HxExpr.ERange (__enum_param_101, _, _) -> __enum_param_101
             | _ -> failwith "Unexpected enum parameter");
           ignore (match _g2 with
-            | HxExpr.ERange (_, __enum_param_101, _) -> __enum_param_101
+            | HxExpr.ERange (_, __enum_param_102, _) -> __enum_param_102
             | _ -> failwith "Unexpected enum parameter");
           ignore (match _g2 with
-            | HxExpr.ERange (_, _, __enum_param_102) -> __enum_param_102
+            | HxExpr.ERange (_, _, __enum_param_103) -> __enum_param_103
             | _ -> failwith "Unexpected enum parameter");
-          let body = Obj.magic _g1 in let __assign_103 = validate (Obj.magic body) iterableType in (
-            tempResult := __assign_103;
-            __assign_103
+          let body = Obj.magic _g1 in let __assign_104 = validate (Obj.magic body) iterableType in (
+            tempResult := __assign_104;
+            __assign_104
           )
-        ) else let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in if iterableType != Obj.magic (HxRuntime.hx_null) && isArray (Obj.magic (let __nullable_function_104 = iterableType in let __nullable_argument_105 = Obj.magic iterable in (let __nullable_callee_106 = __nullable_function_104 in if Obj.is_block __nullable_callee_106 && (Obj.tag __nullable_callee_106 = Obj.closure_tag || Obj.tag __nullable_callee_106 = Obj.infix_tag) then (Obj.obj __nullable_callee_106 : HxExpr.hxexpr -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_105)) then let __assign_107 = validate (Obj.magic body) iterableType in (
-          tempResult := __assign_107;
-          __assign_107
+        ) else let iterable = Obj.magic _g2 in let body = Obj.magic _g1 in if iterableType != Obj.magic (HxRuntime.hx_null) && isArray (Obj.magic (let __nullable_function_105 = iterableType in let __nullable_argument_106 = Obj.magic iterable in (let __nullable_callee_107 = __nullable_function_105 in if Obj.is_block __nullable_callee_107 && (Obj.tag __nullable_callee_107 = Obj.closure_tag || Obj.tag __nullable_callee_107 = Obj.infix_tag) then (Obj.obj __nullable_callee_107 : HxExpr.hxexpr -> TyType.t) else invalid_arg "Cannot call null") __nullable_argument_106)) then let __assign_108 = validate (Obj.magic body) iterableType in (
+          tempResult := __assign_108;
+          __assign_108
         ) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml block function requires a validated adapter for this control form") ["Dynamic"]
       )
     )
@@ -136,18 +136,18 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
       ignore _p0;
       let _g2 = Obj.magic _p1 in (
         ignore _p2;
-        let body = Obj.magic _g2 in let __assign_108 = validate (Obj.magic body) iterableType in (
-          tempResult := __assign_108;
-          __assign_108
+        let body = Obj.magic _g2 in let __assign_109 = validate (Obj.magic body) iterableType in (
+          tempResult := __assign_109;
+          __assign_109
         )
       )
     )
     | HxStmt.SDoWhile (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in (
       ignore _p1;
       ignore _p2;
-      let body = Obj.magic _g in let __assign_109 = validate (Obj.magic body) iterableType in (
-        tempResult := __assign_109;
-        __assign_109
+      let body = Obj.magic _g in let __assign_110 = validate (Obj.magic body) iterableType in (
+        tempResult := __assign_110;
+        __assign_110
       )
     )
     | HxStmt.SSwitch (_p0, _p1, _p2, _p3, _p4) -> (
@@ -157,16 +157,16 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
         ignore _p3;
         ignore _p4;
         let branches = Obj.magic _g3 in let count = ref 0 in let _g5 = ref 0 in (
-          ignore (while !_g5 < HxArray.length branches do ignore (let branch = Obj.magic (let __array_read_receiver_110 = branches in let __array_read_index_111 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111)))) in (
-            ignore (let __old_112 = !_g5 in let __new_113 = HxInt.add __old_112 1 in (
-              ignore (_g5 := __new_113);
-              __new_113
+          ignore (while !_g5 < HxArray.length branches do ignore (let branch = Obj.magic (let __array_read_receiver_111 = branches in let __array_read_index_112 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112)))) in (
+            ignore (let __old_113 = !_g5 in let __new_114 = HxInt.add __old_113 1 in (
+              ignore (_g5 := __new_114);
+              __new_114
             ));
             count := HxInt.add (!count) (validate (Obj.magic branch) iterableType)
           )) done);
-          let __assign_114 = !count in (
-            tempResult := __assign_114;
-            __assign_114
+          let __assign_115 = !count in (
+            tempResult := __assign_115;
+            __assign_115
           )
         )
       )
@@ -178,16 +178,16 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
       let _g4 = Obj.magic _p3 in (
         ignore _p4;
         let branches = Obj.magic _g4 in let count = ref 0 in let _g5 = ref 0 in (
-          ignore (while !_g5 < HxArray.length branches do ignore (let branch = Obj.magic (let __array_read_receiver_115 = branches in let __array_read_index_116 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116)))) in (
-            ignore (let __old_117 = !_g5 in let __new_118 = HxInt.add __old_117 1 in (
-              ignore (_g5 := __new_118);
-              __new_118
+          ignore (while !_g5 < HxArray.length branches do ignore (let branch = Obj.magic (let __array_read_receiver_116 = branches in let __array_read_index_117 = !_g5 in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_116) __array_read_index_117)))) in (
+            ignore (let __old_118 = !_g5 in let __new_119 = HxInt.add __old_118 1 in (
+              ignore (_g5 := __new_119);
+              __new_119
             ));
             count := HxInt.add (!count) (validate (Obj.magic branch) iterableType)
           )) done);
-          let __assign_119 = !count in (
-            tempResult := __assign_119;
-            __assign_119
+          let __assign_120 = !count in (
+            tempResult := __assign_120;
+            __assign_120
           )
         )
       )
@@ -195,62 +195,62 @@ let rec validate = fun statement iterableType -> let tempResult = ref (0 : int) 
     | HxStmt.STry (_p0, _p1, _p2) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in (
       ignore _p2;
       let body = Obj.magic _g in let catches = Obj.magic _g1 in let count = ref (validate (Obj.magic body) iterableType) in let _g3 = ref 0 in (
-        ignore (while !_g3 < HxArray.length catches do ignore (let handler = let __array_read_receiver_120 = catches in let __array_read_index_121 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121 in (
-          ignore (let __old_122 = !_g3 in let __new_123 = HxInt.add __old_122 1 in (
-            ignore (_g3 := __new_123);
-            __new_123
+        ignore (while !_g3 < HxArray.length catches do ignore (let handler = let __array_read_receiver_121 = catches in let __array_read_index_122 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122 in (
+          ignore (let __old_123 = !_g3 in let __new_124 = HxInt.add __old_123 1 in (
+            ignore (_g3 := __new_124);
+            __new_124
           ));
           count := HxInt.add (!count) (validate (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxStmt" (HxAnon.get handler "body")))) iterableType)
         )) done);
-        let __assign_124 = !count in (
-          tempResult := __assign_124;
-          __assign_124
+        let __assign_125 = !count in (
+          tempResult := __assign_125;
+          __assign_125
         )
       )
     )
     | HxStmt.SBreak _p0 -> (
-      ignore _p0;
-      let __assign_125 = 0 in (
-        tempResult := __assign_125;
-        __assign_125
-      )
-    )
-    | HxStmt.SContinue _p0 -> (
       ignore _p0;
       let __assign_126 = 0 in (
         tempResult := __assign_126;
         __assign_126
       )
     )
-    | HxStmt.SThrow (_p0, _p1) -> (
+    | HxStmt.SContinue _p0 -> (
       ignore _p0;
-      ignore _p1;
       let __assign_127 = 0 in (
         tempResult := __assign_127;
         __assign_127
       )
     )
-    | HxStmt.SReturnVoid _p0 -> (
+    | HxStmt.SThrow (_p0, _p1) -> (
       ignore _p0;
-      let __assign_128 = 1 in (
+      ignore _p1;
+      let __assign_128 = 0 in (
         tempResult := __assign_128;
         __assign_128
       )
     )
-    | HxStmt.SReturn (_p0, _p1) -> (
+    | HxStmt.SReturnVoid _p0 -> (
       ignore _p0;
-      ignore _p1;
       let __assign_129 = 1 in (
         tempResult := __assign_129;
         __assign_129
       )
     )
+    | HxStmt.SReturn (_p0, _p1) -> (
+      ignore _p0;
+      ignore _p1;
+      let __assign_130 = 1 in (
+        tempResult := __assign_130;
+        __assign_130
+      )
+    )
     | HxStmt.SExpr (_p0, _p1) -> (
       ignore _p0;
       ignore _p1;
-      let __assign_130 = 0 in (
-        tempResult := __assign_130;
-        __assign_130
+      let __assign_131 = 0 in (
+        tempResult := __assign_131;
+        __assign_131
       )
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr "OCaml block function requires a validated adapter for this control form") ["Dynamic"]);
@@ -299,7 +299,7 @@ let plan = fun facts body isEnumBox referenceCarrier iterableType onArrayAppend 
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -322,29 +322,29 @@ let plan = fun facts body isEnumBox referenceCarrier iterableType onArrayAppend 
   )) else HxType.hx_throw_typed_rtti (Obj.repr "OCaml block function body is not its exact projected occurrence") ["Dynamic"]);
   let result = Obj.magic (TyType.getFunctionReturn (Obj.magic ((Obj.magic facts : TypedBackendLambdaOccurrence.t).callableType)) ()) in let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic result)) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
     ignore (let _g = (TyType.getSemanticKey (Obj.magic revealed) () : string) in match _g with
-      | "dynamic" -> let __assign_72 = Obj.magic ("Obj.t" : string) in (
-        tempMaybeString := __assign_72;
-        __assign_72
-      )
-      | "primitive:Bool" -> let __assign_73 = Obj.magic ("bool" : string) in (
+      | "dynamic" -> let __assign_73 = Obj.magic ("Obj.t" : string) in (
         tempMaybeString := __assign_73;
         __assign_73
       )
-      | "primitive:Float" -> let __assign_74 = Obj.magic ("float" : string) in (
+      | "primitive:Bool" -> let __assign_74 = Obj.magic ("bool" : string) in (
         tempMaybeString := __assign_74;
         __assign_74
       )
-      | "primitive:Int" -> let __assign_75 = Obj.magic ("int" : string) in (
+      | "primitive:Float" -> let __assign_75 = Obj.magic ("float" : string) in (
         tempMaybeString := __assign_75;
         __assign_75
       )
-      | "primitive:String" -> let __assign_76 = Obj.magic ("string" : string) in (
+      | "primitive:Int" -> let __assign_76 = Obj.magic ("int" : string) in (
         tempMaybeString := __assign_76;
         __assign_76
       )
-      | "primitive:Void" -> let __assign_77 = Obj.magic ("unit" : string) in (
+      | "primitive:String" -> let __assign_77 = Obj.magic ("string" : string) in (
         tempMaybeString := __assign_77;
         __assign_77
+      )
+      | "primitive:Void" -> let __assign_78 = Obj.magic ("unit" : string) in (
+        tempMaybeString := __assign_78;
+        __assign_78
       )
       | _ -> if Backend_ocaml_Stage3OcamlValueConversion.isNullableString (Obj.magic result) then let __assign_57 = Obj.magic ("string" : string) in (
         tempMaybeString := __assign_57;
@@ -352,40 +352,43 @@ let plan = fun facts body isEnumBox referenceCarrier iterableType onArrayAppend 
       ) else if Backend_ocaml_Stage3OcamlNullablePrimitive.innerPrimitive (Obj.magic result) != Obj.magic (HxRuntime.hx_null) then let __assign_58 = Obj.magic ("Obj.t" : string) in (
         tempMaybeString := __assign_58;
         __assign_58
-      ) else if isEnumBox != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_59 = isEnumBox in let __nullable_argument_60 = Obj.magic result in (let __nullable_callee_61 = __nullable_function_59 in if Obj.is_block __nullable_callee_61 && (Obj.tag __nullable_callee_61 = Obj.closure_tag || Obj.tag __nullable_callee_61 = Obj.infix_tag) then (Obj.obj __nullable_callee_61 : TyType.t -> bool) else invalid_arg "Cannot call null") __nullable_argument_60) then let __assign_62 = Obj.magic ("Obj.t" : string) in (
-        tempMaybeString := __assign_62;
-        __assign_62
-      ) else if referenceCarrier != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_63 = referenceCarrier in let __nullable_argument_64 = Obj.magic result in (let __nullable_callee_65 = __nullable_function_63 in if Obj.is_block __nullable_callee_65 && (Obj.tag __nullable_callee_65 = Obj.closure_tag || Obj.tag __nullable_callee_65 = Obj.infix_tag) then (Obj.obj __nullable_callee_65 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_64) != Obj.magic (HxRuntime.hx_null) then let __assign_66 = Obj.magic (let __nullable_function_67 = referenceCarrier in let __nullable_argument_68 = Obj.magic result in (let __nullable_callee_69 = __nullable_function_67 in if Obj.is_block __nullable_callee_69 && (Obj.tag __nullable_callee_69 = Obj.closure_tag || Obj.tag __nullable_callee_69 = Obj.infix_tag) then (Obj.obj __nullable_callee_69 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_68 : string) in (
-        tempMaybeString := __assign_66;
-        __assign_66
-      ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_70 = "OCaml block function requires a supported concrete return carrier: " in let __string_part_71 = HxString.toStdString (TyType.getDisplay (Obj.magic result) ()) in __string_part_70 ^ __string_part_71)) ["Dynamic"]);
+      ) else if Backend_ocaml_Stage3OcamlLocalGenericCalls.isLocalGenericParameter (Obj.magic result) then let __assign_59 = Obj.magic ("Obj.t" : string) in (
+        tempMaybeString := __assign_59;
+        __assign_59
+      ) else if isEnumBox != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_60 = isEnumBox in let __nullable_argument_61 = Obj.magic result in (let __nullable_callee_62 = __nullable_function_60 in if Obj.is_block __nullable_callee_62 && (Obj.tag __nullable_callee_62 = Obj.closure_tag || Obj.tag __nullable_callee_62 = Obj.infix_tag) then (Obj.obj __nullable_callee_62 : TyType.t -> bool) else invalid_arg "Cannot call null") __nullable_argument_61) then let __assign_63 = Obj.magic ("Obj.t" : string) in (
+        tempMaybeString := __assign_63;
+        __assign_63
+      ) else if referenceCarrier != Obj.magic (HxRuntime.hx_null) && (let __nullable_function_64 = referenceCarrier in let __nullable_argument_65 = Obj.magic result in (let __nullable_callee_66 = __nullable_function_64 in if Obj.is_block __nullable_callee_66 && (Obj.tag __nullable_callee_66 = Obj.closure_tag || Obj.tag __nullable_callee_66 = Obj.infix_tag) then (Obj.obj __nullable_callee_66 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_65) != Obj.magic (HxRuntime.hx_null) then let __assign_67 = Obj.magic (let __nullable_function_68 = referenceCarrier in let __nullable_argument_69 = Obj.magic result in (let __nullable_callee_70 = __nullable_function_68 in if Obj.is_block __nullable_callee_70 && (Obj.tag __nullable_callee_70 = Obj.closure_tag || Obj.tag __nullable_callee_70 = Obj.infix_tag) then (Obj.obj __nullable_callee_70 : TyType.t -> string) else invalid_arg "Cannot call null") __nullable_argument_69 : string) in (
+        tempMaybeString := __assign_67;
+        __assign_67
+      ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_71 = "OCaml block function requires a supported concrete return carrier: " in let __string_part_72 = HxString.toStdString (TyType.getDisplay (Obj.magic result) ()) in __string_part_71 ^ __string_part_72)) ["Dynamic"]);
     let carrier = (!tempMaybeString : string) in let _g = ref 0 in let _g1 = Obj.magic (TypedBackendLambdaOccurrence.getReturnTypes (Obj.magic facts) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let hx_type = Obj.magic (let __array_read_receiver_78 = _g1 in let __array_read_index_79 = !_g in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
-        ignore (let __old_80 = !_g in let __new_81 = HxInt.add __old_80 1 in (
-          ignore (_g := __new_81);
-          __new_81
+      ignore (while !_g < HxArray.length _g1 do ignore (let hx_type = Obj.magic (let __array_read_receiver_79 = _g1 in let __array_read_index_80 = !_g in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in (
+        ignore (let __old_81 = !_g in let __new_82 = HxInt.add __old_81 1 in (
+          ignore (_g := __new_82);
+          __new_82
         ));
         Backend_ocaml_Stage3OcamlCallableConversion.validateReturn (Obj.magic hx_type) (Obj.magic result)
       )) done);
-      let mapped = Obj.magic (let __arr_82 = HxArray.create () in __arr_82) in let statements = Obj.magic (TypedControlStatements.functionBody (Obj.magic body) (Obj.magic (HxRuntime.hx_null)) onArrayAppend (Obj.repr (fun expression statement -> ignore (let __array_receiver_83 = Obj.magic mapped in let __array_arg_0_84 = let __anon_85 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_85 "statement" (HxEnum.box_if_needed "HxStmt" (Obj.repr statement)));
-        ignore (HxAnon.set __anon_85 "fact" (Obj.repr (TypedBackendLambdaOccurrence.requireReturn (Obj.magic facts) (Obj.magic expression))));
-        __anon_85
-      ) in HxArray.push __array_receiver_83 __array_arg_0_84)))) in let returns = ref 0 in let _g = ref 0 in (
-        ignore (while !_g < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_86 = statements in let __array_read_index_87 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87)))) in (
-          ignore (let __old_88 = !_g in let __new_89 = HxInt.add __old_88 1 in (
-            ignore (_g := __new_89);
-            __new_89
+      let mapped = Obj.magic (let __arr_83 = HxArray.create () in __arr_83) in let statements = Obj.magic (TypedControlStatements.functionBody (Obj.magic body) (Obj.magic (HxRuntime.hx_null)) onArrayAppend (Obj.repr (fun expression statement -> ignore (let __array_receiver_84 = Obj.magic mapped in let __array_arg_0_85 = let __anon_86 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_86 "statement" (HxEnum.box_if_needed "HxStmt" (Obj.repr statement)));
+        ignore (HxAnon.set __anon_86 "fact" (Obj.repr (TypedBackendLambdaOccurrence.requireReturn (Obj.magic facts) (Obj.magic expression))));
+        __anon_86
+      ) in HxArray.push __array_receiver_84 __array_arg_0_85)))) in let returns = ref 0 in let _g = ref 0 in (
+        ignore (while !_g < HxArray.length statements do ignore (let statement = Obj.magic (let __array_read_receiver_87 = statements in let __array_read_index_88 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxStmt" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88)))) in (
+          ignore (let __old_89 = !_g in let __new_90 = HxInt.add __old_89 1 in (
+            ignore (_g := __new_90);
+            __new_90
           ));
           returns := HxInt.add (!returns) (validate (Obj.magic statement) iterableType)
         )) done);
         ignore (if !returns <> HxArray.length (TypedBackendLambdaOccurrence.getReturnTypes (Obj.magic facts) ()) || !returns <> HxArray.length mapped then HxType.hx_throw_typed_rtti (Obj.repr "OCaml block function lost its typed return operands") ["Dynamic"] else ());
-        let __anon_90 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_90 "statements" (Obj.repr statements));
-          ignore (HxAnon.set __anon_90 "carrier" (Obj.repr carrier));
-          ignore (HxAnon.set __anon_90 "isVoid" (HxRuntime.box_bool (TyType.isVoid (Obj.magic revealed) ())));
-          ignore (HxAnon.set __anon_90 "returns" (Obj.repr mapped));
-          __anon_90
+        let __anon_91 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_91 "statements" (Obj.repr statements));
+          ignore (HxAnon.set __anon_91 "carrier" (Obj.repr carrier));
+          ignore (HxAnon.set __anon_91 "isVoid" (HxRuntime.box_bool (TyType.isVoid (Obj.magic revealed) ())));
+          ignore (HxAnon.set __anon_91 "returns" (Obj.repr mapped));
+          __anon_91
         )
       )
     )
@@ -435,7 +438,7 @@ let render = fun input -> let selected = plan (Obj.magic (Obj.obj (HxAnon.get in
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42

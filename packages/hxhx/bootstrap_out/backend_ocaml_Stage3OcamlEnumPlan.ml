@@ -52,71 +52,71 @@ let create = fun owner2 moduleIdentity2 runtimeName2 outputModule2 constructors2
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.ocaml.Stage3OcamlEnumPlan"; owner = HxString.hx_null_string; moduleIdentity = HxString.hx_null_string; runtimeName = HxString.hx_null_string; outputModule = HxString.hx_null_string; constructors = Obj.magic HxRuntime.hx_null } : t)
 
-let unrepresentableMessage = fun declaration hx_type -> let __string_part_85 = "OCaml enum payload representation is not implemented: " in let __string_part_86 = HxString.toStdString declaration in let __string_part_87 = " / " in let __string_part_88 = HxString.toStdString (TyType.getDisplay (Obj.magic hx_type) ()) in ((__string_part_85 ^ __string_part_86) ^ __string_part_87) ^ __string_part_88
+let unrepresentableMessage = fun declaration hx_type -> let __string_part_90 = "OCaml enum payload representation is not implemented: " in let __string_part_91 = HxString.toStdString declaration in let __string_part_92 = " / " in let __string_part_93 = HxString.toStdString (TyType.getDisplay (Obj.magic hx_type) ()) in ((__string_part_90 ^ __string_part_91) ^ __string_part_92) ^ __string_part_93
 
 let requiredPayload = fun hx_type declaration -> (try let record = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in (
   ignore (if TyType.isFunction (Obj.magic record) () then (
-    ignore (if TyType.hasUnknownComponent (Obj.magic record) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_56 = (unrepresentableMessage (declaration : string) (Obj.magic hx_type) : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_56)))) else ());
+    ignore (if TyType.hasUnknownComponent (Obj.magic record) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_61 = (unrepresentableMessage (declaration : string) (Obj.magic hx_type) : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_61)))) else ());
     let _g = ref 0 in let _g1 = Obj.magic (TyType.getFunctionParameters (Obj.magic record) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let parameter = let __array_read_receiver_57 = _g1 in let __array_read_index_58 = !_g in HxArray.get (Obj.magic __array_read_receiver_57) __array_read_index_58 in (
-        ignore (let __old_59 = !_g in let __new_60 = HxInt.add __old_59 1 in (
-          ignore (_g := __new_60);
-          __new_60
+      ignore (while !_g < HxArray.length _g1 do ignore (let parameter = let __array_read_receiver_62 = _g1 in let __array_read_index_63 = !_g in HxArray.get (Obj.magic __array_read_receiver_62) __array_read_index_63 in (
+        ignore (let __old_64 = !_g in let __new_65 = HxInt.add __old_64 1 in (
+          ignore (_g := __new_65);
+          __new_65
         ));
-        if HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_65 = (let __string_part_61 = "OCaml enum rest-parameter function payload is not implemented: " in let __string_part_62 = HxString.toStdString declaration in let __string_part_63 = " / " in let __string_part_64 = HxString.toStdString (TyType.getDisplay (Obj.magic hx_type) ()) in ((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64 : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_65)))) else ()
+        if HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_70 = (let __string_part_66 = "OCaml enum rest-parameter function payload is not implemented: " in let __string_part_67 = HxString.toStdString declaration in let __string_part_68 = " / " in let __string_part_69 = HxString.toStdString (TyType.getDisplay (Obj.magic hx_type) ()) in ((__string_part_66 ^ __string_part_67) ^ __string_part_68) ^ __string_part_69 : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_70)))) else ()
       )) done);
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_66 = Obj.magic record in FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_66))))
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_71 = Obj.magic record in FunctionValue (Stdlib.Sys.opaque_identity __enum_arg_71))))
     )
   ) else ());
-  ignore (if TyType.isAnonymous (Obj.magic record) () && not (TyType.hasUnknownComponent (Obj.magic record) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_67 = (TyType.getSemanticKey (Obj.magic record) () : string) in AnonymousRecord (Stdlib.Sys.opaque_identity __enum_arg_67)))) else ());
-  ignore (if TyFunctionConstraint.isFunctionConstraint (Obj.magic record) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_68 = (unrepresentableMessage (declaration : string) (Obj.magic hx_type) : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_68)))) else ());
+  ignore (if TyType.isAnonymous (Obj.magic record) () && not (TyType.hasUnknownComponent (Obj.magic record) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_72 = (TyType.getSemanticKey (Obj.magic record) () : string) in AnonymousRecord (Stdlib.Sys.opaque_identity __enum_arg_72)))) else ());
+  ignore (if TyFunctionConstraint.isFunctionConstraint (Obj.magic record) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_73 = (unrepresentableMessage (declaration : string) (Obj.magic hx_type) : string) in Unrepresentable (Stdlib.Sys.opaque_identity __enum_arg_73)))) else ());
   ignore (if TyType.isDynamic (Obj.magic record) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr DynamicValue)) else ());
-  ignore (if let __string_eq_left_69 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_70 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Int" : string))) () in HxString.equals __string_eq_left_69 __string_eq_right_70 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeInt)) else ());
-  ignore (if let __string_eq_left_71 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_72 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Float" : string))) () in HxString.equals __string_eq_left_71 __string_eq_right_72 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeFloat)) else ());
-  ignore (if let __string_eq_left_73 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_74 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Bool" : string))) () in HxString.equals __string_eq_left_73 __string_eq_right_74 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeBool)) else ());
-  ignore (if let __string_eq_left_75 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_76 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("String" : string))) () in HxString.equals __string_eq_left_75 __string_eq_right_76 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeString)) else ());
+  ignore (if let __string_eq_left_74 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_75 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Int" : string))) () in HxString.equals __string_eq_left_74 __string_eq_right_75 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeInt)) else ());
+  ignore (if let __string_eq_left_76 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_77 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Float" : string))) () in HxString.equals __string_eq_left_76 __string_eq_right_77 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeFloat)) else ());
+  ignore (if let __string_eq_left_78 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_79 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("Bool" : string))) () in HxString.equals __string_eq_left_78 __string_eq_right_79 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeBool)) else ());
+  ignore (if let __string_eq_left_80 = TyType.getSemanticKey (Obj.magic record) () in let __string_eq_right_81 = TyType.getSemanticKey (Obj.magic (TyType.fromHintText ("String" : string))) () in HxString.equals __string_eq_left_80 __string_eq_right_81 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr NativeString)) else ());
   let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic record) ()) in (
-    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && ((let __string_eq_left_77 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_78 = "Class" in HxString.equals __string_eq_left_77 __string_eq_right_78) || (let __string_eq_left_79 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_80 = "Enum" in HxString.equals __string_eq_left_79 __string_eq_right_80)) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 1 && not (TyType.hasUnknownComponent (Obj.magic record) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr RuntimeTypeValue)) else ());
-    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_81 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_82 = "haxe.macro.Expr.Position" in HxString.equals __string_eq_left_81 __string_eq_right_82) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr DynamicValue)) else ());
-    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_83 = (TyNominalTypeId.getCanonicalName (Obj.magic nominal) () : string) in EnumBox (Stdlib.Sys.opaque_identity __enum_arg_83)))) else ());
+    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && ((let __string_eq_left_82 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_83 = "Class" in HxString.equals __string_eq_left_82 __string_eq_right_83) || (let __string_eq_left_84 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_85 = "Enum" in HxString.equals __string_eq_left_84 __string_eq_right_85)) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 1 && not (TyType.hasUnknownComponent (Obj.magic record) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr RuntimeTypeValue)) else ());
+    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_86 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_87 = "haxe.macro.Expr.Position" in HxString.equals __string_eq_left_86 __string_eq_right_87) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr DynamicValue)) else ());
+    ignore (if nominal != Obj.magic (HxRuntime.hx_null) && HxArray.length (TyType.getTypeArguments (Obj.magic record) ()) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __enum_arg_88 = (TyNominalTypeId.getCanonicalName (Obj.magic nominal) () : string) in EnumBox (Stdlib.Sys.opaque_identity __enum_arg_88)))) else ());
     HxType.hx_throw_typed_rtti (Obj.repr (unrepresentableMessage (declaration : string) (Obj.magic hx_type))) ["Dynamic"]
   )
 ) with
-  | HxRuntime.Hx_return __ret_84 -> (Obj.obj __ret_84 : stage3ocamlenumpayload) : stage3ocamlenumpayload)
+  | HxRuntime.Hx_return __ret_89 -> (Obj.obj __ret_89 : stage3ocamlenumpayload) : stage3ocamlenumpayload)
 
 let payload = fun hx_type declaration optional -> (try let revealed = Obj.magic (TyAliasExpansion.reveal (Obj.magic hx_type)) in let concrete = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic hx_type)) in let nominal = Obj.magic (TyType.getNominalIdentity (Obj.magic concrete) ()) in (
-  ignore (if nominal != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_43 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_44 = "Array" in HxString.equals __string_eq_left_43 __string_eq_right_44) && HxArray.length (TyType.getTypeArguments (Obj.magic concrete) ()) = 1 && not (TyType.hasUnknownComponent (Obj.magic concrete) ()) then let value = let __enum_arg_45 = Obj.magic concrete in ArrayValue (Stdlib.Sys.opaque_identity __enum_arg_45) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlenumpayload) in (
-    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_46 = Obj.magic (let __enum_arg_47 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_47)) in (
-      tempResult := __assign_46;
-      __assign_46
-    ) else let __assign_48 = Obj.magic value in (
-      tempResult := __assign_48;
-      __assign_48
+  ignore (if nominal != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_48 = TyNominalTypeId.getCanonicalName (Obj.magic nominal) () in let __string_eq_right_49 = "Array" in HxString.equals __string_eq_left_48 __string_eq_right_49) && HxArray.length (TyType.getTypeArguments (Obj.magic concrete) ()) = 1 && not (TyType.hasUnknownComponent (Obj.magic concrete) ()) then let value = let __enum_arg_50 = Obj.magic concrete in ArrayValue (Stdlib.Sys.opaque_identity __enum_arg_50) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlenumpayload) in (
+    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_51 = Obj.magic (let __enum_arg_52 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_52)) in (
+      tempResult := __assign_51;
+      __assign_51
+    ) else let __assign_53 = Obj.magic value in (
+      tempResult := __assign_53;
+      __assign_53
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
   ignore (if TyType.isFunction (Obj.magic concrete) () then let value = Obj.magic (requiredPayload (Obj.magic concrete) (declaration : string)) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlenumpayload) in (
-    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_49 = Obj.magic (let __enum_arg_50 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_50)) in (
-      tempResult1 := __assign_49;
-      __assign_49
-    ) else let __assign_51 = Obj.magic value in (
-      tempResult1 := __assign_51;
-      __assign_51
+    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_54 = Obj.magic (let __enum_arg_55 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_55)) in (
+      tempResult1 := __assign_54;
+      __assign_54
+    ) else let __assign_56 = Obj.magic value in (
+      tempResult1 := __assign_56;
+      __assign_56
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult1)))
   ) else ());
   let value = Obj.magic (requiredPayload (Obj.magic concrete) (declaration : string)) in let tempResult2 = ref (Obj.magic (HxRuntime.hx_null) : stage3ocamlenumpayload) in (
-    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_52 = Obj.magic (let __enum_arg_53 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_53)) in (
-      tempResult2 := __assign_52;
-      __assign_52
-    ) else let __assign_54 = Obj.magic value in (
-      tempResult2 := __assign_54;
-      __assign_54
+    ignore (if optional || TyType.isNullWrapped (Obj.magic revealed) () then let __assign_57 = Obj.magic (let __enum_arg_58 = Obj.magic value in NullableValue (Stdlib.Sys.opaque_identity __enum_arg_58)) in (
+      tempResult2 := __assign_57;
+      __assign_57
+    ) else let __assign_59 = Obj.magic value in (
+      tempResult2 := __assign_59;
+      __assign_59
     ));
     !tempResult2
   )
 ) with
-  | HxRuntime.Hx_return __ret_55 -> (Obj.obj __ret_55 : stage3ocamlenumpayload) : stage3ocamlenumpayload)
+  | HxRuntime.Hx_return __ret_60 -> (Obj.obj __ret_60 : stage3ocamlenumpayload) : stage3ocamlenumpayload)
 
 let fromProjection = fun projection outputModule2 packagePath valueName -> (try let declaration = Obj.magic (TypedBackendClassProjection.getDeclaration (Obj.magic projection) ()) in (
   ignore (if HxClassDecl.getEnumDeclaration (Obj.magic declaration) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
@@ -190,26 +190,26 @@ let fromProjection = fun projection outputModule2 packagePath valueName -> (try 
           tempString := __assign_41;
           __assign_41
         ));
-        create (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) (TypedBackendClassSemanticFacts.getModuleIdentity (Obj.magic facts) () : string) (!tempString : string) (outputModule2 : string) (Obj.magic constructors2)
+        let __ctor_arg_0_42 = (TypedBackendClassSemanticFacts.getClassIdentity (Obj.magic facts) () : string) in let __ctor_arg_1_43 = (TypedBackendClassSemanticFacts.getModuleIdentity (Obj.magic facts) () : string) in let __ctor_arg_2_44 = (!tempString : string) in let __ctor_arg_3_45 = (outputModule2 : string) in let __ctor_arg_4_46 = Obj.magic constructors2 in create __ctor_arg_0_42 __ctor_arg_1_43 __ctor_arg_2_44 __ctor_arg_3_45 __ctor_arg_4_46
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_42 -> (Obj.obj __ret_42 : t) : t)
+  | HxRuntime.Hx_return __ret_47 -> (Obj.obj __ret_47 : t) : t)
 
 let rec unrepresentable = fun payload__local -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match payload__local with
-    | NullableValue _p0 -> let _g = Obj.magic _p0 in let value = Obj.magic _g in let __assign_90 = Obj.magic (unrepresentable (Obj.magic value) : string) in (
-      tempResult := __assign_90;
-      __assign_90
+    | NullableValue _p0 -> let _g = Obj.magic _p0 in let value = Obj.magic _g in let __assign_95 = Obj.magic (unrepresentable (Obj.magic value) : string) in (
+      tempResult := __assign_95;
+      __assign_95
     )
-    | Unrepresentable _p0 -> let _g = (_p0 : string) in let message = (_g : string) in let __assign_91 = Obj.magic (message : string) in (
-      tempResult := __assign_91;
-      __assign_91
+    | Unrepresentable _p0 -> let _g = (_p0 : string) in let message = (_g : string) in let __assign_96 = Obj.magic (message : string) in (
+      tempResult := __assign_96;
+      __assign_96
     )
-    | _ -> let __assign_89 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempResult := __assign_89;
-      __assign_89
+    | _ -> let __assign_94 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempResult := __assign_94;
+      __assign_94
     ));
   !tempResult
 )

@@ -1109,7 +1109,7 @@ class TypedBodySource {
 		// resolved types retain the indexed generic binders and refine early names.
 		final interfaces = HxClassDecl.getIsInterface(typedClass.getSourceDeclaration()) ? typedClass.getResolvedInterfaceExtends() : typedClass.getResolvedImplements();
 		final semanticFacts = semanticInfo == null ? null : new TypedBackendClassSemanticFacts(semanticInfo, null, typedClass.getFunctions(), interfaces,
-			HxClassDecl.getEnumDeclaration(typedClass.getSourceDeclaration()), typedClass.getDeclaredFieldTypes());
+			HxClassDecl.getEnumDeclaration(typedClass.getSourceDeclaration()), typedClass.getDeclaredFieldTypes(), typedClass);
 		return new TypedBackendClassProjection(declaration, functions, fieldInitializers, semanticFacts);
 	}
 

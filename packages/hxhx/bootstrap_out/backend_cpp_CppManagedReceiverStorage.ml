@@ -28,7 +28,7 @@ let value = fun self () -> (
   )
 )
 
-let identifier = fun (value__local : string) -> (value__local != Obj.magic (HxRuntime.hx_null) && EReg.hx_match (Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string))) (value__local : string) : bool)
+let identifier = fun (value__local : string) -> (value__local != Obj.magic (HxRuntime.hx_null) && (let __call_arg_0_73 = Obj.magic (EReg.create ("^[A-Za-z_][A-Za-z0-9_]*$" : string) ("" : string)) in let __call_arg_1_74 = (value__local : string) in EReg.hx_match __call_arg_0_73 __call_arg_1_74) : bool)
 
 let create = fun projection plan2 input2 prefix2 -> let self = ({ __hx_type = HxType.instance_marker "backend.cpp.CppManagedReceiverStorage"; plan = Obj.magic HxRuntime.hx_null; input = HxString.hx_null_string; prefix = HxString.hx_null_string; captured = false; writable = false } : t) in (
   ignore (ignore ((

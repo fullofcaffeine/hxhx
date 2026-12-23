@@ -8,7 +8,7 @@ let lower = fun value index -> (try let actual = Obj.magic (TypedExpr.getType (O
   ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
     tempMaybeTyAbstractInfo := __assign_1;
     __assign_1
-  ) else let __assign_2 = Obj.magic (Obj.magic (TyperIndex.getAbstractByFullName (Obj.magic index) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string))) in (
+  ) else let __assign_2 = Obj.magic (Obj.magic (let __call_arg_0_3 = Obj.magic index in let __call_arg_1_4 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getAbstractByFullName __call_arg_0_3 __call_arg_1_4)) in (
     tempMaybeTyAbstractInfo := __assign_2;
     __assign_2
   ));
@@ -17,16 +17,16 @@ let lower = fun value index -> (try let actual = Obj.magic (TypedExpr.getType (O
     let stringType = Obj.magic (TyType.fromHintText ("String" : string)) in (
       ignore (if TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic stringType) (Obj.magic actual) != Obj.magic (HxRuntime.hx_null) || TyAbstractMethodConversion.select (Obj.magic index) (Obj.magic stringType) (Obj.magic actual) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
       let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic (TyType.fromHintText ("Int" : string))) (Obj.magic actual)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isAbstractTo (Obj.magic conversion) () && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_3 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic value)) in (
-          tempResult := __assign_3;
-          __assign_3
-        ) else let __assign_4 = Obj.magic value in (
-          tempResult := __assign_4;
-          __assign_4
+        ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isAbstractTo (Obj.magic conversion) () && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_5 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic value)) in (
+          tempResult := __assign_5;
+          __assign_5
+        ) else let __assign_6 = Obj.magic value in (
+          tempResult := __assign_6;
+          __assign_6
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_5 -> (Obj.obj __ret_5 : TypedExpr.t) : TypedExpr.t)
+  | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : TypedExpr.t) : TypedExpr.t)

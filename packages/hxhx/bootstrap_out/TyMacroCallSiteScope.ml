@@ -7,6 +7,7 @@ type tymacroscopeframe =
 | BlockStatements of HxStmt.hxstmt HxArray.t
 | ExprBlock of HxExpr.hxexpr HxArray.t
 | ExprPrefix of HxExpr.hxexpr HxArray.t
+| LoopBody
 | ForIn of string * HxExpr.hxexpr * HxPos.t
 | ForKeyValue of string * string * HxExpr.hxexpr * HxPos.t
 | Catch of string * string * HxPos.t

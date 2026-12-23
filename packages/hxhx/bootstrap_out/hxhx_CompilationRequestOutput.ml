@@ -52,7 +52,7 @@ let write = fun self (text : string) (isErrorStream : bool) (newline : bool) -> 
           tempString1 := __assign_13;
           __assign_13
         ));
-        ignore (let __array_receiver_14 = Obj.magic ((Obj.magic self : t).captured) in let __array_arg_0_15 = Obj.magic (Hxhx_CompilationRequestOutputEvent.create (HxString.toStdString value ^ HxString.toStdString (!tempString1) : string) isErrorStream) in HxArray.push __array_receiver_14 __array_arg_0_15);
+        ignore (let __array_receiver_14 = Obj.magic ((Obj.magic self : t).captured) in let __array_arg_0_15 = Obj.magic (let __ctor_arg_0_16 = (HxString.toStdString value ^ HxString.toStdString (!tempString1) : string) in let __ctor_arg_1_17 = isErrorStream in Hxhx_CompilationRequestOutputEvent.create __ctor_arg_0_16 __ctor_arg_1_17) in HxArray.push __array_receiver_14 __array_arg_0_15);
         Stdlib.raise (HxRuntime.Hx_return_void)
       ) else ());
       if isErrorStream then ignore (let stream = Obj.magic (Sys_io_Stdio.stderr ()) in (

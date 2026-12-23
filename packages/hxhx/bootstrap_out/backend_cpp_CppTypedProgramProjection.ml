@@ -327,22 +327,22 @@ let requireInitializer = fun self (owner : HxClassDecl.t) (declaration : HxField
   )
 )
 
-let functionLocals = fun self (owner : HxClassDecl.t) (declaration : HxFunctionDecl.t) (fixedSymbols : string HxArray.t) -> Backend_cpp_CppExecutableLocals.create (Obj.magic (let __enum_arg_104 = Obj.magic (requireFunction (Obj.magic self) (Obj.magic owner) (Obj.magic declaration)) in Backend_cpp_CppExecutableLocals.FunctionBody (Stdlib.Sys.opaque_identity __enum_arg_104))) (Obj.magic fixedSymbols)
+let functionLocals = fun self (owner : HxClassDecl.t) (declaration : HxFunctionDecl.t) (fixedSymbols : string HxArray.t) -> let __ctor_arg_0_105 = Obj.magic (let __enum_arg_104 = Obj.magic (requireFunction (Obj.magic self) (Obj.magic owner) (Obj.magic declaration)) in Backend_cpp_CppExecutableLocals.FunctionBody (Stdlib.Sys.opaque_identity __enum_arg_104)) in let __ctor_arg_1_106 = Obj.magic fixedSymbols in Backend_cpp_CppExecutableLocals.create __ctor_arg_0_105 __ctor_arg_1_106
 
-let initializerLocals = fun self (owner : HxClassDecl.t) (declaration : HxFieldDecl.t) (fixedSymbols : string HxArray.t) -> Backend_cpp_CppExecutableLocals.create (Obj.magic (let __enum_arg_105 = Obj.magic (requireInitializer (Obj.magic self) (Obj.magic owner) (Obj.magic declaration)) in Backend_cpp_CppExecutableLocals.FieldInitializer (Stdlib.Sys.opaque_identity __enum_arg_105))) (Obj.magic fixedSymbols)
+let initializerLocals = fun self (owner : HxClassDecl.t) (declaration : HxFieldDecl.t) (fixedSymbols : string HxArray.t) -> let __ctor_arg_0_108 = Obj.magic (let __enum_arg_107 = Obj.magic (requireInitializer (Obj.magic self) (Obj.magic owner) (Obj.magic declaration)) in Backend_cpp_CppExecutableLocals.FieldInitializer (Stdlib.Sys.opaque_identity __enum_arg_107)) in let __ctor_arg_1_109 = Obj.magic fixedSymbols in Backend_cpp_CppExecutableLocals.create __ctor_arg_0_108 __ctor_arg_1_109
 
-let getClassGraph = fun self () -> let _g = Obj.magic (let __arr_106 = HxArray.create () in __arr_106) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).modules) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_module = let __array_read_receiver_107 = _g2 in let __array_read_index_108 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108 in (
-    ignore (let __old_109 = !_g1 in let __new_110 = HxInt.add __old_109 1 in (
-      ignore (_g1 := __new_110);
-      __new_110
+let getClassGraph = fun self () -> let _g = Obj.magic (let __arr_110 = HxArray.create () in __arr_110) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).modules) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_module = let __array_read_receiver_111 = _g2 in let __array_read_index_112 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112 in (
+    ignore (let __old_113 = !_g1 in let __new_114 = HxInt.add __old_113 1 in (
+      ignore (_g1 := __new_114);
+      __new_114
     ));
-    let _g3 = ref 0 in let _g4 = Obj.magic (TypedBackendModuleProjection.getClasses (Obj.magic (Obj.obj (HxAnon.get hx_module "projection"))) ()) in while !_g3 < HxArray.length _g4 do ignore (let cls = Obj.magic (let __array_read_receiver_111 = _g4 in let __array_read_index_112 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112) in (
-      ignore (let __old_113 = !_g3 in let __new_114 = HxInt.add __old_113 1 in (
-        ignore (_g3 := __new_114);
-        __new_114
+    let _g3 = ref 0 in let _g4 = Obj.magic (TypedBackendModuleProjection.getClasses (Obj.magic (Obj.obj (HxAnon.get hx_module "projection"))) ()) in while !_g3 < HxArray.length _g4 do ignore (let cls = Obj.magic (let __array_read_receiver_115 = _g4 in let __array_read_index_116 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116) in (
+      ignore (let __old_117 = !_g3 in let __new_118 = HxInt.add __old_117 1 in (
+        ignore (_g3 := __new_118);
+        __new_118
       ));
-      let __array_receiver_115 = Obj.magic _g in let __array_arg_0_116 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic cls) ()) in HxArray.push __array_receiver_115 __array_arg_0_116
+      let __array_receiver_119 = Obj.magic _g in let __array_arg_0_120 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic cls) ()) in HxArray.push __array_receiver_119 __array_arg_0_120
     )) done
   )) done);
   TypedBackendClassGraph.create ((Obj.magic self : t).programRevision : string) (Obj.magic _g)

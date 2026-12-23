@@ -104,6 +104,16 @@ class TyperStage {
 		return inner.length == 0 ? TyType.unknown() : TyType.fromHintText(inner);
 	}
 
+	/** The body indexes a Rest container even when only its element type is inferred. */
+	static function sourceParameterType(parameter:HxLambdaSignature.HxLambdaParameter, contextual:Null<TyType>, ctx:TyperContext, scope:TyFunctionEnv,
+			pos:HxPos):TyType {
+		final hint = parameter.typeHint;
+		if (hint != null)
+			return typeFromHintInContext(parameter.isRest ? "haxe.Rest<" + hint + ">" : hint, ctx, scope, pos);
+		final element = contextual == null ? TyType.unknown() : contextual;
+		return parameter.isRest ? resolveTypeInContext(TyType.unresolved("haxe.Rest", [element]), ctx, hintTypeParameters(ctx, scope), pos) : element;
+	}
+
 	static function typeFromHintInContext(hint:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?position:HxPos):TyType {
 		final raw = hint == null ? "" : StringTools.trim(hint);
 		if (raw.length == 0)
@@ -1150,6 +1160,17 @@ class TyperStage {
 				if (!progress)
 					break;
 				pendingReturnInference = stillPending;
+			}
+
+			// A caller with a written return type can still depend on a later helper's
+			// inferred result. Retry its open field writes once, before replay freezes
+			// the selected setter. A successful refinement restarts the module as usual.
+			for (functionIndex in 0...sourceFunctions.length) {
+				if (index != null && inputRevision != index.getInferenceRevision())
+					break;
+				if (functionEnvironments[functionIndex].getInference().pendingFieldInput)
+					functionEnvironments[functionIndex] = typeFunction(sourceFunctions[functionIndex], context, functionIdentities[functionIndex],
+						semanticDeclarations[functionIndex]);
 			}
 
 			// A later call or field assignment may have solved an earlier input or field.
@@ -2458,6 +2479,8 @@ class TyperStage {
 			viewDepth:Int = 0):Int {
 		if (expected == null || actual == null)
 			return -1;
+		if (actual.isNoNormalCompletion())
+			return 0;
 		final classScheme = actual.getClassValueScheme();
 		if (classScheme != null
 			&& expected.unwrapNull().getNominalIdentity() != null
@@ -3584,6 +3607,12 @@ class TyperStage {
 		var rejected = false;
 		final candidates = extensions != null ? extensions : ctx.extensionMethods(field, receiverType);
 		for (extension in candidates) {
+			// A callback can still be inferring its own result. Do not give it the
+			// signature of a provider already ruled out by the concrete receiver.
+			if (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx)) {
+				rejected = true;
+				continue;
+			}
 			final resolution = try {
 				resolveMethodCall(extension.getDeclaringProvider(), extension.getMemberName(), true, extensionArguments, inferenceScope.copyForInference(),
 					ctx, pos, extension.getCandidates());
@@ -3937,9 +3966,7 @@ class TyperStage {
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...parameters.length) {
 			final parameter = parameters[index];
-			final hint = parameter.typeHint;
-			final selected = hint == null ? (contextual == null ? TyType.unknown() : contextual.getFunctionArguments()[index]) : typeFromHintInContext(parameter.isRest ? "haxe.Rest<"
-				+ hint + ">" : hint, ctx, scope);
+			final selected = sourceParameterType(parameter, contextual == null ? null : contextual.getFunctionArguments()[index], ctx, scope, pos);
 			// Full functions apply concrete defaults before the body. Arrows retain
 			// nullable defaulted inputs upstream; a question mark is nullable in either form.
 			argumentTypes.push((parameter.isOptional || (parameter.hasDefault && facts.getKind() == Arrow))
@@ -3991,9 +4018,8 @@ class TyperStage {
 		}
 		// Omitted source-function inputs must share the same inference variables
 		// as calls in their body, including generic results constrained later.
-		for (parameter in parameterSymbols)
-			if (parameter.getType().unwrapNull().isUnknown())
-				scope.getInference().registerOmittedParameter(parameter);
+		for (index in 0...parameterSymbols.length)
+			scope.getInference().registerSourceParameter(parameterSymbols[index], parameters[index].isRest);
 		// Recursive calls in the body share the result that the body selects.
 		// Generic local functions instantiate per call through their scheme instead of
 		// freezing a single monomorphic callable term on the declaration symbol.
@@ -4206,9 +4232,73 @@ class TyperStage {
 		return result;
 	}
 
-	static function inferNullCoalesceType(left:TyType, right:TyType):TyType {
+	static function acceptsNullCoalesceFallbackContext(expr:HxExpr, leftContext:TyType, ctx:TyperContext):Bool {
+		if (TyperContext.expectedEnumOwner(ctx.getIndex(), leftContext) != null
+			|| TyperContext.expectedEnumAbstract(ctx.getIndex(), leftContext) != null)
+			return true;
+		var current = expr;
+		while (true)
+			switch current {
+				case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+					current = inner;
+				case _:
+					break;
+			}
+		return switch current {
+			case EArrayDecl(_) | ELambda(_, _, _) | ESourceFunction(_, _, _, _) | EAnon(_, _) | ENull:
+				true;
+			case _:
+				false;
+		};
+	}
+
+	static function commonNominalSupertype(left:TyType, right:TyType, index:Null<TyperIndex>):Null<TyType> {
+		if (index == null || left == null || right == null)
+			return null;
+		final leftRevealed = TyAliasExpansion.revealNonNullable(left);
+		final rightRevealed = TyAliasExpansion.revealNonNullable(right);
+		final leftIdentity = leftRevealed.getNominalIdentity();
+		final rightIdentity = rightRevealed.getNominalIdentity();
+		if (leftIdentity == null || rightIdentity == null)
+			return null;
+		final leftAncestors = new haxe.ds.StringMap<TyType>();
+		var cursor:Null<TyType> = leftRevealed;
+		var depth = 0;
+		while (cursor != null && depth++ < 32) {
+			final identity = cursor.getNominalIdentity();
+			if (identity == null || leftAncestors.exists(identity.getCanonicalName()))
+				break;
+			leftAncestors.set(identity.getCanonicalName(), cursor);
+			final info = index.getByFullName(identity.getCanonicalName());
+			cursor = Std.isOfType(info, TyClassInfo) ? (cast info : TyClassInfo).getSuperType() : null;
+		}
+		cursor = rightRevealed;
+		depth = 0;
+		while (cursor != null && depth++ < 32) {
+			final identity = cursor.getNominalIdentity();
+			if (identity == null)
+				break;
+			final matched = leftAncestors.get(identity.getCanonicalName());
+			if (matched != null)
+				return matched;
+			final info = index.getByFullName(identity.getCanonicalName());
+			cursor = Std.isOfType(info, TyClassInfo) ? (cast info : TyClassInfo).getSuperType() : null;
+		}
+		return null;
+	}
+
+	static function inferNullCoalesceType(left:TyType, right:TyType, ?expectedResult:TyType, ?index:TyperIndex):TyType {
 		if (right != null && right.isNoNormalCompletion())
 			return left == null || left.isUnknown() ? TyType.unknown() : (left.isNullWrapped() ? left.unwrapNull() : left);
+		if (left != null && !left.isUnknown() && !left.isNullLiteral() && right != null && !right.isUnknown()) {
+			final leftNonNull = left.isNullWrapped() ? left.unwrapNull() : left;
+			final joined = TyConditionalResult.join(leftNonNull, right, expectedResult, index);
+			if (joined != null)
+				return joined;
+			final common = commonNominalSupertype(leftNonNull, right, index);
+			if (common != null)
+				return right.isNullable() && !common.isNullable() ? TyType.nullable(common) : common;
+		}
 		if (right != null && !right.isUnknown())
 			return right;
 		if (left != null && !left.isUnknown())
@@ -4216,7 +4306,31 @@ class TyperStage {
 		return TyType.unknown();
 	}
 
-	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext):Null<TyType> {
+	static function observeExpectedMethodReferenceInputs(declaration:Null<TyDeclarationInfo>, member:TyFunSig, expectedResult:Null<TyType>,
+			scope:Null<TyFunctionEnv>, ctx:TyperContext):Void {
+		if (declaration == null
+			|| expectedResult == null
+			|| !expectedResult.isFunction()
+			|| ctx.getIndex() == null
+			|| (scope != null && (scope.isSpeculative() || scope.getInference().isSealed())))
+			return;
+		final expectedArgs = expectedResult.getFunctionArguments();
+		if (member.getArgs().length != expectedArgs.length || member.getArgRest().indexOf(true) >= 0)
+			return;
+		var hasUnknownArg = false;
+		for (arg in member.getArgs())
+			if (arg.isUnknown()) {
+				hasUnknownArg = true;
+				break;
+			}
+		if (!hasUnknownArg)
+			return;
+		final trial = ctx.getIndex().getMethodInputs().trial(declaration, member, expectedArgs);
+		if (trial != null)
+			ctx.getIndex().getMethodInputs().commit(trial);
+	}
+
+	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
 		final c = ctx.currentClass();
 		if (c == null)
 			return null;
@@ -4224,6 +4338,7 @@ class TyperStage {
 		if (candidates.length != 1)
 			return null;
 		final declaration = c.declarationForSignature(candidates[0]);
+		observeExpectedMethodReferenceInputs(declaration, candidates[0], expectedResult, scope, ctx);
 		return TyCallableSignature.fromDeclaration(declaration, ctx.getIndex().getMethodBodyResults().signature(declaration)).getFunctionType();
 	}
 
@@ -4232,9 +4347,11 @@ class TyperStage {
 		parameters and return types on demand via `TyMethodBodyResults` and local class inference
 		(`ctx.refinedMethodReturnType`) while keeping active self-recursive methods safe.
 	**/
-	static function refinedMethodReferenceType(owner:TyNominalInfo, receiver:Null<TyType>, member:TyFunSig, ctx:TyperContext):TyType {
-		final applied = TyNominalApplication.signature(ctx.getIndex(), owner, receiver, member);
+	static function refinedMethodReferenceType(owner:TyNominalInfo, receiver:Null<TyType>, member:TyFunSig, ctx:TyperContext, ?scope:TyFunctionEnv,
+			?expectedResult:TyType):TyType {
 		final declaration = owner.declarationForSignature(member);
+		observeExpectedMethodReferenceInputs(declaration, member, expectedResult, scope, ctx);
+		final applied = TyNominalApplication.signature(ctx.getIndex(), owner, receiver, member);
 		if (declaration == null || !applied.getReturnType().isUnknown())
 			return functionReferenceType(applied);
 		final refinedReturn = ctx.refinedMethodReturnType(declaration, applied.getReturnType());
@@ -4246,12 +4363,12 @@ class TyperStage {
 	}
 
 	/** Bare method values use the lexical instance and its first declaring ancestor. */
-	static function currentInstanceMethodReferenceType(name:String, scope:TyFunctionEnv, ctx:TyperContext):Null<TyType> {
+	static function currentInstanceMethodReferenceType(name:String, scope:TyFunctionEnv, ctx:TyperContext, ?expectedResult:TyType):Null<TyType> {
 		final owner = scope.isStaticContext() ? null : ctx.instanceMethodOwner(name);
 		if (owner == null)
 			return null;
 		final candidates = owner.instanceMethodCandidates(name);
-		return candidates.length == 1 ? refinedMethodReferenceType(owner, currentThisType(ctx), candidates[0], ctx) : null;
+		return candidates.length == 1 ? refinedMethodReferenceType(owner, currentThisType(ctx), candidates[0], ctx, scope, expectedResult) : null;
 	}
 
 	/**
@@ -4498,9 +4615,13 @@ class TyperStage {
 			return null;
 		final bindings = new haxe.ds.StringMap<TyType>();
 		final paramTypes = signature.getArgs();
-		for (index in 0...ranked.length)
-			if (index < paramTypes.length)
-				TyFieldInitializerTypes.matchOwnerTypeParameters(paramTypes[index], ranked[index], bindings);
+		for (index in 0...ranked.length) {
+			if (index >= paramTypes.length)
+				break;
+			if (ranked[index].isUnknown() && paramTypes[index].hasTypeParameter())
+				scope.getInference().notePendingFieldInput();
+			TyFieldInitializerTypes.matchOwnerTypeParameters(paramTypes[index], ranked[index], bindings);
+		}
 		final evidence = [for (param in ownerParams) bindings.get(param.getCanonicalKey())];
 		return ctx.getIndex().getFieldInitializerTypes().observeOpenNominal(field, provider.getIdentity(), evidence, ownParameters);
 	}
@@ -4644,7 +4765,7 @@ class TyperStage {
 		// contextual constraints. Known declarations keep their written types.
 		if (result.isUnknown()
 			&& scope.isUntypedContext()
-			&& (expr.match(ECall(_, _)) || expr.match(EField(_, _)))
+			&& (expr.match(ECall(_, _)) || expr.match(EField(_, _)) || expr.match(ENullSafeField(_, _)))
 			&& scope.getInference().sourceTerm(expr, scope) == null)
 			result = scope.getInference().untypedResult(expr);
 		final selfCall = capture == null || capture.selection == null ? null : capture.selection.declaration;
@@ -4722,6 +4843,14 @@ class TyperStage {
 						result = scope.getInference().expressionType(expr, result, scope);
 					}
 				}
+				var callTarget = callee;
+				while (true)
+					switch callTarget {
+						case EParenthesized(inner, _) | EPrivateAccess(inner, _): callTarget = inner;
+						case _: break;
+					}
+				if (callTarget.match(ENullSafeField(_, _)) && !result.isNullable())
+					result = TyType.nullable(result);
 			case _:
 		}
 		if (result.isFunction()) {
@@ -4870,8 +4999,10 @@ class TyperStage {
 			final lowered = try {
 				switch quote {
 					case EMacroExpr(inner, wrappers):
-						MacroReificationLowering.lowerExpression(inner, wrappers, ctx.getFilePath(), pos, payload -> inferExprType(payload, scope, ctx, pos),
-							inMacroContext, ctx.hasLoader());
+						// A splice probe only selects the lowering. Its locals belong to the
+						// later traversal of the generated expression, exactly once.
+						MacroReificationLowering.lowerExpression(inner, wrappers, ctx.getFilePath(), pos,
+							payload -> inferExprType(payload, scope.copyForInference(), ctx, pos), inMacroContext, ctx.hasLoader());
 					case EMacroType(typeText):
 						MacroReificationLowering.lowerType(typeText, ctx.getFilePath(), pos, ctx.hasLoader());
 					case _:
@@ -5182,6 +5313,183 @@ class TyperStage {
 		return false;
 	}
 
+	static function inferFieldReadType(expr:HxExpr, obj:HxExpr, _field:String, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
+			expectedResult:Null<TyType>):TyType {
+		// Add an open input's field requirement before strict lookup examines
+		// its current structural snapshot. Written records cannot grow here.
+		scope.getInference().sourceTerm(expr, scope);
+		// Stage 3 bring-up: type a tiny set of `Math` constants used in upstream unit tests.
+		switch ({
+			obj:obj, field:_field
+		}) {
+			case {obj: EIdent("Math"), field: "NaN" | "POSITIVE_INFINITY" | "NEGATIVE_INFINITY" | "PI"}:
+				return TyType.fromHintText("Float");
+			case _:
+		}
+
+		// A local holding a class's statics (`var s = Something`) reads its static members.
+		final staticsAlias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
+		if (staticsAlias != null) {
+			inferExprType(obj, scope, ctx, pos);
+			var memberType = declaredMemberReadType(staticsAlias, _field, true, ctx);
+			if (memberType != null && memberType.isUnknown() && expectedResult != null) {
+				final field = staticsAlias.fieldInfo(_field);
+				final refined = field != null
+					&& field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
+				if (refined != null)
+					memberType = refined;
+			} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
+				final field = staticsAlias.fieldInfo(_field);
+				final refined = field != null
+					&& field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
+				if (refined != null)
+					memberType = refined;
+			}
+			if (memberType != null)
+				return memberType;
+		}
+		final dotted = dottedFieldPath(obj);
+		if (dotted.length > 0) {
+			final parts = dotted.split(".");
+			final last = parts.length == 0 ? "" : parts[parts.length - 1];
+			if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
+				final c = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+				if (c != null) {
+					final field = c.fieldInfo(_field);
+					if (field != null && field.getIsStatic() && ctx.expectedEnumConstructorField(_field, expectedResult) == field)
+						return selectedFieldType(field, null, expectedResult, ctx);
+					var memberType = declaredMemberReadType(c, _field, true, ctx);
+					if (memberType != null && memberType.isUnknown() && expectedResult != null && field != null && field.getIsStatic()) {
+						final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
+						if (refined != null)
+							memberType = refined;
+					} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null && field != null && field.getIsStatic()) {
+						final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
+						if (refined != null)
+							memberType = refined;
+					}
+					if (memberType != null)
+						return memberType;
+					// Bring-up default: static fields without hints are treated as dynamic.
+					return TyType.fromHintText("Dynamic");
+				}
+			}
+		}
+		TyUndeclaredName.requireStaticReceiver(obj, scope, ctx, pos, resolvesValueName);
+		final objTy = inferExprType(obj, scope, ctx, pos);
+		final nativeString = TyNekoNativeStringRead.resolve(objTy, _field, ctx);
+		if (nativeString != null)
+			return nativeString;
+		final structuralField = TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(objTy, _field, ctx), _field);
+		if (structuralField != null)
+			return structuralField;
+		if (objTy.unwrapNull().isAnonymous() && isStrict())
+			throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
+		if (_field == "code" && objTy.getSemanticKey() == "primitive:String")
+			throw new TyperError(ctx.getFilePath(), pos, "String has no field code");
+		final c = TyReceiverMemberLookup.owner(objTy, ctx);
+		final readerCall = abstractFieldReader(obj, objTy, _field, ctx);
+		if (readerCall != null)
+			return inferExprType(readerCall, scope, ctx, pos, expectedResult);
+		if (c != null) {
+			var memberType = declaredMemberReadType(c, _field, false, ctx, objTy);
+			if (memberType != null && memberType.isUnknown() && expectedResult != null) {
+				final inheritedField = ctx.instanceField(_field, c);
+				final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
+				final refined = field != null
+					&& !field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
+				if (refined != null)
+					memberType = refined;
+			} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
+				final inheritedField = ctx.instanceField(_field, c);
+				final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
+				final refined = field != null
+					&& !field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
+				if (refined != null)
+					memberType = refined;
+			}
+			if (memberType != null)
+				return memberType;
+			if (isStrict())
+				throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
+			return TyType.unknown();
+		}
+		return TyType.unknown();
+	}
+
+	static function inferFieldCallType(callee:HxExpr, sourceCallee:HxExpr, obj:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv,
+			ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>, ?capture:TyMethodCallCapture):TyType {
+		// Static call through a type name, qualified path, or statics-alias local
+		// (`Util.ping()`, `pack.sub.Type.method()`, `var s = Type; s.ping()`).
+		// Resolve static qualifiers before typing `obj` as a value expression so
+		// chained instance calls (`a.b().c()...`) infer each receiver once instead
+		// of re-traversing it inside a speculative field lookup.
+		final dotted = dottedFieldPath(obj);
+		final dottedParts = dotted.split(".");
+		final dottedLast = dottedParts.length == 0 ? "" : dottedParts[dottedParts.length - 1];
+		final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
+		final staticOwner = alias != null ? alias : dotted.length == 0
+			|| scope.resolveSymbol(dottedParts[0]) != null
+			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+		if (staticOwner != null) {
+			final staticField = staticOwner.fieldInfo(field);
+			if (staticField != null && staticField.getIsStatic()) {
+				final candidate = TyAliasExpansion.revealNonNullable(inferExprType(callee, scope.copyForInference(), ctx, pos));
+				if (candidate.isFunction() || candidate.isDynamic()) {
+					final callable = TyAliasExpansion.revealNonNullable(inferExprType(callee, scope, ctx, pos));
+					return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
+				}
+			}
+			return selectedCallType(resolveMethodCall(staticOwner, field, true, args, scope, ctx, pos, null, null, false, false,
+				expectedEnumOfOwner(staticOwner, expectedResult)),
+				capture);
+		}
+		// `obj` is a value expression, not a static type qualifier.
+		final objTy = inferExprType(obj, scope, ctx, pos);
+		final c2 = TyReceiverMemberLookup.owner(objTy, ctx);
+		final declaredField = c2 == null ? null : ctx.instanceField(field, c2);
+		final structural = TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(objTy, field, ctx), field);
+		// A declared data field can contain a function. Its argument and
+		// result contract belongs to callback typing, not method lookup.
+		if (declaredField != null) {
+			final memberType = structural != null ? structural : declaredMemberReadType(c2, field, false, ctx, objTy);
+			final callable = memberType == null ? null : scope.getInference().expressionType(callee, memberType, scope);
+			if (callable != null && (callable.isFunction() || callable.isDynamic()))
+				return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
+		}
+		if (scope.getInference().isUncheckedCallable(callee, scope))
+			return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural == null ? TyType.unknown() : structural);
+		if (structural != null && (structural.isFunction() || structural.isDynamic()))
+			return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural);
+		if (c2 != null && ctx.instanceMethodOwner(field, c2) != null)
+			return selectedCallType(resolveMethodCall(c2, field, false, args, scope, ctx, pos, null, {expression: obj, type: objTy}), capture);
+		for (a in args)
+			inferExprType(a, scope, ctx, pos);
+		final refreshedObjTy = args.length == 0 ? objTy : scope.getInference().expressionType(obj, objTy, scope);
+		final extension = resolveExtensionCall(obj, field, args, scope, ctx, pos, true, refreshedObjTy.hasUnknownComponent() ? null : refreshedObjTy);
+		if (extension == null) {
+			TyReceiverMemberLookup.rejectAbsent({
+				receiver: objTy,
+				member: field,
+				provider: c2,
+				hasValueField: declaredField != null || structural != null,
+				unchecked: scope.isUntypedContext(),
+				context: ctx,
+				position: pos
+			});
+			// Replay also visits the callee field. Retain that occurrence
+			// without traversing the receiver or arguments a second time.
+			// A prior read can already own an unresolved structural slot.
+			if (scope.isUntypedContext() && declaredField == null && (structural == null || structural.isUnknown())) {
+				scope.getInference().untypedResult(callee);
+				// Retain any field requirement on the now-inferred receiver.
+				scope.getInference().sourceTerm(callee, scope);
+			}
+			return TyType.unknown();
+		}
+		return extension.type;
+	}
+
 	static function inferExprValueType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>,
 			?capture:TyMethodCallCapture):TyType {
 		switch HxLiteralCharacterCode.resolve(expr) {
@@ -5324,8 +5632,9 @@ class TyperStage {
 						if (refined != null)
 							fieldType = refined;
 					}
-					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx) : null;
-					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx) : null;
+					final instanceMethod = fieldType == null ? currentInstanceMethodReferenceType(name, scope, ctx, expectedResult) : null;
+					final currentMethod = instanceMethod != null ? instanceMethod : fieldType == null ? currentStaticMethodReferenceType(name, ctx, scope,
+						expectedResult) : null;
 					final methodRef = currentMethod == null
 						&& fieldType == null
 						&& !currentMethodShadowsExpectedEnum(name, scope, ctx, expectedResult) ? importedStaticMethodReferenceType(name, ctx) : currentMethod;
@@ -5353,143 +5662,9 @@ class TyperStage {
 					}
 				}
 			case EField(obj, _field):
-				// Add an open input's field requirement before strict lookup examines
-				// its current structural snapshot. Written records cannot grow here.
-				scope.getInference().sourceTerm(expr, scope);
-				// Stage 3 bring-up: type a tiny set of `Math` constants used in upstream unit tests.
-				//
-				// Why
-				// - Upstream `unit/TestNaN.hx` uses `Math.NaN` as a `Float` value and then compares it
-				//   against numeric literals in `if` conditions.
-				// - Without recognizing `Math.NaN` as `Float`, our function return inference widens to
-				//   `Void`, and the bootstrap emitter produces OCaml like:
-				//     `let a : unit = foo () in if a > 0 then ...`
-				//   which fails typechecking.
-				//
-				// Scope
-				// - This is intentionally narrow (bring-up only). A real typer should derive these
-				//   from the standard library model.
-				switch ({
-					obj:obj, field:_field
-				}) {
-					case {obj: EIdent("Math"), field: "NaN" | "POSITIVE_INFINITY" | "NEGATIVE_INFINITY" | "PI"}:
-						return TyType.fromHintText("Float");
-					case _:
-				}
-
-				// Static field access through a (possibly fully-qualified) type path.
-				//
-				// Why
-				// - Upstream suites access module-local helper values via fully-qualified paths, e.g.:
-				//     `unit.MyAbstract.FakeEnumAbstract.NotFound`
-				// - If we don't recognize `unit.MyAbstract.FakeEnumAbstract` as a type path here, the
-				//   lazy ModuleLoader never gets a chance to load the defining module, and Stage3
-				//   emission can fail later with OCaml errors like:
-				//     `Error: Unbound module Unit_MyAbstract_FakeEnumAbstract`.
-				//
-				// How
-				// - When `obj` is a dotted field chain whose last segment looks like a type name
-				//   (UpperStart), ask the context to resolve it as a type.
-				// - This triggers ModuleLoader-based on-demand loading.
-				// A local holding a class's statics (`var s = Something`) reads its static members.
-				final staticsAlias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
-				if (staticsAlias != null) {
-					inferExprType(obj, scope, ctx, pos);
-					var memberType = declaredMemberReadType(staticsAlias, _field, true, ctx);
-					if (memberType != null && memberType.isUnknown() && expectedResult != null) {
-						final field = staticsAlias.fieldInfo(_field);
-						final refined = field != null
-							&& field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
-						if (refined != null)
-							memberType = refined;
-					} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
-						final field = staticsAlias.fieldInfo(_field);
-						final refined = field != null
-							&& field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
-						if (refined != null)
-							memberType = refined;
-					}
-					if (memberType != null)
-						return memberType;
-				}
-				final dotted = dottedFieldPath(obj);
-				if (dotted.length > 0) {
-					final parts = dotted.split(".");
-					final last = parts.length == 0 ? "" : parts[parts.length - 1];
-					if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-						final c = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
-						if (c != null) {
-							final field = c.fieldInfo(_field);
-							if (field != null && field.getIsStatic() && ctx.expectedEnumConstructorField(_field, expectedResult) == field)
-								return selectedFieldType(field, null, expectedResult, ctx);
-							var memberType = declaredMemberReadType(c, _field, true, ctx);
-							if (memberType != null && memberType.isUnknown() && expectedResult != null && field != null && field.getIsStatic()) {
-								final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
-								if (refined != null)
-									memberType = refined;
-							} else
-								if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null && field != null && field.getIsStatic()) {
-								final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
-								if (refined != null)
-									memberType = refined;
-							}
-							if (memberType != null)
-								return memberType;
-							// Bring-up default: static fields without hints are treated as dynamic.
-							return TyType.fromHintText("Dynamic");
-						}
-					}
-				}
-				TyUndeclaredName.requireStaticReceiver(obj, scope, ctx, pos, resolvesValueName);
-				switch (obj) {
-					case _:
-						// Best-effort: infer child for locals; actual field typing depends on the index.
-						final objTy = inferExprType(obj, scope, ctx, pos);
-						final nativeString = TyNekoNativeStringRead.resolve(objTy, _field, ctx);
-						if (nativeString != null)
-							return nativeString;
-						final structuralField = TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(objTy, _field, ctx), _field);
-						if (structuralField != null)
-							return structuralField;
-						if (objTy.unwrapNull().isAnonymous() && isStrict())
-							throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
-						if (_field == "code" && objTy.getSemanticKey() == "primitive:String")
-							throw new TyperError(ctx.getFilePath(), pos, "String has no field code");
-						final c = TyReceiverMemberLookup.owner(objTy, ctx);
-						final readerCall = abstractFieldReader(obj, objTy, _field, ctx);
-						if (readerCall != null)
-							return inferExprType(readerCall, scope, ctx, pos, expectedResult);
-						if (c != null) {
-							var memberType = declaredMemberReadType(c, _field, false, ctx, objTy);
-							if (memberType != null && memberType.isUnknown() && expectedResult != null) {
-								final inheritedField = ctx.instanceField(_field, c);
-								final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
-								final refined = field != null
-									&& !field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
-								if (refined != null)
-									memberType = refined;
-							} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
-								final inheritedField = ctx.instanceField(_field, c);
-								final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
-								final refined = field != null
-									&& !field.getIsStatic() ? observeOpenNominalExpected(expr, field, expectedResult, scope, ctx) : null;
-								if (refined != null)
-									memberType = refined;
-							}
-							if (memberType != null) {
-								memberType;
-							} else {
-								if (isStrict()) {
-									throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
-								}
-								TyType.unknown();
-							}
-						} else {
-							TyType.unknown();
-						}
-				}
+				inferFieldReadType(expr, obj, _field, scope, ctx, pos, expectedResult);
 			case ENullSafeField(obj, field):
-				final fieldType = inferExprType(EField(obj, field), scope, ctx, pos);
+				final fieldType = inferFieldReadType(expr, obj, field, scope, ctx, pos, null);
 				fieldType.isNullable() ? fieldType : TyType.nullable(fieldType);
 			case ECall(sourceCallee, args):
 				final matchSwitch = enumMatchSwitch(expr, scope, ctx, pos);
@@ -5562,9 +5737,6 @@ class TyperStage {
 					case EIdent("__hxhx_try"):
 						final tryResult = inferStructuralTryResult(args, scope, ctx, pos, expectedResult);
 						if (tryResult != null) return tryResult;
-					case ENullSafeField(obj, field):
-						final result = inferExprType(ECall(EField(obj, field), args), scope, ctx, pos);
-						return result.isNullable() ? result : TyType.nullable(result);
 					case _:
 				}
 
@@ -5654,83 +5826,10 @@ class TyperStage {
 							}
 						}
 					case EField(obj, field):
-						// Static call through a type name, qualified path, or statics-alias local
-						// (`Util.ping()`, `pack.sub.Type.method()`, `var s = Type; s.ping()`).
-						// Resolve static qualifiers before typing `obj` as a value expression so
-						// chained instance calls (`a.b().c()...`) infer each receiver once instead
-						// of re-traversing it inside a speculative field lookup.
-						final dotted = dottedFieldPath(obj);
-						final dottedParts = dotted.split(".");
-						final dottedLast = dottedParts.length == 0 ? "" : dottedParts[dottedParts.length - 1];
-						final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
-						final staticOwner = alias != null ? alias : dotted.length == 0
-							|| scope.resolveSymbol(dottedParts[0]) != null
-							|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
-						if (staticOwner != null) {
-							final staticField = staticOwner.fieldInfo(field);
-							if (staticField != null && staticField.getIsStatic()) {
-								final candidate = inferExprType(callee, scope.copyForInference(), ctx, pos);
-								if (candidate.isFunction() || candidate.isDynamic()) {
-									final callable = inferExprType(callee, scope, ctx, pos);
-									return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
-								}
-							}
-							selectedCallType(resolveMethodCall(staticOwner, field, true, args, scope, ctx, pos, null, null, false, false,
-								expectedEnumOfOwner(staticOwner, expectedResult)),
-								capture);
-						} else {
-							// `obj` is a value expression, not a static type qualifier.
-							final objTy = inferExprType(obj, scope, ctx, pos);
-							final c2 = TyReceiverMemberLookup.owner(objTy, ctx);
-							final declaredField = c2 == null ? null : ctx.instanceField(field, c2);
-							final structural = TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(objTy, field, ctx), field);
-							// A declared data field can contain a function. Its argument and
-							// result contract belongs to callback typing, not method lookup.
-							if (declaredField != null) {
-								final memberType = structural != null ? structural : declaredMemberReadType(c2, field, false, ctx, objTy);
-								final callable = memberType == null ? null : scope.getInference().expressionType(callee, memberType, scope);
-								if (callable != null && (callable.isFunction() || callable.isDynamic()))
-									return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
-							}
-							if (scope.getInference().isUncheckedCallable(callee, scope))
-								return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult,
-									structural == null ? TyType.unknown() : structural);
-							if (structural != null && (structural.isFunction() || structural.isDynamic()))
-								return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural);
-							if (c2 != null && ctx.instanceMethodOwner(field, c2) != null) {
-								selectedCallType(resolveMethodCall(c2, field, false, args, scope, ctx, pos, null, {expression: obj, type: objTy}), capture);
-							} else {
-								for (a in args)
-									inferExprType(a, scope, ctx, pos);
-								final refreshedObjTy = args.length == 0 ? objTy : scope.getInference().expressionType(obj, objTy, scope);
-								final extension = resolveExtensionCall(obj, field, args, scope, ctx, pos, true,
-									refreshedObjTy.hasUnknownComponent() ? null : refreshedObjTy);
-								if (extension == null) {
-									TyReceiverMemberLookup.rejectAbsent({
-										receiver: objTy,
-										member: field,
-										provider: c2,
-										hasValueField: declaredField != null || structural != null,
-										unchecked: scope.isUntypedContext(),
-										context: ctx,
-										position: pos
-									});
-									// Replay also visits the callee field. Retain that occurrence
-									// without traversing the receiver or arguments a second time.
-									// A prior read can already own an unresolved structural slot.
-									if (scope.isUntypedContext()
-										&& declaredField == null
-										&& (structural == null || structural.isUnknown())) {
-										scope.getInference().untypedResult(callee);
-										// Retain any field requirement on the now-inferred receiver.
-										scope.getInference().sourceTerm(callee, scope);
-									}
-									TyType.unknown();
-								} else {
-									extension.type;
-								}
-							}
-						}
+						inferFieldCallType(callee, sourceCallee, obj, field, args, scope, ctx, pos, expectedResult, capture);
+					case ENullSafeField(obj, field):
+						final callResult = inferFieldCallType(callee, sourceCallee, obj, field, args, scope, ctx, pos, null, capture);
+						callResult.isNullable() ? callResult : TyType.nullable(callResult);
 					case _:
 						inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult);
 				}
@@ -6064,11 +6163,29 @@ class TyperStage {
 						TyType.fromHintText("Bool");
 					case "??":
 						final ta = inferExprType(a, scope, ctx, pos);
-						// The non-null left value supplies fallback context, including
-						// whether [] constructs a Map or Array and callback input types.
-						final tb = inferExprType(b, scope, ctx, pos, ta.isUnknown()
-							|| ta.isNullLiteral() ? expectedResult : ta.unwrapNull());
-						inferNullCoalesceType(ta, tb);
+						// Supply the non-null left value as fallback context for contextual
+						// literals (`[]`, `{}`, lambdas, enum/enum-abstract values), without
+						// forcing sibling nominal fallbacks (`b ?? c`) against `B`.
+						final leftContext = ta.isUnknown() || ta.isNullLiteral() ? null : ta.unwrapNull();
+						final rightExpected = expectedResult != null ? expectedResult : (leftContext != null
+							&& acceptsNullCoalesceFallbackContext(b, leftContext, ctx) ? leftContext : null);
+						final tb = inferExprType(b, scope, ctx, pos, rightExpected);
+						if (rightExpected == null
+							&& leftContext != null
+							&& !leftContext.isUnknown()
+							&& !leftContext.isDynamic()
+							&& !tb.isUnknown()
+							&& !tb.isDynamic()
+							&& !tb.isNullLiteral()
+							&& !tb.isNoNormalCompletion()
+							&& !scope.isUntypedContext()
+							&& !TyFieldAssignment.explicitlyUntyped(b)
+							&& TyConditionalResult.join(leftContext, tb, expectedResult, ctx.getIndex()) == null
+							&& commonNominalSupertype(leftContext, tb, ctx.getIndex()) == null
+							&& overloadArgScore(leftContext, tb, [], ctx.getIndex()) < 0
+							&& overloadArgScore(tb, leftContext, [], ctx.getIndex()) < 0)
+							throw new TyperError(ctx.getFilePath(), pos, "value " + tb.getDisplay() + " is not compatible with " + leftContext.getDisplay());
+						inferNullCoalesceType(ta, tb, expectedResult, ctx.getIndex());
 					case "=":
 						assertWritableLocal(a, scope, ctx, pos);
 						var indexedDestination:Null<TyType> = null;

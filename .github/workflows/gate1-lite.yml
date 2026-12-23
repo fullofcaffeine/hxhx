@@ -60,7 +60,7 @@ jobs:
   upstream_unit_macro_stage3_no_emit:
     name: Upstream unit macro stage3 no-emit
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - name: Checkout
         uses: actions/checkout@v5

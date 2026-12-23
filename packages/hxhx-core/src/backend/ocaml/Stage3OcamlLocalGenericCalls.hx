@@ -34,24 +34,16 @@ class Stage3OcamlLocalGenericCalls {
 		return identity != null && StringTools.startsWith(identity.getScopeIdentity(), NESTED_SCOPE_PREFIX);
 	}
 
-	/** True when `type` contains any nested-function type parameter anywhere in its signature. */
+	/**
+		An alias binds its own parameters. Only the applied arguments can carry
+		an enclosing function's type variables. Walk the finite signature so
+		recursive records in macro helpers never expand back into themselves.
+	**/
 	public static function hasLocalGenericParameter(type:Null<TyType>):Bool {
 		if (type == null)
 			return false;
-		if (isLocalGenericParameter(type))
-			return true;
-		final revealed = TyAliasExpansion.revealNonNullable(type);
-		if (revealed.isFunction()) {
-			for (arg in revealed.getFunctionArguments())
-				if (hasLocalGenericParameter(arg))
-					return true;
-			return hasLocalGenericParameter(revealed.getFunctionReturn());
-		}
-		for (arg in revealed.getTypeArguments())
-			if (hasLocalGenericParameter(arg))
-				return true;
-		for (field in revealed.getAnonymousFieldTypes())
-			if (hasLocalGenericParameter(field))
+		for (parameter in TyTypeSubstitution.freeParameterIdentities(type))
+			if (StringTools.startsWith(parameter.getScopeIdentity(), NESTED_SCOPE_PREFIX))
 				return true;
 		return false;
 	}

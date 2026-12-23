@@ -123,6 +123,9 @@ class M14SwitchSyntaxTest {
 	}
 
 	static function checkImportedAst(found:Array<HxExpr>, importedList:Array<HxExpr>):Void {
+		// The typer resolves constructor names. Macro syntax must preserve lowercase calls and their payloads.
+		require(unwrapSwitch(importedList[1]).patterns[3].match(PEnumExtract("foo", [PInt(1, _)], false)),
+			"foo(1) must round-trip as a constructor pattern with a literal argument");
 		// Case 2 (`A | B` vs `(E | F) | G`) keeps `caseList == null`.
 		final orSwitch = unwrapSwitch(importedList[2]);
 		switch orSwitch.patterns[0] {
@@ -266,7 +269,7 @@ class M14SwitchSyntaxTest {
 		expectImportFailure("empty .code pattern", swWith(mk(EField(mk(EConst(CString("", DoubleQuotes))), "code", Normal))));
 		expectImportFailure("safe navigation in .code pattern", swWith(mk(EField(mk(EConst(CString("a", DoubleQuotes))), "code", Safe))));
 		expectImportFailure("safe navigation in path pattern", swWith(mk(EField(mk(EConst(CIdent("A"))), "B", Safe))));
-		expectImportFailure("non-constructor call pattern", swWith(mk(ECall(mk(EConst(CIdent("foo"))), [mk(EConst(CInt("1", null)))]))));
+		expectImportFailure("numeric callee in call pattern", swWith(mk(ECall(mk(EConst(CInt("0", null))), [mk(EConst(CInt("1", null)))]))));
 		expectImportFailure("null call arguments", swWith(mk(ECall(mk(EConst(CIdent("Foo"))), null))));
 		expectImportFailure("null array elements", swWith(mk(EArrayDecl(null))));
 		expectImportFailure("null object fields", swWith(mk(EObjectDecl(null))));

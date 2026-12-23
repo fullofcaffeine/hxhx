@@ -781,13 +781,14 @@ let rec exprKind = fun expr -> let tempResult = ref (HxString.hx_null_string : s
         __assign_353
       )
     )
-    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5) -> (
+    | HxExpr.EVariableDeclaration (_p0, _p1, _p2, _p3, _p4, _p5, _p6) -> (
       ignore _p0;
       ignore _p1;
       ignore _p2;
       ignore _p3;
       ignore _p4;
       ignore _p5;
+      ignore _p6;
       let __assign_354 = "EVariableDeclaration" in (
         tempResult := __assign_354;
         __assign_354

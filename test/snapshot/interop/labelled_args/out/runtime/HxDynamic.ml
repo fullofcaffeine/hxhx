@@ -17,9 +17,13 @@
    The runtime never guesses a record layout or target method name. *)
 
 let class_stringifiers : (string, Obj.t -> string) Hashtbl.t = Hashtbl.create 31
+let anon_class_stringifiers : (string, Obj.t -> string) Hashtbl.t = Hashtbl.create 31
 
 let register_class_stringifier (name : string) (stringifier : Obj.t -> string) : unit =
   Hashtbl.replace class_stringifiers name stringifier
+
+let register_anon_class_stringifier (name : string) (stringifier : Obj.t -> string) : unit =
+  Hashtbl.replace anon_class_stringifiers name stringifier
 
 (* Enum payloads store a Bool argument as a raw OCaml bool, which has the same
    runtime shape as an int. Generated enum modules register which argument
@@ -172,12 +176,14 @@ let rec toStdString (value : Obj.t) : string =
       "Enum<" ^ HxType.getEnumName value ^ ">"
     else if HxAnon.is_anon value then
       (* Stage3 stores a class instance as an HxAnon object tagged with its
-         class. It prints through the class's registered toString adapter,
-         or its class name, like any other class instance. *)
+         class. Keep its stringifier table separate from native OCaml record
+         classes so dynlinked Stage3 plugins and a reflaxe.ocaml host never
+         dispatch each other's layout-specific adapters for shared std classes
+         such as haxe.Exception or haxe.macro.Error. *)
       if HxRuntime.is_null (HxAnon.class_value value) then
         anonymousToStdString value
       else
-        classToStdString value
+        anonClassToStdString value
     else
       classToStdString value
 
@@ -237,6 +243,17 @@ and anonymousFieldsToStdString (value : Obj.t) : string =
     parts := (name ^ ": " ^ toStdString field_value) :: !parts
   done;
   "{" ^ Stdlib.String.concat ", " (Stdlib.List.rev !parts) ^ "}"
+
+and anonClassToStdString (value : Obj.t) : string =
+  HxType.ensure_registry_initialized ();
+  let class_value = HxType.getClass value in
+  if HxRuntime.is_null class_value then
+    "<object>"
+  else
+    let class_name = HxType.getClassName class_value in
+    match Hashtbl.find_opt anon_class_stringifiers class_name with
+    | Some stringifier -> stringifier value
+    | None -> class_name
 
 and classToStdString (value : Obj.t) : string =
   HxType.ensure_registry_initialized ();

@@ -85,6 +85,7 @@ class TypedBackendClassSemanticFacts {
 	final moduleIdentity:String;
 	final declaredName:String;
 	final publicReflectionName:Null<TyPublicReflectionName>;
+	final genericName:Null<String>;
 	final nativeName:Null<TyNativeName>;
 	final typeParameters:Array<TyTypeParameterId>;
 	final superType:Null<TyType>;
@@ -103,7 +104,11 @@ class TypedBackendClassSemanticFacts {
 	final enumConstructors:Array<TypedBackendEnumConstructorFact> = [];
 
 	public function new(info:TyNominalInfo, resolvedSuperType:Null<TyType>, typedFunctions:Array<TypedFunction>, ?resolvedInterfaces:Array<TyType>,
-			?enumDeclaration:HxEnumDeclaration, ?declaredFieldTypes:TypedDeclaredFieldTypes) {
+			?enumDeclaration:HxEnumDeclaration, ?declaredFieldTypes:TypedDeclaredFieldTypes, ?projectedOwner:TypedClass) {
+		if (projectedOwner != null && projectedOwner.getSemanticInfo() != info)
+			throw "class projection belongs to another semantic declaration";
+		final appliedName = projectedOwner == null ? null : projectedOwner.getGenericName();
+		genericName = appliedName == null ? null : appliedName.requireName(info);
 		this.declarationOwner = info;
 		this.declaredFieldTypes = declaredFieldTypes;
 		if (declaredFieldTypes != null)
@@ -241,6 +246,10 @@ class TypedBackendClassSemanticFacts {
 				bodyResults.set(key, environment.getReturnType());
 		}
 
+		// Header-only queries still describe the indexed declaration. Once a projection
+		// removes methods, runtime tables can bind only the remaining implementations.
+		final pruned = projectedOwner != null
+			&& typedFunctions.length < HxClassDecl.getFunctions(projectedOwner.getSourceDeclaration()).length;
 		methodIndex = new haxe.ds.StringMap<TypedBackendClassMethodFact>();
 		for (declaration in info.getDeclarations()) {
 			if (declaration == null)
@@ -296,7 +305,8 @@ class TypedBackendClassSemanticFacts {
 				isPublic: declaration.getIsPublic(),
 				isInline: declaration.getIsInline(),
 				isDynamic: declaration.getIsDynamic(),
-				hasBody: declaration.getHasBody(),
+				hasBody: declaration.getHasBody()
+				&& (!pruned || bodyResults.exists(declaration.getImplementation().getIdentity().getCanonicalKey())),
 				isEnumConstructor: declaration.getIsEnumConstructor(),
 				noImportGlobal: declaration.getNoImportGlobal()
 			};
@@ -343,6 +353,8 @@ class TypedBackendClassSemanticFacts {
 		identityFacts.push(moduleIdentity);
 		identityFacts.push(declaredName);
 		identityFacts.push(publicReflectionName == null ? null : publicReflectionName.getCanonicalIdentity());
+		if (genericName != null)
+			identityFacts.push(genericName);
 		identityFacts.push(nativeName == null ? null : nativeName.getCanonicalIdentity());
 		identityFacts.push(enumDeclaration == null ? "not-enum" : enumDeclaration.getCanonicalIdentity());
 		switch (nominalKind) {
@@ -446,7 +458,7 @@ class TypedBackendClassSemanticFacts {
 	public function requirePublicReflectionName():String {
 		if (publicReflectionName == null)
 			throw "abstract declarations do not own a public class or enum reflection name: " + classIdentity;
-		return publicReflectionName.requireName();
+		return genericName == null ? publicReflectionName.requireName() : genericName;
 	}
 
 	/** Return class-level generic parameters in declared order. **/

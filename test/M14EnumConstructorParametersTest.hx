@@ -12,8 +12,8 @@ import sys.io.File;
 	parameters (with their bounds) as function type parameters, and its declared result as the
 	constructor's result type. Constructors without either are unchanged.
 
-	Still open: a free enum parameter in a declared result (`OpEq:Binop<S, Bool>`,
-	haxe_ocaml-ww9bv) and a constructor parameter that shadows the enum's (haxe_ocaml-zwo1f).
+	Each read of Preview infers its own key while the result stays String (haxe_ocaml-ww9bv).
+	A constructor parameter that shadows the enum's remains separate (haxe_ocaml-zwo1f).
 
 	- `Main`: hxhx must type it, and the js-native build must print what upstream prints.
 	- `Wrong`: `E1(5)` fails `T:String`, as upstream reports ("Constraint check failure for E1.T").
@@ -25,9 +25,11 @@ class M14EnumConstructorParametersTest {
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
 		requireUpstreamError("Wrong", "Wrong.hx:3: characters 23-24 : Constraint check failure for E1.T");
+		requireUpstreamError("WrongResult", "String should be Int");
 
 		typeModule("Main");
 		requireRejected("Wrong", "Wrong.hx:3:", "Constraint check failure for E1.T");
+		requireRejected("WrongResult", "WrongResult.hx:8:", "No compatible method signature for count");
 
 		final out = ".tmp/m14-enum-constructor-parameters";
 		compile([

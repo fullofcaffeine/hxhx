@@ -18,18 +18,18 @@ let accepts = fun target source casts -> (try (
   )) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_8 -> Stdlib.raise (HxRuntime.Hx_return __ret_8)
+    | HxRuntime.Hx_return __ret_11 -> Stdlib.raise (HxRuntime.Hx_return __ret_11)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_9, __exn_tags_10) -> if true then let error = (if HxRuntime.tags_has __exn_tags_10 "haxe.Exception" then Obj.obj __exn_v_9 else Obj.magic (Haxe_ValueException.create __exn_v_9 (Obj.magic (HxRuntime.hx_null)) __exn_v_9) : Haxe_Exception.t) in (
+    | HxRuntime.Hx_exception (__exn_v_12, __exn_tags_13) -> if true then let error = (if HxRuntime.tags_has __exn_tags_13 "haxe.Exception" then Obj.obj __exn_v_12 else Obj.magic (Haxe_ValueException.create __exn_v_12 (Obj.magic (HxRuntime.hx_null)) __exn_v_12) : Haxe_Exception.t) in (
       ignore error;
-      HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_4 = "managed value transfer requires complete types: " in let __string_part_5 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_6 = " -> " in let __string_part_7 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_4 ^ __string_part_5) ^ __string_part_6) ^ __string_part_7 : string) (Obj.magic error) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-    ) else HxRuntime.hx_throw_typed __exn_v_9 __exn_tags_10
-    | __exn_11 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_11) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_11) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_11)) : Haxe_Exception.t) in (
+      HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_8 = (let __string_part_4 = "managed value transfer requires complete types: " in let __string_part_5 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_6 = " -> " in let __string_part_7 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_4 ^ __string_part_5) ^ __string_part_6) ^ __string_part_7 : string) in let __ctor_arg_1_9 = Obj.magic error in let __ctor_arg_2_10 = Obj.magic (HxRuntime.hx_null) in Haxe_Exception.create __ctor_arg_0_8 __ctor_arg_1_9 __ctor_arg_2_10)) ["Dynamic"]
+    ) else HxRuntime.hx_throw_typed __exn_v_12 __exn_tags_13
+    | __exn_14 -> if true then let error = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_14) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_14) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_14)) : Haxe_Exception.t) in (
       ignore error;
-      HxType.hx_throw_typed_rtti (Obj.repr (Haxe_Exception.create (let __string_part_4 = "managed value transfer requires complete types: " in let __string_part_5 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_6 = " -> " in let __string_part_7 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_4 ^ __string_part_5) ^ __string_part_6) ^ __string_part_7 : string) (Obj.magic error) (Obj.magic (HxRuntime.hx_null)))) ["Dynamic"]
-    ) else Stdlib.raise (__exn_11));
+      HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_8 = (let __string_part_4 = "managed value transfer requires complete types: " in let __string_part_5 = HxString.toStdString (TyType.getSemanticKey (Obj.magic source) ()) in let __string_part_6 = " -> " in let __string_part_7 = HxString.toStdString (TyType.getSemanticKey (Obj.magic target) ()) in ((__string_part_4 ^ __string_part_5) ^ __string_part_6) ^ __string_part_7 : string) in let __ctor_arg_1_9 = Obj.magic error in let __ctor_arg_2_10 = Obj.magic (HxRuntime.hx_null) in Haxe_Exception.create __ctor_arg_0_8 __ctor_arg_1_9 __ctor_arg_2_10)) ["Dynamic"]
+    ) else Stdlib.raise (__exn_14));
   ignore (if Backend_cpp_CppManagedNumericErasure.selects (Obj.magic target) (Obj.magic source) (Obj.magic casts) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  ignore (if TyType.isDynamic (Obj.magic target) () || (let __string_eq_left_12 = TyType.getSemanticKey (Obj.magic target) () in let __string_eq_right_13 = TyType.getSemanticKey (Obj.magic source) () in HxString.equals __string_eq_left_12 __string_eq_right_13) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if TyType.isDynamic (Obj.magic target) () || (let __string_eq_left_15 = TyType.getSemanticKey (Obj.magic target) () in let __string_eq_right_16 = TyType.getSemanticKey (Obj.magic source) () in HxString.equals __string_eq_left_15 __string_eq_right_16) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if TyType.isAnonymous (Obj.magic target) () && TyType.isDynamic (Obj.magic source) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if casts != Obj.magic (HxRuntime.hx_null) && TyType.getNominalIdentity (Obj.magic target) () != Obj.magic (HxRuntime.hx_null) && TyType.isDynamic (Obj.magic (Backend_cpp_CppManagedCastPlan.representationType (Obj.magic casts) (Obj.magic target))) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if TyType.isFunction (Obj.magic target) () && TyType.isFunction (Obj.magic source) () && Backend_cpp_CppManagedCallableRepresentation.compatible (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
@@ -39,29 +39,29 @@ let accepts = fun target source casts -> (try (
   ignore (if casts != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedCastPlan.permitsClassSchemeContext (Obj.magic casts) (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if casts != Obj.magic (HxRuntime.hx_null) && Backend_cpp_CppManagedCastPlan.permitsClassUpcast (Obj.magic casts) (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   ignore (if TyType.isNullLiteral (Obj.magic source) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (retainsNull (Obj.magic target) (Obj.magic casts)))) else ());
-  ignore (if TyType.getNullableInner (Obj.magic target) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_14 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic target) ())) () in let __string_eq_right_15 = TyType.getSemanticKey (Obj.magic source) () in HxString.equals __string_eq_left_14 __string_eq_right_15) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
-  TyType.getNullableInner (Obj.magic source) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_16 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic source) ())) () in let __string_eq_right_17 = TyType.getSemanticKey (Obj.magic target) () in HxString.equals __string_eq_left_16 __string_eq_right_17) && retainsNull (Obj.magic target) (Obj.magic casts)
+  ignore (if TyType.getNullableInner (Obj.magic target) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_17 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic target) ())) () in let __string_eq_right_18 = TyType.getSemanticKey (Obj.magic source) () in HxString.equals __string_eq_left_17 __string_eq_right_18) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  TyType.getNullableInner (Obj.magic source) () != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_19 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic source) ())) () in let __string_eq_right_20 = TyType.getSemanticKey (Obj.magic target) () in HxString.equals __string_eq_left_19 __string_eq_right_20) && retainsNull (Obj.magic target) (Obj.magic casts)
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : bool) : bool)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : bool) : bool)
 
-let needsIntegerWidening = fun target source -> (let __string_eq_left_26 = TyType.getSemanticKey (Obj.magic target) () in let __string_eq_right_27 = "primitive:Float" in HxString.equals __string_eq_left_26 __string_eq_right_27) && (let __string_eq_left_28 = TyType.getSemanticKey (Obj.magic source) () in let __string_eq_right_29 = "primitive:Int" in HxString.equals __string_eq_left_28 __string_eq_right_29)
+let needsIntegerWidening = fun target source -> (let __string_eq_left_29 = TyType.getSemanticKey (Obj.magic target) () in let __string_eq_right_30 = "primitive:Float" in HxString.equals __string_eq_left_29 __string_eq_right_30) && (let __string_eq_left_31 = TyType.getSemanticKey (Obj.magic source) () in let __string_eq_right_32 = "primitive:Int" in HxString.equals __string_eq_left_31 __string_eq_right_32)
 
 let scalarRepresentation = fun hx_type casts -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-  ignore (if casts == Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) then let __assign_47 = Obj.magic hx_type in (
-    tempResult := __assign_47;
-    __assign_47
-  ) else let __assign_48 = Obj.magic (Backend_cpp_CppManagedCastPlan.representationType (Obj.magic casts) (Obj.magic hx_type)) in (
-    tempResult := __assign_48;
-    __assign_48
+  ignore (if casts == Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic hx_type) () == Obj.magic (HxRuntime.hx_null) then let __assign_50 = Obj.magic hx_type in (
+    tempResult := __assign_50;
+    __assign_50
+  ) else let __assign_51 = Obj.magic (Backend_cpp_CppManagedCastPlan.representationType (Obj.magic casts) (Obj.magic hx_type)) in (
+    tempResult := __assign_51;
+    __assign_51
   ));
   !tempResult
 )
 
 let needsScalarConversion = fun target source casts -> (try (
-  ignore (if TyType.getNullableInner (Obj.magic source) () == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_19 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic source) ())) () in let __string_eq_right_20 = TyType.getSemanticKey (Obj.magic target) () in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let stored = Obj.magic (scalarRepresentation (Obj.magic target) (Obj.magic casts)) in (let __string_eq_left_21 = TyType.getSemanticKey (Obj.magic stored) () in let __string_eq_right_22 = "primitive:Int" in HxString.equals __string_eq_left_21 __string_eq_right_22) || (let __string_eq_left_23 = TyType.getSemanticKey (Obj.magic stored) () in let __string_eq_right_24 = "primitive:Bool" in HxString.equals __string_eq_left_23 __string_eq_right_24)
+  ignore (if TyType.getNullableInner (Obj.magic source) () == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_22 = TyType.getSemanticKey (Obj.magic (TyType.getNullableInner (Obj.magic source) ())) () in let __string_eq_right_23 = TyType.getSemanticKey (Obj.magic target) () in not (HxString.equals __string_eq_left_22 __string_eq_right_23)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let stored = Obj.magic (scalarRepresentation (Obj.magic target) (Obj.magic casts)) in (let __string_eq_left_24 = TyType.getSemanticKey (Obj.magic stored) () in let __string_eq_right_25 = "primitive:Int" in HxString.equals __string_eq_left_24 __string_eq_right_25) || (let __string_eq_left_26 = TyType.getSemanticKey (Obj.magic stored) () in let __string_eq_right_27 = "primitive:Bool" in HxString.equals __string_eq_left_26 __string_eq_right_27)
 ) with
-  | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : bool) : bool)
+  | HxRuntime.Hx_return __ret_28 -> (Obj.obj __ret_28 : bool) : bool)
 
 let needsConversion = fun target source casts -> needsScalarConversion (Obj.magic target) (Obj.magic source) (Obj.magic casts) || needsIntegerWidening (Obj.magic target) (Obj.magic source) || Backend_cpp_CppManagedNumericErasure.selects (Obj.magic target) (Obj.magic source) (Obj.magic casts)
 
@@ -70,32 +70,32 @@ let supports = fun target source casts -> accepts (Obj.magic target) (Obj.magic 
 let conditionalStorage = fun left right -> (try (
   ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic left));
   ignore (Backend_cpp_CppManagedClosureAbi.assertComplete (Obj.magic right));
-  ignore (if let __string_eq_left_30 = TyType.getSemanticKey (Obj.magic left) () in let __string_eq_right_31 = TyType.getSemanticKey (Obj.magic right) () in HxString.equals __string_eq_left_30 __string_eq_right_31 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr left)) else ());
+  ignore (if let __string_eq_left_33 = TyType.getSemanticKey (Obj.magic left) () in let __string_eq_right_34 = TyType.getSemanticKey (Obj.magic right) () in HxString.equals __string_eq_left_33 __string_eq_right_34 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr left)) else ());
   ignore (if needsScalarConversion (Obj.magic left) (Obj.magic right) (Obj.magic (HxRuntime.hx_null)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr right)) else ());
   ignore (if needsScalarConversion (Obj.magic right) (Obj.magic left) (Obj.magic (HxRuntime.hx_null)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr left)) else ());
   HxType.hx_throw_typed_rtti (Obj.repr "managed conditional requires matching branch storage types") ["Dynamic"]
 ) with
-  | HxRuntime.Hx_return __ret_32 -> (Obj.obj __ret_32 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_35 -> (Obj.obj __ret_35 : TyType.t) : TyType.t)
 
 let convertRoot = fun target source root indent casts -> (try (
-  ignore (if needsIntegerWidening (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_33 = HxArray.create () in let __represented_array_element_0_34 = (((HxString.toStdString indent ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::floating(static_cast<double>(") ^ HxString.toStdString root) ^ ".get().asInteger())));" in (
-    ignore (HxArray.push __represented_array_33 __represented_array_element_0_34);
-    __represented_array_33
+  ignore (if needsIntegerWidening (Obj.magic target) (Obj.magic source) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_36 = HxArray.create () in let __represented_array_element_0_37 = (((HxString.toStdString indent ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::floating(static_cast<double>(") ^ HxString.toStdString root) ^ ".get().asInteger())));" in (
+    ignore (HxArray.push __represented_array_36 __represented_array_element_0_37);
+    __represented_array_36
   )))) else ());
   ignore (if Backend_cpp_CppManagedNumericErasure.selects (Obj.magic target) (Obj.magic source) (Obj.magic casts) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Backend_cpp_CppManagedNumericErasure.render (root : string) (indent : string)))) else ());
-  ignore (if not (needsScalarConversion (Obj.magic target) (Obj.magic source) (Obj.magic casts)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_35 = HxArray.create () in __represented_array_35))) else ());
+  ignore (if not (needsScalarConversion (Obj.magic target) (Obj.magic source) (Obj.magic casts)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __represented_array_38 = HxArray.create () in __represented_array_38))) else ());
   let storedTarget = Obj.magic (scalarRepresentation (Obj.magic target) (Obj.magic casts)) in let storedSource = Obj.magic (TyType.nullable (Obj.magic storedTarget) (Obj.magic (HxRuntime.hx_null))) in let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if let __string_eq_left_36 = TyType.getSemanticKey (Obj.magic storedTarget) () in let __string_eq_right_37 = "primitive:Int" in HxString.equals __string_eq_left_36 __string_eq_right_37 then let __assign_38 = let __string_part_39 = "integer(" in let __string_part_40 = HxString.toStdString (Backend_cpp_CppManagedInteger.numericValue (Obj.magic storedSource) (HxString.toStdString root ^ ".get()" : string)) in __string_part_39 ^ __string_part_40 in (
-      tempString := __assign_38;
-      __assign_38
-    ) else let __assign_41 = let __string_part_42 = "boolean(" in let __string_part_43 = HxString.toStdString (Backend_cpp_CppManagedBoolean.conditionValue (Obj.magic storedSource) (HxString.toStdString root ^ ".get()" : string)) in __string_part_42 ^ __string_part_43 in (
+    ignore (if let __string_eq_left_39 = TyType.getSemanticKey (Obj.magic storedTarget) () in let __string_eq_right_40 = "primitive:Int" in HxString.equals __string_eq_left_39 __string_eq_right_40 then let __assign_41 = let __string_part_42 = "integer(" in let __string_part_43 = HxString.toStdString (Backend_cpp_CppManagedInteger.numericValue (Obj.magic storedSource) (HxString.toStdString root ^ ".get()" : string)) in __string_part_42 ^ __string_part_43 in (
       tempString := __assign_41;
       __assign_41
+    ) else let __assign_44 = let __string_part_45 = "boolean(" in let __string_part_46 = HxString.toStdString (Backend_cpp_CppManagedBoolean.conditionValue (Obj.magic storedSource) (HxString.toStdString root ^ ".get()" : string)) in __string_part_45 ^ __string_part_46 in (
+      tempString := __assign_44;
+      __assign_44
     ));
-    let expression = !tempString in let __represented_array_44 = HxArray.create () in let __represented_array_element_0_45 = (((HxString.toStdString indent ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::") ^ HxString.toStdString expression) ^ "));" in (
-      ignore (HxArray.push __represented_array_44 __represented_array_element_0_45);
-      __represented_array_44
+    let expression = !tempString in let __represented_array_47 = HxArray.create () in let __represented_array_element_0_48 = (((HxString.toStdString indent ^ HxString.toStdString root) ^ ".set(hxhx::managed::Value::") ^ HxString.toStdString expression) ^ "));" in (
+      ignore (HxArray.push __represented_array_47 __represented_array_element_0_48);
+      __represented_array_47
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_46 -> (Obj.obj __ret_46 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_49 -> (Obj.obj __ret_49 : string HxArray.t) : string HxArray.t)

@@ -160,7 +160,36 @@ class M14MacroSyntaxRoundTripTest {
 		}
 	}
 
+	/** A generated module can pass syntax from another file to a later macro call. */
+	static function definedArgumentPosition():Void {
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions("Generator.hx"));
+		final outer:Position = {file: "Input.hx", min: 42, max: 49};
+		final inner:Position = {file: "Input.hx", min: 43, max: 48};
+		final argument = importer.result({expr: EParenthesis({expr: EConst(CIdent("value")), pos: inner}), pos: outer});
+		final positions = new MacroSyntaxPositions("<defined>/Generated.hx");
+		final exporter = new MacroSyntaxExport(positions);
+		final exported = exporter.argument(argument, 0);
+		require(exported.pos.file == outer.file && exported.pos.min == outer.min && exported.pos.max == outer.max,
+			"generated argument lost the parentheses' source range: " + Std.string(exported.pos));
+		switch exported.expr {
+			case EParenthesis(value):
+				require(value.pos.file == inner.file && value.pos.min == inner.min && value.pos.max == inner.max, "inner argument range changed");
+			case _:
+				throw "generated argument lost its parentheses";
+		}
+		final second:Position = {file: "Other.hx", min: outer.min, max: outer.max};
+		final block = exporter.argument(importer.result({expr: EBlock([]), pos: second}), 1);
+		final returned = new MacroSyntaxImport(positions).result(block);
+		final again = new MacroSyntaxExport(new MacroSyntaxPositions("Caller.hx")).argument(returned, 0);
+		require(again.pos.file == second.file && again.pos.min == second.min && again.pos.max == second.max,
+			"equal offsets in a different source file restored the first argument's position");
+		final unknown:Position = {file: "?", min: -1, max: -1};
+		requireFailure("unpositioned generated block", "macro syntax export:", "no recorded source position",
+			() -> exporter.argument(importer.result({expr: EBlock([]), pos: unknown}), 2));
+	}
+
 	static function positionsAndRejections():Void {
+		definedArgumentPosition();
 		final positions = new MacroSyntaxPositions("Main.hx");
 		requireFailure("argument without a position", "macro syntax export:", "no recorded source position",
 			() -> new MacroSyntaxExport(positions).argument(EIdent("value"), 0));
@@ -673,13 +702,44 @@ class M14MacroSyntaxRoundTripTest {
 			"extractorText must escape '/' inside CRegexp");
 		requireFailure("unrepresentable trailing backslash regex", "macro syntax import:", "unescaped backslash",
 			() -> importSingleExtractor(mk(EBinop(OpArrow, mk(EConst(CRegexp("a\\", "i"))), mk(EConst(CInt("0", null)))))));
+		// Block expressions inside switch extractors round-trip, keeping semicolons after unbraced control statements.
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow, mk(EParenthesis(mk(EBlock([
+			mk(EWhile(mk(EConst(CIdent("cond"))), mk(EBlock([])), true)),
+			mk(EBinop(OpAssign, mk(EConst(CIdent("v1"))), mk(EConst(CIdent("_")))))
+		])))),
+			mk(EConst(CIdent("v3"))))))) == Std.string(HxSwitchPattern.PExtractor("({ while (cond) {} v1 = _; })",
+				PBind("v3"))), "extractorText must preserve block and while expressions");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow, mk(EParenthesis(mk(EBlock([
+			mk(EWhile(mk(EConst(CIdent("cond"))), mk(EUnop(OpIncrement, true, mk(EConst(CIdent("i"))))), true)),
+			mk(EIf(mk(EConst(CIdent("c"))), mk(EConst(CIdent("a"))), null)),
+			mk(EBinop(OpAssign, mk(EConst(CIdent("v1"))), mk(EConst(CIdent("_")))))
+		])))),
+			mk(EConst(CIdent("v3"))))))) == Std.string(HxSwitchPattern.PExtractor("({ while (cond) i++; if (c) a; v1 = _; })", PBind("v3"))),
+			"extractorText must terminate unbraced control statements inside blocks with `;`");
+		require(Std.string(importSingleExtractor(mk(EBinop(OpArrow,
+			mk(EBinop(OpAdd, mk(EIf(mk(EConst(CIdent("c"))), mk(EConst(CIdent("a"))), mk(EConst(CIdent("b"))))), mk(EConst(CInt("1", null))))),
+			mk(EConst(CIdent("v3"))))))) == Std.string(HxSwitchPattern.PExtractor("(if (c) a else b) + 1", PBind("v3"))),
+			"extractorText must parenthesize low-precedence control expressions inside binary ops");
+		// Catchless `ETry` and lowercase enum constructor call patterns import cleanly.
+		switch importer.result(mk(ETry(mk(EConst(CInt("1", null))), []))) {
+			case ESourceTry(catches, bodies, _):
+				require(catches.length == 0 && bodies.length == 1, "catchless ETry must preserve empty catch list and body");
+			case other:
+				throw "expected ESourceTry for catchless try, got " + Std.string(other);
+		}
+		require(Std.string(importSingleExtractor(mk(ECall(mk(EConst(CIdent("node"))),
+			[mk(EConst(CIdent("v"))), mk(EConst(CIdent("_")))])))) == Std.string(HxSwitchPattern.PEnumExtract("node", [PBind("v"), PWildcard], true)),
+			"lowercase enum call pattern must import as PEnumExtract");
 		// Unprintable extractor expression fails closed on import.
 		requireFailure("unprintable extractor expression", "macro syntax import:", "extractor pattern expression", () -> importer.result({
 			expr: ESwitch({expr: EConst(CIdent("x")), pos: pos}, [
 				{
 					values: [
 						{
-							expr: EBinop(OpArrow, {expr: EBlock([]), pos: pos}, {expr: EConst(CInt("0", null)), pos: pos}),
+							expr: EBinop(OpArrow, {
+								expr: EMeta({name: ":m", params: [], pos: pos}, {expr: EConst(CIdent("a")), pos: pos}),
+								pos: pos
+							}, {expr: EConst(CInt("0", null)), pos: pos}),
 							pos: pos
 						}
 					],
@@ -691,8 +751,27 @@ class M14MacroSyntaxRoundTripTest {
 		}));
 	}
 
+	static function localVariableMetadata():Void {
+		final printer = new haxe.macro.Printer();
+		final pos:Position = {file: "LocalVarMeta.hx", min: 0, max: 0};
+		for (snippet in [
+			"var @:tag(arg) item:Item = init",
+			"function helper() {\n\tstatic final @Mark first = 1, second = 2;\n\tstatic var third, fourth;\n\tfinal fifth = 2;\n\tvar sixth;\n}"
+		]) {
+			final parsed = HxParser.parseExprText(snippet);
+			final positions = new MacroSyntaxPositions("LocalVarMeta.hx");
+			final exported = new MacroSyntaxExport(positions, null, false, true).quotation(parsed, pos);
+			final printed = printer.printExpr(exported);
+			require(printed == snippet, "local variable metadata print mismatch:\n  expected: " + snippet + "\n  got:      " + printed);
+			final imported = new MacroSyntaxImport(positions).result(exported);
+			final reExported = new MacroSyntaxExport(positions, null, false, true).quotation(imported, pos);
+			require(printer.printExpr(reExported) == snippet, "local variable metadata import round-trip mismatch for: " + snippet);
+		}
+	}
+
 	static function main():Void {
 		expressionMetadata();
+		localVariableMetadata();
 		comprehensionsAndExtractors();
 		markupLiterals();
 		anonymousMethodFields();

@@ -14,9 +14,11 @@ class TyControlScope {
 	final sourceRevision:String;
 	final targets:Array<TyControlTarget>;
 	final active:Array<TyControlTarget>;
+	var baseDepth:Int;
 	var replay:Bool;
 	var cursor:Int;
 	final returnStates:Array<TyFunctionReturnState>;
+	final baseReturnStates:Array<TyFunctionReturnState>;
 
 	public function new(ownerIdentity:String, sourceRevision:String, rootKind:TyControlTargetKind = Function) {
 		if (rootKind == Loop)
@@ -33,9 +35,11 @@ class TyControlScope {
 			})
 		];
 		this.active = [targets[0]];
+		this.baseDepth = 1;
 		this.replay = false;
 		this.cursor = 1;
 		this.returnStates = [];
+		this.baseReturnStates = [];
 	}
 
 	/** Internal copies preserve immutable target objects and isolate each mutable traversal. */
@@ -45,13 +49,62 @@ class TyControlScope {
 		for (target in source.targets)
 			result.targets.push(target);
 		result.active.resize(0);
-		for (target in (reset ? [source.targets[0]] : source.active))
-			result.active.push(target);
-		result.cursor = reset ? 1 : source.cursor;
+		if (reset) {
+			for (index in 0...source.baseDepth)
+				result.active.push(source.targets[index]);
+		} else {
+			for (target in source.active)
+				result.active.push(target);
+		}
+		result.baseDepth = source.baseDepth;
+		result.cursor = reset ? source.baseDepth : source.cursor;
 		result.replay = replay;
-		if (!reset)
+		for (state in source.baseReturnStates)
+			result.baseReturnStates.push(new TyFunctionReturnState(state.target, state.expected));
+		if (reset) {
+			for (state in source.baseReturnStates)
+				result.returnStates.push(new TyFunctionReturnState(state.target, state.expected));
+		} else {
 			for (state in source.returnStates)
 				result.returnStates.push(state.copy());
+		}
+		return result;
+	}
+
+	/**
+		Derive a fresh control scope for standalone expression typing/replay (such as `Context.typeExpr`
+		at a macro call site) that preserves the currently active enclosing function/loop control stack
+		and active return states without retaining targets from sibling prefix statements.
+	**/
+	public function forStandaloneReplay(newSourceRevision:String):TyControlScope {
+		final result = new TyControlScope(ownerIdentity, newSourceRevision, active[0].getKind());
+		result.targets.resize(0);
+		result.active.resize(0);
+		for (index in 0...active.length) {
+			final cloned = new TyControlTarget({
+				ownerIdentity: ownerIdentity,
+				sourceRevision: newSourceRevision,
+				ordinal: index,
+				kind: active[index].getKind(),
+				sourceIdentity: index == 0 ? "root" : "enclosing:" + index,
+				parent: index == 0 ? null : result.targets[index - 1]
+			});
+			result.targets.push(cloned);
+			result.active.push(cloned);
+		}
+		result.baseDepth = result.targets.length;
+		result.cursor = result.targets.length;
+		for (state in returnStates) {
+			var matched = -1;
+			for (index in 0...active.length)
+				if (active[index] == state.target)
+					matched = index;
+			if (matched >= 0) {
+				final target = result.targets[matched];
+				result.baseReturnStates.push(new TyFunctionReturnState(target, state.expected));
+				result.returnStates.push(new TyFunctionReturnState(target, state.expected));
+			}
+		}
 		return result;
 	}
 
@@ -156,7 +209,7 @@ class TyControlScope {
 	}
 
 	public function exit(target:TyControlTarget):Void {
-		if (active.length <= 1 || active[active.length - 1] != target)
+		if (active.length <= baseDepth || active[active.length - 1] != target)
 			throw "control scope exit does not match its active target";
 		active.pop();
 	}
@@ -186,7 +239,7 @@ class TyControlScope {
 	}
 
 	public function assertReplayComplete():Void {
-		if (!replay || cursor != targets.length || active.length != 1 || returnStates.length != 0)
+		if (!replay || cursor != targets.length || active.length != baseDepth || returnStates.length != baseReturnStates.length)
 			throw "control target replay did not consume the exact source traversal";
 	}
 }

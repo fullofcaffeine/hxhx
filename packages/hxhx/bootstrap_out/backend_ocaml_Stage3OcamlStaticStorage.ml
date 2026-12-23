@@ -90,7 +90,7 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -156,7 +156,7 @@ let storedRead = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBac
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -283,7 +283,7 @@ let operandFor = fun hx_type op value -> (try (
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -421,7 +421,7 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -487,7 +487,7 @@ let split = fun self (e : HxExpr.hxexpr) (field : HxExpr.hxexpr -> TypedBackendF
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42

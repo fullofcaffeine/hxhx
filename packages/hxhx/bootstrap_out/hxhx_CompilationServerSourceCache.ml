@@ -92,18 +92,18 @@ let quarantineParsed = fun self (key : string) -> ignore (ignore (try ignore (le
   | HxRuntime.Hx_return_void -> ()))
 
 let entryCount = fun self () -> let count = ref 0 in let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let _hx = tempIterator in (
-  ignore (while let __iterator_receiver_87 = _hx in HxIterator.hasNext __iterator_receiver_87 do ignore ((
-    ignore (let __iterator_receiver_88 = _hx in HxIterator.next __iterator_receiver_88);
+  ignore (while let __iterator_receiver_94 = _hx in HxIterator.hasNext __iterator_receiver_94 do ignore ((
+    ignore (let __iterator_receiver_95 = _hx in HxIterator.next __iterator_receiver_95);
     count := HxInt.add (!count) 1
   )) done);
   let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in let tempIterator1 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let _hx = tempIterator1 in (
-    ignore (while let __iterator_receiver_89 = _hx in HxIterator.hasNext __iterator_receiver_89 do ignore ((
-      ignore (let __iterator_receiver_90 = _hx in HxIterator.next __iterator_receiver_90);
+    ignore (while let __iterator_receiver_96 = _hx in HxIterator.hasNext __iterator_receiver_96 do ignore ((
+      ignore (let __iterator_receiver_97 = _hx in HxIterator.next __iterator_receiver_97);
       count := HxInt.add (!count) 1
     )) done);
     let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in let tempIterator2 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let _hx = tempIterator2 in (
-      ignore (while let __iterator_receiver_91 = _hx in HxIterator.hasNext __iterator_receiver_91 do ignore ((
-        ignore (let __iterator_receiver_92 = _hx in HxIterator.next __iterator_receiver_92);
+      ignore (while let __iterator_receiver_98 = _hx in HxIterator.hasNext __iterator_receiver_98 do ignore ((
+        ignore (let __iterator_receiver_99 = _hx in HxIterator.next __iterator_receiver_99);
         count := HxInt.add (!count) 1
       )) done);
       !count
@@ -111,14 +111,14 @@ let entryCount = fun self () -> let count = ref 0 in let _this = Obj.magic ((Obj
   )
 )
 
-let updateReportState = fun self (report : CompilerSourceProviderReport.t) (requestEvictions : int) -> ignore (ignore (CompilerSourceProviderReport.setRetainedState (Obj.magic report) (entryCount (Obj.magic self) ()) ((Obj.magic self : t).retainedBytesEstimate) requestEvictions))
+let updateReportState = fun self (report : CompilerSourceProviderReport.t) (requestEvictions : int) -> ignore (ignore (let __call_arg_0_90 = Obj.magic report in let __call_arg_1_91 = entryCount (Obj.magic self) () in let __call_arg_2_92 = (Obj.magic self : t).retainedBytesEstimate in let __call_arg_3_93 = requestEvictions in CompilerSourceProviderReport.setRetainedState __call_arg_0_90 __call_arg_1_91 __call_arg_2_92 __call_arg_3_93))
 
 let snapshotReportState = fun self (report : CompilerSourceProviderReport.t) -> ignore (ignore (updateReportState (Obj.magic self) (Obj.magic report) 0))
 
 let touch = fun self (key : string) -> ignore (ignore ((
-  ignore (let __place_receiver_93 = self in let __place_old_94 = (__place_receiver_93 : t).accessTick in let __place_rhs_95 = 1 in let __place_new_96 = HxInt.add __place_old_94 __place_rhs_95 in (
-    (__place_receiver_93 : t).accessTick <- __place_new_96;
-    __place_new_96
+  ignore (let __place_receiver_100 = self in let __place_old_101 = (__place_receiver_100 : t).accessTick in let __place_rhs_102 = 1 in let __place_new_103 = HxInt.add __place_old_101 __place_rhs_102 in (
+    (__place_receiver_100 : t).accessTick <- __place_new_103;
+    __place_new_103
   ));
   let _this = Obj.magic ((Obj.magic self : t).accessTicks) in let value = (Obj.magic self : t).accessTick in HxMap.set_string (Obj.magic _this) (key : string) value
 )))
@@ -139,89 +139,89 @@ let findResolution = fun self (key : string) -> let _this = Obj.magic ((Obj.magi
 )
 
 let compareAccessKeys = fun self (left : string) (right : string) -> (try let _this = Obj.magic ((Obj.magic self : t).accessTicks) in let tempMaybeNumber = HxMap.get_string (Obj.magic _this) (left : string) in let leftTick = tempMaybeNumber in let _this = Obj.magic ((Obj.magic self : t).accessTicks) in let tempMaybeNumber1 = HxMap.get_string (Obj.magic _this) (right : string) in let rightTick = tempMaybeNumber1 in let tempMaybeNumber2 = ref (HxRuntime.hx_null : Obj.t) in (
-  ignore (if leftTick == HxRuntime.hx_null then let __assign_107 = Obj.repr 0 in (
-    tempMaybeNumber2 := __assign_107;
-    __assign_107
-  ) else let __assign_108 = leftTick in (
-    tempMaybeNumber2 := __assign_108;
-    __assign_108
+  ignore (if leftTick == HxRuntime.hx_null then let __assign_114 = Obj.repr 0 in (
+    tempMaybeNumber2 := __assign_114;
+    __assign_114
+  ) else let __assign_115 = leftTick in (
+    tempMaybeNumber2 := __assign_115;
+    __assign_115
   ));
   let leftValue = !tempMaybeNumber2 in let tempMaybeNumber3 = ref (HxRuntime.hx_null : Obj.t) in (
-    ignore (if rightTick == HxRuntime.hx_null then let __assign_109 = Obj.repr 0 in (
-      tempMaybeNumber3 := __assign_109;
-      __assign_109
-    ) else let __assign_110 = rightTick in (
-      tempMaybeNumber3 := __assign_110;
-      __assign_110
+    ignore (if rightTick == HxRuntime.hx_null then let __assign_116 = Obj.repr 0 in (
+      tempMaybeNumber3 := __assign_116;
+      __assign_116
+    ) else let __assign_117 = rightTick in (
+      tempMaybeNumber3 := __assign_117;
+      __assign_117
     ));
     let rightValue = !tempMaybeNumber3 in (
-      ignore (if let __nullable_111 = leftValue in let __nullable_112 = rightValue in if __nullable_111 == HxRuntime.hx_null || __nullable_112 == HxRuntime.hx_null then false else Obj.obj __nullable_111 < Obj.obj __nullable_112 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ());
-      ignore (if let __nullable_113 = leftValue in let __nullable_114 = rightValue in if __nullable_113 == HxRuntime.hx_null || __nullable_114 == HxRuntime.hx_null then false else Obj.obj __nullable_113 > Obj.obj __nullable_114 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1)) else ());
+      ignore (if let __nullable_118 = leftValue in let __nullable_119 = rightValue in if __nullable_118 == HxRuntime.hx_null || __nullable_119 == HxRuntime.hx_null then false else Obj.obj __nullable_118 < Obj.obj __nullable_119 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (-1))) else ());
+      ignore (if let __nullable_120 = leftValue in let __nullable_121 = rightValue in if __nullable_120 == HxRuntime.hx_null || __nullable_121 == HxRuntime.hx_null then false else Obj.obj __nullable_120 > Obj.obj __nullable_121 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 1)) else ());
       let tempResult = ref (0 : int) in (
-        ignore (if left < right then let __assign_115 = -1 in (
-          tempResult := __assign_115;
-          __assign_115
-        ) else if left > right then let __assign_116 = 1 in (
-          tempResult := __assign_116;
-          __assign_116
-        ) else let __assign_117 = 0 in (
-          tempResult := __assign_117;
-          __assign_117
+        ignore (if left < right then let __assign_122 = -1 in (
+          tempResult := __assign_122;
+          __assign_122
+        ) else if left > right then let __assign_123 = 1 in (
+          tempResult := __assign_123;
+          __assign_123
+        ) else let __assign_124 = 0 in (
+          tempResult := __assign_124;
+          __assign_124
         ));
         !tempResult
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_118 -> (Obj.obj __ret_118 : int) : int)
+  | HxRuntime.Hx_return __ret_125 -> (Obj.obj __ret_125 : int) : int)
 
 let evict = fun self (key : string) -> ignore (ignore (let _this = Obj.magic ((Obj.magic self : t).accessTicks) in (
   ignore (HxMap.remove_string (Obj.magic _this) (key : string));
-  ignore (if let __call_arg_0_119 = key in let __call_arg_1_120 = "source:" in StringTools.startsWith __call_arg_0_119 __call_arg_1_120 then ignore (let entryKey = (let __string_receiver_121 = key in let __string_argument_0_122 = let __string_receiver_123 = "source:" in HxString.length __string_receiver_123 in HxString.substr __string_receiver_121 __string_argument_0_122 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in let tempMaybeCompilationServerCachedSource = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedSource in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in (
+  ignore (if let __call_arg_0_126 = key in let __call_arg_1_127 = "source:" in StringTools.startsWith __call_arg_0_126 __call_arg_1_127 then ignore (let entryKey = (let __string_receiver_128 = key in let __string_argument_0_129 = let __string_receiver_130 = "source:" in HxString.length __string_receiver_130 in HxString.substr __string_receiver_128 __string_argument_0_129 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in let tempMaybeCompilationServerCachedSource = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedSource in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).sourceEntries) in (
     ignore (HxMap.remove_string (Obj.magic _this) (entryKey : string));
     let _this = Obj.magic ((Obj.magic self : t).latestSourceRevisionByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).logicalPath : string) in let tempLeft = (HxMap.get_string (Obj.magic _this) (key2 : string) : string) in (
-      ignore (if let __string_eq_left_124 = tempLeft in let __string_eq_right_125 = (Obj.magic entry : Hxhx_CompilationServerCachedSource.t).contentRevision in HxString.equals __string_eq_left_124 __string_eq_right_125 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestSourceRevisionByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).logicalPath : string) in HxMap.remove_string (Obj.magic _this) (key2 : string)) else ());
-      let __recv_126 = self in let __recv_typed_127 = (Obj.magic __recv_126 : t) in __recv_typed_127.retainedBytesEstimate <- HxInt.sub (__recv_typed_127.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).retainedBytesEstimate)
+      ignore (if let __string_eq_left_131 = tempLeft in let __string_eq_right_132 = (Obj.magic entry : Hxhx_CompilationServerCachedSource.t).contentRevision in HxString.equals __string_eq_left_131 __string_eq_right_132 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestSourceRevisionByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).logicalPath : string) in HxMap.remove_string (Obj.magic _this) (key2 : string)) else ());
+      let __recv_133 = self in let __recv_typed_134 = (Obj.magic __recv_133 : t) in __recv_typed_134.retainedBytesEstimate <- HxInt.sub (__recv_typed_134.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedSource.t).retainedBytesEstimate)
     )
-  )) else ()) else ignore (if let __call_arg_0_128 = key in let __call_arg_1_129 = "parser:" in StringTools.startsWith __call_arg_0_128 __call_arg_1_129 then ignore (let entryKey = (let __string_receiver_130 = key in let __string_argument_0_131 = let __string_receiver_132 = "parser:" in HxString.length __string_receiver_132 in HxString.substr __string_receiver_130 __string_argument_0_131 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in let tempMaybeCompilationServerCachedParse = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedParse in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in (
+  )) else ()) else ignore (if let __call_arg_0_135 = key in let __call_arg_1_136 = "parser:" in StringTools.startsWith __call_arg_0_135 __call_arg_1_136 then ignore (let entryKey = (let __string_receiver_137 = key in let __string_argument_0_138 = let __string_receiver_139 = "parser:" in HxString.length __string_receiver_139 in HxString.substr __string_receiver_137 __string_argument_0_138 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in let tempMaybeCompilationServerCachedParse = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedParse in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).parsedEntries) in (
     ignore (HxMap.remove_string (Obj.magic _this) (entryKey : string));
     let _this = Obj.magic ((Obj.magic self : t).latestParserInputByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).logicalPath : string) in let tempLeft1 = (HxMap.get_string (Obj.magic _this) (key2 : string) : string) in (
-      ignore (if let __string_eq_left_133 = tempLeft1 in let __string_eq_right_134 = (Obj.magic entry : Hxhx_CompilationServerCachedParse.t).inputRevision in HxString.equals __string_eq_left_133 __string_eq_right_134 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestParserInputByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).logicalPath : string) in HxMap.remove_string (Obj.magic _this) (key2 : string)) else ());
-      let __recv_135 = self in let __recv_typed_136 = (Obj.magic __recv_135 : t) in __recv_typed_136.retainedBytesEstimate <- HxInt.sub (__recv_typed_136.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).retainedBytesEstimate)
+      ignore (if let __string_eq_left_140 = tempLeft1 in let __string_eq_right_141 = (Obj.magic entry : Hxhx_CompilationServerCachedParse.t).inputRevision in HxString.equals __string_eq_left_140 __string_eq_right_141 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestParserInputByPath) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).logicalPath : string) in HxMap.remove_string (Obj.magic _this) (key2 : string)) else ());
+      let __recv_142 = self in let __recv_typed_143 = (Obj.magic __recv_142 : t) in __recv_typed_143.retainedBytesEstimate <- HxInt.sub (__recv_typed_143.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedParse.t).retainedBytesEstimate)
     )
-  )) else ()) else ignore (if let __call_arg_0_137 = key in let __call_arg_1_138 = "resolution:" in StringTools.startsWith __call_arg_0_137 __call_arg_1_138 then ignore (let entryKey = (let __string_receiver_139 = key in let __string_argument_0_140 = let __string_receiver_141 = "resolution:" in HxString.length __string_receiver_141 in HxString.substr __string_receiver_139 __string_argument_0_140 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in let tempMaybeCompilationServerCachedResolution = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedResolution in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in (
+  )) else ()) else ignore (if let __call_arg_0_144 = key in let __call_arg_1_145 = "resolution:" in StringTools.startsWith __call_arg_0_144 __call_arg_1_145 then ignore (let entryKey = (let __string_receiver_146 = key in let __string_argument_0_147 = let __string_receiver_148 = "resolution:" in HxString.length __string_receiver_148 in HxString.substr __string_receiver_146 __string_argument_0_147 (-1) : string) in let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in let tempMaybeCompilationServerCachedResolution = Obj.magic (HxMap.get_string (Obj.magic _this) (entryKey : string)) in let entry = Obj.magic tempMaybeCompilationServerCachedResolution in if entry != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).resolutionEntries) in (
     ignore (HxMap.remove_string (Obj.magic _this) (entryKey : string));
     let _this = Obj.magic ((Obj.magic self : t).latestResolutionKeyByLookup) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in let tempLeft2 = (HxMap.get_string (Obj.magic _this) (key2 : string) : string) in (
-      ignore (if let __string_eq_left_142 = tempLeft2 in let __string_eq_right_143 = (Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).key in HxString.equals __string_eq_left_142 __string_eq_right_143 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestResolutionKeyByLookup) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in (
+      ignore (if let __string_eq_left_149 = tempLeft2 in let __string_eq_right_150 = (Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).key in HxString.equals __string_eq_left_149 __string_eq_right_150 then ignore (let _this = Obj.magic ((Obj.magic self : t).latestResolutionKeyByLookup) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in (
         ignore (HxMap.remove_string (Obj.magic _this) (key2 : string));
         let _this = Obj.magic ((Obj.magic self : t).latestResolutionPathByLookup) in let key2 = ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).lookupIdentity : string) in HxMap.remove_string (Obj.magic _this) (key2 : string)
       )) else ());
-      let __recv_144 = self in let __recv_typed_145 = (Obj.magic __recv_144 : t) in __recv_typed_145.retainedBytesEstimate <- HxInt.sub (__recv_typed_145.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).retainedBytesEstimate)
+      let __recv_151 = self in let __recv_typed_152 = (Obj.magic __recv_151 : t) in __recv_typed_152.retainedBytesEstimate <- HxInt.sub (__recv_typed_152.retainedBytesEstimate) ((Obj.magic entry : Hxhx_CompilationServerCachedResolution.t).retainedBytesEstimate)
     )
   )) else ()) else ())));
-  ignore (if (Obj.magic self : t).retainedBytesEstimate < 0 then ignore (let __place_receiver_146 = self in let __place_rhs_147 = 0 in (
-    (__place_receiver_146 : t).retainedBytesEstimate <- __place_rhs_147;
-    __place_rhs_147
+  ignore (if (Obj.magic self : t).retainedBytesEstimate < 0 then ignore (let __place_receiver_153 = self in let __place_rhs_154 = 0 in (
+    (__place_receiver_153 : t).retainedBytesEstimate <- __place_rhs_154;
+    __place_rhs_154
   )) else ());
-  let __place_receiver_148 = self in let __place_old_149 = (__place_receiver_148 : t).totalEvictions in let __place_rhs_150 = 1 in let __place_new_151 = HxInt.add __place_old_149 __place_rhs_150 in (
-    (__place_receiver_148 : t).totalEvictions <- __place_new_151;
-    __place_new_151
+  let __place_receiver_155 = self in let __place_old_156 = (__place_receiver_155 : t).totalEvictions in let __place_rhs_157 = 1 in let __place_new_158 = HxInt.add __place_old_156 __place_rhs_157 in (
+    (__place_receiver_155 : t).totalEvictions <- __place_new_158;
+    __place_new_158
   )
 )))
 
 let evictToBudget = fun self () -> ignore (ignore (try ignore ((
   ignore (if (Obj.magic self : t).retainedBytesEstimate <= (Obj.magic self : t).maxBytes then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let candidates = Obj.magic (HxArray.create ()) in let _this = Obj.magic ((Obj.magic self : t).accessTicks) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let key = tempIterator in (
-    ignore (while let __iterator_receiver_97 = key in HxIterator.hasNext __iterator_receiver_97 do ignore (let key2 = (let __iterator_receiver_98 = key in HxIterator.next __iterator_receiver_98 : string) in let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).accessTicks) in (
-      ignore (let __assign_99 = HxMap.get_string (Obj.magic _this) (key2 : string) in (
-        tempMaybeNumber := __assign_99;
-        __assign_99
+    ignore (while let __iterator_receiver_104 = key in HxIterator.hasNext __iterator_receiver_104 do ignore (let key2 = (let __iterator_receiver_105 = key in HxIterator.next __iterator_receiver_105 : string) in let tempMaybeNumber = ref (HxRuntime.hx_null : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).accessTicks) in (
+      ignore (let __assign_106 = HxMap.get_string (Obj.magic _this) (key2 : string) in (
+        tempMaybeNumber := __assign_106;
+        __assign_106
       ));
-      let tick = !tempMaybeNumber in if tick != HxRuntime.hx_null then ignore (let __array_receiver_100 = Obj.magic candidates in let __array_arg_0_101 = (key2 : string) in HxArray.push __array_receiver_100 __array_arg_0_101) else ()
+      let tick = !tempMaybeNumber in if tick != HxRuntime.hx_null then ignore (let __array_receiver_107 = Obj.magic candidates in let __array_arg_0_108 = (key2 : string) in HxArray.push __array_receiver_107 __array_arg_0_108) else ()
     )) done);
-    ignore (let __array_receiver_102 = Obj.magic candidates in let __array_arg_0_103 = fun a0 a1 -> compareAccessKeys self a0 a1 in HxArray.sort __array_receiver_102 __array_arg_0_103);
+    ignore (let __array_receiver_109 = Obj.magic candidates in let __array_arg_0_110 = fun a0 a1 -> compareAccessKeys self a0 a1 in HxArray.sort __array_receiver_109 __array_arg_0_110);
     let index = ref 0 in while (Obj.magic self : t).retainedBytesEstimate > (Obj.magic self : t).maxBytes && !index < HxArray.length candidates do ignore ((
-      ignore (evict (Obj.magic self) (let __array_read_receiver_104 = candidates in let __array_read_index_105 = !index in HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105 : string));
+      ignore (evict (Obj.magic self) (let __array_read_receiver_111 = candidates in let __array_read_index_112 = !index in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112 : string));
       index := HxInt.add (!index) 1
     )) done
   )
@@ -229,12 +229,12 @@ let evictToBudget = fun self () -> ignore (ignore (try ignore ((
   | HxRuntime.Hx_return_void -> ()))
 
 let pathToken = fun (path : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if path == Obj.magic (HxRuntime.hx_null) then let __assign_152 = ("<missing>" : string) in (
-    tempResult := __assign_152;
-    __assign_152
-  ) else let __assign_153 = (path : string) in (
-    tempResult := __assign_153;
-    __assign_153
+  ignore (if path == Obj.magic (HxRuntime.hx_null) then let __assign_159 = ("<missing>" : string) in (
+    tempResult := __assign_159;
+    __assign_159
+  ) else let __assign_160 = (path : string) in (
+    tempResult := __assign_160;
+    __assign_160
   ));
   !tempResult
 ) : string)
@@ -346,7 +346,7 @@ let publish = fun self (sources : Hxhx_CompilationServerCachedSource.t HxArray.t
       )) with
         | HxRuntime.Hx_continue -> () done);
       ignore (evictToBudget (Obj.magic self) ());
-      updateReportState (Obj.magic self) (Obj.magic report) (HxInt.sub ((Obj.magic self : t).totalEvictions) evictionsBefore)
+      let __call_arg_0_87 = Obj.magic self in let __call_arg_1_88 = Obj.magic report in let __call_arg_2_89 = HxInt.sub ((Obj.magic self : t).totalEvictions) evictionsBefore in updateReportState __call_arg_0_87 __call_arg_1_88 __call_arg_2_89
     )
   )
 )))
@@ -355,30 +355,30 @@ let openRequest = fun self () -> let request = Obj.magic (Hxhx_CompilationServer
 
 let normalizedMaxBytes = fun (explicit : Obj.t) -> (try (
   ignore (if explicit != HxRuntime.hx_null then let tempResult = ref (0 : int) in (
-    ignore (if let __nullable_154 = explicit in let __nullable_155 = 1024 in if __nullable_154 == HxRuntime.hx_null then false else Obj.obj __nullable_154 < __nullable_155 then let __assign_156 = 1024 in (
-      tempResult := __assign_156;
-      __assign_156
-    ) else let __assign_157 = let __nullable_int_158 = explicit in if __nullable_int_158 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_158 in (
-      tempResult := __assign_157;
-      __assign_157
+    ignore (if let __nullable_161 = explicit in let __nullable_162 = 1024 in if __nullable_161 == HxRuntime.hx_null then false else Obj.obj __nullable_161 < __nullable_162 then let __assign_163 = 1024 in (
+      tempResult := __assign_163;
+      __assign_163
+    ) else let __assign_164 = let __nullable_int_165 = explicit in if __nullable_int_165 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_165 in (
+      tempResult := __assign_164;
+      __assign_164
     ));
     Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
   ) else ());
   let configured = (HxSys.getEnv ("HXHX_NATIVE_SERVER_SOURCE_CACHE_BYTES" : string) : string) in (
-    ignore (if configured == HxString.hx_null_string || (let __string_receiver_159 = let __call_arg_0_160 = configured in StringTools.trim __call_arg_0_160 in HxString.length __string_receiver_159) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 67108864)) else ());
-    let parsed = Std.parseInt (let __call_arg_0_161 = configured in StringTools.trim __call_arg_0_161 : string) in let tempResult1 = ref (0 : int) in (
-      ignore (if parsed == HxRuntime.hx_null || (let __nullable_162 = parsed in let __nullable_163 = 1024 in if __nullable_162 == HxRuntime.hx_null then false else Obj.obj __nullable_162 < __nullable_163) then let __assign_164 = 67108864 in (
-        tempResult1 := __assign_164;
-        __assign_164
-      ) else let __assign_165 = let __nullable_int_166 = parsed in if __nullable_int_166 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_166 in (
-        tempResult1 := __assign_165;
-        __assign_165
+    ignore (if configured == HxString.hx_null_string || (let __string_receiver_166 = let __call_arg_0_167 = configured in StringTools.trim __call_arg_0_167 in HxString.length __string_receiver_166) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 67108864)) else ());
+    let parsed = Std.parseInt (let __call_arg_0_168 = configured in StringTools.trim __call_arg_0_168 : string) in let tempResult1 = ref (0 : int) in (
+      ignore (if parsed == HxRuntime.hx_null || (let __nullable_169 = parsed in let __nullable_170 = 1024 in if __nullable_169 == HxRuntime.hx_null then false else Obj.obj __nullable_169 < __nullable_170) then let __assign_171 = 67108864 in (
+        tempResult1 := __assign_171;
+        __assign_171
+      ) else let __assign_172 = let __nullable_int_173 = parsed in if __nullable_int_173 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_173 in (
+        tempResult1 := __assign_172;
+        __assign_172
       ));
       !tempResult1
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_167 -> (Obj.obj __ret_167 : int) : int)
+  | HxRuntime.Hx_return __ret_174 -> (Obj.obj __ret_174 : int) : int)
 
 let create = fun maxBytes2 -> let self = ({ __hx_type = HxType.instance_marker "hxhx.CompilationServerSourceCache"; sourceEntries = Obj.magic HxRuntime.hx_null; parsedEntries = Obj.magic HxRuntime.hx_null; resolutionEntries = Obj.magic HxRuntime.hx_null; accessTicks = Obj.magic HxRuntime.hx_null; latestSourceRevisionByPath = Obj.magic HxRuntime.hx_null; latestParserInputByPath = Obj.magic HxRuntime.hx_null; latestResolutionKeyByLookup = Obj.magic HxRuntime.hx_null; latestResolutionPathByLookup = Obj.magic HxRuntime.hx_null; maxBytes = 0; retainedBytesEstimate = 0; accessTick = 0; totalEvictions = 0 } : t) in (
   ignore (ignore ((

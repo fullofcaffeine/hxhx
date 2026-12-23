@@ -6,7 +6,8 @@ import sys.io.File;
 
 /**
 	Proves that typed instance calls retain their declaring class and receiver.
-	A same-named static method must not change argument planning for another class.
+	A same-named static method must not change argument planning for another class
+	or a structural callback such as the ones used by macro plugins.
 	Native output checks dispatch and optional arguments; a negative case ensures
 	the supplied receiver cannot fill a missing required source argument.
 **/
@@ -32,7 +33,9 @@ class M14Stage3ExactCallOwnerIntegrationTest {
 		final mainSource = "class Main { var receiver:CallReceiver; public function new() { receiver = new CallReceiver(); "
 			+ call
 			+ " } public static function delay(callback:()->Void, time:Int):Void { callback(); Sys.println(time); }"
-			+ " static function main() { new Main(); delay(() -> Sys.println(\"static\"), 9); } }";
+			+ " static function read(label:{delay:()->String}):String return label.delay();"
+			+ " static function main() { new Main(); delay(() -> Sys.println(\"static\"), 9);"
+			+ " Sys.println(read({delay: () -> \"record\"})); } }";
 		final receiverSource = "class CallReceiver { public function new() {} public function delay(value:Int):Void { Sys.println(value); }"
 			+ " public function optional(value:Int, ?label:String):Void { Sys.println(value); } }";
 		File.saveContent(mainPath, mainSource);
@@ -69,7 +72,7 @@ class M14Stage3ExactCallOwnerIntegrationTest {
 			final stderr = process.stderr.readAll().toString();
 			final code = process.exitCode();
 			process.close();
-			if (code != 0 || stdout != "7\n8\nstatic\n9\n")
+			if (code != 0 || stdout != "7\n8\nstatic\n9\nrecord\n")
 				throw "wrong exact-call behavior: " + stdout + stderr;
 		} catch (message:String) {
 			failure = message;

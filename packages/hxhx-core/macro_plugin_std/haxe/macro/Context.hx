@@ -166,8 +166,8 @@ class Context {
 
 	/** A position with these facts, kept as given (upstream accepts any values). */
 	public static function makePosition(inf:{min:Int, max:Int, file:String}):Position {
-		final facts:MacroSyntaxWirePosition = {file: inf.file, min: inf.min, max: inf.max};
-		return cast facts;
+		// Build the opaque position on a fresh record. The caller's input remains anonymous.
+		return cast {file: inf.file, min: inf.min, max: inf.max};
 	}
 
 	/** The facts of a position. */
@@ -276,6 +276,10 @@ class Context {
 	public static function getType(name:String):Type
 		return types.getType(name);
 
+	/** A fresh type variable whose binding is shared with the current compiler call. */
+	public static function makeMonomorph():Type
+		return types.makeMonomorph();
+
 	/** Return whether `t1` unifies with `t2` under Haxe's directional unification rules. */
 	public static function unify(t1:Type, t2:Type):Bool
 		return types.unify(t1, t2);
@@ -286,7 +290,7 @@ class Context {
 
 	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
 	@:allow(haxe.macro.TypeTools)
-	static final types = new MacroTypeWire(request -> ContextHost.call(request));
+	static final types = new MacroTypeWire(request -> ContextHost.call(request), MacroTypedExprWire.method);
 
 	@:allow(haxe.macro.Compiler)
 	static function callHost(request:String):String

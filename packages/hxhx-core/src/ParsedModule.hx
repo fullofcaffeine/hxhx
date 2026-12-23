@@ -19,11 +19,19 @@ class ParsedModule {
 	**/
 	final macroQuoteSpans:Array<Int>;
 
-	public function new(source:String, decl:HxModuleDecl, filePath:String, ?macroQuoteSpans:Array<Int>) {
+	/**
+		Raw decoded text of single-quoted string literals (`'...'`) keyed by `"file:min:max"` Unicode
+		code-point range from parsing or `MacroSyntaxImport`, used by `ExprMacroExpander` to restore
+		unexpanded `SingleQuotes` strings at expression-macro call boundaries.
+	**/
+	final singleQuotedStrings:Null<haxe.ds.StringMap<String>>;
+
+	public function new(source:String, decl:HxModuleDecl, filePath:String, ?macroQuoteSpans:Array<Int>, ?singleQuotedStrings:haxe.ds.StringMap<String>) {
 		this.source = source;
 		this.decl = decl;
 		this.filePath = filePath;
 		this.macroQuoteSpans = macroQuoteSpans == null ? [] : macroQuoteSpans.copy();
+		this.singleQuotedStrings = singleQuotedStrings;
 	}
 
 	public function getSource():String {
@@ -50,5 +58,10 @@ class ParsedModule {
 	/** Return a defensive copy of the parser-recorded quoted `macro` host-string `[start, end)` spans. */
 	public function getMacroQuoteSpans():Array<Int> {
 		return macroQuoteSpans.copy();
+	}
+
+	/** Return the recorded `"file:min:max" -> raw` single-quoted string map (read-only), or `null`. */
+	public function getSingleQuotedStrings():Null<haxe.ds.StringMap<String>> {
+		return singleQuotedStrings;
 	}
 }

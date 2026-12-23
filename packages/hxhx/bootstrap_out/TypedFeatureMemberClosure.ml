@@ -5,13 +5,13 @@
 let __reflaxe_ocaml__ = ()
 
 let isRecordCallback = fun node -> (try (
-  ignore (if (let __enum_eq_left_248 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_249 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_248) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_249)) || HxArray.length (TypedExpr.getExpressions (Obj.magic node) ()) <> 1 || HxArray.length (TypedExpr.getTexts (Obj.magic node) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let receiver = Obj.magic (TyType.unwrapNull (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_250 = TypedExpr.getExpressions (Obj.magic node) () in let __array_read_index_251 = 0 in HxArray.get (Obj.magic __array_read_receiver_250) __array_read_index_251)) ())) ()) in (
+  ignore (if (let __enum_eq_left_283 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_284 = TypedExpr.FieldRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_283) != HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_284)) || HxArray.length (TypedExpr.getExpressions (Obj.magic node) ()) <> 1 || HxArray.length (TypedExpr.getTexts (Obj.magic node) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let receiver = Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_285 = TypedExpr.getExpressions (Obj.magic node) () in let __array_read_index_286 = 0 in HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286)) ()))) in (
     ignore (if not (TyType.isAnonymous (Obj.magic receiver) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-    let field = Obj.magic (TyStructuralFieldRead.resolve (Obj.magic receiver) (let __array_read_receiver_252 = TypedExpr.getTexts (Obj.magic node) () in let __array_read_index_253 = 0 in HxArray.get (Obj.magic __array_read_receiver_252) __array_read_index_253 : string)) in field != Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic field) () && (let __string_eq_left_254 = TyType.getSemanticKey (Obj.magic field) () in let __string_eq_right_255 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic node) ())) () in HxString.equals __string_eq_left_254 __string_eq_right_255)
+    let field = Obj.magic (TyStructuralFieldRead.resolve (Obj.magic receiver) (let __array_read_receiver_287 = TypedExpr.getTexts (Obj.magic node) () in let __array_read_index_288 = 0 in HxArray.get (Obj.magic __array_read_receiver_287) __array_read_index_288 : string)) in field != Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic field) () && TyAliasEquivalence.equivalentTypes (Obj.magic field) (Obj.magic (TypedExpr.getType (Obj.magic node) ()))
   )
 ) with
-  | HxRuntime.Hx_return __ret_256 -> (Obj.obj __ret_256 : bool) : bool)
+  | HxRuntime.Hx_return __ret_289 -> (Obj.obj __ret_289 : bool) : bool)
 
 let retain = fun input -> let program = Obj.magic (Obj.obj (HxAnon.get input "program")) in (
   ignore (MacroExpandedProgram.assertTypedBodyRevisionsCurrent (Obj.magic program) ());
@@ -116,64 +116,64 @@ let retain = fun input -> let program = Obj.magic (Obj.obj (HxAnon.get input "pr
             ignore (if identity != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_55 = retainNominal in let __typed_argument_56 = Obj.magic identity in (let __callable_raw_57 = Obj.repr __typed_function_55 in if Obj.is_block __callable_raw_57 && (Obj.tag __callable_raw_57 = Obj.closure_tag || Obj.tag __callable_raw_57 = Obj.infix_tag) then __typed_function_55 else invalid_arg "Cannot call null") __typed_argument_56) else ());
             let construction = Obj.magic (TypedExpr.getConstructorApplication (Obj.magic node) ()) in (
               ignore (if (let __enum_eq_left_58 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_59 = TypedExpr.NewValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_58) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_59)) && construction != Obj.magic (HxRuntime.hx_null) then ignore ((
-                ignore (TypedConstructorApplication.assertResult (Obj.magic construction) (Obj.magic (TypedExpr.getType (Obj.magic node) ())));
-                let __typed_function_60 = retainNominal in let __typed_argument_61 = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedConstructorApplication.getConstructedType (Obj.magic construction) ())) ()) in (let __callable_raw_62 = Obj.repr __typed_function_60 in if Obj.is_block __callable_raw_62 && (Obj.tag __callable_raw_62 = Obj.closure_tag || Obj.tag __callable_raw_62 = Obj.infix_tag) then __typed_function_60 else invalid_arg "Cannot call null") __typed_argument_61
+                ignore (let __call_arg_0_60 = Obj.magic construction in let __call_arg_1_61 = Obj.magic (TypedExpr.getType (Obj.magic node) ()) in TypedConstructorApplication.assertResult __call_arg_0_60 __call_arg_1_61);
+                let __typed_function_62 = retainNominal in let __typed_argument_63 = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedConstructorApplication.getConstructedType (Obj.magic construction) ())) ()) in (let __callable_raw_64 = Obj.repr __typed_function_62 in if Obj.is_block __callable_raw_64 && (Obj.tag __callable_raw_64 = Obj.closure_tag || Obj.tag __callable_raw_64 = Obj.infix_tag) then __typed_function_62 else invalid_arg "Cannot call null") __typed_argument_63
               )) else ());
               let declaration = Obj.magic (TypedExpr.getDeclaration (Obj.magic node) ()) in (
                 ignore (if declaration != Obj.magic (HxRuntime.hx_null) then ignore (let fn = ref (Obj.magic (HxMap.get_object (Obj.magic declarations) declaration)) in (
-                  ignore (if !fn == Obj.magic (HxRuntime.hx_null) && Obj.repr (TyDeclarationInfo.getImplementation (Obj.magic declaration) ()) != Obj.repr declaration then ignore (let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) in let tempMaybeTypedClass1 = Obj.magic (HxMap.get_string (Obj.magic nominalClasses) (key : string)) in let provider = Obj.magic tempMaybeTypedClass1 in if provider != Obj.magic (HxRuntime.hx_null) && (let __array_receiver_63 = Obj.magic (let __obj_64 = TypedClass.getSemanticInfo (Obj.magic provider) () in (Obj.magic __obj_64 : TyNominalInfo.t).getDeclarations (Obj.magic __obj_64) ()) in let __array_arg_0_65 = Obj.magic declaration in HxArray.indexOf_default __array_receiver_63 __array_arg_0_65) >= 0 then ignore ((
+                  ignore (if !fn == Obj.magic (HxRuntime.hx_null) && Obj.repr (TyDeclarationInfo.getImplementation (Obj.magic declaration) ()) != Obj.repr declaration then ignore (let key = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) in let tempMaybeTypedClass1 = Obj.magic (HxMap.get_string (Obj.magic nominalClasses) (key : string)) in let provider = Obj.magic tempMaybeTypedClass1 in if provider != Obj.magic (HxRuntime.hx_null) && (let __array_receiver_65 = Obj.magic (let __obj_66 = TypedClass.getSemanticInfo (Obj.magic provider) () in (Obj.magic __obj_66 : TyNominalInfo.t).getDeclarations (Obj.magic __obj_66) ()) in let __array_arg_0_67 = Obj.magic declaration in HxArray.indexOf_default __array_receiver_65 __array_arg_0_67) >= 0 then ignore ((
                     ignore (TyDeclarationInfo.requireSupportedImplementation (Obj.magic declaration) ());
-                    let key = Obj.magic (TyDeclarationInfo.getImplementation (Obj.magic declaration) ()) in let tempRight = Obj.magic (HxMap.get_object (Obj.magic declarations) key) in let __assign_66 = Obj.magic (Obj.magic tempRight) in (
-                      fn := __assign_66;
-                      __assign_66
+                    let key = Obj.magic (TyDeclarationInfo.getImplementation (Obj.magic declaration) ()) in let tempRight = Obj.magic (HxMap.get_object (Obj.magic declarations) key) in let __assign_68 = Obj.magic (Obj.magic tempRight) in (
+                      fn := __assign_68;
+                      __assign_68
                     )
                   )) else ()) else ());
                   ignore (if !fn == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "feature member reference has no owned function declaration") ["Dynamic"] else ());
-                  let __typed_function_67 = retainFunction in let __typed_argument_68 = Obj.magic (!fn) in (let __callable_raw_69 = Obj.repr __typed_function_67 in if Obj.is_block __callable_raw_69 && (Obj.tag __callable_raw_69 = Obj.closure_tag || Obj.tag __callable_raw_69 = Obj.infix_tag) then __typed_function_67 else invalid_arg "Cannot call null") __typed_argument_68
+                  let __typed_function_69 = retainFunction in let __typed_argument_70 = Obj.magic (!fn) in (let __callable_raw_71 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_71 && (Obj.tag __callable_raw_71 = Obj.closure_tag || Obj.tag __callable_raw_71 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70
                 )) else ());
                 let field = Obj.magic (TypedExpr.getFieldInfo (Obj.magic node) ()) in (
                   ignore (if not (selectedCallee) && declaration == Obj.magic (HxRuntime.hx_null) && field == Obj.magic (HxRuntime.hx_null) && TyType.isFunction (Obj.magic (TypedExpr.getType (Obj.magic node) ())) () && not (isRecordCallback (Obj.magic node)) then ignore (let _g = Obj.magic (TypedExpr.getTag (Obj.magic node) ()) in match _g with
                     | TypedExpr.NameRead | TypedExpr.FieldRead | TypedExpr.NullSafeFieldRead -> HxType.hx_throw_typed_rtti (Obj.repr "feature member closure requires an exact method-value declaration") ["Dynamic"]
                     | _ -> ignore ()) else ());
-                  ignore (if field != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_70 = retainField in let __typed_argument_71 = Obj.magic field in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71) else ());
+                  ignore (if field != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_72 = retainField in let __typed_argument_73 = Obj.magic field in (let __callable_raw_74 = Obj.repr __typed_function_72 in if Obj.is_block __callable_raw_74 && (Obj.tag __callable_raw_74 = Obj.closure_tag || Obj.tag __callable_raw_74 = Obj.infix_tag) then __typed_function_72 else invalid_arg "Cannot call null") __typed_argument_73) else ());
                   let children = Obj.magic (TypedExpr.getExpressions (Obj.magic node) ()) in (
                     ignore (let _g = Obj.magic (TypedExpr.getTag (Obj.magic node) ()) in match _g with
-                      | TypedExpr.Call -> ignore (let expected = Obj.magic (TypedCallExpectedArguments.resolve (Obj.magic node)) in let _g2 = ref 0 in let _g1 = HxArray.length expected in while !_g2 < _g1 do ignore (let index = let __old_73 = !_g2 in let __new_74 = HxInt.add __old_73 1 in (
-                        ignore (_g2 := __new_74);
-                        __old_73
-                      ) in TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (let __array_read_receiver_75 = expected in let __array_read_index_76 = index in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76)) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_77 = children in let __array_read_index_78 = HxInt.add index 1 in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78)) ()))) done)
-                      | TypedExpr.SwitchExpr -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic (TypedExpr.getSwitchBranches (Obj.magic node) ()) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_79 = _g1 in let __array_read_index_80 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in (
-                        ignore (let __old_81 = !_g2 in let __new_82 = HxInt.add __old_81 1 in (
-                          ignore (_g2 := __new_82);
-                          __new_82
+                      | TypedExpr.Call -> ignore (let expected = Obj.magic (TypedCallExpectedArguments.resolve (Obj.magic node)) in let _g2 = ref 0 in let _g1 = HxArray.length expected in while !_g2 < _g1 do ignore (let index = let __old_75 = !_g2 in let __new_76 = HxInt.add __old_75 1 in (
+                        ignore (_g2 := __new_76);
+                        __old_75
+                      ) in let __call_arg_0_81 = Obj.magic structural in let __call_arg_1_82 = Obj.magic (let __array_read_receiver_77 = expected in let __array_read_index_78 = index in HxArray.get (Obj.magic __array_read_receiver_77) __array_read_index_78) in let __call_arg_2_83 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_79 = children in let __array_read_index_80 = HxInt.add index 1 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80)) ()) in TypedStructuralRetention.boundary __call_arg_0_81 __call_arg_1_82 __call_arg_2_83) done)
+                      | TypedExpr.SwitchExpr -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic (TypedExpr.getSwitchBranches (Obj.magic node) ()) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_84 = _g1 in let __array_read_index_85 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85) in (
+                        ignore (let __old_86 = !_g2 in let __new_87 = HxInt.add __old_86 1 in (
+                          ignore (_g2 := __new_87);
+                          __new_87
                         ));
-                        TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TypedExpr.getType (Obj.magic node) ())) (Obj.magic (TypedExpr.getType (Obj.magic child) ()))
+                        let __call_arg_0_88 = Obj.magic structural in let __call_arg_1_89 = Obj.magic (TypedExpr.getType (Obj.magic node) ()) in let __call_arg_2_90 = Obj.magic (TypedExpr.getType (Obj.magic child) ()) in TypedStructuralRetention.boundary __call_arg_0_88 __call_arg_1_89 __call_arg_2_90
                       )) done)
-                      | TypedExpr.Assign -> ignore (if HxArray.length children = 2 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_83 = children in let __array_read_index_84 = 0 in HxArray.get (Obj.magic __array_read_receiver_83) __array_read_index_84)) ())) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_85 = children in let __array_read_index_86 = 1 in HxArray.get (Obj.magic __array_read_receiver_85) __array_read_index_86)) ()))) else ())
-                      | TypedExpr.Ternary -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic (let __array_receiver_87 = Obj.magic children in let __array_arg_0_88 = 1 in HxArray.slice_default __array_receiver_87 __array_arg_0_88) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_89 = _g1 in let __array_read_index_90 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90) in (
-                        ignore (let __old_91 = !_g2 in let __new_92 = HxInt.add __old_91 1 in (
-                          ignore (_g2 := __new_92);
-                          __new_92
+                      | TypedExpr.Assign -> ignore (if HxArray.length children = 2 then ignore (let __call_arg_0_95 = Obj.magic structural in let __call_arg_1_96 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_91 = children in let __array_read_index_92 = 0 in HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92)) ()) in let __call_arg_2_97 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_93 = children in let __array_read_index_94 = 1 in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94)) ()) in TypedStructuralRetention.boundary __call_arg_0_95 __call_arg_1_96 __call_arg_2_97) else ())
+                      | TypedExpr.Ternary -> ignore (let _g2 = ref 0 in let _g1 = Obj.magic (let __array_receiver_98 = Obj.magic children in let __array_arg_0_99 = 1 in HxArray.slice_default __array_receiver_98 __array_arg_0_99) in while !_g2 < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_100 = _g1 in let __array_read_index_101 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101) in (
+                        ignore (let __old_102 = !_g2 in let __new_103 = HxInt.add __old_102 1 in (
+                          ignore (_g2 := __new_103);
+                          __new_103
                         ));
-                        TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TypedExpr.getType (Obj.magic node) ())) (Obj.magic (TypedExpr.getType (Obj.magic child) ()))
+                        let __call_arg_0_104 = Obj.magic structural in let __call_arg_1_105 = Obj.magic (TypedExpr.getType (Obj.magic node) ()) in let __call_arg_2_106 = Obj.magic (TypedExpr.getType (Obj.magic child) ()) in TypedStructuralRetention.boundary __call_arg_0_104 __call_arg_1_105 __call_arg_2_106
                       )) done)
-                      | TypedExpr.CheckType -> ignore (if HxArray.length children = 1 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TypedExpr.getType (Obj.magic node) ())) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_93 = children in let __array_read_index_94 = 0 in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94)) ()))) else ())
-                      | TypedExpr.ReturnExpr -> ignore (if HxArray.length children = 1 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic returnType) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_95 = children in let __array_read_index_96 = 0 in HxArray.get (Obj.magic __array_read_receiver_95) __array_read_index_96)) ()))) else ())
-                      | TypedExpr.VariableDeclaration -> ignore (if HxArray.length children = 1 && HxArray.length (TypedExpr.getLocalBindings (Obj.magic node) ()) = 1 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TyLocalBinding.getType (Obj.magic (let __array_read_receiver_97 = TypedExpr.getLocalBindings (Obj.magic node) () in let __array_read_index_98 = 0 in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98)) ())) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_99 = children in let __array_read_index_100 = 0 in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100)) ()))) else ())
-                      | TypedExpr.Block | TypedExpr.SourceGroup -> ignore (if HxArray.length children > 0 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TypedExpr.getType (Obj.magic node) ())) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_101 = children in let __array_read_index_102 = HxInt.sub (HxArray.length children) 1 in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102)) ()))) else ())
+                      | TypedExpr.CheckType -> ignore (if HxArray.length children = 1 then ignore (let __call_arg_0_109 = Obj.magic structural in let __call_arg_1_110 = Obj.magic (TypedExpr.getType (Obj.magic node) ()) in let __call_arg_2_111 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_107 = children in let __array_read_index_108 = 0 in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108)) ()) in TypedStructuralRetention.boundary __call_arg_0_109 __call_arg_1_110 __call_arg_2_111) else ())
+                      | TypedExpr.ReturnExpr -> ignore (if HxArray.length children = 1 then ignore (let __call_arg_0_114 = Obj.magic structural in let __call_arg_1_115 = Obj.magic returnType in let __call_arg_2_116 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_112 = children in let __array_read_index_113 = 0 in HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113)) ()) in TypedStructuralRetention.boundary __call_arg_0_114 __call_arg_1_115 __call_arg_2_116) else ())
+                      | TypedExpr.VariableDeclaration -> ignore (if HxArray.length children = 1 && HxArray.length (TypedExpr.getLocalBindings (Obj.magic node) ()) = 1 then ignore (let __call_arg_0_121 = Obj.magic structural in let __call_arg_1_122 = Obj.magic (TyLocalBinding.getType (Obj.magic (let __array_read_receiver_117 = TypedExpr.getLocalBindings (Obj.magic node) () in let __array_read_index_118 = 0 in HxArray.get (Obj.magic __array_read_receiver_117) __array_read_index_118)) ()) in let __call_arg_2_123 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_119 = children in let __array_read_index_120 = 0 in HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120)) ()) in TypedStructuralRetention.boundary __call_arg_0_121 __call_arg_1_122 __call_arg_2_123) else ())
+                      | TypedExpr.Block | TypedExpr.SourceGroup -> ignore (if HxArray.length children > 0 then ignore (let __call_arg_0_126 = Obj.magic structural in let __call_arg_1_127 = Obj.magic (TypedExpr.getType (Obj.magic node) ()) in let __call_arg_2_128 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_124 = children in let __array_read_index_125 = HxInt.sub (HxArray.length children) 1 in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125)) ()) in TypedStructuralRetention.boundary __call_arg_0_126 __call_arg_1_127 __call_arg_2_128) else ())
                       | _ -> ignore ());
                     let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                      ignore (if (let __enum_eq_left_103 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_104 = TypedExpr.Lambda in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_103) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_104)) || (let __enum_eq_left_105 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_106 = TypedExpr.SourceFunction in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_105) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_106)) then let __assign_107 = Obj.magic (Obj.magic (TyType.getFunctionReturn (Obj.magic (TypedExpr.getType (Obj.magic node) ())) ())) in (
-                        tempMaybeTyType := __assign_107;
-                        __assign_107
-                      ) else let __assign_108 = Obj.magic (Obj.magic returnType) in (
-                        tempMaybeTyType := __assign_108;
-                        __assign_108
+                      ignore (if (let __enum_eq_left_129 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_130 = TypedExpr.Lambda in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_129) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_130)) || (let __enum_eq_left_131 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_132 = TypedExpr.SourceFunction in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_131) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_132)) then let __assign_133 = Obj.magic (Obj.magic (TyType.getFunctionReturn (Obj.magic (TypedExpr.getType (Obj.magic node) ())) ())) in (
+                        tempMaybeTyType := __assign_133;
+                        __assign_133
+                      ) else let __assign_134 = Obj.magic (Obj.magic returnType) in (
+                        tempMaybeTyType := __assign_134;
+                        __assign_134
                       ));
-                      let nestedReturn = Obj.magic (!tempMaybeTyType) in let _g = ref 0 in let _g1 = HxArray.length children in while !_g < _g1 do ignore (let index = let __old_109 = !_g in let __new_110 = HxInt.add __old_109 1 in (
-                        ignore (_g := __new_110);
-                        __old_109
-                      ) in let bound = index = 0 && ((let __enum_eq_left_111 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_112 = TypedExpr.Call in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_111) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_112)) && declaration != Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_113 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_114 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_113) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_114)) && selectedCallee) in let __typed_function_117 = !expression in let __typed_argument_118 = Obj.magic (let __array_read_receiver_115 = children in let __array_read_index_116 = index in HxArray.get (Obj.magic __array_read_receiver_115) __array_read_index_116) in let __typed_argument_119 = bound in let __typed_argument_120 = Obj.magic nestedReturn in (let __callable_raw_121 = Obj.repr __typed_function_117 in if Obj.is_block __callable_raw_121 && (Obj.tag __callable_raw_121 = Obj.closure_tag || Obj.tag __callable_raw_121 = Obj.infix_tag) then __typed_function_117 else invalid_arg "Cannot call null") __typed_argument_118 __typed_argument_119 __typed_argument_120) done
+                      let nestedReturn = Obj.magic (!tempMaybeTyType) in let _g = ref 0 in let _g1 = HxArray.length children in while !_g < _g1 do ignore (let index = let __old_135 = !_g in let __new_136 = HxInt.add __old_135 1 in (
+                        ignore (_g := __new_136);
+                        __old_135
+                      ) in let bound = index = 0 && ((let __enum_eq_left_137 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_138 = TypedExpr.Call in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_137) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_138)) && declaration != Obj.magic (HxRuntime.hx_null) || (let __enum_eq_left_139 = TypedExpr.getTag (Obj.magic node) () in let __enum_eq_right_140 = TypedExpr.Parenthesized in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_139) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_140)) && selectedCallee) in let __typed_function_143 = !expression in let __typed_argument_144 = Obj.magic (let __array_read_receiver_141 = children in let __array_read_index_142 = index in HxArray.get (Obj.magic __array_read_receiver_141) __array_read_index_142) in let __typed_argument_145 = bound in let __typed_argument_146 = Obj.magic nestedReturn in (let __callable_raw_147 = Obj.repr __typed_function_143 in if Obj.is_block __callable_raw_147 && (Obj.tag __callable_raw_147 = Obj.closure_tag || Obj.tag __callable_raw_147 = Obj.infix_tag) then __typed_function_143 else invalid_arg "Cannot call null") __typed_argument_144 __typed_argument_145 __typed_argument_146) done
                     )
                   )
                 )
@@ -187,158 +187,158 @@ let retain = fun input -> let program = Obj.magic (Obj.obj (HxAnon.get input "pr
         __assign_41
       ));
       let statement = ref (Obj.magic (HxRuntime.hx_null) : TypedStmt.t -> TyType.t -> unit) in (
-        ignore (let __assign_123 = Obj.magic (fun node returnType -> ignore (let values = Obj.magic (TypedStmt.getExpressions (Obj.magic node) ()) in (
-          ignore (if (let __enum_eq_left_124 = TypedStmt.getTag (Obj.magic node) () in let __enum_eq_right_125 = TypedStmt.Return in HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_left_124) == HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_right_125)) && HxArray.length values = 1 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic returnType) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_126 = values in let __array_read_index_127 = 0 in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127)) ()))) else ());
-          ignore (if (let __enum_eq_left_128 = TypedStmt.getTag (Obj.magic node) () in let __enum_eq_right_129 = TypedStmt.Var in HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_left_128) == HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_right_129)) && HxArray.length values = 1 && HxArray.length (TypedStmt.getLocalBindings (Obj.magic node) ()) = 1 then ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TyLocalBinding.getType (Obj.magic (let __array_read_receiver_130 = TypedStmt.getLocalBindings (Obj.magic node) () in let __array_read_index_131 = 0 in HxArray.get (Obj.magic __array_read_receiver_130) __array_read_index_131)) ())) (Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_132 = values in let __array_read_index_133 = 0 in HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133)) ()))) else ());
+        ignore (let __assign_149 = Obj.magic (fun node returnType -> ignore (let values = Obj.magic (TypedStmt.getExpressions (Obj.magic node) ()) in (
+          ignore (if (let __enum_eq_left_150 = TypedStmt.getTag (Obj.magic node) () in let __enum_eq_right_151 = TypedStmt.Return in HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_left_150) == HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_right_151)) && HxArray.length values = 1 then ignore (let __call_arg_0_154 = Obj.magic structural in let __call_arg_1_155 = Obj.magic returnType in let __call_arg_2_156 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_152 = values in let __array_read_index_153 = 0 in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153)) ()) in TypedStructuralRetention.boundary __call_arg_0_154 __call_arg_1_155 __call_arg_2_156) else ());
+          ignore (if (let __enum_eq_left_157 = TypedStmt.getTag (Obj.magic node) () in let __enum_eq_right_158 = TypedStmt.Var in HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "TypedStmtTag" (Obj.repr __enum_eq_right_158)) && HxArray.length values = 1 && HxArray.length (TypedStmt.getLocalBindings (Obj.magic node) ()) = 1 then ignore (let __call_arg_0_163 = Obj.magic structural in let __call_arg_1_164 = Obj.magic (TyLocalBinding.getType (Obj.magic (let __array_read_receiver_159 = TypedStmt.getLocalBindings (Obj.magic node) () in let __array_read_index_160 = 0 in HxArray.get (Obj.magic __array_read_receiver_159) __array_read_index_160)) ()) in let __call_arg_2_165 = Obj.magic (TypedExpr.getType (Obj.magic (let __array_read_receiver_161 = values in let __array_read_index_162 = 0 in HxArray.get (Obj.magic __array_read_receiver_161) __array_read_index_162)) ()) in TypedStructuralRetention.boundary __call_arg_0_163 __call_arg_1_164 __call_arg_2_165) else ());
           let _g = ref 0 in let _g1 = Obj.magic (TypedStmt.getExpressions (Obj.magic node) ()) in (
-            ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_134 = _g1 in let __array_read_index_135 = !_g in HxArray.get (Obj.magic __array_read_receiver_134) __array_read_index_135) in (
-              ignore (let __old_136 = !_g in let __new_137 = HxInt.add __old_136 1 in (
-                ignore (_g := __new_137);
-                __new_137
+            ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_166 = _g1 in let __array_read_index_167 = !_g in HxArray.get (Obj.magic __array_read_receiver_166) __array_read_index_167) in (
+              ignore (let __old_168 = !_g in let __new_169 = HxInt.add __old_168 1 in (
+                ignore (_g := __new_169);
+                __new_169
               ));
-              let __typed_function_138 = !expression in let __typed_argument_139 = Obj.magic child in let __typed_argument_140 = false in let __typed_argument_141 = Obj.magic returnType in (let __callable_raw_142 = Obj.repr __typed_function_138 in if Obj.is_block __callable_raw_142 && (Obj.tag __callable_raw_142 = Obj.closure_tag || Obj.tag __callable_raw_142 = Obj.infix_tag) then __typed_function_138 else invalid_arg "Cannot call null") __typed_argument_139 __typed_argument_140 __typed_argument_141
+              let __typed_function_170 = !expression in let __typed_argument_171 = Obj.magic child in let __typed_argument_172 = false in let __typed_argument_173 = Obj.magic returnType in (let __callable_raw_174 = Obj.repr __typed_function_170 in if Obj.is_block __callable_raw_174 && (Obj.tag __callable_raw_174 = Obj.closure_tag || Obj.tag __callable_raw_174 = Obj.infix_tag) then __typed_function_170 else invalid_arg "Cannot call null") __typed_argument_171 __typed_argument_172 __typed_argument_173
             )) done);
-            let _g = ref 0 in let _g1 = Obj.magic (TypedStmt.getStatements (Obj.magic node) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_143 = _g1 in let __array_read_index_144 = !_g in HxArray.get (Obj.magic __array_read_receiver_143) __array_read_index_144) in (
-              ignore (let __old_145 = !_g in let __new_146 = HxInt.add __old_145 1 in (
-                ignore (_g := __new_146);
-                __new_146
+            let _g = ref 0 in let _g1 = Obj.magic (TypedStmt.getStatements (Obj.magic node) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_175 = _g1 in let __array_read_index_176 = !_g in HxArray.get (Obj.magic __array_read_receiver_175) __array_read_index_176) in (
+              ignore (let __old_177 = !_g in let __new_178 = HxInt.add __old_177 1 in (
+                ignore (_g := __new_178);
+                __new_178
               ));
-              let __typed_function_147 = !statement in let __typed_argument_148 = Obj.magic child in let __typed_argument_149 = Obj.magic returnType in (let __callable_raw_150 = Obj.repr __typed_function_147 in if Obj.is_block __callable_raw_150 && (Obj.tag __callable_raw_150 = Obj.closure_tag || Obj.tag __callable_raw_150 = Obj.infix_tag) then __typed_function_147 else invalid_arg "Cannot call null") __typed_argument_148 __typed_argument_149
+              let __typed_function_179 = !statement in let __typed_argument_180 = Obj.magic child in let __typed_argument_181 = Obj.magic returnType in (let __callable_raw_182 = Obj.repr __typed_function_179 in if Obj.is_block __callable_raw_182 && (Obj.tag __callable_raw_182 = Obj.closure_tag || Obj.tag __callable_raw_182 = Obj.infix_tag) then __typed_function_179 else invalid_arg "Cannot call null") __typed_argument_180 __typed_argument_181
             )) done
           )
         ))) in (
-          statement := __assign_123;
-          __assign_123
+          statement := __assign_149;
+          __assign_149
         ));
         let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get input "classes")) in (
-          ignore (while !_g < HxArray.length _g1 do ignore (let owner = Obj.magic (let __array_read_receiver_151 = _g1 in let __array_read_index_152 = !_g in HxArray.get (Obj.magic __array_read_receiver_151) __array_read_index_152) in (
-            ignore (let __old_153 = !_g in let __new_154 = HxInt.add __old_153 1 in (
-              ignore (_g := __new_154);
-              __new_154
+          ignore (while !_g < HxArray.length _g1 do ignore (let owner = Obj.magic (let __array_read_receiver_183 = _g1 in let __array_read_index_184 = !_g in HxArray.get (Obj.magic __array_read_receiver_183) __array_read_index_184) in (
+            ignore (let __old_185 = !_g in let __new_186 = HxInt.add __old_185 1 in (
+              ignore (_g := __new_186);
+              __new_186
             ));
-            let __typed_function_155 = retainClass in let __typed_argument_156 = Obj.magic owner in (let __callable_raw_157 = Obj.repr __typed_function_155 in if Obj.is_block __callable_raw_157 && (Obj.tag __callable_raw_157 = Obj.closure_tag || Obj.tag __callable_raw_157 = Obj.infix_tag) then __typed_function_155 else invalid_arg "Cannot call null") __typed_argument_156
+            let __typed_function_187 = retainClass in let __typed_argument_188 = Obj.magic owner in (let __callable_raw_189 = Obj.repr __typed_function_187 in if Obj.is_block __callable_raw_189 && (Obj.tag __callable_raw_189 = Obj.closure_tag || Obj.tag __callable_raw_189 = Obj.infix_tag) then __typed_function_187 else invalid_arg "Cannot call null") __typed_argument_188
           )) done);
           let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get input "functions")) in (
-            ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_158 = _g1 in let __array_read_index_159 = !_g in HxArray.get (Obj.magic __array_read_receiver_158) __array_read_index_159) in (
-              ignore (let __old_160 = !_g in let __new_161 = HxInt.add __old_160 1 in (
-                ignore (_g := __new_161);
-                __new_161
+            ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_190 = _g1 in let __array_read_index_191 = !_g in HxArray.get (Obj.magic __array_read_receiver_190) __array_read_index_191) in (
+              ignore (let __old_192 = !_g in let __new_193 = HxInt.add __old_192 1 in (
+                ignore (_g := __new_193);
+                __new_193
               ));
-              let __typed_function_162 = retainFunction in let __typed_argument_163 = Obj.magic fn in (let __callable_raw_164 = Obj.repr __typed_function_162 in if Obj.is_block __callable_raw_164 && (Obj.tag __callable_raw_164 = Obj.closure_tag || Obj.tag __callable_raw_164 = Obj.infix_tag) then __typed_function_162 else invalid_arg "Cannot call null") __typed_argument_163
+              let __typed_function_194 = retainFunction in let __typed_argument_195 = Obj.magic fn in (let __callable_raw_196 = Obj.repr __typed_function_194 in if Obj.is_block __callable_raw_196 && (Obj.tag __callable_raw_196 = Obj.closure_tag || Obj.tag __callable_raw_196 = Obj.infix_tag) then __typed_function_194 else invalid_arg "Cannot call null") __typed_argument_195
             )) done);
             let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get input "fields")) in (
-              ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_165 = _g1 in let __array_read_index_166 = !_g in HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166) in (
-                ignore (let __old_167 = !_g in let __new_168 = HxInt.add __old_167 1 in (
-                  ignore (_g := __new_168);
-                  __new_168
+              ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_197 = _g1 in let __array_read_index_198 = !_g in HxArray.get (Obj.magic __array_read_receiver_197) __array_read_index_198) in (
+                ignore (let __old_199 = !_g in let __new_200 = HxInt.add __old_199 1 in (
+                  ignore (_g := __new_200);
+                  __new_200
                 ));
-                let __typed_function_169 = retainField in let __typed_argument_170 = Obj.magic field in (let __callable_raw_171 = Obj.repr __typed_function_169 in if Obj.is_block __callable_raw_171 && (Obj.tag __callable_raw_171 = Obj.closure_tag || Obj.tag __callable_raw_171 = Obj.infix_tag) then __typed_function_169 else invalid_arg "Cannot call null") __typed_argument_170
+                let __typed_function_201 = retainField in let __typed_argument_202 = Obj.magic field in (let __callable_raw_203 = Obj.repr __typed_function_201 in if Obj.is_block __callable_raw_203 && (Obj.tag __callable_raw_203 = Obj.closure_tag || Obj.tag __callable_raw_203 = Obj.infix_tag) then __typed_function_201 else invalid_arg "Cannot call null") __typed_argument_202
               )) done);
               let functionCursor = ref 0 in let fieldCursor = ref 0 in let classCursor = ref 0 in (
                 ignore (while !functionCursor < HxArray.length functions || !fieldCursor < HxArray.length fields || !classCursor < HxArray.length classes do ignore ((
-                  ignore (while !classCursor < HxArray.length classes do ignore (let owner = Obj.magic (let __array_read_receiver_172 = classes in let __array_read_index_173 = let __old_174 = !classCursor in let __new_175 = HxInt.add __old_174 1 in (
-                    ignore (classCursor := __new_175);
-                    __old_174
-                  ) in HxArray.get (Obj.magic __array_read_receiver_172) __array_read_index_173) in let inherited = Obj.magic (let __array_receiver_176 = Obj.magic (TypedClass.getResolvedImplements (Obj.magic owner) ()) in let __array_arg_0_177 = Obj.magic (TypedClass.getResolvedInterfaceExtends (Obj.magic owner) ()) in HxArray.concat __array_receiver_176 __array_arg_0_177) in (
-                    ignore (if TypedClass.getResolvedExtends (Obj.magic owner) () != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_178 = Obj.magic inherited in let __array_arg_0_179 = Obj.magic (TypedClass.getResolvedExtends (Obj.magic owner) ()) in HxArray.push __array_receiver_178 __array_arg_0_179) else ());
+                  ignore (while !classCursor < HxArray.length classes do ignore (let owner = Obj.magic (let __array_read_receiver_204 = classes in let __array_read_index_205 = let __old_206 = !classCursor in let __new_207 = HxInt.add __old_206 1 in (
+                    ignore (classCursor := __new_207);
+                    __old_206
+                  ) in HxArray.get (Obj.magic __array_read_receiver_204) __array_read_index_205) in let inherited = Obj.magic (let __array_receiver_208 = Obj.magic (TypedClass.getResolvedImplements (Obj.magic owner) ()) in let __array_arg_0_209 = Obj.magic (TypedClass.getResolvedInterfaceExtends (Obj.magic owner) ()) in HxArray.concat __array_receiver_208 __array_arg_0_209) in (
+                    ignore (if TypedClass.getResolvedExtends (Obj.magic owner) () != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_210 = Obj.magic inherited in let __array_arg_0_211 = Obj.magic (TypedClass.getResolvedExtends (Obj.magic owner) ()) in HxArray.push __array_receiver_210 __array_arg_0_211) else ());
                     let _g = ref 0 in (
-                      ignore (while !_g < HxArray.length inherited do ignore (let hx_type = Obj.magic (let __array_read_receiver_180 = inherited in let __array_read_index_181 = !_g in HxArray.get (Obj.magic __array_read_receiver_180) __array_read_index_181) in (
-                        ignore (let __old_182 = !_g in let __new_183 = HxInt.add __old_182 1 in (
-                          ignore (_g := __new_183);
-                          __new_183
+                      ignore (while !_g < HxArray.length inherited do ignore (let hx_type = Obj.magic (let __array_read_receiver_212 = inherited in let __array_read_index_213 = !_g in HxArray.get (Obj.magic __array_read_receiver_212) __array_read_index_213) in (
+                        ignore (let __old_214 = !_g in let __new_215 = HxInt.add __old_214 1 in (
+                          ignore (_g := __new_215);
+                          __new_215
                         ));
                         let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in (
                           ignore (if identity == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "feature inheritance requires an exact nominal provider") ["Dynamic"] else ());
-                          let __typed_function_184 = retainNominal in let __typed_argument_185 = Obj.magic identity in (let __callable_raw_186 = Obj.repr __typed_function_184 in if Obj.is_block __callable_raw_186 && (Obj.tag __callable_raw_186 = Obj.closure_tag || Obj.tag __callable_raw_186 = Obj.infix_tag) then __typed_function_184 else invalid_arg "Cannot call null") __typed_argument_185
+                          let __typed_function_216 = retainNominal in let __typed_argument_217 = Obj.magic identity in (let __callable_raw_218 = Obj.repr __typed_function_216 in if Obj.is_block __callable_raw_218 && (Obj.tag __callable_raw_218 = Obj.closure_tag || Obj.tag __callable_raw_218 = Obj.infix_tag) then __typed_function_216 else invalid_arg "Cannot call null") __typed_argument_217
                         )
                       )) done);
-                      let _g = ref 0 in let _g1 = Obj.magic (TypedClass.getFunctions (Obj.magic owner) ()) in while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_187 = _g1 in let __array_read_index_188 = !_g in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188) in (
-                        ignore (let __old_189 = !_g in let __new_190 = HxInt.add __old_189 1 in (
-                          ignore (_g := __new_190);
-                          __new_190
+                      let _g = ref 0 in let _g1 = Obj.magic (TypedClass.getFunctions (Obj.magic owner) ()) in while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_219 = _g1 in let __array_read_index_220 = !_g in HxArray.get (Obj.magic __array_read_receiver_219) __array_read_index_220) in (
+                        ignore (let __old_221 = !_g in let __new_222 = HxInt.add __old_221 1 in (
+                          ignore (_g := __new_222);
+                          __new_222
                         ));
-                        if TyDeclarationInfo.getIsStatic (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) () && (let __string_eq_left_191 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) ())) () in let __string_eq_right_192 = "__init__" in HxString.equals __string_eq_left_191 __string_eq_right_192) then ignore (let __typed_function_193 = retainFunction in let __typed_argument_194 = Obj.magic fn in (let __callable_raw_195 = Obj.repr __typed_function_193 in if Obj.is_block __callable_raw_195 && (Obj.tag __callable_raw_195 = Obj.closure_tag || Obj.tag __callable_raw_195 = Obj.infix_tag) then __typed_function_193 else invalid_arg "Cannot call null") __typed_argument_194) else ()
+                        if TyDeclarationInfo.getIsStatic (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) () && (let __string_eq_left_223 = TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) ())) () in let __string_eq_right_224 = "__init__" in HxString.equals __string_eq_left_223 __string_eq_right_224) then ignore (let __typed_function_225 = retainFunction in let __typed_argument_226 = Obj.magic fn in (let __callable_raw_227 = Obj.repr __typed_function_225 in if Obj.is_block __callable_raw_227 && (Obj.tag __callable_raw_227 = Obj.closure_tag || Obj.tag __callable_raw_227 = Obj.infix_tag) then __typed_function_225 else invalid_arg "Cannot call null") __typed_argument_226) else ()
                       )) done
                     )
                   )) done);
-                  ignore (while !functionCursor < HxArray.length functions do ignore (let fn = Obj.magic (let __array_read_receiver_196 = functions in let __array_read_index_197 = let __old_198 = !functionCursor in let __new_199 = HxInt.add __old_198 1 in (
-                    ignore (functionCursor := __new_199);
-                    __old_198
-                  ) in HxArray.get (Obj.magic __array_read_receiver_196) __array_read_index_197) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                    ignore (if TypedFunction.getEnvironment (Obj.magic fn) () == Obj.magic (HxRuntime.hx_null) then let __assign_200 = Obj.magic (TyFunSig.getReturnType (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) ())) ()) in (
-                      tempTyType := __assign_200;
-                      __assign_200
-                    ) else let __assign_201 = Obj.magic (TyFunctionEnv.getReturnType (Obj.magic (TypedFunction.getEnvironment (Obj.magic fn) ())) ()) in (
-                      tempTyType := __assign_201;
-                      __assign_201
+                  ignore (while !functionCursor < HxArray.length functions do ignore (let fn = Obj.magic (let __array_read_receiver_228 = functions in let __array_read_index_229 = let __old_230 = !functionCursor in let __new_231 = HxInt.add __old_230 1 in (
+                    ignore (functionCursor := __new_231);
+                    __old_230
+                  ) in HxArray.get (Obj.magic __array_read_receiver_228) __array_read_index_229) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                    ignore (if TypedFunction.getEnvironment (Obj.magic fn) () == Obj.magic (HxRuntime.hx_null) then let __assign_232 = Obj.magic (TyFunSig.getReturnType (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ())) ())) ()) in (
+                      tempTyType := __assign_232;
+                      __assign_232
+                    ) else let __assign_233 = Obj.magic (TyFunctionEnv.getReturnType (Obj.magic (TypedFunction.getEnvironment (Obj.magic fn) ())) ()) in (
+                      tempTyType := __assign_233;
+                      __assign_233
                     ));
-                    let result = Obj.magic (!tempTyType) in let _g = ref 0 in let _g1 = Obj.magic (TypedFunctionBody.getStatements (Obj.magic (TypedFunction.getBody (Obj.magic fn) ())) ()) in while !_g < HxArray.length _g1 do ignore (let body = Obj.magic (let __array_read_receiver_202 = _g1 in let __array_read_index_203 = !_g in HxArray.get (Obj.magic __array_read_receiver_202) __array_read_index_203) in (
-                      ignore (let __old_204 = !_g in let __new_205 = HxInt.add __old_204 1 in (
-                        ignore (_g := __new_205);
-                        __new_205
+                    let result = Obj.magic (!tempTyType) in let _g = ref 0 in let _g1 = Obj.magic (TypedFunctionBody.getStatements (Obj.magic (TypedFunction.getBody (Obj.magic fn) ())) ()) in while !_g < HxArray.length _g1 do ignore (let body = Obj.magic (let __array_read_receiver_234 = _g1 in let __array_read_index_235 = !_g in HxArray.get (Obj.magic __array_read_receiver_234) __array_read_index_235) in (
+                      ignore (let __old_236 = !_g in let __new_237 = HxInt.add __old_236 1 in (
+                        ignore (_g := __new_237);
+                        __new_237
                       ));
-                      let __typed_function_206 = !statement in let __typed_argument_207 = Obj.magic body in let __typed_argument_208 = Obj.magic result in (let __callable_raw_209 = Obj.repr __typed_function_206 in if Obj.is_block __callable_raw_209 && (Obj.tag __callable_raw_209 = Obj.closure_tag || Obj.tag __callable_raw_209 = Obj.infix_tag) then __typed_function_206 else invalid_arg "Cannot call null") __typed_argument_207 __typed_argument_208
+                      let __typed_function_238 = !statement in let __typed_argument_239 = Obj.magic body in let __typed_argument_240 = Obj.magic result in (let __callable_raw_241 = Obj.repr __typed_function_238 in if Obj.is_block __callable_raw_241 && (Obj.tag __callable_raw_241 = Obj.closure_tag || Obj.tag __callable_raw_241 = Obj.infix_tag) then __typed_function_238 else invalid_arg "Cannot call null") __typed_argument_239 __typed_argument_240
                     )) done
                   )) done);
-                  ignore (while !fieldCursor < HxArray.length fields do ignore (let tempMaybeTypedFieldInitializer = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t) in let key = Obj.magic (let __array_read_receiver_210 = fields in let __array_read_index_211 = let __old_212 = !fieldCursor in let __new_213 = HxInt.add __old_212 1 in (
-                    ignore (fieldCursor := __new_213);
-                    __old_212
-                  ) in HxArray.get (Obj.magic __array_read_receiver_210) __array_read_index_211) in (
-                    ignore (let __assign_214 = Obj.magic (Obj.magic (HxMap.get_object (Obj.magic initializers) key)) in (
-                      tempMaybeTypedFieldInitializer := __assign_214;
-                      __assign_214
+                  ignore (while !fieldCursor < HxArray.length fields do ignore (let tempMaybeTypedFieldInitializer = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t) in let key = Obj.magic (let __array_read_receiver_242 = fields in let __array_read_index_243 = let __old_244 = !fieldCursor in let __new_245 = HxInt.add __old_244 1 in (
+                    ignore (fieldCursor := __new_245);
+                    __old_244
+                  ) in HxArray.get (Obj.magic __array_read_receiver_242) __array_read_index_243) in (
+                    ignore (let __assign_246 = Obj.magic (Obj.magic (HxMap.get_object (Obj.magic initializers) key)) in (
+                      tempMaybeTypedFieldInitializer := __assign_246;
+                      __assign_246
                     ));
                     let hx_initializer = Obj.magic (!tempMaybeTypedFieldInitializer) in if hx_initializer != Obj.magic (HxRuntime.hx_null) then ignore ((
-                      ignore (TypedStructuralRetention.boundary (Obj.magic structural) (Obj.magic (TyFieldInfo.getType (Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ())) ())) (Obj.magic (TypedExpr.getType (Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ())) ())));
-                      let __typed_function_215 = !expression in let __typed_argument_216 = Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()) in let __typed_argument_217 = Obj.magic (HxRuntime.hx_null) in let __typed_argument_218 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_219 = Obj.repr __typed_function_215 in if Obj.is_block __callable_raw_219 && (Obj.tag __callable_raw_219 = Obj.closure_tag || Obj.tag __callable_raw_219 = Obj.infix_tag) then __typed_function_215 else invalid_arg "Cannot call null") __typed_argument_216 __typed_argument_217 __typed_argument_218
+                      ignore (let __call_arg_0_247 = Obj.magic structural in let __call_arg_1_248 = Obj.magic (TyFieldInfo.getType (Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ())) ()) in let __call_arg_2_249 = Obj.magic (TypedExpr.getType (Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ())) ()) in TypedStructuralRetention.boundary __call_arg_0_247 __call_arg_1_248 __call_arg_2_249);
+                      let __typed_function_250 = !expression in let __typed_argument_251 = Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()) in let __typed_argument_252 = Obj.magic (HxRuntime.hx_null) in let __typed_argument_253 = Obj.magic (HxRuntime.hx_null) in (let __callable_raw_254 = Obj.repr __typed_function_250 in if Obj.is_block __callable_raw_254 && (Obj.tag __callable_raw_254 = Obj.closure_tag || Obj.tag __callable_raw_254 = Obj.infix_tag) then __typed_function_250 else invalid_arg "Cannot call null") __typed_argument_251 __typed_argument_252 __typed_argument_253
                     )) else ()
                   )) done);
                   let references = Obj.magic (HxMap.create_string ()) in let _g = ref 0 in (
-                    ignore (while !_g < HxArray.length functions do try ignore (let fn = Obj.magic (let __array_read_receiver_220 = functions in let __array_read_index_221 = !_g in HxArray.get (Obj.magic __array_read_receiver_220) __array_read_index_221) in (
-                      ignore (let __old_222 = !_g in let __new_223 = HxInt.add __old_222 1 in (
-                        ignore (_g := __new_223);
-                        __new_223
+                    ignore (while !_g < HxArray.length functions do try ignore (let fn = Obj.magic (let __array_read_receiver_255 = functions in let __array_read_index_256 = !_g in HxArray.get (Obj.magic __array_read_receiver_255) __array_read_index_256) in (
+                      ignore (let __old_257 = !_g in let __new_258 = HxInt.add __old_257 1 in (
+                        ignore (_g := __new_258);
+                        __new_258
                       ));
                       let declaration = Obj.magic (TypedFunction.getDeclaration (Obj.magic fn) ()) in let name = (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ())) () : string) in (
-                        ignore (if TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || (let __string_eq_left_224 = name in let __string_eq_right_225 = "new" in HxString.equals __string_eq_left_224 __string_eq_right_225) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                        ignore (if TyDeclarationInfo.getIsStatic (Obj.magic declaration) () || (let __string_eq_left_259 = name in let __string_eq_right_260 = "new" in HxString.equals __string_eq_left_259 __string_eq_right_260) then Stdlib.raise (HxRuntime.Hx_continue) else ());
                         let group = ref (Obj.magic (HxMap.get_string (Obj.magic references) (name : string))) in (
                           ignore (if !group == Obj.magic (HxRuntime.hx_null) then ignore ((
-                            ignore (let __assign_226 = Obj.magic (Obj.magic (let __arr_227 = HxArray.create () in __arr_227)) in (
-                              group := __assign_226;
-                              __assign_226
+                            ignore (let __assign_261 = Obj.magic (Obj.magic (let __arr_262 = HxArray.create () in __arr_262)) in (
+                              group := __assign_261;
+                              __assign_261
                             ));
                             HxMap.set_string (Obj.magic references) (name : string) (Obj.magic (!group))
                           )) else ());
-                          let __array_receiver_228 = Obj.magic (!group) in let __array_arg_0_229 = Obj.magic fn in HxArray.push __array_receiver_228 __array_arg_0_229
+                          let __array_receiver_263 = Obj.magic (!group) in let __array_arg_0_264 = Obj.magic fn in HxArray.push __array_receiver_263 __array_arg_0_264
                         )
                       )
                     )) with
                       | HxRuntime.Hx_continue -> () done);
-                    let _g = ref 0 in let _g1 = Obj.magic (let __array_receiver_230 = Obj.magic classes in HxArray.copy __array_receiver_230) in while !_g < HxArray.length _g1 do ignore (let owner = Obj.magic (let __array_read_receiver_231 = _g1 in let __array_read_index_232 = !_g in HxArray.get (Obj.magic __array_read_receiver_231) __array_read_index_232) in (
-                      ignore (let __old_233 = !_g in let __new_234 = HxInt.add __old_233 1 in (
-                        ignore (_g := __new_234);
-                        __new_234
+                    let _g = ref 0 in let _g1 = Obj.magic (let __array_receiver_265 = Obj.magic classes in HxArray.copy __array_receiver_265) in while !_g < HxArray.length _g1 do ignore (let owner = Obj.magic (let __array_read_receiver_266 = _g1 in let __array_read_index_267 = !_g in HxArray.get (Obj.magic __array_read_receiver_266) __array_read_index_267) in (
+                      ignore (let __old_268 = !_g in let __new_269 = HxInt.add __old_268 1 in (
+                        ignore (_g := __new_269);
+                        __new_269
                       ));
-                      let _g2 = ref 0 in let _g3 = Obj.magic (TypedClass.getFunctions (Obj.magic owner) ()) in while !_g2 < HxArray.length _g3 do try ignore (let candidate = Obj.magic (let __array_read_receiver_235 = _g3 in let __array_read_index_236 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_235) __array_read_index_236) in (
-                        ignore (let __old_237 = !_g2 in let __new_238 = HxInt.add __old_237 1 in (
-                          ignore (_g2 := __new_238);
-                          __new_238
+                      let _g2 = ref 0 in let _g3 = Obj.magic (TypedClass.getFunctions (Obj.magic owner) ()) in while !_g2 < HxArray.length _g3 do try ignore (let candidate = Obj.magic (let __array_read_receiver_270 = _g3 in let __array_read_index_271 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_270) __array_read_index_271) in (
+                        ignore (let __old_272 = !_g2 in let __new_273 = HxInt.add __old_272 1 in (
+                          ignore (_g2 := __new_273);
+                          __new_273
                         ));
                         ignore (if HxMap.exists_object (Obj.magic seenFunctions) candidate || TyDeclarationInfo.getIsStatic (Obj.magic (TypedFunction.getDeclaration (Obj.magic candidate) ())) () then Stdlib.raise (HxRuntime.Hx_continue) else ());
                         let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : TypedFunction.t HxArray.t) in let key = (TyFunSig.getName (Obj.magic (TyDeclarationInfo.getSignature (Obj.magic (TypedFunction.getDeclaration (Obj.magic candidate) ())) ())) () : string) in (
-                          ignore (let __assign_239 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic references) (key : string))) in (
-                            tempMaybeArray := __assign_239;
-                            __assign_239
+                          ignore (let __assign_274 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic references) (key : string))) in (
+                            tempMaybeArray := __assign_274;
+                            __assign_274
                           ));
                           let group = Obj.magic (!tempMaybeArray) in (
                             ignore (if group == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-                            let _g4 = ref 0 in try while !_g4 < HxArray.length group do ignore (let reference = Obj.magic (let __array_read_receiver_240 = group in let __array_read_index_241 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241) in (
-                              ignore (let __old_242 = !_g4 in let __new_243 = HxInt.add __old_242 1 in (
-                                ignore (_g4 := __new_243);
-                                __new_243
+                            let _g4 = ref 0 in try while !_g4 < HxArray.length group do ignore (let reference = Obj.magic (let __array_read_receiver_275 = group in let __array_read_index_276 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_275) __array_read_index_276) in (
+                              ignore (let __old_277 = !_g4 in let __new_278 = HxInt.add __old_277 1 in (
+                                ignore (_g4 := __new_278);
+                                __new_278
                               ));
                               if TypedFeatureDispatch.implementsReference (Obj.magic candidate) (Obj.magic reference) (Obj.magic nominalClasses) then ignore ((
-                                ignore (let __typed_function_244 = retainFunction in let __typed_argument_245 = Obj.magic candidate in (let __callable_raw_246 = Obj.repr __typed_function_244 in if Obj.is_block __callable_raw_246 && (Obj.tag __callable_raw_246 = Obj.closure_tag || Obj.tag __callable_raw_246 = Obj.infix_tag) then __typed_function_244 else invalid_arg "Cannot call null") __typed_argument_245);
+                                ignore (let __typed_function_279 = retainFunction in let __typed_argument_280 = Obj.magic candidate in (let __callable_raw_281 = Obj.repr __typed_function_279 in if Obj.is_block __callable_raw_281 && (Obj.tag __callable_raw_281 = Obj.closure_tag || Obj.tag __callable_raw_281 = Obj.infix_tag) then __typed_function_279 else invalid_arg "Cannot call null") __typed_argument_280);
                                 Stdlib.raise (HxRuntime.Hx_break)
                               )) else ()
                             )) done with
@@ -350,12 +350,12 @@ let retain = fun input -> let program = Obj.magic (Obj.obj (HxAnon.get input "pr
                     )) done
                   )
                 )) done);
-                let __anon_247 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_247 "program" (Obj.repr program));
-                  ignore (HxAnon.set __anon_247 "classes" (Obj.repr classes));
-                  ignore (HxAnon.set __anon_247 "functions" (Obj.repr functions));
-                  ignore (HxAnon.set __anon_247 "fields" (Obj.repr fields));
-                  __anon_247
+                let __anon_282 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_282 "program" (Obj.repr program));
+                  ignore (HxAnon.set __anon_282 "classes" (Obj.repr classes));
+                  ignore (HxAnon.set __anon_282 "functions" (Obj.repr functions));
+                  ignore (HxAnon.set __anon_282 "fields" (Obj.repr fields));
+                  __anon_282
                 )
               )
             )

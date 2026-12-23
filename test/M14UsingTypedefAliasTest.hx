@@ -40,6 +40,7 @@ class M14UsingTypedefAliasTest {
 	static function main():Void {
 		deleteRecursive(WORK_ROOT);
 		try {
+			checkStaticNames();
 			checkTypedefModuleAndPrecedence();
 			checkMixedDeclarationOrderAndDeduplication();
 			checkDirectChainedSameNameNullableAndGenericAliases();
@@ -54,6 +55,39 @@ class M14UsingTypedefAliasTest {
 		}
 		deleteRecursive(WORK_ROOT);
 		Sys.println("M14_USING_TYPEDEF_ALIAS:PASS");
+	}
+
+	/** A using directive also introduces visible types for ordinary static calls. */
+	static function checkStaticNames():Void {
+		final root = Path.join([WORK_ROOT, "static_names"]);
+		writeFiles(root, [
+			"ink/Tints.hx" => [
+				"package ink;",
+				"class Tints {",
+				"    public static function colors():Array<String> return ['mint', 'amber'];",
+				"    public static function paint(label:String):String return label + '!';",
+				"}",
+				"class Accent { public static function shade():String return 'rose'; }",
+				"private class Hidden { public static function secret():String return 'hidden'; }"
+			].join("\n"),
+			"app/Main.hx" => [
+				"package app;",
+				"using ink.Tints;",
+				"class Main {",
+				"    static function sample() return Accent.shade();",
+				"    static function main() {",
+				"        for (shade in Tints.colors()) Sys.println(shade.paint());",
+				"        Sys.println(sample());",
+				"    }",
+				"}"
+			].join("\n"),
+			"app/Secret.hx" => "package app;\nusing ink.Tints;\nclass Secret { static function main() Sys.println(Hidden.secret()); }"
+		]);
+		require(runUpstreamOk(root, "app.Main") == "mint!\namber!\nrose\n", "upstream using scope changed");
+		final program = typeProgram(root, "app.Main");
+		require(inferredReturn(program.typed, "sample") == "String", "using lost a secondary type's static method");
+		requireUpstreamError(root, "app.Secret", "Type not found : Hidden");
+		require(expectTyperError(root, "app.Secret").indexOf("Hidden") >= 0, "using exposed a private secondary type");
 	}
 
 	static function checkTypedefModuleAndPrecedence():Void {

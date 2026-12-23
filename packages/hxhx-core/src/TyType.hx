@@ -38,6 +38,7 @@ class TyType {
 	final functionParameters:Array<TyFunctionParameter>;
 	final functionReturn:Null<TyType>;
 	final anonymousFields:Array<TyAnonymousField>;
+	final anonymousExtensions:Array<TyType>;
 	final typeParameterIdentity:Null<TyTypeParameterId>;
 	final openMethodParameterIdentity:Null<TyOpenMethodParameterId>;
 	final classValueScheme:Null<TyClassValueScheme>;
@@ -54,6 +55,7 @@ class TyType {
 		functionParameters = input.functionParameters == null ? [] : [for (parameter in input.functionParameters) TyFunctionParameter.copy(parameter)];
 		functionReturn = input.functionReturn;
 		anonymousFields = input.anonymousFields == null ? [] : [for (field in input.anonymousFields) TyAnonymousField.copy(field)];
+		anonymousExtensions = input.anonymousExtensions == null ? [] : input.anonymousExtensions.copy();
 		typeParameterIdentity = input.typeParameterIdentity;
 		openMethodParameterIdentity = input.openMethodParameterIdentity;
 		classValueScheme = input.classValueScheme;
@@ -265,24 +267,29 @@ class TyType {
 	}
 
 	/** Build a structural declaration after duplicate and extension validation. */
-	public static function declaredAnonymous(fields:Array<TyAnonymousField>):TyType {
+	public static function declaredAnonymous(fields:Array<TyAnonymousField>, ?extensions:Array<TyType>):TyType {
 		final sorted = [for (field in fields) TyAnonymousField.copy(field)];
 		sorted.sort((left, right) -> left.name < right.name ? -1 : left.name > right.name ? 1 : 0);
 		for (index in 1...sorted.length)
 			if (sorted[index - 1].name == sorted[index].name)
 				throw "structural type contains duplicate field " + sorted[index].name;
 		final shown = "{" + [for (field in sorted) TyAnonymousField.display(field)].join(" ") + "}";
-		return new TyType({display: shown, kind: KIND_ANONYMOUS, anonymousFields: sorted});
+		return new TyType({
+			display: shown,
+			kind: KIND_ANONYMOUS,
+			anonymousFields: sorted,
+			anonymousExtensions: extensions
+		});
 	}
 
-	/** Rebuild nested types without erasing structural access or method facts. */
-	public function withAnonymousTypes(types:Array<TyType>):TyType {
+	/** Rebuild nested types without erasing structural access, method, or extension facts. */
+	public function withAnonymousTypes(types:Array<TyType>, ?extensions:Array<TyType>):TyType {
 		if (!isAnonymous() || types.length != anonymousFields.length)
 			throw "structural type rebuild requires the original field count";
 		return declaredAnonymous([
 			for (index in 0...types.length)
 				TyAnonymousField.withType(anonymousFields[index], types[index])
-		]);
+		], extensions == null ? anonymousExtensions : extensions);
 	}
 
 	public static function typeParameter(identity:TyTypeParameterId):TyType {
@@ -441,6 +448,10 @@ class TyType {
 
 	public function getAnonymousFields():Array<TyAnonymousField>
 		return [for (field in anonymousFields) TyAnonymousField.copy(field)];
+
+	/** Declared extension and intersection bases carried for macro reflection (`AnonStatus.AExtend`). */
+	public function getAnonymousExtensions():Array<TyType>
+		return anonymousExtensions.copy();
 
 	/** Return the declared parameter name carried by this exact type parameter. **/
 	public function getTypeParameterName():Null<String>
@@ -792,6 +803,7 @@ class TyType {
 					name: optional ? label.substr(1) : label,
 					type: fromHintText(StringTools.trim(trimmed.substr(i + 1))),
 					isOptional: optional,
+					preserveOptionalType: true,
 					isRest: rest,
 					metadata: []
 				};
@@ -802,6 +814,7 @@ class TyType {
 			name: null,
 			type: fromHintText(optional ? StringTools.trim(trimmed.substr(1)) : trimmed),
 			isOptional: optional,
+			preserveOptionalType: true,
 			isRest: rest,
 			metadata: []
 		};
@@ -871,7 +884,11 @@ class TyType {
 	public static function fromHintText(hint:String):TyType {
 		if (hint == null)
 			return unknown();
-		final text = StringTools.trim(hint);
+		var text = StringTools.trim(hint);
+		// A whole-type group has no semantic identity. Leave argument-list
+		// parentheses to parseFunctionType so (Void) -> T still takes one input.
+		while (hasWrappingParentheses(text))
+			text = StringTools.trim(text.substring(1, text.length - 1));
 		if (text.length == 0)
 			return unknown();
 		if (text == "Int" || text == "Float" || text == "Bool" || text == "String" || text == "Void")
@@ -1086,6 +1103,7 @@ private typedef TyTypeStorage = {
 	final ?functionParameters:Array<TyFunctionParameter>;
 	final ?functionReturn:TyType;
 	final ?anonymousFields:Array<TyAnonymousField>;
+	final ?anonymousExtensions:Array<TyType>;
 	final ?typeParameterIdentity:TyTypeParameterId;
 	final ?openMethodParameterIdentity:TyOpenMethodParameterId;
 	final ?classValueScheme:TyClassValueScheme;

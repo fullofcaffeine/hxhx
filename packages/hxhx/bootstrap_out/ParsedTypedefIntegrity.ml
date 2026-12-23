@@ -126,6 +126,15 @@ and appendType = fun out hx_type -> ignore ((
       ignore (text (Obj.magic out) ("group" : string));
       appendType (Obj.magic out) (Obj.magic inner)
     ))
+    | HxTypeSyntax.OptionalType _p0 -> ignore (let _g2 = Obj.magic _p0 in let inner = Obj.magic _g2 in (
+      ignore (text (Obj.magic out) ("optional" : string));
+      appendType (Obj.magic out) (Obj.magic inner)
+    ))
+    | HxTypeSyntax.NamedType (_p0, _p1) -> ignore (let _g1 = (_p0 : string) in let _g2 = Obj.magic _p1 in let name = (_g1 : string) in let inner = Obj.magic _g2 in (
+      ignore (text (Obj.magic out) ("named" : string));
+      ignore (text (Obj.magic out) (name : string));
+      appendType (Obj.magic out) (Obj.magic inner)
+    ))
     | HxTypeSyntax.IntersectionType _p0 -> ignore (let _g2 = Obj.magic _p0 in let members = Obj.magic _g2 in (
       ignore (text (Obj.magic out) ("intersection" : string));
       ignore (text (Obj.magic out) (string_of_int (HxArray.length members) : string));

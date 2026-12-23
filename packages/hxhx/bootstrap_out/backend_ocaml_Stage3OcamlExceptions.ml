@@ -4,108 +4,110 @@
 
 let __reflaxe_ocaml__ = ()
 
+let isCatchAll = fun hx_type -> TyType.isDynamic (Obj.magic hx_type) () || (let __string_eq_left_1 = TyType.getSemanticKey (Obj.magic hx_type) () in let __string_eq_right_2 = "nominal:Any" in HxString.equals __string_eq_left_1 __string_eq_right_2)
+
 let throwValue = fun value rendered classes enums -> let hx_type = Obj.magic ((Obj.magic value : TypedBackendThrownValue.t).hx_type) in let tempString = ref (HxString.hx_null_string : string) in (
   ignore (let _g = (TyType.getSemanticKey (Obj.magic hx_type) () : string) in match _g with
-    | "null" | "primitive:Float" | "primitive:Int" | "primitive:String" -> let __assign_6 = (("Obj.repr (" ^ HxString.toStdString rendered) ^ ")" : string) in (
-      tempString := __assign_6;
-      __assign_6
+    | "null" | "primitive:Float" | "primitive:Int" | "primitive:String" -> let __assign_8 = (("Obj.repr (" ^ HxString.toStdString rendered) ^ ")" : string) in (
+      tempString := __assign_8;
+      __assign_8
     )
-    | "primitive:Bool" -> let __assign_7 = (("HxRuntime.box_bool (" ^ HxString.toStdString rendered) ^ ")" : string) in (
-      tempString := __assign_7;
-      __assign_7
+    | "primitive:Bool" -> let __assign_9 = (("HxRuntime.box_bool (" ^ HxString.toStdString rendered) ^ ")" : string) in (
+      tempString := __assign_9;
+      __assign_9
     )
-    | _ -> if TyType.isDynamic (Obj.magic hx_type) () then let __assign_1 = (rendered : string) in (
-      tempString := __assign_1;
-      __assign_1
-    ) else if Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic hx_type) != Obj.magic (HxRuntime.hx_null) then let __assign_2 = (("Obj.repr (" ^ HxString.toStdString rendered) ^ ")" : string) in (
-      tempString := __assign_2;
-      __assign_2
-    ) else if Backend_ocaml_Stage3OcamlEnums.runtimeName (Obj.magic enums) (Obj.magic hx_type) != Obj.magic (HxRuntime.hx_null) then let __assign_3 = (rendered : string) in (
+    | _ -> if isCatchAll (Obj.magic hx_type) then let __assign_3 = (rendered : string) in (
       tempString := __assign_3;
       __assign_3
-    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_4 = "Stage3 OCaml throw requires a supported exact runtime carrier: " in let __string_part_5 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_4 ^ __string_part_5)) ["Dynamic"]);
-  let payload = (!tempString : string) in let hx_exception = (Backend_ocaml_Stage3OcamlClassStorage.exceptionModule (Obj.magic classes) () : string) in let mayHoldWrapper = hx_exception != Obj.magic (HxRuntime.hx_null) && (TyType.isDynamic (Obj.magic hx_type) () || (let __string_eq_left_8 = Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic hx_type) in let __string_eq_right_9 = "haxe.Exception" in HxString.equals __string_eq_left_8 __string_eq_right_9)) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if mayHoldWrapper then let __assign_10 = (((HxString.toStdString hx_exception ^ ".thrown (") ^ HxString.toStdString payload) ^ ")" : string) in (
-      tempString1 := __assign_10;
-      __assign_10
-    ) else let __assign_11 = (payload : string) in (
-      tempString1 := __assign_11;
-      __assign_11
+    ) else if Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic hx_type) != Obj.magic (HxRuntime.hx_null) then let __assign_4 = (("Obj.repr (" ^ HxString.toStdString rendered) ^ ")" : string) in (
+      tempString := __assign_4;
+      __assign_4
+    ) else if Backend_ocaml_Stage3OcamlEnums.runtimeName (Obj.magic enums) (Obj.magic hx_type) != Obj.magic (HxRuntime.hx_null) then let __assign_5 = (rendered : string) in (
+      tempString := __assign_5;
+      __assign_5
+    ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_6 = "Stage3 OCaml throw requires a supported exact runtime carrier: " in let __string_part_7 = HxString.toStdString (TyType.getSemanticKey (Obj.magic hx_type) ()) in __string_part_6 ^ __string_part_7)) ["Dynamic"]);
+  let payload = (!tempString : string) in let hx_exception = (Backend_ocaml_Stage3OcamlClassStorage.exceptionModule (Obj.magic classes) () : string) in let mayHoldWrapper = hx_exception != Obj.magic (HxRuntime.hx_null) && (isCatchAll (Obj.magic hx_type) || (let __string_eq_left_10 = Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic hx_type) in let __string_eq_right_11 = "haxe.Exception" in HxString.equals __string_eq_left_10 __string_eq_right_11)) in let tempString1 = ref (HxString.hx_null_string : string) in (
+    ignore (if mayHoldWrapper then let __assign_12 = (((HxString.toStdString hx_exception ^ ".thrown (") ^ HxString.toStdString payload) ^ ")" : string) in (
+      tempString1 := __assign_12;
+      __assign_12
+    ) else let __assign_13 = (payload : string) in (
+      tempString1 := __assign_13;
+      __assign_13
     ));
     let original = (!tempString1 : string) in ("HxType.hx_throw_typed_rtti (" ^ HxString.toStdString original) ^ ") [\"Dynamic\"]"
   )
 )
 
 let tryStatement = fun body catches names classes enums quote -> let value = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_thrown_value" : string) : string) in let tags = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_thrown_tags" : string) : string) in let original = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_original_exception" : string) : string) in let handlers = ref ("raise " ^ HxString.toStdString original) in let _g = ref 0 in let _g1 = HxArray.length catches in (
-  ignore (while !_g < _g1 do ignore (let offset = let __old_12 = !_g in let __new_13 = HxInt.add __old_12 1 in (
-    ignore (_g := __new_13);
-    __old_12
-  ) in let entry = let __array_read_receiver_14 = catches in let __array_read_index_15 = HxInt.sub (HxInt.sub (HxArray.length catches) offset) 1 in HxArray.get (Obj.magic __array_read_receiver_14) __array_read_index_15 in let nominal = (Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in let enumName = (Backend_ocaml_Stage3OcamlEnums.runtimeName (Obj.magic enums) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if let __string_eq_left_16 = nominal in let __string_eq_right_17 = "haxe.Exception" in HxString.equals __string_eq_left_16 __string_eq_right_17 then let __assign_18 = Obj.magic (Backend_ocaml_Stage3OcamlClassStorage.outputModule (Obj.magic classes) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in (
-      tempMaybeString := __assign_18;
-      __assign_18
-    ) else let __assign_19 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-      tempMaybeString := __assign_19;
-      __assign_19
+  ignore (while !_g < _g1 do ignore (let offset = let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
+    ignore (_g := __new_15);
+    __old_14
+  ) in let entry = let __array_read_receiver_16 = catches in let __array_read_index_17 = HxInt.sub (HxInt.sub (HxArray.length catches) offset) 1 in HxArray.get (Obj.magic __array_read_receiver_16) __array_read_index_17 in let nominal = (Backend_ocaml_Stage3OcamlClassStorage.nominalName (Obj.magic classes) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in let enumName = (Backend_ocaml_Stage3OcamlEnums.runtimeName (Obj.magic enums) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
+    ignore (if let __string_eq_left_18 = nominal in let __string_eq_right_19 = "haxe.Exception" in HxString.equals __string_eq_left_18 __string_eq_right_19 then let __assign_20 = Obj.magic (Backend_ocaml_Stage3OcamlClassStorage.outputModule (Obj.magic classes) (Obj.magic (Obj.obj (HxAnon.get entry "type"))) : string) in (
+      tempMaybeString := __assign_20;
+      __assign_20
+    ) else let __assign_21 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+      tempMaybeString := __assign_21;
+      __assign_21
     ));
     let wrapper = (!tempMaybeString : string) in (
-      ignore (if (let __string_eq_left_20 = nominal in let __string_eq_right_21 = "haxe.Exception" in HxString.equals __string_eq_left_20 __string_eq_right_21) && wrapper == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Stage3 OCaml catch (e:haxe.Exception) requires the emitted haxe.Exception module for its caught wrapper") ["Dynamic"] else ());
+      ignore (if (let __string_eq_left_22 = nominal in let __string_eq_right_23 = "haxe.Exception" in HxString.equals __string_eq_left_22 __string_eq_right_23) && wrapper == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "Stage3 OCaml catch (e:haxe.Exception) requires the emitted haxe.Exception module for its caught wrapper") ["Dynamic"] else ());
       let tempString = ref (HxString.hx_null_string : string) in (
         ignore (let _g2 = (TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () : string) in match _g2 with
-          | "primitive:Bool" -> let __assign_28 = ("HxRuntime.unbox_bool_or_obj " ^ HxString.toStdString value : string) in (
-            tempString := __assign_28;
-            __assign_28
-          )
-          | "primitive:Float" -> let __assign_29 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : float)" : string) in (
-            tempString := __assign_29;
-            __assign_29
-          )
-          | "primitive:Int" -> let __assign_30 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : int)" : string) in (
+          | "primitive:Bool" -> let __assign_30 = ("HxRuntime.unbox_bool_or_obj " ^ HxString.toStdString value : string) in (
             tempString := __assign_30;
             __assign_30
           )
-          | "primitive:String" -> let __assign_31 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : string)" : string) in (
+          | "primitive:Float" -> let __assign_31 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : float)" : string) in (
             tempString := __assign_31;
             __assign_31
           )
-          | _ -> if TyType.isDynamic (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () then let __assign_22 = (value : string) in (
-            tempString := __assign_22;
-            __assign_22
-          ) else if wrapper != Obj.magic (HxRuntime.hx_null) then let __assign_23 = ((HxString.toStdString wrapper ^ ".caught ") ^ HxString.toStdString value : string) in (
-            tempString := __assign_23;
-            __assign_23
-          ) else if nominal != Obj.magic (HxRuntime.hx_null) then let __assign_24 = (value : string) in (
+          | "primitive:Int" -> let __assign_32 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : int)" : string) in (
+            tempString := __assign_32;
+            __assign_32
+          )
+          | "primitive:String" -> let __assign_33 = (("(Obj.obj " ^ HxString.toStdString value) ^ " : string)" : string) in (
+            tempString := __assign_33;
+            __assign_33
+          )
+          | _ -> if isCatchAll (Obj.magic (Obj.obj (HxAnon.get entry "type"))) then let __assign_24 = (value : string) in (
             tempString := __assign_24;
             __assign_24
-          ) else if enumName != Obj.magic (HxRuntime.hx_null) then let __assign_25 = (value : string) in (
+          ) else if wrapper != Obj.magic (HxRuntime.hx_null) then let __assign_25 = ((HxString.toStdString wrapper ^ ".caught ") ^ HxString.toStdString value : string) in (
             tempString := __assign_25;
             __assign_25
-          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_26 = "Stage3 OCaml catch requires a supported exact runtime carrier: " in let __string_part_27 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get entry "type"))) ()) in __string_part_26 ^ __string_part_27)) ["Dynamic"]);
+          ) else if nominal != Obj.magic (HxRuntime.hx_null) then let __assign_26 = (value : string) in (
+            tempString := __assign_26;
+            __assign_26
+          ) else if enumName != Obj.magic (HxRuntime.hx_null) then let __assign_27 = (value : string) in (
+            tempString := __assign_27;
+            __assign_27
+          ) else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_28 = "Stage3 OCaml catch requires a supported exact runtime carrier: " in let __string_part_29 = HxString.toStdString (TyType.getSemanticKey (Obj.magic (Obj.obj (HxAnon.get entry "type"))) ()) in __string_part_28 ^ __string_part_29)) ["Dynamic"]);
         let converted = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get entry "mutable") then let __assign_32 = (("Stdlib.ref (" ^ HxString.toStdString converted) ^ ")" : string) in (
-            tempString1 := __assign_32;
-            __assign_32
-          ) else let __assign_33 = (converted : string) in (
-            tempString1 := __assign_33;
-            __assign_33
+          ignore (if HxRuntime.unbox_bool_or_obj (HxAnon.get entry "mutable") then let __assign_34 = (("Stdlib.ref (" ^ HxString.toStdString converted) ^ ")" : string) in (
+            tempString1 := __assign_34;
+            __assign_34
+          ) else let __assign_35 = (converted : string) in (
+            tempString1 := __assign_35;
+            __assign_35
           ));
-          let bound = (!tempString1 : string) in let selected = let __string_part_34 = "(let " in let __string_part_35 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_36 = " = " in let __string_part_37 = HxString.toStdString bound in let __string_part_38 = " in ignore " in let __string_part_39 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_40 = "; " in let __string_part_41 = HxString.toStdString (Obj.obj (HxAnon.get entry "body")) in let __string_part_42 = ")" in (((((((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42 in if TyType.isDynamic (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () || wrapper != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_43 = selected in (
-            handlers := __assign_43;
-            __assign_43
-          )) else ignore (if enumName != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_44 = let __string_part_48 = "(if HxEnum.name_opt " in let __string_part_49 = HxString.toStdString value in let __string_part_50 = " = Some " in let __string_part_51 = HxString.toStdString (let __call_callee_45 = quote in let __call_arg_0_47 = enumName in (let __callable_raw_46 = Obj.repr __call_callee_45 in if Obj.is_block __callable_raw_46 && (Obj.tag __callable_raw_46 = Obj.closure_tag || Obj.tag __callable_raw_46 = Obj.infix_tag) then __call_callee_45 else invalid_arg "Cannot call null") __call_arg_0_47) in let __string_part_52 = " then " in let __string_part_53 = HxString.toStdString selected in let __string_part_54 = " else " in let __string_part_55 = HxString.toStdString (!handlers) in let __string_part_56 = ")" in (((((((__string_part_48 ^ __string_part_49) ^ __string_part_50) ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56 in (
-            handlers := __assign_44;
-            __assign_44
+          let bound = (!tempString1 : string) in let selected = let __string_part_36 = "(let " in let __string_part_37 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_38 = " = " in let __string_part_39 = HxString.toStdString bound in let __string_part_40 = " in ignore " in let __string_part_41 = HxString.toStdString (Obj.obj (HxAnon.get entry "targetName")) in let __string_part_42 = "; " in let __string_part_43 = HxString.toStdString (Obj.obj (HxAnon.get entry "body")) in let __string_part_44 = ")" in (((((((__string_part_36 ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44 in if isCatchAll (Obj.magic (Obj.obj (HxAnon.get entry "type"))) || wrapper != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_45 = selected in (
+            handlers := __assign_45;
+            __assign_45
+          )) else ignore (if enumName != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_46 = let __string_part_50 = "(if HxEnum.name_opt " in let __string_part_51 = HxString.toStdString value in let __string_part_52 = " = Some " in let __string_part_53 = HxString.toStdString (let __call_callee_47 = quote in let __call_arg_0_49 = enumName in (let __callable_raw_48 = Obj.repr __call_callee_47 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __call_callee_47 else invalid_arg "Cannot call null") __call_arg_0_49) in let __string_part_54 = " then " in let __string_part_55 = HxString.toStdString selected in let __string_part_56 = " else " in let __string_part_57 = HxString.toStdString (!handlers) in let __string_part_58 = ")" in (((((((__string_part_50 ^ __string_part_51) ^ __string_part_52) ^ __string_part_53) ^ __string_part_54) ^ __string_part_55) ^ __string_part_56) ^ __string_part_57) ^ __string_part_58 in (
+            handlers := __assign_46;
+            __assign_46
           )) else ignore (let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-            ignore (if nominal == Obj.magic (HxRuntime.hx_null) then let __assign_57 = Obj.magic (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () : string) in (
-              tempMaybeString1 := __assign_57;
-              __assign_57
-            ) else let __assign_58 = Obj.magic (nominal : string) in (
-              tempMaybeString1 := __assign_58;
-              __assign_58
-            ));
-            let tag = (!tempMaybeString1 : string) in let __assign_59 = let __string_part_63 = "(if HxRuntime.tags_has " in let __string_part_64 = HxString.toStdString tags in let __string_part_65 = " " in let __string_part_66 = HxString.toStdString (let __call_callee_60 = quote in let __call_arg_0_62 = tag in (let __callable_raw_61 = Obj.repr __call_callee_60 in if Obj.is_block __callable_raw_61 && (Obj.tag __callable_raw_61 = Obj.closure_tag || Obj.tag __callable_raw_61 = Obj.infix_tag) then __call_callee_60 else invalid_arg "Cannot call null") __call_arg_0_62) in let __string_part_67 = " then " in let __string_part_68 = HxString.toStdString selected in let __string_part_69 = " else " in let __string_part_70 = HxString.toStdString (!handlers) in let __string_part_71 = ")" in (((((((__string_part_63 ^ __string_part_64) ^ __string_part_65) ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70) ^ __string_part_71 in (
-              handlers := __assign_59;
+            ignore (if nominal == Obj.magic (HxRuntime.hx_null) then let __assign_59 = Obj.magic (TyType.getDisplay (Obj.magic (Obj.obj (HxAnon.get entry "type"))) () : string) in (
+              tempMaybeString1 := __assign_59;
               __assign_59
+            ) else let __assign_60 = Obj.magic (nominal : string) in (
+              tempMaybeString1 := __assign_60;
+              __assign_60
+            ));
+            let tag = (!tempMaybeString1 : string) in let __assign_61 = let __string_part_65 = "(if HxRuntime.tags_has " in let __string_part_66 = HxString.toStdString tags in let __string_part_67 = " " in let __string_part_68 = HxString.toStdString (let __call_callee_62 = quote in let __call_arg_0_64 = tag in (let __callable_raw_63 = Obj.repr __call_callee_62 in if Obj.is_block __callable_raw_63 && (Obj.tag __callable_raw_63 = Obj.closure_tag || Obj.tag __callable_raw_63 = Obj.infix_tag) then __call_callee_62 else invalid_arg "Cannot call null") __call_arg_0_64) in let __string_part_69 = " then " in let __string_part_70 = HxString.toStdString selected in let __string_part_71 = " else " in let __string_part_72 = HxString.toStdString (!handlers) in let __string_part_73 = ")" in (((((((__string_part_65 ^ __string_part_66) ^ __string_part_67) ^ __string_part_68) ^ __string_part_69) ^ __string_part_70) ^ __string_part_71) ^ __string_part_72) ^ __string_part_73 in (
+              handlers := __assign_61;
+              __assign_61
             )
           )))
         )

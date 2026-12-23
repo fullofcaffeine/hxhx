@@ -14,4 +14,6 @@ typedef ExprMacroSourceContext = {
 	final directives:Array<HxModuleDirective>;
 	final sourceClass:HxClassDecl;
 	final ?expectedTypeHint:String;
+	final ?hasOpenExpectedType:Bool;
+	final ?singleQuotedStrings:haxe.ds.StringMap<String>;
 }

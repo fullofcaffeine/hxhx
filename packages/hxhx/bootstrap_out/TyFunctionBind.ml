@@ -31,18 +31,18 @@ let allRemainingOptional = fun parameters fromSlot -> (try let _g = ref fromSlot
 ) with
   | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : bool) : bool)
 
-let declaration = fun name value position -> let __enum_arg_84 = Obj.magic (let __arr_77 = HxArray.create () in (
-  ignore (HxArray.push __arr_77 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_78 = (name : string) in let __enum_arg_79 = ("" : string) in let __enum_arg_80 = Obj.repr value in let __enum_arg_81 = Obj.magic position in let __enum_arg_82 = true in let __enum_arg_83 = false in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_78, __enum_arg_79, __enum_arg_80, __enum_arg_81, __enum_arg_82, __enum_arg_83)))))));
+let declaration = fun name value position -> let __enum_arg_85 = Obj.magic (let __arr_77 = HxArray.create () in (
+  ignore (HxArray.push __arr_77 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (let __enum_arg_78 = (name : string) in let __enum_arg_79 = ("" : string) in let __enum_arg_80 = Obj.repr value in let __enum_arg_81 = Obj.magic position in let __enum_arg_82 = true in let __enum_arg_83 = false in let __enum_arg_84 = Obj.magic (HxRuntime.hx_null) in HxExpr.EVariableDeclaration (Stdlib.Sys.opaque_identity __enum_arg_78, __enum_arg_79, __enum_arg_80, __enum_arg_81, __enum_arg_82, __enum_arg_83, __enum_arg_84)))))));
   __arr_77
-)) in let __enum_arg_85 = Obj.magic (HxRuntime.hx_null) in HxExpr.EVars (Stdlib.Sys.opaque_identity __enum_arg_84, __enum_arg_85)
+)) in let __enum_arg_86 = Obj.magic (HxRuntime.hx_null) in HxExpr.EVars (Stdlib.Sys.opaque_identity __enum_arg_85, __enum_arg_86)
 
-let arrow = fun names signature body position -> let __enum_arg_88 = Obj.magic (HxSourceFunction.create (let __anon_86 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_86 "kind" (HxEnum.box_if_needed "HxSourceFunctionKind" (Obj.repr (HxSourceFunction.Arrow))));
-  ignore (HxAnon.set __anon_86 "placement" (HxEnum.box_if_needed "HxSourceFunctionPlacement" (Obj.repr (HxSourceFunction.Value))));
-  ignore (HxAnon.set __anon_86 "arguments" (Obj.repr names));
-  ignore (HxAnon.set __anon_86 "signature" (Obj.repr signature));
-  __anon_86
-))) in let __enum_arg_89 = Obj.magic body in let __enum_arg_90 = Obj.magic (let __arr_87 = HxArray.create () in __arr_87) in let __enum_arg_91 = Obj.magic position in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_88, __enum_arg_89, __enum_arg_90, __enum_arg_91)
+let arrow = fun names signature body position -> let __enum_arg_89 = Obj.magic (HxSourceFunction.create (let __anon_87 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_87 "kind" (HxEnum.box_if_needed "HxSourceFunctionKind" (Obj.repr (HxSourceFunction.Arrow))));
+  ignore (HxAnon.set __anon_87 "placement" (HxEnum.box_if_needed "HxSourceFunctionPlacement" (Obj.repr (HxSourceFunction.Value))));
+  ignore (HxAnon.set __anon_87 "arguments" (Obj.repr names));
+  ignore (HxAnon.set __anon_87 "signature" (Obj.repr signature));
+  __anon_87
+))) in let __enum_arg_90 = Obj.magic body in let __enum_arg_91 = Obj.magic (let __arr_88 = HxArray.create () in __arr_88) in let __enum_arg_92 = Obj.magic position in HxExpr.ESourceFunction (Stdlib.Sys.opaque_identity __enum_arg_89, __enum_arg_90, __enum_arg_91, __enum_arg_92)
 
 let isPlaceholder = fun expression -> (try if (match expression with
   | HxExpr.EParenthesized (_, _) -> 0
@@ -84,7 +84,7 @@ let isPlaceholder = fun expression -> (try if (match expression with
   | HxExpr.EUnsupported _ -> 36
   | HxExpr.EReturn (_, _) -> 37
   | HxExpr.EVars (_, _) -> 38
-  | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+  | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
   | HxExpr.EWhile (_, _, _, _, _) -> 40
   | HxExpr.EBreak _ -> 41
   | HxExpr.EContinue _ -> 42
@@ -93,14 +93,14 @@ let isPlaceholder = fun expression -> (try if (match expression with
   | HxExpr.ESourceFunction (_, _, _, _) -> 45
   | HxExpr.EPrivateAccess (_, _) -> 46
   | HxExpr.ERegexLiteral (_, _, _) -> 47) = 12 then let _g = (match expression with
-  | HxExpr.EIdent (__enum_param_92, _) -> __enum_param_92
+  | HxExpr.EIdent (__enum_param_93, _) -> __enum_param_93
   | _ -> failwith "Unexpected enum parameter" : string) in (
   ignore (match expression with
-    | HxExpr.EIdent (_, __enum_param_93) -> __enum_param_93
+    | HxExpr.EIdent (_, __enum_param_94) -> __enum_param_94
     | _ -> failwith "Unexpected enum parameter");
-  let name = (_g : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_eq_left_94 = name in let __string_eq_right_95 = "_" in HxString.equals __string_eq_left_94 __string_eq_right_95)))
+  let name = (_g : string) in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __string_eq_left_95 = name in let __string_eq_right_96 = "_" in HxString.equals __string_eq_left_95 __string_eq_right_96)))
 ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) with
-  | HxRuntime.Hx_return __ret_96 -> (Obj.obj __ret_96 : bool) : bool)
+  | HxRuntime.Hx_return __ret_97 -> (Obj.obj __ret_97 : bool) : bool)
 
 let rewrite = fun callee arguments calleeType position ordinal needsConversion onTooManyArguments -> (try Obj.repr (let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
   ignore (if calleeType == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (

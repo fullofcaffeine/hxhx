@@ -45,11 +45,11 @@ let convert = fun value expected -> (try (
       let context = Obj.magic (TyType.unwrapNull (Obj.magic expected) ()) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic context) ()) in let arguments = Obj.magic (TyType.getTypeArguments (Obj.magic context) ()) in (
         ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_18 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_19 = "Class" in not (HxString.equals __string_eq_left_18 __string_eq_right_19)) || HxArray.length arguments <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         let instance = Obj.magic (let __array_read_receiver_20 = arguments in let __array_read_index_21 = 0 in HxArray.get (Obj.magic __array_read_receiver_20) __array_read_index_21) in let declaration = Obj.magic (TyType.getNominalIdentity (Obj.magic instance) ()) in (
-          ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyNominalTypeId.equals (Obj.magic declaration) (Obj.magic (TypedRuntimeTypeTarget.requireDeclarationIdentity (Obj.magic target) ()))) || HxArray.length (TyType.getTypeArguments (Obj.magic instance) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+          ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (let __call_arg_0_22 = Obj.magic declaration in let __call_arg_1_23 = Obj.magic (TypedRuntimeTypeTarget.requireDeclarationIdentity (Obj.magic target) ()) in TyNominalTypeId.equals __call_arg_0_22 __call_arg_1_23) || HxArray.length (TyType.getTypeArguments (Obj.magic instance) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
           TypedExpr.castValue (Obj.magic value) (TyType.getDisplay (Obj.magic expected) () : string) (Obj.magic expected) (Obj.magic (TypedExpr.getPosition (Obj.magic value) ())) true
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : TypedExpr.t) : TypedExpr.t)
+  | HxRuntime.Hx_return __ret_24 -> (Obj.obj __ret_24 : TypedExpr.t) : TypedExpr.t)

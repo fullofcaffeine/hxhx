@@ -1408,7 +1408,32 @@ class TypedBodyBuilder {
 			case EBinop("??", left, right):
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final leftType = typedLeft.getType();
-				final fallbackExpected = leftType.isUnknown() || leftType.isNullLiteral() ? expected : leftType.unwrapNull();
+				final fallbackExpected = if (expected != null) {
+					expected;
+				} else if (leftType.isUnknown() || leftType.isNullLiteral()) {
+					null;
+				} else {
+					final enumExpected = typeResolver != null
+						&& environment != null ? typeResolver.contextualEnumExpected(right, leftType, environment) : null;
+					if (enumExpected != null) {
+						enumExpected;
+					} else {
+						var unwrappedRight = right;
+						while (true)
+							switch unwrappedRight {
+								case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+									unwrappedRight = inner;
+								case _:
+									break;
+							}
+						switch unwrappedRight {
+							case EArrayDecl(_) | ELambda(_, _, _) | ESourceFunction(_, _, _, _) | EAnon(_, _) | ENull:
+								leftType.unwrapNull();
+							case _:
+								null;
+						}
+					}
+				};
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, fallbackExpected);
 				TypedExpr.binary("??", typedLeft, typedRight, nodeType, position);
 			case EBinop(op, left, right):

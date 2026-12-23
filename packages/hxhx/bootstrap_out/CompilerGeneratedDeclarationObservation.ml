@@ -72,8 +72,8 @@ let fromGeneratedMemberSnippets = fun members -> (try (
           let __array_receiver_19 = Obj.magic values in let __array_arg_0_20 = (!tempMaybeString : string) in HxArray.push __array_receiver_19 __array_arg_0_20
         )
       )) done);
-      create (HxArray.length members) (let __call_arg_0_21 = CompilerCacheIdentity.encode (Obj.magic values) in Haxe_crypto_Sha256.encode __call_arg_0_21 : string)
+      let __ctor_arg_0_22 = HxArray.length members in let __ctor_arg_1_23 = (let __call_arg_0_21 = CompilerCacheIdentity.encode (Obj.magic values) in Haxe_crypto_Sha256.encode __call_arg_0_21 : string) in create __ctor_arg_0_22 __ctor_arg_1_23
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : t) : t)
+  | HxRuntime.Hx_return __ret_24 -> (Obj.obj __ret_24 : t) : t)

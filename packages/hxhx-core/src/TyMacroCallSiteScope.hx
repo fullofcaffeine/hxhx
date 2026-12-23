@@ -39,6 +39,9 @@ enum TyMacroScopeFrame {
 	/** Expressions already evaluated in the current scope without opening a nested lexical block. */
 	ExprPrefix(expressions:Array<HxExpr>);
 
+	/** Enclosing `while` / `do-while` loop body (establishes a `Loop` control target). */
+	LoopBody;
+
 	/** Enclosing `for (name in iterable)` statement header. */
 	ForIn(name:String, iterable:HxExpr, position:HxPos);
 

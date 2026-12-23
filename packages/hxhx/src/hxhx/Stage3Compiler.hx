@@ -1165,7 +1165,7 @@ class Stage3Compiler {
 					.length == 0 ? "" : Stage3PathSupport.absFromCwd(cwd, Stage1Args.getStandardLibraryRoot(parsed)),
 				main: parsedMain,
 				defines: definesMap
-			}) : expanded;
+			}) : backendTargetDefine == "ocaml" ? Stage3MacroPluginPreparation.prepare(expanded, definesMap) : expanded;
 			Stage3EmitSupport.emitWithBackend(backend, prepared, backendId, typedModules.length, outputPaths.workingBackendOutputDir,
 				outputPaths.workingOutputFileHint, outputPaths.finalBackendOutputDir, parsedMain, supportsCustomOutputFile, supportsBuildExecutable,
 				definesMap, backendResources, nekoNdllPaths, requestOutput);

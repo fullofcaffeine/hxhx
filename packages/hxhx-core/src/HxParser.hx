@@ -160,6 +160,12 @@ class HxParser {
 	var lastTokenEndIndex:Int = 0;
 	var rangeOverride:Null<HxSourceRange> = null;
 
+	/**
+		Raw decoded text of single-quoted string tokens (`'...'`) keyed by `"file:min:max"` Unicode
+		code-point range. Lazily allocated only when a single-quoted string is parsed.
+	**/
+	var singleQuotedStrings:Null<haxe.ds.StringMap<String>> = null;
+
 	public function new(source:String, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String) {
 		this.authoredSyntax = authoredSyntax;
 		this.source = source == null ? "" : source;
@@ -168,6 +174,20 @@ class HxParser {
 		this.exprOffsets = new HxSourceOffsetCursor(offsetSource);
 		lex = new HxLexer(source);
 		cur = lex.next();
+	}
+
+	/** Return the single-quoted string range map recorded during parsing, or `null` when empty. */
+	public function getSingleQuotedStrings():Null<haxe.ds.StringMap<String>> {
+		return singleQuotedStrings;
+	}
+
+	/**
+		Expand a single-quoted interpolated string payload (`'hello $w'`) into the parser's
+		concatenation expression tree, assigning `range` to every generated node.
+	**/
+	public static function parseInterpolatedString(text:String, ?filePath:String, ?range:HxSourceRange):HxExpr {
+		final parser = new HxParser("", false, filePath);
+		return parser.parseInterpolatedStringExpr(text, range);
 	}
 
 	inline function offsetAt(hostIndex:Int):Int
@@ -638,11 +658,11 @@ class HxParser {
 							HxExprVarDecl.getInitializer(declaration) == null ? null : rebaseFunctionBodyExprValue(HxExprVarDecl.getInitializer(declaration),
 								base, bodyStartIndex),
 							rebaseFunctionBodyPos(HxExprVarDecl.getPosition(declaration), base, bodyStartIndex), HxExprVarDecl.getIsFinal(declaration),
-							HxExprVarDecl.getIsStatic(declaration))
+							HxExprVarDecl.getIsStatic(declaration), HxExprVarDecl.getMetadata(declaration))
 				], range);
-			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
+			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic, metadata):
 				HxExprVarDecl.make(name, typeHint, initializer == null ? null : rebaseFunctionBodyExprValue(initializer, base, bodyStartIndex),
-					rebaseFunctionBodyPos(position, base, bodyStartIndex), isFinal, isStatic);
+					rebaseFunctionBodyPos(position, base, bodyStartIndex), isFinal, isStatic, metadata);
 			case EWhile(condition, body, bodyIsBlock, position, loopKind):
 				EWhile(rebaseFunctionBodyExprValue(condition, base, bodyStartIndex),
 					[for (entry in body) rebaseFunctionBodyExprValue(entry, base, bodyStartIndex)], bodyIsBlock,
@@ -729,11 +749,11 @@ class HxParser {
 						HxExprVarDecl.make(HxExprVarDecl.getName(declaration), HxExprVarDecl.getTypeHint(declaration),
 							offsetFunctionBodyExprColumns(HxExprVarDecl.getInitializer(declaration), delta),
 							offsetFunctionBodyPosColumn(HxExprVarDecl.getPosition(declaration), delta), HxExprVarDecl.getIsFinal(declaration),
-							HxExprVarDecl.getIsStatic(declaration))
+							HxExprVarDecl.getIsStatic(declaration), HxExprVarDecl.getMetadata(declaration))
 				], range);
-			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
+			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic, metadata):
 				HxExprVarDecl.make(name, typeHint, offsetFunctionBodyExprColumns(initializer, delta), offsetFunctionBodyPosColumn(position, delta), isFinal,
-					isStatic);
+					isStatic, metadata);
 			case EWhile(condition, body, bodyIsBlock, position, loopKind):
 				EWhile(offsetFunctionBodyExprColumns(condition, delta), [for (entry in body) offsetFunctionBodyExprColumns(entry, delta)], bodyIsBlock,
 					offsetFunctionBodyPosColumn(position, delta), loopKind);
@@ -2124,7 +2144,11 @@ class HxParser {
 					EUnsupported(detail);
 				}
 			case TString(s, interpolate): final tok = cur; final start = offsetAt(currentIndex()); bump(); final range = tokenRangeFrom(start,
-					tok); // The literal-only code operation checks decoded source text before interpolation.
+					tok); if (interpolate && rangeOverride == null && range != null && !range.isUnknown() && range.max > range.min) {
+					if (singleQuotedStrings == null)
+						singleQuotedStrings = new haxe.ds.StringMap<String>();
+					singleQuotedStrings.set(range.file + ":" + range.min + ":" + range.max, s);
+				} // The literal-only code operation checks decoded source text before interpolation.
 				// Keep its field-access syntax intact for macro quotation and later typing.
 				final literalCode = cur.kind.match(TDot) && peekKind().match(TIdent("code")); interpolate && !literalCode ? (authoredSyntax
 					&& s.indexOf("$") >= 0 ? EString(s, true, range) : parseInterpolatedStringExpr(s, range)) : EString(s, null, range);
@@ -2651,13 +2675,23 @@ class HxParser {
 
 			flushBuf();
 
-			// `${ident}` form.
+			// `${expr}` form (matches nested `{...}` pairs like `'${{a: 1}}'`, matching Haxe 4.3.7).
 			if (i + 1 < s.length && s.charCodeAt(i + 1) == "{".code) {
 				final start = i + 2;
 				var j = start;
-				while (j < s.length && s.charCodeAt(j) != "}".code)
+				var braceDepth = 1;
+				while (j < s.length && braceDepth > 0) {
+					final ch = s.charCodeAt(j);
+					if (ch == "{".code)
+						braceDepth++;
+					else if (ch == "}".code) {
+						braceDepth--;
+						if (braceDepth == 0)
+							break;
+					}
 					j++;
-				if (j < s.length && s.charCodeAt(j) == "}".code) {
+				}
+				if (j < s.length && braceDepth == 0) {
 					final payload = parseInterpolationPayload(s.substr(start, j - start));
 					if (payload != null) {
 						parts.push(stringifyExpr(payload));
@@ -2841,6 +2875,9 @@ class HxParser {
 
 		final declarations = new Array<HxExpr>();
 		while (true) {
+			final metadata = new Array<String>();
+			while (isOtherChar("@"))
+				metadata.push(parseMetadataText());
 			final position = cur.getPos();
 			final name = if (inMacroQuote && acceptOtherChar("$")) {
 				"__hxhx_macro_field_splice:" + readIdent("variable name");
@@ -2857,7 +2894,7 @@ class HxParser {
 			if (acceptOtherChar("="))
 				initializer = parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace)
 					|| cur.kind.match(TEof));
-			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, exprPos(position), isFinal, isStatic));
+			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, exprPos(position), isFinal, isStatic, metadata.length > 0 ? metadata : null));
 			if (!cur.kind.match(TComma))
 				break;
 			bump();
@@ -3029,19 +3066,18 @@ class HxParser {
 		return switch (op) {
 			case "=>" | "=" | "+=" | "-=" | "*=" | "/=" | "%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=" | "??=": 1;
 			case "?": 2;
-			case "??": 2;
-			case "||": 2;
-			case "&&": 3;
-			case "==" | "!=": 4;
-			case "|" | "&" | "^": 5;
-			case "<<" | ">>" | ">>>": 5;
-			case "<" | "<=" | ">" | ">=": 5;
-			case "+" | "-": 6;
-			case "*" | "/": 7;
-			case "%": 8;
+			case "||": 3;
+			case "&&": 4;
+			case "==" | "!=" | "<" | "<=" | ">" | ">=": 5;
+			case "??": 6;
+			case "|" | "&" | "^": 7;
+			case "<<" | ">>" | ">>>": 8;
+			case "+" | "-": 9;
+			case "*" | "/": 10;
+			case "%": 11;
 			// Upstream parses `is` in `expr_next`, tighter than all binary operators
 			// while prefix unary operators bind inside its left operand (`!x is T` is `(!x) is T`).
-			case "is": 9;
+			case "is": 12;
 			case _:
 				0;
 		}

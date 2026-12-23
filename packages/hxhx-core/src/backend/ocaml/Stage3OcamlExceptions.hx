@@ -9,6 +9,14 @@ typedef Stage3OcamlCatch = {
 }
 
 /**
+	Macro code can catch heterogeneous payloads as the core Any abstract.
+	Its value already has the same boxed representation as a Dynamic catch.
+	Keep the original payload and tags available if the handler throws it again.
+**/
+private function isCatchAll(type:TyType):Bool
+	return type.isDynamic() || type.getSemanticKey() == "nominal:Any";
+
+/**
 	Render exception boundaries for the independent Stage3 OCaml route.
 
 	Only the selected handler runs. Unmatched values keep their original native
@@ -29,7 +37,7 @@ typedef Stage3OcamlCatch = {
 	upstream Haxe. The emitted `haxe.Exception.thrown` helper does this at run
 	time: it returns the wrapped value for a wrapper made by `caught` and the same
 	object for any other exception, including one the program built with its own
-	`native` value. Only `haxe.Exception` and `Dynamic` expressions can hold a
+	`native` value. Only `haxe.Exception`, `Any` and `Dynamic` expressions can hold a
 	wrapper, so other throws do not call it. A program with no emitted
 	`haxe.Exception` module has no wrappers.
  */
@@ -38,13 +46,13 @@ function throwValue(value:TypedBackendThrownValue, rendered:String, classes:Stag
 	final payload = switch type.getSemanticKey() {
 		case "primitive:Bool": "HxRuntime.box_bool (" + rendered + ")";
 		case "primitive:Int" | "primitive:Float" | "primitive:String" | "null": "Obj.repr (" + rendered + ")";
-		case _ if (type.isDynamic()): rendered;
+		case _ if (isCatchAll(type)): rendered;
 		case _ if (classes.nominalName(type) != null): "Obj.repr (" + rendered + ")";
 		case _ if (enums.runtimeName(type) != null): rendered;
 		case _: throw "Stage3 OCaml throw requires a supported exact runtime carrier: " + type.getSemanticKey();
 	};
 	final exception = classes.exceptionModule();
-	final mayHoldWrapper = exception != null && (type.isDynamic() || classes.nominalName(type) == "haxe.Exception");
+	final mayHoldWrapper = exception != null && (isCatchAll(type) || classes.nominalName(type) == "haxe.Exception");
 	final original = mayHoldWrapper ? exception + ".thrown (" + payload + ")" : payload;
 	return "HxType.hx_throw_typed_rtti (" + original + ") [\"Dynamic\"]";
 }
@@ -85,7 +93,7 @@ function tryStatement(body:String, catches:Array<Stage3OcamlCatch>, names:Stage3
 			case "primitive:Int": "(Obj.obj " + value + " : int)";
 			case "primitive:Float": "(Obj.obj " + value + " : float)";
 			case "primitive:String": "(Obj.obj " + value + " : string)";
-			case _ if (entry.type.isDynamic()): value;
+			case _ if (isCatchAll(entry.type)): value;
 			case _ if (wrapper != null): wrapper + ".caught " + value;
 			case _ if (nominal != null): value;
 			case _ if (enumName != null): value;
@@ -93,7 +101,7 @@ function tryStatement(body:String, catches:Array<Stage3OcamlCatch>, names:Stage3
 		};
 		final bound = entry.mutable ? "Stdlib.ref (" + converted + ")" : converted;
 		final selected = "(let " + entry.targetName + " = " + bound + " in ignore " + entry.targetName + "; " + entry.body + ")";
-		if (entry.type.isDynamic() || wrapper != null) {
+		if (isCatchAll(entry.type) || wrapper != null) {
 			handlers = selected;
 		} else if (enumName != null) {
 			// Test the original enum box, not a class tag with coincidentally equal text.

@@ -41,6 +41,7 @@ class M14MacroContextCallSiteTest {
 		checkBuildFields();
 		checkClassFieldOverloads();
 		checkExpanderCallSiteThreading();
+		checkStandaloneControlTargets();
 		require(MacroState.getContextUnsupported() == 0, "expected zero unsupported Context calls, got " + MacroState.getContextUnsupported());
 		Sys.println("M14_MACRO_CONTEXT_CALLSITE:PASS");
 	}
@@ -425,12 +426,17 @@ class M14MacroContextCallSiteTest {
 			"\t\tvar s:String = Macros.pick(\"varTyped\");",
 			"\t\tvar n:Null<Int> = Macros.pick(\"varNullInt\");",
 			"\t\tvar u = Macros.pick(\"varUntyped\");",
+			"\t\tvar dyn:Dynamic = Macros.pick(\"varDynamic\");",
+			"\t\tvar dynStr:Dynamic<String> = Macros.pick(\"varDynamicString\");",
 			"\t\tMacros.pick(\"stmt\");",
 			"\t\tvar c = (Macros.pick(\"checkType\") : Int);",
 			"\t\tvar nested:String = wrap(Macros.pick(\"nestedArg\"));",
 			"\t\tvar closure = function() { return Macros.pick(\"innerReturn\"); };",
 			"\t\tvar future:NotDefinedYet = Macros.pick(\"unresolvedHint\");",
 			"\t\treturn Macros.pick(\"retBool\");",
+			"\t}",
+			"\tpublic function genericMethod<T>():Void {",
+			"\t\tvar g:T = Macros.pick(\"varMethodParam\");",
 			"\t}",
 			"}"
 		].join("\n");
@@ -473,17 +479,124 @@ class M14MacroContextCallSiteTest {
 		};
 
 		final expanded = ExprMacroExpander.expandResolvedModules([resolved], session, [], {index: index, loader: loader});
-		require(expanded.expandedCount == 10, "expected 10 expanded calls, got " + expanded.expandedCount);
+		require(expanded.expandedCount == 13, "expected 13 expanded calls, got " + expanded.expandedCount);
 		require(seen.get("field") == "Caller<K>|Float", "field: " + seen.get("field"));
 		require(seen.get("varTyped") == "Caller<K>|String", "varTyped: " + seen.get("varTyped"));
 		require(seen.get("varNullInt") == "Caller<K>|Null<Int>", "varNullInt: " + seen.get("varNullInt"));
-		require(seen.get("varUntyped") == "Caller<K>|null", "varUntyped: " + seen.get("varUntyped"));
+		require(seen.get("varUntyped") == "Caller<K>|Unknown<0>", "varUntyped: " + seen.get("varUntyped"));
+		require(seen.get("varDynamic") == "Caller<K>|Dynamic", "varDynamic: " + seen.get("varDynamic"));
+		require(seen.get("varDynamicString") == "Caller<K>|Dynamic<String>", "varDynamicString: " + seen.get("varDynamicString"));
+		require(seen.get("varMethodParam") == "Caller<K>|genericMethod.T", "varMethodParam: " + seen.get("varMethodParam"));
 		require(seen.get("stmt") == "Caller<K>|null", "stmt: " + seen.get("stmt"));
 		require(seen.get("checkType") == "Caller<K>|Int", "checkType: " + seen.get("checkType"));
 		require(seen.get("nestedArg") == "Caller<K>|null", "nestedArg must not inherit outer var type: " + seen.get("nestedArg"));
 		require(seen.get("innerReturn") == "Caller<K>|null", "innerReturn must not inherit enclosing method return type: " + seen.get("innerReturn"));
 		require(seen.get("unresolvedHint") == "Caller<K>|null", "unresolvedHint must degrade cleanly to null: " + seen.get("unresolvedHint"));
 		require(seen.get("retBool") == "Caller<K>|Bool", "retBool: " + seen.get("retBool"));
+	}
+
+	static function checkStandaloneControlTargets():Void {
+		final source = [
+			"class ControlMacros {",
+			"\tpublic static macro function probe(label:String, expr:haxe.macro.Expr):haxe.macro.Expr return macro null;",
+			"}",
+			"private class BaseNode { public function new() {} }",
+			"private class LeftNode extends BaseNode {}",
+			"private class RightNode extends BaseNode { public function new() super(); }",
+			"class ControlCaller {",
+			"\tpublic function run():Void {",
+			"\t\tvar v:Null<Int> = 10;",
+			"\t\tControlMacros.probe(\"return\", v ?? return);",
+			"\t\tControlMacros.probe(\"throw\", v ?? throw true);",
+			"\t\tfor (i in 0...1) {",
+			"\t\t\tControlMacros.probe(\"forBreak\", v ?? break);",
+			"\t\t\tControlMacros.probe(\"forContinue\", v ?? continue);",
+			"\t\t}",
+			"\t\twhile (false) {",
+			"\t\t\tControlMacros.probe(\"whileBreak\", v ?? break);",
+			"\t\t}",
+			"\t\tdo {",
+			"\t\t\tControlMacros.probe(\"doContinue\", v ?? continue);",
+			"\t\t} while (false);",
+			"\t\tControlMacros.probe(\"parseIntReturn\", v ?? { Std.parseInt(return); });",
+			"\t\tControlMacros.probe(\"callReturn\", v ?? { (return)(); });",
+			"\t\tControlMacros.probe(\"arrayReturn\", v ?? { final arr = []; arr[return]; v; });",
+			"\t\tControlMacros.probe(\"switchReturn\", v ?? { switch (return) { case _: null; } v; });",
+			"\t\tControlMacros.probe(\"tryCatchReturn\", v ?? { try { throw null; } catch (e) { return; } v; });",
+			"\t\tControlMacros.probe(\"tryBareReturn\", v ?? { try { return; } v; });",
+			"\t\tControlMacros.probe(\"doLoopReturn\", v ?? { do { break; return; } while (true); v; });",
+			"\t\tControlMacros.probe(\"coalPrec\", 0 != 1 ?? 2);",
+			"\t\tfinal maybeFloat:Null<Float> = null;",
+			"\t\tfinal maybeInt:Null<Int> = null;",
+			"\t\tControlMacros.probe(\"coalFloatInt\", maybeFloat ?? 0);",
+			"\t\tControlMacros.probe(\"coalFloatNullInt\", maybeFloat ?? maybeInt);",
+			"\t\tfinal leftNode:Null<LeftNode> = null;",
+			"\t\tfinal rightNode:RightNode = new RightNode();",
+			"\t\tControlMacros.probe(\"coalSiblings\", leftNode ?? rightNode);",
+			"\t\tfinal maybeStrings:Null<Array<String>> = null;",
+			"\t\tControlMacros.probe(\"coalEmptyArray\", maybeStrings ?? []);",
+			"\t}",
+			"}"
+		].join("\n");
+		final parsed = ParserStage.parse(source, "ControlCaller.hx");
+		final resolved = new ResolvedModule("ControlCaller", "ControlCaller.hx", parsed);
+		final index = TyperIndex.buildHeaders([resolved]);
+		final std = sys.FileSystem.absolutePath(M14Stage0StdPath.locate());
+		final loader = new ModuleLoader([std], new haxe.ds.StringMap<String>(), index, _ -> false);
+		loader.markResolvedAlready([resolved]);
+
+		final seen = new haxe.ds.StringMap<String>();
+		final session:MacroRuntimeSession = {
+			run: _ -> "ok",
+			runHook: (_, _) -> {},
+			runTypeNotFoundHook: (_, _) -> false,
+			expandExpr: _ -> "null",
+			expandSelected: (request:ExprMacroDispatchRequest) -> {
+				final typer = request.getTyper();
+				require(typer != null, "ExprMacroExpander must supply MacroCallTyper");
+				final services = MacroContextHostServices.forCall(request.getFilePath(), null, typer, null, null, request.getArguments());
+				final call = (wireReq:String) -> MacroContextHostServices.handle(services, wireReq);
+				final wire = new MacroTypeWire(call);
+				final args = MacroContextWire.readOptionalExprs(call(MacroContextWire.requestGetCallArguments()));
+				require(args != null && args.length == 2, "expected 2 call arguments for ControlMacros.probe");
+				final label = switch args[0].expr {
+					case EConst(CString(text, _)): text;
+					case other: throw "expected String arg, got " + other;
+				};
+				final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, args[1]);
+				seen.set(label, wire.toString(typed.t));
+				return ExprMacroDispatchResult.Expanded(HxExpr.ENull);
+			},
+			loadProjectMacroPlugin: (_, _) -> [],
+			loadInitMacroPlugin: (_, _) -> [],
+			runInitDeclaration: (_, _) -> "ok",
+			close: () -> {}
+		};
+
+		final expanded = ExprMacroExpander.expandResolvedModules([resolved], session, [], {index: index, loader: loader});
+		require(expanded.expandedCount == 18, "expected 18 expanded calls, got " + expanded.expandedCount);
+		for (label in [
+			"return",
+			"throw",
+			"forBreak",
+			"forContinue",
+			"whileBreak",
+			"doContinue",
+			"parseIntReturn",
+			"callReturn",
+			"arrayReturn",
+			"switchReturn",
+			"tryCatchReturn",
+			"tryBareReturn",
+			"doLoopReturn"
+		])
+			require(seen.exists(label) && seen.get(label).length > 0, "expected typed result for " + label + ", got " + seen.get(label));
+		require(seen.get("coalSiblings") == "_ControlCaller.BaseNode",
+			"LeftNode ?? RightNode must join to common superclass _ControlCaller.BaseNode, got " + seen.get("coalSiblings"));
+		require(seen.get("coalPrec") == "Bool", "0 != 1 ?? 2 must group as 0 != (1 ?? 2) : Bool, got " + seen.get("coalPrec"));
+		require(seen.get("coalFloatInt") == "Float", "Null<Float> ?? 0 must type as Float, got " + seen.get("coalFloatInt"));
+		require(seen.get("coalFloatNullInt") == "Null<Float>", "Null<Float> ?? Null<Int> must type as Null<Float>, got " + seen.get("coalFloatNullInt"));
+		require(seen.get("coalEmptyArray") == "Array<String>", "Null<Array<String>> ?? [] must type as Array<String>, got " + seen.get("coalEmptyArray"));
 	}
 
 	static function buildTyper(modulePath:String, filePath:String, source:String, classFullName:String):{

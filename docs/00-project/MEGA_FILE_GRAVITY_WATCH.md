@@ -33,6 +33,13 @@ On November 8, 2026, Int-to-Float promotion at typed value boundaries
 consolidation. That consolidation brought 36 open branches into one PR and
 raised the count to 10,667 lines; the Stage3 emitter's retirement under
 `haxe_ocaml-38gsp.1` remains the extraction plan.
+PR #437 remeasured the emitter at 10,930 lines. The macro plugin callback
+repair (`haxe_ocaml-9sj5p.8.5`) added four lines to the 10,914 on main.
+The existing Int64 conversion now handles the typed cast that resolves through
+a `using` directive (`haxe_ocaml-9sj5p.8.15`), adding ten lines. Passing the
+cast target to object allocation for macro positions added two more lines
+(`haxe_ocaml-9sj5p.8.16`).
+The emitter remains red with the same retirement plan.
 On November 23, 2026, the HxParser count was refreshed for parser parity
 (`haxe_ocaml-ac5i9`): authored parsing keeps upstream syntax for the parse
 oracle (regex literals, `var a, b` groups, `return if`) next to the ordinary
@@ -62,7 +69,7 @@ watched file moves by more than 250 lines.
 | --- | ---: | --- |
 | `packages/hxhx-core/src/backend/source/SourceTargetCommon.hx` | 19,846 | Multiple source/native target families share one backend surface. Target-specific runtime/API shims can quietly become common-backend behavior. |
 | `packages/hxhx-core/src/backend/cpp/CppTargetCore.hx` | 25,549 | Fixed prelude assembly lives in `CppProgramPrelude`, and known standard-library carrier signatures live in `CppKnownStdlibSignatures`; rendering, helper reachability, runtime support coordination, type-flow inference, and smoke support still make this a red hotspot. |
-| `packages/hxhx-core/src/EmitterStage.hx` | 10,667 | Core stage orchestration plus target/runtime shims can blur frontend/backend ownership. |
+| `packages/hxhx-core/src/EmitterStage.hx` | 10,930 | Core stage orchestration plus target/runtime shims can blur frontend/backend ownership. |
 | `packages/hxhx-core/src/HxParser.hx` | 5,756 | Parser behavior is central and easy to destabilize with local workarounds. |
 | `packages/hxhx-core/src/ParserStage.hx` | 279 | The July 24 parser hard cut removed the duplicate native decoder and profiling copies. Keep this file as the narrow stage/cache adapter around `HxParser`; module-local recovery scanning remains isolated in `ParserStageScanHelpers`. |
 | `packages/hxhx/src/hxhx/Stage3Compiler.hx` | 1,301 | Keep orchestration-only; do not let it become a target/runtime implementation surface. |

@@ -19,10 +19,15 @@ class TypedClass {
 	final fieldInitializers:Array<TypedFieldInitializer>;
 	final fields:Array<HxFieldDecl>;
 	final declaredFieldTypes:Null<TypedDeclaredFieldTypes>;
+	final genericName:Null<TyClosedGenericName>;
 
 	public function new(sourceDeclaration:HxClassDecl, semanticInfo:Null<TyNominalInfo>, functions:Array<TypedFunction>,
 			?fieldInitializers:Array<TypedFieldInitializer>, ?resolvedExtends:TyType, ?resolvedImplements:Array<TyType>,
-			?resolvedInterfaceExtends:Array<TyType>, ?fields:Array<HxFieldDecl>, ?declaredFieldTypes:TypedDeclaredFieldTypes) {
+			?resolvedInterfaceExtends:Array<TyType>, ?fields:Array<HxFieldDecl>, ?declaredFieldTypes:TypedDeclaredFieldTypes,
+			?genericName:TyClosedGenericName) {
+		this.genericName = genericName;
+		if (genericName != null)
+			genericName.requireName(semanticInfo);
 		this.declaredFieldTypes = declaredFieldTypes;
 		if (declaredFieldTypes != null)
 			declaredFieldTypes.assertOwner(semanticInfo);
@@ -50,6 +55,14 @@ class TypedClass {
 				throw "typed initializer requires a retained field declaration";
 		}
 	}
+
+	public function getGenericName():Null<TyClosedGenericName>
+		return genericName;
+
+	/** Bind a plugin-specific descriptor without changing the source or index. */
+	public function withGenericName(name:TyClosedGenericName):TypedClass
+		return new TypedClass(sourceDeclaration, semanticInfo, functions, fieldInitializers, resolvedExtends, resolvedImplements, resolvedInterfaceExtends,
+			fields, declaredFieldTypes, name);
 
 	public function getSourceDeclaration():HxClassDecl
 		return sourceDeclaration;
@@ -83,10 +96,10 @@ class TypedClass {
 	/** Keep source ownership and resolved headers while replacing the executable member inventory. */
 	public function withMembers(members:{functions:Array<TypedFunction>, fields:Array<HxFieldDecl>, initializers:Array<TypedFieldInitializer>}):TypedClass
 		return new TypedClass(sourceDeclaration, semanticInfo, members.functions, members.initializers, resolvedExtends, resolvedImplements,
-			resolvedInterfaceExtends, members.fields, declaredFieldTypes);
+			resolvedInterfaceExtends, members.fields, declaredFieldTypes, genericName);
 
 	/** Return the same source/semantic class paired with rewritten typed functions. **/
 	public function withFunctions(loweredFunctions:Array<TypedFunction>):TypedClass
 		return new TypedClass(sourceDeclaration, semanticInfo, loweredFunctions, fieldInitializers, resolvedExtends, resolvedImplements,
-			resolvedInterfaceExtends, fields, declaredFieldTypes);
+			resolvedInterfaceExtends, fields, declaredFieldTypes, genericName);
 }

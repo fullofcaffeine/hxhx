@@ -218,7 +218,7 @@ requireFragment(
 );
 requireFragment(
   "packages/hxhx-core/src/TypedBodySource.hx",
-  "new TypedBackendClassSemanticFacts(semanticInfo, null, typedClass.getFunctions(), interfaces,\n\t\t\tHxClassDecl.getEnumDeclaration(typedClass.getSourceDeclaration()), typedClass.getDeclaredFieldTypes())",
+  "new TypedBackendClassSemanticFacts(semanticInfo, null, typedClass.getFunctions(), interfaces,\n\t\t\tHxClassDecl.getEnumDeclaration(typedClass.getSourceDeclaration()), typedClass.getDeclaredFieldTypes(), typedClass)",
   "single-owner typed class semantic-fact handoff to backend projection",
 );
 requireFragment(

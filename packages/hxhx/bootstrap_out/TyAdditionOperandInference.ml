@@ -33,15 +33,15 @@ let constrain = fun input -> let inference = Obj.magic (TyFunctionEnv.getInferen
     ignore (if expected != Obj.magic (HxRuntime.hx_null) then ignore (let sources = Obj.magic (HxArray.create ()) in (
       ignore (if leftUnknown then ignore (let __array_receiver_13 = Obj.magic sources in let __array_arg_0_14 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))))) in HxArray.push __array_receiver_13 __array_arg_0_14) else ());
       ignore (if rightUnknown then ignore (let __array_receiver_15 = Obj.magic sources in let __array_arg_0_16 = Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))) in HxArray.push __array_receiver_15 __array_arg_0_16) else ());
-      if not (TyFunctionInference.constrain (Obj.magic inference) (Obj.magic sources) (Obj.magic (let __array_receiver_17 = Obj.magic sources in let __array_arg_0_18 = fun _hx -> (
+      if not (let __call_arg_0_21 = Obj.magic inference in let __call_arg_1_22 = Obj.magic sources in let __call_arg_2_23 = Obj.magic (let __array_receiver_17 = Obj.magic sources in let __array_arg_0_18 = fun _hx -> (
         ignore _hx;
         expected
-      ) in HxArray.map __array_receiver_17 (fun __arr_map_x_19 -> let __arr_map_arg_20 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_map_x_19)) in __array_arg_0_18 __arr_map_arg_20))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))) (Obj.magic (Obj.obj (HxAnon.get input "index")))) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("addition operands conflict with their inferred types" : string))) ["Dynamic"] else ()
+      ) in HxArray.map __array_receiver_17 (fun __arr_map_x_19 -> let __arr_map_arg_20 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr __arr_map_x_19)) in __array_arg_0_18 __arr_map_arg_20)) in let __call_arg_3_24 = Obj.magic (Obj.obj (HxAnon.get input "scope")) in let __call_arg_4_25 = Obj.magic (Obj.obj (HxAnon.get input "index")) in TyFunctionInference.constrain __call_arg_0_21 __call_arg_1_22 __call_arg_2_23 __call_arg_3_24 __call_arg_4_25) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) ("addition operands conflict with their inferred types" : string))) ["Dynamic"] else ()
     )) else ());
-    let __anon_21 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_21 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      ignore (HxAnon.set __anon_21 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
-      __anon_21
+    let __anon_26 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_26 "left" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "left")))) (Obj.magic (Obj.obj (HxAnon.get input "leftType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      ignore (HxAnon.set __anon_26 "right" (Obj.repr (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))) (Obj.magic (Obj.obj (HxAnon.get input "rightType"))) (Obj.magic (Obj.obj (HxAnon.get input "scope"))))));
+      __anon_26
     )
   )
 )

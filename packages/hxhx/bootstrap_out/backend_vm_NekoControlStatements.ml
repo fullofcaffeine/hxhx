@@ -4,7 +4,7 @@
 
 let __reflaxe_ocaml__ = ()
 
-let observer = fun context -> fun source statement -> ignore (Backend_vm_NekoCatchCatalog.recordAdaptation (Obj.magic (Backend_vm_NekoTypedProgramProjection.requireCatchCatalog (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable"))))) (Obj.magic source) (Obj.magic statement))
+let observer = fun context -> fun source statement -> ignore (let __call_arg_0_24 = Obj.magic (Backend_vm_NekoTypedProgramProjection.requireCatchCatalog (Obj.magic (Obj.obj (HxAnon.get context "typedProgram"))) (Obj.obj (HxEnum.unbox_or_obj "backend.vm.NekoExecutableProjection" (HxAnon.get context "currentExecutable")))) in let __call_arg_1_25 = Obj.magic source in let __call_arg_2_26 = Obj.magic statement in Backend_vm_NekoCatchCatalog.recordAdaptation __call_arg_0_24 __call_arg_1_25 __call_arg_2_26)
 
 let project = fun input context -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (if (match input with
@@ -71,7 +71,7 @@ let project = fun input context -> let tempResult = ref (Obj.magic (HxRuntime.hx
         | HxExpr.EUnsupported _ -> 36
         | HxExpr.EReturn (_, _) -> 37
         | HxExpr.EVars (_, _) -> 38
-        | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+        | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
         | HxExpr.EWhile (_, _, _, _, _) -> 40
         | HxExpr.EBreak _ -> 41
         | HxExpr.EContinue _ -> 42
@@ -165,7 +165,7 @@ let project = fun input context -> let tempResult = ref (Obj.magic (HxRuntime.hx
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42

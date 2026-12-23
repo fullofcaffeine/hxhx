@@ -115,59 +115,59 @@ let body = fun self (fn : TypedBackendFunctionProjection.t) (names : Backend_oca
         tempMaybeTyType := __assign_14;
         __assign_14
       ));
-      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (stage3ocamlabstractconstructorbody_create (identity2 : string) (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_abstract_this" : string) : string) (Obj.magic (!tempMaybeTyType)))))
+      Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __ctor_arg_0_15 = (identity2 : string) in let __ctor_arg_1_16 = (Backend_ocaml_Stage3OcamlLocalNames.internalName (Obj.magic names) ("__hx_abstract_this" : string) : string) in let __ctor_arg_2_17 = Obj.magic (!tempMaybeTyType) in stage3ocamlabstractconstructorbody_create __ctor_arg_0_15 __ctor_arg_1_16 __ctor_arg_2_17)))
     ) else ()
   )) done);
   Obj.magic (HxRuntime.hx_null)
 ) with
-  | HxRuntime.Hx_return __ret_15 -> (Obj.obj __ret_15 : stage3ocamlabstractconstructorbody_t) : stage3ocamlabstractconstructorbody_t)
+  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : stage3ocamlabstractconstructorbody_t) : stage3ocamlabstractconstructorbody_t)
 
 let ownsConstruction = fun self (occurrence : TypedBackendConstructorOccurrence.t) -> (try (
   ignore (TypedBackendConstructorOccurrence.assertCurrent (Obj.magic occurrence) ());
   ignore (if TypedBackendConstructorOccurrence.getIsSuperCall (Obj.magic occurrence) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ()) in let application = Obj.magic (TypedBackendConstructorOccurrence.findApplication (Obj.magic occurrence) ()) in let tempShortCircuit = ref (false : bool) in (
-    ignore (if identity != Obj.magic (HxRuntime.hx_null) && application != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).constructors in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_16 = HxMap.exists_string this1 (key : string) in (
-      tempShortCircuit := __assign_16;
-      __assign_16
-    ) else let __assign_17 = false in (
-      tempShortCircuit := __assign_17;
-      __assign_17
+    ignore (if identity != Obj.magic (HxRuntime.hx_null) && application != Obj.magic (HxRuntime.hx_null) then let this1 = (Obj.magic self : t).constructors in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let __assign_19 = HxMap.exists_string this1 (key : string) in (
+      tempShortCircuit := __assign_19;
+      __assign_19
+    ) else let __assign_20 = false in (
+      tempShortCircuit := __assign_20;
+      __assign_20
     ));
     !tempShortCircuit && TypedConstructorApplication.getMultiTypeConstruction (Obj.magic application) () == Obj.magic (HxRuntime.hx_null)
   )
 ) with
-  | HxRuntime.Hx_return __ret_18 -> (Obj.obj __ret_18 : bool) : bool)
+  | HxRuntime.Hx_return __ret_21 -> (Obj.obj __ret_21 : bool) : bool)
 
 let construct = fun self (input : Obj.t) -> (try let occurrence = Obj.magic (Obj.obj (HxAnon.get input "occurrence")) in (
   ignore (if not (ownsConstruction (Obj.magic self) (Obj.magic occurrence)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic occurrence) ())) ()) in let this1 = (Obj.magic self : t).constructors in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_string this1 (key : string)) in let constructor = Obj.magic tempMaybeTypedBackendFunctionProjection in let application = Obj.magic (TypedBackendConstructorOccurrence.requireApplication (Obj.magic occurrence) ()) in (
-    ignore (if Obj.repr (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic constructor) ()) != Obj.repr (TypedConstructorApplication.getDeclaration (Obj.magic application) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_19 = "native abstract construction selected another constructor for " in let __string_part_20 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_19 ^ __string_part_20)) ["Dynamic"] else ());
+    ignore (if Obj.repr (TypedBackendFunctionProjection.requireSemanticDeclaration (Obj.magic constructor) ()) != Obj.repr (TypedConstructorApplication.getDeclaration (Obj.magic application) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_22 = "native abstract construction selected another constructor for " in let __string_part_23 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_22 ^ __string_part_23)) ["Dynamic"] else ());
     ignore (if Obj.obj (HxAnon.get input "names") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "native abstract construction requires its exact local naming owner") ["Dynamic"] else ());
-    let arguments = Obj.magic (Backend_ocaml_Stage3OcamlConstructorArguments.create (let __anon_21 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_21 "occurrence" (Obj.repr occurrence));
-      ignore (HxAnon.set __anon_21 "constructor" (Obj.repr constructor));
-      ignore (HxAnon.set __anon_21 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
-      ignore (HxAnon.set __anon_21 "emitArgument" (Obj.repr (Obj.obj (HxAnon.get input "emitArgument") : _ -> _ -> _ -> _ -> _)));
-      __anon_21
+    let arguments = Obj.magic (Backend_ocaml_Stage3OcamlConstructorArguments.create (let __anon_24 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_24 "occurrence" (Obj.repr occurrence));
+      ignore (HxAnon.set __anon_24 "constructor" (Obj.repr constructor));
+      ignore (HxAnon.set __anon_24 "names" (Obj.repr (Obj.obj (HxAnon.get input "names"))));
+      ignore (HxAnon.set __anon_24 "emitArgument" (Obj.repr (Obj.obj (HxAnon.get input "emitArgument") : _ -> _ -> _ -> _ -> _)));
+      __anon_24
     ))) in let this1 = (Obj.magic self : t).modules in let key = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in let tempMaybeString = (HxMap.get_string this1 (key : string) : string) in let hx_module = (tempMaybeString : string) in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if let __string_eq_left_22 = hx_module in let __string_eq_right_23 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_22 __string_eq_right_23 then let __assign_24 = "new_" in (
-        tempString := __assign_24;
-        __assign_24
-      ) else let __assign_25 = HxString.toStdString hx_module ^ ".new_" in (
-        tempString := __assign_25;
-        __assign_25
+      ignore (if let __string_eq_left_25 = hx_module in let __string_eq_right_26 = Obj.obj (HxAnon.get input "currentModule") in HxString.equals __string_eq_left_25 __string_eq_right_26 then let __assign_27 = "new_" in (
+        tempString := __assign_27;
+        __assign_27
+      ) else let __assign_28 = HxString.toStdString hx_module ^ ".new_" in (
+        tempString := __assign_28;
+        __assign_28
       ));
       let callee = !tempString in let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if HxArray.length ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) = 0 then let __assign_26 = (" ()" : string) in (
-          tempString1 := __assign_26;
-          __assign_26
-        ) else let __assign_27 = (HxArray.join (let __array_receiver_28 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_29 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_28 __array_arg_0_29) "" (HxString.toStdString) : string) in (
-          tempString1 := __assign_27;
-          __assign_27
+        ignore (if HxArray.length ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) = 0 then let __assign_29 = (" ()" : string) in (
+          tempString1 := __assign_29;
+          __assign_29
+        ) else let __assign_30 = (HxArray.join (let __array_receiver_31 = Obj.magic ((Obj.magic arguments : Backend_ocaml_Stage3OcamlConstructorArguments.t).parameters) in let __array_arg_0_32 = fun parameter -> (" (" ^ HxString.toStdString parameter) ^ ")" in HxArray.map __array_receiver_31 __array_arg_0_32) "" (HxString.toStdString) : string) in (
+          tempString1 := __assign_30;
+          __assign_30
         ));
-        let parameters = (!tempString1 : string) in let __string_part_30 = "(" in let __string_part_31 = HxString.toStdString (Backend_ocaml_Stage3OcamlConstructorArguments.evaluateBefore (Obj.magic arguments) (HxString.toStdString callee ^ HxString.toStdString parameters : string)) in let __string_part_32 = ")" in (__string_part_30 ^ __string_part_31) ^ __string_part_32
+        let parameters = (!tempString1 : string) in let __string_part_35 = "(" in let __string_part_36 = HxString.toStdString (let __call_arg_0_33 = Obj.magic arguments in let __call_arg_1_34 = (HxString.toStdString callee ^ HxString.toStdString parameters : string) in Backend_ocaml_Stage3OcamlConstructorArguments.evaluateBefore __call_arg_0_33 __call_arg_1_34) in let __string_part_37 = ")" in (__string_part_35 ^ __string_part_36) ^ __string_part_37
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_33 -> (Obj.obj __ret_33 : string) : string)
+  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : string) : string)

@@ -60,6 +60,7 @@ class MacroBodyExport {
 			case SVar(name, typeHint, initializer, _, metadata):
 				var isFinal = false;
 				var isStatic = false;
+				final userMetadata = new Array<String>();
 				if (metadata != null) {
 					for (entry in metadata) {
 						if (entry == "__hxhx_local_final")
@@ -67,7 +68,7 @@ class MacroBodyExport {
 						else if (entry == "__hxhx_local_static")
 							isStatic = true;
 						else
-							throw failure("metadata on a local variable is not exported yet");
+							userMetadata.push(entry);
 					}
 				}
 				{
@@ -75,7 +76,8 @@ class MacroBodyExport {
 					type: typeOrNull(typeHint, position),
 					expr: initializer == null ? null : expression(initializer, position),
 					isFinal: isFinal,
-					isStatic: isStatic
+					isStatic: isStatic,
+					meta: userMetadata.length > 0 ? expressions.metadataEntries(userMetadata, position) : []
 				};
 			case _:
 				throw failure("a declaration group holds a non-declaration statement");

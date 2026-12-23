@@ -258,11 +258,12 @@ wire gains `TypeDefinition`, `TypeDefKind`, `AbstractFlag`, and `ImportExpr` cod
     stdlib implementation.
   - Omitted parameter annotations on macro functions (such as `typeString(e)` without `:Expr`) in
     macro plugin builds are tracked separately in `haxe_ocaml-v9f07`.
-  - Known gaps in that text (`test/fixtures/project-macro-type-string/hxhx.stdout`): a typedef
-    that the typer has already followed prints its target (`Map<String, Int>` as
-    `haxe.ds.Map<String, Int>`, `Real` as `Float`); and an optional argument of a written function
-    type prints as `?a : Null<String>`, where upstream prints `?a : String`. hxhx's types store
-    that argument as they store a method's optional argument, which upstream prints as `Null<T>`.
+  - Grouping parentheses in a type annotation disappear during typing. An optional argument in
+    a written function type keeps its annotated type, so `?a : String` stays `?a : String`.
+    A method or lambda parameter with the same annotation prints as `?a : Null<String>`.
+    A known gap remains in `test/fixtures/project-macro-type-string/hxhx.stdout`. A typedef the
+    typer has already followed prints its target (`Map<String, Int>` as `haxe.ds.Map<String, Int>`,
+    `Real` as `Float`).
 - An emitting compile whose macro class imports `haxe.macro.Context` (`haxe_ocaml-q3mio`,
   `test/fixtures/target_macro_body`) no longer stops on `TLazy`. It stops next on
   `haxe.macro.Context.Message.Info(msg, pos:Position)`: hxhx parses `haxe/macro/` modules with
@@ -360,7 +361,12 @@ after step 2.
   Quoted nodes get the zero-width positions of `MacroSyntaxPositions` in the macro's file;
   `Position` is the opaque macro-context abstract in every hxhx compile, so the lowered syntax
   writes `cast({file, min, max}, haxe.macro.Expr.Position)`, the record `MacroSyntaxWire`
-  reads. The lowered syntax names `haxe`, `Std`, and `hxhxmacrohost` through `HxRootedPath`
+  reads. The native plugin marks this allocation with the runtime class `haxe.macro.Position`
+  so `Type.getClass` and `Type.getClassName` work on the position. Decoding a position and
+  calling `Context.makePosition` create the same kind of value. The class has no declared
+  instance fields. The wire carries only the file and range, and `Context.getPosInfos`
+  still returns an anonymous record. See `test/m14_macro_syntax_wire_native_test.hxml`.
+  The lowered syntax names `haxe`, `Std`, and `hxhxmacrohost` through `HxRootedPath`
   (a first identifier `::haxe` that the lexer cannot produce, resolved by
   `TyperContext.resolveType` from the top-level package), so user locals, parameters, and
   fields with those names cannot capture it (`haxe_ocaml-9sj5p.5.7`).

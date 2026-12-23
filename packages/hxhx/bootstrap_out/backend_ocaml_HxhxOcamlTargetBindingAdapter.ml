@@ -15,37 +15,37 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "backend.ocaml.Hxh
 
 let role = fun kind -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_target_OcamlTargetBindingFact.ocamltargetbindingrole) in (
   ignore (match kind with
-    | TyLocalDeclarationKind.Parameter -> let __assign_3 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Parameter) in (
-      tempResult := __assign_3;
-      __assign_3
-    )
-    | TyLocalDeclarationKind.Variable -> let __assign_4 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Variable) in (
-      tempResult := __assign_4;
-      __assign_4
-    )
-    | TyLocalDeclarationKind.NamedFunction -> let __assign_5 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Variable) in (
-      tempResult := __assign_5;
-      __assign_5
-    )
-    | TyLocalDeclarationKind.LoopVariable -> let __assign_6 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.LoopVariable) in (
-      tempResult := __assign_6;
-      __assign_6
-    )
-    | TyLocalDeclarationKind.CatchVariable -> let __assign_7 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.CatchVariable) in (
-      tempResult := __assign_7;
-      __assign_7
-    )
-    | TyLocalDeclarationKind.PatternVariable -> let __assign_8 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.PatternVariable) in (
+    | TyLocalDeclarationKind.Parameter -> let __assign_8 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Parameter) in (
       tempResult := __assign_8;
       __assign_8
     )
-    | TyLocalDeclarationKind.LambdaParameter -> let __assign_9 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.LambdaParameter) in (
+    | TyLocalDeclarationKind.Variable -> let __assign_9 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Variable) in (
       tempResult := __assign_9;
       __assign_9
     )
-    | TyLocalDeclarationKind.ComprehensionVariable -> let __assign_10 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.ComprehensionVariable) in (
+    | TyLocalDeclarationKind.NamedFunction -> let __assign_10 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.Variable) in (
       tempResult := __assign_10;
       __assign_10
+    )
+    | TyLocalDeclarationKind.LoopVariable -> let __assign_11 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.LoopVariable) in (
+      tempResult := __assign_11;
+      __assign_11
+    )
+    | TyLocalDeclarationKind.CatchVariable -> let __assign_12 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.CatchVariable) in (
+      tempResult := __assign_12;
+      __assign_12
+    )
+    | TyLocalDeclarationKind.PatternVariable -> let __assign_13 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.PatternVariable) in (
+      tempResult := __assign_13;
+      __assign_13
+    )
+    | TyLocalDeclarationKind.LambdaParameter -> let __assign_14 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.LambdaParameter) in (
+      tempResult := __assign_14;
+      __assign_14
+    )
+    | TyLocalDeclarationKind.ComprehensionVariable -> let __assign_15 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetBindingFact.ComprehensionVariable) in (
+      tempResult := __assign_15;
+      __assign_15
     )
     | TyLocalDeclarationKind.CompilerTemporary -> HxType.hx_throw_typed_rtti (Obj.repr "native OCaml source-binding adapter received a compiler temporary") ["Dynamic"]);
   !tempResult
@@ -56,6 +56,6 @@ let fromBinding = fun ownerIdentity binding declarationPath -> (
   let identity = Obj.magic (TyLocalBinding.getIdentity (Obj.magic binding) ()) in (
     ignore (if TyLocalId.isCompilerTemporary (Obj.magic identity) () then HxType.hx_throw_typed_rtti (Obj.repr "native OCaml binding adapter does not admit compiler temporaries in source-binding revision 1") ["Dynamic"] else ());
     ignore (if let __enum_eq_left_1 = TyLocalId.getDeclarationKind (Obj.magic identity) () in let __enum_eq_right_2 = TyLocalBinding.getKind (Obj.magic binding) () in HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_left_1) != HxEnum.unbox_or_obj "TyLocalDeclarationKind" (Obj.repr __enum_eq_right_2) then HxType.hx_throw_typed_rtti (Obj.repr "native OCaml binding adapter received conflicting declaration roles") ["Dynamic"] else ());
-    Reflaxe_ocaml_target_OcamlTargetBindingFact.create (ownerIdentity : string) (declarationPath : string) (Obj.magic (role (Obj.magic (TyLocalId.getDeclarationKind (Obj.magic identity) ())))) (TyLocalBinding.getSourceName (Obj.magic binding) () : string) (TyType.getCanonicalDisplay (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())) () : string)
+    let __ctor_arg_0_3 = (ownerIdentity : string) in let __ctor_arg_1_4 = (declarationPath : string) in let __ctor_arg_2_5 = Obj.magic (role (Obj.magic (TyLocalId.getDeclarationKind (Obj.magic identity) ()))) in let __ctor_arg_3_6 = (TyLocalBinding.getSourceName (Obj.magic binding) () : string) in let __ctor_arg_4_7 = (TyType.getCanonicalDisplay (Obj.magic (TyLocalBinding.getType (Obj.magic binding) ())) () : string) in Reflaxe_ocaml_target_OcamlTargetBindingFact.create __ctor_arg_0_3 __ctor_arg_1_4 __ctor_arg_2_5 __ctor_arg_3_6 __ctor_arg_4_7
   )
 )

@@ -205,11 +205,11 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
                           tempString1 := __assign_207;
                           __assign_207
                         ));
-                        Backend_EmitResult.create (entryPath : string) (Obj.magic (let __arr_208 = HxArray.create () in (
+                        let __ctor_arg_0_209 = (entryPath : string) in let __ctor_arg_1_210 = Obj.magic (let __arr_208 = HxArray.create () in (
                           ignore (HxArray.push __arr_208 (Backend_EmitArtifact.create (!tempString1 : string) (entryPath : string)));
                           ignore (HxArray.push __arr_208 (Backend_EmitArtifact.create ("portable_metalization_report" : string) (portableMetalizationReportPath : string)));
                           __arr_208
-                        ))) ((Obj.magic context : Backend_BackendContext.t).buildExecutable)
+                        )) in let __ctor_arg_2_211 = (Obj.magic context : Backend_BackendContext.t).buildExecutable in Backend_EmitResult.create __ctor_arg_0_209 __ctor_arg_1_210 __ctor_arg_2_211
                       )
                     )
                   )
@@ -224,7 +224,7 @@ let emit__impl = fun (self : t) (program : MacroExpandedProgram.t) (context : Ba
 )
 
 let create = fun () -> let self = let __hx_method_class = HxType.instance_marker "backend.ocaml.OcamlTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:42174b973b65915ba4b4149c64ab775d40fc490df766b02a3bc056678e95c1f5" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:ea1f5b7f580368de2b477ad6e125fbeec52f76527bdb31817319772ebdb4fc24" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 ) in (
   ignore ((
@@ -235,14 +235,14 @@ let create = fun () -> let self = let __hx_method_class = HxType.instance_marker
 )
 
 let __empty = fun () -> let __hx_method_class = HxType.instance_marker "backend.ocaml.OcamlTargetCore" in (
-  HxMethodDispatch.ensure __hx_method_class "sha256:42174b973b65915ba4b4149c64ab775d40fc490df766b02a3bc056678e95c1f5" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
+  HxMethodDispatch.ensure __hx_method_class "sha256:ea1f5b7f580368de2b477ad6e125fbeec52f76527bdb31817319772ebdb4fc24" 3 (fun () -> [("method-dispatch:50f8134b774ad2926900a788fcfff9019ad6a74911e81d4d7fa5065ed15b8b17", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun (__hx_method_arg0 : MacroExpandedProgram.t) (__hx_method_arg1 : Backend_BackendContext.t) -> (emit__impl __hx_method_self __hx_method_arg0 __hx_method_arg1 : Backend_EmitResult.t)))); ("method-dispatch:dca89f8bbb4b28a8436b5ed3d72fbbf16aa71a8474c8e84e31845713bee1eba0", (fun (__hx_method_receiver : Obj.t) -> let __hx_method_self = (Obj.obj __hx_method_receiver : t) in Obj.repr (fun () -> (coreId__impl __hx_method_self () : string))))]);
   ({ __hx_type = __hx_method_class; coreId = (fun o () -> Obj.magic (coreId__impl (Obj.magic o) (Obj.magic ()))); emit = (fun o a0 a1 -> Obj.magic (emit__impl (Obj.magic o) (Obj.magic a0) (Obj.magic a1))) } : t)
 )
 
 let traceEnabled = fun () -> (try let raw = (HxSys.getEnv ("HXHX_TRACE_STAGE3_DRIVER" : string) : string) in (
   ignore (if raw == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-  let s = (let __string_receiver_209 = let __call_arg_0_210 = raw in StringTools.trim __call_arg_0_210 in HxString.toLowerCase __string_receiver_209 () : string) in (let __string_eq_left_211 = s in let __string_eq_right_212 = "1" in HxString.equals __string_eq_left_211 __string_eq_right_212) || (let __string_eq_left_213 = s in let __string_eq_right_214 = "true" in HxString.equals __string_eq_left_213 __string_eq_right_214) || (let __string_eq_left_215 = s in let __string_eq_right_216 = "yes" in HxString.equals __string_eq_left_215 __string_eq_right_216) || (let __string_eq_left_217 = s in let __string_eq_right_218 = "on" in HxString.equals __string_eq_left_217 __string_eq_right_218)
+  let s = (let __string_receiver_212 = let __call_arg_0_213 = raw in StringTools.trim __call_arg_0_213 in HxString.toLowerCase __string_receiver_212 () : string) in (let __string_eq_left_214 = s in let __string_eq_right_215 = "1" in HxString.equals __string_eq_left_214 __string_eq_right_215) || (let __string_eq_left_216 = s in let __string_eq_right_217 = "true" in HxString.equals __string_eq_left_216 __string_eq_right_217) || (let __string_eq_left_218 = s in let __string_eq_right_219 = "yes" in HxString.equals __string_eq_left_218 __string_eq_right_219) || (let __string_eq_left_220 = s in let __string_eq_right_221 = "on" in HxString.equals __string_eq_left_220 __string_eq_right_221)
 ) with
-  | HxRuntime.Hx_return __ret_219 -> (Obj.obj __ret_219 : bool) : bool)
+  | HxRuntime.Hx_return __ret_222 -> (Obj.obj __ret_222 : bool) : bool)
 
 let emitBridge = fun core program context -> (Obj.magic core : t).emit (Obj.magic core) (Obj.magic program) (Obj.magic context)

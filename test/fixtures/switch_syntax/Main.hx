@@ -21,6 +21,7 @@ class Main {
 				case A: 1;
 				case B(v): v;
 				case B(_): 2;
+				case foo(1): 8;
 				case C(v, _): v;
 				case haxe.ds.Option.Some(o): o;
 				case Foo.code: 3;

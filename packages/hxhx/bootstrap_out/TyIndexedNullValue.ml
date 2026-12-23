@@ -8,7 +8,7 @@ let admits = fun actual parameter index -> TyType.isNullLiteral (Obj.magic actua
 
 let checkTarget = fun actual parameter hint ctx pos -> ignore (try ignore ((
   ignore (if not (admits (Obj.magic actual) (Obj.magic parameter) (Obj.magic (TyperContext.getIndex (Obj.magic ctx) ()))) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  ignore (if TyperContext.hasDefine (Obj.magic ctx) ("cs" : string) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (TyperContext.getFilePath (Obj.magic ctx) () : string) (Obj.magic pos) (let __string_part_1 = "On static platforms, null can't be used as basic type " in let __string_part_2 = HxString.toStdString (TyType.getDisplay (Obj.magic parameter) ()) in __string_part_1 ^ __string_part_2 : string))) ["Dynamic"] else ());
+  ignore (if TyperContext.hasDefine (Obj.magic ctx) ("cs" : string) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_3 = (TyperContext.getFilePath (Obj.magic ctx) () : string) in let __ctor_arg_1_4 = Obj.magic pos in let __ctor_arg_2_5 = (let __string_part_1 = "On static platforms, null can't be used as basic type " in let __string_part_2 = HxString.toStdString (TyType.getDisplay (Obj.magic parameter) ()) in __string_part_1 ^ __string_part_2 : string) in TyperError.create __ctor_arg_0_3 __ctor_arg_1_4 __ctor_arg_2_5)) ["Dynamic"] else ());
   if TyBasicNullArgument.nativeUnsupported (Obj.magic parameter) (hint : string) (Obj.magic ctx) then HxType.hx_throw_typed_rtti (Obj.repr (TyBasicNullArgument.nativeUnsupportedError (Obj.magic parameter) (Obj.magic ctx) (Obj.magic pos))) ["Dynamic"] else ()
 )) with
   | HxRuntime.Hx_return_void -> ())

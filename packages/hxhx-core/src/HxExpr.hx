@@ -476,7 +476,7 @@ enum HxExpr {
 		depend on each other. The parser only places this node directly inside
 		`EVars`; `HxExprVarDecl` provides checked construction and field access.
 	**/
-	EVariableDeclaration(name:String, typeHint:String, initializer:Null<HxExpr>, position:HxPos, isFinal:Bool, isStatic:Bool);
+	EVariableDeclaration(name:String, typeHint:String, initializer:Null<HxExpr>, position:HxPos, isFinal:Bool, isStatic:Bool, ?metadata:Array<String>);
 
 	/**
 		A `while` loop used where Haxe expects source expression syntax.

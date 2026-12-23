@@ -43,7 +43,7 @@ let exportCallArguments = fun arguments filePath anchor -> let tempNumber = ref 
     let __anonymous_field_value_29 = start in ignore (HxAnon.set __anonymous_value_27 "min" (Obj.repr __anonymous_field_value_29));
     let __anonymous_field_value_30 = start in ignore (HxAnon.set __anonymous_value_27 "max" (Obj.repr __anonymous_field_value_30));
     __anonymous_value_27
-  ) in let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (filePath : string))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
+  ) in let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (filePath : string))) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
     ignore (while !_g < HxArray.length arguments do ignore (let argument = Obj.magic (let __array_read_receiver_31 = arguments in let __array_read_index_32 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32)))) in (
       ignore (let __old_33 = !_g in let __new_34 = HxInt.add __old_33 1 in (
         ignore (_g := __new_34);
@@ -209,9 +209,190 @@ let isBareMetadataKeyword = fun (text : string) -> (let tempResult = ref (false 
   !tempResult
 ) : bool)
 
+let isIdentChar = fun (code : int) -> (code >= 97 && code <= 122 || code >= 65 && code <= 90 || code >= 48 && code <= 57 || code = 95 : bool)
+
+let skipSpacesBack = fun (text : string) (index : int) -> (let i = ref index in (
+  ignore (try while !i >= 0 do ignore (let tempNumber = ref (0 : int) in let code = let __string_receiver_491 = text in let __string_argument_0_492 = !i in HxString.charCodeAt __string_receiver_491 __string_argument_0_492 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_493 = -1 in (
+      tempNumber := __assign_493;
+      __assign_493
+    ) else let __assign_494 = let __nullable_int_495 = code in if __nullable_int_495 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_495 in (
+      tempNumber := __assign_494;
+      __assign_494
+    ));
+    let ch = !tempNumber in if ch = 32 || ch = 9 || ch = 10 || ch = 13 then ignore (let __old_496 = !i in let __new_497 = HxInt.add __old_496 (-1) in (
+      ignore (i := __new_497);
+      __old_496
+    )) else Stdlib.raise (HxRuntime.Hx_break)
+  )) done with
+    | HxRuntime.Hx_break -> ());
+  !i
+) : int)
+
+let hasKeywordEndingAt = fun (text : string) (hx_end : int) (keyword : string) -> (try let start = HxInt.add (HxInt.sub hx_end (let __string_receiver_498 = keyword in HxString.length __string_receiver_498)) 1 in (
+  ignore (if start < 0 || (let __string_eq_left_499 = let __string_receiver_501 = text in let __string_argument_0_502 = start in let __string_argument_1_503 = HxInt.add hx_end 1 in HxString.substring __string_receiver_501 __string_argument_0_502 __string_argument_1_503 in let __string_eq_right_500 = keyword in not (HxString.equals __string_eq_left_499 __string_eq_right_500)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let tempShortCircuit = ref (false : bool) in (
+    ignore (if start = 0 then let __assign_504 = true in (
+      tempShortCircuit := __assign_504;
+      __assign_504
+    ) else let tempNumber = ref (0 : int) in let code = let __string_receiver_505 = text in let __string_argument_0_506 = HxInt.sub start 1 in HxString.charCodeAt __string_receiver_505 __string_argument_0_506 in (
+      ignore (if code == HxRuntime.hx_null then let __assign_507 = -1 in (
+        tempNumber := __assign_507;
+        __assign_507
+      ) else let __assign_508 = let __nullable_int_509 = code in if __nullable_int_509 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_509 in (
+        tempNumber := __assign_508;
+        __assign_508
+      ));
+      let __assign_510 = not (let __call_arg_0_511 = !tempNumber in isIdentChar __call_arg_0_511) in (
+        tempShortCircuit := __assign_510;
+        __assign_510
+      )
+    ));
+    !tempShortCircuit
+  )
+) with
+  | HxRuntime.Hx_return __ret_512 -> (Obj.obj __ret_512 : bool) : bool)
+
+let precedesGenericAngleList = fun (text : string) (ltIndex : int) -> (try let hx_end = let __call_arg_0_513 = text in let __call_arg_1_514 = HxInt.sub ltIndex 1 in skipSpacesBack __call_arg_0_513 __call_arg_1_514 in (
+  ignore (if hx_end < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  ignore (if let __call_arg_0_515 = text in let __call_arg_1_516 = hx_end in let __call_arg_2_517 = "function" in hasKeywordEndingAt __call_arg_0_515 __call_arg_1_516 __call_arg_2_517 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  let tempNumber = ref (0 : int) in let code = let __string_receiver_518 = text in let __string_argument_0_519 = hx_end in HxString.charCodeAt __string_receiver_518 __string_argument_0_519 in (
+    ignore (if code == HxRuntime.hx_null then let __assign_520 = -1 in (
+      tempNumber := __assign_520;
+      __assign_520
+    ) else let __assign_521 = let __nullable_int_522 = code in if __nullable_int_522 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_522 in (
+      tempNumber := __assign_521;
+      __assign_521
+    ));
+    ignore (if not (let __call_arg_0_523 = !tempNumber in isIdentChar __call_arg_0_523) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    let segStart = ref hx_end in (
+      ignore (try while true do ignore (let tempShortCircuit = ref (false : bool) in (
+        ignore (if !segStart > 0 then let tempNumber1 = ref (0 : int) in let code = let __string_receiver_524 = text in let __string_argument_0_525 = HxInt.sub (!segStart) 1 in HxString.charCodeAt __string_receiver_524 __string_argument_0_525 in (
+          ignore (if code == HxRuntime.hx_null then let __assign_526 = -1 in (
+            tempNumber1 := __assign_526;
+            __assign_526
+          ) else let __assign_527 = let __nullable_int_528 = code in if __nullable_int_528 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_528 in (
+            tempNumber1 := __assign_527;
+            __assign_527
+          ));
+          let __assign_529 = let __call_arg_0_530 = !tempNumber1 in isIdentChar __call_arg_0_530 in (
+            tempShortCircuit := __assign_529;
+            __assign_529
+          )
+        ) else let __assign_531 = false in (
+          tempShortCircuit := __assign_531;
+          __assign_531
+        ));
+        ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit))) then Stdlib.raise (HxRuntime.Hx_break) else ());
+        let __old_532 = !segStart in let __new_533 = HxInt.add __old_532 (-1) in (
+          ignore (segStart := __new_533);
+          __old_532
+        )
+      )) done with
+        | HxRuntime.Hx_break -> ());
+      let tempNumber2 = ref (0 : int) in let code = let __string_receiver_534 = text in let __string_argument_0_535 = !segStart in HxString.charCodeAt __string_receiver_534 __string_argument_0_535 in (
+        ignore (if code == HxRuntime.hx_null then let __assign_536 = -1 in (
+          tempNumber2 := __assign_536;
+          __assign_536
+        ) else let __assign_537 = let __nullable_int_538 = code in if __nullable_int_538 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_538 in (
+          tempNumber2 := __assign_537;
+          __assign_537
+        ));
+        let lastSegFirst = !tempNumber2 in let pathStart = ref (!segStart) in (
+          ignore (try while true do ignore (let tempShortCircuit1 = ref (false : bool) in let tempShortCircuit2 = ref (false : bool) in (
+            ignore (if !pathStart >= 2 then let tempLeft = ref (0 : int) in let code = let __string_receiver_539 = text in let __string_argument_0_540 = HxInt.sub (!pathStart) 1 in HxString.charCodeAt __string_receiver_539 __string_argument_0_540 in (
+              ignore (if code == HxRuntime.hx_null then let __assign_541 = -1 in (
+                tempLeft := __assign_541;
+                __assign_541
+              ) else let __assign_542 = let __nullable_int_543 = code in if __nullable_int_543 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_543 in (
+                tempLeft := __assign_542;
+                __assign_542
+              ));
+              let __assign_544 = !tempLeft = 46 in (
+                tempShortCircuit2 := __assign_544;
+                __assign_544
+              )
+            ) else let __assign_545 = false in (
+              tempShortCircuit2 := __assign_545;
+              __assign_545
+            ));
+            ignore (if !tempShortCircuit2 then let tempNumber3 = ref (0 : int) in let code = let __string_receiver_546 = text in let __string_argument_0_547 = HxInt.sub (!pathStart) 2 in HxString.charCodeAt __string_receiver_546 __string_argument_0_547 in (
+              ignore (if code == HxRuntime.hx_null then let __assign_548 = -1 in (
+                tempNumber3 := __assign_548;
+                __assign_548
+              ) else let __assign_549 = let __nullable_int_550 = code in if __nullable_int_550 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_550 in (
+                tempNumber3 := __assign_549;
+                __assign_549
+              ));
+              let __assign_551 = let __call_arg_0_552 = !tempNumber3 in isIdentChar __call_arg_0_552 in (
+                tempShortCircuit1 := __assign_551;
+                __assign_551
+              )
+            ) else let __assign_553 = false in (
+              tempShortCircuit1 := __assign_553;
+              __assign_553
+            ));
+            ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit1))) then Stdlib.raise (HxRuntime.Hx_break) else ());
+            ignore (pathStart := HxInt.sub (!pathStart) 2);
+            try while true do ignore (let tempShortCircuit3 = ref (false : bool) in (
+              ignore (if !pathStart > 0 then let tempNumber4 = ref (0 : int) in let code = let __string_receiver_554 = text in let __string_argument_0_555 = HxInt.sub (!pathStart) 1 in HxString.charCodeAt __string_receiver_554 __string_argument_0_555 in (
+                ignore (if code == HxRuntime.hx_null then let __assign_556 = -1 in (
+                  tempNumber4 := __assign_556;
+                  __assign_556
+                ) else let __assign_557 = let __nullable_int_558 = code in if __nullable_int_558 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_558 in (
+                  tempNumber4 := __assign_557;
+                  __assign_557
+                ));
+                let __assign_559 = let __call_arg_0_560 = !tempNumber4 in isIdentChar __call_arg_0_560 in (
+                  tempShortCircuit3 := __assign_559;
+                  __assign_559
+                )
+              ) else let __assign_561 = false in (
+                tempShortCircuit3 := __assign_561;
+                __assign_561
+              ));
+              ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempShortCircuit3))) then Stdlib.raise (HxRuntime.Hx_break) else ());
+              let __old_562 = !pathStart in let __new_563 = HxInt.add __old_562 (-1) in (
+                ignore (pathStart := __new_563);
+                __old_562
+              )
+            )) done with
+              | HxRuntime.Hx_break -> ()
+          )) done with
+            | HxRuntime.Hx_break -> ());
+          let before = let __call_arg_0_564 = text in let __call_arg_1_565 = HxInt.sub (!pathStart) 1 in skipSpacesBack __call_arg_0_564 __call_arg_1_565 in (
+            ignore (if before < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+            ignore (if !pathStart = !segStart && (let __call_arg_0_566 = text in let __call_arg_1_567 = before in let __call_arg_2_568 = "function" in hasKeywordEndingAt __call_arg_0_566 __call_arg_1_567 __call_arg_2_568) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+            let isUpperType = lastSegFirst >= 65 && lastSegFirst <= 90 in let tempShortCircuit4 = ref (false : bool) in (
+              ignore (if isUpperType then let tempLeft1 = ref (0 : int) in let code = let __string_receiver_569 = text in let __string_argument_0_570 = before in HxString.charCodeAt __string_receiver_569 __string_argument_0_570 in (
+                ignore (if code == HxRuntime.hx_null then let __assign_571 = -1 in (
+                  tempLeft1 := __assign_571;
+                  __assign_571
+                ) else let __assign_572 = let __nullable_int_573 = code in if __nullable_int_573 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_573 in (
+                  tempLeft1 := __assign_572;
+                  __assign_572
+                ));
+                let __assign_574 = !tempLeft1 = 58 || (let __call_arg_0_575 = text in let __call_arg_1_576 = before in let __call_arg_2_577 = "new" in hasKeywordEndingAt __call_arg_0_575 __call_arg_1_576 __call_arg_2_577) in (
+                  tempShortCircuit4 := __assign_574;
+                  __assign_574
+                )
+              ) else let __assign_578 = false in (
+                tempShortCircuit4 := __assign_578;
+                __assign_578
+              ));
+              !tempShortCircuit4
+            )
+          )
+        )
+      )
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_579 -> (Obj.obj __ret_579 : bool) : bool)
+
 let splitTopLevelCommas = fun text -> (try let out = Obj.magic (HxArray.create ()) in (
   ignore (if text == HxString.hx_null_string || (let __string_receiver_447 = let __call_arg_0_448 = text in StringTools.trim __call_arg_0_448 in HxString.length __string_receiver_447) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr out)) else ());
-  let depth = ref 0 in let quote = ref 0 in let escaped = ref false in let start = ref 0 in let _g = ref 0 in let _g1 = let __string_receiver_449 = text in HxString.length __string_receiver_449 in (
+  let depth = ref 0 in let angleDepth = ref 0 in let quote = ref 0 in let escaped = ref false in let start = ref 0 in let _g = ref 0 in let _g1 = let __string_receiver_449 = text in HxString.length __string_receiver_449 in (
     ignore (while !_g < _g1 do try ignore (let index = let __old_450 = !_g in let __new_451 = HxInt.add __old_450 1 in (
       ignore (_g := __new_451);
       __old_450
@@ -246,39 +427,72 @@ let splitTopLevelCommas = fun text -> (try let out = Obj.magic (HxArray.create (
         )) else ignore (if code = 41 || code = 93 || code = 125 then ignore (if !depth > 0 then ignore (let __old_463 = !depth in let __new_464 = HxInt.add __old_463 (-1) in (
           ignore (depth := __new_464);
           __old_463
-        )) else ()) else ignore (if code = 44 && !depth = 0 then ignore ((
-          ignore (let __array_receiver_465 = Obj.magic out in let __array_arg_0_466 = (let __string_receiver_467 = text in let __string_argument_0_468 = !start in let __string_argument_1_469 = index in HxString.substring __string_receiver_467 __string_argument_0_468 __string_argument_1_469 : string) in HxArray.push __array_receiver_465 __array_arg_0_466);
-          let __assign_470 = HxInt.add index 1 in (
-            start := __assign_470;
-            __assign_470
-          )
-        )) else ())))
+        )) else ()) else ignore (if code = 60 && !depth = 0 then ignore (if !angleDepth > 0 || (let __call_arg_0_465 = text in let __call_arg_1_466 = index in precedesGenericAngleList __call_arg_0_465 __call_arg_1_466) then ignore (let __old_467 = !angleDepth in let __new_468 = HxInt.add __old_467 1 in (
+          ignore (angleDepth := __new_468);
+          __old_467
+        )) else ()) else ignore (let tempShortCircuit = ref (false : bool) in (
+          ignore (if code = 62 && !depth = 0 && !angleDepth > 0 then let tempShortCircuit1 = ref (false : bool) in (
+            ignore (if index = 0 then let __assign_469 = true in (
+              tempShortCircuit1 := __assign_469;
+              __assign_469
+            ) else let tempLeft = ref (0 : int) in let code2 = let __string_receiver_470 = text in let __string_argument_0_471 = HxInt.sub index 1 in HxString.charCodeAt __string_receiver_470 __string_argument_0_471 in (
+              ignore (if code2 == HxRuntime.hx_null then let __assign_472 = -1 in (
+                tempLeft := __assign_472;
+                __assign_472
+              ) else let __assign_473 = let __nullable_int_474 = code2 in if __nullable_int_474 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_474 in (
+                tempLeft := __assign_473;
+                __assign_473
+              ));
+              let __assign_475 = !tempLeft <> 45 in (
+                tempShortCircuit1 := __assign_475;
+                __assign_475
+              )
+            ));
+            let __assign_476 = !tempShortCircuit1 in (
+              tempShortCircuit := __assign_476;
+              __assign_476
+            )
+          ) else let __assign_477 = false in (
+            tempShortCircuit := __assign_477;
+            __assign_477
+          ));
+          if !tempShortCircuit then ignore (let __old_478 = !angleDepth in let __new_479 = HxInt.add __old_478 (-1) in (
+            ignore (angleDepth := __new_479);
+            __old_478
+          )) else ignore (if code = 44 && !depth = 0 && !angleDepth = 0 then ignore ((
+            ignore (let __array_receiver_480 = Obj.magic out in let __array_arg_0_481 = (let __string_receiver_482 = text in let __string_argument_0_483 = !start in let __string_argument_1_484 = index in HxString.substring __string_receiver_482 __string_argument_0_483 __string_argument_1_484 : string) in HxArray.push __array_receiver_480 __array_arg_0_481);
+            let __assign_485 = HxInt.add index 1 in (
+              start := __assign_485;
+              __assign_485
+            )
+          )) else ())
+        )))))
       )
     )) with
       | HxRuntime.Hx_continue -> () done);
-    ignore (let __array_receiver_471 = Obj.magic out in let __array_arg_0_472 = (let __string_receiver_473 = text in let __string_argument_0_474 = !start in HxString.substr __string_receiver_473 __string_argument_0_474 (-1) : string) in HxArray.push __array_receiver_471 __array_arg_0_472);
+    ignore (let __array_receiver_486 = Obj.magic out in let __array_arg_0_487 = (let __string_receiver_488 = text in let __string_argument_0_489 = !start in HxString.substr __string_receiver_488 __string_argument_0_489 (-1) : string) in HxArray.push __array_receiver_486 __array_arg_0_487);
     out
   )
 ) with
-  | HxRuntime.Hx_return __ret_475 -> (Obj.obj __ret_475 : string HxArray.t) : string HxArray.t)
+  | HxRuntime.Hx_return __ret_490 -> (Obj.obj __ret_490 : string HxArray.t) : string HxArray.t)
 
 let exportExpr = fun exporter expression pos -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (try let __assign_500 = Obj.magic (MacroSyntaxExport.quotation (Obj.magic exporter) (Obj.magic expression) pos) in (
-    tempResult := __assign_500;
-    __assign_500
+  ignore (try let __assign_604 = Obj.magic (MacroSyntaxExport.quotation (Obj.magic exporter) (Obj.magic expression) pos) in (
+    tempResult := __assign_604;
+    __assign_604
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_493 -> Stdlib.raise (HxRuntime.Hx_return __ret_493)
+    | HxRuntime.Hx_return __ret_597 -> Stdlib.raise (HxRuntime.Hx_return __ret_597)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_494, __exn_tags_495) -> let __exn_is_value_exn_496 = HxRuntime.tags_has __exn_tags_495 "haxe.ValueException" in let __exn_unwrapped_v_497 = if __exn_is_value_exn_496 then (Obj.obj __exn_v_494 : Haxe_ValueException.t).value else __exn_v_494 in let __exn_unwrapped_tags_498 = if __exn_is_value_exn_496 then HxType.tags_for_value __exn_unwrapped_v_497 else __exn_tags_495 in if HxRuntime.tags_has __exn_unwrapped_tags_498 "String" then let error = (Obj.obj __exn_unwrapped_v_497 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_598, __exn_tags_599) -> let __exn_is_value_exn_600 = HxRuntime.tags_has __exn_tags_599 "haxe.ValueException" in let __exn_unwrapped_v_601 = if __exn_is_value_exn_600 then (Obj.obj __exn_v_598 : Haxe_ValueException.t).value else __exn_v_598 in let __exn_unwrapped_tags_602 = if __exn_is_value_exn_600 then HxType.tags_for_value __exn_unwrapped_v_601 else __exn_tags_599 in if HxRuntime.tags_has __exn_unwrapped_tags_602 "String" then let error = (Obj.obj __exn_unwrapped_v_601 : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (error : string))) ["Dynamic"]
-    ) else HxRuntime.hx_throw_typed __exn_v_494 __exn_tags_495
-    | __exn_499 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_499) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_598 __exn_tags_599
+    | __exn_603 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_603) : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (error : string))) ["Dynamic"]
-    ) else Stdlib.raise (__exn_499));
+    ) else Stdlib.raise (__exn_603));
   Obj.magic (!tempResult)
 )
 
@@ -378,7 +592,7 @@ let parseMetadataArgument = fun metaName clean pos -> (try (
       tempString := __assign_409;
       __assign_409
     ));
-    let metaExporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (!tempString : string))) (Obj.magic (HxRuntime.hx_null)) false true) in try Stdlib.raise (HxRuntime.Hx_return (Obj.repr (exportExpr (Obj.magic metaExporter) (Obj.magic (HxParser.parseCompleteExprText (clean : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) pos))) with
+    let metaExporter = Obj.magic (MacroSyntaxExport.create (Obj.magic (MacroSyntaxPositions.create (!tempString : string))) (Obj.magic (HxRuntime.hx_null)) false true (Obj.magic (HxRuntime.hx_null))) in try Stdlib.raise (HxRuntime.Hx_return (Obj.repr (exportExpr (Obj.magic metaExporter) (Obj.magic (HxParser.parseCompleteExprText (clean : string) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)))) pos))) with
       | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
       | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
       | HxRuntime.Hx_return __ret_414 -> Stdlib.raise (HxRuntime.Hx_return __ret_414)
@@ -489,37 +703,37 @@ let parseMetadataEntries = fun rawMeta pos -> (try let out = Obj.magic (let __ar
 let typeOrNull = fun typeHint exporter pos -> (
   ignore exporter;
   (try Obj.repr (let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if typeHint == Obj.magic (HxRuntime.hx_null) then let __assign_476 = "" in (
-      tempString := __assign_476;
-      __assign_476
-    ) else let __assign_477 = let __call_arg_0_478 = typeHint in StringTools.trim __call_arg_0_478 in (
-      tempString := __assign_477;
-      __assign_477
+    ignore (if typeHint == Obj.magic (HxRuntime.hx_null) then let __assign_580 = "" in (
+      tempString := __assign_580;
+      __assign_580
+    ) else let __assign_581 = let __call_arg_0_582 = typeHint in StringTools.trim __call_arg_0_582 in (
+      tempString := __assign_581;
+      __assign_581
     ));
     let text = !tempString in (
-      ignore (if (let __string_receiver_479 = text in HxString.length __string_receiver_479) = 0 then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
+      ignore (if (let __string_receiver_583 = text in HxString.length __string_receiver_583) = 0 then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
       let tempHxTypeSyntax = ref (Obj.magic (HxRuntime.hx_null) : HxTypeSyntax.t) in (
-        ignore (try let __assign_491 = Obj.magic (HxTypedefParser.parseTypeHint (text : string)) in (
-          tempHxTypeSyntax := __assign_491;
-          __assign_491
+        ignore (try let __assign_595 = Obj.magic (HxTypedefParser.parseTypeHint (text : string) (Obj.magic (HxRuntime.hx_null))) in (
+          tempHxTypeSyntax := __assign_595;
+          __assign_595
         ) with
           | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
           | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-          | HxRuntime.Hx_return __ret_484 -> Stdlib.raise (HxRuntime.Hx_return __ret_484)
+          | HxRuntime.Hx_return __ret_588 -> Stdlib.raise (HxRuntime.Hx_return __ret_588)
           | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-          | HxRuntime.Hx_exception (__exn_v_485, __exn_tags_486) -> let __exn_is_value_exn_487 = HxRuntime.tags_has __exn_tags_486 "haxe.ValueException" in let __exn_unwrapped_v_488 = if __exn_is_value_exn_487 then (Obj.obj __exn_v_485 : Haxe_ValueException.t).value else __exn_v_485 in let __exn_unwrapped_tags_489 = if __exn_is_value_exn_487 then HxType.tags_for_value __exn_unwrapped_v_488 else __exn_tags_486 in if HxRuntime.tags_has __exn_unwrapped_tags_489 "HxParseError" then let error = (Obj.obj __exn_unwrapped_v_488 : HxParseError.t) in (
+          | HxRuntime.Hx_exception (__exn_v_589, __exn_tags_590) -> let __exn_is_value_exn_591 = HxRuntime.tags_has __exn_tags_590 "haxe.ValueException" in let __exn_unwrapped_v_592 = if __exn_is_value_exn_591 then (Obj.obj __exn_v_589 : Haxe_ValueException.t).value else __exn_v_589 in let __exn_unwrapped_tags_593 = if __exn_is_value_exn_591 then HxType.tags_for_value __exn_unwrapped_v_592 else __exn_tags_590 in if HxRuntime.tags_has __exn_unwrapped_tags_593 "HxParseError" then let error = (Obj.obj __exn_unwrapped_v_592 : HxParseError.t) in (
             ignore error;
-            HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (let __string_part_480 = "macro build fields export: written type `" in let __string_part_481 = HxString.toStdString text in let __string_part_482 = "` could not be read: " in let __string_part_483 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in ((__string_part_480 ^ __string_part_481) ^ __string_part_482) ^ __string_part_483 : string))) ["Dynamic"]
-          ) else HxRuntime.hx_throw_typed __exn_v_485 __exn_tags_486
-          | __exn_490 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let error = (Obj.obj (Obj.repr __exn_490) : HxParseError.t) in (
+            HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (let __string_part_584 = "macro build fields export: written type `" in let __string_part_585 = HxString.toStdString text in let __string_part_586 = "` could not be read: " in let __string_part_587 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in ((__string_part_584 ^ __string_part_585) ^ __string_part_586) ^ __string_part_587 : string))) ["Dynamic"]
+          ) else HxRuntime.hx_throw_typed __exn_v_589 __exn_tags_590
+          | __exn_594 -> if HxRuntime.tags_has ["OcamlExn"] "HxParseError" then let error = (Obj.obj (Obj.repr __exn_594) : HxParseError.t) in (
             ignore error;
-            HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (let __string_part_480 = "macro build fields export: written type `" in let __string_part_481 = HxString.toStdString text in let __string_part_482 = "` could not be read: " in let __string_part_483 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in ((__string_part_480 ^ __string_part_481) ^ __string_part_482) ^ __string_part_483 : string))) ["Dynamic"]
-          ) else Stdlib.raise (__exn_490));
+            HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (let __string_part_584 = "macro build fields export: written type `" in let __string_part_585 = HxString.toStdString text in let __string_part_586 = "` could not be read: " in let __string_part_587 = HxString.toStdString ((Obj.magic error : HxParseError.t).message) in ((__string_part_584 ^ __string_part_585) ^ __string_part_586) ^ __string_part_587 : string))) ["Dynamic"]
+          ) else Stdlib.raise (__exn_594));
         let parsed = Obj.magic (!tempHxTypeSyntax) in HxMacroTypeSyntax.convert (Obj.magic parsed) pos (Obj.repr (fun entries -> parseMetadataEntries (Obj.magic entries) pos))
       )
     )
   )) with
-    | HxRuntime.Hx_return __ret_492 -> (__ret_492 : Obj.t) : Obj.t)
+    | HxRuntime.Hx_return __ret_596 -> (__ret_596 : Obj.t) : Obj.t)
 )
 
 let functionTypeParams = fun rawMeta exporter pos -> (try let names = Obj.magic (HxFunctionTypeParamMetadata.typeParamNames (Obj.magic rawMeta)) in (
@@ -554,49 +768,49 @@ let functionTypeParams = fun rawMeta exporter pos -> (try let names = Obj.magic 
   | HxRuntime.Hx_return __ret_361 -> (Obj.obj __ret_361 : Obj.t HxArray.t) : Obj.t HxArray.t)
 
 let exportPattern = fun exporter pattern pos -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (try let __assign_508 = Obj.magic (MacroSyntaxExport.switchPattern (Obj.magic exporter) (Obj.magic pattern) pos) in (
-    tempResult := __assign_508;
-    __assign_508
+  ignore (try let __assign_612 = Obj.magic (MacroSyntaxExport.switchPattern (Obj.magic exporter) (Obj.magic pattern) pos) in (
+    tempResult := __assign_612;
+    __assign_612
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_501 -> Stdlib.raise (HxRuntime.Hx_return __ret_501)
+    | HxRuntime.Hx_return __ret_605 -> Stdlib.raise (HxRuntime.Hx_return __ret_605)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_502, __exn_tags_503) -> let __exn_is_value_exn_504 = HxRuntime.tags_has __exn_tags_503 "haxe.ValueException" in let __exn_unwrapped_v_505 = if __exn_is_value_exn_504 then (Obj.obj __exn_v_502 : Haxe_ValueException.t).value else __exn_v_502 in let __exn_unwrapped_tags_506 = if __exn_is_value_exn_504 then HxType.tags_for_value __exn_unwrapped_v_505 else __exn_tags_503 in if HxRuntime.tags_has __exn_unwrapped_tags_506 "String" then let error = (Obj.obj __exn_unwrapped_v_505 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_606, __exn_tags_607) -> let __exn_is_value_exn_608 = HxRuntime.tags_has __exn_tags_607 "haxe.ValueException" in let __exn_unwrapped_v_609 = if __exn_is_value_exn_608 then (Obj.obj __exn_v_606 : Haxe_ValueException.t).value else __exn_v_606 in let __exn_unwrapped_tags_610 = if __exn_is_value_exn_608 then HxType.tags_for_value __exn_unwrapped_v_609 else __exn_tags_607 in if HxRuntime.tags_has __exn_unwrapped_tags_610 "String" then let error = (Obj.obj __exn_unwrapped_v_609 : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (error : string))) ["Dynamic"]
-    ) else HxRuntime.hx_throw_typed __exn_v_502 __exn_tags_503
-    | __exn_507 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_507) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_606 __exn_tags_607
+    | __exn_611 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let error = (Obj.obj (Obj.repr __exn_611) : string) in (
       ignore error;
       HxType.hx_throw_typed_rtti (Obj.repr (macrocontextexporterror_create (error : string))) ["Dynamic"]
-    ) else Stdlib.raise (__exn_507));
+    ) else Stdlib.raise (__exn_611));
   Obj.magic (!tempResult)
 )
 
 let spanPosition = fun filePath startPos endPos -> (try (
-  ignore (if not (MacroSyntaxPositions.isKnown (Obj.magic startPos)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_509 = HxAnon.create () in (
-    let __anonymous_field_value_510 = filePath in ignore (HxAnon.set __anonymous_value_509 "file" (Obj.repr __anonymous_field_value_510));
-    let __anonymous_field_value_511 = 0 in ignore (HxAnon.set __anonymous_value_509 "min" (Obj.repr __anonymous_field_value_511));
-    let __anonymous_field_value_512 = 0 in ignore (HxAnon.set __anonymous_value_509 "max" (Obj.repr __anonymous_field_value_512));
-    __anonymous_value_509
+  ignore (if not (MacroSyntaxPositions.isKnown (Obj.magic startPos)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __anonymous_value_613 = HxAnon.create () in (
+    let __anonymous_field_value_614 = filePath in ignore (HxAnon.set __anonymous_value_613 "file" (Obj.repr __anonymous_field_value_614));
+    let __anonymous_field_value_615 = 0 in ignore (HxAnon.set __anonymous_value_613 "min" (Obj.repr __anonymous_field_value_615));
+    let __anonymous_field_value_616 = 0 in ignore (HxAnon.set __anonymous_value_613 "max" (Obj.repr __anonymous_field_value_616));
+    __anonymous_value_613
   )))) else ());
   let min = HxPos.getIndex (Obj.magic startPos) () in let tempNumber = ref (0 : int) in (
-    ignore (if MacroSyntaxPositions.isKnown (Obj.magic endPos) && HxPos.getIndex (Obj.magic endPos) () >= min then let __assign_513 = HxPos.getIndex (Obj.magic endPos) () in (
-      tempNumber := __assign_513;
-      __assign_513
-    ) else let __assign_514 = min in (
-      tempNumber := __assign_514;
-      __assign_514
+    ignore (if MacroSyntaxPositions.isKnown (Obj.magic endPos) && HxPos.getIndex (Obj.magic endPos) () >= min then let __assign_617 = HxPos.getIndex (Obj.magic endPos) () in (
+      tempNumber := __assign_617;
+      __assign_617
+    ) else let __assign_618 = min in (
+      tempNumber := __assign_618;
+      __assign_618
     ));
-    let max = !tempNumber in let __anonymous_value_515 = HxAnon.create () in (
-      let __anonymous_field_value_516 = filePath in ignore (HxAnon.set __anonymous_value_515 "file" (Obj.repr __anonymous_field_value_516));
-      let __anonymous_field_value_517 = min in ignore (HxAnon.set __anonymous_value_515 "min" (Obj.repr __anonymous_field_value_517));
-      let __anonymous_field_value_518 = max in ignore (HxAnon.set __anonymous_value_515 "max" (Obj.repr __anonymous_field_value_518));
-      __anonymous_value_515
+    let max = !tempNumber in let __anonymous_value_619 = HxAnon.create () in (
+      let __anonymous_field_value_620 = filePath in ignore (HxAnon.set __anonymous_value_619 "file" (Obj.repr __anonymous_field_value_620));
+      let __anonymous_field_value_621 = min in ignore (HxAnon.set __anonymous_value_619 "min" (Obj.repr __anonymous_field_value_621));
+      let __anonymous_field_value_622 = max in ignore (HxAnon.set __anonymous_value_619 "max" (Obj.repr __anonymous_field_value_622));
+      __anonymous_value_619
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_519 -> (Obj.obj __ret_519 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_623 -> (Obj.obj __ret_623 : Obj.t) : Obj.t)
 
 let exportFieldDecl = fun field filePath defaultPublic exporter -> let pos = spanPosition (filePath : string) (Obj.magic (HxFieldDecl.getPos (Obj.magic field))) (Obj.magic (HxFieldDecl.getEndPos (Obj.magic field))) in let rawMeta = Obj.magic (HxFieldDecl.getMetadata (Obj.magic field)) in let access = Obj.magic (buildAccess (Obj.magic (HxFieldDecl.getVisibility (Obj.magic field))) (HxFieldDecl.getIsStatic (Obj.magic field)) (HxFieldDecl.getIsFinal (Obj.magic field)) defaultPublic (Obj.magic rawMeta)) in let meta = Obj.magic (parseMetadataEntries (Obj.magic rawMeta) pos) in let fieldType = typeOrNull (HxFieldDecl.getTypeHint (Obj.magic field) : string) (Obj.magic exporter) pos in let init = HxFieldDecl.getInit (Obj.magic field) in let tempMaybeStruct = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (if init == Obj.magic (HxRuntime.hx_null) then let __assign_94 = Obj.magic (HxRuntime.hx_null) in (
@@ -628,14 +842,14 @@ let exportFieldDecl = fun field filePath defaultPublic exporter -> let pos = spa
 
 let stmtPosition = fun filePath pos fallback -> (try (
   ignore (if not (MacroSyntaxPositions.isKnown (Obj.magic pos)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr fallback)) else ());
-  let index = HxPos.getIndex (Obj.magic pos) () in let __anonymous_value_520 = HxAnon.create () in (
-    let __anonymous_field_value_521 = filePath in ignore (HxAnon.set __anonymous_value_520 "file" (Obj.repr __anonymous_field_value_521));
-    let __anonymous_field_value_522 = index in ignore (HxAnon.set __anonymous_value_520 "min" (Obj.repr __anonymous_field_value_522));
-    let __anonymous_field_value_523 = index in ignore (HxAnon.set __anonymous_value_520 "max" (Obj.repr __anonymous_field_value_523));
-    __anonymous_value_520
+  let index = HxPos.getIndex (Obj.magic pos) () in let __anonymous_value_624 = HxAnon.create () in (
+    let __anonymous_field_value_625 = filePath in ignore (HxAnon.set __anonymous_value_624 "file" (Obj.repr __anonymous_field_value_625));
+    let __anonymous_field_value_626 = index in ignore (HxAnon.set __anonymous_value_624 "min" (Obj.repr __anonymous_field_value_626));
+    let __anonymous_field_value_627 = index in ignore (HxAnon.set __anonymous_value_624 "max" (Obj.repr __anonymous_field_value_627));
+    __anonymous_value_624
   )
 ) with
-  | HxRuntime.Hx_return __ret_524 -> (Obj.obj __ret_524 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_628 -> (Obj.obj __ret_628 : Obj.t) : Obj.t)
 
 let rec exportStmt = fun stmt filePath inherited exporter -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
   ignore (match stmt with
@@ -1039,7 +1253,7 @@ let exportFunctionBody = fun fn filePath fallbackPos exporter -> (try (
           | HxExpr.EUnsupported _ -> 36
           | HxExpr.EReturn (_, _) -> 37
           | HxExpr.EVars (_, _) -> 38
-          | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+          | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
           | HxExpr.EWhile (_, _, _, _, _) -> 40
           | HxExpr.EBreak _ -> 41
           | HxExpr.EContinue _ -> 42
@@ -1179,7 +1393,7 @@ let exportClass = fun source filePath -> let tempString = ref (HxString.hx_null_
     tempString := __assign_46;
     __assign_46
   ));
-  let effectiveFile = (!tempString : string) in let positions = Obj.magic (MacroSyntaxPositions.create (effectiveFile : string)) in let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let defaultPublic = HxClassDecl.getIsExtern (Obj.magic source) || HxClassDecl.getIsInterface (Obj.magic source) in let entries = Obj.magic (HxArray.create ()) in let order = ref 0 in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic source)) in (
+  let effectiveFile = (!tempString : string) in let positions = Obj.magic (MacroSyntaxPositions.create (effectiveFile : string)) in let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let defaultPublic = HxClassDecl.getIsExtern (Obj.magic source) || HxClassDecl.getIsInterface (Obj.magic source) in let entries = Obj.magic (HxArray.create ()) in let order = ref 0 in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic source)) in (
     ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_47 = _g1 in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48) in (
       ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
         ignore (_g := __new_50);
@@ -1206,11 +1420,12 @@ let exportClass = fun source filePath -> let tempString = ref (HxString.hx_null_
       )
     )) done);
     let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic source)) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_58 = _g1 in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
+      ignore (while !_g < HxArray.length _g1 do try ignore (let fn = Obj.magic (let __array_read_receiver_58 = _g1 in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
         ignore (let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (
           ignore (_g := __new_61);
           __new_61
         ));
+        ignore (if HxFunctionDecl.getIsModuleLevel (Obj.magic fn) then Stdlib.raise (HxRuntime.Hx_continue) else ());
         let startPos = Obj.magic (HxFunctionDecl.getPos (Obj.magic fn)) in let hasPos = MacroSyntaxPositions.isKnown (Obj.magic startPos) in let tempNumber1 = ref (0 : int) in (
           ignore (if hasPos then let __assign_62 = HxPos.getIndex (Obj.magic startPos) () in (
             tempNumber1 := __assign_62;
@@ -1230,7 +1445,8 @@ let exportClass = fun source filePath -> let tempString = ref (HxString.hx_null_
             __anon_66
           ) in HxArray.push __array_receiver_64 __array_arg_0_65
         )
-      )) done);
+      )) with
+        | HxRuntime.Hx_continue -> () done);
       let allKnown = ref true in let _g = ref 0 in (
         ignore (try while !_g < HxArray.length entries do ignore (let entry = let __array_read_receiver_69 = entries in let __array_read_index_70 = !_g in HxArray.get (Obj.magic __array_read_receiver_69) __array_read_index_70 in (
           ignore (let __old_71 = !_g in let __new_72 = HxInt.add __old_71 1 in (

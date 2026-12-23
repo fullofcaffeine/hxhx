@@ -121,6 +121,8 @@ class TyMacroCallSiteBuilder {
 			case ExprPrefix(expressions):
 				for (expression in expressions)
 					TyperStage.inferExprType(expression, scope, ctx, HxPos.unknown());
+			case LoopBody:
+				scope.requireControlScope().enter(Loop, "<macro-call-site-loop>");
 			case ForIn(name, iterable, position):
 				final iterableType = TyperStage.inferExprType(iterable, scope, ctx, position);
 				final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType,
@@ -229,9 +231,7 @@ class TyMacroCallSiteBuilder {
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...parameters.length) {
 			final parameter = parameters[index];
-			final hint = parameter.typeHint;
-			final selected = hint == null ? TyType.unknown() : TyperStage.typeFromHintInContext(parameter.isRest ? "haxe.Rest<" + hint + ">" : hint, ctx,
-				scope, position);
+			final selected = TyperStage.sourceParameterType(parameter, null, ctx, scope, position);
 			argumentTypes.push((parameter.isOptional || (parameter.hasDefault && facts.getKind() == Arrow))
 				&& !selected.isNullable() ? TyType.nullable(selected) : selected);
 		}
@@ -271,9 +271,8 @@ class TyMacroCallSiteBuilder {
 				parameterSymbols[parameterIndex].setType(selected);
 			}
 		}
-		for (parameter in parameterSymbols)
-			if (parameter.getType().unwrapNull().isUnknown())
-				scope.getInference().registerOmittedParameter(parameter);
+		for (index in 0...parameterSymbols.length)
+			scope.getInference().registerSourceParameter(parameterSymbols[index], parameters[index].isRest);
 		if (declared != null && expected == null)
 			scope.getInference().declareNamedFunction(declared, parameterSymbols);
 		controls.beginReturns(target, expected);

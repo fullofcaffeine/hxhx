@@ -62,43 +62,43 @@ let forSourceDeclaration = fun functionIdentity declarationOrdinal kind sourceNa
     let name = (!tempString1 : string) in (
       ignore (if (let __string_receiver_13 = owner in HxString.length __string_receiver_13) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "local declaration identity requires a function owner") ["Dynamic"] else ());
       ignore (if declarationOrdinal < 0 then HxType.hx_throw_typed_rtti (Obj.repr "local declaration identity requires a non-negative ordinal") ["Dynamic"] else ());
-      create (let __string_part_15 = HxString.toStdString owner in let __string_part_16 = "#local:" in let __string_part_17 = string_of_int declarationOrdinal in let __string_part_18 = ":" in let __string_part_19 = HxString.toStdString (TyLocalDeclarationKind.canonicalName (Obj.magic kind)) in let __string_part_20 = ":" in let __string_part_21 = string_of_int (let __string_receiver_14 = name in HxString.length __string_receiver_14) in let __string_part_22 = ":" in let __string_part_23 = HxString.toStdString name in (((((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23 : string) (owner : string) (Obj.magic kind) false
+      let __ctor_arg_0_24 = (let __string_part_15 = HxString.toStdString owner in let __string_part_16 = "#local:" in let __string_part_17 = string_of_int declarationOrdinal in let __string_part_18 = ":" in let __string_part_19 = HxString.toStdString (TyLocalDeclarationKind.canonicalName (Obj.magic kind)) in let __string_part_20 = ":" in let __string_part_21 = string_of_int (let __string_receiver_14 = name in HxString.length __string_receiver_14) in let __string_part_22 = ":" in let __string_part_23 = HxString.toStdString name in (((((((__string_part_15 ^ __string_part_16) ^ __string_part_17) ^ __string_part_18) ^ __string_part_19) ^ __string_part_20) ^ __string_part_21) ^ __string_part_22) ^ __string_part_23 : string) in let __ctor_arg_1_25 = (owner : string) in let __ctor_arg_2_26 = Obj.magic kind in let __ctor_arg_3_27 = false in create __ctor_arg_0_24 __ctor_arg_1_25 __ctor_arg_2_26 __ctor_arg_3_27
     )
   )
 )
 
 let forCompilerTemporary = fun functionIdentity passIdentity declarationOrdinal generatedName -> let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if functionIdentity == HxString.hx_null_string then let __assign_24 = ("" : string) in (
-    tempString := __assign_24;
-    __assign_24
-  ) else let __assign_25 = (functionIdentity : string) in (
-    tempString := __assign_25;
-    __assign_25
+  ignore (if functionIdentity == HxString.hx_null_string then let __assign_28 = ("" : string) in (
+    tempString := __assign_28;
+    __assign_28
+  ) else let __assign_29 = (functionIdentity : string) in (
+    tempString := __assign_29;
+    __assign_29
   ));
   let owner = (!tempString : string) in let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (if passIdentity == HxString.hx_null_string then let __assign_26 = ("" : string) in (
-      tempString1 := __assign_26;
-      __assign_26
-    ) else let __assign_27 = (passIdentity : string) in (
-      tempString1 := __assign_27;
-      __assign_27
+    ignore (if passIdentity == HxString.hx_null_string then let __assign_30 = ("" : string) in (
+      tempString1 := __assign_30;
+      __assign_30
+    ) else let __assign_31 = (passIdentity : string) in (
+      tempString1 := __assign_31;
+      __assign_31
     ));
     let pass = (!tempString1 : string) in let tempString2 = ref (HxString.hx_null_string : string) in (
-      ignore (if generatedName == HxString.hx_null_string then let __assign_28 = ("" : string) in (
-        tempString2 := __assign_28;
-        __assign_28
-      ) else let __assign_29 = (generatedName : string) in (
-        tempString2 := __assign_29;
-        __assign_29
+      ignore (if generatedName == HxString.hx_null_string then let __assign_32 = ("" : string) in (
+        tempString2 := __assign_32;
+        __assign_32
+      ) else let __assign_33 = (generatedName : string) in (
+        tempString2 := __assign_33;
+        __assign_33
       ));
       let name = (!tempString2 : string) in (
-        ignore (if (let __string_receiver_30 = owner in HxString.length __string_receiver_30) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler temporary identity requires a function owner") ["Dynamic"] else ());
-        ignore (if (let __string_receiver_31 = pass in HxString.length __string_receiver_31) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler temporary identity requires a lowering pass") ["Dynamic"] else ());
+        ignore (if (let __string_receiver_34 = owner in HxString.length __string_receiver_34) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler temporary identity requires a function owner") ["Dynamic"] else ());
+        ignore (if (let __string_receiver_35 = pass in HxString.length __string_receiver_35) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler temporary identity requires a lowering pass") ["Dynamic"] else ());
         ignore (if declarationOrdinal < 0 then HxType.hx_throw_typed_rtti (Obj.repr "compiler temporary identity requires a non-negative ordinal") ["Dynamic"] else ());
-        create (let __string_part_34 = HxString.toStdString owner in let __string_part_35 = "#temporary:" in let __string_part_36 = string_of_int (let __string_receiver_32 = pass in HxString.length __string_receiver_32) in let __string_part_37 = ":" in let __string_part_38 = HxString.toStdString pass in let __string_part_39 = ":" in let __string_part_40 = string_of_int declarationOrdinal in let __string_part_41 = ":" in let __string_part_42 = string_of_int (let __string_receiver_33 = name in HxString.length __string_receiver_33) in let __string_part_43 = ":" in let __string_part_44 = HxString.toStdString name in (((((((((__string_part_34 ^ __string_part_35) ^ __string_part_36) ^ __string_part_37) ^ __string_part_38) ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44 : string) (owner : string) (Obj.magic (TyLocalDeclarationKind.CompilerTemporary)) true
+        let __ctor_arg_0_49 = (let __string_part_38 = HxString.toStdString owner in let __string_part_39 = "#temporary:" in let __string_part_40 = string_of_int (let __string_receiver_36 = pass in HxString.length __string_receiver_36) in let __string_part_41 = ":" in let __string_part_42 = HxString.toStdString pass in let __string_part_43 = ":" in let __string_part_44 = string_of_int declarationOrdinal in let __string_part_45 = ":" in let __string_part_46 = string_of_int (let __string_receiver_37 = name in HxString.length __string_receiver_37) in let __string_part_47 = ":" in let __string_part_48 = HxString.toStdString name in (((((((((__string_part_38 ^ __string_part_39) ^ __string_part_40) ^ __string_part_41) ^ __string_part_42) ^ __string_part_43) ^ __string_part_44) ^ __string_part_45) ^ __string_part_46) ^ __string_part_47) ^ __string_part_48 : string) in let __ctor_arg_1_50 = (owner : string) in let __ctor_arg_2_51 = Obj.magic (TyLocalDeclarationKind.CompilerTemporary) in let __ctor_arg_3_52 = true in create __ctor_arg_0_49 __ctor_arg_1_50 __ctor_arg_2_51 __ctor_arg_3_52
       )
     )
   )
 )
 
-let forLoweredDeclaration = fun functionIdentity passIdentity ordinal name kind -> let generated = Obj.magic (forCompilerTemporary (functionIdentity : string) (passIdentity : string) ordinal (name : string)) in create (let __string_part_45 = HxString.toStdString ((Obj.magic generated : t).canonicalKey) in let __string_part_46 = ":copied:" in let __string_part_47 = HxString.toStdString (TyLocalDeclarationKind.canonicalName (Obj.magic kind)) in (__string_part_45 ^ __string_part_46) ^ __string_part_47 : string) ((Obj.magic generated : t).ownerIdentity : string) (Obj.magic kind) true
+let forLoweredDeclaration = fun functionIdentity passIdentity ordinal name kind -> let generated = Obj.magic (forCompilerTemporary (functionIdentity : string) (passIdentity : string) ordinal (name : string)) in let __ctor_arg_0_56 = (let __string_part_53 = HxString.toStdString ((Obj.magic generated : t).canonicalKey) in let __string_part_54 = ":copied:" in let __string_part_55 = HxString.toStdString (TyLocalDeclarationKind.canonicalName (Obj.magic kind)) in (__string_part_53 ^ __string_part_54) ^ __string_part_55 : string) in let __ctor_arg_1_57 = ((Obj.magic generated : t).ownerIdentity : string) in let __ctor_arg_2_58 = Obj.magic kind in let __ctor_arg_3_59 = true in create __ctor_arg_0_56 __ctor_arg_1_57 __ctor_arg_2_58 __ctor_arg_3_59

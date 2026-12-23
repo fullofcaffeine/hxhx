@@ -13,20 +13,20 @@ let rec fromApplied = fun declared applied casts -> (try (
         ignore (_g1 := __new_10);
         __old_9
       ) in let __array_receiver_11 = Obj.magic _g in let __array_arg_0_12 = Obj.magic (fromApplied (Obj.magic (let __array_read_receiver_13 = parameters in let __array_read_index_14 = index in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14)) (Obj.magic (let __array_read_receiver_15 = appliedParameters in let __array_read_index_16 = index in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16)) (Obj.magic casts)) in HxArray.push __array_receiver_11 __array_arg_0_12) done);
-      let tempArray = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.withFunctionTypes (Obj.magic applied) (Obj.magic tempArray) (Obj.magic (fromApplied (Obj.magic (TyType.getFunctionReturn (Obj.magic declared) ())) (Obj.magic (TyType.getFunctionReturn (Obj.magic applied) ())) (Obj.magic casts))))))
+      let tempArray = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __call_arg_0_17 = Obj.magic applied in let __call_arg_1_18 = Obj.magic tempArray in let __call_arg_2_19 = Obj.magic (fromApplied (Obj.magic (TyType.getFunctionReturn (Obj.magic declared) ())) (Obj.magic (TyType.getFunctionReturn (Obj.magic applied) ())) (Obj.magic casts)) in TyType.withFunctionTypes __call_arg_0_17 __call_arg_1_18 __call_arg_2_19)))
     )
   ) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if casts == Obj.magic (HxRuntime.hx_null) then let __assign_17 = Obj.magic applied in (
-      tempResult := __assign_17;
-      __assign_17
-    ) else let __assign_18 = Obj.magic (Backend_cpp_CppManagedCastPlan.appliedAbstractStorage (Obj.magic casts) (Obj.magic declared) (Obj.magic applied)) in (
-      tempResult := __assign_18;
-      __assign_18
+    ignore (if casts == Obj.magic (HxRuntime.hx_null) then let __assign_20 = Obj.magic applied in (
+      tempResult := __assign_20;
+      __assign_20
+    ) else let __assign_21 = Obj.magic (Backend_cpp_CppManagedCastPlan.appliedAbstractStorage (Obj.magic casts) (Obj.magic declared) (Obj.magic applied)) in (
+      tempResult := __assign_21;
+      __assign_21
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_19 -> (Obj.obj __ret_19 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_22 -> (Obj.obj __ret_22 : TyType.t) : TyType.t)
 
 let resolve = fun hx_type semantic casts -> fromApplied (Obj.magic hx_type) (Obj.magic (let __typed_function_1 = semantic in let __typed_argument_2 = Obj.magic hx_type in (let __callable_raw_3 = Obj.repr __typed_function_1 in if Obj.is_block __callable_raw_3 && (Obj.tag __callable_raw_3 = Obj.closure_tag || Obj.tag __callable_raw_3 = Obj.infix_tag) then __typed_function_1 else invalid_arg "Cannot call null") __typed_argument_2)) (Obj.magic casts)

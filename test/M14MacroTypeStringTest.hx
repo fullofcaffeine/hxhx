@@ -30,6 +30,29 @@ class M14MacroTypeStringTest {
 		final services = MacroContextHostServices.forCall(file, null, typer);
 		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request));
 
+		// Grouping affects the written syntax, but only arrow boundaries affect the type.
+		// These independent spellings and displays were checked with Haxe 4.3.7.
+		function checkGroup(expression:Expr, expected:String):Void {
+			final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, expression);
+			final actual = wire.toString(typed.t);
+			require(actual == expected, "type grouping: " + actual + " should be " + expected);
+		}
+		checkGroup(macro(null : ((Bool))), "Bool");
+		checkGroup(macro(null : Array<(String)>), "Array<String>");
+		checkGroup(macro(null : ((scale:Float, ?debug:Bool) -> (String))), "(scale : Float, ?debug : Bool) -> String");
+		checkGroup(macro(null : (rule:(Float->Bool), ?label:String)->(Int->String)), "(rule : (Float -> Bool), ?label : String) -> (Int -> String)");
+		checkGroup(macro(null : (Float, ?Bool->Void, ?scale:(Int->Float)) -> String), "(Float, (?Bool -> Void), ?scale : (Int -> Float)) -> String");
+
+		checkGroup(macro(null : (?x:Null<Bool>) -> Void), "(?x : Null<Bool>) -> Void");
+		checkNullSafeCalls(wire);
+		final mismatch = try {
+			hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, macro("paper" : (Bool)));
+			null;
+		} catch (error:haxe.macro.Expr.Error) {
+			error;
+		}
+		require(mismatch != null && mismatch.message == "String should be Bool", "grouping must retain the checked type in a mismatch");
+
 		final expressions:Array<Expr> = [
 			macro(null : Int),
 			macro "text",
@@ -136,11 +159,74 @@ class M14MacroTypeStringTest {
 		Lines (1-based) where hxhx prints something else than haxe 4.3.7 today (`hxhx.stdout`).
 		- 24: the typer has already followed the typedef `Map` to `haxe.ds.Map`, so its name is gone
 		  before the type reaches the macro (the known gap of followed typedef names).
-		- 25: an optional argument of a written function type is `?a : String` upstream, but a
-		  method's is `?times : Null<Int>` (line 13). hxhx's types store both arguments alike, and
-		  the type encoding (`MacroTypeServices.writeType`) sends both as `Null<T>`.
 	**/
-	static final KNOWN_GAPS:Array<Int> = [24, 25];
+	static final KNOWN_GAPS:Array<Int> = [24];
+
+	static function checkNullSafeCalls(wire:MacroTypeWire):Void {
+		final cases:Array<{label:String, expr:Expr, expected:String}> = [
+			{
+				label: "null-safe function field call",
+				expr: macro {
+					final o:Null<{produce:() -> Array<{leaf:Null<Int>}>}> = null;
+					o?.produce();
+				},
+				expected: "Null<Array<{ leaf : Null<Int> }>>"
+			},
+			{
+				label: "null-safe function field call indexed field read",
+				expr: macro {
+					final o:Null<{produce:() -> Array<{leaf:Null<Int>}>}> = null;
+					o?.produce()[0].leaf;
+				},
+				expected: "Null<Int>"
+			},
+			{
+				label: "null-safe function field call with argument",
+				expr: macro {
+					final o:Null<{apply:Int->String}> = null;
+					o?.apply(1);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe void function field call",
+				expr: macro {
+					final o:Null<{noop:() -> Void}> = null;
+					o?.noop();
+				},
+				expected: "Null<Void>"
+			},
+			{
+				label: "null-safe instance method call",
+				expr: macro {
+					final s:Null<String> = null;
+					s?.substr(0, 1);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe instance method call with omitted optional arg",
+				expr: macro {
+					final s:Null<String> = null;
+					s?.substr(0);
+				},
+				expected: "Null<String>"
+			},
+			{
+				label: "null-safe field read",
+				expr: macro {
+					final o:Null<{count:Int}> = null;
+					o?.count;
+				},
+				expected: "Null<Int>"
+			}
+		];
+		for (item in cases) {
+			final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, item.expr);
+			final actual = wire.toString(typed.t);
+			require(actual == item.expected, item.label + ": expected " + item.expected + ", got " + actual);
+		}
+	}
 
 	static function require(condition:Bool, message:String):Void {
 		if (!condition)

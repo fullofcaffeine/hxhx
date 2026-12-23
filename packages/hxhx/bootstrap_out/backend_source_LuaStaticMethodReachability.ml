@@ -12,7 +12,7 @@ let retain = fun self (identity : string) -> ignore (ignore (try ignore (let _th
   ignore (if tempBool then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let _this = Obj.magic ((Obj.magic self : t).functions) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_string (Obj.magic _this) (identity : string)) in let fn = Obj.magic tempMaybeTypedBackendFunctionProjection in if fn != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic ((Obj.magic self : t).selected) in (
     ignore (HxMap.set_string (Obj.magic _this) (identity : string) (Obj.magic (HxRuntime.box_bool true)));
-    let __array_receiver_41 = Obj.magic ((Obj.magic self : t).queue) in let __array_arg_0_42 = Obj.magic fn in HxArray.push __array_receiver_41 __array_arg_0_42
+    let __array_receiver_49 = Obj.magic ((Obj.magic self : t).queue) in let __array_arg_0_50 = Obj.magic fn in HxArray.push __array_receiver_49 __array_arg_0_50
   )) else ()
 )) with
   | HxRuntime.Hx_return_void -> ()))
@@ -20,12 +20,12 @@ let retain = fun self (identity : string) -> ignore (ignore (try ignore (let _th
 let observe = fun self (expression : HxExpr.hxexpr) (callable : TypedExpr.t) -> ignore (ignore (let call = TypedExactStaticCallSource.decode (Obj.magic expression) in (
   ignore (if call != Obj.magic (HxRuntime.hx_null) then ignore (retain (Obj.magic self) (Obj.obj (HxAnon.get call "declaration") : string)) else ());
   let tempMaybeTyDeclarationInfo = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
-    ignore (if callable == Obj.magic (HxRuntime.hx_null) then let __assign_44 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTyDeclarationInfo := __assign_44;
-      __assign_44
-    ) else let __assign_45 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic callable) ())) in (
-      tempMaybeTyDeclarationInfo := __assign_45;
-      __assign_45
+    ignore (if callable == Obj.magic (HxRuntime.hx_null) then let __assign_52 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTyDeclarationInfo := __assign_52;
+      __assign_52
+    ) else let __assign_53 = Obj.magic (Obj.magic (TypedExpr.getDeclaration (Obj.magic callable) ())) in (
+      tempMaybeTyDeclarationInfo := __assign_53;
+      __assign_53
     ));
     let declaration = Obj.magic (!tempMaybeTyDeclarationInfo) in if declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsStatic (Obj.magic declaration) () then ignore (retain (Obj.magic self) (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) () : string)) else ()
   )
@@ -59,38 +59,38 @@ let create = fun classes main -> let self = ({ __hx_type = HxType.instance_marke
           HxMap.set_string (Obj.magic ((Obj.magic self : t).functions)) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string) (Obj.magic fn)
         )) done
       )) done);
-      let retainAll = let __callback_input_15 = fun () -> ignore (let fn = HxIterator.of_array (Obj.magic (HxMap.values_string (Obj.magic ((Obj.magic _gthis : t).functions)))) in while let __iterator_receiver_13 = fn in HxIterator.hasNext __iterator_receiver_13 do ignore (let fn2 = Obj.magic (let __iterator_receiver_14 = fn in HxIterator.next __iterator_receiver_14) in retain (Obj.magic _gthis) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn2) () : string)) done) in let __callable_origin_16 = __callback_input_15 in (__callable_origin_16, Obj.repr (ref ())) in let _g = ref 0 in (
-        ignore (while !_g < HxArray.length classes do ignore (let owner = let __array_read_receiver_17 = classes in let __array_read_index_18 = !_g in HxArray.get (Obj.magic __array_read_receiver_17) __array_read_index_18 in (
-          ignore (let __old_19 = !_g in let __new_20 = HxInt.add __old_19 1 in (
-            ignore (_g := __new_20);
-            __new_20
+      let retainAll = let __callback_input_17 = fun () -> ignore (let fn = HxIterator.of_array (Obj.magic (HxMap.values_string (Obj.magic ((Obj.magic _gthis : t).functions)))) in while let __iterator_receiver_13 = fn in HxIterator.hasNext __iterator_receiver_13 do ignore (let fn2 = Obj.magic (let __iterator_receiver_14 = fn in HxIterator.next __iterator_receiver_14) in let __call_arg_0_15 = Obj.magic _gthis in let __call_arg_1_16 = (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn2) () : string) in retain __call_arg_0_15 __call_arg_1_16) done) in let __callable_origin_18 = __callback_input_17 in (__callable_origin_18, Obj.repr (ref ())) in let _g = ref 0 in (
+        ignore (while !_g < HxArray.length classes do ignore (let owner = let __array_read_receiver_19 = classes in let __array_read_index_20 = !_g in HxArray.get (Obj.magic __array_read_receiver_19) __array_read_index_20 in (
+          ignore (let __old_21 = !_g in let __new_22 = HxInt.add __old_21 1 in (
+            ignore (_g := __new_22);
+            __new_22
           ));
           let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get owner "projection"))) ()) in (
-            ignore (while !_g2 < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_21 = _g1 in let __array_read_index_22 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22) in (
-              ignore (let __old_23 = !_g2 in let __new_24 = HxInt.add __old_23 1 in (
-                ignore (_g2 := __new_24);
-                __new_24
+            ignore (while !_g2 < HxArray.length _g1 do ignore (let fn = Obj.magic (let __array_read_receiver_23 = _g1 in let __array_read_index_24 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24) in (
+              ignore (let __old_25 = !_g2 in let __new_26 = HxInt.add __old_25 1 in (
+                ignore (_g2 := __new_26);
+                __new_26
               ));
-              let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) in let metadata = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic declaration)) in if Obj.repr (Obj.obj (HxAnon.get owner "projection")) != Obj.repr main || not (HxFunctionDecl.getIsStatic (Obj.magic declaration)) || (let __string_eq_left_25 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_26 = "main" in HxString.equals __string_eq_left_25 __string_eq_right_26) || (let __array_receiver_27 = Obj.magic metadata in let __array_arg_0_28 = ("keep" : string) in HxArray.indexOf_default __array_receiver_27 __array_arg_0_28) >= 0 || (let __array_receiver_29 = Obj.magic metadata in let __array_arg_0_30 = ("expose" : string) in HxArray.indexOf_default __array_receiver_29 __array_arg_0_30) >= 0 then ignore (retain (Obj.magic self) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string)) else ()
+              let declaration = Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ()) in let metadata = Obj.magic (HxFunctionDecl.getMetadata (Obj.magic declaration)) in if Obj.repr (Obj.obj (HxAnon.get owner "projection")) != Obj.repr main || not (HxFunctionDecl.getIsStatic (Obj.magic declaration)) || (let __string_eq_left_27 = HxFunctionDecl.getName (Obj.magic declaration) in let __string_eq_right_28 = "main" in HxString.equals __string_eq_left_27 __string_eq_right_28) || (let __array_receiver_29 = Obj.magic metadata in let __array_arg_0_30 = ("keep" : string) in HxArray.indexOf_default __array_receiver_29 __array_arg_0_30) >= 0 || (let __array_receiver_31 = Obj.magic metadata in let __array_arg_0_32 = ("expose" : string) in HxArray.indexOf_default __array_receiver_31 __array_arg_0_32) >= 0 then ignore (retain (Obj.magic self) (TypedBackendFunctionProjection.getStableIdentity (Obj.magic fn) () : string)) else ()
             )) done);
-            let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFieldInitializers (Obj.magic (Obj.obj (HxAnon.get owner "projection"))) ()) in while !_g2 < HxArray.length _g1 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_31 = _g1 in let __array_read_index_32 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in (
-              ignore (let __old_33 = !_g2 in let __new_34 = HxInt.add __old_33 1 in (
-                ignore (_g2 := __new_34);
-                __new_34
+            let _g2 = ref 0 in let _g1 = Obj.magic (TypedBackendClassProjection.getFieldInitializers (Obj.magic (Obj.obj (HxAnon.get owner "projection"))) ()) in while !_g2 < HxArray.length _g1 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_33 = _g1 in let __array_read_index_34 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34) in (
+              ignore (let __old_35 = !_g2 in let __new_36 = HxInt.add __old_35 1 in (
+                ignore (_g2 := __new_36);
+                __new_36
               ));
               ignore (TypedBackendCaptureCatalog.assertCurrent (Obj.magic (TypedBackendFieldInitializerProjection.requireCaptureCatalog (Obj.magic hx_initializer) ())) ());
-              ignore (if HxArray.length (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFieldInitializerProjection.getRuntimeTypeCatalog (Obj.magic hx_initializer) ())) ()) <> 0 then ignore (let __call_callee_35 = retainAll in Stdlib.fst __call_callee_35 ()) else ());
-              TypedBackendSourceWalk.expression (Obj.repr (TypedBackendFieldInitializerProjection.getExpression (Obj.magic hx_initializer) ())) (fun expression -> ignore (observe (Obj.magic _gthis) (Obj.magic expression) (Obj.magic (TypedBackendFieldInitializerProjection.findCallableExpression (Obj.magic hx_initializer) (Obj.magic expression)))))
+              ignore (if HxArray.length (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFieldInitializerProjection.getRuntimeTypeCatalog (Obj.magic hx_initializer) ())) ()) <> 0 then ignore (let __call_callee_37 = retainAll in Stdlib.fst __call_callee_37 ()) else ());
+              TypedBackendSourceWalk.expression (Obj.repr (TypedBackendFieldInitializerProjection.getExpression (Obj.magic hx_initializer) ())) (fun expression -> ignore (let __call_arg_0_38 = Obj.magic _gthis in let __call_arg_1_39 = Obj.magic expression in let __call_arg_2_40 = Obj.magic (TypedBackendFieldInitializerProjection.findCallableExpression (Obj.magic hx_initializer) (Obj.magic expression)) in observe __call_arg_0_38 __call_arg_1_39 __call_arg_2_40))
             )) done
           )
         )) done);
-        let next = ref 0 in while !next < HxArray.length ((Obj.magic self : t).queue) do ignore (let fn = Obj.magic (let __array_read_receiver_36 = (Obj.magic self : t).queue in let __array_read_index_37 = let __old_38 = !next in let __new_39 = HxInt.add __old_38 1 in (
-          ignore (next := __new_39);
-          __old_38
-        ) in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
+        let next = ref 0 in while !next < HxArray.length ((Obj.magic self : t).queue) do ignore (let fn = Obj.magic (let __array_read_receiver_41 = (Obj.magic self : t).queue in let __array_read_index_42 = let __old_43 = !next in let __new_44 = HxInt.add __old_43 1 in (
+          ignore (next := __new_44);
+          __old_43
+        ) in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42) in (
           ignore (TypedBackendCaptureCatalog.assertCurrent (Obj.magic (TypedBackendFunctionProjection.requireCaptureCatalog (Obj.magic fn) ())) ());
-          ignore (if HxArray.length (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFunctionProjection.getRuntimeTypeCatalog (Obj.magic fn) ())) ()) <> 0 then ignore (let __call_callee_40 = retainAll in Stdlib.fst __call_callee_40 ()) else ());
-          TypedBackendSourceWalk.functionDeclaration (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ())) (fun expression -> ignore (observe (Obj.magic _gthis) (Obj.magic expression) (Obj.magic (TypedBackendFunctionProjection.findCallableExpression (Obj.magic fn) (Obj.magic expression))))) (fun _hx -> (
+          ignore (if HxArray.length (TypedBackendRuntimeTypeCatalog.getEntries (Obj.magic (TypedBackendFunctionProjection.getRuntimeTypeCatalog (Obj.magic fn) ())) ()) <> 0 then ignore (let __call_callee_45 = retainAll in Stdlib.fst __call_callee_45 ()) else ());
+          TypedBackendSourceWalk.functionDeclaration (Obj.magic (TypedBackendFunctionProjection.getDeclaration (Obj.magic fn) ())) (fun expression -> ignore (let __call_arg_0_46 = Obj.magic _gthis in let __call_arg_1_47 = Obj.magic expression in let __call_arg_2_48 = Obj.magic (TypedBackendFunctionProjection.findCallableExpression (Obj.magic fn) (Obj.magic expression)) in observe __call_arg_0_46 __call_arg_1_47 __call_arg_2_48)) (fun _hx -> (
             ignore _hx;
             ignore ()
           ))

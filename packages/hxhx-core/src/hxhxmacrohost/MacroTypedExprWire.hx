@@ -31,6 +31,14 @@ class MacroTypedExprWire {
 		return typed;
 	}
 
+	/** Decode a delayed ClassField.expr using the same binding table as Context.typeExpr. */
+	public static function method(wire:MacroTypeWire, handle:Int):TypedExpr {
+		final reader = wire.record(handle, "method");
+		final typed = readTypedExpr(wire, reader, new MacroTypedExprTVarCache(), null, true);
+		reader.finish();
+		return typed;
+	}
+
 	static function readTypedExpr(wire:MacroTypeWire, reader:MacroSyntaxWireReader, vars:MacroTypedExprTVarCache, rootPos:Null<Position>,
 			isRoot:Bool):TypedExpr {
 		final tag = reader.string();
@@ -314,17 +322,17 @@ class MacroTypedExprWire {
 		final varType = wire.readType(reader);
 		final capture = reader.bool();
 		final isStatic = reader.bool();
+		final meta = wire.metaAccess(reader, -1);
 		final existing = vars.find(id);
 		if (existing != null)
 			return existing;
-		final emptyMeta = wire.localMetaAccess();
 		final created:TVar = {
 			id: id,
 			name: name,
 			t: varType,
 			capture: capture,
 			extra: null,
-			meta: emptyMeta,
+			meta: meta,
 			isStatic: isStatic
 		};
 		return vars.remember(id, created);

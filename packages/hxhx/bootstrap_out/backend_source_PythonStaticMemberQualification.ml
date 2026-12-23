@@ -78,40 +78,40 @@ let qualify = fun program -> let _g = Obj.magic (let __arr_48 = HxArray.create (
                 tempArray3 := __assign_70;
                 __assign_70
               ));
-              let __array_receiver_71 = Obj.magic _g6 in let __array_arg_0_72 = Obj.magic (TypedFunction.withBody (Obj.magic fn) (Obj.magic (TypedFunctionBody.create (Obj.magic (!tempArray3)) (TypedFunctionBody.getSourceFingerprint (Obj.magic body) () : string))) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_71 __array_arg_0_72
+              let __array_receiver_71 = Obj.magic _g6 in let __array_arg_0_72 = Obj.magic (let __call_arg_0_75 = Obj.magic fn in let __call_arg_1_76 = Obj.magic (let __ctor_arg_0_73 = Obj.magic (!tempArray3) in let __ctor_arg_1_74 = (TypedFunctionBody.getSourceFingerprint (Obj.magic body) () : string) in TypedFunctionBody.create __ctor_arg_0_73 __ctor_arg_1_74) in let __call_arg_2_77 = Obj.magic (HxRuntime.hx_null) in TypedFunction.withBody __call_arg_0_75 __call_arg_1_76 __call_arg_2_77) in HxArray.push __array_receiver_71 __array_arg_0_72
             )
           )) done);
-          ignore (let __assign_73 = Obj.magic _g6 in (
-            tempArray2 := __assign_73;
-            __assign_73
+          ignore (let __assign_78 = Obj.magic _g6 in (
+            tempArray2 := __assign_78;
+            __assign_78
           ));
-          let functions = Obj.magic (!tempArray2) in let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t HxArray.t) in let _g6 = Obj.magic (let __arr_74 = HxArray.create () in __arr_74) in let _g7 = ref 0 in let _g8 = Obj.magic (TypedClass.getFieldInitializers (Obj.magic cls) ()) in (
-            ignore (while !_g7 < HxArray.length _g8 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_75 = _g8 in let __array_read_index_76 = !_g7 in HxArray.get (Obj.magic __array_read_receiver_75) __array_read_index_76) in (
-              ignore (let __old_77 = !_g7 in let __new_78 = HxInt.add __old_77 1 in (
-                ignore (_g7 := __new_78);
-                __new_78
+          let functions = Obj.magic (!tempArray2) in let tempArray4 = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t HxArray.t) in let _g6 = Obj.magic (let __arr_79 = HxArray.create () in __arr_79) in let _g7 = ref 0 in let _g8 = Obj.magic (TypedClass.getFieldInitializers (Obj.magic cls) ()) in (
+            ignore (while !_g7 < HxArray.length _g8 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_80 = _g8 in let __array_read_index_81 = !_g7 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81) in (
+              ignore (let __old_82 = !_g7 in let __new_83 = HxInt.add __old_82 1 in (
+                ignore (_g7 := __new_83);
+                __new_83
               ));
-              let __array_receiver_79 = Obj.magic _g6 in let __array_arg_0_80 = Obj.magic (TypedFieldInitializer.create (Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ())) (Obj.magic (expression (Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()))))) in HxArray.push __array_receiver_79 __array_arg_0_80
+              let __array_receiver_84 = Obj.magic _g6 in let __array_arg_0_85 = Obj.magic (let __ctor_arg_0_86 = Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ()) in let __ctor_arg_1_87 = Obj.magic (expression (Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()))) in TypedFieldInitializer.create __ctor_arg_0_86 __ctor_arg_1_87) in HxArray.push __array_receiver_84 __array_arg_0_85
             )) done);
-            ignore (let __assign_81 = Obj.magic _g6 in (
-              tempArray4 := __assign_81;
-              __assign_81
+            ignore (let __assign_88 = Obj.magic _g6 in (
+              tempArray4 := __assign_88;
+              __assign_88
             ));
-            let initializers = Obj.magic (!tempArray4) in let __array_receiver_82 = Obj.magic _g3 in let __array_arg_0_83 = Obj.magic (TypedClass.withMembers (Obj.magic cls) (let __anon_84 = HxAnon.create () in (
-              ignore (HxAnon.set __anon_84 "functions" (Obj.repr functions));
-              ignore (HxAnon.set __anon_84 "fields" (Obj.repr (TypedClass.getFields (Obj.magic cls) ())));
-              ignore (HxAnon.set __anon_84 "initializers" (Obj.repr initializers));
-              __anon_84
-            ))) in HxArray.push __array_receiver_82 __array_arg_0_83
+            let initializers = Obj.magic (!tempArray4) in let __array_receiver_89 = Obj.magic _g3 in let __array_arg_0_90 = Obj.magic (let __call_arg_0_92 = Obj.magic cls in let __call_arg_1_93 = let __anon_91 = HxAnon.create () in (
+              ignore (HxAnon.set __anon_91 "functions" (Obj.repr functions));
+              ignore (HxAnon.set __anon_91 "fields" (Obj.repr (TypedClass.getFields (Obj.magic cls) ())));
+              ignore (HxAnon.set __anon_91 "initializers" (Obj.repr initializers));
+              __anon_91
+            ) in TypedClass.withMembers __call_arg_0_92 __call_arg_1_93) in HxArray.push __array_receiver_89 __array_arg_0_90
           )
         )
       )) done);
-      ignore (let __assign_85 = Obj.magic _g3 in (
-        tempArray1 := __assign_85;
-        __assign_85
+      ignore (let __assign_94 = Obj.magic _g3 in (
+        tempArray1 := __assign_94;
+        __assign_94
       ));
-      let classes = Obj.magic (!tempArray1) in let __array_receiver_86 = Obj.magic _g in let __array_arg_0_87 = Obj.magic (TypedModule.withTypedClasses (Obj.magic hx_module) (Obj.magic classes)) in HxArray.push __array_receiver_86 __array_arg_0_87
+      let classes = Obj.magic (!tempArray1) in let __array_receiver_95 = Obj.magic _g in let __array_arg_0_96 = Obj.magic (TypedModule.withTypedClasses (Obj.magic hx_module) (Obj.magic classes)) in HxArray.push __array_receiver_95 __array_arg_0_96
     )
   )) done);
-  MacroExpandedProgram.create (Obj.magic _g) ((Obj.magic program : MacroExpandedProgram.t).macroMode) (Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic program) ())) (Obj.magic (HxRuntime.hx_null))
+  let __ctor_arg_0_97 = Obj.magic _g in let __ctor_arg_1_98 = (Obj.magic program : MacroExpandedProgram.t).macroMode in let __ctor_arg_2_99 = Obj.magic (MacroExpandedProgram.getGeneratedOcamlModules (Obj.magic program) ()) in let __ctor_arg_3_100 = Obj.magic (HxRuntime.hx_null) in MacroExpandedProgram.create __ctor_arg_0_97 __ctor_arg_1_98 __ctor_arg_2_99 __ctor_arg_3_100
 )

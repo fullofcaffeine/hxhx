@@ -50,7 +50,7 @@ let isKnownNonMap = fun expression cppType scope -> (try (
     | HxExpr.EUnsupported _ -> 36
     | HxExpr.EReturn (_, _) -> 37
     | HxExpr.EVars (_, _) -> 38
-    | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+    | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
     | HxExpr.EWhile (_, _, _, _, _) -> 40
     | HxExpr.EBreak _ -> 41
     | HxExpr.EContinue _ -> 42
@@ -79,16 +79,16 @@ let isKnownNonMap = fun expression cppType scope -> (try (
       ));
       let construction = Obj.magic (!tempTypedBackendConstructorOccurrence) in let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TypedBackendConstructorOccurrence.getConstructedType (Obj.magic construction) ())) ()) in (
         ignore (if identity == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
-        let program = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get scope "classLookup")) "typedProgram")) in let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClass (Obj.magic program) (Obj.magic (Backend_cpp_CppTypedProgramProjection.requireClassIdentity (Obj.magic program) (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string))))) ()) in let tempResult = ref (false : bool) in (
+        let program = Obj.magic (Obj.obj (HxAnon.get (Obj.obj (HxAnon.get scope "classLookup")) "typedProgram")) in let facts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (let __call_arg_0_26 = Obj.magic program in let __call_arg_1_27 = Obj.magic (let __call_arg_0_24 = Obj.magic program in let __call_arg_1_25 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in Backend_cpp_CppTypedProgramProjection.requireClassIdentity __call_arg_0_24 __call_arg_1_25) in Backend_cpp_CppTypedProgramProjection.requireClass __call_arg_0_26 __call_arg_1_27)) ()) in let tempResult = ref (false : bool) in (
           ignore (let _g4 = Obj.magic (TypedBackendClassSemanticFacts.getNominalKind (Obj.magic facts) ()) in if (match _g4 with
             | TypedBackendClassSemanticFacts.ClassInstance -> 0
             | TypedBackendClassSemanticFacts.EnumValue -> 1
-            | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_24 = not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) && not (TypedBackendClassSemanticFacts.getIsInterface (Obj.magic facts) ()) && TypedBackendClassSemanticFacts.getSuperType (Obj.magic facts) () == Obj.magic (HxRuntime.hx_null) in (
-            tempResult := __assign_24;
-            __assign_24
-          ) else let __assign_25 = false in (
-            tempResult := __assign_25;
-            __assign_25
+            | TypedBackendClassSemanticFacts.AbstractValue _ -> 2) = 0 then let __assign_28 = not (TypedBackendClassSemanticFacts.getIsExtern (Obj.magic facts) ()) && not (TypedBackendClassSemanticFacts.getIsInterface (Obj.magic facts) ()) && TypedBackendClassSemanticFacts.getSuperType (Obj.magic facts) () == Obj.magic (HxRuntime.hx_null) in (
+            tempResult := __assign_28;
+            __assign_28
+          ) else let __assign_29 = false in (
+            tempResult := __assign_29;
+            __assign_29
           ));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
         )
@@ -96,7 +96,7 @@ let isKnownNonMap = fun expression cppType scope -> (try (
     )
   ) else Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
 ) with
-  | HxRuntime.Hx_return __ret_26 -> (Obj.obj __ret_26 : bool) : bool)
+  | HxRuntime.Hx_return __ret_30 -> (Obj.obj __ret_30 : bool) : bool)
 
 let mapTarget = fun occurrence -> (
   ignore (TypedBackendRuntimeTypeOccurrence.assertCurrent (Obj.magic occurrence) ());
@@ -113,25 +113,25 @@ let mapTarget = fun occurrence -> (
       | TypedRuntimeTypeKind.DynamicCore -> 7
       | TypedRuntimeTypeKind.ClassCore -> 8
       | TypedRuntimeTypeKind.EnumCore -> 9) = 0 then let _g2 = Obj.magic (match _g with
-      | TypedRuntimeTypeKind.Nominal __enum_param_27 -> __enum_param_27
+      | TypedRuntimeTypeKind.Nominal __enum_param_31 -> __enum_param_31
       | _ -> failwith "Unexpected enum parameter") in let identity = Obj.magic _g2 in let _g3 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in match _g3 with
-      | "haxe.ds.EnumValueMap" | "haxe.ds.IntMap" | "haxe.ds.ObjectMap" | "haxe.ds.StringMap" -> let __assign_30 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in (
-        tempString := __assign_30;
-        __assign_30
+      | "haxe.ds.EnumValueMap" | "haxe.ds.IntMap" | "haxe.ds.ObjectMap" | "haxe.ds.StringMap" -> let __assign_34 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in (
+        tempString := __assign_34;
+        __assign_34
       )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_28 = "C++ backend does not support runtime type operands for " in let __string_part_29 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_28 ^ __string_part_29)) ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_31 = "C++ backend does not support runtime type operands for " in let __string_part_32 = HxString.toStdString (TypedRuntimeTypeTarget.getSemanticKey (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())) ()) in __string_part_31 ^ __string_part_32)) ["Dynamic"]);
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_32 = "C++ backend does not support runtime type operands for " in let __string_part_33 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_32 ^ __string_part_33)) ["Dynamic"] else HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_35 = "C++ backend does not support runtime type operands for " in let __string_part_36 = HxString.toStdString (TypedRuntimeTypeTarget.getSemanticKey (Obj.magic (TypedBackendRuntimeTypeOccurrence.getTarget (Obj.magic occurrence) ())) ()) in __string_part_35 ^ __string_part_36)) ["Dynamic"]);
     let target = (!tempString : string) in let valueType = ref (Obj.magic (TypedBackendRuntimeTypeOccurrence.getValueType (Obj.magic occurrence) ())) in (
-      ignore (while !valueType != Obj.magic (HxRuntime.hx_null) && TyType.isNullWrapped (Obj.magic (!valueType)) () do ignore (let __assign_33 = Obj.magic (Obj.magic (TyType.getNullableInner (Obj.magic (!valueType)) ())) in (
-        valueType := __assign_33;
-        __assign_33
+      ignore (while !valueType != Obj.magic (HxRuntime.hx_null) && TyType.isNullWrapped (Obj.magic (!valueType)) () do ignore (let __assign_37 = Obj.magic (Obj.magic (TyType.getNullableInner (Obj.magic (!valueType)) ())) in (
+        valueType := __assign_37;
+        __assign_37
       )) done);
       ignore (if !valueType == Obj.magic (HxRuntime.hx_null) || TyType.isDynamic (Obj.magic (!valueType)) () || TyType.hasUnknownComponent (Obj.magic (!valueType)) () || TyType.isUnresolved (Obj.magic (!valueType)) () || TyType.isTypeParameter (Obj.magic (!valueType)) () || TyType.hasOpenMethodParameter (Obj.magic (!valueType)) () then let tempString1 = ref (HxString.hx_null_string : string) in (
-        ignore (if !valueType == Obj.magic (HxRuntime.hx_null) then let __assign_34 = ("missing source type" : string) in (
-          tempString1 := __assign_34;
-          __assign_34
-        ) else let __assign_35 = (TyType.getSemanticKey (Obj.magic (!valueType)) () : string) in (
-          tempString1 := __assign_35;
-          __assign_35
+        ignore (if !valueType == Obj.magic (HxRuntime.hx_null) then let __assign_38 = ("missing source type" : string) in (
+          tempString1 := __assign_38;
+          __assign_38
+        ) else let __assign_39 = (TyType.getSemanticKey (Obj.magic (!valueType)) () : string) in (
+          tempString1 := __assign_39;
+          __assign_39
         ));
         HxType.hx_throw_typed_rtti (Obj.repr ("C++ backend does not support runtime type operands for an erased or unplanned Map test value: " ^ HxString.toStdString (!tempString1))) ["Dynamic"]
       ) else ());

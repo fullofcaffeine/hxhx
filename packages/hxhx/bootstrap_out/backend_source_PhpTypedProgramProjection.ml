@@ -237,88 +237,88 @@ let getClassGraph = fun self () -> let facts = Obj.magic (HxArray.create ()) in 
       let __array_receiver_93 = Obj.magic facts in let __array_arg_0_94 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic projectedClass) ()) in HxArray.push __array_receiver_93 __array_arg_0_94
     )) done
   )) done);
-  TypedBackendClassGraph.create (getProgramRevision (Obj.magic self) () : string) (Obj.magic facts)
+  let __ctor_arg_0_95 = (getProgramRevision (Obj.magic self) () : string) in let __ctor_arg_1_96 = Obj.magic facts in TypedBackendClassGraph.create __ctor_arg_0_95 __ctor_arg_1_96
 )
 
-let getProgramRenderFacts = fun self () -> let _g = Obj.magic (let __arr_95 = HxArray.create () in __arr_95) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).modules) in (
-  ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_module = let __array_read_receiver_96 = _g2 in let __array_read_index_97 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_96) __array_read_index_97 in (
-    ignore (let __old_98 = !_g1 in let __new_99 = HxInt.add __old_98 1 in (
-      ignore (_g1 := __new_99);
-      __new_99
+let getProgramRenderFacts = fun self () -> let _g = Obj.magic (let __arr_97 = HxArray.create () in __arr_97) in let _g1 = ref 0 in let _g2 = Obj.magic ((Obj.magic self : t).modules) in (
+  ignore (while !_g1 < HxArray.length _g2 do ignore (let hx_module = let __array_read_receiver_98 = _g2 in let __array_read_index_99 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_98) __array_read_index_99 in (
+    ignore (let __old_100 = !_g1 in let __new_101 = HxInt.add __old_100 1 in (
+      ignore (_g1 := __new_101);
+      __new_101
     ));
-    let __array_receiver_100 = Obj.magic _g in let __array_arg_0_101 = let __anon_102 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_102 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_module "moduleIdentity"))));
-      ignore (HxAnon.set __anon_102 "projection" (Obj.repr (Obj.obj (HxAnon.get hx_module "projection"))));
-      __anon_102
-    ) in HxArray.push __array_receiver_100 __array_arg_0_101
+    let __array_receiver_102 = Obj.magic _g in let __array_arg_0_103 = let __anon_104 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_104 "moduleIdentity" (Obj.repr (Obj.obj (HxAnon.get hx_module "moduleIdentity"))));
+      ignore (HxAnon.set __anon_104 "projection" (Obj.repr (Obj.obj (HxAnon.get hx_module "projection"))));
+      __anon_104
+    ) in HxArray.push __array_receiver_102 __array_arg_0_103
   )) done);
-  Backend_source_PhpProgramRenderFacts.create (getProgramRevision (Obj.magic self) () : string) (Obj.magic _g)
+  let __ctor_arg_0_105 = (getProgramRevision (Obj.magic self) () : string) in let __ctor_arg_1_106 = Obj.magic _g in Backend_source_PhpProgramRenderFacts.create __ctor_arg_0_105 __ctor_arg_1_106
 )
 
 let getModuleRenderFacts = fun self (moduleIdentity : string) -> let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if moduleIdentity == HxString.hx_null_string then let __assign_103 = "" in (
-    tempString := __assign_103;
-    __assign_103
-  ) else let __assign_104 = let __call_arg_0_105 = moduleIdentity in StringTools.trim __call_arg_0_105 in (
-    tempString := __assign_104;
-    __assign_104
+  ignore (if moduleIdentity == HxString.hx_null_string then let __assign_107 = "" in (
+    tempString := __assign_107;
+    __assign_107
+  ) else let __assign_108 = let __call_arg_0_109 = moduleIdentity in StringTools.trim __call_arg_0_109 in (
+    tempString := __assign_108;
+    __assign_108
   ));
   let normalizedIdentity = !tempString in (
-    ignore (if (let __string_receiver_106 = normalizedIdentity in HxString.length __string_receiver_106) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP module render facts require an exact source-module identity") ["Dynamic"] else ());
+    ignore (if (let __string_receiver_110 = normalizedIdentity in HxString.length __string_receiver_110) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "PHP module render facts require an exact source-module identity") ["Dynamic"] else ());
     let contributions = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic self : t).modules) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let hx_module = let __array_read_receiver_107 = _g1 in let __array_read_index_108 = !_g in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108 in (
-        ignore (let __old_109 = !_g in let __new_110 = HxInt.add __old_109 1 in (
-          ignore (_g := __new_110);
-          __new_110
+      ignore (while !_g < HxArray.length _g1 do ignore (let hx_module = let __array_read_receiver_111 = _g1 in let __array_read_index_112 = !_g in HxArray.get (Obj.magic __array_read_receiver_111) __array_read_index_112 in (
+        ignore (let __old_113 = !_g in let __new_114 = HxInt.add __old_113 1 in (
+          ignore (_g := __new_114);
+          __new_114
         ));
-        if let __string_eq_left_111 = Obj.obj (HxAnon.get hx_module "moduleIdentity") in let __string_eq_right_112 = normalizedIdentity in HxString.equals __string_eq_left_111 __string_eq_right_112 then ignore (let __array_receiver_113 = Obj.magic contributions in let __array_arg_0_114 = let __anon_115 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_115 "projection" (Obj.repr (Obj.obj (HxAnon.get hx_module "projection"))));
-          ignore (HxAnon.set __anon_115 "resolvedDirectives" (Obj.repr (TyModuleEnv.getResolvedDirectives (Obj.magic (TypedModule.getEnv (Obj.magic (Obj.obj (HxAnon.get hx_module "typed"))) ())) ())));
-          __anon_115
-        ) in HxArray.push __array_receiver_113 __array_arg_0_114) else ()
+        if let __string_eq_left_115 = Obj.obj (HxAnon.get hx_module "moduleIdentity") in let __string_eq_right_116 = normalizedIdentity in HxString.equals __string_eq_left_115 __string_eq_right_116 then ignore (let __array_receiver_117 = Obj.magic contributions in let __array_arg_0_118 = let __anon_119 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_119 "projection" (Obj.repr (Obj.obj (HxAnon.get hx_module "projection"))));
+          ignore (HxAnon.set __anon_119 "resolvedDirectives" (Obj.repr (TyModuleEnv.getResolvedDirectives (Obj.magic (TypedModule.getEnv (Obj.magic (Obj.obj (HxAnon.get hx_module "typed"))) ())) ())));
+          __anon_119
+        ) in HxArray.push __array_receiver_117 __array_arg_0_118) else ()
       )) done);
       ignore (if HxArray.length contributions = 0 then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection does not contain source module " ^ HxString.toStdString normalizedIdentity)) ["Dynamic"] else ());
       let selectedRevision = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : CompilerTypedModuleRevision.t) in let _g = ref 0 in let _g1 = Obj.magic (CompilerTypedProgramRevision.getModules (Obj.magic ((Obj.magic self : t).typedProgramRevision)) ()) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let revision = Obj.magic (let __array_read_receiver_116 = _g1 in let __array_read_index_117 = !_g in HxArray.get (Obj.magic __array_read_receiver_116) __array_read_index_117) in (
-          ignore (let __old_118 = !_g in let __new_119 = HxInt.add __old_118 1 in (
-            ignore (_g := __new_119);
-            __new_119
+        ignore (while !_g < HxArray.length _g1 do ignore (let revision = Obj.magic (let __array_read_receiver_120 = _g1 in let __array_read_index_121 = !_g in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121) in (
+          ignore (let __old_122 = !_g in let __new_123 = HxInt.add __old_122 1 in (
+            ignore (_g := __new_123);
+            __new_123
           ));
-          if let __string_eq_left_120 = (Obj.magic revision : CompilerTypedModuleRevision.t).modulePath in let __string_eq_right_121 = normalizedIdentity in HxString.equals __string_eq_left_120 __string_eq_right_121 then ignore ((
+          if let __string_eq_left_124 = (Obj.magic revision : CompilerTypedModuleRevision.t).modulePath in let __string_eq_right_125 = normalizedIdentity in HxString.equals __string_eq_left_124 __string_eq_right_125 then ignore ((
             ignore (if !selectedRevision != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection contains duplicate module revision " ^ HxString.toStdString normalizedIdentity)) ["Dynamic"] else ());
-            let __assign_122 = Obj.magic (Obj.magic revision) in (
-              selectedRevision := __assign_122;
-              __assign_122
+            let __assign_126 = Obj.magic (Obj.magic revision) in (
+              selectedRevision := __assign_126;
+              __assign_126
             )
           )) else ()
         )) done);
         ignore (if !selectedRevision == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection cannot find module revision " ^ HxString.toStdString normalizedIdentity)) ["Dynamic"] else ());
-        Backend_source_PhpModuleRenderFacts.create (Obj.magic (getProgramRenderFacts (Obj.magic self) ())) (CompilerTypedModuleRevision.getCanonicalIdentity (Obj.magic (!selectedRevision)) () : string) (normalizedIdentity : string) (Obj.magic contributions)
+        let __ctor_arg_0_127 = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let __ctor_arg_1_128 = (CompilerTypedModuleRevision.getCanonicalIdentity (Obj.magic (!selectedRevision)) () : string) in let __ctor_arg_2_129 = (normalizedIdentity : string) in let __ctor_arg_3_130 = Obj.magic contributions in Backend_source_PhpModuleRenderFacts.create __ctor_arg_0_127 __ctor_arg_1_128 __ctor_arg_2_129 __ctor_arg_3_130
       )
     )
   )
 )
 
 let requireFunction = fun self (declaration : HxFunctionDecl.t) (ownerClass : HxClassDecl.t) -> let tempMaybeString = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if ownerClass == Obj.magic (HxRuntime.hx_null) then let __assign_123 = Obj.magic ("<unknown-module>.<unknown-class>" : string) in (
-    tempMaybeString := __assign_123;
-    __assign_123
-  ) else let _this = Obj.magic ((Obj.magic self : t).classOwners) in let __assign_124 = Obj.magic (HxMap.get_object (Obj.magic _this) ownerClass : string) in (
-    tempMaybeString := __assign_124;
-    __assign_124
+  ignore (if ownerClass == Obj.magic (HxRuntime.hx_null) then let __assign_131 = Obj.magic ("<unknown-module>.<unknown-class>" : string) in (
+    tempMaybeString := __assign_131;
+    __assign_131
+  ) else let _this = Obj.magic ((Obj.magic self : t).classOwners) in let __assign_132 = Obj.magic (HxMap.get_object (Obj.magic _this) ownerClass : string) in (
+    tempMaybeString := __assign_132;
+    __assign_132
   ));
   let owner = (!tempMaybeString : string) in let tempMaybeString1 = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-    ignore (if owner == Obj.magic (HxRuntime.hx_null) then let __assign_125 = Obj.magic (let __string_part_126 = "<unknown-module>." in let __string_part_127 = HxString.toStdString (HxClassDecl.getName (Obj.magic ownerClass)) in __string_part_126 ^ __string_part_127 : string) in (
-      tempMaybeString1 := __assign_125;
-      __assign_125
-    ) else let __assign_128 = Obj.magic (owner : string) in (
-      tempMaybeString1 := __assign_128;
-      __assign_128
+    ignore (if owner == Obj.magic (HxRuntime.hx_null) then let __assign_133 = Obj.magic (let __string_part_134 = "<unknown-module>." in let __string_part_135 = HxString.toStdString (HxClassDecl.getName (Obj.magic ownerClass)) in __string_part_134 ^ __string_part_135 : string) in (
+      tempMaybeString1 := __assign_133;
+      __assign_133
+    ) else let __assign_136 = Obj.magic (owner : string) in (
+      tempMaybeString1 := __assign_136;
+      __assign_136
     ));
     let ownerIdentity = (!tempMaybeString1 : string) in (
       ignore (if declaration == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection received a null function for " ^ HxString.toStdString ownerIdentity)) ["Dynamic"] else ());
       let _this = Obj.magic ((Obj.magic self : t).functions) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_object (Obj.magic _this) declaration) in let projection = Obj.magic tempMaybeTypedBackendFunctionProjection in (
-        ignore (if projection == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_129 = "PHP typed program projection is missing " in let __string_part_130 = HxString.toStdString ownerIdentity in let __string_part_131 = "." in let __string_part_132 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in ((__string_part_129 ^ __string_part_130) ^ __string_part_131) ^ __string_part_132)) ["Dynamic"] else ());
+        ignore (if projection == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_137 = "PHP typed program projection is missing " in let __string_part_138 = HxString.toStdString ownerIdentity in let __string_part_139 = "." in let __string_part_140 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in ((__string_part_137 ^ __string_part_138) ^ __string_part_139) ^ __string_part_140)) ["Dynamic"] else ());
         projection
       )
     )
@@ -328,18 +328,18 @@ let requireFunction = fun self (declaration : HxFunctionDecl.t) (ownerClass : Hx
 let requireFunctionLoweringPlan = fun self (declaration : HxFunctionDecl.t) (renderClassUsesThisValueSlot : Obj.t) -> (
   ignore (if declaration == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection received a null function plan request") ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).functions) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_object (Obj.magic _this) declaration) in let projection = Obj.magic tempMaybeTypedBackendFunctionProjection in let _this = Obj.magic ((Obj.magic self : t).functionOwners) in let tempMaybePhpTypedFunctionOwner = HxMap.get_object (Obj.magic _this) declaration in let owner = tempMaybePhpTypedFunctionOwner in (
-    ignore (if projection == Obj.magic (HxRuntime.hx_null) || owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_133 = "PHP typed program projection cannot plan unknown function " in let __string_part_134 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in __string_part_133 ^ __string_part_134)) ["Dynamic"] else ());
+    ignore (if projection == Obj.magic (HxRuntime.hx_null) || owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_141 = "PHP typed program projection cannot plan unknown function " in let __string_part_142 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in __string_part_141 ^ __string_part_142)) ["Dynamic"] else ());
     let classFacts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ()) in (
-      ignore (if let __string_eq_left_135 = TypedBackendClassSemanticFacts.getModuleIdentity (Obj.magic classFacts) () in let __string_eq_right_136 = Obj.obj (HxAnon.get owner "moduleIdentity") in not (HxString.equals __string_eq_left_135 __string_eq_right_136) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_137 = "PHP typed program projection contains conflicting module ownership for " in let __string_part_138 = HxString.toStdString (TypedBackendFunctionProjection.getStableIdentity (Obj.magic projection) ()) in __string_part_137 ^ __string_part_138)) ["Dynamic"] else ());
+      ignore (if let __string_eq_left_143 = TypedBackendClassSemanticFacts.getModuleIdentity (Obj.magic classFacts) () in let __string_eq_right_144 = Obj.obj (HxAnon.get owner "moduleIdentity") in not (HxString.equals __string_eq_left_143 __string_eq_right_144) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_145 = "PHP typed program projection contains conflicting module ownership for " in let __string_part_146 = HxString.toStdString (TypedBackendFunctionProjection.getStableIdentity (Obj.magic projection) ()) in __string_part_145 ^ __string_part_146)) ["Dynamic"] else ());
       let tempMaybeBool = ref (HxRuntime.hx_null : Obj.t) in (
-        ignore (if renderClassUsesThisValueSlot == HxRuntime.hx_null then let __assign_139 = Obj.magic (Obj.repr (Backend_source_PhpThisValueSlotFacts.classNeedsValueSlot (Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ())))) in (
-          tempMaybeBool := __assign_139;
-          __assign_139
-        ) else let __assign_140 = Obj.magic renderClassUsesThisValueSlot in (
-          tempMaybeBool := __assign_140;
-          __assign_140
+        ignore (if renderClassUsesThisValueSlot == HxRuntime.hx_null then let __assign_147 = Obj.magic (Obj.repr (Backend_source_PhpThisValueSlotFacts.classNeedsValueSlot (Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ())))) in (
+          tempMaybeBool := __assign_147;
+          __assign_147
+        ) else let __assign_148 = Obj.magic renderClassUsesThisValueSlot in (
+          tempMaybeBool := __assign_148;
+          __assign_148
         ));
-        let usesThisValueSlot = Obj.magic (!tempMaybeBool) in Backend_source_PhpFunctionLoweringPlan.create (Obj.magic (getProgramRenderFacts (Obj.magic self) ())) (Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string))) (Obj.magic (getClassGraph (Obj.magic self) ())) (Obj.magic classFacts) (let __nullable_bool_141 = usesThisValueSlot in if __nullable_bool_141 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_141) (Obj.magic projection) (Obj.magic (HxRuntime.hx_null))
+        let usesThisValueSlot = Obj.magic (!tempMaybeBool) in let __ctor_arg_0_150 = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let __ctor_arg_1_151 = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let __ctor_arg_2_152 = Obj.magic (getClassGraph (Obj.magic self) ()) in let __ctor_arg_3_153 = Obj.magic classFacts in let __ctor_arg_4_154 = let __nullable_bool_149 = usesThisValueSlot in if __nullable_bool_149 == HxRuntime.hx_null then false else HxRuntime.unbox_bool_or_obj __nullable_bool_149 in let __ctor_arg_5_155 = Obj.magic projection in let __ctor_arg_6_156 = Obj.magic (HxRuntime.hx_null) in Backend_source_PhpFunctionLoweringPlan.create __ctor_arg_0_150 __ctor_arg_1_151 __ctor_arg_2_152 __ctor_arg_3_153 __ctor_arg_4_154 __ctor_arg_5_155 __ctor_arg_6_156
       )
     )
   )
@@ -349,7 +349,7 @@ let requireFunctionBodyRenderer = fun self (programRenderer : Backend_source_Php
   ignore (if programRenderer == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection requires a request-owned program renderer") ["Dynamic"] else ());
   ignore (if declaration == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection received a null function renderer request") ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).functionOwners) in let tempMaybePhpTypedFunctionOwner = HxMap.get_object (Obj.magic _this) declaration in let owner = tempMaybePhpTypedFunctionOwner in (
-    ignore (if owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_142 = "PHP typed program projection cannot render unknown function " in let __string_part_143 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in __string_part_142 ^ __string_part_143)) ["Dynamic"] else ());
+    ignore (if owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_157 = "PHP typed program projection cannot render unknown function " in let __string_part_158 = HxString.toStdString (HxFunctionDecl.getName (Obj.magic declaration)) in __string_part_157 ^ __string_part_158)) ["Dynamic"] else ());
     let programFacts = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let moduleFacts = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let plan = Obj.magic (requireFunctionLoweringPlan (Obj.magic self) (Obj.magic declaration) renderClassUsesThisValueSlot) in Backend_source_PhpFunctionBodyRenderer.create (Obj.magic programRenderer) (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic plan)
   )
 )
@@ -358,8 +358,8 @@ let requireFieldInitializerRenderer = fun self (programRenderer : Backend_source
   ignore (if programRenderer == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection requires a request-owned program renderer") ["Dynamic"] else ());
   ignore (if declaration == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection received a null field initializer renderer request") ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).fieldInitializers) in let tempMaybeTypedBackendFieldInitializerProjection = Obj.magic (HxMap.get_object (Obj.magic _this) declaration) in let projection = Obj.magic tempMaybeTypedBackendFieldInitializerProjection in let _this = Obj.magic ((Obj.magic self : t).fieldInitializerOwners) in let tempMaybePhpTypedFunctionOwner = HxMap.get_object (Obj.magic _this) declaration in let owner = tempMaybePhpTypedFunctionOwner in (
-    ignore (if projection == Obj.magic (HxRuntime.hx_null) || owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_144 = "PHP typed program projection cannot render unknown field initializer " in let __string_part_145 = HxString.toStdString (HxFieldDecl.getName (Obj.magic declaration)) in __string_part_144 ^ __string_part_145)) ["Dynamic"] else ());
-    let classFacts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ()) in let programFacts = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let moduleFacts = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let plan = Obj.magic (Backend_source_PhpFunctionLoweringPlan.create (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic (getClassGraph (Obj.magic self) ())) (Obj.magic classFacts) false (Obj.magic (Obj.magic (HxRuntime.hx_null))) (Obj.magic projection)) in Backend_source_PhpFunctionBodyRenderer.create (Obj.magic programRenderer) (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic plan)
+    ignore (if projection == Obj.magic (HxRuntime.hx_null) || owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_159 = "PHP typed program projection cannot render unknown field initializer " in let __string_part_160 = HxString.toStdString (HxFieldDecl.getName (Obj.magic declaration)) in __string_part_159 ^ __string_part_160)) ["Dynamic"] else ());
+    let classFacts = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ()) in let programFacts = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let moduleFacts = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let plan = Obj.magic (let __ctor_arg_0_161 = Obj.magic programFacts in let __ctor_arg_1_162 = Obj.magic moduleFacts in let __ctor_arg_2_163 = Obj.magic (getClassGraph (Obj.magic self) ()) in let __ctor_arg_3_164 = Obj.magic classFacts in let __ctor_arg_4_165 = false in let __ctor_arg_5_166 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_6_167 = Obj.magic projection in Backend_source_PhpFunctionLoweringPlan.create __ctor_arg_0_161 __ctor_arg_1_162 __ctor_arg_2_163 __ctor_arg_3_164 __ctor_arg_4_165 __ctor_arg_5_166 __ctor_arg_6_167) in Backend_source_PhpFunctionBodyRenderer.create (Obj.magic programRenderer) (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic plan)
   )
 )
 
@@ -368,7 +368,7 @@ let requireProjectedFunctionBodyRenderer = fun self (programRenderer : Backend_s
   ignore (if projection == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "PHP typed program projection received a null strict function renderer request") ["Dynamic"] else ());
   let identity = (TypedBackendFunctionProjection.getStableIdentity (Obj.magic projection) () : string) in let _this = Obj.magic ((Obj.magic self : t).functionsByStableIdentity) in let tempMaybeTypedBackendFunctionProjection = Obj.magic (HxMap.get_string (Obj.magic _this) (identity : string)) in let canonicalProjection = Obj.magic tempMaybeTypedBackendFunctionProjection in let _this = Obj.magic ((Obj.magic self : t).ownersByStableIdentity) in let tempMaybePhpTypedFunctionOwner = HxMap.get_string (Obj.magic _this) (identity : string) in let owner = tempMaybePhpTypedFunctionOwner in (
     ignore (if canonicalProjection == Obj.magic (HxRuntime.hx_null) || owner == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection cannot render unknown strict function " ^ HxString.toStdString identity)) ["Dynamic"] else ());
-    ignore (if let __string_eq_left_146 = TypedBackendFunctionProjection.getBodyRevision (Obj.magic canonicalProjection) () in let __string_eq_right_147 = TypedBackendFunctionProjection.getBodyRevision (Obj.magic projection) () in not (HxString.equals __string_eq_left_146 __string_eq_right_147) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection received conflicting body revisions for " ^ HxString.toStdString identity)) ["Dynamic"] else ());
-    let programFacts = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let moduleFacts = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let plan = Obj.magic (Backend_source_PhpFunctionLoweringPlan.create (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic (getClassGraph (Obj.magic self) ())) (Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ())) (Backend_source_PhpThisValueSlotFacts.classNeedsValueSlot (Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ()))) (Obj.magic projection) (Obj.magic (HxRuntime.hx_null))) in Backend_source_PhpFunctionBodyRenderer.create (Obj.magic programRenderer) (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic plan)
+    ignore (if let __string_eq_left_168 = TypedBackendFunctionProjection.getBodyRevision (Obj.magic canonicalProjection) () in let __string_eq_right_169 = TypedBackendFunctionProjection.getBodyRevision (Obj.magic projection) () in not (HxString.equals __string_eq_left_168 __string_eq_right_169) then HxType.hx_throw_typed_rtti (Obj.repr ("PHP typed program projection received conflicting body revisions for " ^ HxString.toStdString identity)) ["Dynamic"] else ());
+    let programFacts = Obj.magic (getProgramRenderFacts (Obj.magic self) ()) in let moduleFacts = Obj.magic (getModuleRenderFacts (Obj.magic self) (Obj.obj (HxAnon.get owner "moduleIdentity") : string)) in let plan = Obj.magic (let __ctor_arg_0_170 = Obj.magic programFacts in let __ctor_arg_1_171 = Obj.magic moduleFacts in let __ctor_arg_2_172 = Obj.magic (getClassGraph (Obj.magic self) ()) in let __ctor_arg_3_173 = Obj.magic (TypedBackendClassProjection.requireSemanticFacts (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ()) in let __ctor_arg_4_174 = Backend_source_PhpThisValueSlotFacts.classNeedsValueSlot (Obj.magic (TypedBackendClassProjection.getFunctions (Obj.magic (Obj.obj (HxAnon.get owner "projectedClass"))) ())) in let __ctor_arg_5_175 = Obj.magic projection in let __ctor_arg_6_176 = Obj.magic (HxRuntime.hx_null) in Backend_source_PhpFunctionLoweringPlan.create __ctor_arg_0_170 __ctor_arg_1_171 __ctor_arg_2_172 __ctor_arg_3_173 __ctor_arg_4_174 __ctor_arg_5_175 __ctor_arg_6_176) in Backend_source_PhpFunctionBodyRenderer.create (Obj.magic programRenderer) (Obj.magic programFacts) (Obj.magic moduleFacts) (Obj.magic plan)
   )
 )

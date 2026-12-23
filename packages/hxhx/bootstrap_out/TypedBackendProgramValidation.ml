@@ -9,5 +9,5 @@ let assertRuntimeTypeOperandsAbsent = fun modules consumer -> ignore (let _g = r
     ignore (_g := __new_4);
     __new_4
   ));
-  TypedBackendModuleProjection.assertRuntimeTypeOperandsAbsent (Obj.magic (TypedModule.getBackendProjection (Obj.magic hx_module) ())) (consumer : string)
+  let __call_arg_0_5 = Obj.magic (TypedModule.getBackendProjection (Obj.magic hx_module) ()) in let __call_arg_1_6 = (consumer : string) in TypedBackendModuleProjection.assertRuntimeTypeOperandsAbsent __call_arg_0_5 __call_arg_1_6
 )) done)

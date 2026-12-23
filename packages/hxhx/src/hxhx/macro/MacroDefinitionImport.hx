@@ -71,7 +71,7 @@ class MacroDefinitionImport {
 		parameters, `haxe.Rest<T>` parameters, duplicate member detection, and member spans).
 	**/
 	public static function importBuildFields(fields:Array<Field>, ownerName:String, callFile:String, isEnumAbstract:Bool = false,
-			?defaultVisibility:HxVisibility):{
+			?defaultVisibility:HxVisibility, ?singleQuotedOut:haxe.ds.StringMap<String>):{
 		functions:Array<HxFunctionDecl>,
 		fields:Array<HxFieldDecl>
 	} {
@@ -79,7 +79,7 @@ class MacroDefinitionImport {
 			throw invalid("build fields for `" + ownerName + "` are missing");
 		final effectiveOwner = ownerName == null || StringTools.trim(ownerName).length == 0 ? "<build>" : ownerName;
 		final effectiveFile = callFile == null || callFile.length == 0 ? "<build>" : callFile;
-		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(effectiveFile));
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(effectiveFile), singleQuotedOut);
 		final functions = new Array<HxFunctionDecl>();
 		final vars = new Array<HxFieldDecl>();
 		final seenMembers = new StringMap<String>();
@@ -110,7 +110,8 @@ class MacroDefinitionImport {
 			throw invalid("module `" + modulePath + "` defines no types");
 		final packagePath = segments.slice(0, segments.length - 1).join(".");
 		final moduleName = segments[segments.length - 1];
-		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(callFile));
+		final singleQuotedStrings = new StringMap<String>();
+		final importer = new MacroSyntaxImport(new MacroSyntaxPositions(callFile), singleQuotedStrings);
 		final classes = new Array<HxClassDecl>();
 		final moduleFunctions = new Array<HxFunctionDecl>();
 		final moduleFields = new Array<HxFieldDecl>();
@@ -197,9 +198,14 @@ class MacroDefinitionImport {
 			main = primaryIndex >= 0 ? classes[primaryIndex] : classes[0];
 		}
 
+		var hasSingleQuoted = false;
+		for (_ in singleQuotedStrings.keys()) {
+			hasSingleQuoted = true;
+			break;
+		}
 		final declaration = new HxModuleDecl(packagePath, directives, main, classes, false, hasToplevelMain);
 		final filePath = "<defined>/" + segments.join("/") + ".hx";
-		return new ResolvedModule(modulePath, filePath, new ParsedModule("", declaration, filePath));
+		return new ResolvedModule(modulePath, filePath, new ParsedModule("", declaration, filePath, null, hasSingleQuoted ? singleQuotedStrings : null));
 	}
 
 	/**
@@ -1078,6 +1084,12 @@ class MacroDefinitionImport {
 			case EUnop(OpNeg, false, value): "-" + text(value);
 			case EUnop(OpNot, false, value): "!" + text(value);
 			case EParenthesis(value): "(" + text(value) + ")";
+			case EFunction(_, _):
+				try {
+					MacroSyntaxImport.metadataArgumentText(param);
+				} catch (error:String) {
+					throw new MacroDefinitionError(MacroContextWire.UNSUPPORTED, error);
+				}
 			case _: throw unsupported(what + " is not a constant, path, call, array, or object literal");
 		};
 	}

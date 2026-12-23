@@ -28,7 +28,7 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.CompilationS
 
 let events = fun self () -> let __array_receiver_7 = Obj.magic ((Obj.magic self : t).outputEvents) in HxArray.copy __array_receiver_7
 
-let message = fun text isError2 stopServer2 -> let stopServer2 = if Obj.repr stopServer2 == HxRuntime.hx_null then false else stopServer2 in create (Obj.magic (let __arr_8 = HxArray.create () in (
+let message = fun text isError2 stopServer2 -> let stopServer2 = if Obj.repr stopServer2 == HxRuntime.hx_null then false else stopServer2 in let __ctor_arg_0_9 = Obj.magic (let __arr_8 = HxArray.create () in (
   ignore (HxArray.push __arr_8 (Hxhx_CompilationRequestOutputEvent.create (HxString.toStdString text ^ "\n" : string) true));
   __arr_8
-))) isError2 stopServer2
+)) in let __ctor_arg_1_10 = isError2 in let __ctor_arg_2_11 = stopServer2 in create __ctor_arg_0_9 __ctor_arg_1_10 __ctor_arg_2_11

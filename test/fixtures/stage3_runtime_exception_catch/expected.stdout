@@ -51,3 +51,5 @@ native returned: Dynamic
 native as Dynamic: Dynamic
 subclass with native: subclass sub
 native caught and rethrown: Dynamic
+caught by Any
+pigment

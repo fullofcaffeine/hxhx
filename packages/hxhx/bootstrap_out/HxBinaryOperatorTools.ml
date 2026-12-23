@@ -92,4 +92,20 @@ let isAbstractOverloadable = fun (op : string) -> (let tempResult = ref (false :
   !tempResult
 ) : bool)
 
-let permitsOrdinaryAbstractFallback = fun (op : string) -> ((let __string_eq_left_17 = op in let __string_eq_right_18 = "==" in HxString.equals __string_eq_left_17 __string_eq_right_18) || (let __string_eq_left_19 = op in let __string_eq_right_20 = "!=" in HxString.equals __string_eq_left_19 __string_eq_right_20) : bool)
+let isDeclarableAbstractOperator = fun (op : string) -> (let tempShortCircuit = ref (false : bool) in (
+  ignore (if let __call_arg_0_17 = op in isAbstractOverloadable __call_arg_0_17 then let __assign_18 = true in (
+    tempShortCircuit := __assign_18;
+    __assign_18
+  ) else match op with
+    | "&&" | "..." | "=>" | "??" | "in" | "||" -> let __assign_20 = true in (
+      tempShortCircuit := __assign_20;
+      __assign_20
+    )
+    | _ -> let __assign_19 = false in (
+      tempShortCircuit := __assign_19;
+      __assign_19
+    ));
+  !tempShortCircuit
+) : bool)
+
+let permitsOrdinaryAbstractFallback = fun (op : string) -> ((let __string_eq_left_21 = op in let __string_eq_right_22 = "==" in HxString.equals __string_eq_left_21 __string_eq_right_22) || (let __string_eq_left_23 = op in let __string_eq_right_24 = "!=" in HxString.equals __string_eq_left_23 __string_eq_right_24) : bool)

@@ -257,13 +257,16 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 	};
 }
 
-/** A callable record field has no class method declaration; require its exact selected field type instead. */
+/**
+	A recursive record can expose a callback through a still-folded alias.
+	Require the exact field signature even when the two views unfold at different depths.
+ */
 private function isRecordCallback(node:TypedExpr):Bool {
 	if (node.getTag() != FieldRead || node.getExpressions().length != 1 || node.getTexts().length != 1)
 		return false;
-	final receiver = node.getExpressions()[0].getType().unwrapNull();
+	final receiver = TyAliasExpansion.revealNonNullable(node.getExpressions()[0].getType());
 	if (!receiver.isAnonymous())
 		return false;
 	final field = TyStructuralFieldRead.resolve(receiver, node.getTexts()[0]);
-	return field != null && field.isFunction() && field.getSemanticKey() == node.getType().getSemanticKey();
+	return field != null && field.isFunction() && TyAliasEquivalence.equivalentTypes(field, node.getType());
 }

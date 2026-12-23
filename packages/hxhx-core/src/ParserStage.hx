@@ -40,8 +40,9 @@ class ParserStage {
 		final parser = new HxParser(source, authoredSyntax, path, input.originalSource);
 		final parsedDecl = parser.parseModule(expectedMainClass, input.originalSource);
 		final quoteSpans = parser.getMacroQuoteSpans();
+		final singleQuotedStrings = parser.getSingleQuotedStrings();
 		final decl = enrichPureParserDecl(source, expectedMainClass, parsedDecl, authoredSyntax, path, input.originalSource, quoteSpans);
-		return new ParsedModule(source, decl, path, quoteSpans);
+		return new ParsedModule(source, decl, path, quoteSpans, singleQuotedStrings);
 	}
 
 	static function enrichPureParserDecl(source:String, expectedMainClass:Null<String>, parsed:HxModuleDecl, authoredSyntax:Bool = false, ?filePath:String,

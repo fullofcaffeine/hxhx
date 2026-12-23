@@ -59,11 +59,11 @@ let render = fun expression scope services -> (try (
               ));
               let __array_receiver_67 = Obj.magic _g in let __array_arg_0_68 = (let __typed_function_69 = (Obj.obj (HxAnon.get services "renderExpression") : _ -> _ -> _) in let __typed_argument_70 = Obj.magic argument in let __typed_argument_71 = scope in (let __callable_raw_72 = Obj.repr __typed_function_69 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_69 else invalid_arg "Cannot call null") __typed_argument_70 __typed_argument_71 : string) in HxArray.push __array_receiver_67 __array_arg_0_68
             )) done);
-            Backend_cpp_CppAbstractRepresentation.instanceHelperCall (Obj.magic representation) (let __typed_function_73 = (Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) in let __typed_argument_74 = (Obj.obj (HxAnon.get exact "method") : string) in (let __callable_raw_75 = Obj.repr __typed_function_73 in if Obj.is_block __callable_raw_75 && (Obj.tag __callable_raw_75 = Obj.closure_tag || Obj.tag __callable_raw_75 = Obj.infix_tag) then __typed_function_73 else invalid_arg "Cannot call null") __typed_argument_74 : string) (receiver : string) (Obj.magic _g)
+            let __call_arg_0_76 = Obj.magic representation in let __call_arg_1_77 = (let __typed_function_73 = (Obj.obj (HxAnon.get services "sanitizeIdentifier") : _ -> _) in let __typed_argument_74 = (Obj.obj (HxAnon.get exact "method") : string) in (let __callable_raw_75 = Obj.repr __typed_function_73 in if Obj.is_block __callable_raw_75 && (Obj.tag __callable_raw_75 = Obj.closure_tag || Obj.tag __callable_raw_75 = Obj.infix_tag) then __typed_function_73 else invalid_arg "Cannot call null") __typed_argument_74 : string) in let __call_arg_2_78 = (receiver : string) in let __call_arg_3_79 = Obj.magic _g in Backend_cpp_CppAbstractRepresentation.instanceHelperCall __call_arg_0_76 __call_arg_1_77 __call_arg_2_78 __call_arg_3_79
           )
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_76 -> (Obj.obj __ret_76 : string) : string)
+  | HxRuntime.Hx_return __ret_80 -> (Obj.obj __ret_80 : string) : string)

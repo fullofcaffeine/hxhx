@@ -295,7 +295,10 @@ class M14MacroBatch3AContextApisTest {
 			"\tpublic static var unionFwd:UnionForwardBox = new UnionForwardBox({keep: \"k\", hidden: 4, shared: \"s\", ownProp: \"p\"});",
 			"\tpublic static var allFwd:AllPlusSelectiveBox = new AllPlusSelectiveBox({keep: \"k\", hidden: 4, shared: \"s\", ownProp: \"p\"});",
 			"\tpublic static var mode:Mode = Mode.Fast;",
-			"\tstatic function withLocal(param:Int):Void { var localVal = param + 1; }",
+			"\tstatic function withLocal(param:Int):Void {",
+			"\t\tvar localVal = param + 1;",
+			"\t\tfunction heading(...words) { final title = (words[1] : String); return title; }",
+			"\t}",
 			"\tstatic function main():Void {}",
 			"}"
 		].join("\n"));
@@ -685,6 +688,16 @@ class M14MacroBatch3AContextApisTest {
 		final secondScoped = hxhxmacrohost.MacroTypedExprWire.typeExpr(scopedWire, macro localVal * 2);
 		require(scopedWire.toString(secondScoped.t) == "Int", "second scoped typeExpr result type: " + scopedWire.toString(secondScoped.t));
 		require(scopedWire.toString(scopedWire.typeof(macro localVal)) == "Int", "follow-up typeof after typeExpr");
+		final heading = scopedWire.toString(scopedWire.typeof(macro heading));
+		require(heading == "(words : haxe.Rest<String>) -> String", "inferred rest parameter in macro scope: " + heading);
+		require(scopedWire.toString(scopedWire.typeof(macro heading("left", "east"))) == "String", "rest call result");
+		final mismatch = try {
+			scopedWire.typeof(macro heading("left", 2));
+			null;
+		} catch (error:haxe.macro.Expr.Error) {
+			error.message;
+		}
+		require(mismatch != null && mismatch.indexOf("Int should be String") >= 0, "rest argument diagnostic: " + mismatch);
 
 		require(MacroState.getTypedExprBodyPlaceholders() - placeholdersBefore == 0, "real typeExpr must not increment placeholder counter");
 		require(MacroState.getContextUnsupported() == 0, "real typeExpr must not count unsupported responses");

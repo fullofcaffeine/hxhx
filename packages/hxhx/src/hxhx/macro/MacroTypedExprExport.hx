@@ -58,6 +58,8 @@ class MacroTypedExprExport {
 	final host:MacroTypedExprExportHost;
 	final writer:MacroSyntaxWireWriter;
 	final varIdsByKey:haxe.ds.StringMap<Int>;
+	// Only the root method owns this metadata. Nested functions have their own arguments.
+	var methodParameters:Array<Metadata> = [];
 	var nextVarId:Int = 1;
 	var nextCompId:Int = 0;
 
@@ -68,8 +70,11 @@ class MacroTypedExprExport {
 	}
 
 	/** Serialize `root` onto `writer`, using `rootPos` and `rootType` as authoritative root facts. */
-	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position):Void {
+	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position,
+			?parameters:Array<Metadata>):Void {
 		final exporter = new MacroTypedExprExport(host, writer);
+		if (parameters != null)
+			exporter.methodParameters = parameters;
 		final effectiveRootType = rootType != null && !rootType.isUnknown() ? rootType : root.getType();
 		exporter.writeNode(root, rootPos, true, effectiveRootType);
 	}
@@ -221,7 +226,7 @@ class MacroTypedExprExport {
 					writeBlock(exprs, pos, nodeType);
 				}
 			case SourceFunction:
-				writeSourceFunction(node, pos, nodeType);
+				writeSourceFunction(node, pos, nodeType, isRoot);
 			case Lambda:
 				writeLambda(node, pos, nodeType);
 			case SourceFor | ControlFor:
@@ -890,7 +895,7 @@ class MacroTypedExprExport {
 		writeTrailer(pos, TyType.fromHintText("Void"));
 	}
 
-	function writeSourceFunction(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+	function writeSourceFunction(node:TypedExpr, pos:Position, nodeType:TyType, isRoot:Bool):Void {
 		final facts = node.getSourceFunction();
 		final exprs = node.getExpressions();
 		final body = exprs[0];
@@ -913,7 +918,8 @@ class MacroTypedExprExport {
 			for (index in 0...argNames.length) {
 				final binding = index < paramBindings.length ? paramBindings[index] : null;
 				final paramType = binding != null ? binding.getType() : (index < paramTypes.length ? paramTypes[index] : TyType.unknown());
-				writeTVar(argNames[index], paramType, binding, false);
+				writeTVar(argNames[index], paramType, binding, false, isRoot
+					&& index < methodParameters.length ? methodParameters[index] : null);
 				final defaultSlot = defaultIndexes.indexOf(index);
 				if (defaultSlot >= 0 && defaultSlot < defaults.length) {
 					writeNode(defaults[defaultSlot], pos, false);
@@ -1411,7 +1417,7 @@ class MacroTypedExprExport {
 		writeTrailer(pos, type);
 	}
 
-	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool):Void {
+	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool, ?metadata:Metadata):Void {
 		final key = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
 		final id = if (varIdsByKey.exists(key)) {
 			varIdsByKey.get(key);
@@ -1425,6 +1431,7 @@ class MacroTypedExprExport {
 		host.writeType(writer, type);
 		writer.bool(false);
 		writer.bool(isStatic);
+		writer.optionalMetadata(metadata);
 	}
 
 	function writeTrailer(pos:Position, type:TyType):Void {

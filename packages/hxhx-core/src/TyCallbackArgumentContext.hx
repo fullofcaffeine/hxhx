@@ -67,6 +67,10 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	if (TyEnumValueCompatibility.accepts(index, expected, actual))
 		return Compatible;
 	final target = expected.unwrapNull();
+	// A declared enum cannot fill a primitive slot. Proving the mismatch lets
+	// alignment skip an optional parameter without guessing for unknown types.
+	if (target.isPrimitive() && TyEnumValueCompatibility.isConcreteEnum(index, actual.unwrapNull()))
+		return Incompatible;
 	final identity = target.getNominalIdentity();
 	final ancestor = identity == null ? null : TyNominalAncestor.view(index, actual.unwrapNull(), identity);
 	if (ancestor != null && ancestor.getSemanticKey() == target.getSemanticKey())

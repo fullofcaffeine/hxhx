@@ -3800,7 +3800,7 @@ class EmitterStage {
 	}
 
 	static function exprToOcaml(e:HxExpr, ?arityByIdent:Map<String, Int>, ?tyByIdent:Map<String, TyType>, ?staticImportByIdent:Map<String, String>,
-			?currentPackagePath:String, ?moduleNameByPkgAndClass:Map<String, String>, ?callSigByCallee:Map<String, EmitterCallSig>):String {
+			?currentPackagePath:String, ?moduleNameByPkgAndClass:Map<String, String>, ?callSigByCallee:Map<String, EmitterCallSig>, ?castTarget:TyType):String {
 		if (currentClassStorage != null) {
 			final query = backend.ocaml.Stage3OcamlTypeQueries.render({
 				expression: e,
@@ -3857,7 +3857,7 @@ class EmitterStage {
 			if (rendered != null)
 				return rendered;
 		}
-		return exprToOcamlRaw(e, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
+		return exprToOcamlRaw(e, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee, castTarget);
 	}
 
 	/** The local catalog of the typed initializer or function being emitted, if any. */
@@ -3868,7 +3868,7 @@ class EmitterStage {
 
 	/** Callback plans consume exact projected occurrences before legacy call adaptation rebuilds them. */
 	static function exprToOcamlRaw(e:HxExpr, ?arityByIdent:Map<String, Int>, ?tyByIdent:Map<String, TyType>, ?staticImportByIdent:Map<String, String>,
-			?currentPackagePath:String, ?moduleNameByPkgAndClass:Map<String, String>, ?callSigByCallee:Map<String, EmitterCallSig>):String {
+			?currentPackagePath:String, ?moduleNameByPkgAndClass:Map<String, String>, ?callSigByCallee:Map<String, EmitterCallSig>, ?castTarget:TyType):String {
 		if (currentCallables != null && (currentTypedFunction != null || currentTypedInitializer != null)) {
 			final native = currentCallables.externs.value(e, currentTypedFunction, currentTypedInitializer);
 			if (native != null)
@@ -4979,6 +4979,10 @@ class EmitterStage {
 								final lowered = ocamlValueIdent(name);
 								final byLowered = callSigForStage3(lowered, callSigByCalleeRaw);
 								byLowered != null ? byLowered : callSigForStage3(name, callSigByCalleeRaw);
+							case EField(_, _) if (objectAccess(expr) != null):
+								// Macro plugins call callbacks stored on records. A same-named
+								// method in this module cannot supply that field's signature.
+								null;
 							case EField(obj, name):
 								final lowered = ocamlValueIdent(name);
 								final byLowered = callSigForStage3(lowered, callSigByCalleeRaw);
@@ -5997,7 +6001,7 @@ class EmitterStage {
 				final aggregate = currentTypedFunction != null ? currentTypedFunction.requireAggregate(e) : currentTypedInitializer.requireAggregate(e);
 				backend.ocaml.Stage3OcamlObjects.literal(aggregate,
 					value -> exprToOcaml(value, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee),
-					currentFunctionLocalOcamlNames, escapeOcamlString);
+					currentFunctionLocalOcamlNames, escapeOcamlString, castTarget);
 			case EArrayDecl(_) if (stage3MapLiteral(e) != null):
 				backend.ocaml.Stage3OcamlMapCalls.renderLiteral(stage3MapLiteral(e),
 					value -> exprToOcaml(value, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee),
@@ -6071,8 +6075,10 @@ class EmitterStage {
 				"(Obj.magic 0)";
 			case ECast(expr, hint) | ECheckType(expr, hint):
 				// Wrappers retain call contracts even when the source exists only in memory.
-				final value = exprToOcaml(expr, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee);
 				final occurrence = currentTypedInitializer != null ? currentTypedInitializer.findCast(e) : currentTypedFunction == null ? null : currentTypedFunction.findCast(e);
+				final value = exprToOcaml(expr, arityByIdent, tyByIdent, staticImportByIdent, currentPackagePath, moduleNameByPkgAndClass, callSigByCallee,
+					occurrence == null
+					|| occurrence.isAnnotation() ? null : occurrence.getTargetType());
 				// A selected operand conversion already produced the annotation's
 				// destination. Keep its existing native view without wrapping it twice,
 				// but still convert nullable-primitive / Int->Float check-type annotations
@@ -10859,7 +10865,17 @@ class EmitterStage {
 	static function stage3Int64CarrierValue(expectedType:String, expression:HxExpr, rendered:String, ?tyByIdent:Map<String, TyType>):String {
 		if (!stage3IsInt64TypeName(expectedType))
 			return rendered;
-		final isInt = switch (expression) {
+		// A resolved abstract can wrap its input in an implicit typed conversion.
+		// Keep the existing operand checks. An Int64 update may have an Int
+		// backing type even though its native result is already an Int64.
+		var operand = expression;
+		if (expression.match(ECast(_, _))) {
+			final conversion = currentTypedInitializer != null ? currentTypedInitializer.findCast(expression) : currentTypedFunction == null ? null : currentTypedFunction.findCast(expression);
+			final target = conversion == null ? null : conversion.getTargetType().getNominalIdentity();
+			if (target != null && target.getCanonicalName() == "haxe.Int64" && conversion.isRepresentationPreserving())
+				operand = conversion.getOperand();
+		}
+		final isInt = switch (operand) {
 			case EInt(_):
 				true;
 			case EIdent(name):

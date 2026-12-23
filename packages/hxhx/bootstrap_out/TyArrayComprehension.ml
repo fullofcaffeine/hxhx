@@ -57,7 +57,7 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
       | HxExpr.EUnsupported _ -> 36
       | HxExpr.EReturn (_, _) -> 37
       | HxExpr.EVars (_, _) -> 38
-      | HxExpr.EVariableDeclaration (_, _, _, _, _, _) -> 39
+      | HxExpr.EVariableDeclaration (_, _, _, _, _, _, _) -> 39
       | HxExpr.EWhile (_, _, _, _, _) -> 40
       | HxExpr.EBreak _ -> 41
       | HxExpr.EContinue _ -> 42
@@ -103,9 +103,9 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
       ignore (match expression with
         | HxExpr.EParenthesized (_p0, _p1) -> let _g = Obj.magic _p0 in (
           ignore _p1;
-          let inner = Obj.magic _g in let __assign_31 = Obj.magic (let __typed_function_32 = !yieldedType in let __typed_argument_33 = Obj.magic inner in (let __callable_raw_34 = Obj.repr __typed_function_32 in if Obj.is_block __callable_raw_34 && (Obj.tag __callable_raw_34 = Obj.closure_tag || Obj.tag __callable_raw_34 = Obj.infix_tag) then __typed_function_32 else invalid_arg "Cannot call null") __typed_argument_33) in (
-            tempResult := __assign_31;
-            __assign_31
+          let inner = Obj.magic _g in let __assign_34 = Obj.magic (let __typed_function_35 = !yieldedType in let __typed_argument_36 = Obj.magic inner in (let __callable_raw_37 = Obj.repr __typed_function_35 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_35 else invalid_arg "Cannot call null") __typed_argument_36) in (
+            tempResult := __assign_34;
+            __assign_34
           )
         )
         | HxExpr.ESourceFor (_p0, _p1, _p2, _p3) -> (
@@ -113,56 +113,56 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
           ignore _p1;
           ignore _p2;
           ignore _p3;
-          let __assign_35 = Obj.magic (Obj.obj (HxAnon.get (TySourceFor.infer (let __anon_36 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_36 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
-            ignore (HxAnon.set __anon_36 "scope" (Obj.repr (Obj.obj (HxAnon.get input "scope"))));
-            ignore (HxAnon.set __anon_36 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
-            ignore (HxAnon.set __anon_36 "typeExpression" (Obj.repr (fun value -> let __typed_function_37 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_38 = Obj.magic value in let __typed_argument_39 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_40 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_40 && (Obj.tag __callable_raw_40 = Obj.closure_tag || Obj.tag __callable_raw_40 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38 __typed_argument_39)));
-            ignore (HxAnon.set __anon_36 "typeBody" (Obj.repr (!yieldedType)));
-            __anon_36
+          let __assign_38 = Obj.magic (Obj.obj (HxAnon.get (TySourceFor.infer (let __anon_39 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_39 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr expression)));
+            ignore (HxAnon.set __anon_39 "scope" (Obj.repr (Obj.obj (HxAnon.get input "scope"))));
+            ignore (HxAnon.set __anon_39 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
+            ignore (HxAnon.set __anon_39 "typeExpression" (Obj.repr (fun value -> let __typed_function_40 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_41 = Obj.magic value in let __typed_argument_42 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_43 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_43 && (Obj.tag __callable_raw_43 = Obj.closure_tag || Obj.tag __callable_raw_43 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41 __typed_argument_42)));
+            ignore (HxAnon.set __anon_39 "typeBody" (Obj.repr (!yieldedType)));
+            __anon_39
           ))) "bodyType")) in (
-            tempResult := __assign_35;
-            __assign_35
+            tempResult := __assign_38;
+            __assign_38
           )
         )
         | HxExpr.EBinop (_p0, _p1, _p2, _p3) -> let _g = (_p0 : string) in (
           ignore _p1;
           ignore _p2;
           ignore _p3;
-          if let __string_eq_left_41 = _g in let __string_eq_right_42 = "=>" in HxString.equals __string_eq_left_41 __string_eq_right_42 then (
-            ignore (let __typed_function_43 = select in let __typed_argument_44 = Obj.magic MapEntry in (let __callable_raw_45 = Obj.repr __typed_function_43 in if Obj.is_block __callable_raw_45 && (Obj.tag __callable_raw_45 = Obj.closure_tag || Obj.tag __callable_raw_45 = Obj.infix_tag) then __typed_function_43 else invalid_arg "Cannot call null") __typed_argument_44);
-            let __assign_46 = Obj.magic (let __typed_function_47 = (Obj.obj (HxAnon.get input "typeMapEntry") : _ -> _) in let __typed_argument_48 = Obj.magic expression in (let __callable_raw_49 = Obj.repr __typed_function_47 in if Obj.is_block __callable_raw_49 && (Obj.tag __callable_raw_49 = Obj.closure_tag || Obj.tag __callable_raw_49 = Obj.infix_tag) then __typed_function_47 else invalid_arg "Cannot call null") __typed_argument_48) in (
-              tempResult := __assign_46;
-              __assign_46
+          if let __string_eq_left_44 = _g in let __string_eq_right_45 = "=>" in HxString.equals __string_eq_left_44 __string_eq_right_45 then (
+            ignore (let __typed_function_46 = select in let __typed_argument_47 = Obj.magic MapEntry in (let __callable_raw_48 = Obj.repr __typed_function_46 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __typed_function_46 else invalid_arg "Cannot call null") __typed_argument_47);
+            let __assign_49 = Obj.magic (let __typed_function_50 = (Obj.obj (HxAnon.get input "typeMapEntry") : _ -> _) in let __typed_argument_51 = Obj.magic expression in (let __callable_raw_52 = Obj.repr __typed_function_50 in if Obj.is_block __callable_raw_52 && (Obj.tag __callable_raw_52 = Obj.closure_tag || Obj.tag __callable_raw_52 = Obj.infix_tag) then __typed_function_50 else invalid_arg "Cannot call null") __typed_argument_51) in (
+              tempResult := __assign_49;
+              __assign_49
             )
           ) else (
-            ignore (let __typed_function_50 = select in let __typed_argument_51 = Obj.magic ArrayElement in (let __callable_raw_52 = Obj.repr __typed_function_50 in if Obj.is_block __callable_raw_52 && (Obj.tag __callable_raw_52 = Obj.closure_tag || Obj.tag __callable_raw_52 = Obj.infix_tag) then __typed_function_50 else invalid_arg "Cannot call null") __typed_argument_51);
-            let actual = Obj.magic (let __typed_function_53 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_54 = Obj.magic expression in let __typed_argument_55 = Obj.magic expectedElement in (let __callable_raw_56 = Obj.repr __typed_function_53 in if Obj.is_block __callable_raw_56 && (Obj.tag __callable_raw_56 = Obj.closure_tag || Obj.tag __callable_raw_56 = Obj.infix_tag) then __typed_function_53 else invalid_arg "Cannot call null") __typed_argument_54 __typed_argument_55) in (
-              ignore (if expectedElement != Obj.magic (HxRuntime.hx_null) && not (let __typed_function_57 = (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) in let __typed_argument_58 = Obj.magic expectedElement in let __typed_argument_59 = Obj.magic actual in (let __callable_raw_60 = Obj.repr __typed_function_57 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_57 else invalid_arg "Cannot call null") __typed_argument_58 __typed_argument_59) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) (let __string_part_61 = "array element " in let __string_part_62 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_63 = " is not compatible with " in let __string_part_64 = HxString.toStdString (TyType.getDisplay (Obj.magic expectedElement) ()) in ((__string_part_61 ^ __string_part_62) ^ __string_part_63) ^ __string_part_64 : string))) ["Dynamic"] else ());
-              let __assign_65 = Obj.magic actual in (
-                tempResult := __assign_65;
-                __assign_65
+            ignore (let __typed_function_53 = select in let __typed_argument_54 = Obj.magic ArrayElement in (let __callable_raw_55 = Obj.repr __typed_function_53 in if Obj.is_block __callable_raw_55 && (Obj.tag __callable_raw_55 = Obj.closure_tag || Obj.tag __callable_raw_55 = Obj.infix_tag) then __typed_function_53 else invalid_arg "Cannot call null") __typed_argument_54);
+            let actual = Obj.magic (let __typed_function_56 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_57 = Obj.magic expression in let __typed_argument_58 = Obj.magic expectedElement in (let __callable_raw_59 = Obj.repr __typed_function_56 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __typed_function_56 else invalid_arg "Cannot call null") __typed_argument_57 __typed_argument_58) in (
+              ignore (if expectedElement != Obj.magic (HxRuntime.hx_null) && not (let __typed_function_60 = (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) in let __typed_argument_61 = Obj.magic expectedElement in let __typed_argument_62 = Obj.magic actual in (let __callable_raw_63 = Obj.repr __typed_function_60 in if Obj.is_block __callable_raw_63 && (Obj.tag __callable_raw_63 = Obj.closure_tag || Obj.tag __callable_raw_63 = Obj.infix_tag) then __typed_function_60 else invalid_arg "Cannot call null") __typed_argument_61 __typed_argument_62) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_68 = (Obj.obj (HxAnon.get input "filePath") : string) in let __ctor_arg_1_69 = Obj.magic (Obj.obj (HxAnon.get input "position")) in let __ctor_arg_2_70 = (let __string_part_64 = "array element " in let __string_part_65 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_66 = " is not compatible with " in let __string_part_67 = HxString.toStdString (TyType.getDisplay (Obj.magic expectedElement) ()) in ((__string_part_64 ^ __string_part_65) ^ __string_part_66) ^ __string_part_67 : string) in TyperError.create __ctor_arg_0_68 __ctor_arg_1_69 __ctor_arg_2_70)) ["Dynamic"] else ());
+              let __assign_71 = Obj.magic actual in (
+                tempResult := __assign_71;
+                __assign_71
               )
             )
           )
         )
         | HxExpr.ESourceIf (_p0, _p1, _p2, _p3) -> let _g = Obj.magic _p0 in let _g1 = Obj.magic _p1 in let _g2 = _p2 in let _g3 = Obj.magic _p3 in let condition = Obj.magic _g in let yes = Obj.magic _g1 in let no = _g2 in let position = Obj.magic _g3 in (
-          ignore (let __typed_function_66 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_67 = Obj.magic condition in let __typed_argument_68 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (let __callable_raw_69 = Obj.repr __typed_function_66 in if Obj.is_block __callable_raw_69 && (Obj.tag __callable_raw_69 = Obj.closure_tag || Obj.tag __callable_raw_69 = Obj.infix_tag) then __typed_function_66 else invalid_arg "Cannot call null") __typed_argument_67 __typed_argument_68);
+          ignore (let __typed_function_72 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_73 = Obj.magic condition in let __typed_argument_74 = Obj.magic (TyType.fromHintText ("Bool" : string)) in (let __callable_raw_75 = Obj.repr __typed_function_72 in if Obj.is_block __callable_raw_75 && (Obj.tag __callable_raw_75 = Obj.closure_tag || Obj.tag __callable_raw_75 = Obj.infix_tag) then __typed_function_72 else invalid_arg "Cannot call null") __typed_argument_73 __typed_argument_74);
           ignore (TyFunctionEnv.enterLexicalScope (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ());
-          let yesType = Obj.magic (let __typed_function_70 = !yieldedType in let __typed_argument_71 = Obj.magic yes in (let __callable_raw_72 = Obj.repr __typed_function_70 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __typed_function_70 else invalid_arg "Cannot call null") __typed_argument_71) in (
+          let yesType = Obj.magic (let __typed_function_76 = !yieldedType in let __typed_argument_77 = Obj.magic yes in (let __callable_raw_78 = Obj.repr __typed_function_76 in if Obj.is_block __callable_raw_78 && (Obj.tag __callable_raw_78 = Obj.closure_tag || Obj.tag __callable_raw_78 = Obj.infix_tag) then __typed_function_76 else invalid_arg "Cannot call null") __typed_argument_77) in (
             ignore (TyFunctionEnv.exitLexicalScope (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ());
-            if no == Obj.magic (HxRuntime.hx_null) then let __assign_73 = Obj.magic yesType in (
-              tempResult := __assign_73;
-              __assign_73
+            if no == Obj.magic (HxRuntime.hx_null) then let __assign_79 = Obj.magic yesType in (
+              tempResult := __assign_79;
+              __assign_79
             ) else (
               ignore (TyFunctionEnv.enterLexicalScope (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ());
-              let noType = Obj.magic (let __typed_function_74 = !yieldedType in let __typed_argument_75 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" no) in (let __callable_raw_76 = Obj.repr __typed_function_74 in if Obj.is_block __callable_raw_76 && (Obj.tag __callable_raw_76 = Obj.closure_tag || Obj.tag __callable_raw_76 = Obj.infix_tag) then __typed_function_74 else invalid_arg "Cannot call null") __typed_argument_75) in (
+              let noType = Obj.magic (let __typed_function_80 = !yieldedType in let __typed_argument_81 = Obj.obj (HxEnum.unbox_or_obj "HxExpr" no) in (let __callable_raw_82 = Obj.repr __typed_function_80 in if Obj.is_block __callable_raw_82 && (Obj.tag __callable_raw_82 = Obj.closure_tag || Obj.tag __callable_raw_82 = Obj.infix_tag) then __typed_function_80 else invalid_arg "Cannot call null") __typed_argument_81) in (
                 ignore (TyFunctionEnv.exitLexicalScope (Obj.magic (Obj.obj (HxAnon.get input "scope"))) ());
                 let combined = Obj.magic (TyType.unify (Obj.magic yesType) (Obj.magic noType)) in (
                   ignore (if combined == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic position) ("comprehension branches require compatible yielded values" : string))) ["Dynamic"] else ());
-                  let __assign_77 = Obj.magic combined in (
-                    tempResult := __assign_77;
-                    __assign_77
+                  let __assign_83 = Obj.magic combined in (
+                    tempResult := __assign_83;
+                    __assign_83
                   )
                 )
               )
@@ -172,10 +172,10 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
         | _ -> (
           ignore (let __typed_function_15 = select in let __typed_argument_16 = Obj.magic ArrayElement in (let __callable_raw_17 = Obj.repr __typed_function_15 in if Obj.is_block __callable_raw_17 && (Obj.tag __callable_raw_17 = Obj.closure_tag || Obj.tag __callable_raw_17 = Obj.infix_tag) then __typed_function_15 else invalid_arg "Cannot call null") __typed_argument_16);
           let actual = Obj.magic (let __typed_function_18 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_19 = Obj.magic expression in let __typed_argument_20 = Obj.magic expectedElement in (let __callable_raw_21 = Obj.repr __typed_function_18 in if Obj.is_block __callable_raw_21 && (Obj.tag __callable_raw_21 = Obj.closure_tag || Obj.tag __callable_raw_21 = Obj.infix_tag) then __typed_function_18 else invalid_arg "Cannot call null") __typed_argument_19 __typed_argument_20) in (
-            ignore (if expectedElement != Obj.magic (HxRuntime.hx_null) && not (let __typed_function_22 = (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) in let __typed_argument_23 = Obj.magic expectedElement in let __typed_argument_24 = Obj.magic actual in (let __callable_raw_25 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23 __typed_argument_24) then HxType.hx_throw_typed_rtti (Obj.repr (TyperError.create (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) (let __string_part_26 = "array element " in let __string_part_27 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_28 = " is not compatible with " in let __string_part_29 = HxString.toStdString (TyType.getDisplay (Obj.magic expectedElement) ()) in ((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29 : string))) ["Dynamic"] else ());
-            let __assign_30 = Obj.magic actual in (
-              tempResult := __assign_30;
-              __assign_30
+            ignore (if expectedElement != Obj.magic (HxRuntime.hx_null) && not (let __typed_function_22 = (Obj.obj (HxAnon.get input "accepts") : _ -> _ -> _) in let __typed_argument_23 = Obj.magic expectedElement in let __typed_argument_24 = Obj.magic actual in (let __callable_raw_25 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23 __typed_argument_24) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_30 = (Obj.obj (HxAnon.get input "filePath") : string) in let __ctor_arg_1_31 = Obj.magic (Obj.obj (HxAnon.get input "position")) in let __ctor_arg_2_32 = (let __string_part_26 = "array element " in let __string_part_27 = HxString.toStdString (TyType.getDisplay (Obj.magic actual) ()) in let __string_part_28 = " is not compatible with " in let __string_part_29 = HxString.toStdString (TyType.getDisplay (Obj.magic expectedElement) ()) in ((__string_part_26 ^ __string_part_27) ^ __string_part_28) ^ __string_part_29 : string) in TyperError.create __ctor_arg_0_30 __ctor_arg_1_31 __ctor_arg_2_32)) ["Dynamic"] else ());
+            let __assign_33 = Obj.magic actual in (
+              tempResult := __assign_33;
+              __assign_33
             )
           )
         ));
@@ -184,25 +184,25 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
       yieldedType := __assign_14;
       __assign_14
     ));
-    let element = Obj.magic (let __typed_function_80 = !yieldedType in let __typed_argument_81 = Obj.magic (let __array_read_receiver_78 = Obj.obj (HxAnon.get input "values") in let __array_read_index_79 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79)))) in (let __callable_raw_82 = Obj.repr __typed_function_80 in if Obj.is_block __callable_raw_82 && (Obj.tag __callable_raw_82 = Obj.closure_tag || Obj.tag __callable_raw_82 = Obj.infix_tag) then __typed_function_80 else invalid_arg "Cannot call null") __typed_argument_81) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-      ignore (if let __enum_eq_left_83 = Obj.magic (!yieldKind) in let __enum_eq_right_84 = MapEntry in HxEnum.unbox_or_obj "_TyArrayComprehension.ComprehensionYieldKind" (Obj.repr __enum_eq_left_83) == HxEnum.unbox_or_obj "_TyArrayComprehension.ComprehensionYieldKind" (Obj.repr __enum_eq_right_84) then let __assign_85 = Obj.magic (Obj.magic element) in (
-        tempResult1 := __assign_85;
-        __assign_85
+    let element = Obj.magic (let __typed_function_86 = !yieldedType in let __typed_argument_87 = Obj.magic (let __array_read_receiver_84 = Obj.obj (HxAnon.get input "values") in let __array_read_index_85 = 0 in Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85)))) in (let __callable_raw_88 = Obj.repr __typed_function_86 in if Obj.is_block __callable_raw_88 && (Obj.tag __callable_raw_88 = Obj.closure_tag || Obj.tag __callable_raw_88 = Obj.infix_tag) then __typed_function_86 else invalid_arg "Cannot call null") __typed_argument_87) in let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+      ignore (if let __enum_eq_left_89 = Obj.magic (!yieldKind) in let __enum_eq_right_90 = MapEntry in HxEnum.unbox_or_obj "_TyArrayComprehension.ComprehensionYieldKind" (Obj.repr __enum_eq_left_89) == HxEnum.unbox_or_obj "_TyArrayComprehension.ComprehensionYieldKind" (Obj.repr __enum_eq_right_90) then let __assign_91 = Obj.magic (Obj.magic element) in (
+        tempResult1 := __assign_91;
+        __assign_91
       ) else let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if expectedElement == Obj.magic (HxRuntime.hx_null) then let __assign_86 = Obj.magic element in (
-          tempTyType := __assign_86;
-          __assign_86
-        ) else let __assign_87 = Obj.magic expectedElement in (
-          tempTyType := __assign_87;
-          __assign_87
+        ignore (if expectedElement == Obj.magic (HxRuntime.hx_null) then let __assign_92 = Obj.magic element in (
+          tempTyType := __assign_92;
+          __assign_92
+        ) else let __assign_93 = Obj.magic expectedElement in (
+          tempTyType := __assign_93;
+          __assign_93
         ));
-        let __assign_88 = Obj.magic (Obj.magic (let __typed_function_89 = (Obj.obj (HxAnon.get input "resolveArray") : _ -> _) in let __typed_argument_90 = Obj.magic (!tempTyType) in (let __callable_raw_91 = Obj.repr __typed_function_89 in if Obj.is_block __callable_raw_91 && (Obj.tag __callable_raw_91 = Obj.closure_tag || Obj.tag __callable_raw_91 = Obj.infix_tag) then __typed_function_89 else invalid_arg "Cannot call null") __typed_argument_90)) in (
-          tempResult1 := __assign_88;
-          __assign_88
+        let __assign_94 = Obj.magic (Obj.magic (let __typed_function_95 = (Obj.obj (HxAnon.get input "resolveArray") : _ -> _) in let __typed_argument_96 = Obj.magic (!tempTyType) in (let __callable_raw_97 = Obj.repr __typed_function_95 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_95 else invalid_arg "Cannot call null") __typed_argument_96)) in (
+          tempResult1 := __assign_94;
+          __assign_94
         )
       ));
       !tempResult1
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_92 -> (Obj.obj __ret_92 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_98 -> (Obj.obj __ret_98 : TyType.t) : TyType.t)

@@ -10,17 +10,17 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.tar
 
 let allocateName = fun self (base : string) -> let name = ref (base : string) in let suffix = ref 2 in (
   ignore (try while true do ignore (let tempBool = ref (false : bool) in let this1 = (Obj.magic self : t).occupied in (
-    ignore (let __assign_40 = HxMap.exists_string this1 (!name : string) in (
-      tempBool := __assign_40;
-      __assign_40
+    ignore (let __assign_43 = HxMap.exists_string this1 (!name : string) in (
+      tempBool := __assign_43;
+      __assign_43
     ));
     ignore (if HxRuntime.unbox_bool_or_obj (Obj.magic (not (!tempBool))) then Stdlib.raise (HxRuntime.Hx_break) else ());
-    let __assign_41 = (let __string_part_44 = HxString.toStdString base in let __string_part_45 = "_" in let __string_part_46 = string_of_int (let __old_42 = !suffix in let __new_43 = HxInt.add __old_42 1 in (
-      ignore (suffix := __new_43);
-      __old_42
-    )) in (__string_part_44 ^ __string_part_45) ^ __string_part_46 : string) in (
-      name := __assign_41;
-      __assign_41
+    let __assign_44 = (let __string_part_47 = HxString.toStdString base in let __string_part_48 = "_" in let __string_part_49 = string_of_int (let __old_45 = !suffix in let __new_46 = HxInt.add __old_45 1 in (
+      ignore (suffix := __new_46);
+      __old_45
+    )) in (__string_part_47 ^ __string_part_48) ^ __string_part_49 : string) in (
+      name := __assign_44;
+      __assign_44
     )
   )) done with
     | HxRuntime.Hx_break -> ());
@@ -31,17 +31,17 @@ let allocateName = fun self (base : string) -> let name = ref (base : string) in
 )
 
 let assignBindingName = fun self (binding : Reflaxe_ocaml_target_OcamlTargetBindingFact.t) (unused : bool) -> ignore (let unused = if Obj.repr unused == HxRuntime.hx_null then false else unused in ignore (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if let __string_eq_left_32 = (Obj.magic binding : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName in let __string_eq_right_33 = "_" in HxString.equals __string_eq_left_32 __string_eq_right_33 then let __assign_34 = "_hx" in (
-    tempString := __assign_34;
-    __assign_34
-  ) else let __assign_35 = let __call_arg_0_36 = (Obj.magic binding : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName in Reflaxe_ocaml_OcamlNameTools.normalizeValueIdentifier __call_arg_0_36 in (
-    tempString := __assign_35;
-    __assign_35
+  ignore (if let __string_eq_left_35 = (Obj.magic binding : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName in let __string_eq_right_36 = "_" in HxString.equals __string_eq_left_35 __string_eq_right_36 then let __assign_37 = "_hx" in (
+    tempString := __assign_37;
+    __assign_37
+  ) else let __assign_38 = let __call_arg_0_39 = (Obj.magic binding : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).sourceName in Reflaxe_ocaml_OcamlNameTools.normalizeValueIdentifier __call_arg_0_39 in (
+    tempString := __assign_38;
+    __assign_38
   ));
   let base = ref (!tempString) in (
-    ignore (if unused && not (let __call_arg_0_37 = !base in let __call_arg_1_38 = "_" in StringTools.startsWith __call_arg_0_37 __call_arg_1_38) then ignore (let __assign_39 = "_" ^ HxString.toStdString (!base) in (
-      base := __assign_39;
-      __assign_39
+    ignore (if unused && not (let __call_arg_0_40 = !base in let __call_arg_1_41 = "_" in StringTools.startsWith __call_arg_0_40 __call_arg_1_41) then ignore (let __assign_42 = "_" ^ HxString.toStdString (!base) in (
+      base := __assign_42;
+      __assign_42
     )) else ());
     let this1 = (Obj.magic self : t).localNames in let key = (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic binding) () : string) in let value = (allocateName (Obj.magic self) (!base : string) : string) in HxMap.set_string this1 (key : string) (value : string)
   )
@@ -53,11 +53,11 @@ let bindingName = fun self (binding : Reflaxe_ocaml_target_OcamlTargetBindingFac
 )
 
 let rec collectExpressions = fun statement output -> ignore ((
-  ignore (if (Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_255 = Obj.magic output in let __array_arg_0_256 = Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression) in HxArray.push __array_receiver_255 __array_arg_0_256) else ());
-  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStatementFact.copyChildren (Obj.magic statement) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_257 = _g1 in let __array_read_index_258 = !_g in HxArray.get (Obj.magic __array_read_receiver_257) __array_read_index_258) in (
-    ignore (let __old_259 = !_g in let __new_260 = HxInt.add __old_259 1 in (
-      ignore (_g := __new_260);
-      __new_260
+  ignore (if (Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression != Obj.magic (HxRuntime.hx_null) then ignore (let __array_receiver_273 = Obj.magic output in let __array_arg_0_274 = Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression) in HxArray.push __array_receiver_273 __array_arg_0_274) else ());
+  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStatementFact.copyChildren (Obj.magic statement) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_275 = _g1 in let __array_read_index_276 = !_g in HxArray.get (Obj.magic __array_read_receiver_275) __array_read_index_276) in (
+    ignore (let __old_277 = !_g in let __new_278 = HxInt.add __old_277 1 in (
+      ignore (_g := __new_278);
+      __new_278
     ));
     collectExpressions (Obj.magic child) (Obj.magic output)
   )) done
@@ -65,40 +65,40 @@ let rec collectExpressions = fun statement output -> ignore ((
 
 let primitiveType = fun (hx_type : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
   ignore (match hx_type with
-    | "Bool" -> let __assign_261 = "bool" in (
-      tempString := __assign_261;
-      __assign_261
+    | "Bool" -> let __assign_279 = "bool" in (
+      tempString := __assign_279;
+      __assign_279
     )
-    | "Int" -> let __assign_262 = "int" in (
-      tempString := __assign_262;
-      __assign_262
+    | "Int" -> let __assign_280 = "int" in (
+      tempString := __assign_280;
+      __assign_280
     )
-    | "Null<Int>" -> let __assign_263 = "Obj.t" in (
-      tempString := __assign_263;
-      __assign_263
+    | "Null<Int>" -> let __assign_281 = "Obj.t" in (
+      tempString := __assign_281;
+      __assign_281
     )
-    | "String" -> let __assign_264 = "string" in (
-      tempString := __assign_264;
-      __assign_264
+    | "String" -> let __assign_282 = "string" in (
+      tempString := __assign_282;
+      __assign_282
     )
-    | "Void" -> let __assign_265 = "unit" in (
-      tempString := __assign_265;
-      __assign_265
+    | "Void" -> let __assign_283 = "unit" in (
+      tempString := __assign_283;
+      __assign_283
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr "OCaml target function has an unsupported represented type") ["Dynamic"]);
-  let __enum_arg_266 = (!tempString : string) in Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent (Stdlib.Sys.opaque_identity __enum_arg_266)
+  let __enum_arg_284 = (!tempString : string) in Reflaxe_ocaml_ast_OcamlTypeExpr.TIdent (Stdlib.Sys.opaque_identity __enum_arg_284)
 ) : Reflaxe_ocaml_ast_OcamlTypeExpr.ocamltypeexpr)
 
 let onlyChild = fun expression -> let selected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t) in let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in (
-  ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_267 = _g1 in let __array_read_index_268 = !_g in HxArray.get (Obj.magic __array_read_receiver_267) __array_read_index_268) in (
-    ignore (let __old_269 = !_g in let __new_270 = HxInt.add __old_269 1 in (
-      ignore (_g := __new_270);
-      __new_270
+  ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_285 = _g1 in let __array_read_index_286 = !_g in HxArray.get (Obj.magic __array_read_receiver_285) __array_read_index_286) in (
+    ignore (let __old_287 = !_g in let __new_288 = HxInt.add __old_287 1 in (
+      ignore (_g := __new_288);
+      __new_288
     ));
     ignore (if !selected != Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration has more than one initializer") ["Dynamic"] else ());
-    let __assign_271 = Obj.magic (Obj.magic child) in (
-      selected := __assign_271;
-      __assign_271
+    let __assign_289 = Obj.magic (Obj.magic child) in (
+      selected := __assign_289;
+      __assign_289
     )
   )) done);
   ignore (if !selected == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target variable declaration has no initializer") ["Dynamic"] else ());
@@ -111,11 +111,11 @@ let requireBinding = fun expression -> let binding = Obj.magic ((Obj.magic expre
 )
 
 let rec assignLocalNames = fun self (expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t) -> ignore (ignore ((
-  ignore (if let __enum_eq_left_26 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_27 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_26) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_27) then ignore (assignBindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) (Obj.magic (HxRuntime.hx_null))) else ());
-  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_28 = _g1 in let __array_read_index_29 = !_g in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29) in (
-    ignore (let __old_30 = !_g in let __new_31 = HxInt.add __old_30 1 in (
-      ignore (_g := __new_31);
-      __new_31
+  ignore (if let __enum_eq_left_29 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_30 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_29) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_30) then ignore (assignBindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) (Obj.magic (HxRuntime.hx_null))) else ());
+  let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_31 = _g1 in let __array_read_index_32 = !_g in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in (
+    ignore (let __old_33 = !_g in let __new_34 = HxInt.add __old_33 1 in (
+      ignore (_g := __new_34);
+      __new_34
     ));
     assignLocalNames (Obj.magic self) (Obj.magic child)
   )) done
@@ -125,186 +125,186 @@ let rec buildNode = fun self (expression : Reflaxe_ocaml_target_OcamlTargetExpre
   ignore (let _g = Obj.magic ((Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind) in match _g with
     | Reflaxe_ocaml_target_OcamlTargetExpressionFact.LiteralExpression -> let literal = Obj.magic ((Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).literal) in (
       ignore (if literal == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target literal expression lost its fact") ["Dynamic"] else ());
-      let __assign_75 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralLowerer.buildNonNull (Obj.magic literal) (Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralCarrier.Direct)) (Obj.magic (HxRuntime.hx_null))) in (
-        tempResult := __assign_75;
-        __assign_75
+      let __assign_78 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralLowerer.buildNonNull (Obj.magic literal) (Obj.magic (Reflaxe_ocaml_target_OcamlTargetLiteralCarrier.Direct)) (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_78;
+        __assign_78
       )
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.LocalReadExpression -> let __assign_76 = Obj.magic (let __enum_arg_77 = (bindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_77)) in (
-      tempResult := __assign_76;
-      __assign_76
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.LocalReadExpression -> let __assign_79 = Obj.magic (let __enum_arg_80 = (bindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_80)) in (
+      tempResult := __assign_79;
+      __assign_79
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression -> let binding = Obj.magic (requireBinding (Obj.magic expression)) in let __assign_78 = Obj.magic (let __enum_arg_80 = (bindingName (Obj.magic self) (Obj.magic binding) : string) in let __enum_arg_81 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))) in let __enum_arg_82 = Obj.magic (let __enum_arg_79 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_79)) in let __enum_arg_83 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_80, __enum_arg_81, __enum_arg_82, __enum_arg_83)) in (
-      tempResult := __assign_78;
-      __assign_78
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression -> let binding = Obj.magic (requireBinding (Obj.magic expression)) in let __assign_81 = Obj.magic (let __enum_arg_83 = (bindingName (Obj.magic self) (Obj.magic binding) : string) in let __enum_arg_84 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))) in let __enum_arg_85 = Obj.magic (let __enum_arg_82 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_82)) in let __enum_arg_86 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_83, __enum_arg_84, __enum_arg_85, __enum_arg_86)) in (
+      tempResult := __assign_81;
+      __assign_81
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BlockExpression -> let __assign_84 = Obj.magic (buildBlock (Obj.magic self) (Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()))) in (
-      tempResult := __assign_84;
-      __assign_84
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BlockExpression -> let __assign_87 = Obj.magic (buildBlock (Obj.magic self) (Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()))) in (
+      tempResult := __assign_87;
+      __assign_87
     )
     | Reflaxe_ocaml_target_OcamlTargetExpressionFact.StaticCallExpression -> let call = Obj.magic ((Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).staticCall) in (
       ignore (if call == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target static call lost its declaration") ["Dynamic"] else ());
-      let name = let __call_arg_0_85 = let __call_arg_0_86 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).moduleId in let __call_arg_1_87 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).sourceTypeName in let __call_arg_2_88 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).sourceFunctionName in Reflaxe_ocaml_OcamlNameTools.scopedValueName __call_arg_0_86 __call_arg_1_87 __call_arg_2_88 in Reflaxe_ocaml_OcamlNameTools.normalizeValueIdentifier __call_arg_0_85 in let arguments = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let _g2 = Obj.magic (let __represented_array_89 = HxArray.create () in __represented_array_89) in let _g1 = ref 0 in (
+      let name = let __call_arg_0_88 = let __call_arg_0_89 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).moduleId in let __call_arg_1_90 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).sourceTypeName in let __call_arg_2_91 = (Obj.magic call : Reflaxe_ocaml_target_OcamlTargetStaticCallFact.t).sourceFunctionName in Reflaxe_ocaml_OcamlNameTools.scopedValueName __call_arg_0_89 __call_arg_1_90 __call_arg_2_91 in Reflaxe_ocaml_OcamlNameTools.normalizeValueIdentifier __call_arg_0_88 in let arguments = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let _g2 = Obj.magic (let __represented_array_92 = HxArray.create () in __represented_array_92) in let _g1 = ref 0 in (
         ignore (while !_g1 < HxArray.length arguments do ignore ((
-          ignore (let __array_read_receiver_90 = arguments in let __array_read_index_91 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_90) __array_read_index_91);
-          ignore (let __old_92 = !_g1 in let __new_93 = HxInt.add __old_92 1 in (
-            ignore (_g1 := __new_93);
-            __new_93
+          ignore (let __array_read_receiver_93 = arguments in let __array_read_index_94 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94);
+          ignore (let __old_95 = !_g1 in let __new_96 = HxInt.add __old_95 1 in (
+            ignore (_g1 := __new_96);
+            __new_96
           ));
-          let __array_receiver_94 = Obj.magic _g2 in let __array_arg_0_95 = (allocateName (Obj.magic self) ("hx_arg" : string) : string) in HxArray.push __array_receiver_94 __array_arg_0_95
+          let __array_receiver_97 = Obj.magic _g2 in let __array_arg_0_98 = (allocateName (Obj.magic self) ("hx_arg" : string) : string) in HxArray.push __array_receiver_97 __array_arg_0_98
         )) done);
         let tempArray = Obj.magic _g2 in let names = Obj.magic tempArray in let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlexpr HxArray.t) in (
-          ignore (if HxArray.length arguments = 0 then let __assign_96 = Obj.magic (let __arr_97 = HxArray.create () in (
-            ignore (HxArray.push __arr_97 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_98 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_98)))))));
-            __arr_97
+          ignore (if HxArray.length arguments = 0 then let __assign_99 = Obj.magic (let __arr_100 = HxArray.create () in (
+            ignore (HxArray.push __arr_100 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_101 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_101)))))));
+            __arr_100
           )) in (
-            tempArray1 := __assign_96;
-            __assign_96
-          ) else let _g2 = Obj.magic (let __arr_99 = HxArray.create () in __arr_99) in let _g1 = ref 0 in (
-            ignore (while !_g1 < HxArray.length names do ignore (let name2 = (let __array_read_receiver_100 = names in let __array_read_index_101 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_100) __array_read_index_101 : string) in (
-              ignore (let __old_102 = !_g1 in let __new_103 = HxInt.add __old_102 1 in (
-                ignore (_g1 := __new_103);
-                __new_103
+            tempArray1 := __assign_99;
+            __assign_99
+          ) else let _g2 = Obj.magic (let __arr_102 = HxArray.create () in __arr_102) in let _g1 = ref 0 in (
+            ignore (while !_g1 < HxArray.length names do ignore (let name2 = (let __array_read_receiver_103 = names in let __array_read_index_104 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104 : string) in (
+              ignore (let __old_105 = !_g1 in let __new_106 = HxInt.add __old_105 1 in (
+                ignore (_g1 := __new_106);
+                __new_106
               ));
-              let __array_receiver_104 = Obj.magic _g2 in let __array_arg_0_105 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_106 = (name2 : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_106))))) in HxArray.push __array_receiver_104 __array_arg_0_105
+              let __array_receiver_107 = Obj.magic _g2 in let __array_arg_0_108 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_109 = (name2 : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_109))))) in HxArray.push __array_receiver_107 __array_arg_0_108
             )) done);
-            let __assign_107 = Obj.magic _g2 in (
-              tempArray1 := __assign_107;
-              __assign_107
+            let __assign_110 = Obj.magic _g2 in (
+              tempArray1 := __assign_110;
+              __assign_110
             )
           ));
-          let values = Obj.magic (!tempArray1) in let result = ref (Obj.magic (let __enum_arg_109 = Obj.magic (let __enum_arg_108 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_108)) in let __enum_arg_110 = Obj.magic values in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_109, __enum_arg_110))) in let index = ref (HxArray.length arguments) in (
+          let values = Obj.magic (!tempArray1) in let result = ref (Obj.magic (let __enum_arg_112 = Obj.magic (let __enum_arg_111 = (name : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_111)) in let __enum_arg_113 = Obj.magic values in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_112, __enum_arg_113))) in let index = ref (HxArray.length arguments) in (
             ignore (while !index > 0 do ignore ((
-              ignore (let __old_111 = !index in let __new_112 = HxInt.add __old_111 (-1) in (
-                ignore (index := __new_112);
-                __old_111
+              ignore (let __old_114 = !index in let __new_115 = HxInt.add __old_114 (-1) in (
+                ignore (index := __new_115);
+                __old_114
               ));
-              let __assign_113 = Obj.magic (let __enum_arg_118 = (let __array_read_receiver_114 = names in let __array_read_index_115 = !index in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115 : string) in let __enum_arg_119 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_116 = arguments in let __array_read_index_117 = !index in HxArray.get (Obj.magic __array_read_receiver_116) __array_read_index_117))) in let __enum_arg_120 = Obj.magic (!result) in let __enum_arg_121 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_118, __enum_arg_119, __enum_arg_120, __enum_arg_121)) in (
-                result := __assign_113;
-                __assign_113
+              let __assign_116 = Obj.magic (let __enum_arg_121 = (let __array_read_receiver_117 = names in let __array_read_index_118 = !index in HxArray.get (Obj.magic __array_read_receiver_117) __array_read_index_118 : string) in let __enum_arg_122 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_119 = arguments in let __array_read_index_120 = !index in HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120))) in let __enum_arg_123 = Obj.magic (!result) in let __enum_arg_124 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_121, __enum_arg_122, __enum_arg_123, __enum_arg_124)) in (
+                result := __assign_116;
+                __assign_116
               )
             )) done);
-            let __assign_122 = Obj.magic (!result) in (
-              tempResult := __assign_122;
-              __assign_122
+            let __assign_125 = Obj.magic (!result) in (
+              tempResult := __assign_125;
+              __assign_125
             )
           )
         )
       )
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.ConditionalExpression -> let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let __assign_123 = Obj.magic (let __enum_arg_130 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_124 = children in let __array_read_index_125 = 0 in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125))) in let __enum_arg_131 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_126 = children in let __array_read_index_127 = 1 in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127))) in let __enum_arg_132 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_128 = children in let __array_read_index_129 = 2 in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129))) in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_130, __enum_arg_131, __enum_arg_132)) in (
-      tempResult := __assign_123;
-      __assign_123
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.ConditionalExpression -> let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let __assign_126 = Obj.magic (let __enum_arg_133 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_127 = children in let __array_read_index_128 = 0 in HxArray.get (Obj.magic __array_read_receiver_127) __array_read_index_128))) in let __enum_arg_134 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_129 = children in let __array_read_index_130 = 1 in HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130))) in let __enum_arg_135 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_131 = children in let __array_read_index_132 = 2 in HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132))) in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_133, __enum_arg_134, __enum_arg_135)) in (
+      tempResult := __assign_126;
+      __assign_126
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.NullableIntNullExpression -> let __assign_133 = Obj.magic (let __enum_arg_134 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.hx_null" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_134)) in (
-      tempResult := __assign_133;
-      __assign_133
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.NullableIntNullExpression -> let __assign_136 = Obj.magic (let __enum_arg_137 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.hx_null" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_137)) in (
+      tempResult := __assign_136;
+      __assign_136
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BoxNullableIntExpression -> let __assign_135 = Obj.magic (let __enum_arg_138 = Obj.magic (let __enum_arg_136 = ("Obj.repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_136)) in let __enum_arg_139 = Obj.magic (let __arr_137 = HxArray.create () in (
-      ignore (HxArray.push __arr_137 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
-      __arr_137
-    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_138, __enum_arg_139)) in (
-      tempResult := __assign_135;
-      __assign_135
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BoxNullableIntExpression -> let __assign_138 = Obj.magic (let __enum_arg_141 = Obj.magic (let __enum_arg_139 = ("Obj.repr" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_139)) in let __enum_arg_142 = Obj.magic (let __arr_140 = HxArray.create () in (
+      ignore (HxArray.push __arr_140 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
+      __arr_140
+    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_141, __enum_arg_142)) in (
+      tempResult := __assign_138;
+      __assign_138
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.UnwrapNullableIntExpression -> let __assign_140 = Obj.magic (let __enum_arg_143 = Obj.magic (let __enum_arg_141 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.nullable_int_unwrap" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_141)) in let __enum_arg_144 = Obj.magic (let __arr_142 = HxArray.create () in (
-      ignore (HxArray.push __arr_142 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
-      __arr_142
-    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_143, __enum_arg_144)) in (
-      tempResult := __assign_140;
-      __assign_140
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.UnwrapNullableIntExpression -> let __assign_143 = Obj.magic (let __enum_arg_146 = Obj.magic (let __enum_arg_144 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.nullable_int_unwrap" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_144)) in let __enum_arg_147 = Obj.magic (let __arr_145 = HxArray.create () in (
+      ignore (HxArray.push __arr_145 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
+      __arr_145
+    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_146, __enum_arg_147)) in (
+      tempResult := __assign_143;
+      __assign_143
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.TestNullableIntNullExpression -> let __assign_145 = Obj.magic (let __enum_arg_148 = Obj.magic (let __enum_arg_146 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.is_null" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_146)) in let __enum_arg_149 = Obj.magic (let __arr_147 = HxArray.create () in (
-      ignore (HxArray.push __arr_147 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
-      __arr_147
-    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_148, __enum_arg_149)) in (
-      tempResult := __assign_145;
-      __assign_145
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.TestNullableIntNullExpression -> let __assign_148 = Obj.magic (let __enum_arg_151 = Obj.magic (let __enum_arg_149 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reference (Obj.magic ((Obj.magic self : t).runtimePlan)) (Obj.magic expression) ("HxRuntime.is_null" : string)) in Reflaxe_ocaml_ast_OcamlExpr.ERuntimeIdent (Stdlib.Sys.opaque_identity __enum_arg_149)) in let __enum_arg_152 = Obj.magic (let __arr_150 = HxArray.create () in (
+      ignore (HxArray.push __arr_150 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))))))));
+      __arr_150
+    )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_151, __enum_arg_152)) in (
+      tempResult := __assign_148;
+      __assign_148
     )
-    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BinaryExpression _p0 -> (let _g2 = Obj.magic _p0 in let operation = Obj.magic _g2 in let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let left = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_150 = children in let __array_read_index_151 = 0 in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151))) in let right = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_152 = children in let __array_read_index_153 = 1 in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153))) in match operation with
+    | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BinaryExpression _p0 -> (let _g2 = Obj.magic _p0 in let operation = Obj.magic _g2 in let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in let left = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_153 = children in let __array_read_index_154 = 0 in HxArray.get (Obj.magic __array_read_receiver_153) __array_read_index_154))) in let right = Obj.magic (buildNode (Obj.magic self) (Obj.magic (let __array_read_receiver_155 = children in let __array_read_index_156 = 1 in HxArray.get (Obj.magic __array_read_receiver_155) __array_read_index_156))) in match operation with
       | Reflaxe_ocaml_target_OcamlTargetExpressionFact.IntEqual | Reflaxe_ocaml_target_OcamlTargetExpressionFact.IntNotEqual -> let leftName = (allocateName (Obj.magic self) ("hx_left" : string) : string) in let rightName = (allocateName (Obj.magic self) ("hx_right" : string) : string) in let tempOcamlBinop = ref (Obj.magic (HxRuntime.hx_null) : Reflaxe_ocaml_ast_OcamlExpr.ocamlbinop) in (
-        ignore (if let __enum_eq_left_154 = operation in let __enum_eq_right_155 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.IntEqual in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetBinaryOperator" (Obj.repr __enum_eq_left_154) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetBinaryOperator" (Obj.repr __enum_eq_right_155) then let __assign_156 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.Eq) in (
-          tempOcamlBinop := __assign_156;
-          __assign_156
-        ) else let __assign_157 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.Neq) in (
-          tempOcamlBinop := __assign_157;
-          __assign_157
+        ignore (if let __enum_eq_left_157 = operation in let __enum_eq_right_158 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.IntEqual in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetBinaryOperator" (Obj.repr __enum_eq_left_157) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetBinaryOperator" (Obj.repr __enum_eq_right_158) then let __assign_159 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.Eq) in (
+          tempOcamlBinop := __assign_159;
+          __assign_159
+        ) else let __assign_160 = Obj.magic (Reflaxe_ocaml_ast_OcamlExpr.Neq) in (
+          tempOcamlBinop := __assign_160;
+          __assign_160
         ));
-        let op = Obj.magic (!tempOcamlBinop) in let __assign_158 = Obj.magic (let __enum_arg_168 = (leftName : string) in let __enum_arg_169 = Obj.magic left in let __enum_arg_170 = Obj.magic (let __enum_arg_164 = (rightName : string) in let __enum_arg_165 = Obj.magic right in let __enum_arg_166 = Obj.magic (let __enum_arg_161 = Obj.magic op in let __enum_arg_162 = Obj.magic (let __enum_arg_159 = (leftName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_159)) in let __enum_arg_163 = Obj.magic (let __enum_arg_160 = (rightName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_160)) in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_161, __enum_arg_162, __enum_arg_163)) in let __enum_arg_167 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_164, __enum_arg_165, __enum_arg_166, __enum_arg_167)) in let __enum_arg_171 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_168, __enum_arg_169, __enum_arg_170, __enum_arg_171)) in (
-          tempResult := __assign_158;
-          __assign_158
+        let op = Obj.magic (!tempOcamlBinop) in let __assign_161 = Obj.magic (let __enum_arg_171 = (leftName : string) in let __enum_arg_172 = Obj.magic left in let __enum_arg_173 = Obj.magic (let __enum_arg_167 = (rightName : string) in let __enum_arg_168 = Obj.magic right in let __enum_arg_169 = Obj.magic (let __enum_arg_164 = Obj.magic op in let __enum_arg_165 = Obj.magic (let __enum_arg_162 = (leftName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_162)) in let __enum_arg_166 = Obj.magic (let __enum_arg_163 = (rightName : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_163)) in Reflaxe_ocaml_ast_OcamlExpr.EBinop (Stdlib.Sys.opaque_identity __enum_arg_164, __enum_arg_165, __enum_arg_166)) in let __enum_arg_170 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_167, __enum_arg_168, __enum_arg_169, __enum_arg_170)) in let __enum_arg_174 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_171, __enum_arg_172, __enum_arg_173, __enum_arg_174)) in (
+          tempResult := __assign_161;
+          __assign_161
         )
       )
-      | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BooleanAnd -> let __assign_172 = Obj.magic (let __enum_arg_175 = Obj.magic left in let __enum_arg_176 = Obj.magic right in let __enum_arg_177 = Obj.magic (let __enum_arg_174 = Obj.magic (let __enum_arg_173 = false in Reflaxe_ocaml_ast_OcamlConst.CBool (Stdlib.Sys.opaque_identity __enum_arg_173)) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_174)) in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_175, __enum_arg_176, __enum_arg_177)) in (
-        tempResult := __assign_172;
-        __assign_172
+      | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BooleanAnd -> let __assign_175 = Obj.magic (let __enum_arg_178 = Obj.magic left in let __enum_arg_179 = Obj.magic right in let __enum_arg_180 = Obj.magic (let __enum_arg_177 = Obj.magic (let __enum_arg_176 = false in Reflaxe_ocaml_ast_OcamlConst.CBool (Stdlib.Sys.opaque_identity __enum_arg_176)) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_177)) in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_178, __enum_arg_179, __enum_arg_180)) in (
+        tempResult := __assign_175;
+        __assign_175
       )
-      | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BooleanOr -> let __assign_178 = Obj.magic (let __enum_arg_181 = Obj.magic left in let __enum_arg_182 = Obj.magic (let __enum_arg_180 = Obj.magic (let __enum_arg_179 = true in Reflaxe_ocaml_ast_OcamlConst.CBool (Stdlib.Sys.opaque_identity __enum_arg_179)) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_180)) in let __enum_arg_183 = Obj.magic right in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_181, __enum_arg_182, __enum_arg_183)) in (
-        tempResult := __assign_178;
-        __assign_178
+      | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BooleanOr -> let __assign_181 = Obj.magic (let __enum_arg_184 = Obj.magic left in let __enum_arg_185 = Obj.magic (let __enum_arg_183 = Obj.magic (let __enum_arg_182 = true in Reflaxe_ocaml_ast_OcamlConst.CBool (Stdlib.Sys.opaque_identity __enum_arg_182)) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_183)) in let __enum_arg_186 = Obj.magic right in Reflaxe_ocaml_ast_OcamlExpr.EIf (Stdlib.Sys.opaque_identity __enum_arg_184, __enum_arg_185, __enum_arg_186)) in (
+        tempResult := __assign_181;
+        __assign_181
       )));
   !tempResult
 )
-and buildBlock = fun self (children : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t HxArray.t) -> let result = ref (Obj.magic (let __enum_arg_184 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_184))) in let hasResult = ref false in let reverseChildren = Obj.magic (let __array_receiver_185 = Obj.magic children in HxArray.copy __array_receiver_185) in (
-  ignore (let __array_receiver_186 = Obj.magic reverseChildren in HxArray.reverse __array_receiver_186 ());
+and buildBlock = fun self (children : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t HxArray.t) -> let result = ref (Obj.magic (let __enum_arg_187 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_187))) in let hasResult = ref false in let reverseChildren = Obj.magic (let __array_receiver_188 = Obj.magic children in HxArray.copy __array_receiver_188) in (
+  ignore (let __array_receiver_189 = Obj.magic reverseChildren in HxArray.reverse __array_receiver_189 ());
   let _g = ref 0 in (
-    ignore (while !_g < HxArray.length reverseChildren do ignore (let child = Obj.magic (let __array_read_receiver_187 = reverseChildren in let __array_read_index_188 = !_g in HxArray.get (Obj.magic __array_read_receiver_187) __array_read_index_188) in (
-      ignore (let __old_189 = !_g in let __new_190 = HxInt.add __old_189 1 in (
-        ignore (_g := __new_190);
-        __new_190
+    ignore (while !_g < HxArray.length reverseChildren do ignore (let child = Obj.magic (let __array_read_receiver_190 = reverseChildren in let __array_read_index_191 = !_g in HxArray.get (Obj.magic __array_read_receiver_190) __array_read_index_191) in (
+      ignore (let __old_192 = !_g in let __new_193 = HxInt.add __old_192 1 in (
+        ignore (_g := __new_193);
+        __new_193
       ));
       let _g2 = Obj.magic ((Obj.magic child : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind) in match _g2 with
         | Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression -> ignore (let binding = Obj.magic (requireBinding (Obj.magic child)) in let hx_initializer = Obj.magic (onlyChild (Obj.magic child)) in (
-          ignore (let __assign_191 = Obj.magic (let __enum_arg_192 = (bindingName (Obj.magic self) (Obj.magic binding) : string) in let __enum_arg_193 = Obj.magic (buildNode (Obj.magic self) (Obj.magic hx_initializer)) in let __enum_arg_194 = Obj.magic (!result) in let __enum_arg_195 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_192, __enum_arg_193, __enum_arg_194, __enum_arg_195)) in (
-            result := __assign_191;
-            __assign_191
+          ignore (let __assign_194 = Obj.magic (let __enum_arg_195 = (bindingName (Obj.magic self) (Obj.magic binding) : string) in let __enum_arg_196 = Obj.magic (buildNode (Obj.magic self) (Obj.magic hx_initializer)) in let __enum_arg_197 = Obj.magic (!result) in let __enum_arg_198 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_195, __enum_arg_196, __enum_arg_197, __enum_arg_198)) in (
+            result := __assign_194;
+            __assign_194
           ));
-          let __assign_196 = true in (
-            hasResult := __assign_196;
-            __assign_196
+          let __assign_199 = true in (
+            hasResult := __assign_199;
+            __assign_199
           )
         ))
         | Reflaxe_ocaml_target_OcamlTargetExpressionFact.LiteralExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.LocalReadExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BlockExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.StaticCallExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.ConditionalExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.NullableIntNullExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BoxNullableIntExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.UnwrapNullableIntExpression | Reflaxe_ocaml_target_OcamlTargetExpressionFact.TestNullableIntNullExpression -> ignore (let built = Obj.magic (buildNode (Obj.magic self) (Obj.magic child)) in if not (!hasResult) then ignore ((
-          ignore (let __assign_197 = Obj.magic built in (
-            result := __assign_197;
-            __assign_197
+          ignore (let __assign_200 = Obj.magic built in (
+            result := __assign_200;
+            __assign_200
           ));
-          let __assign_198 = true in (
-            hasResult := __assign_198;
-            __assign_198
+          let __assign_201 = true in (
+            hasResult := __assign_201;
+            __assign_201
           )
-        )) else ignore (let __assign_199 = Obj.magic (let __enum_arg_205 = Obj.magic (let __arr_200 = HxArray.create () in (
-          ignore (HxArray.push __arr_200 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_203 = Obj.magic (let __enum_arg_201 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_201)) in let __enum_arg_204 = Obj.magic (let __arr_202 = HxArray.create () in (
-            ignore (HxArray.push __arr_202 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic built)))));
-            __arr_202
-          )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_203, __enum_arg_204)))))));
-          ignore (HxArray.push __arr_200 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
-          __arr_200
-        )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_205)) in (
-          result := __assign_199;
-          __assign_199
+        )) else ignore (let __assign_202 = Obj.magic (let __enum_arg_208 = Obj.magic (let __arr_203 = HxArray.create () in (
+          ignore (HxArray.push __arr_203 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_206 = Obj.magic (let __enum_arg_204 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_204)) in let __enum_arg_207 = Obj.magic (let __arr_205 = HxArray.create () in (
+            ignore (HxArray.push __arr_205 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic built)))));
+            __arr_205
+          )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_206, __enum_arg_207)))))));
+          ignore (HxArray.push __arr_203 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
+          __arr_203
+        )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_208)) in (
+          result := __assign_202;
+          __assign_202
         )))
         | Reflaxe_ocaml_target_OcamlTargetExpressionFact.BinaryExpression _p0 -> ignore ((
           ignore _p0;
           let built = Obj.magic (buildNode (Obj.magic self) (Obj.magic child)) in if not (!hasResult) then ignore ((
-            ignore (let __assign_206 = Obj.magic built in (
-              result := __assign_206;
-              __assign_206
+            ignore (let __assign_209 = Obj.magic built in (
+              result := __assign_209;
+              __assign_209
             ));
-            let __assign_207 = true in (
-              hasResult := __assign_207;
-              __assign_207
+            let __assign_210 = true in (
+              hasResult := __assign_210;
+              __assign_210
             )
-          )) else ignore (let __assign_208 = Obj.magic (let __enum_arg_214 = Obj.magic (let __arr_209 = HxArray.create () in (
-            ignore (HxArray.push __arr_209 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_212 = Obj.magic (let __enum_arg_210 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_210)) in let __enum_arg_213 = Obj.magic (let __arr_211 = HxArray.create () in (
-              ignore (HxArray.push __arr_211 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic built)))));
-              __arr_211
-            )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_212, __enum_arg_213)))))));
-            ignore (HxArray.push __arr_209 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
-            __arr_209
-          )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_214)) in (
-            result := __assign_208;
-            __assign_208
+          )) else ignore (let __assign_211 = Obj.magic (let __enum_arg_217 = Obj.magic (let __arr_212 = HxArray.create () in (
+            ignore (HxArray.push __arr_212 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (let __enum_arg_215 = Obj.magic (let __enum_arg_213 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_213)) in let __enum_arg_216 = Obj.magic (let __arr_214 = HxArray.create () in (
+              ignore (HxArray.push __arr_214 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic built)))));
+              __arr_214
+            )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_215, __enum_arg_216)))))));
+            ignore (HxArray.push __arr_212 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
+            __arr_212
+          )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_217)) in (
+            result := __assign_211;
+            __assign_211
           ))
         ))
     )) done);
@@ -316,47 +316,47 @@ let rec buildStatement = fun self (statement : Reflaxe_ocaml_target_OcamlTargetS
   ignore (let _g = Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).kind) in match _g with
     | Reflaxe_ocaml_target_OcamlTargetStatementFact.ExpressionStatement -> (
       ignore (if (Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression statement lost its expression") ["Dynamic"] else ());
-      let __assign_47 = Obj.magic (let __enum_arg_50 = Obj.magic (let __enum_arg_48 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_48)) in let __enum_arg_51 = Obj.magic (let __arr_49 = HxArray.create () in (
-        ignore (HxArray.push __arr_49 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression))))))));
-        __arr_49
-      )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_50, __enum_arg_51)) in (
-        tempResult := __assign_47;
-        __assign_47
+      let __assign_50 = Obj.magic (let __enum_arg_53 = Obj.magic (let __enum_arg_51 = ("Stdlib.ignore" : string) in Reflaxe_ocaml_ast_OcamlExpr.EIdent (Stdlib.Sys.opaque_identity __enum_arg_51)) in let __enum_arg_54 = Obj.magic (let __arr_52 = HxArray.create () in (
+        ignore (HxArray.push __arr_52 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildNode (Obj.magic self) (Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression))))))));
+        __arr_52
+      )) in Reflaxe_ocaml_ast_OcamlExpr.EApp (Stdlib.Sys.opaque_identity __enum_arg_53, __enum_arg_54)) in (
+        tempResult := __assign_50;
+        __assign_50
       )
     )
-    | Reflaxe_ocaml_target_OcamlTargetStatementFact.ReturnStatement -> if (Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression == Obj.magic (HxRuntime.hx_null) then let __assign_52 = Obj.magic (let __enum_arg_53 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_53)) in (
-      tempResult := __assign_52;
-      __assign_52
-    ) else let __assign_54 = Obj.magic (buildNode (Obj.magic self) (Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression))) in (
-      tempResult := __assign_54;
-      __assign_54
+    | Reflaxe_ocaml_target_OcamlTargetStatementFact.ReturnStatement -> if (Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression == Obj.magic (HxRuntime.hx_null) then let __assign_55 = Obj.magic (let __enum_arg_56 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_56)) in (
+      tempResult := __assign_55;
+      __assign_55
+    ) else let __assign_57 = Obj.magic (buildNode (Obj.magic self) (Obj.magic ((Obj.magic statement : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression))) in (
+      tempResult := __assign_57;
+      __assign_57
     )
-    | Reflaxe_ocaml_target_OcamlTargetStatementFact.BlockStatement -> let result = ref (Obj.magic (let __enum_arg_55 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_55))) in let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStatementFact.copyChildren (Obj.magic statement) ()) in (
-      ignore (let __array_receiver_56 = Obj.magic children in HxArray.reverse __array_receiver_56 ());
+    | Reflaxe_ocaml_target_OcamlTargetStatementFact.BlockStatement -> let result = ref (Obj.magic (let __enum_arg_58 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlExpr.EConst (Stdlib.Sys.opaque_identity __enum_arg_58))) in let children = Obj.magic (Reflaxe_ocaml_target_OcamlTargetStatementFact.copyChildren (Obj.magic statement) ()) in (
+      ignore (let __array_receiver_59 = Obj.magic children in HxArray.reverse __array_receiver_59 ());
       let _g2 = ref 0 in (
-        ignore (while !_g2 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_57 = children in let __array_read_index_58 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_57) __array_read_index_58) in (
-          ignore (let __old_59 = !_g2 in let __new_60 = HxInt.add __old_59 1 in (
-            ignore (_g2 := __new_60);
-            __new_60
+        ignore (while !_g2 < HxArray.length children do ignore (let child = Obj.magic (let __array_read_receiver_60 = children in let __array_read_index_61 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_60) __array_read_index_61) in (
+          ignore (let __old_62 = !_g2 in let __new_63 = HxInt.add __old_62 1 in (
+            ignore (_g2 := __new_63);
+            __new_63
           ));
-          let expression = Obj.magic ((Obj.magic child : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression) in if (let __enum_eq_left_61 = (Obj.magic child : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).kind in let __enum_eq_right_62 = Reflaxe_ocaml_target_OcamlTargetStatementFact.ExpressionStatement in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_left_61) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_right_62)) && expression != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_63 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_64 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_63) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_64)) then ignore (let __assign_65 = Obj.magic (let __enum_arg_66 = (bindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) : string) in let __enum_arg_67 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))) in let __enum_arg_68 = Obj.magic (!result) in let __enum_arg_69 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_66, __enum_arg_67, __enum_arg_68, __enum_arg_69)) in (
-            result := __assign_65;
-            __assign_65
-          )) else ignore (if Reflaxe_ocaml_target_OcamlTargetStatementFact.endsInReturn (Obj.magic child) () then ignore (let __assign_70 = Obj.magic (buildStatement (Obj.magic self) (Obj.magic child)) in (
-            result := __assign_70;
-            __assign_70
-          )) else ignore (let __assign_71 = Obj.magic (let __enum_arg_73 = Obj.magic (let __arr_72 = HxArray.create () in (
-            ignore (HxArray.push __arr_72 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildStatement (Obj.magic self) (Obj.magic child)))))));
-            ignore (HxArray.push __arr_72 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
-            __arr_72
-          )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_73)) in (
-            result := __assign_71;
-            __assign_71
+          let expression = Obj.magic ((Obj.magic child : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).expression) in if (let __enum_eq_left_64 = (Obj.magic child : Reflaxe_ocaml_target_OcamlTargetStatementFact.t).kind in let __enum_eq_right_65 = Reflaxe_ocaml_target_OcamlTargetStatementFact.ExpressionStatement in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_left_64) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetStatementKind" (Obj.repr __enum_eq_right_65)) && expression != Obj.magic (HxRuntime.hx_null) && (let __enum_eq_left_66 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_67 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.VariableDeclarationExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_66) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_67)) then ignore (let __assign_68 = Obj.magic (let __enum_arg_69 = (bindingName (Obj.magic self) (Obj.magic (requireBinding (Obj.magic expression))) : string) in let __enum_arg_70 = Obj.magic (buildNode (Obj.magic self) (Obj.magic (onlyChild (Obj.magic expression)))) in let __enum_arg_71 = Obj.magic (!result) in let __enum_arg_72 = false in Reflaxe_ocaml_ast_OcamlExpr.ELet (Stdlib.Sys.opaque_identity __enum_arg_69, __enum_arg_70, __enum_arg_71, __enum_arg_72)) in (
+            result := __assign_68;
+            __assign_68
+          )) else ignore (if Reflaxe_ocaml_target_OcamlTargetStatementFact.endsInReturn (Obj.magic child) () then ignore (let __assign_73 = Obj.magic (buildStatement (Obj.magic self) (Obj.magic child)) in (
+            result := __assign_73;
+            __assign_73
+          )) else ignore (let __assign_74 = Obj.magic (let __enum_arg_76 = Obj.magic (let __arr_75 = HxArray.create () in (
+            ignore (HxArray.push __arr_75 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (buildStatement (Obj.magic self) (Obj.magic child)))))));
+            ignore (HxArray.push __arr_75 (Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr (Obj.magic (!result))))));
+            __arr_75
+          )) in Reflaxe_ocaml_ast_OcamlExpr.ESeq (Stdlib.Sys.opaque_identity __enum_arg_76)) in (
+            result := __assign_74;
+            __assign_74
           )))
         )) done);
-        let __assign_74 = Obj.magic (!result) in (
-          tempResult := __assign_74;
-          __assign_74
+        let __assign_77 = Obj.magic (!result) in (
+          tempResult := __assign_77;
+          __assign_77
         )
       )
     ));
@@ -364,19 +364,19 @@ let rec buildStatement = fun self (statement : Reflaxe_ocaml_target_OcamlTargetS
 )
 
 let rec readsBinding = fun expression identity -> (try (
-  ignore (if (let __enum_eq_left_215 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_216 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.LocalReadExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_215) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_216)) && (let __string_eq_left_217 = Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic (requireBinding (Obj.magic expression))) () in let __string_eq_right_218 = identity in HxString.equals __string_eq_left_217 __string_eq_right_218) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
+  ignore (if (let __enum_eq_left_218 = (Obj.magic expression : Reflaxe_ocaml_target_OcamlTargetExpressionFact.t).kind in let __enum_eq_right_219 = Reflaxe_ocaml_target_OcamlTargetExpressionFact.LocalReadExpression in HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_left_218) == HxEnum.unbox_or_obj "reflaxe.ocaml.target.OcamlTargetExpressionKind" (Obj.repr __enum_eq_right_219)) && (let __string_eq_left_220 = Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic (requireBinding (Obj.magic expression))) () in let __string_eq_right_221 = identity in HxString.equals __string_eq_left_220 __string_eq_right_221) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let _g = ref 0 in let _g1 = Obj.magic (Reflaxe_ocaml_target_OcamlTargetExpressionFact.copyChildren (Obj.magic expression) ()) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_219 = _g1 in let __array_read_index_220 = !_g in HxArray.get (Obj.magic __array_read_receiver_219) __array_read_index_220) in (
-      ignore (let __old_221 = !_g in let __new_222 = HxInt.add __old_221 1 in (
-        ignore (_g := __new_222);
-        __new_222
+    ignore (while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_222 = _g1 in let __array_read_index_223 = !_g in HxArray.get (Obj.magic __array_read_receiver_222) __array_read_index_223) in (
+      ignore (let __old_224 = !_g in let __new_225 = HxInt.add __old_224 1 in (
+        ignore (_g := __new_225);
+        __new_225
       ));
       if readsBinding (Obj.magic child) (identity : string) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
     )) done);
     false
   )
 ) with
-  | HxRuntime.Hx_return __ret_223 -> (Obj.obj __ret_223 : bool) : bool)
+  | HxRuntime.Hx_return __ret_226 -> (Obj.obj __ret_226 : bool) : bool)
 
 let create = fun expressions parameters runtimePlan2 -> let self = ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.target.OcamlTargetExpressionLowerer"; localNames = Obj.magic HxRuntime.hx_null; occupied = Obj.magic HxRuntime.hx_null; runtimePlan = Obj.magic HxRuntime.hx_null } : t) in (
   ignore (ignore ((
@@ -412,12 +412,12 @@ let create = fun expressions parameters runtimePlan2 -> let self = ({ __hx_type 
             ignore (_g := __new_19);
             __new_19
           ));
-          let used = HxArray.length (let __array_receiver_20 = Obj.magic expressions in let __array_arg_0_21 = fun expression -> readsBinding (Obj.magic expression) (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic parameter) () : string) in HxArray.filter __array_receiver_20 __array_arg_0_21) <> 0 in assignBindingName (Obj.magic self) (Obj.magic parameter) (not (used))
+          let used = HxArray.length (let __array_receiver_20 = Obj.magic expressions in let __array_arg_0_21 = fun expression -> readsBinding (Obj.magic expression) (Reflaxe_ocaml_target_OcamlTargetBindingFact.getCanonicalIdentity (Obj.magic parameter) () : string) in HxArray.filter __array_receiver_20 __array_arg_0_21) <> 0 in let __call_arg_0_22 = Obj.magic self in let __call_arg_1_23 = Obj.magic parameter in let __call_arg_2_24 = not (used) in assignBindingName __call_arg_0_22 __call_arg_1_23 __call_arg_2_24
         )) done);
-        let _g = ref 0 in while !_g < HxArray.length expressions do ignore (let expression = Obj.magic (let __array_read_receiver_22 = expressions in let __array_read_index_23 = !_g in HxArray.get (Obj.magic __array_read_receiver_22) __array_read_index_23) in (
-          ignore (let __old_24 = !_g in let __new_25 = HxInt.add __old_24 1 in (
-            ignore (_g := __new_25);
-            __new_25
+        let _g = ref 0 in while !_g < HxArray.length expressions do ignore (let expression = Obj.magic (let __array_read_receiver_25 = expressions in let __array_read_index_26 = !_g in HxArray.get (Obj.magic __array_read_receiver_25) __array_read_index_26) in (
+          ignore (let __old_27 = !_g in let __new_28 = HxInt.add __old_27 1 in (
+            ignore (_g := __new_28);
+            __new_28
           ));
           assignLocalNames (Obj.magic self) (Obj.magic expression)
         )) done
@@ -430,18 +430,18 @@ let create = fun expressions parameters runtimePlan2 -> let self = ({ __hx_type 
 let lower = fun expression ownerIdentity profile finalOutput -> (
   ignore (if expression == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "OCaml target expression lowering requires a normalized expression") ["Dynamic"] else ());
   ignore (Reflaxe_ocaml_target_OcamlTargetExpressionFact.validateClosedBindings (Obj.magic expression) ());
-  let plan = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.create (ownerIdentity : string) (Reflaxe_ocaml_target_OcamlTargetExpressionFact.getCanonicalIdentity (Obj.magic expression) () : string) (Obj.magic (let __arr_224 = HxArray.create () in (
-    ignore (HxArray.push __arr_224 expression);
-    __arr_224
-  ))) (profile : string) (Obj.magic finalOutput)) in let result = Obj.magic (buildNode (Obj.magic (create (Obj.magic (let __arr_225 = HxArray.create () in (
-    ignore (HxArray.push __arr_225 expression);
-    __arr_225
-  ))) (Obj.magic (let __arr_226 = HxArray.create () in __arr_226)) (Obj.magic plan))) (Obj.magic expression)) in (
+  let plan = Obj.magic (let __ctor_arg_0_228 = (ownerIdentity : string) in let __ctor_arg_1_229 = (Reflaxe_ocaml_target_OcamlTargetExpressionFact.getCanonicalIdentity (Obj.magic expression) () : string) in let __ctor_arg_2_230 = Obj.magic (let __arr_227 = HxArray.create () in (
+    ignore (HxArray.push __arr_227 expression);
+    __arr_227
+  )) in let __ctor_arg_3_231 = (profile : string) in let __ctor_arg_4_232 = Obj.magic finalOutput in Reflaxe_ocaml_target_OcamlTargetRuntimePlan.create __ctor_arg_0_228 __ctor_arg_1_229 __ctor_arg_2_230 __ctor_arg_3_231 __ctor_arg_4_232) in let result = Obj.magic (let __call_arg_0_238 = Obj.magic (let __ctor_arg_0_235 = Obj.magic (let __arr_233 = HxArray.create () in (
+    ignore (HxArray.push __arr_233 expression);
+    __arr_233
+  )) in let __ctor_arg_1_236 = Obj.magic (let __arr_234 = HxArray.create () in __arr_234) in let __ctor_arg_2_237 = Obj.magic plan in create __ctor_arg_0_235 __ctor_arg_1_236 __ctor_arg_2_237) in let __call_arg_1_239 = Obj.magic expression in buildNode __call_arg_0_238 __call_arg_1_239) in (
     ignore (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reconcile (Obj.magic plan) (Obj.magic result));
-    let __anon_227 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_227 "expression" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr result)));
-      ignore (HxAnon.set __anon_227 "runtimeRequirements" (Obj.repr (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.copyRequirements (Obj.magic plan) ())));
-      __anon_227
+    let __anon_240 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_240 "expression" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr result)));
+      ignore (HxAnon.set __anon_240 "runtimeRequirements" (Obj.repr (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.copyRequirements (Obj.magic plan) ())));
+      __anon_240
     )
   )
 )
@@ -453,19 +453,19 @@ let build = fun expression -> (
 
 let lowerFunction = fun fact profile finalOutput -> let expressions = Obj.magic (HxArray.create ()) in (
   ignore (collectExpressions (Obj.magic ((Obj.magic fact : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).body)) (Obj.magic expressions));
-  let parameters = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.copyParameters (Obj.magic fact) ()) in let plan = Obj.magic (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.create (Reflaxe_ocaml_target_OcamlTargetFunctionFact.getTargetIdentity (Obj.magic fact) () : string) (Reflaxe_ocaml_target_OcamlTargetFunctionFact.getCanonicalIdentity (Obj.magic fact) () : string) (Obj.magic expressions) (profile : string) (Obj.magic finalOutput)) in let builder = Obj.magic (create (Obj.magic expressions) (Obj.magic parameters) (Obj.magic plan)) in let argumentTypes = Obj.magic (let __array_receiver_228 = Obj.magic parameters in let __array_arg_0_229 = fun parameter -> let __call_arg_0_230 = (Obj.magic parameter : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in primitiveType __call_arg_0_230 in HxArray.map __array_receiver_228 (fun __arr_map_x_231 -> let __arr_map_arg_232 = __arr_map_x_231 in let __arr_map_res_233 = __array_arg_0_229 __arr_map_arg_232 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_res_233)))) in let resultType = let __call_arg_0_234 = (Obj.magic fact : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).returnTypeDisplay in primitiveType __call_arg_0_234 in let _g = Obj.magic (let __arr_235 = HxArray.create () in __arr_235) in let _g1 = ref 0 in let _g2 = HxArray.length parameters in (
-    ignore (while !_g1 < _g2 do ignore (let index = let __old_236 = !_g1 in let __new_237 = HxInt.add __old_236 1 in (
-      ignore (_g1 := __new_237);
-      __old_236
-    ) in let __array_receiver_238 = Obj.magic _g in let __array_arg_0_239 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (Obj.magic (let __enum_arg_245 = Obj.magic (let __enum_arg_242 = (bindingName (Obj.magic builder) (Obj.magic (let __array_read_receiver_240 = parameters in let __array_read_index_241 = index in HxArray.get (Obj.magic __array_read_receiver_240) __array_read_index_241)) : string) in Reflaxe_ocaml_ast_OcamlPat.PVar (Stdlib.Sys.opaque_identity __enum_arg_242)) in let __enum_arg_246 = Obj.magic (let __array_read_receiver_243 = argumentTypes in let __array_read_index_244 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_243) __array_read_index_244)))) in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_245, __enum_arg_246))))) in HxArray.push __array_receiver_238 __array_arg_0_239) done);
-    ignore (if HxArray.length _g = 0 then ignore (let __array_receiver_247 = Obj.magic _g in let __array_arg_0_248 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (Obj.magic (let __enum_arg_249 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlPat.PConst (Stdlib.Sys.opaque_identity __enum_arg_249))))) in HxArray.push __array_receiver_247 __array_arg_0_248) else ());
-    let result = let __enum_arg_252 = Obj.magic _g in let __enum_arg_253 = Obj.magic (let __enum_arg_250 = Obj.magic (buildStatement (Obj.magic builder) (Obj.magic ((Obj.magic fact : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).body))) in let __enum_arg_251 = Obj.magic resultType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_250, __enum_arg_251)) in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_252, __enum_arg_253) in (
+  let parameters = Obj.magic (Reflaxe_ocaml_target_OcamlTargetFunctionFact.copyParameters (Obj.magic fact) ()) in let plan = Obj.magic (let __ctor_arg_0_241 = (Reflaxe_ocaml_target_OcamlTargetFunctionFact.getTargetIdentity (Obj.magic fact) () : string) in let __ctor_arg_1_242 = (Reflaxe_ocaml_target_OcamlTargetFunctionFact.getCanonicalIdentity (Obj.magic fact) () : string) in let __ctor_arg_2_243 = Obj.magic expressions in let __ctor_arg_3_244 = (profile : string) in let __ctor_arg_4_245 = Obj.magic finalOutput in Reflaxe_ocaml_target_OcamlTargetRuntimePlan.create __ctor_arg_0_241 __ctor_arg_1_242 __ctor_arg_2_243 __ctor_arg_3_244 __ctor_arg_4_245) in let builder = Obj.magic (create (Obj.magic expressions) (Obj.magic parameters) (Obj.magic plan)) in let argumentTypes = Obj.magic (let __array_receiver_246 = Obj.magic parameters in let __array_arg_0_247 = fun parameter -> let __call_arg_0_248 = (Obj.magic parameter : Reflaxe_ocaml_target_OcamlTargetBindingFact.t).semanticTypeDisplay in primitiveType __call_arg_0_248 in HxArray.map __array_receiver_246 (fun __arr_map_x_249 -> let __arr_map_arg_250 = __arr_map_x_249 in let __arr_map_res_251 = __array_arg_0_247 __arr_map_arg_250 in Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr __arr_map_res_251)))) in let resultType = let __call_arg_0_252 = (Obj.magic fact : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).returnTypeDisplay in primitiveType __call_arg_0_252 in let _g = Obj.magic (let __arr_253 = HxArray.create () in __arr_253) in let _g1 = ref 0 in let _g2 = HxArray.length parameters in (
+    ignore (while !_g1 < _g2 do ignore (let index = let __old_254 = !_g1 in let __new_255 = HxInt.add __old_254 1 in (
+      ignore (_g1 := __new_255);
+      __old_254
+    ) in let __array_receiver_256 = Obj.magic _g in let __array_arg_0_257 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (Obj.magic (let __enum_arg_263 = Obj.magic (let __enum_arg_260 = (bindingName (Obj.magic builder) (Obj.magic (let __array_read_receiver_258 = parameters in let __array_read_index_259 = index in HxArray.get (Obj.magic __array_read_receiver_258) __array_read_index_259)) : string) in Reflaxe_ocaml_ast_OcamlPat.PVar (Stdlib.Sys.opaque_identity __enum_arg_260)) in let __enum_arg_264 = Obj.magic (let __array_read_receiver_261 = argumentTypes in let __array_read_index_262 = index in Obj.obj (HxEnum.unbox_or_obj "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_261) __array_read_index_262)))) in Reflaxe_ocaml_ast_OcamlPat.PAnnot (Stdlib.Sys.opaque_identity __enum_arg_263, __enum_arg_264))))) in HxArray.push __array_receiver_256 __array_arg_0_257) done);
+    ignore (if HxArray.length _g = 0 then ignore (let __array_receiver_265 = Obj.magic _g in let __array_arg_0_266 = Obj.magic (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlPat" (Obj.repr (Obj.magic (let __enum_arg_267 = Obj.magic (Reflaxe_ocaml_ast_OcamlConst.CUnit) in Reflaxe_ocaml_ast_OcamlPat.PConst (Stdlib.Sys.opaque_identity __enum_arg_267))))) in HxArray.push __array_receiver_265 __array_arg_0_266) else ());
+    let result = let __enum_arg_270 = Obj.magic _g in let __enum_arg_271 = Obj.magic (let __enum_arg_268 = Obj.magic (buildStatement (Obj.magic builder) (Obj.magic ((Obj.magic fact : Reflaxe_ocaml_target_OcamlTargetFunctionFact.t).body))) in let __enum_arg_269 = Obj.magic resultType in Reflaxe_ocaml_ast_OcamlExpr.EAnnot (Stdlib.Sys.opaque_identity __enum_arg_268, __enum_arg_269)) in Reflaxe_ocaml_ast_OcamlExpr.EFun (Stdlib.Sys.opaque_identity __enum_arg_270, __enum_arg_271) in (
       ignore (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.reconcile (Obj.magic plan) (Obj.magic result));
-      let __anon_254 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_254 "expression" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr result)));
-        ignore (HxAnon.set __anon_254 "signature" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (Reflaxe_ocaml_ast_OcamlBuiltFunction.signatureFromTypes (Obj.magic argumentTypes) (Obj.magic resultType)))));
-        ignore (HxAnon.set __anon_254 "runtimeRequirements" (Obj.repr (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.copyRequirements (Obj.magic plan) ())));
-        __anon_254
+      let __anon_272 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_272 "expression" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlExpr" (Obj.repr result)));
+        ignore (HxAnon.set __anon_272 "signature" (HxEnum.box_if_needed "reflaxe.ocaml.ast.OcamlTypeExpr" (Obj.repr (Reflaxe_ocaml_ast_OcamlBuiltFunction.signatureFromTypes (Obj.magic argumentTypes) (Obj.magic resultType)))));
+        ignore (HxAnon.set __anon_272 "runtimeRequirements" (Obj.repr (Reflaxe_ocaml_target_OcamlTargetRuntimePlan.copyRequirements (Obj.magic plan) ())));
+        __anon_272
       )
     )
   )

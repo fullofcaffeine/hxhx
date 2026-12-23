@@ -6,7 +6,7 @@ class M14CallbackArgumentContextTest {
 		omittedMethodCallback();
 		collectionContexts();
 		final root = "test/fixtures/callback_argument_context";
-		final expected = "receiver\noperand\ntrue\noperand\ntrue\n";
+		final expected = "receiver\noperand\ntrue\noperand\ntrue\ntrue\n";
 		final upstream = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "--run", "Main"]);
 		final output = upstream.stdout.readAll().toString();
 		final errors = upstream.stderr.readAll().toString();
@@ -23,7 +23,10 @@ class M14CallbackArgumentContextTest {
 		parameterRollback();
 		omittedInputConversion();
 		sourceSignatureRetention();
-		conflictingArgument();
+		conflictingArgument('class Container<T>{public function new(){}}class Main{static function use(callback:Container<String>->Bool):Bool{return callback(new Container<Int>());}static function main(){}}',
+			"Int", "String");
+		conflictingArgument('enum Signal { Ready; } class Main { static function notify(send:Bool->Void) send(Signal.Ready); static function main() {} }',
+			"Signal", "Bool");
 		Sys.println("CALLBACK_ARGUMENT_CONTEXT:PASS");
 	}
 
@@ -418,9 +421,8 @@ class M14CallbackArgumentContextTest {
 			throw "callback binding accepted a different concrete operand type";
 	}
 
-	/** Expected callback context must not overwrite an explicitly completed generic argument. */
-	static function conflictingArgument():Void {
-		final source = 'class Container<T>{public function new(){}}class Main{static function use(callback:Container<String>->Bool):Bool{return callback(new Container<Int>());}static function main(){}}';
+	/** A callback cannot overwrite a concrete argument type or skip a required parameter. */
+	static function conflictingArgument(source:String, actual:String, expected:String):Void {
 		final root = ".tmp/callback_argument_context_invalid";
 		sys.FileSystem.createDirectory(root);
 		File.saveContent(root + "/Main.hx", source);
@@ -429,8 +431,8 @@ class M14CallbackArgumentContextTest {
 		final errors = upstream.stderr.readAll().toString();
 		final code = upstream.exitCode();
 		upstream.close();
-		if (code == 0 || errors.indexOf("Int") < 0 || errors.indexOf("String") < 0)
-			throw "upstream conflicting callback argument was not rejected";
+		if (code == 0 || errors.indexOf(actual) < 0 || errors.indexOf(expected) < 0)
+			throw "upstream callback diagnostic differs: " + errors;
 		final module = new ResolvedModule("Main", root + "/Main.hx", ParserStage.parse(source, root + "/Main.hx"));
 		var rejected = false;
 		try {
@@ -439,6 +441,6 @@ class M14CallbackArgumentContextTest {
 			rejected = true;
 		}
 		if (!rejected)
-			throw "callback context overwrote an explicit Int argument";
+			throw "callback accepted " + actual + " for " + expected;
 	}
 }
