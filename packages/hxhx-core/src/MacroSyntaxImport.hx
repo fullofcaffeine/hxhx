@@ -17,7 +17,7 @@ import HxLambdaSignature.HxLambdaParameter;
 	Totality: every `ExprDef` constructor is handled. Constructors with no faithful parser form
 	yet (`EDisplay`, `EIs` with a type that is not a path, switch patterns without a parser form,
 	`@:markup` with arguments or on anything but a string, `@:privateAccess` with arguments,
-	postfix `OpSpread`, metadata on local variables or function parameters) are rejected with a
+	postfix `OpSpread`, metadata on function parameters) are rejected with a
 	message that starts with `macro syntax import:`. The caller turns it into a compile error at
 	the macro call.
 
@@ -1040,12 +1040,15 @@ class MacroSyntaxImport {
 	}
 
 	function declaration(variable:Var, owner:Expr):HxExpr {
-		if (variable.meta != null && variable.meta.length != 0)
-			throw failure("metadata on local variable `" + variable.name + "` is not imported yet");
+		final metadata = if (variable.meta != null && variable.meta.length > 0) {
+			[for (entry in variable.meta) formatMetadataEntry(entry)];
+		} else {
+			null;
+		};
 		final restored = positions.resolve(variable.namePos);
 		final declared = restored == null ? position(owner) : restored;
 		return HxExprVarDecl.make(identifier(variable.name), variable.type == null ? "" : typeText(variable.type), optional(variable.expr), declared,
-			variable.isFinal == true, variable.isStatic == true);
+			variable.isFinal == true, variable.isStatic == true, metadata);
 	}
 
 	function sourceFunction(kind:Null<FunctionKind>, body:Function, statement:Bool, expression:Expr):HxExpr {

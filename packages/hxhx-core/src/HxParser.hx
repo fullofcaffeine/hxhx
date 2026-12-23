@@ -658,11 +658,11 @@ class HxParser {
 							HxExprVarDecl.getInitializer(declaration) == null ? null : rebaseFunctionBodyExprValue(HxExprVarDecl.getInitializer(declaration),
 								base, bodyStartIndex),
 							rebaseFunctionBodyPos(HxExprVarDecl.getPosition(declaration), base, bodyStartIndex), HxExprVarDecl.getIsFinal(declaration),
-							HxExprVarDecl.getIsStatic(declaration))
+							HxExprVarDecl.getIsStatic(declaration), HxExprVarDecl.getMetadata(declaration))
 				], range);
-			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
+			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic, metadata):
 				HxExprVarDecl.make(name, typeHint, initializer == null ? null : rebaseFunctionBodyExprValue(initializer, base, bodyStartIndex),
-					rebaseFunctionBodyPos(position, base, bodyStartIndex), isFinal, isStatic);
+					rebaseFunctionBodyPos(position, base, bodyStartIndex), isFinal, isStatic, metadata);
 			case EWhile(condition, body, bodyIsBlock, position, loopKind):
 				EWhile(rebaseFunctionBodyExprValue(condition, base, bodyStartIndex),
 					[for (entry in body) rebaseFunctionBodyExprValue(entry, base, bodyStartIndex)], bodyIsBlock,
@@ -749,11 +749,11 @@ class HxParser {
 						HxExprVarDecl.make(HxExprVarDecl.getName(declaration), HxExprVarDecl.getTypeHint(declaration),
 							offsetFunctionBodyExprColumns(HxExprVarDecl.getInitializer(declaration), delta),
 							offsetFunctionBodyPosColumn(HxExprVarDecl.getPosition(declaration), delta), HxExprVarDecl.getIsFinal(declaration),
-							HxExprVarDecl.getIsStatic(declaration))
+							HxExprVarDecl.getIsStatic(declaration), HxExprVarDecl.getMetadata(declaration))
 				], range);
-			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic):
+			case EVariableDeclaration(name, typeHint, initializer, position, isFinal, isStatic, metadata):
 				HxExprVarDecl.make(name, typeHint, offsetFunctionBodyExprColumns(initializer, delta), offsetFunctionBodyPosColumn(position, delta), isFinal,
-					isStatic);
+					isStatic, metadata);
 			case EWhile(condition, body, bodyIsBlock, position, loopKind):
 				EWhile(offsetFunctionBodyExprColumns(condition, delta), [for (entry in body) offsetFunctionBodyExprColumns(entry, delta)], bodyIsBlock,
 					offsetFunctionBodyPosColumn(position, delta), loopKind);
@@ -2875,6 +2875,9 @@ class HxParser {
 
 		final declarations = new Array<HxExpr>();
 		while (true) {
+			final metadata = new Array<String>();
+			while (isOtherChar("@"))
+				metadata.push(parseMetadataText());
 			final position = cur.getPos();
 			final name = if (inMacroQuote && acceptOtherChar("$")) {
 				"__hxhx_macro_field_splice:" + readIdent("variable name");
@@ -2891,7 +2894,7 @@ class HxParser {
 			if (acceptOtherChar("="))
 				initializer = parseExpr(() -> cur.kind.match(TComma) || cur.kind.match(TRParen) || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace)
 					|| cur.kind.match(TEof));
-			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, exprPos(position), isFinal, isStatic));
+			declarations.push(HxExprVarDecl.make(name, typeHint, initializer, exprPos(position), isFinal, isStatic, metadata.length > 0 ? metadata : null));
 			if (!cur.kind.match(TComma))
 				break;
 			bump();

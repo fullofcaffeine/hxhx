@@ -457,9 +457,48 @@ class MacroSyntaxExport {
 		return make(definition);
 	}
 
+	/**
+		Parse raw parser metadata strings (`@:a(b)`, `@Test`) into public `Metadata` entries.
+		Non-`@` internal markers (such as `__hxhx_local_final` / `__hxhx_local_static`) are skipped.
+	**/
+	public function metadataEntries(entries:Null<Array<String>>, position:Position):Metadata {
+		final out:Metadata = [];
+		if (entries == null || entries.length == 0)
+			return out;
+		final metaExporter = new MacroSyntaxExport(new MacroSyntaxPositions(positions.getFile()), splice, inMacroQuote, true, typeSplice);
+		for (raw in entries) {
+			if (raw == null)
+				continue;
+			final trimmed = StringTools.trim(raw);
+			if (!StringTools.startsWith(trimmed, "@"))
+				continue;
+			final body = trimmed.substr(1);
+			final open = body.indexOf("(");
+			if (open < 0) {
+				if (body.length > 0)
+					out.push({name: body, params: [], pos: position});
+				continue;
+			}
+			final name = StringTools.trim(body.substr(0, open));
+			if (name.length == 0)
+				continue;
+			final close = body.lastIndexOf(")");
+			final argText = close > open ? body.substring(open + 1, close) : "";
+			out.push({
+				name: name,
+				params: [
+					for (argument in metadataArguments(argText))
+						metaExporter.quotation(argument, position)
+				],
+				pos: position
+			});
+		}
+		return out;
+	}
+
 	function variable(declaration:HxExpr, inherited:Position):Var {
 		return switch declaration {
-			case EVariableDeclaration(name, typeHint, initializer, declared, isFinal, isStatic):
+			case EVariableDeclaration(name, typeHint, initializer, declared, isFinal, isStatic, metadata):
 				final namePosition = !ignoreOwnPositions
 					&& MacroSyntaxPositions.isKnown(declared) ? positions.export(declared) : inherited;
 				{
@@ -469,7 +508,7 @@ class MacroSyntaxExport {
 					expr: optionalChild(initializer, namePosition),
 					isFinal: isFinal,
 					isStatic: isStatic,
-					meta: []
+					meta: metadataEntries(metadata, namePosition)
 				};
 			case _:
 				throw failure("a declaration list contains a non-declaration");

@@ -751,8 +751,27 @@ class M14MacroSyntaxRoundTripTest {
 		}));
 	}
 
+	static function localVariableMetadata():Void {
+		final printer = new haxe.macro.Printer();
+		final pos:Position = {file: "LocalVarMeta.hx", min: 0, max: 0};
+		for (snippet in [
+			"var @:tag(arg) item:Item = init",
+			"function helper() {\n\tstatic final @Mark first = 1, second = 2;\n\tstatic var third, fourth;\n\tfinal fifth = 2;\n\tvar sixth;\n}"
+		]) {
+			final parsed = HxParser.parseExprText(snippet);
+			final positions = new MacroSyntaxPositions("LocalVarMeta.hx");
+			final exported = new MacroSyntaxExport(positions, null, false, true).quotation(parsed, pos);
+			final printed = printer.printExpr(exported);
+			require(printed == snippet, "local variable metadata print mismatch:\n  expected: " + snippet + "\n  got:      " + printed);
+			final imported = new MacroSyntaxImport(positions).result(exported);
+			final reExported = new MacroSyntaxExport(positions, null, false, true).quotation(imported, pos);
+			require(printer.printExpr(reExported) == snippet, "local variable metadata import round-trip mismatch for: " + snippet);
+		}
+	}
+
 	static function main():Void {
 		expressionMetadata();
+		localVariableMetadata();
 		comprehensionsAndExtractors();
 		markupLiterals();
 		anonymousMethodFields();
