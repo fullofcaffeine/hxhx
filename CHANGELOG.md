@@ -1,3 +1,20 @@
+## [0.54.1](https://github.com/fullofcaffeine/hxhx/compare/v0.54.0...v0.54.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **hxhx:** preserve multi-file macro positions, overload metadata, and module-level functions in build round-trips ([#437](https://github.com/fullofcaffeine/hxhx/issues/437)) ([f843d67](https://github.com/fullofcaffeine/hxhx/commit/f843d676471828fa103e64329dabbb03863488b6)), closes [#if](https://github.com/fullofcaffeine/hxhx/issues/if) [#if](https://github.com/fullofcaffeine/hxhx/issues/if)
+* **hxhx:** Stage3 typer slice 1 for array/map/callback abstract methods, loop return flow, and partial nominal monomorphs ([#442](https://github.com/fullofcaffeine/hxhx/issues/442)) ([b27d28a](https://github.com/fullofcaffeine/hxhx/commit/b27d28acb3f40331ff2690748c29bb3f609f0b93))
+* **reflaxe.ocaml:** accept Null<Array<T>> and Array typedefs in Array.concat ([#440](https://github.com/fullofcaffeine/hxhx/issues/440)) ([d93b9dc](https://github.com/fullofcaffeine/hxhx/commit/d93b9dc29dd26e853f7ee934169874c09ff10142)), closes [#if](https://github.com/fullofcaffeine/hxhx/issues/if)
+* **reflaxe.ocaml:** upcast subclass and interface values on direct returns ([#441](https://github.com/fullofcaffeine/hxhx/issues/441)) ([53727a9](https://github.com/fullofcaffeine/hxhx/commit/53727a9801d54e9eb0c71155620f33e1dc55fbb4))
+
+
+### Performance Improvements
+
+* **reflaxe.ocaml:** cut macro hashing, manifest closure, and TypeTools overhead ([#436](https://github.com/fullofcaffeine/hxhx/issues/436)) ([ec737bc](https://github.com/fullofcaffeine/hxhx/commit/ec737bc4694eb1676f668468264f88101854280b))
+* **reflaxe.ocaml:** gate redundant OcamlFunctionPlanSealer AST walks via single-pass feature pre-scan ([#438](https://github.com/fullofcaffeine/hxhx/issues/438)) ([485c680](https://github.com/fullofcaffeine/hxhx/commit/485c6809096a80983474ad3da19c5ff770a8b371))
+* **reflaxe.ocaml:** migrate 18 hot lowered/ planners to OcamlSha256 and OcamlTypeTools ([#439](https://github.com/fullofcaffeine/hxhx/issues/439)) ([25dcb6b](https://github.com/fullofcaffeine/hxhx/commit/25dcb6b42c1d90abd993acc857aa082ba136554f)), closes [hi#frequency](https://github.com/hi/issues/frequency) [#if](https://github.com/fullofcaffeine/hxhx/issues/if) [non-#if-macro](https://github.com/non-/issues/if-macro) [#if](https://github.com/fullofcaffeine/hxhx/issues/if) [#else](https://github.com/fullofcaffeine/hxhx/issues/else)
+
 # [0.54.0](https://github.com/fullofcaffeine/hxhx/compare/v0.53.2...v0.54.0) (2026-12-19)
 
 
