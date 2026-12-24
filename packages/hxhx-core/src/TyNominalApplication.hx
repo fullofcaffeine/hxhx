@@ -54,11 +54,31 @@ function fieldType(index:TyperIndex, field:TyFieldInfo, receiver:TyType):TyType 
 }
 
 /** Shared signature checking and inline expansion use the same declaring-owner view of an applied receiver. */
-function receiverBindings(index:TyperIndex, owner:TyNominalInfo, receiver:TyType):Null<haxe.ds.StringMap<TyType>> {
+function receiverBindings(index:TyperIndex, owner:TyNominalInfo, receiver:TyType, depth:Int = 0,
+		?visited:haxe.ds.StringMap<Bool>):Null<haxe.ds.StringMap<TyType>> {
 	final parameters = parameterIds(owner);
-	if (receiver == null || parameters.length == 0)
+	if (receiver == null || parameters.length == 0 || depth > 8)
 		return null;
 	final actual = TyAliasExpansion.revealNonNullable(receiver);
+	// A bounded type parameter (`B:Array<A>`) inherits member lookup from its nominal bound;
+	// apply that bound's exact type arguments too so `b.push(a)` sees `Array<A>`, not `Array<T>`.
+	// First matching bound wins, matching `TyReceiverMemberLookup.owner`.
+	if (actual.isTypeParameter() && index != null) {
+		final paramId = actual.getTypeParameterIdentity();
+		if (paramId == null)
+			return null;
+		final seen = visited == null ? new haxe.ds.StringMap<Bool>() : visited;
+		final paramKey = paramId.getCanonicalKey();
+		if (seen.exists(paramKey))
+			return null;
+		seen.set(paramKey, true);
+		for (bound in index.getParameterBounds(paramId)) {
+			final found = receiverBindings(index, owner, bound, depth + 1, seen);
+			if (found != null)
+				return found;
+		}
+		return null;
+	}
 	final originalIdentity = actual.getNominalIdentity();
 	final applied = originalIdentity != null
 		&& originalIdentity.equals(owner.getIdentity()) ? actual : TyNominalAncestor.view(index, actual, owner.getIdentity());

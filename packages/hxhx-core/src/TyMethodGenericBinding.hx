@@ -740,6 +740,7 @@ class TyMethodGenericBinding {
 	}
 
 	@:allow(TyFunctionInference)
+	@:allow(TypedNamedCallPlan)
 	static function bindings(sig:TyFunSig, argTypes:Array<TyType>, suppliedArity:Int, methodTypeParameters:Array<TyTypeParameterId>,
 			index:TyperIndex):Null<haxe.ds.StringMap<TyType>> {
 		final result = new haxe.ds.StringMap<TyType>();
@@ -1127,6 +1128,7 @@ class TyMethodGenericBinding {
 		parameter that is still unbound, and that appears exactly where an argument supplies
 		Dynamic, as Dynamic. Parameters with real evidence keep their binding.
 	 */
+	@:allow(TypedNamedCallPlan)
 	static function closeWithDynamicEvidence(signature:TyFunSig, argTypes:Array<TyType>, methodTypeParameters:Array<TyTypeParameterId>,
 			inferred:haxe.ds.StringMap<TyType>):Void {
 		function visit(expected:TyType, actual:TyType):Void {

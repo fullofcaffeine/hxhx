@@ -37,40 +37,90 @@ class TypedNamedCallPlan {
 		conversion projection (such as abstract-to-structure views) sees the closed parameter type.
 	**/
 	public static function closeDynamicMethodParameters(declaration:TyDeclarationInfo, signature:TyFunSig, slots:Array<TyCallArgumentSlot>,
-			actualTypes:Array<TyType>, parameters:Array<TyType>, extensionOffset:Int = 0):Void {
+			actualTypes:Array<TyType>, parameters:Array<TyType>, index:TyperIndex, extensionOffset:Int = 0):Void {
 		final owned = declaration.getTypeParameterIds();
 		if (owned.length == 0)
 			return;
 		final declared = TyCallableSignature.fromDeclaration(declaration, signature).getParameters().slice(extensionOffset);
 		if (declared.length != parameters.length || slots.length != declared.length)
 			return;
-		var hasDynamicEvidence = false;
+		final ownedKeys = new haxe.ds.StringMap<Bool>();
+		for (param in owned)
+			ownedKeys.set(param.getCanonicalKey(), true);
+		final ranked = [
+			for (slot in 0...declared.length)
+				switch slots[slot] {
+					case Supplied(source) if (source < actualTypes.length):
+						actualTypes[source];
+					case _:
+						TyType.unknown();
+				}
+		];
+		final baseInferred = extensionOffset == 0 ? TyMethodGenericBinding.bindings(signature, ranked, ranked.length,
+			TyMethodGenericBinding.inferableTypeParameters(declaration), index) : null;
+		final inferred = new haxe.ds.StringMap<TyType>();
+		if (baseInferred != null)
+			for (key => value in baseInferred)
+				inferred.set(key, value);
+		if (extensionOffset == 0)
+			TyMethodGenericBinding.closeWithDynamicEvidence(signature, ranked, owned, inferred);
+		final dynamicType = TyType.fromHintText("Dynamic");
+		var hasDynamicClosure = false;
+		for (key => value in inferred)
+			if (ownedKeys.exists(key) && value.isDynamic()) {
+				hasDynamicClosure = true;
+				break;
+			}
+		// An abstract or wrapper carrying Dynamic (`Wrapped<Array<Dynamic>>` matched against
+		// `Iterable<T>`) supplies Dynamic evidence only for still-unbound owned parameters
+		// in that slot, preserving any concretely bound parameter in composite slots.
 		for (slot in 0...declared.length)
 			if (parameters[slot].isUnknown() && !declared[slot].isRest)
 				switch slots[slot] {
-					case Supplied(index)
-						if (index < actualTypes.length
-							&& !actualTypes[index].hasUnknownComponent()
-							&& mentionsDynamic(actualTypes[index])
-							&& TyTypeSubstitution.parameterIdentities(declared[slot].type).length > 0):
-						hasDynamicEvidence = true;
-						break;
+					case Supplied(source)
+						if (source < actualTypes.length
+							&& !actualTypes[source].hasUnknownComponent()
+							&& mentionsDynamic(actualTypes[source])):
+						for (param in TyTypeSubstitution.parameterIdentities(declared[slot].type)) {
+							final key = param.getCanonicalKey();
+							if (ownedKeys.exists(key) && !inferred.exists(key)) {
+								inferred.set(key, dynamicType);
+								hasDynamicClosure = true;
+							}
+						}
 					case _:
 				}
-		if (!hasDynamicEvidence)
+		if (!hasDynamicClosure)
 			return;
-		final bindings = TyTypeSubstitution.bind(owned, [for (_ in owned) TyType.fromHintText("Dynamic")], "dynamic method evidence");
 		for (slot in 0...declared.length) {
 			final source = declared[slot];
-			if (!parameters[slot].isUnknown() || source.isRest || TyTypeSubstitution.parameterIdentities(source.type).length == 0)
+			if (!parameters[slot].isUnknown() || source.isRest)
+				continue;
+			final referenced = TyTypeSubstitution.parameterIdentities(source.type);
+			if (referenced.length == 0)
+				continue;
+			var bindsOwned = false;
+			var allOwnedBound = true;
+			for (param in referenced) {
+				final key = param.getCanonicalKey();
+				if (ownedKeys.exists(key)) {
+					if (inferred.exists(key))
+						bindsOwned = true;
+					else
+						allOwnedBound = false;
+				}
+			}
+			if (!bindsOwned || !allOwnedBound)
 				continue;
 			final shouldBind = switch slots[slot] {
 				case Omitted: true;
-				case Supplied(index): index < actualTypes.length && !actualTypes[index].hasUnknownComponent() && mentionsDynamic(actualTypes[index]);
+				case Supplied(sourceIndex): sourceIndex < actualTypes.length && (actualTypes[sourceIndex].isNullLiteral()
+						|| actualTypes[sourceIndex].isUnknown()
+						|| (!actualTypes[sourceIndex].hasUnknownComponent() && mentionsDynamic(actualTypes[sourceIndex])));
 				case _: false;
 			};
 			if (shouldBind)
-				parameters[slot] = TyTypeSubstitution.apply(source.type, bindings);
+				parameters[slot] = TyTypeSubstitution.apply(source.type, inferred);
 		}
 	}
 
@@ -84,7 +134,7 @@ class TypedNamedCallPlan {
 		if (declared.length != parameterTypes.length)
 			throw "named call parameter contexts changed after selection";
 		final closedParameters = parameterTypes.copy();
-		closeDynamicMethodParameters(declaration, signature, slots, [for (value in values) value.getType()], closedParameters, offset);
+		closeDynamicMethodParameters(declaration, signature, slots, [for (value in values) value.getType()], closedParameters, index, offset);
 		final parameters = [
 			for (slot in 0...declared.length) {
 				final source = declared[slot];

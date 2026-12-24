@@ -1687,7 +1687,7 @@ class TyperStage {
 								[solved[slot]]) : TyType.nominal(container.getNominalIdentity(), [solved[slot]]);
 						}
 				} else {
-					TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters);
+					TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters, context.getIndex());
 				}
 				named = new TypedNamedCallPlan({
 					declaration: declaration,
@@ -5349,6 +5349,12 @@ class TyperStage {
 					&& field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
 				if (refined != null)
 					memberType = refined;
+				else if (expectedResult.unwrapNull().isDynamic()
+					&& field != null
+					&& field.getIsStatic()
+					&& ctx.getIndex() != null
+					&& ctx.getIndex().getFieldInitializerTypes().isNullInitialized(field))
+					memberType = expectedResult;
 			} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
 				final field = staticsAlias.fieldInfo(_field);
 				final refined = field != null
@@ -5374,6 +5380,10 @@ class TyperStage {
 						final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
 						if (refined != null)
 							memberType = refined;
+						else if (expectedResult.unwrapNull().isDynamic()
+							&& ctx.getIndex() != null
+							&& ctx.getIndex().getFieldInitializerTypes().isNullInitialized(field))
+							memberType = expectedResult;
 					} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null && field != null && field.getIsStatic()) {
 						final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
 						if (refined != null)
@@ -5411,6 +5421,12 @@ class TyperStage {
 					&& !field.getIsStatic() ? observeNullInitializedField(expr, field, expectedResult, scope, ctx, true) : null;
 				if (refined != null)
 					memberType = refined;
+				else if (expectedResult.unwrapNull().isDynamic()
+					&& field != null
+					&& !field.getIsStatic()
+					&& ctx.getIndex() != null
+					&& ctx.getIndex().getFieldInitializerTypes().isNullInitialized(field))
+					memberType = expectedResult;
 			} else if (memberType != null && memberType.hasUnknownComponent() && expectedResult != null) {
 				final inheritedField = ctx.instanceField(_field, c);
 				final field = inheritedField == null ? c.fieldInfo(_field) : inheritedField;
@@ -5535,18 +5551,72 @@ class TyperStage {
 			case ESourceTry(catches, bodies, sourcePosition):
 				if (bodies.length != catches.length + 1)
 					throw "source try requires one body and ordered handlers";
+				function branchValue(body:HxExpr):HxExpr {
+					return switch body {
+						case ESourceGroup(values, _) if (values.length > 0): branchValue(values[values.length - 1]);
+						case EParenthesized(inner, _) | EPrivateAccess(inner, _): branchValue(inner);
+						case _: body;
+					};
+				}
+				final branchTypes = new Array<TyType>();
+				final openBranches = new Array<{index:Int, term:TyInferenceTerm}>();
 				scope.enterLexicalScope();
 				var result = inferExprType(bodies[0], scope, ctx, sourcePosition, expectedResult);
+				final tryTerm = scope.getInference().sourceTerm(branchValue(bodies[0]), scope);
 				scope.exitLexicalScope();
+				branchTypes.push(result);
+				if (tryTerm != null && result.hasUnknownComponent())
+					openBranches.push({index: 0, term: tryTerm});
 				for (index in 0...catches.length) {
 					final entry = catches[index];
 					scope.enterLexicalScope();
 					final hint = StringTools.trim(entry.getTypeHint());
 					final type = typeFromHintInContext(hint.length == 0 ? "haxe.Exception" : hint, ctx, scope);
 					scope.declareLocal(entry.getName(), type, CatchVariable);
-					final handler = inferExprType(bodies[index + 1], scope, ctx, entry.getPosition(), expectedResult);
+					var handler = inferExprType(bodies[index + 1], scope, ctx, entry.getPosition(), expectedResult);
+					final handlerTerm = scope.getInference().sourceTerm(branchValue(bodies[index + 1]), scope);
 					scope.exitLexicalScope();
-					result = TySourceTryResult.select(result, handler);
+					final branchIndex = index + 1;
+					branchTypes.push(handler);
+					if (!scope.getInference().isSealed()) {
+						if (handlerTerm != null && handler.hasUnknownComponent()) {
+							if (!result.hasUnknownComponent() && scope.getInference().constrainTerm(handlerTerm, result, ctx.getIndex())) {
+								handler = scope.getInference().termType(handlerTerm);
+								branchTypes[branchIndex] = handler;
+							} else {
+								openBranches.push({index: branchIndex, term: handlerTerm});
+							}
+						} else if (openBranches.length > 0 && !handler.hasUnknownComponent()) {
+							var remaining = new Array<{index:Int, term:TyInferenceTerm}>();
+							var updatedAny = false;
+							for (open in openBranches) {
+								if (scope.getInference().constrainTerm(open.term, handler, ctx.getIndex())) {
+									branchTypes[open.index] = scope.getInference().termType(open.term);
+									updatedAny = true;
+								} else {
+									remaining.push(open);
+								}
+							}
+							openBranches.resize(0);
+							for (item in remaining)
+								openBranches.push(item);
+							if (updatedAny) {
+								result = branchTypes[0];
+								for (prior in 1...branchIndex)
+									result = TySourceTryResult.select(result, branchTypes[prior], expectedResult, ctx.getIndex());
+							}
+						}
+					}
+					result = TySourceTryResult.select(result, handler, expectedResult, ctx.getIndex());
+				}
+				// TypedBodyBuilder converts every branch directly to the final nodeType; ensure
+				// chained catch clauses never select a result that an earlier branch cannot convert to.
+				if (branchTypes.length > 2 && !result.isDynamic() && !result.isUnknown() && !result.isNoNormalCompletion()) {
+					for (branchType in branchTypes)
+						if (!TySourceTryResult.branchDirectlyFits(branchType, result, ctx.getIndex())) {
+							result = TyType.fromHintText("Dynamic");
+							break;
+						}
 				}
 				result;
 			case ELoweredControl(_, _, _, _):
@@ -5640,6 +5710,11 @@ class TyperStage {
 						final refined = observeNullInitializedField(expr, field, expectedResult, scope, ctx, true);
 						if (refined != null)
 							fieldType = refined;
+						else if (expectedResult.unwrapNull().isDynamic()
+							&& field != null
+							&& ctx.getIndex() != null
+							&& ctx.getIndex().getFieldInitializerTypes().isNullInitialized(field))
+							fieldType = expectedResult;
 					} else if (fieldType != null && fieldType.hasUnknownComponent() && expectedResult != null) {
 						final refined = observeOpenNominalExpected(expr, field, expectedResult, scope, ctx);
 						if (refined != null)
