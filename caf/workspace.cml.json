@@ -806,7 +806,7 @@
             "workContextProfileRefs": []
           }
         ],
-        "authorityBoundary": "Multi-lane workspace-internal coordination permits read-only peer discovery and local inbox messaging inside hxhx (strictly capped at <= 3 active editing lanes per AGENTS.md). Subagent spawning, cross-workspace delivery (allowCrossWorkspaceDelivery: false), linked project wakes (allowLinkedProjectWakes: false), policy changes, escalation, and background runners remain opt-in and require explicit owner acceptance.",
+        "authorityBoundary": "Multi-lane workspace-internal coordination permits read-only peer discovery, local inbox messaging inside hxhx (strictly capped at <= 3 active editing lanes per AGENTS.md), and narrow evidence-pinned handoff/decision-sync contribution routes with caf:workspace:cafetera:root (defaultVisibility: workspace-internal, allowLinkedProjectWakes: false). Subagent spawning, policy changes, escalation, ambient wakes, and background runners remain opt-in and require explicit owner acceptance.",
         "bindings": [],
         "channels": [
           {
@@ -833,7 +833,7 @@
           }
         ],
         "contributionPolicy": {
-          "allowCrossWorkspaceDelivery": false,
+          "allowCrossWorkspaceDelivery": true,
           "defaultVisibility": "workspace-internal",
           "id": "caf:coordination:contribution-policy:hxhx:multi-lane",
           "rules": [
@@ -844,7 +844,6 @@
               "dedupScope": "correlation",
               "id": "caf:coordination:contribution-rule:hxhx:linked-handoff",
               "requiredEvidence": [
-                "commit-sha",
                 "digest-pin",
                 "task-ref"
               ],
@@ -868,12 +867,66 @@
               "dedupScope": "correlation",
               "id": "caf:coordination:contribution-rule:hxhx:linked-milestone-outcome",
               "requiredEvidence": [
-                "commit-sha",
                 "digest-pin",
-                "outcome-receipt",
                 "task-ref"
               ],
               "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                },
+                {
+                  "transport": "manual-handoff",
+                  "whenCondition": "always"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "peer-review",
+              "callerRelationship": "owner-maintained",
+              "contributionKind": "decision-sync",
+              "dedupScope": "correlation",
+              "id": "caf:coordination:contribution-rule:hxhx:owner-maintained-decision-sync",
+              "requiredEvidence": [
+                "digest-pin",
+                "task-ref"
+              ],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:local-posix:v1",
+                  "transport": "local-mesh",
+                  "whenCondition": "when-live-session"
+                },
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                },
+                {
+                  "transport": "manual-handoff",
+                  "whenCondition": "always"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "peer-review",
+              "callerRelationship": "owner-maintained",
+              "contributionKind": "handoff",
+              "dedupScope": "correlation",
+              "id": "caf:coordination:contribution-rule:hxhx:owner-maintained-handoff",
+              "requiredEvidence": [
+                "digest-pin",
+                "task-ref"
+              ],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:local-posix:v1",
+                  "transport": "local-mesh",
+                  "whenCondition": "when-live-session"
+                },
                 {
                   "adapterRef": "caf:coordination:adapter:beads-comments:v1",
                   "transport": "beads-task",
