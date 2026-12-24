@@ -2165,6 +2165,12 @@ class CallPlanFixture {
 		Reflect.setField(nullableStringArrayConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Array<String>"]);
 		Reflect.setField(nullableStringArrayConcat.standardArrayTarget, "resultSemanticTypeId", "Array<Null<String>>");
 		OcamlCallPlan.requireCall(nullableStringArrayConcat);
+		final nullableIntArrayConcat = copyCall(copiedArrayConcat);
+		Reflect.setField(nullableIntArrayConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Null<Array<Int>>"]);
+		OcamlCallPlan.requireCall(nullableIntArrayConcat);
+		final nullableStringCarrierConcat = copyCall(nullableStringArrayConcat);
+		Reflect.setField(nullableStringCarrierConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Null<Array<String>>"]);
+		OcamlCallPlan.requireCall(nullableStringCarrierConcat);
 		final representationChangingArrayConcat = copyCall(copiedArrayConcat);
 		Reflect.setField(representationChangingArrayConcat.standardArrayTarget, "elementSemanticTypeId", "Dynamic");
 		Reflect.setField(representationChangingArrayConcat.standardArrayTarget, "receiverSemanticTypeId", "Array<Dynamic>");
@@ -2172,6 +2178,12 @@ class CallPlanFixture {
 		Reflect.setField(representationChangingArrayConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Array<Int>"]);
 		Reflect.setField(representationChangingArrayConcat.standardArrayTarget, "resultSemanticTypeId", "Array<Dynamic>");
 		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(representationChangingArrayConcat));
+		final nullableRepresentationChangingConcat = copyCall(representationChangingArrayConcat);
+		Reflect.setField(nullableRepresentationChangingConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Null<Array<Int>>"]);
+		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(nullableRepresentationChangingConcat));
+		final innerNullableElementConcat = copyCall(copiedArrayConcat);
+		Reflect.setField(innerNullableElementConcat.standardArrayTarget, "argumentSemanticTypeIds", ["Null<Array<Null<Int>>>"]);
+		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(innerNullableElementConcat));
 		final wrongArrayOperation = copyCall(copiedArrayConcat);
 		Reflect.setField(wrongArrayOperation.standardArrayTarget, "operation", OcamlStandardArrayOperation.Copy);
 		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(wrongArrayOperation));

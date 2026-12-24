@@ -6,7 +6,7 @@ import haxe.macro.Type;
 import haxe.macro.Type.ClassField;
 import haxe.macro.Type.ClassType;
 import haxe.macro.Type.TypedExpr;
-import haxe.macro.TypeTools;
+import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #end
 
 /** The bounded standard `Array<T>` operations selected before OCaml syntax. */
@@ -115,6 +115,7 @@ class OcamlStandardArrayCallContract {
 		if (operation == OcamlStandardArrayOperation.Filter && !unaryCallbackMatches(arguments[0].t, elementSemanticTypeId, "Bool"))
 			return null;
 		final argumentSemanticTypeIds = switch (operation) {
+			case Concat: [concatArgumentSemanticTypeId(arguments[0].t)];
 			case Sort: [sortComparatorSemanticTypeId(elementSemanticTypeId)];
 			case Map: [unaryCallbackSemanticTypeId(elementSemanticTypeId, resultElementSemanticTypeId)];
 			case Filter: [unaryCallbackSemanticTypeId(elementSemanticTypeId, "Bool")];
@@ -382,19 +383,55 @@ class OcamlStandardArrayCallContract {
 	}
 
 	/**
+		Unwraps outer `Null<...>` wrappers from a serialized semantic type id.
+
+		An outer `Null<Array<T>>` uses the same `'a HxArray.t` carrier as
+		`Array<T>`, whereas inner element nullability (`Array<Null<Int>>`) can
+		change element storage and is intentionally left untouched.
+	**/
+	static function unwrapOuterNullSemanticTypeId(typeId:String):String {
+		var current = typeId;
+		while (StringTools.startsWith(current, "Null<") && StringTools.endsWith(current, ">")) {
+			var depth = 0;
+			var wrapsAll = true;
+			for (index in 4...current.length) {
+				final code = current.charCodeAt(index);
+				if (code == "<".code)
+					depth++;
+				else if (code == ">".code) {
+					depth--;
+					if (depth == 0 && index < current.length - 1) {
+						wrapsAll = false;
+						break;
+					}
+				}
+			}
+			if (!wrapsAll || depth != 0)
+				break;
+			current = current.substr(5, current.length - 6);
+		}
+		return current;
+	}
+
+	/**
 		Accepts only concat argument types that need no element conversion.
 
-		Haxe can preserve `Null<String>` in a typed Array method signature even
-		though `String` already uses the same nullable OCaml string carrier. This
-		one pair can therefore share `HxArray.concat` directly. Other compatible
-		Haxe types can need boxing or another carrier, so they remain unsupported
-		until lowering records their element conversion explicitly.
+		An outer `Null<Array<T>>` uses the same `'a HxArray.t` runtime carrier as
+		`Array<T>`, and Haxe can preserve `Null<String>` in a typed Array method
+		signature even though `String` already uses the same nullable OCaml string
+		carrier. Those pairs can share `HxArray.concat` directly. Other compatible
+		Haxe types (such as `Array<Int>` into `Array<Dynamic>` or
+		`Array<Null<Int>>` into `Array<Int>`) can need boxing or another carrier,
+		so they remain unsupported until lowering records their element conversion
+		explicitly.
 	**/
 	static function concatArgumentsShareCarrier(sourceArgument:String, parameter:String):Bool {
-		if (sourceArgument == parameter)
+		final source = unwrapOuterNullSemanticTypeId(sourceArgument);
+		final expected = unwrapOuterNullSemanticTypeId(parameter);
+		if (source == expected)
 			return true;
-		return (sourceArgument == "Array<String>" && parameter == "Array<Null<String>>")
-			|| (sourceArgument == "Array<Null<String>>" && parameter == "Array<String>");
+		return (source == "Array<String>" && expected == "Array<Null<String>>")
+			|| (source == "Array<Null<String>>" && expected == "Array<String>");
 	}
 
 	static function expectedResultSemanticTypeId(operation:OcamlStandardArrayOperation, elementSemanticTypeId:String,
@@ -446,6 +483,11 @@ class OcamlStandardArrayCallContract {
 			case _:
 				false;
 		}
+	}
+
+	static function concatArgumentSemanticTypeId(type:Type):String {
+		final element = arrayElementSemanticTypeId(type);
+		return element == null ? TypeTools.toString(type) : 'Array<$element>';
 	}
 
 	static function arrayElementSemanticTypeId(type:Type):Null<String> {

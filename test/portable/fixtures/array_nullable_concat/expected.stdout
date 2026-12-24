@@ -1,0 +1,14 @@
+int=1,2,3,4
+recv=1,2,3,4
+both=5,6
+alias=1,2,3,4
+nint=1,null,null,2
+float=1.5,2.5
+bool=true,false
+str=a,b
+nstr=null,x,y
+strn=a,b
+box=Box(1),Box(2)
+enum=Red,Rgb(7)
+gen=10,20
+siblings=rm=true,has=true,idx=2/4,pop=4,shift=0,slice=1,2,splice=2,map=10,20,30,flt=20,30,resz=1
