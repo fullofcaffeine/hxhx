@@ -1599,6 +1599,79 @@ class TyFunctionInference {
 		return solver.isSealed() ? publishTerm(captured) : solver.preview(captured);
 	}
 
+	/**
+		Bind an instance method closure read (`var f = a.push;`) to an open generic receiver's
+		own inference variables (including through inheritance and parameterized typedef aliases)
+		so calling `f(x)` constrains the receiver (e.g. `Array<Int>`, `Sub<Int>`). When the
+		method also declares its own type parameters, allocate fresh method binders in the same
+		pass so receiver and method variables stay coupled.
+	**/
+	public function captureReceiverMethod(expression:HxExpr, receiver:HxExpr, owner:TyNominalInfo, declaration:TyDeclarationInfo, environment:TyFunctionEnv,
+			index:TyperIndex):Null<TyType> {
+		var captured = occurrence(expression);
+		if (captured != null)
+			return solver.isSealed() ? publishTerm(captured) : solver.preview(captured);
+		if (solver.isSealed())
+			return null;
+		final receiverTerm = sourceTerm(receiver, environment);
+		if (receiverTerm == null)
+			return null;
+		final baseReceiver = unfoldReceiverTerm(receiverTerm);
+		final ownerParameters = TyNominalApplication.parameterIds(owner);
+		if (ownerParameters.length == 0)
+			return null;
+		final ownerTarget = TyType.nominal(owner.getIdentity(), ownerParameters.map(TyType.typeParameter));
+		final projected = TyInferenceNominalContext.view(index, baseReceiver, ownerTarget);
+		final receiverArgs = switch projected {
+			case Nominal(identity, arguments) if (identity.equals(owner.getIdentity())): arguments;
+			case _: null;
+		};
+		if (receiverArgs == null || receiverArgs.length != ownerParameters.length)
+			return null;
+		final bindings = new StringMap<TyInferenceTerm>();
+		for (idx in 0...ownerParameters.length)
+			bindings.set(ownerParameters[idx].getCanonicalKey(), receiverArgs[idx]);
+		for (methodParam in declaration.getTypeParameterIds()) {
+			final key = methodParam.getCanonicalKey();
+			if (!bindings.exists(key))
+				bindings.set(key, solver.freshMethodParameter(methodParam));
+		}
+		final signature = index == null ? declaration.getSignature() : index.getMethodBodyResults().signature(declaration);
+		final callable = TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType();
+		function substituteTerm(type:TyType):TyInferenceTerm {
+			if (type.isUnknown())
+				return solver.freshOpenFunctionResult();
+			return TyInferenceSubstitution.apply(type, bindings);
+		}
+		final arguments = [
+			for (argumentType in callable.getFunctionArguments())
+				substituteTerm(argumentType)
+		];
+		final result = substituteTerm(callable.getFunctionReturn());
+		captured = Function(arguments, result, callable);
+		occurrences.push({
+			expression: expression,
+			term: captured,
+			methodSignature: signature
+		});
+		return solver.preview(captured);
+	}
+
+	function unfoldReceiverTerm(term:TyInferenceTerm, depth:Int = 0):TyInferenceTerm {
+		if (depth > 8)
+			return term;
+		final current = solver.follow(nonNullableReceiver(solver.follow(term)));
+		return switch current {
+			case Alias(definition, arguments) if (definition.getParameterIds().length == arguments.length):
+				final bindings = new StringMap<TyInferenceTerm>();
+				final params = definition.getParameterIds();
+				for (idx in 0...params.length)
+					bindings.set(params[idx].getCanonicalKey(), arguments[idx]);
+				unfoldReceiverTerm(TyInferenceSubstitution.apply(definition.getBody(), bindings), depth + 1);
+			case _: current;
+		};
+	}
+
 	/** Allocate only binders still present in the applied callable, sharing each binder inside this one occurrence. */
 	function instantiateMethod(type:TyType, parameters:Array<TyTypeParameterId>):TyInferenceTerm
 		return instantiate(type, parameters, solver.freshMethodParameter, true);
