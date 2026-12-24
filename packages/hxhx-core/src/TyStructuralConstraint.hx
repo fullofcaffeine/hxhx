@@ -281,24 +281,71 @@ function constrainExact(index:TyperIndex, solver:TyInferenceSolver, actual:TyInf
 	inferred Box<Array<T>> at Box<Dynamic> without erasing its Array shape.
  */
 function constrainNominalAssignment(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType):Bool {
-	if (expected.getNominalIdentity() == null)
-		return constrainExact(index, solver, actual, expected);
-	return assignArguments(index, solver, actual, expected, []);
+	if (expected.getNominalIdentity() != null)
+		return assignArguments(index, solver, actual, expected, []);
+	final revealed = TyAliasExpansion.revealNonNullable(expected);
+	if (revealed.getNominalIdentity() != null)
+		return constrainExact(index, solver, actual, expected) || assignArguments(index, solver, actual, revealed, []);
+	return constrainExact(index, solver, actual, expected);
 }
 
 /**
-	Whether a complete value assigns to the same nominal constructor through exact or
-	structurally variant anonymous type arguments (see `assignArguments`).
+	Whether a complete value assigns to the same nominal constructor through exact,
+	structurally variant anonymous, or representation-preserving abstract type arguments
+	(see `assignArguments`).
  */
 function assignsNominalArguments(index:TyperIndex, expected:TyType, actual:TyType):Bool {
-	final target = expected.unwrapNull();
-	final source = actual.unwrapNull();
+	final target = TyAliasExpansion.revealNonNullable(expected);
+	final source = TyAliasExpansion.revealNonNullable(actual);
 	if (target.hasUnknownComponent()
 		|| source.hasUnknownComponent()
+		|| target.getClassValueScheme() != null
+		|| source.getClassValueScheme() != null
 		|| target.getTypeArguments().length == 0
 		|| !TyMethodGenericBinding.sameTypeConstructor(target, source))
 		return false;
 	return assignArguments(index, new TyInferenceSolver("variant-type-arguments"), TyInferenceSolver.fromType(source), target, []);
+}
+
+/**
+	Whether two same-constructor nominal applications match elementwise through exact
+	equality, `Dynamic`/`Null` destination admission, nested containers, or
+	representation-preserving abstract header conversions (never executable `@:from`/`@:to`
+	methods, `@:coreType` casts without underlying storage, or numeric widening).
+ */
+private function nominalArgumentsPreserveStorage(index:TyperIndex, target:TyType, source:TyType, depth:Int = 0):Bool {
+	if (depth > 8 || target == null || source == null || index == null)
+		return false;
+	final revealedTarget = TyAliasExpansion.revealNonNullable(target);
+	final revealedSource = TyAliasExpansion.revealNonNullable(source);
+	final wanted = revealedTarget.getNominalIdentity();
+	final supplied = revealedSource.getNominalIdentity();
+	if (wanted == null || supplied == null || wanted.getCanonicalName() != supplied.getCanonicalName())
+		return false;
+	final targetArgs = revealedTarget.getTypeArguments();
+	final sourceArgs = revealedSource.getTypeArguments();
+	if (targetArgs.length == 0 || targetArgs.length != sourceArgs.length)
+		return false;
+	for (offset in 0...targetArgs.length) {
+		final te = targetArgs[offset];
+		final se = sourceArgs[offset];
+		if (te.hasUnknownComponent() || se.hasUnknownComponent())
+			return false;
+		final teUnwrapped = TyAliasExpansion.revealNonNullable(te);
+		final seUnwrapped = TyAliasExpansion.revealNonNullable(se);
+		if (teUnwrapped.isDynamic())
+			continue;
+		if (!seUnwrapped.isDynamic()
+			&& (TyAssignmentCompatibility.sameType(teUnwrapped, seUnwrapped) || TyInferenceSolver.typeEqual(te, se)))
+			continue;
+		final conversion = TyImplicitConversionPlan.select(index, teUnwrapped, seUnwrapped);
+		if (conversion != null && conversion.isRepresentationPreservingAbstractConversion() && !conversion.isCoreTypeCast())
+			continue;
+		if (!seUnwrapped.isDynamic() && nominalArgumentsPreserveStorage(index, teUnwrapped, seUnwrapped, depth + 1))
+			continue;
+		return false;
+	}
+	return true;
 }
 
 /**
@@ -336,9 +383,12 @@ private function assignArguments(index:TyperIndex, solver:TyInferenceSolver, act
 	if (!constrainTerms(index, candidate, actual, context(expected))) {
 		// Haxe 4.3.7 compares invariant type arguments with `type_eq`, which follows `Null`
 		// (tUnification.ml:518-523; type arguments at :1085-1095): an `Array<Null<Int>>` is an
-		// `Array<Int>`. Complete types bind nothing, so the exact binding may fall back to it.
+		// `Array<Int>`. Complete types bind nothing, so the exact binding may fall back to it,
+		// or to elementwise representation-preserving abstract header conversions.
 		final concrete = solver.preview(actual);
-		return !concrete.hasUnknownComponent() && !expected.hasUnknownComponent() && TyInferenceSolver.typeEqual(concrete, expected);
+		return !concrete.hasUnknownComponent()
+			&& !expected.hasUnknownComponent()
+			&& (TyInferenceSolver.typeEqual(concrete, expected) || nominalArgumentsPreserveStorage(index, expected, concrete));
 	}
 	for (structure in structures) {
 		// Compare the argument the variable received; a variable left open binds exactly.
@@ -346,6 +396,10 @@ private function assignArguments(index:TyperIndex, solver:TyInferenceSolver, act
 			case Known(type) if (type.isAnonymous()): TyInferenceSolver.fromType(type);
 			case term: term;
 		};
+		// Invariant type arguments reject Dynamic on the source side even when the destination
+		// element is an anonymous structure (`Array<Dynamic>` must not assign to `Array<{a:Int}>`).
+		if (TyAliasExpansion.revealNonNullable(candidate.preview(received)).isDynamic())
+			return false;
 		if (!value(index, candidate, received, structure.type, Output, proof))
 			return false;
 	}

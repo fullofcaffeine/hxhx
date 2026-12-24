@@ -8,7 +8,7 @@ import haxe.ds.StringMap;
 	binder substitution, graph validity, and rejection of conflicting inheritance.
  */
 function view(index:TyperIndex, actual:TyInferenceTerm, expected:TyType):Null<TyInferenceTerm> {
-	final target = expected.getNominalIdentity();
+	final target = TyAliasExpansion.revealNonNullable(expected).getNominalIdentity();
 	return switch (actual) {
 		case Nominal(identity, arguments) if (target != null && !identity.equals(target)):
 			final provider = index == null ? null : index.getByFullName(identity.getCanonicalName());
