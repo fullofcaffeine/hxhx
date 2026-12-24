@@ -120,26 +120,32 @@ private function analyze(scrutinee:TyType, patterns:Array<HxSwitchPattern>, ctx:
 				final field = resolveMember(name, true);
 				if (field == null) {
 					Unsupported("unresolved enum pattern " + name);
-				} else if (!field.getConstant().isEnumValue() && field.getConstant().hasResolvedValue()) {
-					switch (field.getConstant().getKind()) {
-						case NullValue: NullOnly;
-						case IntValue(value): constantMember(kind -> switch kind {
-								case IntValue(other): other == value;
-								case _: false;
-							});
-						case FloatValue(text): constantMember(kind -> switch kind {
-								case FloatValue(other): HxFloatPatternText.value(other) == HxFloatPatternText.value(text);
-								case _: false;
-							});
-						case StringValue(value): constantMember(kind -> switch kind {
-								case StringValue(other): other == value;
-								case _: false;
-							});
-						case BoolValue(value): constantMember(kind -> switch kind {
-								case BoolValue(other): other == value;
-								case _: false;
-							});
-						case Ordinary | Unresolved(_): Unsupported("unresolved enum pattern " + name);
+				} else if (!field.getConstant().isEnumValue()) {
+					if (field.getConstant().hasResolvedValue()) {
+						switch (field.getConstant().getKind()) {
+							case NullValue: NullOnly;
+							case IntValue(value): constantMember(kind -> switch kind {
+									case IntValue(other): other == value;
+									case _: false;
+								});
+							case FloatValue(text): constantMember(kind -> switch kind {
+									case FloatValue(other): HxFloatPatternText.value(other) == HxFloatPatternText.value(text);
+									case _: false;
+								});
+							case StringValue(value): constantMember(kind -> switch kind {
+									case StringValue(other): other == value;
+									case _: false;
+								});
+							case BoolValue(value): constantMember(kind -> switch kind {
+									case BoolValue(other): other == value;
+									case _: false;
+								});
+							case Ordinary | Unresolved(_): Unsupported("unresolved enum pattern " + name);
+						}
+					} else {
+						// Non-inline `static final` / `(default|null, never)` fields match at runtime
+						// and do not statically prove coverage of any enum-abstract member.
+						UnmatchedConstant;
 					}
 				} else {
 					Member(field);

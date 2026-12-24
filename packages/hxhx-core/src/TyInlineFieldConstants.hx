@@ -149,35 +149,46 @@ class TyInlineFieldConstants {
 			case EIdent(reference) | EEnumValue(reference):
 				resolve(reference);
 			case EUnop(op, Prefix, inner):
-				final innerKind = evaluate(inner).getKind();
-				switch (op) {
-					case Negate:
-						switch (innerKind) {
-							case IntValue(value): TyFieldConstant.inlineConstant(IntValue(-value));
-							case FloatValue(text): negateFloatText(text);
-							case _: ordinary();
-						}
-					case LogicalNot:
-						switch (innerKind) {
-							case BoolValue(value): TyFieldConstant.inlineConstant(BoolValue(!value));
-							case _: ordinary();
-						}
-					case BitwiseNot:
-						switch (innerKind) {
-							case IntValue(value): TyFieldConstant.inlineConstant(IntValue(~value));
-							case _: ordinary();
-						}
-					case Increment | Decrement:
-						ordinary();
-				}
+				final folded = foldUnary(op, evaluate(inner).getKind());
+				folded.match(Ordinary) ? ordinary() : TyFieldConstant.inlineConstant(folded);
 			case EBinop(op, left, right):
-				evaluateBinary(op, evaluate(left).getKind(), evaluate(right).getKind());
+				final folded = foldBinary(op, evaluate(left).getKind(), evaluate(right).getKind());
+				folded.match(Ordinary) ? ordinary() : TyFieldConstant.inlineConstant(folded);
 			case _:
 				ordinary();
 		};
 	}
 
-	function evaluateBinary(op:String, left:TyFieldConstantKind, right:TyFieldConstantKind):TyFieldConstant {
+	/** Shared pure prefix unary folding for compile-time constants (`static inline` and `enum abstract`). */
+	public static function foldUnary(op:HxUnaryOperator, inner:TyFieldConstantKind):TyFieldConstantKind {
+		return switch (op) {
+			case Negate:
+				switch (inner) {
+					case IntValue(value): IntValue(-value);
+					case FloatValue(text): negateFloatText(text).getKind();
+					case _: Ordinary;
+				}
+			case LogicalNot:
+				switch (inner) {
+					case BoolValue(value): BoolValue(!value);
+					case _: Ordinary;
+				}
+			case BitwiseNot:
+				switch (inner) {
+					case IntValue(value): IntValue(~value);
+					case _: Ordinary;
+				}
+			case Increment | Decrement:
+				Ordinary;
+		};
+	}
+
+	/** Shared pure binary folding for compile-time constants (`static inline` and `enum abstract`). */
+	public static function foldBinary(op:String, left:TyFieldConstantKind, right:TyFieldConstantKind):TyFieldConstantKind {
+		return evaluateBinary(op, left, right).getKind();
+	}
+
+	static function evaluateBinary(op:String, left:TyFieldConstantKind, right:TyFieldConstantKind):TyFieldConstant {
 		return switch (op) {
 			case "+":
 				switch ([left, right]) {

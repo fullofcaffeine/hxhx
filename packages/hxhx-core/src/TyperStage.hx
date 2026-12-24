@@ -2082,7 +2082,10 @@ class TyperStage {
 				final inferProtocol = expression -> scope.withProtocolSource(iterable, iterableType, () -> inferExprType(expression, scope, ctx, pos));
 				final bindingTypes = TySourceFor.bindingTypes(Value(name), iterable, iterableType, inferProtocol,
 					() -> scope.getInference()
-						.iteratorProtocolSource(iterable, source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values)));
+						.iteratorProtocolSource(iterable,
+							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values, iterableType, ctx.getIndex(), scope,
+								(probeScope, expr) -> inferExprType(expr, probeScope, ctx, pos))),
+					scope);
 				if (bindingTypes == null)
 					throw new TyperError(ctx.getFilePath(), pos,
 						TySourceFor.protocolDiagnostic(iterableType,
@@ -2100,7 +2103,10 @@ class TyperStage {
 				// Array statements use the same index and element contract as expression loops.
 				final bindingTypes = TySourceFor.bindingTypes(KeyValue(keyName, valueName), iterable, iterableType, inferProtocol,
 					() -> scope.getInference()
-						.iteratorProtocolSource(iterable, source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues)));
+						.iteratorProtocolSource(iterable,
+							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues, iterableType, ctx.getIndex(),
+								scope, (probeScope, expr) -> inferExprType(expr, probeScope, ctx, pos))),
+					scope);
 				if (bindingTypes == null)
 					throw new TyperError(ctx.getFilePath(), pos,
 						TySourceFor.protocolDiagnostic(iterableType,
@@ -6210,7 +6216,9 @@ class TyperStage {
 					scope: scope,
 					filePath: ctx.getFilePath(),
 					typeExpression: value -> inferExprType(value, scope, ctx, sourcePosition),
-					typeBody: value -> inferExprType(value, scope, ctx, sourcePosition)
+					typeBody: value -> inferExprType(value, scope, ctx, sourcePosition),
+					index: ctx.getIndex(),
+					probeExpression: (probeScope, value) -> inferExprType(value, probeScope, ctx, sourcePosition)
 				});
 				loop.iterableType.isNoNormalCompletion() ? TyType.noNormalCompletion() : TyType.fromHintText("Void");
 			case ESourceIf(condition, whenTrue, whenFalse, sourcePosition):
@@ -7362,6 +7370,8 @@ class TyperStage {
 					scope: scope,
 					filePath: ctx.getFilePath(),
 					position: pos,
+					index: ctx.getIndex(),
+					probeExpression: (probeScope, value) -> inferExprType(value, probeScope, ctx, pos),
 					typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 					accepts: acceptsArrayElement,
 					typeMapEntry: entry -> {

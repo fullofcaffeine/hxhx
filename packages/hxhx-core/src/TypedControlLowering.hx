@@ -116,7 +116,10 @@ class TypedControlLowering {
 
 	/** Lift group evaluation into its enclosing statement list, preserving local visibility. */
 	function statement(input:TypedStmt):Array<TypedStmt> {
-		if (input.getTag() == Switch && (input.getSwitchGuards().length != 0 || input.getSwitchExtractors().length != 0)) {
+		if (input.getTag() == Switch
+			&& (input.getSwitchGuards().length != 0
+				|| input.getSwitchExtractors().length != 0
+				|| TypedGuardedSwitch.hasRuntimeFieldPatterns(input.getSwitchPatterns()))) {
 			final branches = [
 				for (body in input.getStatements())
 					TypedStatementControl.region(statement(body), rootTarget, body.getPosition())
@@ -467,6 +470,7 @@ class TypedControlLowering {
 			completes = completes || branch.completes;
 		final rawGuards = expression.getSwitchGuards();
 		final rawExtractors = expression.getSwitchExtractors();
+		final hasRuntimeFields = TypedGuardedSwitch.hasRuntimeFieldPatterns(expression.getSwitchPatterns());
 		var result:Null<TypedExpr> = null;
 		if (needsValue && completes && !expression.getType().isVoid()) {
 			if (!coversInput)
@@ -474,7 +478,8 @@ class TypedControlLowering {
 					+ owner
 					+ (expression.getPosition() == null ? "" : " at " + expression.getPosition().toString());
 			final binding = temporary(expression.getType());
-			final initialResult = rawExtractors.length == 0 ? null : TypedGuardedSwitch.defaultSlotInitializer(expression.getType(), expression.getPosition());
+			final initialResult = rawExtractors.length == 0
+				&& !hasRuntimeFields ? null : TypedGuardedSwitch.defaultSlotInitializer(expression.getType(), expression.getPosition());
 			scrutinee.steps.push(declaration(binding, initialResult, expression.getPosition()));
 			result = TypedExpr.localRead(binding.getSourceName(), binding.getType(), expression.getPosition(), binding);
 			for (branch in branches)
@@ -494,7 +499,7 @@ class TypedControlLowering {
 				TypedExpr.controlRegion(branches[index].steps, branches[index].completes ? TyType.fromHintText("Void") : TyType.noNormalCompletion(),
 					bodies[index].getPosition())
 		];
-		if (rawGuards.length != 0 || rawExtractors.length != 0) {
+		if (rawGuards.length != 0 || rawExtractors.length != 0 || hasRuntimeFields) {
 			if (activeLoop != null && patternLoopTargets.indexOf(activeLoop) < 0)
 				patternLoopTargets.push(activeLoop);
 			final boolType = TyType.fromHintText("Bool");

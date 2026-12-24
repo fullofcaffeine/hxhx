@@ -181,12 +181,19 @@ private function selectConstantField(field:TyFieldInfo, owner:TyNominalInfo, nam
 			return new TypedNamedPattern(Constant(field));
 		throw new TyperError(context.getFilePath(), position, "Unrecognized pattern: " + name);
 	}
+	final resolvedType = if (!field.getType().isUnknown()) {
+		field.getType();
+	} else if (context.getIndex() != null) {
+		context.getIndex().getFieldInitializerTypes().result(field);
+	} else {
+		field.getType();
+	};
 	if (field.getIsFinal())
-		throw new TyperError(context.getFilePath(), position, "Non-inline static final field cannot be used as a switch pattern yet: " + name);
+		return new TypedNamedPattern(Constant(field), null, resolvedType);
 	final getMode = field.getPropertyGet();
 	final directReadNeverWrite = field.getPropertySet() == "never" && (getMode == "" || getMode == "default" || getMode == "null");
 	if (directReadNeverWrite)
-		throw new TyperError(context.getFilePath(), position, "Non-inline read-only static field cannot be used as a switch pattern yet: " + name);
+		return new TypedNamedPattern(Constant(field), null, resolvedType);
 	throw new TyperError(context.getFilePath(), position, "Only inline or read-only (default, never) fields can be used as a pattern");
 }
 

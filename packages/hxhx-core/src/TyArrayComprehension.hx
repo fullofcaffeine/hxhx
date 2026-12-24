@@ -18,7 +18,9 @@ function infer(input:{
 	typeExpression:(HxExpr, Null<TyType>) -> TyType,
 	accepts:(TyType, TyType) -> Bool,
 	typeMapEntry:HxExpr->TyType,
-	resolveArray:TyType->TyType
+	resolveArray:TyType->TyType,
+	?index:TyperIndex,
+	?probeExpression:(TyFunctionEnv, HxExpr) -> TyType
 }):Null<TyType> {
 	if (input.values.length != 1 || !input.values[0].match(ESourceFor(_, _, _, _)))
 		return null;
@@ -37,7 +39,9 @@ function infer(input:{
 					scope: input.scope,
 					filePath: input.filePath,
 					typeExpression: value -> input.typeExpression(value, null),
-					typeBody: yieldedType
+					typeBody: yieldedType,
+					index: input.index,
+					probeExpression: input.probeExpression
 				}).bodyType;
 			case ESourceIf(condition, yes, no, position):
 				input.typeExpression(condition, TyType.fromHintText("Bool"));

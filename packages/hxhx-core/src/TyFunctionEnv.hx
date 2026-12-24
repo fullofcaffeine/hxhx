@@ -90,53 +90,71 @@ class TyFunctionEnv {
 	public function markSpeculative():Void
 		speculative = true;
 
-	var protocolSource:Null<{
+	final protocolSources:Array<{
 		final source:HxExpr;
 		final fingerprint:String;
 		final type:TyType;
 		final typed:Null<TypedExpr>;
-	}>;
+	}> = [];
 
 	/**
-		Protocol queries refer to an iterable that this traversal already checked.
-		Do not visit its nested declarations again. The reference exists only during
-		the supplied query and typed replay reuses the exact original expression.
+		Protocol queries refer to an iterable (or compiler-owned protocol placeholder) that this
+		traversal already checked. Do not visit its nested declarations again. Entries stack so
+		indexed loop queries can bind both the saved receiver and index placeholder simultaneously.
 	 */
 	public function withProtocolSource<T>(source:HxExpr, type:TyType, action:() -> T, ?typed:TypedExpr):T {
 		if (typed != null && typed.getType().getSemanticKey() != type.getSemanticKey())
 			throw "protocol source reference changed its checked type";
-		final previous = protocolSource;
-		protocolSource = {
+		protocolSources.push({
 			source: source,
 			fingerprint: TypedBodyFingerprint.exactExpression(source),
 			type: type,
 			typed: typed
-		};
+		});
 		try {
 			final result = action();
-			protocolSource = previous;
+			protocolSources.pop();
 			return result;
-		} catch (error:Dynamic) {
-			// Exception cleanup preserves the original payload and restores the
-			// query-only reference even when typing reports a diagnostic.
-			protocolSource = previous;
+		} catch (error:TyperError) {
+			protocolSources.pop();
+			throw error;
+		} catch (error:String) {
+			protocolSources.pop();
+			throw error;
+		} catch (error:haxe.Exception) {
+			protocolSources.pop();
 			throw error;
 		}
 	}
 
-	function matchesProtocolSource(source:HxExpr):Bool {
-		if (protocolSource == null || protocolSource.source != source)
-			return false;
-		if (protocolSource.fingerprint != TypedBodyFingerprint.exactExpression(source))
-			throw "protocol source changed during its checked query";
-		return true;
+	function findProtocolSource(source:HxExpr):Null<{
+		final source:HxExpr;
+		final fingerprint:String;
+		final type:TyType;
+		final typed:Null<TypedExpr>;
+	}> {
+		var index = protocolSources.length - 1;
+		while (index >= 0) {
+			final entry = protocolSources[index];
+			if (entry.source == source) {
+				if (entry.fingerprint != TypedBodyFingerprint.exactExpression(source))
+					throw "protocol source changed during its checked query";
+				return entry;
+			}
+			index--;
+		}
+		return null;
 	}
 
-	public function protocolSourceType(source:HxExpr):Null<TyType>
-		return matchesProtocolSource(source) ? protocolSource.type : null;
+	public function protocolSourceType(source:HxExpr):Null<TyType> {
+		final entry = findProtocolSource(source);
+		return entry == null ? null : entry.type;
+	}
 
-	public function protocolSourceExpression(source:HxExpr):Null<TypedExpr>
-		return matchesProtocolSource(source) ? protocolSource.typed : null;
+	public function protocolSourceExpression(source:HxExpr):Null<TypedExpr> {
+		final entry = findProtocolSource(source);
+		return entry == null ? null : entry.typed;
+	}
 
 	var retainedBody:Null<{
 		final declaration:HxFunctionDecl;
@@ -588,7 +606,8 @@ class TyFunctionEnv {
 			new TyFunctionInference(ownerIdentity), typeParameters, settledOpenFunctionReturn);
 		standalone.untypedContext = untypedContext;
 		standalone.speculative = true;
-		standalone.protocolSource = protocolSource;
+		for (entry in protocolSources)
+			standalone.protocolSources.push(entry);
 		standalone.retainedBody = retainedBody;
 		for (symbol in enclosingSymbols)
 			standalone.enclosingSymbols.push(copySymbol(symbol));
@@ -622,19 +641,22 @@ class TyFunctionEnv {
 		final savedScopes = scopes.map(scope -> scope.copy());
 		final savedCursor = replayCursor;
 		final savedUntyped = untypedContext;
-		final savedProtocol = protocolSource;
+		final savedProtocol = protocolSources.copy();
 		final savedBody = retainedBody;
 		final controlUnchanged = controlScope == null ? () -> true : controlScope.unchangedForIndexedSelection();
 		return function() {
 			if (replayCursor != savedCursor
 				|| untypedContext != savedUntyped
-				|| protocolSource != savedProtocol
+				|| protocolSources.length != savedProtocol.length
 				|| retainedBody != savedBody
 				|| locals.length != savedLocals.length
 				|| enclosingSymbols.length != savedEnclosing.length
 				|| scopes.length != savedScopes.length
 				|| !controlUnchanged())
 				return false;
+			for (index in 0...protocolSources.length)
+				if (protocolSources[index] != savedProtocol[index])
+					return false;
 			for (index in 0...symbols.length)
 				if (symbols[index].getType() != types[index])
 					return false;
@@ -680,7 +702,8 @@ class TyFunctionEnv {
 			controlScope == null ? null : controlScope.copyForInference(), selectedInference, typeParameters, settledOpenFunctionReturn);
 		copied.untypedContext = untypedContext;
 		copied.speculative = true;
-		copied.protocolSource = protocolSource;
+		for (entry in protocolSources)
+			copied.protocolSources.push(entry);
 		copied.retainedBody = retainedBody;
 		for (symbol in enclosingSymbols)
 			copied.enclosingSymbols.push(copySymbol(symbol));

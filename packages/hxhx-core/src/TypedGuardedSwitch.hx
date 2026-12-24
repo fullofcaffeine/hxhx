@@ -66,9 +66,46 @@ private typedef PeeledOrStage = {
 	final patternBindings:Array<TyLocalBinding>;
 }
 
+private typedef PeeledRuntimeFieldStage = {
+	final slot:TyLocalBinding;
+	final field:TyFieldInfo;
+	final resolvedFieldType:Null<TyType>;
+}
+
 private enum PeeledStage {
 	ExtractorStage(stage:PeeledExtractorStage);
 	OrExtractorStage(stage:PeeledOrStage);
+	RuntimeFieldStage(stage:PeeledRuntimeFieldStage);
+}
+
+/** Whether any named pattern selection refers to a non-inline runtime static field (`static final` / `(default|null, never)`). */
+function hasRuntimeFieldPatterns(facts:Null<TypedSwitchPatterns>):Bool {
+	if (facts == null)
+		return false;
+	for (selection in facts.getSelections())
+		if (isRuntimeFieldSelection(selection))
+			return true;
+	return false;
+}
+
+private function isRuntimeFieldSelection(selection:Null<TypedNamedPattern>):Bool {
+	if (selection == null)
+		return false;
+	return switch selection.getKind() {
+		case Constant(field): !field.getConstant().isEnumValue() && !field.getConstant().hasResolvedValue();
+		case Constructor(_, _, _, _): false;
+	};
+}
+
+private function hasRuntimeFieldInPatterns(patterns:Array<HxSwitchPattern>, sCursor:Null<Cursor<Null<TypedNamedPattern>>>):Bool {
+	if (sCursor == null || patterns == null || patterns.length == 0)
+		return false;
+	final count = TypedSwitchPatterns.named(patterns).length;
+	final end = sCursor.index + count;
+	for (index in sCursor.index...(end < sCursor.items.length ? end : sCursor.items.length))
+		if (isRuntimeFieldSelection(sCursor.items[index]))
+			return true;
+	return false;
 }
 
 private typedef PeeledPattern = {
@@ -105,7 +142,7 @@ function lower(request:GuardedSwitchInput):Array<TypedExpr> {
 	final facts = source.getSwitchPatterns();
 	final selections = facts == null ? [] : facts.getSelections();
 	final derivedPatterns = [for (pattern in patterns) TypedSwitchGuards.pattern(pattern)];
-	if (request.extractors.length == 0) {
+	if (request.extractors.length == 0 && !hasRuntimeFieldPatterns(facts)) {
 		final bodies = [
 			for (index in 0...patterns.length)
 				TypedExpr.controlRegion(guardContinuation(request.guards[index], request.bodies[index], selected, position), voidType, position)
@@ -368,7 +405,7 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 					innerExtractors: innerSlice.extractors
 				}));
 				PBind(slot.getSourceName());
-			case POr(children) if (TypedSwitchExtractors.has(children)):
+			case POr(children) if (TypedSwitchExtractors.has(children) || hasRuntimeFieldInPatterns(children, sCursor)):
 				final alternatives = new Array<PeeledOrAlternative>();
 				var detectedType = columnType;
 				for (child in children) {
@@ -429,11 +466,27 @@ private function peelPattern(pattern:HxSwitchPattern, rootPath:String, rootType:
 				];
 				PEnumExtract(name, rewritten, provenance);
 			case PEnumValue(_):
-				if (sCursor != null) {
+				final selected = if (sCursor == null) null else {
 					final sIdx = sCursor.index;
 					sCursor.index = sIdx + 1;
-					outerSelections.push(sCursor.items[sIdx]);
+					sCursor.items[sIdx];
+				};
+				if (selected != null) {
+					switch selected.getKind() {
+						case Constant(field) if (!field.getConstant().isEnumValue() && !field.getConstant().hasResolvedValue()):
+							final resolvedFieldType = selected.getResolvedFieldType();
+							final fallbackType = resolvedFieldType != null
+								&& !resolvedFieldType.isUnknown() ? resolvedFieldType : field.getType();
+							final slotType = columnType != null && !columnType.isUnknown() ? columnType : effectiveType(fallbackType);
+							final slot = freshPatternTemporary("__field_pat", effectiveType(slotType));
+							outerBindings.push(slot);
+							targetStages.push(RuntimeFieldStage({slot: slot, field: field, resolvedFieldType: resolvedFieldType}));
+							return PBind(slot.getSourceName());
+						case _:
+					}
 				}
+				if (sCursor != null)
+					outerSelections.push(selected);
 				node;
 			case PArray(items):
 				final itemType = arrayItemType(columnType);
@@ -507,6 +560,7 @@ private function countCacheKeysInStages(stages:Array<PeeledStage>, counts:String
 							selections: alt.selections,
 							extractors: alt.extractors
 						}, counts, types);
+			case RuntimeFieldStage(_):
 		}
 }
 
@@ -696,6 +750,21 @@ private function buildStages(stages:Array<PeeledStage>, index:Int, continuation:
 			steps.push(TypedExpr.controlBranch(orMatchedRead, TypedExpr.controlRegion(matchedBody, voidType, position), null, voidType, position));
 			steps.push(TypedExpr.controlBranch(selected, TypedExpr.controlRegion([], voidType, position), null, voidType, position));
 			steps;
+
+		case RuntimeFieldStage(stage):
+			final slotRead = TypedExpr.localRead(stage.slot.getSourceName(), stage.slot.getType(), position, stage.slot);
+			final fieldType = if (stage.resolvedFieldType != null && !stage.resolvedFieldType.isUnknown()) {
+				stage.resolvedFieldType;
+			} else if (!stage.field.getType().isUnknown()) {
+				stage.field.getType();
+			} else {
+				stage.slot.getType();
+			};
+			final fieldRead = TypedExpr.nameRead(stage.field.getName(), fieldType, position, stage.field, true);
+			final matchCond = TypedExpr.binary("==", slotRead, fieldRead, boolType, position);
+			[
+				TypedExpr.controlBranch(matchCond, TypedExpr.controlRegion(nextSteps, voidType, position), null, voidType, position)
+			];
 	};
 }
 

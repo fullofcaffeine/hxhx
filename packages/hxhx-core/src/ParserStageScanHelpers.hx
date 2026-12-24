@@ -2202,8 +2202,11 @@ class ParserStageScanHelpers {
 						final typeHint = scanFieldTypeHint(source, ft.nextPos);
 						final initSpan = scanFieldInitializerSpan(source, ft.nextPos);
 						final initRange = rangeForSpan(initSpan.start, initSpan.end);
+						final fieldMetadata = pendingMetadata.copy();
+						if (sawInline)
+							fieldMetadata.push("inline");
 						fields.push(new HxFieldDecl(name, fieldVis, wantStatic, typeHint,
-							parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile, initSpan.start, outQuoteSpans), pendingMetadata.copy(),
+							parseModuleStaticInitExpr(initSpan.text, initRange, effectiveFile, initSpan.start, outQuoteSpans), fieldMetadata,
 							posFromIndex(source, declarationStart), posFromIndex(source, scanFieldDeclarationEnd(source, ft.nextPos)), t.text == "final",
 							accessors.getter, accessors.setter, initSpan.text));
 					}
