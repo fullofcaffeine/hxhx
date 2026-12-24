@@ -3430,9 +3430,12 @@ class TyperStage {
 		final arityMatches = new Array<TyFunSig>();
 		final selectedGroups = new Array<TyDeclarationInfo>();
 		var bestScore = -1;
-		final bestMatches = new Array<TyFunSig>();
-		var bestArguments = argTypes;
-		var bestOrder:Null<TyMethodArgumentOrder> = null;
+		final bestMatches = new Array<{
+			final candidate:TyFunSig;
+			final applied:TyFunSig;
+			final contextual:Array<TyType>;
+			final order:TyMethodArgumentOrder;
+		}>();
 		var rejectedReceiverConstraint = false;
 		var rejectedArgumentTypes = false;
 		var rejectedMethodConstraint:Null<String> = null;
@@ -3523,22 +3526,130 @@ class TyperStage {
 				arityMatches.push(candidate);
 				if (score > bestScore) {
 					bestScore = score;
-					bestArguments = contextual;
-					bestOrder = order;
 					bestMatches.resize(0);
-					bestMatches.push(candidate);
+					bestMatches.push({
+						candidate: candidate,
+						applied: applied,
+						contextual: contextual,
+						order: order
+					});
 				} else if (score == bestScore) {
-					bestMatches.push(candidate);
+					bestMatches.push({
+						candidate: candidate,
+						applied: applied,
+						contextual: contextual,
+						order: order
+					});
 				}
 			}
 		}
-		if (bestMatches.length == 1 && bestScore > 0) {
-			final selected = bestMatches[0];
-			return select(selected, bestArguments, bestOrder);
+		var brokeOverloadTie = false;
+		var winners = bestMatches;
+		if (winners.length > 1) {
+			// Haxe 4.3.7 overload tie-breaker 1: fewer omitted optional slots win, and among
+			// remaining ties fewer declared optional parameters win (`(Int, Int)` over `(Int, ?Int)`).
+			var minOmitted = -1;
+			final omittedCounts = [
+				for (entry in winners) {
+					var count = 0;
+					for (slot in entry.order.getSlots())
+						if (slot.match(Omitted))
+							count++;
+					if (minOmitted < 0 || count < minOmitted) minOmitted = count;
+					count;
+				}
+			];
+			final byOmitted = [
+				for (index in 0...winners.length)
+					if (omittedCounts[index] == minOmitted) winners[index]
+			];
+			if (byOmitted.length < winners.length) {
+				brokeOverloadTie = true;
+				winners = byOmitted;
+			}
 		}
-		if (bestMatches.length == 1 && arityMatches.length == 1) {
-			final selected = bestMatches[0];
-			return select(selected, bestArguments, bestOrder);
+		if (winners.length > 1) {
+			var minDeclaredOptional = -1;
+			final declaredOptionalCounts = [
+				for (entry in winners) {
+					var count = 0;
+					for (isOpt in entry.applied.getArgOptional())
+						if (isOpt)
+							count++;
+					if (minDeclaredOptional < 0 || count < minDeclaredOptional) minDeclaredOptional = count;
+					count;
+				}
+			];
+			final byDeclaredOptional = [
+				for (index in 0...winners.length)
+					if (declaredOptionalCounts[index] == minDeclaredOptional) winners[index]
+			];
+			if (byDeclaredOptional.length < winners.length) {
+				brokeOverloadTie = true;
+				winners = byDeclaredOptional;
+			}
+		}
+		if (winners.length > 1) {
+			// Haxe 4.3.7 overload tie-breaker 2: per-argument Pareto dominance on the Dynamic ->
+			// non-nullable basic/coreType unboxing penalty. Reference types (String, classes, etc.)
+			// and Null<T> both have penalty 0, so only strictly dominated candidates are eliminated.
+			final penalties = [
+				for (entry in winners) {
+					final perArg = [for (_ in 0...args.length) 0];
+					final slots = entry.order.getSlots();
+					for (slotIndex in 0...slots.length) {
+						final param = TyCallableSignature.argumentParameter(entry.applied, slotIndex);
+						if (param == null)
+							continue;
+						switch slots[slotIndex] {
+							case Supplied(sourceIndex)
+								if (sourceIndex < entry.contextual.length
+									&& entry.contextual[sourceIndex].isDynamic()
+									&& isNonNullDynamicUnboxedParam(param.type, ctx.getIndex())):
+								perArg[sourceIndex] = 1;
+							case RestElements(sources):
+								if (isNonNullDynamicUnboxedParam(param.type, ctx.getIndex()))
+									for (sourceIndex in sources)
+										if (sourceIndex < entry.contextual.length && entry.contextual[sourceIndex].isDynamic())
+											perArg[sourceIndex] = 1;
+							case _:
+						}
+					}
+					perArg;
+				}
+			];
+			final nonDominated = [
+				for (i in 0...winners.length) {
+					var dominated = false;
+					for (j in 0...winners.length) {
+						if (i == j)
+							continue;
+						var allLeq = true;
+						var anyLt = false;
+						for (k in 0...args.length) {
+							if (penalties[j][k] > penalties[i][k]) {
+								allLeq = false;
+								break;
+							}
+							if (penalties[j][k] < penalties[i][k])
+								anyLt = true;
+						}
+						if (allLeq && anyLt) {
+							dominated = true;
+							break;
+						}
+					}
+					if (!dominated) winners[i];
+				}
+			];
+			if (nonDominated.length < winners.length) {
+				brokeOverloadTie = true;
+				winners = nonDominated;
+			}
+		}
+		if (winners.length == 1 && (bestScore > 0 || arityMatches.length == 1 || brokeOverloadTie)) {
+			final selected = winners[0];
+			return select(selected.candidate, selected.contextual, selected.order);
 		}
 		if (arityMatches.length > 1) {
 			final range = callRange(ctx.getFilePath(), pos);
@@ -3554,9 +3665,9 @@ class TyperStage {
 				lines.push(renderOverloadCandidate(ctx.getFilePath(), candidate));
 			throw new TyperError(ctx.getFilePath(), pos, RAW_DIAGNOSTIC_PREFIX + lines.join("\n"));
 		}
-		if (arityMatches.length == 1) {
-			final selected = arityMatches[0];
-			return select(selected, bestArguments, bestOrder);
+		if (arityMatches.length == 1 && bestMatches.length > 0) {
+			final selected = bestMatches[0];
+			return select(selected.candidate, selected.contextual, selected.order);
 		}
 
 		if (probe)
@@ -4439,9 +4550,32 @@ class TyperStage {
 		return TyCallableSignature.fromDeclaration(declaration, ctx.getIndex().getMethodBodyResults().signature(declaration)).getFunctionType();
 	}
 
+	/**
+		Whether passing a `Dynamic` argument to `type` incurs Haxe 4.3.7's unboxing penalty in
+		overload resolution (non-nullable basic value types and non-`Any` `@:coreType` abstracts).
+	**/
+	static function isNonNullDynamicUnboxedParam(type:TyType, index:Null<TyperIndex>):Bool {
+		if (type == null || type.isNullable() || type.isDynamic() || type.isUnknown())
+			return false;
+		final revealed = TyAliasExpansion.reveal(type);
+		if (revealed.isNullable() || revealed.isDynamic() || revealed.isUnknown())
+			return false;
+		if (revealed.isPrimitive() && revealed.getSemanticKey() != "primitive:String")
+			return true;
+		final identity = revealed.getNominalIdentity();
+		if (identity != null && index != null) {
+			final info = index.getAbstractByFullName(identity.getCanonicalName());
+			if (info != null && info.isCoreType() && identity.getCanonicalName() != "Any")
+				return true;
+		}
+		return false;
+	}
+
 	/** Select exact instance methods; bare reads require a lexical instance rather than a static context. */
 	static function resolveInstanceMethodValue(expression:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, position:HxPos):Null<TyDeclarationInfo> {
 		return switch (expression) {
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+				resolveInstanceMethodValue(inner, scope, ctx, position);
 			case EIdent(name) | EEnumValue(name):
 				final owner = scope.isStaticContext()
 					|| scope.resolveSymbol(name) != null
@@ -4867,11 +5001,40 @@ class TyperStage {
 		if (result.isFunction()) {
 			final staticMethod = resolveStaticMethodValue(expr, scope, ctx);
 			final method = staticMethod == null ? resolveInstanceMethodValue(expr, scope, ctx, pos) : staticMethod;
-			if (method != null && method.getTypeParameterIds().length > 0) {
-				result = scope.getInference().captureMethod(expr, result, method.getTypeParameterIds(), method.getSignature());
-				if (expectedResult != null && !scope.getInference().constrain([expr], [expectedResult], scope, ctx.getIndex()))
-					throw new TyperError(ctx.getFilePath(), pos, "generic callback conflicts with its expected type");
-				result = scope.getInference().expressionType(expr, result, scope);
+			if (method != null) {
+				var unwrappedExpr = expr;
+				while (true)
+					switch unwrappedExpr {
+						case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+							unwrappedExpr = inner;
+						case _:
+							break;
+					}
+				final receiverExpr = staticMethod != null ? null : switch unwrappedExpr {
+					case EField(receiver, _): receiver;
+					case _: null;
+				};
+				final receiverOwner = receiverExpr == null
+					|| ctx.getIndex() == null ? null : ctx.getIndex().getByFullName(method.getOwner().getCanonicalName());
+				final capturedReceiver = receiverExpr != null
+					&& receiverOwner != null
+					&& (result.hasUnknownComponent() || method.getTypeParameterIds().length > 0)
+					&& scope.getInference()
+						.sourceTerm(receiverExpr, scope) != null ? scope.getInference()
+						.captureReceiverMethod(unwrappedExpr, receiverExpr, receiverOwner, method, scope, ctx.getIndex()) : null;
+				if (capturedReceiver != null) {
+					result = capturedReceiver;
+					if (expectedResult != null
+						&& !scope.getInference().constrain([unwrappedExpr], [expectedResult], scope, ctx.getIndex()))
+						throw new TyperError(ctx.getFilePath(), pos, "callback conflicts with its expected type");
+					result = scope.getInference().expressionType(unwrappedExpr, result, scope);
+				} else if (method.getTypeParameterIds().length > 0) {
+					result = scope.getInference().captureMethod(unwrappedExpr, result, method.getTypeParameterIds(), method.getSignature());
+					if (expectedResult != null
+						&& !scope.getInference().constrain([unwrappedExpr], [expectedResult], scope, ctx.getIndex()))
+						throw new TyperError(ctx.getFilePath(), pos, "generic callback conflicts with its expected type");
+					result = scope.getInference().expressionType(unwrappedExpr, result, scope);
+				}
 			}
 		}
 		// A local or alias keeps its initializer's inference term. Written return

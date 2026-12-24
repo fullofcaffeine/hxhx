@@ -16,10 +16,18 @@ final class TyConstructibleBound {
 		if (identity == null || identity.getCanonicalName() != "haxe.Constraints.Constructible" || target.getTypeArguments().length != 1)
 			return null;
 		final expected = target.getTypeArguments()[0];
-		if (actual.getTypeParameterIdentity() != null || actual.getNominalIdentity() == null)
+		if (actual.getTypeParameterIdentity() != null
+			|| (actual.getNominalIdentity() == null && actual.getSemanticKey() != "primitive:String"))
 			return false;
 		final path = TypedConstructorPath.select(index, actual);
-		if (path == null || !Std.isOfType(path.getOwner(), TyClassInfo))
+		if (path == null) {
+			// `String` literals produce `primitive:String` even before `String.hx` is loaded into
+			// the index; Haxe 4.3.7's core `String` always exposes `new(string:String):Void`.
+			if (actual.getSemanticKey() == "primitive:String" && index.getByFullName("String") == null)
+				return fits(expected, TyType.functionType([TyType.fromHintText("String")], TyType.fromHintText("Void")));
+			return false;
+		}
+		if (!Std.isOfType(path.getOwner(), TyClassInfo))
 			return false;
 		final owner = path.getOwner();
 		final ownerType = path.getOwnerType();

@@ -59,6 +59,27 @@ class TyTypeDeclarationCatalog {
 		return null;
 	}
 
+	function packagedModuleMember(modulePath:String, packagePath:String, raw:String, currentModule:String):Null<TyTypeDeclaration> {
+		if (packagePath == null || packagePath.length == 0 || !StringTools.startsWith(raw, packagePath + "."))
+			return null;
+		final memberName = raw.substr(packagePath.length + 1);
+		return memberName.indexOf(".") >= 0 ? null : moduleMember(modulePath, memberName, currentModule);
+	}
+
+	function importedModulePackageMember(importedPath:String, raw:String, currentModule:String):Null<TyTypeDeclaration> {
+		// For a direct subtype import (`import demo.ModA.Secondary;`), only that imported subtype
+		// is exposed under its package path (`demo.Secondary`), never unimported sibling types.
+		final direct = get(importedPath);
+		final targetModule = direct != null ? direct.getModulePath() : importedPath;
+		final dot = targetModule.lastIndexOf(".");
+		if (dot <= 0)
+			return null;
+		final packagePrefix = targetModule.substr(0, dot);
+		if (direct != null && direct.getCanonicalName() != targetModule)
+			return visible(direct, currentModule) && raw == packagePrefix + "." + direct.getShortName() ? direct : null;
+		return packagedModuleMember(targetModule, packagePrefix, raw, currentModule);
+	}
+
 	/**
 		The optional loader discovers headers at each scope before selecting a lower
 		priority declaration. It must not publish signatures or type method bodies.
@@ -78,12 +99,9 @@ class TyTypeDeclarationCatalog {
 			final selected = get(rootPath);
 			return visible(selected, context.modulePath) ? selected : null;
 		}
-		if (raw.indexOf(".") >= 0) {
-			load(raw);
-			final exact = get(raw);
-			if (visible(exact, context.modulePath))
-				return exact;
-		}
+		final localPackaged = packagedModuleMember(context.modulePath, context.packagePath, raw, context.modulePath);
+		if (localPackaged != null)
+			return localPackaged;
 		final local = moduleMember(context.modulePath, raw, context.modulePath);
 		if (local != null)
 			return local;
@@ -102,6 +120,9 @@ class TyTypeDeclarationCatalog {
 						final secondary = moduleMember(importedPath, raw, context.modulePath);
 						if (secondary != null)
 							return secondary;
+						final packaged = importedModulePackageMember(importedPath, raw, context.modulePath);
+						if (packaged != null)
+							return packaged;
 					}
 				case ImportAll:
 					// A type wildcard exposes static members, not sibling types.
@@ -122,7 +143,16 @@ class TyTypeDeclarationCatalog {
 					final sibling = moduleMember(importedPath, raw, context.modulePath);
 					if (sibling != null)
 						return sibling;
+					final packaged = importedModulePackageMember(importedPath, raw, context.modulePath);
+					if (packaged != null)
+						return packaged;
 			}
+		}
+		if (raw.indexOf(".") >= 0) {
+			load(raw);
+			final exact = get(raw);
+			if (visible(exact, context.modulePath))
+				return exact;
 		}
 		if (raw.indexOf(".") < 0) {
 			load("StdTypes");

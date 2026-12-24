@@ -23,6 +23,11 @@ class TypedConstructorPath {
 		if (index == null || constructed == null)
 			return null;
 		var selected = constructed;
+		if (selected.getNominalIdentity() == null && selected.getSemanticKey() == "primitive:String") {
+			final stringOwner = index.getByFullName("String");
+			if (stringOwner != null && Std.isOfType(stringOwner, TyClassInfo))
+				selected = TyType.nominal(stringOwner.getIdentity(), []);
+		}
 		final visited = new haxe.ds.StringMap<Bool>();
 		final forwarded = new Array<TyType>();
 		while (selected.getNominalIdentity() != null) {

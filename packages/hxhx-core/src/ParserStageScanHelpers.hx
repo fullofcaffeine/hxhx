@@ -178,7 +178,8 @@ class ParserStageScanHelpers {
 			if (header.bodyStart < 0)
 				continue;
 
-			final scanned = scanClassBodyForStatics(source, header.bodyStart);
+			final scanned = scanClassBodyForStatics(source, header.bodyStart, false, null, null, null,
+				classExtern ? HxVisibility.Public : HxVisibility.Private);
 			i = scanned.nextPos;
 
 			final metadata = classMetadata.concat(typeParamsMetadata(header.typeParams));
@@ -1599,11 +1600,12 @@ class ParserStageScanHelpers {
 		later compiler phases decide whether their behavior is supported.
 	**/
 	public static function scanClassBodyForStatics(source:String, start:Int, authoredSyntax:Bool = false, ?filePath:String, ?originalSource:String,
-			?outQuoteSpans:Array<Int>):{
+			?outQuoteSpans:Array<Int>, ?defaultVisibility:HxVisibility):{
 		nextPos:Int,
 		fields:Array<HxFieldDecl>,
 		functions:Array<HxFunctionDecl>
 	} {
+		final defaultVis = defaultVisibility == null ? HxVisibility.Private : defaultVisibility;
 		final fields = new Array<HxFieldDecl>();
 		final functions = new Array<HxFunctionDecl>();
 		final effectiveFile = filePath == null || filePath.length == 0 ? "?" : filePath;
@@ -1632,7 +1634,7 @@ class ParserStageScanHelpers {
 		var sawOverload = false;
 		var sawDynamic = false;
 		var pendingMetadata = new Array<String>();
-		var vis:HxVisibility = HxVisibility.Private;
+		var vis:HxVisibility = defaultVis;
 		var declarationStart = -1;
 
 		function noteDeclarationStart(index:Int):Void {
@@ -2053,7 +2055,7 @@ class ParserStageScanHelpers {
 					sawDynamic = false;
 					pendingMetadata = [];
 					declarationStart = -1;
-					vis = HxVisibility.Private;
+					vis = defaultVis;
 					if (depth <= 0)
 						break;
 				case "function":
@@ -2229,7 +2231,7 @@ class ParserStageScanHelpers {
 					sawDynamic = false;
 					pendingMetadata = [];
 					declarationStart = -1;
-					vis = HxVisibility.Private;
+					vis = defaultVis;
 				case _:
 			}
 		}
