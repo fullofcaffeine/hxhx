@@ -28,7 +28,9 @@ class OcamlNativeSurfaceScan {
 	final getCapture:Void->NativeSurfaceCapture;
 	final allowReuse:Bool;
 	final completedClasses:Map<String, Int> = [];
+	final completedModules:Map<String, Int> = [];
 	final completedBodies:Map<String, Int> = [];
+	var methodParameters:Null<Array<TypeParameter>> = null;
 	var query:Null<OcamlNativeSurfaceQuery>;
 	var expressionBarrier = false;
 
@@ -42,17 +44,30 @@ class OcamlNativeSurfaceScan {
 		this.allowReuse = allowReuse;
 	}
 
+	/** Sets the enclosing field's already-observed formal parameters for subsequent expressions. */
+	public function setMethodParameters(parameters:Null<Array<TypeParameter>>):Void {
+		methodParameters = (parameters != null && parameters.length > 0) ? parameters : null;
+		final current = query;
+		if (current != null)
+			current.setMethodParameters(methodParameters);
+	}
+
 	/** Discards completed results before any caller-supplied callback can perform type work. */
 	public function invalidate():Void {
 		completedClasses.clear();
+		completedModules.clear();
 		completedBodies.clear();
 		expressionBarrier = true;
 	}
 
 	function getQuery():OcamlNativeSurfaceQuery {
-		if (query == null)
-			query = new OcamlNativeSurfaceQuery(getCapture(), invalidate);
-		return query;
+		var current = query;
+		if (current == null) {
+			current = new OcamlNativeSurfaceQuery(getCapture(), invalidate);
+			current.setMethodParameters(methodParameters);
+			query = current;
+		}
+		return current;
 	}
 
 	/** Queries the result type and the same expression-owned types as the ordered validator. */
@@ -61,7 +76,8 @@ class OcamlNativeSurfaceScan {
 			return 0;
 		expressionBarrier = false;
 		final current = getQuery();
-		var key:Null<String> = null;
+		var classKey:Null<String> = null;
+		var moduleKey:Null<String> = null;
 		if (allowReuse) {
 			switch expression.expr {
 				case TTypeExpr(TClassDecl(_)):
@@ -69,13 +85,23 @@ class OcamlNativeSurfaceScan {
 					if (identity == null) {
 						invalidate();
 					} else {
-						key = identity + ":" + DEPTH + ":" + requested;
-						final previous = completedClasses.get(key);
+						classKey = identity + ":" + DEPTH + ":" + requested;
+						final previous = completedClasses.get(classKey);
 						if (previous != null) {
 							classHits++;
 							return previous;
 						}
 						classQueries++;
+					}
+				case TTypeExpr(TEnumDecl(_)) | TTypeExpr(TAbstract(_)):
+					final identity = current.capturedModuleIdentity(expression);
+					if (identity == null) {
+						invalidate();
+					} else {
+						moduleKey = identity + ":" + DEPTH + ":" + requested;
+						final previous = completedModules.get(moduleKey);
+						if (previous != null)
+							return previous;
 					}
 				case _:
 			}
@@ -85,12 +111,12 @@ class OcamlNativeSurfaceScan {
 		final remaining = requested & ~found;
 		if (remaining != 0) {
 			found |= switch expression.expr {
-				case TTypeExpr(moduleType): current.findModule(moduleType) & remaining;
-				case TVar(variable, _): findType(current, variable.t, remaining);
+				case TTypeExpr(moduleType): current.findBodyModule(moduleType, allowReuse && !expressionBarrier) & remaining;
+				case TVar(variable, _): findExpressionOwnedType(current, variable.t, remaining);
 				case TFunction(fn):
 					var arguments = 0;
 					for (argument in fn.args) {
-						arguments |= findType(current, argument.v.t, remaining & ~arguments);
+						arguments |= findExpressionOwnedType(current, argument.v.t, remaining & ~arguments);
 						if (arguments == remaining)
 							break;
 					}
@@ -98,14 +124,16 @@ class OcamlNativeSurfaceScan {
 				case _: 0;
 			};
 		}
-		if (key != null && !expressionBarrier)
-			completedClasses.set(key, found);
+		if (classKey != null && !expressionBarrier)
+			completedClasses.set(classKey, found);
+		if (moduleKey != null && !expressionBarrier)
+			completedModules.set(moduleKey, found);
 		return found;
 	}
 
-	/** Applies the same reuse permission to expression-owned variable and function argument types. */
-	function findType(current:OcamlNativeSurfaceQuery, type:Type, requested:Int):Int {
-		return allowReuse ? current.findBodyType(type, DEPTH, requested, completedBodies) : current.find(type, DEPTH, requested);
+	/** Applies the same reuse and nominal-path permissions to expression-owned variable and function argument types. */
+	function findExpressionOwnedType(current:OcamlNativeSurfaceQuery, type:Type, requested:Int):Int {
+		return allowReuse ? current.findBodyExpressionType(type, DEPTH, requested, !expressionBarrier, completedBodies) : current.find(type, DEPTH, requested);
 	}
 }
 #end

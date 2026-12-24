@@ -9,6 +9,32 @@ import sys.FileSystem;
 import sys.io.File;
 
 /**
+	Request-local cache of source file bytes so strict-mode explicit-Dynamic checks
+	avoid re-reading the same Haxe file from disk for every inferred `Dynamic` local.
+**/
+class StrictModeSourceFileCache {
+	final loaded:Map<String, Bytes> = [];
+	final missing:Map<String, Bool> = [];
+
+	public function new() {}
+
+	public function getBytes(path:String):Null<Bytes> {
+		final cached = loaded.get(path);
+		if (cached != null)
+			return cached;
+		if (missing.exists(path))
+			return null;
+		if (!FileSystem.exists(path) || FileSystem.isDirectory(path)) {
+			missing.set(path, true);
+			return null;
+		}
+		final bytes = File.getBytes(path);
+		loaded.set(path, bytes);
+		return bytes;
+	}
+}
+
+/**
 	Reads the original Haxe declaration behind a typed local variable.
 
 	Haxe can insert `Dynamic` locals while inlining a function whose parameter is
@@ -18,8 +44,8 @@ import sys.io.File;
 	reports an explicit annotation when that range declares the same local as
 	`Dynamic`.
 **/
-function hasExplicitDynamicLocal(name:String, pos:Position):Bool {
-	final source = sourceRange(pos);
+function hasExplicitDynamicLocal(name:String, pos:Position, ?cache:StrictModeSourceFileCache):Bool {
+	final source = sourceRange(pos, cache);
 	if (source == null)
 		return false;
 	final trimmed = StringTools.trim(source);
@@ -35,7 +61,7 @@ function hasExplicitDynamicLocal(name:String, pos:Position):Bool {
 }
 
 /** Returns the exact UTF-8 source bytes covered by one compiler position. **/
-function sourceRange(pos:Position):Null<String> {
+function sourceRange(pos:Position, ?cache:StrictModeSourceFileCache):Null<String> {
 	final info = Context.getPosInfos(pos);
 	var path = info.file;
 	if (path == null || path.length == 0)
@@ -43,9 +69,16 @@ function sourceRange(pos:Position):Null<String> {
 	if (!Path.isAbsolute(path))
 		path = Path.join([Sys.getCwd(), path]);
 	path = Path.normalize(path);
-	if (!FileSystem.exists(path) || FileSystem.isDirectory(path))
+	final bytes:Null<Bytes> = if (cache != null) {
+		cache.getBytes(path);
+	} else {
+		if (!FileSystem.exists(path) || FileSystem.isDirectory(path))
+			null;
+		else
+			File.getBytes(path);
+	};
+	if (bytes == null)
 		return null;
-	final bytes:Bytes = File.getBytes(path);
 	if (info.min < 0 || info.max < info.min || info.max > bytes.length)
 		return null;
 	return bytes.sub(info.min, info.max - info.min).toString();
