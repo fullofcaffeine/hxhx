@@ -150,9 +150,10 @@ class OcamlFunctionResultBoundary {
 		final nullableEnumDescriptor = nullableEnumDescriptor(followedResult, context);
 		switch (data.classType.kind) {
 			case KNormal, KAbstractImpl(_):
-			case KModuleFields(_) if (data.isStatic && nullableEnumDescriptor != null):
+			case KModuleFields(_) if (data.isStatic && (nullableEnumDescriptor != null || completedNullableBool != null)):
 				// Haxe stores module-level functions in a synthetic class. Their exact
-				// nullable-enum results use the same declaration proof as static methods.
+				// nullable-enum and nullable-Bool results use the same declaration proof
+				// as static methods.
 			case _:
 				return null;
 		}
@@ -451,16 +452,23 @@ class OcamlFunctionResultBoundary {
 	}
 
 	/**
-		Drops a declaration-only candidate unless control planning actually used it.
+		Drops a declaration-only candidate unless control planning or result boxing needs it.
 
 		The selector runs before control planning so the planner can validate an
-		early return. Keeping the record afterward requires at least one admitted
-		return decision; an ordinary straight-line helper therefore gains no new
-		report or generated-function boundary merely because its type also matches.
+		early return. Identity-only declaration boundaries are kept only when at
+		least one admitted return decision exists, so an ordinary straight-line
+		helper gains no new report or generated-function boundary merely because its
+		type also matches. A `Null<Bool>` declaration whose normal completion is
+		exact `Bool` must stay retained even without an early return so straight-line
+		module-level and unrepresented-parameter static functions still box `bool`
+		into `Obj.t`.
 	**/
 	public static function retainAfterControlPlanning(boundary:Null<OcamlFunctionResultBoundaryPlan>,
 			hasAdmittedReturn:Bool):Null<OcamlFunctionResultBoundaryPlan> {
-		if (boundary != null && boundary.source != OcamlFunctionResultBoundarySource.CallableBoundary && !hasAdmittedReturn)
+		if (boundary != null
+			&& boundary.source != OcamlFunctionResultBoundarySource.CallableBoundary
+			&& boundary.source != OcamlFunctionResultBoundarySource.NonGenericStaticAllReturnNullableBoolDeclaration
+			&& !hasAdmittedReturn)
 			return null;
 		return boundary;
 	}
