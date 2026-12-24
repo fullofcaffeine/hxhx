@@ -105,7 +105,12 @@ class TyIndexedUpdateOutcome {
 			final actual = inference.expressionType(arguments[offset], finalTypes[offset], environment);
 			if (offset == valueIndex && actual.getSemanticKey() != setterInput.type.getSemanticKey())
 				throw "indexed setter input differs from its selected conversion output";
-			if (parameters[offset] == null || !TyValueCompatibility.accepts(index, parameters[offset], actual, arguments[offset]))
+			if (parameters[offset] == null
+				|| (!TyValueCompatibility.accepts(index, parameters[offset], actual, arguments[offset])
+					&& !(offset == valueIndex
+						&& parameters[offset].isUnknown()
+						&& actual.unwrapNull().isDynamic()
+						&& setterInput.validatesDynamicGenericDeclaration(admission.declaration))))
 				throw "indexed setter result no longer fits its selected parameter";
 		}
 	}

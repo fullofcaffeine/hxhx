@@ -505,23 +505,37 @@ class ParserStageScanHelpers {
 			final enumParameterNames = [for (parameter in enumParameters) parameter.name];
 			final enumValueType = enumName + (enumParameterNames.length == 0 ? "" : "<" + enumParameterNames.join(",") + ">");
 			final abstractUnderlying = isEnumAbstract ? scanAbstractUnderlyingType(source, i) : "";
-			final abstractConversions = isEnumAbstract ? scanAbstractHeaderConversions(source, i) : {fromTypes: [], toTypes: []};
+			final abstractConversions = isEnumAbstract ? scanAbstractHeaderConversions(source, i) : {
+				fromTypes: [],
+				toTypes: [],
+				bodyToken: "",
+				bodyNextPos: i
+			};
 			i = enumTypeParams.nextPos;
 
 			if (enumName == null || enumName.length == 0)
 				continue;
 			if (seen.exists(enumName)) {
 				// Still need to consume the body so the outer loop doesn't get confused.
-				var headerTok = scanNextToken(source, i);
-				while (headerTok.text.length > 0 && headerTok.text != "{")
-					headerTok = scanNextToken(source, headerTok.nextPos);
-				if (headerTok.text != "{")
+				var headerToken = "";
+				var headerNextPos = i;
+				if (isEnumAbstract) {
+					headerToken = abstractConversions.bodyToken;
+					headerNextPos = abstractConversions.bodyNextPos;
+				} else {
+					var headerTok = scanNextToken(source, i);
+					while (headerTok.text.length > 0 && headerTok.text != "{")
+						headerTok = scanNextToken(source, headerTok.nextPos);
+					headerToken = headerTok.text;
+					headerNextPos = headerTok.nextPos;
+				}
+				if (headerToken != "{")
 					continue;
 				if (isEnumAbstract) {
-					final scanned = scanEnumAbstractBodyForValues(source, headerTok.nextPos, authoredSyntax);
+					final scanned = scanEnumAbstractBodyForValues(source, headerNextPos, authoredSyntax);
 					i = scanned.nextPos;
 				} else {
-					final scanned = scanEnumBodyForCtors(source, headerTok.nextPos);
+					final scanned = scanEnumBodyForCtors(source, headerNextPos);
 					i = scanned.nextPos;
 				}
 				continue;
@@ -529,17 +543,26 @@ class ParserStageScanHelpers {
 			seen.set(enumName, true);
 
 			// Seek opening `{`.
-			var headerTok = scanNextToken(source, i);
-			while (headerTok.text.length > 0 && headerTok.text != "{")
-				headerTok = scanNextToken(source, headerTok.nextPos);
-			if (headerTok.text != "{")
+			var headerToken = "";
+			var headerNextPos = i;
+			if (isEnumAbstract) {
+				headerToken = abstractConversions.bodyToken;
+				headerNextPos = abstractConversions.bodyNextPos;
+			} else {
+				var headerTok = scanNextToken(source, i);
+				while (headerTok.text.length > 0 && headerTok.text != "{")
+					headerTok = scanNextToken(source, headerTok.nextPos);
+				headerToken = headerTok.text;
+				headerNextPos = headerTok.nextPos;
+			}
+			if (headerToken != "{")
 				continue;
 
 			final fields = isEnumAbstract ? [] : [new HxFieldDecl("__hx_is_enum", HxVisibility.Public, true, "Bool", EBool(true))];
 			final functions = new Array<HxFunctionDecl>();
 			var enumDeclaration:Null<HxEnumDeclaration> = null;
 			if (isEnumAbstract) {
-				final scanned = scanEnumAbstractBodyForValues(source, headerTok.nextPos, authoredSyntax, outQuoteSpans);
+				final scanned = scanEnumAbstractBodyForValues(source, headerNextPos, authoredSyntax, outQuoteSpans);
 				i = scanned.nextPos;
 				for (field in scanned.fields)
 					fields.push(field);
@@ -549,7 +572,7 @@ class ParserStageScanHelpers {
 				for (fn in scanned.functions)
 					functions.push(fn);
 			} else {
-				final scanned = scanEnumBodyForCtors(source, headerTok.nextPos);
+				final scanned = scanEnumBodyForCtors(source, headerNextPos);
 				enumDeclaration = new HxEnumDeclaration([
 					for (ctor in scanned.ctors)
 						{name: ctor.name, arity: ctor.args == null ? 0 : ctor.args.length}
@@ -1036,20 +1059,25 @@ class ParserStageScanHelpers {
 				}
 				i = enumNameTok.nextPos;
 
-				var enumHeaderTok = scanNextToken(source, i);
-				while (enumHeaderTok.text.length > 0 && enumHeaderTok.text != "{" && enumHeaderTok.text != ";") {
-					enumHeaderTok = scanNextToken(source, enumHeaderTok.nextPos);
-				}
-				if (enumHeaderTok.text == "{") {
-					if (isEnumAbstract) {
-						final scanned = scanEnumAbstractBodyForValues(source, enumHeaderTok.nextPos, authoredSyntax);
+				if (isEnumAbstract) {
+					final enumHeader = scanAbstractHeaderConversions(source, i);
+					if (enumHeader.bodyToken == "{") {
+						final scanned = scanEnumAbstractBodyForValues(source, enumHeader.bodyNextPos, authoredSyntax);
 						i = scanned.nextPos;
-					} else {
+					} else if (enumHeader.bodyToken.length > 0) {
+						i = enumHeader.bodyNextPos;
+					}
+				} else {
+					var enumHeaderTok = scanNextToken(source, i);
+					while (enumHeaderTok.text.length > 0 && enumHeaderTok.text != "{" && enumHeaderTok.text != ";") {
+						enumHeaderTok = scanNextToken(source, enumHeaderTok.nextPos);
+					}
+					if (enumHeaderTok.text == "{") {
 						final scanned = scanEnumBodyForCtors(source, enumHeaderTok.nextPos);
 						i = scanned.nextPos;
+					} else if (enumHeaderTok.text.length > 0) {
+						i = enumHeaderTok.nextPos;
 					}
-				} else if (enumHeaderTok.text.length > 0) {
-					i = enumHeaderTok.nextPos;
 				}
 				continue;
 			}
@@ -1085,25 +1113,16 @@ class ParserStageScanHelpers {
 			var fields = new Array<HxFieldDecl>();
 			var functions = new Array<HxFunctionDecl>();
 
-			// The body starts after the type parameters and outside the underlying type's
-			// parentheses: `abstract HashMap<K:{function hashCode():Int;}, V>(HashMapData<K, V>)` and
-			// `abstract Point({x:Int, y:Int})` contain braces before it (haxe.ds.HashMap).
-			var headerTok = scanNextToken(source, typeParams.nextPos);
-			var parenDepth = 0;
-			while (headerTok.text.length > 0 && (parenDepth > 0 || (headerTok.text != "{" && headerTok.text != ";"))) {
-				if (headerTok.text == "(")
-					parenDepth += 1;
-				else if (headerTok.text == ")")
-					parenDepth -= 1;
-				headerTok = scanNextToken(source, headerTok.nextPos);
-			}
-			if (headerTok.text == "{") {
-				final scanned = scanClassBodyForStatics(source, headerTok.nextPos, authoredSyntax, filePath, originalSource, outQuoteSpans);
+			// The body starts after type parameters, underlying type parentheses, and any
+			// `from`/`to` conversion clauses (which may themselves contain anonymous structures
+			// such as `abstract MyReflect({}) from {}`).
+			if (abstractConversions.bodyToken == "{") {
+				final scanned = scanClassBodyForStatics(source, abstractConversions.bodyNextPos, authoredSyntax, filePath, originalSource, outQuoteSpans);
 				i = scanned.nextPos;
 				fields = scanned.fields;
 				functions = scanned.functions;
-			} else if (headerTok.text.length > 0) {
-				i = headerTok.nextPos;
+			} else if (abstractConversions.bodyToken.length > 0) {
+				i = abstractConversions.bodyNextPos;
 			}
 
 			if (shouldRecord) {
@@ -1121,26 +1140,65 @@ class ParserStageScanHelpers {
 		return out;
 	}
 
+	static function skipBalancedTypeParams(source:String, openNextPos:Int):Int {
+		var depth = 1;
+		var braceDepth = 0;
+		var parenDepth = 0;
+		var bracketDepth = 0;
+		var prevWasMinus = false;
+		var i = openNextPos;
+		while (depth > 0) {
+			final tok = scanNextToken(source, i);
+			if (tok.text.length == 0)
+				return i;
+			i = tok.nextPos;
+			if (tok.text == "-") {
+				prevWasMinus = true;
+				continue;
+			}
+			if (tok.text == ">") {
+				if (prevWasMinus) {
+					prevWasMinus = false;
+					continue;
+				}
+				if (braceDepth == 0 && parenDepth == 0 && bracketDepth == 0)
+					depth -= 1;
+				continue;
+			}
+			prevWasMinus = false;
+			switch (tok.text) {
+				case "<" if (braceDepth == 0 && parenDepth == 0 && bracketDepth == 0):
+					depth += 1;
+				case "{":
+					braceDepth += 1;
+				case "}":
+					if (braceDepth > 0)
+						braceDepth -= 1;
+				case "(":
+					parenDepth += 1;
+				case ")":
+					if (parenDepth > 0)
+						parenDepth -= 1;
+				case "[":
+					bracketDepth += 1;
+				case "]":
+					if (bracketDepth > 0)
+						bracketDepth -= 1;
+				case _:
+			}
+		}
+		return i;
+	}
+
 	static function scanAbstractUnderlyingType(source:String, start:Int):String {
 		var open = scanNextToken(source, start);
 		if (open.text == "<") {
-			var depth = 1;
-			var i = open.nextPos;
-			while (depth > 0) {
-				final tok = scanNextToken(source, i);
-				if (tok.text.length == 0)
-					return "";
-				i = tok.nextPos;
-				if (tok.text == "<")
-					depth += 1;
-				else if (tok.text == ">")
-					depth -= 1;
-			}
-			open = scanNextToken(source, i);
+			open = scanNextToken(source, skipBalancedTypeParams(source, open.nextPos));
 		}
 		if (open.text != "(")
 			return "";
-		final parts = new Array<String>();
+		final startPos = open.nextPos;
+		var endPos = startPos;
 		var depth = 1;
 		var i = open.nextPos;
 		while (depth > 0) {
@@ -1155,26 +1213,68 @@ class ParserStageScanHelpers {
 				if (depth <= 0)
 					break;
 			}
-			parts.push(tok.text);
+			endPos = tok.nextPos;
 		}
-		return StringTools.trim(parts.join(""));
+		return StringTools.trim(source.substring(startPos, endPos));
 	}
 
-	/** Retain the explicit `from` and `to` types written in an abstract header. **/
-	static function scanAbstractHeaderConversions(source:String, start:Int):{fromTypes:Array<String>, toTypes:Array<String>} {
+	/**
+		Retain the explicit `from` and `to` types written in an abstract header, and locate the
+		body's opening `{` or terminating `;` after them. Anonymous structures inside `from`/`to`
+		clauses (`from {}`, `to { x:Int }`, `from Base & { y:String }`, `from Int -> { z:Bool }`)
+		are consumed as part of their conversion type instead of opening the abstract body early.
+	**/
+	static function scanAbstractHeaderConversions(source:String, start:Int):{
+		fromTypes:Array<String>,
+		toTypes:Array<String>,
+		bodyToken:String,
+		bodyNextPos:Int
+	} {
 		final fromTypes = new Array<String>();
 		final toTypes = new Array<String>();
+		var i = start;
+
+		// Skip optional `<TypeParams>` and `(UnderlyingType)` before scanning `from`/`to`.
+		var first = scanNextToken(source, i);
+		if (first.text == "<") {
+			i = skipBalancedTypeParams(source, first.nextPos);
+			first = scanNextToken(source, i);
+		}
+		if (first.text == "(") {
+			var pDepth = 1;
+			i = first.nextPos;
+			while (pDepth > 0) {
+				final tok = scanNextToken(source, i);
+				if (tok.text.length == 0)
+					return {
+						fromTypes: fromTypes,
+						toTypes: toTypes,
+						bodyToken: "",
+						bodyNextPos: i
+					};
+				i = tok.nextPos;
+				if (tok.text == "(")
+					pDepth += 1;
+				else if (tok.text == ")")
+					pDepth -= 1;
+			}
+		}
+
 		var active = "";
-		var parts = new Array<String>();
+		var typeStart = -1;
+		var typeEnd = -1;
 		var parenDepth = 0;
 		var angleDepth = 0;
 		var bracketDepth = 0;
-		var i = start;
+		var braceDepth = 0;
+		var expectingTypeStart = false;
+		var prevWasMinus = false;
+		var prevWasDot = false;
 
 		function flush():Void {
 			if (active.length == 0)
 				return;
-			final type = StringTools.trim(parts.join(""));
+			final type = typeStart >= 0 && typeEnd > typeStart ? StringTools.trim(source.substring(typeStart, typeEnd)) : "";
 			if (type.length > 0) {
 				if (active == "from")
 					fromTypes.push(type);
@@ -1182,49 +1282,109 @@ class ParserStageScanHelpers {
 					toTypes.push(type);
 			}
 			active = "";
-			parts = [];
+			typeStart = -1;
+			typeEnd = -1;
 		}
 
 		while (true) {
 			final tok = scanNextToken(source, i);
 			if (tok.text.length == 0) {
 				flush();
-				break;
+				return {
+					fromTypes: fromTypes,
+					toTypes: toTypes,
+					bodyToken: "",
+					bodyNextPos: i
+				};
 			}
-			final atTop = parenDepth == 0 && angleDepth == 0 && bracketDepth == 0;
-			if (atTop && (tok.text == "{" || tok.text == ";")) {
+			final atTop = parenDepth == 0 && angleDepth == 0 && bracketDepth == 0 && braceDepth == 0;
+			if (atTop && tok.text == ";") {
 				flush();
-				break;
+				return {
+					fromTypes: fromTypes,
+					toTypes: toTypes,
+					bodyToken: ";",
+					bodyNextPos: tok.nextPos
+				};
 			}
-			if (atTop && (tok.text == "from" || tok.text == "to")) {
+			if (atTop && tok.text == "{" && !expectingTypeStart) {
+				flush();
+				return {
+					fromTypes: fromTypes,
+					toTypes: toTypes,
+					bodyToken: "{",
+					bodyNextPos: tok.nextPos
+				};
+			}
+			if (atTop && !expectingTypeStart && !prevWasDot && (tok.text == "from" || tok.text == "to")) {
 				flush();
 				active = tok.text;
+				expectingTypeStart = true;
+				prevWasMinus = false;
+				prevWasDot = false;
 				i = tok.nextPos;
 				continue;
 			}
-			if (active.length > 0)
-				parts.push(tok.text);
-			switch (tok.text) {
-				case "(":
-					parenDepth++;
-				case ")":
-					if (parenDepth > 0)
-						parenDepth--;
-				case "<":
-					angleDepth++;
-				case ">":
+			if (active.length > 0) {
+				if (typeStart < 0)
+					typeStart = tok.startPos;
+				typeEnd = tok.nextPos;
+			}
+			if (tok.text == "-") {
+				prevWasMinus = true;
+				prevWasDot = false;
+			} else if (tok.text == ">") {
+				prevWasDot = false;
+				if (prevWasMinus) {
+					prevWasMinus = false;
+					if (atTop)
+						expectingTypeStart = true;
+				} else {
 					if (angleDepth > 0)
 						angleDepth--;
-				case "[":
-					bracketDepth++;
-				case "]":
-					if (bracketDepth > 0)
-						bracketDepth--;
-				case _:
+					if (parenDepth == 0 && angleDepth == 0 && bracketDepth == 0 && braceDepth == 0)
+						expectingTypeStart = false;
+				}
+			} else {
+				prevWasMinus = false;
+				prevWasDot = tok.text == ".";
+				switch (tok.text) {
+					case "{":
+						braceDepth++;
+						expectingTypeStart = false;
+					case "}":
+						if (braceDepth > 0)
+							braceDepth--;
+						if (parenDepth == 0 && angleDepth == 0 && bracketDepth == 0 && braceDepth == 0)
+							expectingTypeStart = false;
+					case "(":
+						parenDepth++;
+						expectingTypeStart = false;
+					case ")":
+						if (parenDepth > 0)
+							parenDepth--;
+						if (parenDepth == 0 && angleDepth == 0 && bracketDepth == 0 && braceDepth == 0)
+							expectingTypeStart = false;
+					case "<":
+						angleDepth++;
+						expectingTypeStart = false;
+					case "[":
+						bracketDepth++;
+						expectingTypeStart = false;
+					case "]":
+						if (bracketDepth > 0)
+							bracketDepth--;
+					case "&" | "?" | ":":
+						if (atTop)
+							expectingTypeStart = true;
+					case ".":
+					case _:
+						if (atTop)
+							expectingTypeStart = false;
+				}
 			}
 			i = tok.nextPos;
 		}
-		return {fromTypes: fromTypes, toTypes: toTypes};
 	}
 
 	public static function scanEnumBodyForCtors(source:String, start:Int):{

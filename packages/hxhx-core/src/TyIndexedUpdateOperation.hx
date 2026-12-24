@@ -79,7 +79,8 @@ function select(input:{
 	switch query.kind {
 		case Unary(_, _):
 			final integer = TyNullableIntegerResult.isInteger(left);
-			if (!integer && !left.unwrapNull().isNumeric()) {
+			final dynamicOperand = left.unwrapNull().isDynamic();
+			if (!integer && !dynamicOperand && !left.unwrapNull().isNumeric()) {
 				// A `Null<A>` getter with Int-backed `A` steps over `A`'s storage, as
 				// upstream does; the result below stays the original `Null<A>` type.
 				final applied = nullableOperand == null ? left : nullableOperand.applied;
@@ -98,7 +99,7 @@ function select(input:{
 					nullableOperand: nullableOperand
 				};
 			}
-			result = integer ? TyType.fromHintText("Int") : left;
+			result = integer ? TyType.fromHintText("Int") : (dynamicOperand ? TyType.fromHintText("Float") : left);
 		case Compound(compound):
 			final op = HxBinaryOperatorTools.baseOperator(compound);
 			if (op == "+") {
@@ -178,13 +179,21 @@ function select(input:{
 					});
 					left = inference.expressionType(query.getterSource, left, scope);
 					right = inference.expressionType(input.right, right, scope);
-					if (left.unwrapNull().getSemanticKey() != "primitive:Int" || right.unwrapNull().getSemanticKey() != "primitive:Int")
+					final leftOk = left.unwrapNull().getSemanticKey() == "primitive:Int" || left.unwrapNull().isDynamic();
+					final rightOk = right.unwrapNull().getSemanticKey() == "primitive:Int" || right.unwrapNull().isDynamic();
+					if (!leftOk || !rightOk)
 						throw fail("Indexed bitwise operation requires Int operands");
 					result = TyType.fromHintText("Int");
 				} else if (op == "+"
 					&& (left.unwrapNull().getSemanticKey() == "primitive:String"
 						|| right.unwrapNull().getSemanticKey() == "primitive:String")) {
 					result = TyType.fromHintText("String");
+				} else if (op == "+" && (left.unwrapNull().isDynamic() || right.unwrapNull().isDynamic())) {
+					result = TyType.fromHintText("Dynamic");
+				} else if ((left.unwrapNull().isDynamic() || right.unwrapNull().isDynamic())
+					&& (left.unwrapNull().isDynamic() || TyNullableIntegerResult.isInteger(left) || left.unwrapNull().isNumeric())
+					&& (right.unwrapNull().isDynamic() || TyNullableIntegerResult.isInteger(right) || right.unwrapNull().isNumeric())) {
+					result = TyType.fromHintText("Float");
 				} else {
 					if ((!TyNullableIntegerResult.isInteger(left) && !left.unwrapNull().isNumeric())
 						|| (!TyNullableIntegerResult.isInteger(right) && !right.unwrapNull().isNumeric()))

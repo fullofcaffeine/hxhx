@@ -1518,8 +1518,11 @@ class TyperStage {
 					return null;
 				// Only the JavaScript backend has proven the projected schedule against
 				// upstream. Every other target keeps an explicit diagnostic instead of
-				// emitting a block it has never been checked on.
-				if (!context.hasDefine("js"))
+				// emitting a block it has never been checked on. In `--hxhx-no-emit` /
+				// `--hxhx-type-only` mode, no backend emits code, so projecting the
+				// typed schedule validates all semantic diagnostics without blocking
+				// frontend parity checks.
+				if (!context.hasDefine("js") && !context.isNoEmit())
 					throw new TyperError(context.getFilePath(), position,
 						"Abstract indexed updates are projected for the JavaScript target only (haxe_ocaml-rgmu4)");
 				return outcome.projection(environment);
@@ -2546,8 +2549,12 @@ class TyperStage {
 			// direction without outranking concrete signatures or erasing argument facts.
 			if (expFn.isDynamic() || actFn.isDynamic() || expFn.isUnknown() || actFn.isUnknown())
 				return 0;
-			if (!expFn.isFunction() || !actFn.isFunction())
+			if (!expFn.isFunction() || !actFn.isFunction()) {
+				final implicitConversion = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
+				if (implicitConversion != null && implicitConversion.isRepresentationPreservingAbstractConversion())
+					return implicitConversion.getScore();
 				return -1;
+			}
 			final expectedArguments = expFn.getFunctionArguments();
 			final actualArguments = actFn.getFunctionArguments();
 			if (expectedArguments.length != actualArguments.length)
@@ -2941,10 +2948,17 @@ class TyperStage {
 				throw new TyperError(ctx.getFilePath(), pos,
 					"Indexed compound update requires the setter key parameter to match the getter key parameter (haxe_ocaml-rgmu4)");
 		}
+		final rawValueParam = TyCallableSignature.argumentParameter(setter.signature, setter.order.parameterIndex(rawSources.length - 1));
 		final setterInput = if (parameter != null && TyNullableIntegerResult.admits(parameter, place.getType(candidate))) {
 			TyIndexedComputedResult.admittedArgument(place, parameter);
 		} else if (parameter != null && place.admitsUnaryAbstractArgument(parameter)) {
 			TyIndexedComputedResult.admittedUnaryAbstractArgument(place, parameter, candidate);
+		} else if (parameter != null
+			&& parameter.isUnknown()
+			&& place.getType(candidate).unwrapNull().isDynamic()
+			&& rawValueParam != null
+			&& TyMethodGenericBinding.isInferableParameter(rawValueParam.type, TyMethodGenericBinding.inferableTypeParameters(setter.declaration))) {
+			TyIndexedComputedResult.admittedDynamicGenericArgument(place, parameter, setter.declaration, rawValueParam.type);
 		} else {
 			final conversion = parameter == null ? null : TyAbstractBinaryConversion.select(ctx.getIndex(), parameter, place.getType(candidate));
 			if (conversion == null)
@@ -2975,7 +2989,11 @@ class TyperStage {
 				acceptsAt: (source, expected,
 					actual) -> source < finalSources.length
 						&& parameters[source].getSemanticKey() == expected.getSemanticKey()
-						&& TyValueCompatibility.accepts(ctx.getIndex(), expected, actual, finalSources[source])});
+						&& (TyValueCompatibility.accepts(ctx.getIndex(), expected, actual, finalSources[source])
+							|| (source == finalSources.length - 1
+								&& expected.isUnknown()
+								&& actual.unwrapNull().isDynamic()
+								&& setterInput.validatesDynamicGenericDeclaration(setter.declaration)))});
 		final selection = new TyIndexedUpdateSelection({
 			query: query,
 			getter: inference.indexedAccess(query.getterSource),
@@ -3196,17 +3214,16 @@ class TyperStage {
 			retainedUpdateOperands:Bool = false, ?expectedEnum:TyType, ?expectedResult:TyType):TyMethodCallResolution {
 		if (probe && !scope.isSpeculative())
 			throw "method candidate probe requires an isolated inference scope";
-		if (!isStatic && admittedCandidates == null && field != "new") {
-			final declaring = ctx.instanceMethodOwner(field, c);
-			if (declaring != null)
-				c = declaring;
-		}
+		final startOwner = c;
+		final overloadOwners = (!isStatic && admittedCandidates == null && field != "new") ? ctx.instanceMethodOverloadOwners(field, c) : [];
+		if (overloadOwners.length > 0)
+			c = overloadOwners[0];
 		// Selection scores the contract callers satisfy. A macro receives syntax at
 		// its Expr positions; every other declaration keeps its resolved signature.
-		function callable(candidate:TyFunSig, receiverType:Null<TyType>):TyFunSig {
-			final declaration = c.declarationForSignature(candidate);
+		function callableFor(owner:TyNominalInfo, candidate:TyFunSig, receiverType:Null<TyType>):TyFunSig {
+			final declaration = owner.declarationForSignature(candidate);
 			return macroCallSignature(declaration,
-				TyNominalApplication.signature(ctx.getIndex(), c, receiverType, TyMacroCallSignature.written(declaration, candidate)), ctx, scope, pos);
+				TyNominalApplication.signature(ctx.getIndex(), owner, receiverType, TyMacroCallSignature.written(declaration, candidate)), ctx, scope, pos);
 		}
 		function inputTrial(declaration:TyDeclarationInfo, signature:TyFunSig, actual:Array<TyType>):Null<TyMethodInputState.TyMethodInputTrial> {
 			// Positional evidence is unambiguous only after every fixed slot is supplied.
@@ -3218,11 +3235,11 @@ class TyperStage {
 					.getMethodInputs()
 					.trial(declaration, selfCallInputs(declaration, signature, scope), actual);
 		}
-		function select(signature:TyFunSig, actual:Array<TyType>, order:TyMethodArgumentOrder):TyMethodCallResolution {
+		function select(owner:TyNominalInfo, signature:TyFunSig, actual:Array<TyType>, order:TyMethodArgumentOrder):TyMethodCallResolution {
 			final inference = scope.getInference();
 			final ranked = order.rankedTypes(actual);
 			if (receiver != null
-				&& !inference.constrainMember(receiver.expression, c, signature, ranked, scope, ctx.getIndex(), {expressions: args, order: order})) {
+				&& !inference.constrainMember(receiver.expression, owner, signature, ranked, scope, ctx.getIndex(), {expressions: args, order: order})) {
 				if (probe)
 					return {type: TyType.unknown(), declaration: null};
 				throw new TyperError(ctx.getFilePath(), pos, "selected member conflicts with generic constructor constraints");
@@ -3234,12 +3251,13 @@ class TyperStage {
 				&& !scope.isUntypedContext()
 				&& !inference.isSealed()
 				&& effectiveReceiverType.hasUnknownComponent()) {
-				final refinedReceiver = observeOpenNominalMemberCall(receiver.expression, c, signature, ranked, scope, ctx, pos);
+				final refinedReceiver = observeOpenNominalMemberCall(receiver.expression, owner, signature, ranked, scope, ctx, pos);
 				if (refinedReceiver != null)
 					effectiveReceiverType = refinedReceiver;
 			}
-			var applied = callable(signature, receiver == null ? expectedEnum : effectiveReceiverType);
-			final declaration = c.declarationForSignature(signature);
+			final boundReceiver = receiver == null ? (isStatic ? null : currentThisType(ctx)) : effectiveReceiverType;
+			var applied = callableFor(owner, signature, receiver == null ? (isStatic ? expectedEnum : boundReceiver) : effectiveReceiverType);
+			final declaration = owner.declarationForSignature(signature);
 			final trial = inputTrial(declaration, applied, ranked);
 			if (trial != null) {
 				applied = trial.getSignature();
@@ -3269,8 +3287,7 @@ class TyperStage {
 			];
 			if (trial != null && !scope.isSpeculative() && !inference.isSealed())
 				ctx.getIndex().getMethodInputs().commit(trial);
-			final boundReceiver = receiver == null ? (isStatic ? null : currentThisType(ctx)) : effectiveReceiverType;
-			final selected = selectedMethodCallResolution(c, signature, order.rankedTypes(solved), ctx, applied, expectedResult, boundReceiver);
+			final selected = selectedMethodCallResolution(owner, signature, order.rankedTypes(solved), ctx, applied, expectedResult, boundReceiver);
 			return {
 				type: selected.type,
 				declaration: selected.declaration,
@@ -3282,14 +3299,52 @@ class TyperStage {
 				&& declaration != null
 				&& declaration.getTypeParameterIds().length == 0
 				&& inference.sourceTerm(receiver.expression,
-					scope) != null ? TyReceiverCallContext.select(signature, applied, TyNominalApplication.parameterIds(c), solved, order) : null};
+					scope) != null ? TyReceiverCallContext.select(signature, applied, TyNominalApplication.parameterIds(owner), solved, order) : null};
 		}
-		final candidates = admittedCandidates == null ? (isStatic ? c.staticMethodCandidates(field) : c.instanceMethodCandidates(field)) : admittedCandidates;
-		final appliedCandidates = candidates.map(signature -> callable(signature, receiver == null ? expectedEnum : receiver.type));
-		final candidateTypeParameters = candidates.map(signature -> {
-			final declaration = c.declarationForSignature(signature);
-			return declaration == null ? [] : declaration.getTypeParameterIds();
-		});
+		final initialReceiverType = receiver != null ? receiver.type : (isStatic ? expectedEnum : currentThisType(ctx));
+		final candidates = new Array<TyFunSig>();
+		final candidateOwners = new Array<TyNominalInfo>();
+		final appliedCandidates = new Array<TyFunSig>();
+		if (admittedCandidates == null && !isStatic && field != "new" && overloadOwners.length > 1) {
+			// Merge inherited `overload` candidates child-first, deduplicating ancestor
+			// signatures already overridden by a more-derived owner while keeping intra-class
+			// duplicates intact. Always specialize against `startOwner`'s own formal type
+			// parameters so concrete call-site instantiations (e.g. `Child<String>`) never
+			// conflate `Child.f(T)` with an un-overridden `Base.f(String)`.
+			final dedupReceiver = TyType.nominal(startOwner.getIdentity(), [
+				for (parameter in TyNominalApplication.parameterIds(startOwner))
+					TyType.typeParameter(parameter)
+			]);
+			final seenFromDerived = new haxe.ds.StringMap<Bool>();
+			for (owner in overloadOwners) {
+				final ownerKeys = new Array<String>();
+				for (signature in owner.instanceMethodCandidates(field)) {
+					final dedupApplied = callableFor(owner, signature, dedupReceiver);
+					final key = overloadOverrideKey(owner, signature, dedupApplied);
+					if (seenFromDerived.exists(key))
+						continue;
+					ownerKeys.push(key);
+					candidates.push(signature);
+					candidateOwners.push(owner);
+					appliedCandidates.push(callableFor(owner, signature, initialReceiverType));
+				}
+				for (key in ownerKeys)
+					seenFromDerived.set(key, true);
+			}
+		} else {
+			final rawCandidates = admittedCandidates == null ? (isStatic ? c.staticMethodCandidates(field) : c.instanceMethodCandidates(field)) : admittedCandidates;
+			for (signature in rawCandidates) {
+				candidates.push(signature);
+				candidateOwners.push(c);
+				appliedCandidates.push(callableFor(c, signature, initialReceiverType));
+			}
+		}
+		final candidateTypeParameters = [
+			for (index in 0...candidates.length) {
+				final declaration = candidateOwners[index].declarationForSignature(candidates[index]);
+				declaration == null ? [] : declaration.getTypeParameterIds();
+			}
+		];
 		final argumentContexts = TyCallArgumentContext.shared(appliedCandidates, args.length, candidateTypeParameters, ctx.getIndex());
 		final sharedAnonymousContexts = TyCallArgumentContext.sharedAnonymous(appliedCandidates, args.length, candidateTypeParameters);
 		final usedArgumentContexts:Array<Null<TyType>> = [for (_ in 0...args.length) null];
@@ -3371,7 +3426,7 @@ class TyperStage {
 			throw "call selection requires one retained type per source argument";
 		// One declared candidate: apply the upstream per-target rule for null at a basic parameter.
 		if (candidates.length == 1)
-			TyBasicNullArgument.admit(appliedCandidates[0], c.declarationForSignature(candidates[0]), argTypes, ctx, pos);
+			TyBasicNullArgument.admit(appliedCandidates[0], candidateOwners[0].declarationForSignature(candidates[0]), argTypes, ctx, pos);
 		function contextsEquivalent(used:Null<TyType>, expected:Null<TyType>):Bool {
 			if (used == null && expected == null)
 				return true;
@@ -3431,6 +3486,7 @@ class TyperStage {
 		final selectedGroups = new Array<TyDeclarationInfo>();
 		var bestScore = -1;
 		final bestMatches = new Array<{
+			final owner:TyNominalInfo;
 			final candidate:TyFunSig;
 			final applied:TyFunSig;
 			final contextual:Array<TyType>;
@@ -3439,11 +3495,14 @@ class TyperStage {
 		var rejectedReceiverConstraint = false;
 		var rejectedArgumentTypes = false;
 		var rejectedMethodConstraint:Null<String> = null;
-		for (candidate in candidates) {
-			final declaration = c.declarationForSignature(candidate);
+		for (candidateIndex in 0...candidates.length) {
+			final candidate = candidates[candidateIndex];
+			final candidateOwner = candidateOwners[candidateIndex];
+			final declaration = candidateOwner.declarationForSignature(candidate);
 			final candidateInference = receiver == null ? pass1Scope.getInference() : pass1Scope.getInference().fork();
-			var initial = callable(candidate,
-				receiver == null ? expectedEnum : candidateInference.expressionType(receiver.expression, receiver.type, pass1Scope));
+			final candidateReceiverType = receiver == null ? (isStatic ? expectedEnum : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
+				receiver.type, pass1Scope);
+			var initial = callableFor(candidateOwner, candidate, candidateReceiverType);
 			final initialTrial = inputTrial(declaration, initial, argTypes);
 			if (initialTrial != null)
 				initial = initialTrial.getSignature();
@@ -3456,13 +3515,14 @@ class TyperStage {
 			}
 			final ranked = order.rankedTypes(argTypes);
 			if (receiver != null
-				&& !candidateInference.constrainMember(receiver.expression, c, candidate, ranked, pass1Scope, ctx.getIndex(),
+				&& !candidateInference.constrainMember(receiver.expression, candidateOwner, candidate, ranked, pass1Scope, ctx.getIndex(),
 					{expressions: args, order: order})) {
 				rejectedReceiverConstraint = true;
 				continue;
 			}
-			var applied = callable(candidate,
-				receiver == null ? expectedEnum : candidateInference.expressionType(receiver.expression, receiver.type, pass1Scope));
+			final postConstraintReceiver = receiver == null ? (isStatic ? expectedEnum : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
+				receiver.type, pass1Scope);
+			var applied = callableFor(candidateOwner, candidate, postConstraintReceiver);
 			final rankedTrial = inputTrial(declaration, applied, ranked);
 			if (rankedTrial != null)
 				applied = rankedTrial.getSignature();
@@ -3504,7 +3564,7 @@ class TyperStage {
 						source >= 0 && TypedCastExpectation.isUnchecked(args[source]) && contextual[source].isUnknown()
 				];
 				final failure = TyMethodGenericBinding.constraintFailure(declaration, applied, contextualRanked,
-					bound -> TyNominalApplication.applyType(ctx.getIndex(), c, boundReceiver, bound),
+					bound -> TyNominalApplication.applyType(ctx.getIndex(), candidateOwner, boundReceiver, bound),
 					(expected, supplied) -> constraintAccepts(expected, supplied, ctx.getIndex()), ctx.getIndex(), unconstrainedSlots);
 				if (failure != null) {
 					rejectedMethodConstraint = failure;
@@ -3528,6 +3588,7 @@ class TyperStage {
 					bestScore = score;
 					bestMatches.resize(0);
 					bestMatches.push({
+						owner: candidateOwner,
 						candidate: candidate,
 						applied: applied,
 						contextual: contextual,
@@ -3535,6 +3596,7 @@ class TyperStage {
 					});
 				} else if (score == bestScore) {
 					bestMatches.push({
+						owner: candidateOwner,
 						candidate: candidate,
 						applied: applied,
 						contextual: contextual,
@@ -3649,7 +3711,7 @@ class TyperStage {
 		}
 		if (winners.length == 1 && (bestScore > 0 || arityMatches.length == 1 || brokeOverloadTie)) {
 			final selected = winners[0];
-			return select(selected.candidate, selected.contextual, selected.order);
+			return select(selected.owner, selected.candidate, selected.contextual, selected.order);
 		}
 		if (arityMatches.length > 1) {
 			final range = callRange(ctx.getFilePath(), pos);
@@ -3667,7 +3729,7 @@ class TyperStage {
 		}
 		if (arityMatches.length == 1 && bestMatches.length > 0) {
 			final selected = bestMatches[0];
-			return select(selected.candidate, selected.contextual, selected.order);
+			return select(selected.owner, selected.candidate, selected.contextual, selected.order);
 		}
 
 		if (probe)
@@ -3795,6 +3857,8 @@ class TyperStage {
 			expectedResult);
 		if (resolved.declaration != null)
 			return resolved;
+		if (admittedCandidates == null && !isStatic && field != "new" && ctx.instanceMethodOverloadOwners(field, owner).length > 1)
+			return null;
 		final candidates = admittedCandidates == null ? (isStatic ? owner.staticMethodCandidates(field) : owner.instanceMethodCandidates(field)) : admittedCandidates;
 		if (candidates.length != 1)
 			return null;
@@ -4548,6 +4612,68 @@ class TyperStage {
 			return null;
 		final declaration = importedMethod.getProvider().declarationForSignature(candidates[0]);
 		return TyCallableSignature.fromDeclaration(declaration, ctx.getIndex().getMethodBodyResults().signature(declaration)).getFunctionType();
+	}
+
+	/** Deep alias-expanded key for overload override comparison (`Array<MyInt>` matches `Array<Int>`). */
+	static function overloadTypeKey(type:TyType, depth:Int = 0):String {
+		if (type == null)
+			return "<null>";
+		if (depth > 16)
+			return type.getSemanticKey();
+		final revealed = TyAliasExpansion.reveal(type);
+		if (revealed.isNullable())
+			return "nullable:" + overloadTypeKey(revealed.unwrapNull(), depth + 1);
+		if (revealed.isFunction()) {
+			final args = [
+				for (argument in revealed.getFunctionArguments())
+					overloadTypeKey(argument, depth + 1)
+			];
+			return "fn:(" + args.join(",") + ")->" + overloadTypeKey(revealed.getFunctionReturn(), depth + 1);
+		}
+		final identity = revealed.getNominalIdentity();
+		final typeArgs = revealed.getTypeArguments();
+		if (identity != null && typeArgs.length > 0) {
+			final args = [for (argument in typeArgs) overloadTypeKey(argument, depth + 1)];
+			return "nom:" + identity.getCanonicalName() + "<" + args.join(",") + ">";
+		}
+		if (revealed.isAnonymous()) {
+			final names = revealed.getAnonymousFieldNames();
+			final types = revealed.getAnonymousFieldTypes();
+			final fields = [
+				for (index in 0...names.length)
+					names[index] + ":" + (index < types.length ? overloadTypeKey(types[index], depth + 1) : "<null>")
+			];
+			return "anon:{" + fields.join(",") + "}";
+		}
+		return revealed.getSemanticKey();
+	}
+
+	/**
+		Normalized parameter-signature key used to shadow overridden ancestor `overload`
+		methods while preserving distinct overloads (including `Null<T>` vs `T`), deep
+		typedef equivalence, and positional method-level generic parameters.
+	**/
+	static function overloadOverrideKey(owner:TyNominalInfo, raw:TyFunSig, applied:TyFunSig):String {
+		final declaration = owner.declarationForSignature(raw);
+		final methodParams = declaration == null ? [] : declaration.getTypeParameterIds();
+		var methodBindings:Null<haxe.ds.StringMap<TyType>> = null;
+		if (methodParams.length > 0) {
+			methodBindings = new haxe.ds.StringMap<TyType>();
+			for (index in 0...methodParams.length)
+				methodBindings.set(methodParams[index].getCanonicalKey(),
+					TyType.typeParameter(new TyTypeParameterId("__hxhx_overload_method_param__", index, "P" + index)));
+		}
+		final args = applied.getArgs();
+		final optional = applied.getArgOptional();
+		final rest = applied.getArgRest();
+		final parts = [
+			for (index in 0...args.length) {
+				final normalized = methodBindings == null ? args[index] : TyTypeSubstitution.apply(args[index], methodBindings);
+				final prefix = (index < optional.length && optional[index] ? "?" : "") + (index < rest.length && rest[index] ? "..." : "");
+				prefix + overloadTypeKey(normalized);
+			}
+		];
+		return args.length + "|" + parts.join(",");
 	}
 
 	/**
