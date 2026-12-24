@@ -19,6 +19,8 @@ class TyControlScope {
 	var cursor:Int;
 	final returnStates:Array<TyFunctionReturnState>;
 	final baseReturnStates:Array<TyFunctionReturnState>;
+	final brokenTargets:Array<TyControlTarget>;
+	final continuedTargets:Array<TyControlTarget>;
 
 	public function new(ownerIdentity:String, sourceRevision:String, rootKind:TyControlTargetKind = Function) {
 		if (rootKind == Loop)
@@ -40,6 +42,8 @@ class TyControlScope {
 		this.cursor = 1;
 		this.returnStates = [];
 		this.baseReturnStates = [];
+		this.brokenTargets = [];
+		this.continuedTargets = [];
 	}
 
 	/** Internal copies preserve immutable target objects and isolate each mutable traversal. */
@@ -67,6 +71,10 @@ class TyControlScope {
 		} else {
 			for (state in source.returnStates)
 				result.returnStates.push(state.copy());
+			for (broken in source.brokenTargets)
+				result.brokenTargets.push(broken);
+			for (continued in source.continuedTargets)
+				result.continuedTargets.push(continued);
 		}
 		return result;
 	}
@@ -124,6 +132,8 @@ class TyControlScope {
 		final savedActive = active.copy();
 		final savedStates = returnStates.copy();
 		final savedValues = savedStates.map(state -> state.getValues());
+		final savedBroken = brokenTargets.copy();
+		final savedContinued = continuedTargets.copy();
 		final savedCursor = cursor;
 		final savedReplay = replay;
 		return function() {
@@ -131,13 +141,21 @@ class TyControlScope {
 				|| replay != savedReplay
 				|| targets.length != savedTargets.length
 				|| active.length != savedActive.length
-				|| returnStates.length != savedStates.length)
+				|| returnStates.length != savedStates.length
+				|| brokenTargets.length != savedBroken.length
+				|| continuedTargets.length != savedContinued.length)
 				return false;
 			for (index in 0...targets.length)
 				if (targets[index] != savedTargets[index])
 					return false;
 			for (index in 0...active.length)
 				if (active[index] != savedActive[index])
+					return false;
+			for (index in 0...brokenTargets.length)
+				if (brokenTargets[index] != savedBroken[index])
+					return false;
+			for (index in 0...continuedTargets.length)
+				if (continuedTargets[index] != savedContinued[index])
 					return false;
 			for (index in 0...returnStates.length) {
 				if (returnStates[index] != savedStates[index])
@@ -236,6 +254,30 @@ class TyControlScope {
 			}
 		}
 		return null;
+	}
+
+	/** Record that a syntactic `break` targeted `target`, so infinite loops know they can exit normally. */
+	public function noteBreak(target:TyControlTarget):Void {
+		if (target == null)
+			return;
+		if (brokenTargets.indexOf(target) < 0)
+			brokenTargets.push(target);
+	}
+
+	public function hasBreak(target:TyControlTarget):Bool {
+		return target != null && brokenTargets.indexOf(target) >= 0;
+	}
+
+	/** Record that a syntactic `continue` targeted `target`, so do-while loops know control can reach the loop condition. */
+	public function noteContinue(target:TyControlTarget):Void {
+		if (target == null)
+			return;
+		if (continuedTargets.indexOf(target) < 0)
+			continuedTargets.push(target);
+	}
+
+	public function hasContinue(target:TyControlTarget):Bool {
+		return target != null && continuedTargets.indexOf(target) >= 0;
 	}
 
 	public function assertReplayComplete():Void {

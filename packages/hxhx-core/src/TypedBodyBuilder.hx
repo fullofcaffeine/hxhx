@@ -1190,9 +1190,31 @@ class TypedBodyBuilder {
 						typedArguments = alignStructuralTryCatchResults(typedArguments, nodeType);
 					// A method read can retain its declaration even when no call candidate
 					// applies. Its open generic signature is not a function-value binding.
-					if (resolution.getDeclaration() == null && typedCallee.getDeclaration() == null && isFunctionValue)
-						TypedExpr.functionValueCall(typedCallee, typedArguments, nodeType, position, callback);
-					else {
+					if (resolution.getDeclaration() == null && typedCallee.getDeclaration() == null && isFunctionValue) {
+						var effectiveCallback = callback;
+						if (localGenericCall == null && callback != null && typeResolver != null) {
+							final callbackExpected = callback.getExpectedArguments();
+							var convertedAny = false;
+							final convertedArguments = [
+								for (index in 0...typedArguments.length) {
+									final original = typedArguments[index];
+									final converted = index < callbackExpected.length
+										&& !callbackExpected[index].isUnknown()
+										&& !original.getType()
+											.isNoNormalCompletion() ? typeResolver.convertValue(original, callbackExpected[index]) : original;
+									if (converted != original
+										&& converted.getType().getSemanticKey() != original.getType().getSemanticKey()) convertedAny = true;
+									converted;
+								}
+							];
+							typedArguments = convertedArguments;
+							if (convertedAny) {
+								final kinds = TypedExpr.operandKinds(typedArguments);
+								effectiveCallback = typeResolver.publishConvertedCallback(callback, arguments, TypedExpr.operandTypes(typedArguments, kinds));
+							}
+						}
+						TypedExpr.functionValueCall(typedCallee, typedArguments, nodeType, position, effectiveCallback);
+					} else {
 						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, position,
 							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider());
 						final named = resolution.getNamedArguments();
@@ -1512,9 +1534,13 @@ class TypedBodyBuilder {
 				final elementExpectations = element == null || comprehension ? null : [
 					for (item in values)
 						expected == null && TypedAnonymousLiteral.isLiteral(item) ? TyType.unknown() : element];
-				TypedExpr.arrayDecl(buildExpressions(values, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-					elementExpectations), nodeType,
-					position);
+				final builtElements = buildExpressions(values, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					elementExpectations);
+				final convertedElements = typeResolver == null || elementExpectations == null ? builtElements : [
+					for (index in 0...builtElements.length)
+						elementExpectations[index].isUnknown() || builtElements[index].getType()
+					.isNoNormalCompletion() ? builtElements[index] : typeResolver.convertValue(builtElements[index], elementExpectations[index])];
+				TypedExpr.arrayDecl(convertedElements, nodeType, position);
 			case EArrayAccess(array, index):
 				final indexed = buildIndexedAccess(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				if (indexed != null)
