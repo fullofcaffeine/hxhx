@@ -739,6 +739,7 @@ class TyMethodGenericBinding {
 		return identity != null && identity.getCanonicalName() == "Any";
 	}
 
+	@:allow(TyFunctionInference)
 	static function bindings(sig:TyFunSig, argTypes:Array<TyType>, suppliedArity:Int, methodTypeParameters:Array<TyTypeParameterId>,
 			index:TyperIndex):Null<haxe.ds.StringMap<TyType>> {
 		final result = new haxe.ds.StringMap<TyType>();
@@ -912,18 +913,85 @@ class TyMethodGenericBinding {
 		Specialize a selected declaration's return type, or return `Unknown` when
 		argument evidence cannot close every method parameter used by that result.
 	**/
-	public static function specializeResult(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, index:TyperIndex):TyType {
+	public static function specializeResult(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, index:TyperIndex,
+			?expectedResult:TyType, ?applyBound:TyType->TyType, ?acceptsBound:(TyType, TyType) -> Bool):TyType {
 		final methodTypeParameters = declaration.getTypeParameterIds();
 		if (methodTypeParameters.length == 0)
 			return signature.getReturnType();
 		final inferred = bindings(signature, argTypes, argTypes.length, inferableTypeParameters(declaration), index);
 		if (inferred != null && hasUnbound(signature.getReturnType(), methodTypeParameters, inferred))
 			closeWithDynamicEvidence(signature, argTypes, methodTypeParameters, inferred);
+		if (inferred != null
+			&& hasUnbound(signature.getReturnType(), methodTypeParameters, inferred)
+			&& expectedResult != null
+			&& !expectedResult.isUnknown()
+			&& !expectedResult.hasUnknownComponent()
+			&& !expectedResult.isDynamic()
+			&& !expectedResult.isVoid()
+			&& !expectedResult.isNullLiteral()
+			&& !expectedResult.isNoNormalCompletion())
+			bindFromExpectedResult(declaration, signature, expectedResult, methodTypeParameters, inferred, index, applyBound, acceptsBound);
 		if (inferred != null && hasUnbound(signature.getReturnType(), methodTypeParameters, inferred))
 			closeFromBounds(declaration, signature, argTypes, inferred, index);
 		if (inferred == null || hasUnbound(signature.getReturnType(), methodTypeParameters, inferred))
 			return TyType.unknown();
 		return substitute(signature.getReturnType(), methodTypeParameters, inferred);
+	}
+
+	/**
+		Bind return-only method parameters from the caller's expected result type before
+		falling back to bound defaults, validating every declared constraint on each newly
+		bound parameter.
+	**/
+	static function bindFromExpectedResult(declaration:TyDeclarationInfo, signature:TyFunSig, expectedResult:TyType,
+			methodTypeParameters:Array<TyTypeParameterId>, inferred:haxe.ds.StringMap<TyType>, index:TyperIndex, applyBound:Null<TyType->TyType>,
+			acceptsBound:Null<(TyType, TyType) -> Bool>):Void {
+		final trial = new haxe.ds.StringMap<TyType>();
+		for (key => value in inferred)
+			trial.set(key, value);
+		if (!collect(signature.getReturnType(), expectedResult, methodTypeParameters, trial, index))
+			return;
+		final constraints = declaration.getResolvedTypeParameterConstraints();
+		if (constraints == null)
+			return;
+		final argParams = new haxe.ds.StringMap<Bool>();
+		for (arg in signature.getArgs())
+			for (id in TyTypeSubstitution.parameterIdentities(arg))
+				argParams.set(id.getCanonicalKey(), true);
+		final added = new Array<String>();
+		for (parameter in methodTypeParameters) {
+			final key = parameter.getCanonicalKey();
+			if (inferred.exists(key) || !trial.exists(key))
+				continue;
+			// Only specialize parameters absent from parameter positions so `specializeParameters`
+			// and `specializeResult` never disagree on a call's expected argument types.
+			if (argParams.exists(key))
+				continue;
+			final bounds = constraints.get(key);
+			// Leave unconstrained return-only parameters for `TyFunctionInference.inferDirectCall`,
+			// which retains a solver variable across sealed replay. Only override constrained
+			// parameters that `closeUnreachedForParameters` would otherwise collapse to their bound.
+			if (bounds == null || bounds.length == 0)
+				continue;
+			final supplied = trial.get(key);
+			if (supplied == null || supplied.isUnknown() || supplied.hasUnknownComponent() || supplied.isDynamic() || supplied.isVoid()
+				|| supplied.isNullLiteral() || supplied.isNoNormalCompletion())
+				return;
+			if (acceptsBound == null)
+				return;
+			for (rawBound in bounds) {
+				if (hasUnbound(rawBound, methodTypeParameters, trial))
+					return;
+				var bound = substitute(rawBound, methodTypeParameters, trial);
+				if (applyBound != null)
+					bound = applyBound(bound);
+				if (bound.hasUnknownComponent() || !acceptsBound(bound, supplied))
+					return;
+			}
+			added.push(key);
+		}
+		for (key in added)
+			inferred.set(key, trial.get(key));
 	}
 
 	/**

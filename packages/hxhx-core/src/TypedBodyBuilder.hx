@@ -1222,10 +1222,14 @@ class TypedBodyBuilder {
 					}
 				}
 			case EReturn(inner):
-				final returned = TypedExpr.returnExpr(inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver,
-					callResolver, memberResolver), nodeType,
-					position);
 				final state = environment == null ? null : environment.currentSourceReturns();
+				final expectedReturn = state != null
+					&& !environment.isUntypedContext()
+					&& state.expected != null
+					&& !state.expected.isUnknown() ? state.expected : null;
+				final returned = TypedExpr.returnExpr(inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver,
+					callResolver, memberResolver, expectedReturn),
+					nodeType, position);
 				state == null ? returned : returned.withControlTarget(state.target);
 			case EVars(declarations):
 				final typedDeclarations = new Array<TypedExpr>();

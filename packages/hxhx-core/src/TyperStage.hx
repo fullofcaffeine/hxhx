@@ -2542,9 +2542,9 @@ class TyperStage {
 		final expFn = TyAliasExpansion.reveal(expected);
 		final actFn = TyAliasExpansion.reveal(actual);
 		if (expFn.isFunction() || actFn.isFunction()) {
-			// Explicit Dynamic admits callable values in either direction, but must
-			// not outrank a concrete signature or erase that signature's argument facts.
-			if (expFn.isDynamic() || actFn.isDynamic())
+			// Explicit Dynamic or still-open inference variables admit callable values in either
+			// direction without outranking concrete signatures or erasing argument facts.
+			if (expFn.isDynamic() || actFn.isDynamic() || expFn.isUnknown() || actFn.isUnknown())
 				return 0;
 			if (!expFn.isFunction() || !actFn.isFunction())
 				return -1;
@@ -2676,8 +2676,8 @@ class TyperStage {
 		});
 	}
 
-	static function selectedMethodCallResolution(owner:TyNominalInfo, signature:TyFunSig, argTypes:Array<TyType>, ctx:TyperContext,
-			?applied:TyFunSig):TyMethodCallResolution {
+	static function selectedMethodCallResolution(owner:TyNominalInfo, signature:TyFunSig, argTypes:Array<TyType>, ctx:TyperContext, ?applied:TyFunSig,
+			?expectedResult:TyType, ?receiverType:TyType):TyMethodCallResolution {
 		final declaration = owner.declarationForSignature(signature);
 		if (declaration == null)
 			return {type: signature.getReturnType(), declaration: null};
@@ -2687,7 +2687,10 @@ class TyperStage {
 		// specializing the selected call, and preserve an already-applied receiver result.
 		final effective = new TyFunSig(selected.getName(), selected.getIsStatic(), selected.getArgNames(), selected.getArgs(), selected.getArgOptional(),
 			selected.getArgRest(), result, selected.getPos());
-		return {type: TyMethodGenericBinding.specializeResult(declaration, effective, argTypes, ctx.getIndex()), declaration: declaration};
+		final specialized = TyMethodGenericBinding.specializeResult(declaration, effective, argTypes, ctx.getIndex(), expectedResult,
+			bound -> TyNominalApplication.applyType(ctx.getIndex(), owner, receiverType, bound),
+			(expected, supplied) -> constraintAccepts(expected, supplied, ctx.getIndex()));
+		return {type: specialized, declaration: declaration};
 	}
 
 	/**
@@ -3190,7 +3193,7 @@ class TyperStage {
 
 	static function resolveMethodCall(c:TyNominalInfo, field:String, isStatic:Bool, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
 			?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext, ?retainedArgumentTypes:Array<TyType>, probe:Bool = false,
-			retainedUpdateOperands:Bool = false, ?expectedEnum:TyType):TyMethodCallResolution {
+			retainedUpdateOperands:Bool = false, ?expectedEnum:TyType, ?expectedResult:TyType):TyMethodCallResolution {
 		if (probe && !scope.isSpeculative())
 			throw "method candidate probe requires an isolated inference scope";
 		if (!isStatic && admittedCandidates == null && field != "new") {
@@ -3266,7 +3269,8 @@ class TyperStage {
 			];
 			if (trial != null && !scope.isSpeculative() && !inference.isSealed())
 				ctx.getIndex().getMethodInputs().commit(trial);
-			final selected = selectedMethodCallResolution(c, signature, order.rankedTypes(solved), ctx, applied);
+			final boundReceiver = receiver == null ? (isStatic ? null : currentThisType(ctx)) : effectiveReceiverType;
+			final selected = selectedMethodCallResolution(c, signature, order.rankedTypes(solved), ctx, applied, expectedResult, boundReceiver);
 			return {
 				type: selected.type,
 				declaration: selected.declaration,
@@ -3674,8 +3678,10 @@ class TyperStage {
 		instead of replacing the call with an unbound-expression fallback.
 	**/
 	static function resolveCallSelectionCandidate(owner:TyNominalInfo, field:String, isStatic:Bool, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
-			pos:HxPos, ?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext, ?expectedEnum:TyType):Null<TyMethodCallResolution> {
-		final resolved = resolveMethodCall(owner, field, isStatic, args, scope, ctx, pos, admittedCandidates, receiver, null, false, false, expectedEnum);
+			pos:HxPos, ?admittedCandidates:Array<TyFunSig>, ?receiver:TyCallInferenceContext, ?expectedEnum:TyType,
+			?expectedResult:TyType):Null<TyMethodCallResolution> {
+		final resolved = resolveMethodCall(owner, field, isStatic, args, scope, ctx, pos, admittedCandidates, receiver, null, false, false, expectedEnum,
+			expectedResult);
 		if (resolved.declaration != null)
 			return resolved;
 		final candidates = admittedCandidates == null ? (isStatic ? owner.staticMethodCandidates(field) : owner.instanceMethodCandidates(field)) : admittedCandidates;
@@ -3731,18 +3737,19 @@ class TyperStage {
 				final owner = ctx.currentClass();
 				final instanceOwner = !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 				if (instanceOwner != null)
-					return resolveCallSelectionCandidate(instanceOwner, name, false, args, scope, ctx, pos);
+					return resolveCallSelectionCandidate(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, expectedResult);
 				if (owner != null && owner.staticMethodCandidates(name).length > 0)
-					return resolveCallSelectionCandidate(owner, name, true, args, scope, ctx, pos);
+					return resolveCallSelectionCandidate(owner, name, true, args, scope, ctx, pos, null, null, null, expectedResult);
 				final expectedConstructor = ctx.expectedEnumConstructorMethod(name, expectedResult);
 				final moduleEnumConstructor = expectedConstructor == null ? ctx.moduleEnumConstructorMethod(name) : expectedConstructor;
 				if (moduleEnumConstructor != null)
 					return resolveCallSelectionCandidate(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args, scope, ctx,
-						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult));
+						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult), expectedResult);
 				final importedMethod = ctx.importedStaticMethod(name);
 				return importedMethod == null ? null : resolveCallSelectionCandidate(importedMethod.getProvider(), importedMethod.getMemberName(), true, args,
-					scope, ctx, pos, importedMethod.getCandidates(), null, expectedEnumApplication(importedMethod, expectedResult));
+					scope, ctx, pos, importedMethod.getCandidates(), null, expectedEnumApplication(importedMethod, expectedResult), expectedResult);
 			case EField(object, field) | ENullSafeField(object, field):
+				final callExpected = callee.match(ENullSafeField(_, _)) ? null : expectedResult;
 				switch (object) {
 					case EIdent(typeOrValue):
 						// A local holding a class's statics (`var s = Something`) calls its static methods.
@@ -3750,7 +3757,7 @@ class TyperStage {
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
 							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx) : null;
 						if (staticOwner != null) return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
-							expectedEnumOfOwner(staticOwner, expectedResult));
+							expectedEnumOfOwner(staticOwner, callExpected), callExpected);
 					case _:
 						final dotted = dottedFieldPath(object);
 						if (dotted.length > 0) {
@@ -3760,7 +3767,7 @@ class TyperStage {
 								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
 								if (staticOwner != null)
 									return resolveCallSelectionCandidate(staticOwner, field, true, args, scope, ctx, pos, null, null,
-										expectedEnumOfOwner(staticOwner, expectedResult));
+										expectedEnumOfOwner(staticOwner, callExpected), callExpected);
 							}
 						}
 				}
@@ -3769,7 +3776,7 @@ class TyperStage {
 				final index = ctx.getIndex();
 				final owner = nominalInfoForType(index, receiverType);
 				return owner == null ? null : resolveCallSelectionCandidate(owner, field, false, args, scope, ctx, pos, null,
-					{expression: object, type: receiverType});
+					{expression: object, type: receiverType}, null, callExpected);
 			case _:
 		}
 		return null;
@@ -5445,7 +5452,7 @@ class TyperStage {
 				}
 			}
 			return selectedCallType(resolveMethodCall(staticOwner, field, true, args, scope, ctx, pos, null, null, false, false,
-				expectedEnumOfOwner(staticOwner, expectedResult)),
+				expectedEnumOfOwner(staticOwner, expectedResult), expectedResult),
 				capture);
 		}
 		// `obj` is a value expression, not a static type qualifier.
@@ -5466,7 +5473,9 @@ class TyperStage {
 		if (structural != null && (structural.isFunction() || structural.isDynamic()))
 			return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural);
 		if (c2 != null && ctx.instanceMethodOwner(field, c2) != null)
-			return selectedCallType(resolveMethodCall(c2, field, false, args, scope, ctx, pos, null, {expression: obj, type: objTy}), capture);
+			return selectedCallType(resolveMethodCall(c2, field, false, args, scope, ctx, pos, null, {expression: obj, type: objTy}, null, false, false, null,
+				expectedResult),
+				capture);
 		for (a in args)
 			inferExprType(a, scope, ctx, pos);
 		final refreshedObjTy = args.length == 0 ? objTy : scope.getInference().expressionType(obj, objTy, scope);
@@ -5801,22 +5810,26 @@ class TyperStage {
 						final owner = scope.resolveSymbol(name) == null ? ctx.currentClass() : null;
 						final instanceOwner = owner != null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 						if (instanceOwner != null) {
-							selectedCallType(resolveMethodCall(instanceOwner, name, false, args, scope, ctx, pos), capture);
+							selectedCallType(resolveMethodCall(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, false, false, null,
+								expectedResult),
+								capture);
 						} else if (owner != null && owner.staticMethodCandidates(name).length > 0) {
-							selectedCallType(resolveMethodCall(owner, name, true, args, scope, ctx, pos), capture);
+							selectedCallType(resolveMethodCall(owner, name, true, args, scope, ctx, pos, null, null, null, false, false, null,
+								expectedResult), capture);
 						} else {
 							final expectedConstructor = scope.resolveSymbol(name) == null ? ctx.expectedEnumConstructorMethod(name, expectedResult) : null;
 							final moduleEnumConstructor = expectedConstructor != null ? expectedConstructor : scope.resolveSymbol(name) == null ? ctx.moduleEnumConstructorMethod(name) : null;
 							if (moduleEnumConstructor != null) {
 								selectedCallType(resolveMethodCall(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args,
 									scope, ctx, pos, moduleEnumConstructor.getCandidates(), null, null, false, false,
-									expectedEnumApplication(expectedConstructor, expectedResult)),
+									expectedEnumApplication(expectedConstructor, expectedResult), expectedResult),
 									capture);
 							} else {
 								final importedMethod = scope.resolveSymbol(name) == null ? ctx.importedStaticMethod(name) : null;
 								if (importedMethod != null) {
 									selectedCallType(resolveMethodCall(importedMethod.getProvider(), importedMethod.getMemberName(), true, args, scope, ctx,
-										pos, importedMethod.getCandidates(), null, null, false, false, expectedEnumApplication(importedMethod, expectedResult)),
+										pos, importedMethod.getCandidates(), null, null, false, false,
+										expectedEnumApplication(importedMethod, expectedResult), expectedResult),
 										capture);
 								} else {
 									final localSymbol = scope.resolveSymbol(name);
@@ -5840,8 +5853,12 @@ class TyperStage {
 			case EReturn(value):
 				if (scope.getRootControlTarget() != null)
 					scope.requireControlScope().returnTarget();
-				final valueType = value == null ? TyType.fromHintText("Void") : inferExprType(value, scope, ctx, pos);
 				final returns = scope.currentSourceReturns();
+				final expectedReturn = !scope.isUntypedContext()
+					&& returns != null
+					&& returns.expected != null
+					&& !returns.expected.isUnknown() ? returns.expected : null;
+				final valueType = value == null ? TyType.fromHintText("Void") : inferExprType(value, scope, ctx, pos, expectedReturn);
 				if (returns != null) {
 					TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
