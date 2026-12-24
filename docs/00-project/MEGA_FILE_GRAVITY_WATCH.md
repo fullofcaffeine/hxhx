@@ -62,6 +62,13 @@ build execution live in `BuildMacroPlanner.hx`, `Stage3ClassBuildRunner.hx`,
 `Stage3BuildMacroPlugins.hx`, `Stage3BuildMacroSupport.hx`,
 `Stage3ProjectMacroPlugins.hx`, and `Stage3LazyExprMacroExpander.hx`;
 `Stage3Compiler.hx` remains orchestration-only.
+On December 24, 2026, `packages/hxhx-core/src/TyperStage.hx` was registered on
+the watch at 7,020 lines (measured on `origin/main` commit `67a965cd6`,
+`haxe_ocaml-nssev`). Active F1 typed-oracle parity work has pushed it well past
+the 5,000-line `orange` threshold; cohesive type-system helpers should be
+extracted into sibling modules under `packages/hxhx-core/src/` rather than
+growing `TyperStage.hx` toward `red`, and both `TyperStage.hx` and `HxParser.hx`
+follow the single-writer reservation discipline below.
 The guard allows small drift but asks for this table to be refreshed when a
 watched file moves by more than 250 lines.
 
@@ -70,6 +77,7 @@ watched file moves by more than 250 lines.
 | `packages/hxhx-core/src/backend/source/SourceTargetCommon.hx` | 19,846 | Multiple source/native target families share one backend surface. Target-specific runtime/API shims can quietly become common-backend behavior. |
 | `packages/hxhx-core/src/backend/cpp/CppTargetCore.hx` | 25,549 | Fixed prelude assembly lives in `CppProgramPrelude`, and known standard-library carrier signatures live in `CppKnownStdlibSignatures`; rendering, helper reachability, runtime support coordination, type-flow inference, and smoke support still make this a red hotspot. |
 | `packages/hxhx-core/src/EmitterStage.hx` | 10,930 | Core stage orchestration plus target/runtime shims can blur frontend/backend ownership. |
+| `packages/hxhx-core/src/TyperStage.hx` | 7,020 | Central F1 typing, generic/overload resolution, and typed-oracle parity hotspot (`orange`, over 5,000 lines). Extract cohesive helpers before growing toward `red`, and enforce single-writer reservation across parallel frontend PRs. |
 | `packages/hxhx-core/src/HxParser.hx` | 5,756 | Parser behavior is central and easy to destabilize with local workarounds. |
 | `packages/hxhx-core/src/ParserStage.hx` | 279 | The July 24 parser hard cut removed the duplicate native decoder and profiling copies. Keep this file as the narrow stage/cache adapter around `HxParser`; module-local recovery scanning remains isolated in `ParserStageScanHelpers`. |
 | `packages/hxhx/src/hxhx/Stage3Compiler.hx` | 1,301 | Keep orchestration-only; do not let it become a target/runtime implementation surface. |
@@ -115,12 +123,42 @@ Pause for an extraction note or follow-up bead when a change would:
 - add bootstrap/stage orchestration and target behavior to the same module;
 - add parser workaround logic to `HxParser.hx` or `ParserStage.hx` for one
   backend-specific failure;
+- add a new typing subsystem directly to `TyperStage.hx` instead of extracting a
+  cohesive helper module under `packages/hxhx-core/src/`;
 - grow a `red` file by more than a small local repair without reducing a
   comparable amount of responsibility elsewhere.
 
+## Single-Writer Reservation Discipline (`TyperStage.hx` and `HxParser.hx`)
+
+`packages/hxhx-core/src/TyperStage.hx` (7,020 lines, `orange`) and
+`packages/hxhx-core/src/HxParser.hx` (5,756+ lines, `orange`) are the primary F1
+frontend parity choke points. Concurrent multi-agent edits against either file
+cause merge conflicts, repeated rebases, and cross-PR interaction regressions.
+
+Follow these rules whenever parallel lanes are active:
+
+- **One active writer per file:** at most one open PR or active worker lane may
+  hold write ownership of `TyperStage.hx` at a time, and at most one may hold
+  write ownership of `HxParser.hx` at a time.
+- **Explicit reservation before editing:** declare the file reservation in the
+  claimed Beads task or active lane brief before writing, and check open PRs and
+  `in_progress` Beads to confirm no competing unmerged change already touches
+  that file.
+- **Disjoint parallel lanes:** while one lane holds `TyperStage.hx` or
+  `HxParser.hx`, other parallel lanes must stay strictly disjoint (for example
+  `packages/reflaxe.ocaml/**`, tooling/CI scripts, or self-contained helper
+  modules that do not edit the reserved file until the active PR lands on
+  `main`).
+- **Narrow seams over monolith growth:** prefer extracting cohesive parser or
+  typer logic into focused sibling modules under `packages/hxhx-core/src/` so
+  edits inside `TyperStage.hx` and `HxParser.hx` stay small, localized, and easy
+  to review.
+
 ## Existing Follow-Ups
 
-- `haxe_ocaml-8b0o`: mega-file gravity watch wiring/guard.
+- `haxe_ocaml-8b0o`: mega-file gravity watch wiring/guard (including adding
+  `packages/hxhx-core/src/TyperStage.hx` to `watchedFiles` in
+  `scripts/ci/mega-file-gravity-watch-check.js` in a dedicated CI guard touch).
 - `haxe_ocaml-850ii.13`: extract known C++ signature tables for faster native rebuilds.
 - `haxe_ocaml-36ec`: Cpp render/type-flow cache extraction.
 - `haxe_ocaml-crsq`: Cpp imported stdlib static calls and helper reachability.
