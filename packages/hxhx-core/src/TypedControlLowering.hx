@@ -107,6 +107,7 @@ class TypedControlLowering {
 		final children = statement.getStatements();
 		return switch statement.getTag() {
 			case Return | ReturnVoid | Throw | Break | Continue: false;
+			case Expression: final expressions = statement.getExpressions(); expressions.length == 0 || !expressions[0].getType().isNoNormalCompletion();
 			case Block: children.length == 0 || statementCompletes(children[children.length - 1]);
 			case If: children.length != 2 || statementCompletes(children[0]) || statementCompletes(children[1]);
 			case _: true;
@@ -1061,22 +1062,24 @@ class TypedControlLowering {
 				}
 				activeLoop = previousLoop;
 				didLower = true;
+				final loopCompletes = !expression.getType().isNoNormalCompletion();
+				final loopType = loopCompletes ? TyType.fromHintText("Void") : TyType.noNormalCompletion();
 				if (condition.steps.length != 0 || !condition.completes) {
 					final plan = repeatedCondition(condition, expression.getWhileKind(), loopTarget, expression.getPosition());
 					final repeatedBody = TypedExpr.controlRegion(plan.head.concat(body), TyType.fromHintText("Void"), expression.getPosition());
 					plan.prefix.push(TypedExpr.controlWhile(TypedExpr.boolLiteral(true, TyType.fromHintText("Bool"), expression.getPosition()), repeatedBody,
-						expression.getPosition(), loopTarget, Normal));
-					return {steps: plan.prefix, value: null, completes: true};
+						expression.getPosition(), loopTarget, Normal, loopType));
+					return {steps: plan.prefix, value: null, completes: loopCompletes};
 				}
 				if (condition.value == null)
 					throw "while condition requires a value";
 				final region = TypedExpr.controlRegion(body, TyType.fromHintText("Void"), expression.getPosition());
 				return {
 					steps: [
-						TypedExpr.controlWhile(condition.value, region, expression.getPosition(), loopTarget, expression.getWhileKind())
+						TypedExpr.controlWhile(condition.value, region, expression.getPosition(), loopTarget, expression.getWhileKind(), loopType)
 					],
 					value: null,
-					completes: true
+					completes: loopCompletes
 				};
 			case SourceFunction:
 				final callable = sourceFunction(expression);

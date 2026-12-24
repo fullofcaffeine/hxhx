@@ -75,12 +75,13 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	final ancestor = identity == null ? null : TyNominalAncestor.view(index, actual.unwrapNull(), identity);
 	if (ancestor != null && ancestor.getSemanticKey() == target.getSemanticKey())
 		return Compatible;
-	// A declared abstract header can admit this same stored value. Matching an
-	// abstract's backing type alone is insufficient: the shared conversion owner
-	// must prove the declared direction and unchanged representation. Executable
-	// conversion methods still need a separate typed call and remain unproved here.
+	// A declared abstract header or executable `@:from`/`@:to` conversion method can
+	// admit this argument; TypedBodyBuilder materializes executable conversions at the
+	// call site and re-validates the retained slots on the converted operand types.
 	final conversion = TyImplicitConversionPlan.select(index, target, actual.unwrapNull());
-	return conversion != null && conversion.isRepresentationPreservingAbstractConversion() ? Compatible : Unknown;
+	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion())
+		return Compatible;
+	return TyAbstractMethodConversion.select(index, expected, actual) != null ? Compatible : Unknown;
 }
 
 /** Check a selected signature without publishing a binding or changing the source operands. */

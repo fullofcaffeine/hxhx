@@ -1942,7 +1942,7 @@ class TyFunctionInference {
 			if (type.hasUnknownComponent()) {
 				final unwrapped = type.unwrapNull();
 				if (!type.isUnknown() && unwrapped.getNominalIdentity() != null && unwrapped.getTypeArguments().length > 0)
-					partialNominals.push({expression: expression, type: unwrapped});
+					partialNominals.push({expression: expression, type: type});
 				return;
 			}
 			inputs.push({expression: expression, type: type});
@@ -2070,14 +2070,18 @@ class TyFunctionInference {
 			final term = sourceTerm(partial.expression, environment);
 			if (term == null)
 				continue;
-			final expectedIdentity = partial.type.getNominalIdentity();
-			final expectedArgs = partial.type.getTypeArguments();
+			final unwrappedPartial = partial.type.unwrapNull();
+			final expectedIdentity = unwrappedPartial.getNominalIdentity();
+			final expectedArgs = unwrappedPartial.getTypeArguments();
 			switch candidate.follow(nonNullableReceiver(candidate.follow(term))) {
 				case Nominal(actualIdentity, actualArgs)
 					if (expectedIdentity != null && actualIdentity.equals(expectedIdentity) && actualArgs.length == expectedArgs.length):
 					for (argIndex in 0...actualArgs.length)
 						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
 							return false;
+				case Variable(_):
+					if (!constrainPartialType(semanticIndex, candidate, term, partial.type))
+						return false;
 				case _:
 			}
 		}

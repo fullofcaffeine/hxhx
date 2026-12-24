@@ -99,9 +99,9 @@ class TyAbstractMethodConversion {
 	/** Each direction binds the abstract that owns the method, using isolated candidate variables. */
 	static function choose(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType, output:Bool):Null<TyAbstractMethodConversion> {
 		final sourceType = solver.preview(actual);
-		final ownerType = output ? sourceType : expected;
-		if (output && !complete(sourceType))
+		if (output && (!complete(sourceType) || sourceType.isNullLiteral()))
 			return null;
+		final ownerType = output ? sourceType.unwrapNull() : expected;
 		final identity = ownerType.getNominalIdentity();
 		final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 		if (owner == null || owner.getTypeParameterIds().length != ownerType.getTypeArguments().length)

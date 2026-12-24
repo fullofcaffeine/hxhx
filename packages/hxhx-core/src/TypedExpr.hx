@@ -530,8 +530,9 @@ class TypedExpr {
 		return new TypedExpr(ControlBranch, type, position, null, whenFalse == null ? [condition, whenTrue] : [condition, whenTrue, whenFalse]);
 
 	/** A repeated condition and one lexical body, after shared source-control lowering. */
-	public static function controlWhile(condition:TypedExpr, body:TypedExpr, position:Null<HxPos>, target:TyControlTarget, loopKind:HxWhileKind):TypedExpr
-		return new TypedExpr(ControlWhile, TyType.fromHintText("Void"), position, null, [condition, body], null, false,
+	public static function controlWhile(condition:TypedExpr, body:TypedExpr, position:Null<HxPos>, target:TyControlTarget, loopKind:HxWhileKind,
+			?type:TyType):TypedExpr
+		return new TypedExpr(ControlWhile, type == null ? TyType.fromHintText("Void") : type, position, null, [condition, body], null, false,
 			loopKind == DoWhile ? 1 : 0).withControlTarget(target);
 
 	/** Decode the loop-only scalar payload; no ordinary expression can supply a loop kind. */

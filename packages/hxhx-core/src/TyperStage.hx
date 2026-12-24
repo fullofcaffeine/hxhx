@@ -1463,6 +1463,10 @@ class TyperStage {
 			contextualEnumExpected: function(expression, peerType, environment) {
 				return TyContextualEnumContext.comparisonRightExpected(expression, peerType, environment, context);
 			},
+			publishConvertedCallback: function(binding, arguments, types) {
+				final signature = TyCallableSignature.fromFunctionValue(binding.getFunctionType());
+				return TyCallbackArgumentContext.publishSlots(signature, arguments, types, context.getIndex(), binding.getSlots());
+			},
 			convertValue: function(value, expected) {
 				if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
 					final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
@@ -5884,18 +5888,39 @@ class TyperStage {
 			case EVariableDeclaration(_, _, _, _, _, _):
 				throw new TyperError(ctx.getFilePath(), pos, "expression-level variable declaration must be nested inside EVars");
 			case EWhile(condition, body, _, loopPosition, loopKind):
-				inferExprType(condition, scope, ctx, loopPosition);
+				final conditionType = inferExprType(condition, scope, ctx, loopPosition);
 				final controls = scope.requireControlScope();
 				final target = controls.enter(Loop, TypedBodyFingerprint.forExpression(expr));
 				scope.enterLexicalScope();
-				for (entry in body)
-					inferExprType(entry, scope, ctx, loopPosition);
+				var bodyResult = TyType.fromHintText("Void");
+				for (entry in body) {
+					final entryType = inferExprType(entry, scope, ctx, loopPosition);
+					if (!bodyResult.isNoNormalCompletion())
+						bodyResult = entryType;
+				}
 				scope.exitLexicalScope();
+				final brokeOut = controls.hasBreak(target);
+				final continuedOut = controls.hasContinue(target);
 				controls.exit(target);
-				TyType.fromHintText("Void");
-			case EBreak(controlPosition) | EContinue(controlPosition):
-				if (scope.requireControlScope().loopTarget() == null)
+				final constantTrue = condition.match(EBool(true));
+				final neverCompletes = ((loopKind == Normal || !brokeOut)
+					&& conditionType.isNoNormalCompletion())
+					|| (constantTrue && !brokeOut)
+					|| (loopKind == DoWhile && bodyResult.isNoNormalCompletion() && !brokeOut && !continuedOut);
+				neverCompletes ? TyType.noNormalCompletion() : TyType.fromHintText("Void");
+			case EBreak(controlPosition):
+				final controls = scope.requireControlScope();
+				final loopTarget = controls.loopTarget();
+				if (loopTarget == null)
 					throw new TyperError(ctx.getFilePath(), controlPosition, "loop control requires an enclosing loop in the same function");
+				controls.noteBreak(loopTarget);
+				TyType.noNormalCompletion();
+			case EContinue(controlPosition):
+				final controls = scope.requireControlScope();
+				final loopTarget = controls.loopTarget();
+				if (loopTarget == null)
+					throw new TyperError(ctx.getFilePath(), controlPosition, "loop control requires an enclosing loop in the same function");
+				controls.noteContinue(loopTarget);
 				TyType.noNormalCompletion();
 			case ELambda(argNames, body, signature):
 				// Lambda parameters shadow outer names while unresolved reads still
@@ -6580,6 +6605,7 @@ class TyperStage {
 						|| TyFunctionConstraint.accepts(expected.unwrapNull(), actual)
 						|| TyStructuralArgument.compatibility(ctx.getIndex(), expected, actual) == Compatible
 						|| TyImplicitConversionPlan.select(ctx.getIndex(), expected.unwrapNull(), actual.unwrapNull()) != null
+						|| TyAbstractMethodConversion.select(ctx.getIndex(), expected, actual) != null
 						|| (actual.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex()));
 				final comprehension = TyArrayComprehension.infer({
 					values: values,
@@ -6597,6 +6623,7 @@ class TyperStage {
 							accepts: (expected,
 								actual) -> actual.isDynamic()
 									|| TyImplicitConversionPlan.select(ctx.getIndex(), expected.unwrapNull(), actual.unwrapNull()) != null
+									|| TyAbstractMethodConversion.select(ctx.getIndex(), expected, actual) != null
 									|| (actual.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex())),
 							resolveProvider: () -> ctx.resolveType("haxe.ds.Map"),
 							filePath: ctx.getFilePath(),
@@ -6631,6 +6658,7 @@ class TyperStage {
 					accepts: (expected,
 						actual) -> actual.isDynamic()
 							|| TyImplicitConversionPlan.select(ctx.getIndex(), expected.unwrapNull(), actual.unwrapNull()) != null
+							|| TyAbstractMethodConversion.select(ctx.getIndex(), expected, actual) != null
 							|| (actual.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex())),
 					resolveProvider: () -> ctx.resolveType("haxe.ds.Map"),
 					filePath: ctx.getFilePath(),
