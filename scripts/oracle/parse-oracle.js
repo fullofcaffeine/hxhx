@@ -19,21 +19,74 @@
  *      cannot change meaning are ignored.
  *
  * Usage
- *   node scripts/oracle/parse-oracle.js [--out DIR] [--package PKG]... [--exclude MODULE]... [--check-baseline]
+ *   node scripts/oracle/parse-oracle.js [--out DIR] [--package PKG]... [--exclude MODULE]... [--check-baseline] [--no-heavy-lease] [--dry-run-lease]
  *   Defaults: the `haxe` package of the upstream standard library, excluding haxe.atomic.
  *   Prints `PARSE_ORACLE: ...` and writes report.json and mismatches.txt to DIR.
  *   --check-baseline fails when the matching field or file count falls below
  *   scripts/oracle/parse-oracle-baseline.json, and asks for the baseline to be raised when it improves.
+ *   Acquires the cross-repo cooperative heavy-run lease (`haxe-family.heavy-run-lease.v1`, default
+ *   `HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB=6`) around the heavy full-stdlib `haxe` executions
+ *   unless running in CI, nested inside an active lease (`HXHX_HEAVY_RUN_LEASE_HELD=1` or inherited
+ *   lease owner PID), or skipped via `--no-heavy-lease` / `HXHX_ORACLE_NO_HEAVY_LEASE=1`.
  */
 
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
-const { spawnSync } = require('child_process')
+const { spawn } = require('child_process')
+const {
+  DEFAULT_HEARTBEAT_INTERVAL_MS, acquireLease, defaultLeasePath, inspectLease,
+  leaseSummary, readLeaseSnapshot, releaseLease, touchLease
+} = require('../hxhx/local-heavy-run-lease.js')
+const { DEFAULT_MIN_AVAILABLE_FRACTION, assessMemoryCapacity, collectAvailableMemory } = require('../hxhx/local-memory-capacity.js')
+const { isCiEnvironment } = require('../hxhx/check-local-capacity.js')
+const { TEMPORARY_FAILURE_EXIT_CODE, inheritedOwnerPid, waitingStateSignature } = require('../hxhx/with-heavy-run-lease.js')
 
 const root = path.resolve(__dirname, '../..')
+const ORACLE_LABEL = 'parse-oracle'
+const DEFAULT_ORACLE_MIN_AVAILABLE_MEMORY_GIB = 6
+const DEFAULT_ORACLE_WAIT_SECONDS = 1800
+const DEFAULT_ORACLE_POLL_SECONDS = 2
+const VALID_CAPACITY_POLICIES = new Set(['auto', 'require', 'warn', 'off'])
+const SIGNAL_EXIT_CODES = new Map([['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129]])
 
-function parseArgs(argv) {
-  const options = { out: path.join(root, '.tmp/parse-oracle'), packages: [], excludes: [], haxe: process.env.HAXE_BIN || 'haxe', checkBaseline: false }
+class HeavyLeaseExitError extends Error {
+  constructor(exitCode, message) {
+    super(message)
+    this.exitCode = exitCode
+    this.silent = true
+  }
+}
+
+function printUsage() {
+  console.log('Usage: node scripts/oracle/parse-oracle.js [--out DIR] [--package PKG]... [--exclude MODULE]... [--check-baseline] [--no-heavy-lease] [--dry-run-lease]')
+}
+
+function isTruthyEnv(value) {
+  return ['1', 'true', 'yes'].includes(String(value || '').trim().toLowerCase())
+}
+
+function firstNonEmptyEnv(env, names, fallback) {
+  for (const name of names) {
+    const value = String(env[name] || '').trim()
+    if (value !== '') return value
+  }
+  return fallback
+}
+
+function parseNumberOption(raw, label, allowZero) {
+  const value = Number(raw)
+  if (!Number.isFinite(value) || (allowZero ? value < 0 : value <= 0)) {
+    throw new Error(`${label} must be a ${allowZero ? 'non-negative' : 'positive'} number, received ${raw}`)
+  }
+  return value
+}
+
+function parseArgs(argv, env = process.env) {
+  const options = {
+    out: path.join(root, '.tmp/parse-oracle'), packages: [], excludes: [],
+    haxe: env.HAXE_BIN || 'haxe', checkBaseline: false, noHeavyLease: false, dryRunLease: false, help: false
+  }
   for (let index = 0; index < argv.length; index++) {
     const arg = argv[index]
     const next = () => {
@@ -44,10 +97,10 @@ function parseArgs(argv) {
     else if (arg === '--package') options.packages.push(next())
     else if (arg === '--exclude') options.excludes.push(next())
     else if (arg === '--check-baseline') options.checkBaseline = true
-    else if (arg === '--help') {
-      console.log('Usage: node scripts/oracle/parse-oracle.js [--out DIR] [--package PKG]... [--exclude MODULE]...')
-      process.exit(0)
-    } else throw new Error(`unknown argument: ${arg}`)
+    else if (arg === '--no-heavy-lease') options.noHeavyLease = true
+    else if (arg === '--dry-run-lease') options.dryRunLease = true
+    else if (arg === '--help' || arg === '-h') options.help = true
+    else throw new Error(`unknown argument: ${arg}`)
   }
   if (options.packages.length === 0) {
     options.packages = ['haxe']
@@ -56,11 +109,238 @@ function parseArgs(argv) {
   return options
 }
 
-function run(haxe, args, label) {
-  const result = spawnSync(haxe, args, { cwd: root, encoding: 'utf8', maxBuffer: 256 * 1024 * 1024 })
-  if (result.status !== 0) {
-    throw new Error(`${label} failed (status ${result.status}, signal ${result.signal}):\n${result.stdout}${result.stderr}`)
+function resolveHeavyLeaseConfig(options, env = process.env) {
+  const explicitLeasePath = firstNonEmptyEnv(env, ['HAXE_FAMILY_HEAVY_RUN_LEASE_FILE', 'HXHX_HEAVY_RUN_LEASE_FILE'], '')
+  const minAvailableMemoryGiB = parseNumberOption(
+    firstNonEmptyEnv(env, ['HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB'], String(DEFAULT_ORACLE_MIN_AVAILABLE_MEMORY_GIB)),
+    'HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB', false
+  )
+  const minAvailableMemoryFraction = parseNumberOption(
+    firstNonEmptyEnv(env, ['HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_FRACTION'], String(DEFAULT_MIN_AVAILABLE_FRACTION)),
+    'HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_FRACTION', false
+  )
+  if (minAvailableMemoryFraction > 1) {
+    throw new Error(`HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_FRACTION must be within (0, 1], received ${minAvailableMemoryFraction}`)
   }
+  const waitSeconds = parseNumberOption(
+    firstNonEmptyEnv(env, ['HAXE_FAMILY_HEAVY_RUN_WAIT_SECONDS', 'HXHX_HEAVY_RUN_WAIT_SECONDS'], String(DEFAULT_ORACLE_WAIT_SECONDS)),
+    'HXHX_HEAVY_RUN_WAIT_SECONDS', true
+  )
+  const pollSeconds = parseNumberOption(
+    firstNonEmptyEnv(env, ['HAXE_FAMILY_HEAVY_RUN_POLL_SECONDS', 'HXHX_HEAVY_RUN_POLL_SECONDS'], String(DEFAULT_ORACLE_POLL_SECONDS)),
+    'HXHX_HEAVY_RUN_POLL_SECONDS', false
+  )
+  const capacityPolicy = firstNonEmptyEnv(env, ['HXHX_HEAVY_RUN_CAPACITY_POLICY'], 'auto').toLowerCase()
+  if (!VALID_CAPACITY_POLICIES.has(capacityPolicy)) {
+    throw new Error(`HXHX_HEAVY_RUN_CAPACITY_POLICY must be auto, require, warn, or off, received ${capacityPolicy}`)
+  }
+  const skipReason = options.noHeavyLease ? 'cli_flag'
+    : isTruthyEnv(env.HXHX_ORACLE_NO_HEAVY_LEASE) ? 'env_oracle_no_heavy_lease'
+    : isTruthyEnv(env.HXHX_HEAVY_RUN_LEASE_SKIP) ? 'env_heavy_run_lease_skip'
+    : isCiEnvironment(env) ? 'ci'
+    : isTruthyEnv(env.HXHX_HEAVY_RUN_LEASE_HELD) ? 'nested_lease_held'
+    : ''
+  return {
+    skip: skipReason !== '', skipReason,
+    leaseFile: explicitLeasePath ? path.resolve(explicitLeasePath) : defaultLeasePath(env),
+    minAvailableMemoryGiB, minAvailableMemoryFraction, waitSeconds, pollSeconds, capacityPolicy
+  }
+}
+
+function delay(milliseconds, cancellation) {
+  return new Promise(resolve => {
+    const timer = setTimeout(() => { cancellation.wake = null; resolve() }, milliseconds)
+    cancellation.wake = () => { clearTimeout(timer); cancellation.wake = null; resolve() }
+  })
+}
+
+function checkAvailableMemory(config, hooks = {}) {
+  if (config.capacityPolicy === 'off') return { status: 'off', availableMemoryGiB: null, thresholdGiB: config.minAvailableMemoryGiB }
+  const totalMemoryBytes = hooks.totalMemoryBytes !== undefined ? hooks.totalMemoryBytes : os.totalmem()
+  const collected = hooks.collectMemory ? hooks.collectMemory(totalMemoryBytes) : collectAvailableMemory(process.platform, totalMemoryBytes)
+  return assessMemoryCapacity(
+    { totalMemoryBytes, availableMemoryBytes: collected.availableMemoryBytes, availableMemoryReliable: collected.reliable, availableMemoryProvenance: collected.provenance },
+    { minAvailableMemoryGiB: config.minAvailableMemoryGiB, minAvailableMemoryFraction: config.minAvailableMemoryFraction }
+  )
+}
+
+function forwardSignalToChild(child, signal) {
+  if (!child || child.exitCode !== null || child.signalCode !== null) return
+  try {
+    if (process.platform !== 'win32') process.kill(-child.pid, signal)
+    else child.kill(signal)
+  } catch (error) {
+    if (!error || error.code !== 'ESRCH') throw error
+  }
+}
+
+async function withOracleHeavyLease(options, env, fn, hooks = {}) {
+  const oracleLabel = hooks.label || ORACLE_LABEL
+  const config = resolveHeavyLeaseConfig(options, env)
+  if (config.skip) {
+    return await fn({ action: 'skipped', reason: config.skipReason, config, childEnv: env, cancellation: { child: null, signal: '', wake: null } })
+  }
+
+  let ownedRecord = null
+  let heartbeat = null
+  const cancellation = { child: null, signal: '', wake: null }
+  const onSignal = signal => {
+    if (!cancellation.signal) cancellation.signal = signal
+    if (cancellation.wake) cancellation.wake()
+    forwardSignalToChild(cancellation.child, signal)
+  }
+  for (const signal of SIGNAL_EXIT_CODES.keys()) process.on(signal, onSignal)
+
+  try {
+    const inheritedPid = inheritedOwnerPid(env)
+    const ownerPid = inheritedPid || process.pid
+    let lease = null
+    if (inheritedPid > 0) {
+      const existing = inspectLease(config.leaseFile)
+      if (existing.status === 'busy' && existing.record && existing.record.owner.pid === inheritedPid) {
+        const reentrant = acquireLease({ leasePath: config.leaseFile, ownerPid: inheritedPid, label: oracleLabel, repository: 'hxhx' })
+        if (reentrant.status === 'reentrant') lease = reentrant
+      }
+    }
+
+    const deadline = Date.now() + config.waitSeconds * 1000
+    let lastSignature = ''
+    let warnedMemory = false
+    while (!lease && !cancellation.signal) {
+      let waitReason = ''
+      let waitSignature = ''
+      let waitMessage = ''
+      const memory = checkAvailableMemory(config, hooks)
+      if (memory.status === 'pressured' && config.capacityPolicy !== 'warn') {
+        waitReason = 'available_memory'
+        waitSignature = `memory:${memory.thresholdGiB}`
+        waitMessage = `reason="available_memory" available_gib=${memory.availableMemoryGiB} threshold_gib=${memory.thresholdGiB}`
+      } else {
+        if (memory.status === 'pressured' && !warnedMemory) {
+          console.error(`HAXE_FAMILY_HEAVY_RUN:MEMORY_WARNING label=${JSON.stringify(oracleLabel)} available_gib=${memory.availableMemoryGiB} threshold_gib=${memory.thresholdGiB}`)
+          warnedMemory = true
+        }
+        const attempt = acquireLease({ leasePath: config.leaseFile, ownerPid, label: oracleLabel, repository: 'hxhx' })
+        if (attempt.status === 'acquired' || attempt.status === 'reentrant') { lease = attempt; break }
+        if (attempt.status === 'incompatible') throw new Error(`shared lease is incompatible (${leaseSummary(attempt).reason || 'unknown format'}); refusing to replace it`)
+        const summary = leaseSummary(attempt)
+        waitReason = 'cooperative_lease'
+        waitSignature = waitingStateSignature(summary)
+        waitMessage = `owner_pid=${summary.ownerPid || 'unknown'} owner=${JSON.stringify(summary.ownerLabel || 'unknown')} repository=${JSON.stringify(summary.ownerRepository || 'unknown')}`
+      }
+      if (waitSignature !== lastSignature) {
+        console.error(`HAXE_FAMILY_HEAVY_RUN:WAITING label=${JSON.stringify(oracleLabel)} ${waitMessage}`)
+        lastSignature = waitSignature
+      }
+      const remainingMs = deadline - Date.now()
+      if (remainingMs <= 0) {
+        console.error(`HAXE_FAMILY_HEAVY_RUN:TIMEOUT label=${JSON.stringify(oracleLabel)} reason=${JSON.stringify(waitReason)} wait_seconds=${config.waitSeconds}`)
+        throw new HeavyLeaseExitError(TEMPORARY_FAILURE_EXIT_CODE, `timed out waiting (${waitReason})`)
+      }
+      await delay(Math.min(config.pollSeconds * 1000, remainingMs), cancellation)
+    }
+
+    if (cancellation.signal) throw new HeavyLeaseExitError(SIGNAL_EXIT_CODES.get(cancellation.signal) || 1, `cancelled by ${cancellation.signal}`)
+    if (lease.status === 'acquired') {
+      ownedRecord = lease.record
+      heartbeat = setInterval(() => {
+        if (!touchLease({ leasePath: config.leaseFile, ownerToken: ownedRecord.owner.token })) {
+          console.error('HAXE_FAMILY_HEAVY_RUN:LEASE_LOST')
+          onSignal('SIGTERM')
+        }
+      }, DEFAULT_HEARTBEAT_INTERVAL_MS)
+      heartbeat.unref()
+    }
+
+    console.error(`HAXE_FAMILY_HEAVY_RUN:${lease.status.toUpperCase()} label=${JSON.stringify(oracleLabel)} owner_pid=${ownerPid}`)
+    const childEnv = {
+      ...env, HXHX_HEAVY_RUN_LEASE_HELD: '1', HXHX_HEAVY_RUN_MIN_AVAILABLE_MEMORY_GIB: String(config.minAvailableMemoryGiB),
+      HAXE_FAMILY_HEAVY_RUN_LEASE_FILE: config.leaseFile, HAXE_FAMILY_HEAVY_RUN_LEASE_OWNER_PID: String(ownerPid),
+      HXHX_HEAVY_RUN_LEASE_FILE: config.leaseFile, HXHX_HEAVY_RUN_LEASE_OWNER_PID: String(ownerPid)
+    }
+    try {
+      const result = await fn({ action: lease.status, reason: lease.status, config, childEnv, cancellation, ownerPid, leaseRecord: lease.record })
+      if (cancellation.signal) throw new HeavyLeaseExitError(SIGNAL_EXIT_CODES.get(cancellation.signal) || 1, `cancelled by ${cancellation.signal}`)
+      return result
+    } catch (error) {
+      if (cancellation.signal && !(error instanceof HeavyLeaseExitError)) {
+        throw new HeavyLeaseExitError(SIGNAL_EXIT_CODES.get(cancellation.signal) || 1, `cancelled by ${cancellation.signal}`)
+      }
+      throw error
+    }
+  } finally {
+    if (heartbeat) clearInterval(heartbeat)
+    if (ownedRecord) {
+      const released = releaseLease({ leasePath: config.leaseFile, ownerPid: ownedRecord.owner.pid, ownerToken: ownedRecord.owner.token })
+      console.error(`HAXE_FAMILY_HEAVY_RUN:LEASE_${released.status.toUpperCase()}`)
+    }
+    for (const signal of SIGNAL_EXIT_CODES.keys()) process.removeListener(signal, onSignal)
+  }
+}
+
+function sanitizeDryRunAction(action) {
+  switch (action) {
+    case 'acquired': return 'acquired'
+    case 'reentrant': return 'reentrant'
+    case 'skipped': return 'skipped'
+    default: return 'unknown'
+  }
+}
+
+function sanitizeDryRunReason(reason) {
+  switch (reason) {
+    case 'acquired': return 'acquired'
+    case 'reentrant': return 'reentrant'
+    case 'ci': return 'ci'
+    case 'flag': return 'flag'
+    case 'oracle_env': return 'oracle_env'
+    case 'skip_env': return 'skip_env'
+    case 'held_env': return 'held_env'
+    default: return 'other'
+  }
+}
+
+async function runDryRunLease(options, env = process.env, hooks = {}) {
+  const oracleLabel = hooks.label === 'typed-oracle' ? 'typed-oracle' : ORACLE_LABEL
+  let inside = null
+  await withOracleHeavyLease(options, env, async state => {
+    const snapshot = state.action === 'skipped' ? null : readLeaseSnapshot(state.config.leaseFile)
+    const threshold = Math.max(0, Math.round(Number(state.config.minAvailableMemoryGiB) * 100) / 100)
+    const hasOwnerPid = Boolean(snapshot && snapshot.record && snapshot.record.owner && Number.isInteger(snapshot.record.owner.pid) && snapshot.record.owner.pid > 0)
+    inside = {
+      oracle: oracleLabel,
+      action: sanitizeDryRunAction(state.action),
+      reason: sanitizeDryRunReason(state.reason),
+      minAvailableMemoryGiB: Number.isFinite(threshold) ? threshold : 0,
+      leasePresentInside: Boolean(snapshot && snapshot.status === 'read'),
+      leaseOwnerPresentInside: hasOwnerPid,
+      childLeaseHeld: Boolean(state.childEnv && state.childEnv.HXHX_HEAVY_RUN_LEASE_HELD === '1')
+    }
+  }, hooks)
+  const afterStatus = inside.action === 'acquired' ? readLeaseSnapshot(resolveHeavyLeaseConfig(options, env).leaseFile).status : null
+  const summary = { ...inside, leaseReleasedAfter: inside.action === 'acquired' ? afterStatus === 'missing' : null }
+  if (inside.action === 'acquired' && !summary.leaseReleasedAfter) throw new Error(`heavy-run lease was not released after dry run (status=${afterStatus})`)
+  console.log(JSON.stringify(summary))
+  return 0
+}
+
+function run(haxe, args, label, env = process.env, activeState = null) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(haxe, args, { cwd: root, detached: process.platform !== 'win32', env, stdio: ['ignore', 'pipe', 'pipe'] })
+    if (activeState) activeState.child = child
+    let stdout = ''
+    let stderr = ''
+    child.stdout.setEncoding('utf8')
+    child.stderr.setEncoding('utf8')
+    child.stdout.on('data', chunk => { stdout += chunk })
+    child.stderr.on('data', chunk => { stderr += chunk })
+    child.once('error', error => { if (activeState && activeState.child === child) activeState.child = null; reject(error) })
+    child.once('close', (status, signal) => {
+      if (activeState && activeState.child === child) activeState.child = null
+      if (status !== 0) reject(new Error(`${label} failed (status ${status}, signal ${signal}):\n${stdout}${stderr}`))
+      else resolve(stdout)
+    })
+  })
 }
 
 function quote(value) {
@@ -133,15 +413,36 @@ function compare(upstreamDump, hxhxDump) {
   }
 }
 
-function main() {
-  const options = parseArgs(process.argv.slice(2))
-  fs.mkdirSync(options.out, { recursive: true })
+async function main(argv = process.argv.slice(2), env = process.env) {
+  const options = parseArgs(argv, env)
+  if (options.help) {
+    printUsage()
+    return 0
+  }
+  if (options.dryRunLease) {
+    return await runDryRunLease(options, env)
+  }
   const upstreamJson = path.join(options.out, 'upstream.json')
   const hxhxJson = path.join(options.out, 'hxhx.json')
   const excludes = `[${options.excludes.map(quote).join(', ')}]`
   const includeMacros = options.packages.flatMap(pkg => ['--macro', `include(${quote(pkg)}, true, ${excludes})`])
-  run(options.haxe, ['-cp', 'scripts/oracle/upstream', '-cp', 'scripts/oracle/shared', '--macro', `ParseOracleUpstream.install(${quote(upstreamJson)})`, ...includeMacros, '--interp', '--no-output'], 'upstream parse dump')
-  run(options.haxe, ['-cp', 'packages/hxhx-core/src', '-cp', 'packages/reflaxe.ocaml/src', '-cp', 'packages/hxhx/src', '-cp', 'scripts/oracle', '-cp', 'scripts/oracle/shared', '--run', 'ParseOracleHxhx', upstreamJson, hxhxJson], 'hxhx parse dump')
+  await withOracleHeavyLease(options, env, async ({ childEnv, cancellation }) => {
+    fs.mkdirSync(options.out, { recursive: true })
+    await run(
+      options.haxe,
+      ['-cp', 'scripts/oracle/upstream', '-cp', 'scripts/oracle/shared', '--macro', `ParseOracleUpstream.install(${quote(upstreamJson)})`, ...includeMacros, '--interp', '--no-output'],
+      'upstream parse dump',
+      childEnv,
+      cancellation
+    )
+    await run(
+      options.haxe,
+      ['-cp', 'packages/hxhx-core/src', '-cp', 'packages/reflaxe.ocaml/src', '-cp', 'packages/hxhx/src', '-cp', 'scripts/oracle', '-cp', 'scripts/oracle/shared', '--run', 'ParseOracleHxhx', upstreamJson, hxhxJson],
+      'hxhx parse dump',
+      childEnv,
+      cancellation
+    )
+  })
   const report = compare(JSON.parse(fs.readFileSync(upstreamJson, 'utf8')), JSON.parse(fs.readFileSync(hxhxJson, 'utf8')))
   report.corpus = { packages: options.packages, excludes: options.excludes, target: 'interp' }
   fs.writeFileSync(path.join(options.out, 'report.json'), JSON.stringify(report, null, 2))
@@ -158,6 +459,7 @@ function main() {
   )
   console.log(`[parse-oracle] report: ${path.relative(root, path.join(options.out, 'report.json'))}`)
   if (options.checkBaseline) checkBaseline(report)
+  return 0
 }
 
 /** Keep the default corpus from losing matches; a gain should raise the recorded baseline. */
@@ -174,9 +476,28 @@ function checkBaseline(report) {
   console.log('PARSE_ORACLE_BASELINE:PASS')
 }
 
-try {
+if (require.main === module) {
   main()
-} catch (error) {
-  console.error(`[parse-oracle] ERROR: ${error.message}`)
-  process.exit(1)
+    .then(code => {
+      if (typeof code === 'number' && code !== 0) process.exitCode = code
+    })
+    .catch(error => {
+      if (!error || !error.silent) console.error(`[parse-oracle] ERROR: ${error ? error.message : String(error)}`)
+      process.exitCode = error && Number.isInteger(error.exitCode) ? error.exitCode : 1
+    })
+}
+
+module.exports = {
+  DEFAULT_ORACLE_MIN_AVAILABLE_MEMORY_GIB,
+  HeavyLeaseExitError,
+  checkAvailableMemory,
+  compare,
+  isCiEnvironment,
+  main,
+  parseArgs,
+  resolveHeavyLeaseConfig,
+  run,
+  runDryRunLease,
+  withOracleHeavyLease,
+  withOrdinals
 }
