@@ -119,8 +119,8 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "sys.io.
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "sys.io.Stdio" } : t)
 
-let stdin = fun () -> ocamlstdioinput_create 0
+let stdin = fun () -> (Obj.magic (ocamlstdioinput_create 0) : Haxe_io_Input.t)
 
-let stdout = fun () -> ocamlstdiooutput_create 1
+let stdout = fun () -> (Obj.magic (ocamlstdiooutput_create 1) : Haxe_io_Output.t)
 
-let stderr = fun () -> ocamlstdiooutput_create 2
+let stderr = fun () -> (Obj.magic (ocamlstdiooutput_create 2) : Haxe_io_Output.t)
