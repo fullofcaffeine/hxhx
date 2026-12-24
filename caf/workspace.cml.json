@@ -1,0 +1,1361 @@
+{
+  "declarations": [
+    {
+      "authority": "authored",
+      "id": "caf:agent-control:run-profile:hxhx:multi-lane",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.agent-control.run-profile",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "advisoryConsultation": {
+          "advisorRole": "decision-advisor",
+          "maxConsultationsPerTurn": 1,
+          "maxDepth": 1,
+          "mode": "on-request",
+          "nextStepMode": "on-multi-option",
+          "nextStepTier": "pro",
+          "preferCrossVendor": false,
+          "readOnly": true,
+          "triggerRefs": []
+        },
+        "allowedEfforts": [
+          "high",
+          "low",
+          "medium",
+          "xhigh"
+        ],
+        "approvalPolicy": "owner-for-any-change",
+        "automaticDeescalation": {
+          "enabled": true,
+          "maxApplications": 3,
+          "targetEffort": "low",
+          "triggerRefs": [
+            "caf:agentspec:rule:background-wait-reasoning-low"
+          ]
+        },
+        "automaticEscalation": {
+          "enabled": false,
+          "maxApplications": 0,
+          "targetEffort": "xhigh",
+          "triggerRefs": []
+        },
+        "budget": {
+          "costBudgetPolicyRef": "caf:policy:agent-control:cost-budget:hxhx:multi-lane",
+          "maxControlChanges": 8,
+          "maxTotalTokens": 400000,
+          "maxTurns": 48
+        },
+        "defaultEffort": "high",
+        "id": "caf:agent-control:run-profile:hxhx:multi-lane",
+        "migrationOrDeletionPlan": "Tighten or split this multi-lane run-control profile per lane in caf/workspace.cml.json once hxhx reaches F2 or native adapter evidence shows different lane ceilings are needed.",
+        "modelSelectors": [
+          {
+            "kind": "exact",
+            "value": "claude-opus-5-5"
+          },
+          {
+            "kind": "exact",
+            "value": "gemini-4-neon"
+          },
+          {
+            "kind": "family-prefix",
+            "value": "gpt-5.6"
+          },
+          {
+            "kind": "family-prefix",
+            "value": "gpt-6"
+          }
+        ],
+        "nonGoals": [
+          "Grants no spawn authority, policy mutation, automatic escalation, approval acceptance, or implicit background runner.",
+          "Holds no native session, thread, model-catalog, token-usage, or private reasoning facts; native clients own runtime observations."
+        ],
+        "owner": {
+          "label": "Zero-Haxe caf init workspace declaration",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        },
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "purpose": "Bounded multi-lane compiler TDD and verification run-control profile for hxhx with explicit owner-approval boundaries, realistic turn/token budgets, passive-wait low de-escalation, and low-to-xhigh effort bounds.",
+        "requiredCapabilities": [
+          "model-discovery",
+          "model-visible-control-request",
+          "next-turn-model-effort",
+          "token-usage-evidence"
+        ],
+        "restartPolicy": "owner-approved-turn-boundary",
+        "scope": {
+          "id": "caf:hxhx:project:root",
+          "kind": "caf.scope.project"
+        },
+        "title": "hxhx multi-lane compiler run-control profile"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:agentspec:policy:managed-workspace-bootstrap",
+      "ownership": "system",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Cafetera managed workspace bootstrap policy",
+            "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.agentspec.policy",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:system:module:agentspec",
+        "kind": "caf.scope.module"
+      },
+      "source": {
+        "label": "Cafetera managed workspace bootstrap policy",
+        "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+      },
+      "value": {
+        "authorityBoundary": "This policy owns selected guidance only. Workspaces own selection. Native clients own sessions and runtime facts. Owners accept durable semantic changes.",
+        "generatedTargets": [
+          "agents-markdown-export",
+          "client-guidance",
+          "graph-projection",
+          "harness-guidance",
+          "work-context-policy"
+        ],
+        "id": "caf:agentspec:policy:managed-workspace-bootstrap",
+        "owner": "caf.agentspec",
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "AgentSpec reusable bootstrap policy",
+              "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+            }
+          }
+        ],
+        "purpose": "Give explicitly selected agents a short way to find what a Caf workspace holds, the hard stops, which decisions only the owner makes, human-readable task labels, one portable daily work loop, activity-sensitive reasoning guidance, and one bounded review-trail rule without copying instructions between clients or repositories.",
+        "rules": [
+          {
+            "authorityBoundary": "This rule owns escalation guidance only. AgentSpecOwnerReservedDecision lists the reserved decisions; it grants and records no approval.",
+            "client": "any-agent-client",
+            "examples": [
+              "An agent runs the review and the gate, integrates onto the default branch, and pushes to origin immediately without asking. A range touching approval paths such as caf/policies/** waits for the owner.",
+              "The owner asks for a merge, and the harness refuses `gh pr merge` because no allow row matches. The agent adds the row to the setup profile on a branch, records one task, and gives the owner the one setup command to run."
+            ],
+            "id": "caf:agentspec:rule:act-dont-ask",
+            "instruction": "Do every step you can and may do yourself; never hand the owner a command you could run. Escalate only for an owner-reserved decision, and name it: accepting authority (approval records, pushes touching approval-bearing paths, policy or selection re-pins, except a forward digest re-pin that a standing approval pinned on the origin default branch names); an outward or irreversible effect the owner did not request (deploy, publish, pull requests outside owner-maintained repositories, cloud resources, deleting or overwriting others' work); a choice between meaningfully different outcomes that the request does not settle; a harness or permission refusal. Never work around a refusal. If it blocks an owner-requested effect, prepare the allow row or trust proposal. First do everything else; then ask through the harness permission prompt where supported, otherwise with one exact command or question. By default, agents run each mechanical step that a check can decide, under a recipe that the owner accepted once. Only the owner accepts or widens authority, requests an outward, irreversible, or paid effect that no accepted recipe covers, and settles a choice that the request leaves open. An agent's message, review, or gate is never that accept.",
+            "nonGoals": [
+              "Do not respell a refused command, edit harness settings, or apply a prepared allow row or trust proposal yourself.",
+              "Do not use this rule to skip owner-only-approval or any other hard stop."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "Each question that an agent could answer itself costs the owner time. A short typed list of owner decisions keeps real escalations visible.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Act; ask only for owner-reserved decisions"
+          },
+          {
+            "authorityBoundary": "This rule owns selected behavior guidance only. It cannot observe process completion, select a native client setting, or prove that restoration occurred.",
+            "client": "any-agent-client",
+            "examples": [
+              "A background build succeeds. The agent restores or recalibrates before assessing warnings, artifacts, or release evidence.",
+              "A background test exits with an error. The agent restores its active level before reading the failing assertion and deciding what to change."
+            ],
+            "id": "caf:agentspec:rule:active-work-reasoning-restore",
+            "instruction": "Before interpreting background completion or failure output, restore the prior active reasoning level when it is known. Otherwise, recalibrate to the lowest level that is effective for the next work. Treat failures, diagnosis, editing, review, publication, and every new substantial task as active work. Apply the active setting before analysis begins, not after a conclusion is formed.",
+            "nonGoals": [
+              "Do not prescribe one universal active effort. The selected run-control profile and current task risk own that bounded choice.",
+              "Do not preserve private reasoning, hidden prompts, or raw process output in authored policy."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "The low wait setting is a temporary resource control. Restoring or recalibrating first prevents passive-wait policy from weakening diagnosis, review, or release decisions.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Restore active reasoning before interpreting a background result"
+          },
+          {
+            "authorityBoundary": "This rule owns selected behavior guidance only. A run-control profile owns the allowed target, and the native client or controller owns activity observation and applied-setting evidence.",
+            "client": "any-agent-client",
+            "examples": [
+              "A full test gate is running and the agent has no independent work, so it requests low and yields through a verified completion wake instead of checking the log repeatedly.",
+              "The test gate is running, but the agent is reviewing a schema change in parallel, so the agent keeps the reasoning level required by that review."
+            ],
+            "id": "caf:agentspec:rule:background-wait-reasoning-low",
+            "instruction": "Wait for background work through a completion wake. Before yielding, verify the wake route, keep the run handle, evidence location, owner task, and next action, and do useful independent work meanwhile. Never check logs or status just to see progress. An active check needs a stated reason (a user request, a deadline or safety concern, a failed notification, or no wake support) and a stop condition. A timer, a tool named wait, or a longer timeout is not a wake; without wake support, report it. On wake, read terminal evidence once and resume. Request low effort only while solely waiting. A low request is not proof the client applied it; report when it cannot.",
+            "nonGoals": [
+              "Do not claim that a reasoning request was applied without native client evidence.",
+              "Do not infer a wait from process existence, elapsed time, graph state, or CML. The native client or controller owns the current activity observation."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "Passive waiting gains little from expensive reasoning. A selected rule saves resources without lowering the quality of the work that starts or interprets the process.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Wait passively for background completion without repeated model-driven polling"
+          },
+          {
+            "authorityBoundary": "This rule owns orientation guidance only. The caf command reports compiled CML, native systems own facts, and the owner accepts changes.",
+            "client": "any-agent-client",
+            "examples": [
+              "An agent runs `caf situation`, syncs origin's default branch before branching, then runs `caf help cml TAG` before writing new CML."
+            ],
+            "id": "caf:agentspec:rule:caf-agent-bootstrap",
+            "instruction": "caf/ CML owns intent; git, Beads, and files own facts; actions request effects; receipts witness them. Start with `caf situation` (workspace, policies, tasks, next command); sync origin's default branch before branching or new work. Never guess: use `caf help`, `caf apropos`, `caf describe`, and `caf kb show` (or read `caf/`). Each Beads task has one m1..m6 milestone label. Hard stops: use declared actions for effects; follow each refusal's next step. Land reviewed, gated work to origin immediately via `caf land` (push often), except caf/locks/**, caf/agents/**, caf/policies/**, scripts/hooks/**, or .beads/hooks/** unless granted (`caf push-grant push` after cross-model review and full gate). Edit CML sources, never GENERATED files or build/.",
+            "nonGoals": [
+              "Do not copy command help, CML vocabulary, or knowledge items into this rule. The caf command owns them."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "A new agent needs one short entry point and a few hard limits. The caf command gives the rest when it is needed, so this rule stays small.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Orient with caf situation and respect the hard stops"
+          },
+          {
+            "authorityBoundary": "This rule owns guidance only. The caf command reports compiled CML, Beads owns tasks, and the owner or the selected policy accepts new pieces.",
+            "client": "any-agent-client",
+            "examples": [
+              "An agent needs the command that rebuilds the guidance file. It finds it with `caf help`, instead of asking the owner or guessing."
+            ],
+            "id": "caf:agentspec:rule:caf-knowledge-first",
+            "instruction": "Before you decide how to do something, find the existing Caf piece with `caf situation`, `caf help`, `caf kb list`, and `caf kb show ID`. Use or extend the piece that fits; never duplicate it. When no piece fits, propose the smallest new piece at the right rung, such as a knowledge item, a rule, a CML record, a typed Haxe helper, or a module. Put it on a branch with tests. Do not keep the answer only in chat, harness memory, or a one-off script.",
+            "nonGoals": [
+              "Do not accept, select, or activate the new piece yourself; review, the gate, and the owner or selected policy decide."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "Each answer that Caf already holds saves the owner a question. Each missing answer that becomes a small tested piece saves the next agent the same work.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Decide or self-extend from Caf knowledge"
+          },
+          {
+            "authorityBoundary": "This rule owns guidance only. The caf note store holds the notes, Beads owns task state, and receipts witness effects.",
+            "client": "any-agent-client",
+            "examples": [
+              "After the gate passes, the agent runs `caf note --task cafetera-yg3w --kind claim --text \"gate passed on abc1234\" --run RUN`."
+            ],
+            "id": "caf:agentspec:rule:loop-journal",
+            "instruction": "In a work loop, record each meaningful event with `caf note --task ID --kind KIND --text TEXT`: the intent when you start, each decision or pivot, each claim with its evidence (`--run`, `--receipt`, or `--ref`), and each open question or blocker. Keep each note to one line. Correct a note with a new note that passes `--corrects BLOCK`; never rewrite one. Never put a transcript, private reasoning, or a secret in a note.",
+            "nonGoals": [
+              "Do not treat a note as task state, a receipt, or accepted CML. A note proves only that it was written."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "A short typed journal lets the owner or the next agent see what the loop did and why, without reading a transcript.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Journal loop events with caf note"
+          },
+          {
+            "authorityBoundary": "This selected guidance constrains agent behavior but grants no source, task, provider, graph, VFS, client, or effect authority.",
+            "client": "any-agent-client",
+            "examples": [
+              "After two accepted uses, repeated validation becomes typed Haxe and focused tests instead of another prompt explanation.",
+              "An agent keeps a proven shell command behind a typed action instead of rewriting it only to increase Caf coverage.",
+              "Codex and Pi receive the same selected rule, but each client keeps its own session and features."
+            ],
+            "id": "caf:agentspec:rule:managed-workspace-bootstrap",
+            "instruction": "Start with the selected AgentSpec, task reference, and evidence-pinned WorkContext. Inspect accepted Caf interfaces before work and at handoff. Compare Caf with the simplest honest native route. Use model judgment for uncertain work. Move repeated accepted reasoning into the narrowest typed CML owner, and put deterministic algorithms in typed Haxe. Wrap useful native tools behind typed interfaces when wrapping beats rewriting. Validate proposals before review. Keep source edits, execution, evidence, and owner acceptance separate. Preserve direct native recovery commands. Remove Caf wrappers that add effort without measured reuse, portability, safety, earlier-failure, navigation, or recovery gain.",
+            "nonGoals": [
+              "Do not activate this policy from module installation, filesystem ancestry, graph reachability, VFS mounts, retrieval rank, or generated files.",
+              "Do not force one client configuration, shared native session, universal tool wrapper, or CML form for transient runtime facts.",
+              "Do not treat model output, CML compilation, source materialization, a process exit, or test evidence as owner acceptance."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "One selected rule gives replaceable agent clients the same durable work method. It also prevents copied instructions and unnecessary framework layers.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Use Caf first when it makes repeated work clearer, safer, or cheaper"
+          },
+          {
+            "authorityBoundary": "This rule constrains agent behavior only. The owner's pushed pin on the origin default branch is the approval, and git owns that record.",
+            "client": "any-agent-client",
+            "examples": [
+              "`caf flow run` prints \"Stop. This workflow is not approved by the owner yet.\" The agent stops and routes the printed `caf approve` command to the owner."
+            ],
+            "id": "caf:agentspec:rule:owner-only-approval",
+            "instruction": "Prepare approval and trust proposals on a branch. Never accept one: no owner accept, no `--i-am-the-owner`, no hand-written pin under caf/locks/. Only the owner runs: `caf approve --accept RECIPE --proposal D` (standing approvals); `caf classifier-trust --accept --proposal D` (caf/locks/classifier-trust.json); `caf push-grant --accept --proposal D` (caf/locks/agent-push-grant.json). When a run prints \"Stop\", route the printed command to the owner.",
+            "nonGoals": [
+              "Do not treat the agent-environment check in `caf approve` as the limit. It is a speed bump; this rule applies when the check does not run."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "The pin is the owner's approval of what a workflow may do on every run. An approval that an agent writes for its own work is not approval.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Prepare approvals; only the owner accepts them"
+          },
+          {
+            "authorityBoundary": "This rule owns guidance only. Beads owns the task, and the owner accepts the proposed CML change.",
+            "client": "any-agent-client",
+            "examples": [
+              "The owner explains which command writes the generated guidance file. The agent records a task that proposes a `caf situation` line for it."
+            ],
+            "id": "caf:agentspec:rule:owner-prompt-to-default",
+            "instruction": "When the owner tells you something that Caf could have known, record one Caf improvement task in Beads. Propose the fix in CML: a rule, a `caf situation` line, a `caf help` route, refusal text, or a knowledge item. Do not keep it only in harness memory.",
+            "nonGoals": [
+              "Do not change the selected policy yourself in the same task, and do not count a one-time clarification about the request itself.",
+              "Do not record private reasoning or a transcript."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "A prompt that the owner repeats shows missing built-in knowledge. One recorded task moves that knowledge into Caf once, for every agent and client.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Turn each owner prompt into a Caf default"
+          },
+          {
+            "authorityBoundary": "This rule owns conditional review guidance only. Skill selection owns applicability, WorkContext owns admitted evidence, Beads owns tasks, native files own temporary rows, and actions and receipts own effects.",
+            "client": "any-agent-client",
+            "examples": [
+              "Add a new row when evidence disproves an earlier choice; do not rewrite the earlier row.",
+              "Record the exact commit and focused test result after one migration phase completes."
+            ],
+            "id": "caf:agentspec:rule:show-me-your-work",
+            "instruction": "Apply this rule only when the exact show-me-your-work skill package is selected and the user requests a trail, or when long, multi-phase, or unattended work will be reviewed later. Keep one local TSV with one row for each meaningful choice, pivot, checkpoint, or blocker. Point each row to exact evidence. Keep the trail local unless a reviewer needs it committed. Audit rows against only the transcript or evidence explicitly admitted to the current WorkContext. Use the packaged logging helper only through its declared action, effect ceiling, and native adapter lock. Treat independent review as risk-based unless the user, repository, task, or another selected policy requires it.",
+            "nonGoals": [
+              "Do not log every command, copy secrets or private transcript content, or scan ambient transcript directories.",
+              "Do not require an unavailable reviewer or claim an independent review that did not run.",
+              "Do not treat the TSV as task truth, accepted CML, action evidence, a receipt, or permission to run the helper."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": "sha256:b99833c41a8781a6af191487f1af37711a3198b98f9373e3c02292b8a6e09aba",
+                "role": "caf.provenance.derived-from",
+                "source": {
+                  "label": "Pinned upstream show-me-your-work guidance",
+                  "uri": "caf://artifact/sha256:b99833c41a8781a6af191487f1af37711a3198b98f9373e3c02292b8a6e09aba/references/upstream-SKILL.md"
+                }
+              },
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "Caf bounded show-me-your-work guidance",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "A compact trail helps a later reviewer reconstruct consequential work without turning the transcript, TSV, or generated client file into a new authority.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "Pinned upstream show-me-your-work guidance",
+                "uri": "caf://artifact/sha256:b99833c41a8781a6af191487f1af37711a3198b98f9373e3c02292b8a6e09aba/references/upstream-SKILL.md"
+              },
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Keep a concise evidence-linked trail when selected long-running work needs later review"
+          },
+          {
+            "authorityBoundary": "Guidance only; native task trackers own titles and workspace config or CAF_TASK_DISPLAY owns display overrides.",
+            "client": "any-agent-client",
+            "examples": [
+              "Write `cafetera-m4cv.64 (Promote kernel task-label rule)` on first mention, or ID alone when unknown or `id-only` is set."
+            ],
+            "id": "caf:agentspec:rule:task-label-presentation",
+            "instruction": "Pair every opaque task ID with its short title from the task tool on first mention in human-facing text, e.g. `cafetera-xxxx (Short title)`; never guess a missing title. Keep JSON IDs bare with a separate title field. Honor `<taskPresentation>` or `CAF_TASK_DISPLAY=id-only`.",
+            "nonGoals": [
+              "Do not fabricate titles, or append titles inside JSON ID fields, branch names, flags, or CafIds."
+            ],
+            "owner": "caf.agentspec",
+            "projectionTargets": [
+              "agents-markdown-export",
+              "client-guidance",
+              "graph-projection",
+              "harness-guidance",
+              "work-context-policy"
+            ],
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "AgentSpec reusable bootstrap policy",
+                  "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+                }
+              }
+            ],
+            "rationale": "Opaque IDs force lookups. One portable default keeps human surfaces readable while honoring workspace overrides.",
+            "scope": {
+              "id": "caf:system:module:agentspec",
+              "kind": "caf.scope.module"
+            },
+            "sourceRefs": [
+              {
+                "label": "AgentSpec reusable bootstrap policy",
+                "uri": "caf://module/caf.agentspec/source/caf/system/agentspec/AgentSpecBootstrapPolicy.hx"
+              }
+            ],
+            "summary": "Pair opaque task IDs with short titles"
+          }
+        ],
+        "scope": {
+          "id": "caf:system:module:agentspec",
+          "kind": "caf.scope.module"
+        },
+        "title": "Managed workspace bootstrap"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:coordination:workspace:hxhx",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.coordination.workspace",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "agents": [
+          {
+            "agentSpecPolicyRefs": [
+              "caf:agentspec:policy:managed-workspace-bootstrap"
+            ],
+            "clientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity",
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:codex",
+              "caf:agent-client:catalog-entry:opencode",
+              "caf:agent-client:catalog-entry:pi"
+            ],
+            "coordinationChannelRefs": [
+              "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "harnessRoutingMode": "prefer-native",
+            "id": "caf:coordination:agent:hxhx:coordinator",
+            "maxConcurrentIncarnations": 1,
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "purpose": "Own hxhx multi-lane triage, <= 3 active editing lanes cap enforcement per AGENTS.md (frontend-lane, reflaxe-lane, tooling-lane), Stop List enforcement, mega-file locks, merge queue, and bounded cross-workspace handoffs.",
+            "roleRef": "caf:coordination:role:workspace-agent",
+            "workContextProfileRefs": []
+          },
+          {
+            "agentSpecPolicyRefs": [
+              "caf:agentspec:policy:managed-workspace-bootstrap"
+            ],
+            "clientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity",
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:codex",
+              "caf:agent-client:catalog-entry:opencode",
+              "caf:agent-client:catalog-entry:pi"
+            ],
+            "coordinationChannelRefs": [
+              "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "harnessRoutingMode": "prefer-native",
+            "id": "caf:coordination:agent:hxhx:frontend-lane",
+            "maxConcurrentIncarnations": 1,
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "purpose": "Editing lane 1 of <= 3 active editing lanes per AGENTS.md: own hxhx F1/F2 frontend parity, TyperStage/HxParser fixes, macro plugins, and Gate 1 Lite burn-down.",
+            "roleRef": "caf:coordination:role:workspace-agent",
+            "workContextProfileRefs": []
+          },
+          {
+            "agentSpecPolicyRefs": [
+              "caf:agentspec:policy:managed-workspace-bootstrap"
+            ],
+            "clientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity",
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:codex",
+              "caf:agent-client:catalog-entry:opencode",
+              "caf:agent-client:catalog-entry:pi"
+            ],
+            "coordinationChannelRefs": [
+              "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "harnessRoutingMode": "prefer-native",
+            "id": "caf:coordination:agent:hxhx:reflaxe-lane",
+            "maxConcurrentIncarnations": 1,
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "purpose": "Editing lane 2 of <= 3 active editing lanes per AGENTS.md: own standalone reflaxe.ocaml 1.0 soundness, representation matrix 239/239, conversion consolidation, and compile-cost budget.",
+            "roleRef": "caf:coordination:role:workspace-agent",
+            "workContextProfileRefs": []
+          },
+          {
+            "agentSpecPolicyRefs": [
+              "caf:agentspec:policy:managed-workspace-bootstrap"
+            ],
+            "clientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity",
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:codex",
+              "caf:agent-client:catalog-entry:opencode",
+              "caf:agent-client:catalog-entry:pi"
+            ],
+            "coordinationChannelRefs": [
+              "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "harnessRoutingMode": "prefer-native",
+            "id": "caf:coordination:agent:hxhx:tooling-lane",
+            "maxConcurrentIncarnations": 1,
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "purpose": "Editing lane 3 of <= 3 active editing lanes per AGENTS.md: own hxhx build throughput, Stage0 dev profiles, CI artifact/shard acceleration, Gate 1 Lite fast probes, and zero-Haxe Caf workspace declarations.",
+            "roleRef": "caf:coordination:role:workspace-agent",
+            "workContextProfileRefs": []
+          },
+          {
+            "agentSpecPolicyRefs": [
+              "caf:agentspec:policy:managed-workspace-bootstrap"
+            ],
+            "clientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity",
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:codex",
+              "caf:agent-client:catalog-entry:opencode",
+              "caf:agent-client:catalog-entry:pi"
+            ],
+            "coordinationChannelRefs": [
+              "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "harnessRoutingMode": "prefer-native",
+            "id": "caf:coordination:agent:hxhx:verifier",
+            "maxConcurrentIncarnations": 1,
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "purpose": "Read-only verifier seat (outside the <= 3 active editing lanes cap): own independent exact-SHA code review, upstream Haxe 4.3.7 oracle verification, provenance/Float/mega-file audits, and caf-oracle staging.",
+            "roleRef": "caf:coordination:role:workspace-agent",
+            "workContextProfileRefs": []
+          }
+        ],
+        "authorityBoundary": "Multi-lane workspace-internal coordination permits read-only peer discovery and local inbox messaging inside hxhx (strictly capped at <= 3 active editing lanes per AGENTS.md). Subagent spawning, cross-workspace delivery (allowCrossWorkspaceDelivery: false), linked project wakes (allowLinkedProjectWakes: false), policy changes, escalation, and background runners remain opt-in and require explicit owner acceptance.",
+        "bindings": [],
+        "channels": [
+          {
+            "consumerRoleRefs": [
+              "caf:coordination:role:workspace-agent"
+            ],
+            "id": "caf:coordination:channel:hxhx-local-coordination",
+            "messageKinds": [
+              "handoff",
+              "intent",
+              "outcome",
+              "progress",
+              "review"
+            ],
+            "ownerRef": "caf:owner:hxhx:workspace",
+            "producerRoleRefs": [
+              "caf:coordination:role:workspace-agent"
+            ],
+            "purpose": "Exchange compact local intent, progress, handoff, review, and outcome pointers inside this workspace.",
+            "scope": {
+              "id": "caf:hxhx:project:root",
+              "kind": "caf.scope.project"
+            }
+          }
+        ],
+        "contributionPolicy": {
+          "allowCrossWorkspaceDelivery": false,
+          "defaultVisibility": "workspace-internal",
+          "id": "caf:coordination:contribution-policy:hxhx:multi-lane",
+          "rules": [
+            {
+              "approvalClass": "owner-accept",
+              "callerRelationship": "linked-consumer",
+              "contributionKind": "handoff",
+              "dedupScope": "correlation",
+              "id": "caf:coordination:contribution-rule:hxhx:linked-handoff",
+              "requiredEvidence": [
+                "commit-sha",
+                "digest-pin",
+                "task-ref"
+              ],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                },
+                {
+                  "transport": "manual-handoff",
+                  "whenCondition": "always"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "owner-accept",
+              "callerRelationship": "linked-consumer",
+              "contributionKind": "decision-sync",
+              "dedupScope": "correlation",
+              "id": "caf:coordination:contribution-rule:hxhx:linked-milestone-outcome",
+              "requiredEvidence": [
+                "commit-sha",
+                "digest-pin",
+                "outcome-receipt",
+                "task-ref"
+              ],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                },
+                {
+                  "transport": "manual-handoff",
+                  "whenCondition": "always"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "none",
+              "callerRelationship": "self-workspace",
+              "contributionKind": "decision-sync",
+              "dedupScope": "idempotency-key",
+              "id": "caf:coordination:contribution-rule:hxhx:self-decision-sync",
+              "requiredEvidence": [],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:local-posix:v1",
+                  "transport": "local-mesh",
+                  "whenCondition": "when-live-session"
+                },
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "none",
+              "callerRelationship": "self-workspace",
+              "contributionKind": "handoff",
+              "dedupScope": "idempotency-key",
+              "id": "caf:coordination:contribution-rule:hxhx:self-handoff",
+              "requiredEvidence": [
+                "task-ref"
+              ],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:local-posix:v1",
+                  "transport": "local-mesh",
+                  "whenCondition": "when-live-session"
+                },
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                },
+                {
+                  "transport": "manual-handoff",
+                  "whenCondition": "always"
+                }
+              ],
+              "visibility": "workspace-internal"
+            },
+            {
+              "approvalClass": "none",
+              "callerRelationship": "self-workspace",
+              "contributionKind": "review-request",
+              "dedupScope": "idempotency-key",
+              "id": "caf:coordination:contribution-rule:hxhx:self-review-request",
+              "requiredEvidence": [],
+              "routeChain": [
+                {
+                  "adapterRef": "caf:coordination:adapter:local-posix:v1",
+                  "transport": "local-mesh",
+                  "whenCondition": "when-live-session"
+                },
+                {
+                  "adapterRef": "caf:coordination:adapter:beads-comments:v1",
+                  "transport": "beads-task",
+                  "whenCondition": "when-offline-or-sandbox-blocked"
+                }
+              ],
+              "visibility": "workspace-internal"
+            }
+          ]
+        },
+        "id": "caf:coordination:workspace:hxhx",
+        "owner": {
+          "label": "Zero-Haxe caf init workspace declaration",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        },
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "purpose": "Isolated workspace-internal coordination for hxhx parallel lanes (strictly capped at <= 3 active editing lanes: frontend-lane, reflaxe-lane, tooling-lane per AGENTS.md), verifier review, and HeavyJobSlot discipline without sharing Cafetera's internal bus.",
+        "scope": {
+          "id": "caf:hxhx:project:root",
+          "kind": "caf.scope.project"
+        },
+        "surroundingsSync": {
+          "ceilings": {
+            "allowLinkedProjectWakes": false,
+            "allowStopHookAutoContinue": false,
+            "escalateOnConflictToOwnerQuestion": true,
+            "maxCoffeeBreaksPerHour": 4,
+            "maxColleagueExchangesPerTopic": 1,
+            "maxHops": 1,
+            "maxInjectedBytes": 400,
+            "maxRelatednessScope": "overlapping-files",
+            "minMinutesBetweenChecks": 3,
+            "minTurnsBetweenChecks": 2,
+            "requireExplicitTopicId": true,
+            "requireReadFirstBeforeWake": true
+          },
+          "defaults": {
+            "colleagueExchangesPerTopic": 1,
+            "injectedBytesCap": 400,
+            "minutesBetweenChecks": 5,
+            "mode": "event-driven",
+            "ownerAwayBehavior": "glance-only",
+            "relatednessScope": "overlapping-files",
+            "triggers": [
+              "blocker-changed",
+              "channel-progress-log",
+              "decision-on-my-task",
+              "file-overlap",
+              "lane-landed",
+              "master-moved",
+              "peer-handoff"
+            ],
+            "turnsBetweenChecks": 3
+          },
+          "id": "caf:coordination:surroundings-sync:hxhx:multi-lane"
+        },
+        "title": "hxhx multi-lane coordination"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:kb:item:hxhx:workspace-bootstrap-scan",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.kb.item",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "authorityBoundary": "Read-only bootstrap snapshot recorded at init time; native manifests, git, and task stores remain the live owners of current facts.",
+        "body": "Deterministic zero-Haxe observation recorded by `caf init`.\nTask backend: beads (.beads/ detected).\n- manifests: haxe_libraries, package.json\n- docs: README.md, docs\n- ci: .github/workflows\n- git: repository detected\n- tasks: beads (.beads/ detected)",
+        "collectionRefs": [],
+        "evidenceRefs": [],
+        "id": "caf:kb:item:hxhx:workspace-bootstrap-scan",
+        "kind": "note",
+        "nonGoals": [
+          "Does not claim builds or tests pass.",
+          "Does not read secrets, .env files, or host credentials."
+        ],
+        "owner": {
+          "label": "Zero-Haxe caf init workspace declaration",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        },
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "scope": {
+          "id": "caf:hxhx:project:root",
+          "kind": "caf.scope.project"
+        },
+        "sourceRefs": [
+          "caf:kb:source:hxhx:workspace-root"
+        ],
+        "summary": "Deterministic native stack, docs, and task-backend summary observed by caf init.",
+        "supersedesRefs": [],
+        "title": "hxhx bootstrap repository scan"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:kb:source:hxhx:workspace-root",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.kb.source-ref",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "authorityBoundary": "Symbolic native reference only; holds no host filesystem path, secret, or live build claim.",
+        "id": "caf:kb:source:hxhx:workspace-root",
+        "kind": "native-reference",
+        "locator": {
+          "label": "hxhx repository root observed by caf init",
+          "uri": "caf://project/caf:hxhx:project:root/native/repository-root"
+        },
+        "owner": {
+          "label": "Zero-Haxe caf init workspace declaration",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        },
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "scope": {
+          "id": "caf:hxhx:project:root",
+          "kind": "caf.scope.project"
+        },
+        "sourceDigest": null,
+        "summary": "Symbolic native reference for the repository root scanned during caf init.",
+        "title": "hxhx repository root observation source"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:policy-selection:hxhx:root",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.policy-selection.profile",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "agentSpecPolicies": [
+          {
+            "expectedPolicyDigest": "sha256:2511b2fb298fe18c7f1d4344d8cd7988d1f1b356fc44662e581d5a9caa4d806e",
+            "expectedSourceLockDigest": "sha256:e454d353c1e02bc4f952c21d9621e82d29eb290174872ee7612f510b6934a41e",
+            "policyRef": "caf:agentspec:policy:managed-workspace-bootstrap",
+            "scopes": [
+              {
+                "kind": "workspace",
+                "scopeRef": "caf:workspace:hxhx:root"
+              }
+            ],
+            "sourceLockRef": "caf:module-workspace-lock:hxhx:root"
+          }
+        ],
+        "architecturePolicies": [],
+        "authorityBoundary": "Explicit workspace selection only. Native clients own session execution; only the owner accepts durable authority changes.",
+        "constitutionalPolicyRefs": [
+          "caf:agentspec:policy:managed-workspace-bootstrap"
+        ],
+        "id": "caf:policy-selection:hxhx:root",
+        "nonGoals": [
+          "No ambient inheritance from Cafetera or sibling workspaces.",
+          "No runtime permission or approval grant."
+        ],
+        "owner": "hxhx workspace owner",
+        "parents": [],
+        "projectRef": "caf:hxhx:project:root",
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "purpose": "Select the managed-workspace bootstrap guidance explicitly for this zero-Haxe workspace without ambient inheritance.",
+        "title": "hxhx agent policy selection",
+        "workspaceRef": "caf:workspace:hxhx:root"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:workspace:hxhx:root",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "Zero-Haxe caf init workspace declaration",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.workspace.layout-instance",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "Zero-Haxe caf init workspace declaration",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "authorityBoundary": "This zero-Haxe layout owns intended folder roles only. Native files, git state, and runtime tools keep their own owners.",
+        "compileInputs": [
+          "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        ],
+        "exportTargets": [
+          {
+            "generatedWarningRequired": true,
+            "id": "caf:workspace:export:hxhx:agents-md",
+            "kind": "agents-markdown",
+            "outputAuthority": "derived",
+            "projectionTarget": "agents-markdown-export",
+            "receiptRequired": false,
+            "sourcePolicyRef": "caf:agentspec:policy:managed-workspace-bootstrap",
+            "stalePolicy": "regenerate-from-cml",
+            "targetPath": "caf/GENERATED_AGENTS.md"
+          }
+        ],
+        "forbiddenClaims": [
+          "caf init does not prove tests passed or services run",
+          "caf/GENERATED_AGENTS.md is derived guidance and never supersedes the sovereign root AGENTS.md",
+          "workspace layout does not claim folders or tools exist"
+        ],
+        "id": "caf:workspace:hxhx:root",
+        "lockRefs": [
+          "caf:module-workspace-lock:hxhx:root"
+        ],
+        "project": "caf:hxhx:project:root",
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "Zero-Haxe caf init workspace declaration",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "repoLinks": [
+          {
+            "graphLabel": "Linked Cafetera control-plane workspace (navigation and SHA-pinned handoff reference only; zero ambient policy inheritance)",
+            "id": "caf:workspace:repo-link:hxhx:cafetera",
+            "immutableRevision": "e6168e8a4c9cdbe5e54679f4c098c9990629cefd",
+            "localBindingArtifactRef": null,
+            "logicalVfsUriPrefix": "caf://project/caf:cafetera:project:root",
+            "manifestDigest": null,
+            "provenance": [
+              {
+                "digest": null,
+                "role": "caf.provenance.authored-by",
+                "source": {
+                  "label": "Zero-Haxe caf init workspace declaration",
+                  "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+                }
+              }
+            ],
+            "relationship": "sibling",
+            "repository": "https://github.com/fullofcaffeine/cafetera.git",
+            "sourceId": "caf:hxhx:source:cafetera",
+            "sourceKind": "caf.source.local-sibling-git",
+            "sourceRevisionDigest": "sha256:5895ba0c8c1b79d3395e303983e6c4687713c127da78cdeb7bb7f43f1de146e3",
+            "sourceTreeDigest": null,
+            "targetWorkspace": "caf:workspace:cafetera:root",
+            "workspaceLockRef": null
+          }
+        ],
+        "roots": [
+          {
+            "contentAuthority": "derived",
+            "description": "Generated workspace lock and compiled CML projections.",
+            "id": "caf:workspace:root:hxhx-build",
+            "kind": "generated-projection-root",
+            "mutationRoute": "caf.mutation.none",
+            "path": "build/caf",
+            "required": true,
+            "sourceUriPrefix": "caf://project/caf:hxhx:project:root/generated/build/caf",
+            "visibility": "visible"
+          },
+          {
+            "contentAuthority": "derived",
+            "description": "Disposable local Caf state and caches.",
+            "id": "caf:workspace:root:hxhx-cache",
+            "kind": "local-cache-state-root",
+            "mutationRoute": "caf.mutation.none",
+            "path": ".caf/cache",
+            "required": true,
+            "sourceUriPrefix": "caf://project/caf:hxhx:project:root/local/dotcaf/cache",
+            "visibility": "hidden"
+          },
+          {
+            "contentAuthority": "authored",
+            "description": "Authored zero-Haxe CML records for this workspace.",
+            "id": "caf:workspace:root:hxhx-caf",
+            "kind": "authored-cml-root",
+            "mutationRoute": "caf.mutation.none",
+            "path": "caf",
+            "required": true,
+            "sourceUriPrefix": "caf://project/caf:hxhx:project:root/source/caf",
+            "visibility": "visible"
+          },
+          {
+            "contentAuthority": "authored",
+            "description": "Existing project documentation folder detected during caf init.",
+            "id": "caf:workspace:root:hxhx-docs",
+            "kind": "authored-doc-content-root",
+            "mutationRoute": "caf.mutation.none",
+            "path": "docs",
+            "required": false,
+            "sourceUriPrefix": "caf://project/caf:hxhx:project:root/source/docs",
+            "visibility": "visible"
+          }
+        ],
+        "template": "caf:workspace:template:zero-haxe-minimal-v1",
+        "title": "hxhx workspace",
+        "vfsLinks": []
+      }
+    }
+  ],
+  "id": "caf:document:hxhx:workspace",
+  "imports": [],
+  "schema": {
+    "id": "caf.cml",
+    "version": 1
+  }
+}
