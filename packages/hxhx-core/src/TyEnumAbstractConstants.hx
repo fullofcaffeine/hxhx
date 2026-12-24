@@ -35,6 +35,11 @@ class TyEnumAbstractConstants {
 	function unresolved(name:String, reason:String):TyFieldConstant
 		return new TyFieldConstant(Unresolved(owner.getCanonicalName() + "." + name + ": " + reason));
 
+	function isUIntUnderlying():Bool {
+		final identity = underlying.getNominalIdentity();
+		return identity != null && identity.getCanonicalName() == "UInt" && underlying.getTypeArguments().length == 0;
+	}
+
 	/** Resolve lazily so declaration references and omitted successors share one result. */
 	public function resolve(name:String):TyFieldConstant {
 		final cached = resolved.get(name);
@@ -46,6 +51,7 @@ class TyEnumAbstractConstants {
 		if (active.exists(name))
 			return unresolved(name, "cyclic constant initializer");
 		active.set(name, true);
+		final isUInt = isUIntUnderlying();
 		final initializer = HxFieldDecl.getInit(field);
 		final value = if (initializer != null) {
 			evaluate(name, initializer);
@@ -60,12 +66,20 @@ class TyEnumAbstractConstants {
 						case IntValue(value): new TyFieldConstant(IntValue(value + 1));
 						case _: unresolved(name, "preceding Int constant is unresolved");
 					}
-				case _: unresolved(name, "implicit value requires String or Int backing type");
+				case _ if (isUInt):
+					final prior = previous.get(name);
+					if (prior == null) new TyFieldConstant(IntValue(0)) else switch (resolve(prior).getKind()) {
+						case IntValue(value): new TyFieldConstant(IntValue(value + 1));
+						case _: unresolved(name, "preceding UInt constant is unresolved");
+					}
+				case _: unresolved(name, "implicit value requires String, Int, or UInt backing type");
 			}
 		};
 		final checked = switch ([underlying.getSemanticKey(), value.getKind()]) {
 			case [_, NullValue]: value;
-			case ["primitive:String", StringValue(_)] | ["primitive:Int", IntValue(_)] | ["primitive:Bool", BoolValue(_)]: value;
+			case ["primitive:String", StringValue(_)] | ["primitive:Int", IntValue(_)] | ["primitive:Float", FloatValue(_)] | ["primitive:Bool", BoolValue(_)]: value;
+			case ["primitive:Float", IntValue(v)]: new TyFieldConstant(FloatValue(HxFloatPatternText.of(null, v, false)));
+			case [_, IntValue(_)] if (isUInt): value;
 			case [_, Unresolved(_)]: value;
 			case _: unresolved(name, "initializer does not match the supported backing type " + underlying.getCanonicalDisplay());
 		};
@@ -79,13 +93,19 @@ class TyEnumAbstractConstants {
 		return switch (expression) {
 			case ENull: new TyFieldConstant(NullValue);
 			case EInt(value): new TyFieldConstant(IntValue(value));
+			case EFloat(value): Math.isFinite(value) ? new TyFieldConstant(FloatValue(HxFloatPatternText.of(null, value,
+					false))) : unresolved(name, "non-finite Float constant");
 			case EString(value): new TyFieldConstant(StringValue(value));
 			case EBool(value): new TyFieldConstant(BoolValue(value));
 			case EIdent(reference) | EEnumValue(reference): resolve(reference);
 			case EUnop(Negate, Prefix, inner):
 				switch (evaluate(name, inner).getKind()) {
 					case IntValue(value): new TyFieldConstant(IntValue(-value));
-					case _: unresolved(name, "integer negation requires a resolved Int constant");
+					case FloatValue(text):
+						final negated = StringTools.startsWith(text, "-") ? text.substr(1) : "-" + text;
+						Math.isFinite(HxFloatPatternText.value(negated)) ? new TyFieldConstant(FloatValue(negated)) : unresolved(name,
+							"non-finite Float constant");
+					case _: unresolved(name, "numeric negation requires a resolved Int or Float constant");
 				}
 			case _: unresolved(name, "constant expression requires shared evaluation support");
 		};

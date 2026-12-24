@@ -31,8 +31,15 @@ function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePa
 		if (expression.getType().getSemanticKey() == field.getType().getSemanticKey())
 			return expression;
 		final declaredNull = field.getConstant().getKind().match(NullValue) && expression.getType().isNullLiteral();
-		if (!declaredNull && expression.getType().getSemanticKey() != owner.getUnderlyingType().getSemanticKey())
-			throw new TyperError(filePath, expression.getPosition(), "Enum constant initializer does not match its backing type");
+		if (!declaredNull && expression.getType().getSemanticKey() != owner.getUnderlyingType().getSemanticKey()) {
+			final backingConversion = TyImplicitConversionPlan.select(index, owner.getUnderlyingType(), expression.getType());
+			final widensToFloat = owner.getUnderlyingType().getSemanticKey() == "primitive:Float"
+				&& expression.getType().getSemanticKey() == "primitive:Int";
+			if (!widensToFloat && (backingConversion == null || !backingConversion.isRepresentationPreservingAbstractConversion()))
+				throw new TyperError(filePath, expression.getPosition(), "Enum constant initializer does not match its backing type");
+			if (backingConversion != null)
+				expression = backingConversion.apply(expression);
+		}
 		return TypedExpr.castValue(expression, field.getType().getDisplay(), field.getType(), expression.getPosition(), true);
 	}
 	final conversion = TyImplicitConversionPlan.select(index, field.getType(), expression.getType());

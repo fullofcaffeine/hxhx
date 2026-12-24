@@ -61,9 +61,45 @@ private function abstractInfo(index:Null<TyperIndex>, type:TyType):Null<TyAbstra
 	return info == null || info.getTypeParameterIds().length != 0 ? null : info;
 }
 
+private function preservesStorageToUInt(index:Null<TyperIndex>, type:TyType, declared:TyType):Bool {
+	if (index == null || type == null || type.isNullable() || declared == null || declared.isNullable())
+		return false;
+	final identity = declared.getNominalIdentity();
+	if (identity == null || identity.getCanonicalName() != "UInt")
+		return false;
+	final plan = TyImplicitConversionPlan.select(index, declared, type);
+	return plan != null && plan.isAbstractTo() && plan.isRepresentationPreservingAbstractConversion();
+}
+
 private function primitiveTargets(index:Null<TyperIndex>, type:TyType):Array<TyType> {
 	final info = abstractInfo(index, type);
-	return info == null ? [] : info.getImplicitToTypes().filter(target -> target.isPrimitive() && !target.isVoid());
+	if (info == null)
+		return [];
+	final out = new Array<TyType>();
+	for (target in info.getImplicitToTypes()) {
+		if (target.isPrimitive() && !target.isVoid()) {
+			out.push(target);
+		} else if (preservesStorageToUInt(index, type, target)) {
+			out.push(TyType.fromHintText("Int"));
+		}
+	}
+	return out;
+}
+
+/**
+	Whether `type` exposes `target` (`Int`) through a representation-preserving `to UInt`
+	header conversion (`enum abstract UIntTest(UInt) to UInt`).
+**/
+function preservesStorageToView(index:Null<TyperIndex>, type:TyType, target:TyType):Bool {
+	if (index == null || type == null || type.isNullable() || target == null || target.getDisplay() != "Int")
+		return false;
+	final info = abstractInfo(index, type);
+	if (info == null)
+		return false;
+	for (declared in info.getImplicitToTypes())
+		if (preservesStorageToUInt(index, type, declared))
+			return true;
+	return false;
 }
 
 /**

@@ -3095,19 +3095,28 @@ class TyperStage {
 		if (catalog.length == 0) {
 			if (binding == null) {
 				var target:Null<TyType> = null;
-				for (declared in owner.getImplicitToTypes()) {
-					final applied = TyNominalApplication.applyType(ctx.getIndex(), owner, revealed, declared);
-					if (arrayElementType(applied) == null && TyDeclaredArrayAccess.element(ctx.getIndex(), applied) == null)
-						continue;
-					if (TyImplicitConversionPlan.select(ctx.getIndex(), applied, revealed) == null)
-						continue;
-					if (target != null && target.getSemanticKey() != applied.getSemanticKey())
-						throw new TyperError(ctx.getFilePath(), pos, "Ambiguous declared indexed conversion");
-					target = applied;
+				var underlyingForward = false;
+				if (owner.isArrayAccessForwarded() && !owner.isCoreType()) {
+					final underlying = TyNominalApplication.applyType(ctx.getIndex(), owner, revealed, owner.getUnderlyingType());
+					if (arrayElementType(underlying) != null || TyDeclaredArrayAccess.element(ctx.getIndex(), underlying) != null) {
+						target = underlying;
+						underlyingForward = true;
+					}
 				}
 				if (target == null)
+					for (declared in owner.getImplicitToTypes()) {
+						final applied = TyNominalApplication.applyType(ctx.getIndex(), owner, revealed, declared);
+						if (arrayElementType(applied) == null && TyDeclaredArrayAccess.element(ctx.getIndex(), applied) == null)
+							continue;
+						if (TyImplicitConversionPlan.select(ctx.getIndex(), applied, revealed) == null)
+							continue;
+						if (target != null && target.getSemanticKey() != applied.getSemanticKey())
+							throw new TyperError(ctx.getFilePath(), pos, "Ambiguous declared indexed conversion");
+						target = applied;
+					}
+				if (target == null)
 					throw new TyperError(ctx.getFilePath(), pos, "Array access is not allowed on " + receiverType.getDisplay());
-				binding = inference.indexedAccess(source, () -> new TyIndexedAccessBinding(source, receiver, operands, null, target));
+				binding = inference.indexedAccess(source, () -> new TyIndexedAccessBinding(source, receiver, operands, null, target, underlyingForward));
 			}
 			final indexType = inferExprType(subscript, scope, ctx, pos, TyType.fromHintText("Int"));
 			if (!TyValueCompatibility.accepts(ctx.getIndex(), TyType.fromHintText("Int"), indexType, subscript))
@@ -6575,23 +6584,74 @@ class TyperStage {
 				applied;
 			case EUnop(_op, _fixity, e):
 				if (_op == Increment || _op == Decrement) {
-					assertWritableLocal(e, scope, ctx, pos);
+					function hasApplicableValueUnaryOp(candidateType:TyType):Bool {
+						if (ctx.getIndex() == null || candidateType == null)
+							return false;
+						final revealed = TyAliasExpansion.reveal(candidateType);
+						if (revealed.isNullable())
+							return false;
+						final identity = revealed.getNominalIdentity();
+						if (identity == null || ctx.getIndex().getAbstractByFullName(identity.getCanonicalName()) == null)
+							return false;
+						final selected = try {
+							TyAbstractUnaryBinding.select(ctx.getIndex(), revealed, _op, _fixity, ctx.getFilePath(), pos);
+						} catch (_:TyperError) {
+							null;
+						};
+						if (selected == null)
+							return false;
+						final decl = selected.getDeclaration();
+						return decl.getHasBody() && (decl.getIsStatic() || !decl.getIsInline());
+					}
+					// A parenthesized expression `(expr)++` is normally "Invalid assign",
+					// except when `expr` evaluates to a non-null abstract with an applicable
+					// static or non-inline unary `@:op(A++)`/`@:op(A--)` (invoked on the value
+					// without writeback in Haxe 4.3.7).
+					final parenthesizedAbstractOp = e.match(EParenthesized(_, _))
+						&& ctx.getIndex() != null
+						&& hasApplicableValueUnaryOp(inferExprType(e, scope.copyForInference(), ctx, pos));
+					if (!parenthesizedAbstractOp)
+						assertWritableLocal(e, scope, ctx, pos);
 					// A declared indexed place follows the measured getter/step/setter schedule;
 					// the completed outcome owns the static type (the setter's return type).
+					// Exception: when a getter-only `@:arrayAccess` abstract has no indexed setter
+					// and its read value is a non-null abstract with an applicable static or
+					// non-inline unary `@:op(A++)`/`@:op(A--)`, Haxe 4.3.7 invokes that unary `@:op`
+					// directly on the read expression.
 					if (isDeclaredIndexedUpdatePlace(e, scope, ctx, pos)) {
-						// `++untyped b[i]` parses as an update of an untyped place. Upstream
-						// increments the inlined getter place without a setter call, which
-						// the declared update schedule does not model.
-						if (e.match(EUntyped(_)))
-							throw new TyperError(ctx.getFilePath(), pos, "Untyped prefix indexed increment/decrement is not yet supported (haxe_ocaml-9f5qd)");
-						// The receiver is evaluated once for the getter and once for the setter.
-						switch e {
-							case EArrayAccess(receiver, _) if (!TypedIndexedUpdateLowering.repeatableReceiver(receiver)):
-								throw new TyperError(ctx.getFilePath(), pos,
-									"Indexed increment/decrement receiver declares locals or functions and cannot be evaluated twice (haxe_ocaml-rgmu4)");
+						var getterOnlyUnaryOp = false;
+						switch (e) {
+							case EArrayAccess(idxReceiver, _) if (ctx.getIndex() != null):
+								final recvType = TyAliasExpansion.revealNonNullable(inferExprType(idxReceiver, scope.copyForInference(), ctx, pos));
+								final recvId = recvType.getNominalIdentity();
+								final recvAbs = recvId == null ? null : ctx.getIndex().getAbstractByFullName(recvId.getCanonicalName());
+								final hasSetter = recvAbs != null && recvAbs.getIndexedDeclarations().filter(d -> {
+									final sig = d.getSignature();
+									final arity = d.getIsStatic() ? 3 : 2;
+									final opt = sig.getArgOptional();
+									sig.getArgs().length == arity
+									&& (opt.length < arity || !opt[arity - 1]);
+								}).length > 0;
+								if (recvAbs != null && !hasSetter) getterOnlyUnaryOp = hasApplicableValueUnaryOp(inferExprType(e, scope.copyForInference(),
+									ctx, pos));
 							case _:
 						}
-						return selectIndexedUpdate(expr, scope, ctx, pos).getStaticType(scope);
+						if (!getterOnlyUnaryOp) {
+							// `++untyped b[i]` parses as an update of an untyped place. Upstream
+							// increments the inlined getter place without a setter call, which
+							// the declared update schedule does not model.
+							if (e.match(EUntyped(_)))
+								throw new TyperError(ctx.getFilePath(), pos,
+									"Untyped prefix indexed increment/decrement is not yet supported (haxe_ocaml-9f5qd)");
+							// The receiver is evaluated once for the getter and once for the setter.
+							switch e {
+								case EArrayAccess(receiver, _) if (!TypedIndexedUpdateLowering.repeatableReceiver(receiver)):
+									throw new TyperError(ctx.getFilePath(), pos,
+										"Indexed increment/decrement receiver declares locals or functions and cannot be evaluated twice (haxe_ocaml-rgmu4)");
+								case _:
+							}
+							return selectIndexedUpdate(expr, scope, ctx, pos).getStaticType(scope);
+						}
 					}
 				}
 				final inner = inferExprType(e, scope, ctx, pos);
@@ -6995,6 +7055,13 @@ class TyperStage {
 							if (dynamicOperand)
 								TyType.fromHintText("Float"); else unified != null && unified.isNumeric() ? (op == "/" ? TyType.fromHintText("Float") : unified) : TyType.unknown();
 						}
+					case "in":
+						final leftType = inferExprType(a, scope, ctx, pos);
+						final rightType = inferExprType(b, scope, ctx, pos);
+						final bound = TyAbstractBinaryBinding.select(ctx.getIndex(), leftType, rightType, op, ctx.getFilePath(), pos);
+						if (bound != null) bound.getOperatorInfo()
+							.getResultType(); else if (ctx.getIndex() != null) throw new TyperError(ctx.getFilePath(), pos,
+							"Unexpected in"); else TyType.fromHintText("Bool");
 					case _:
 						inferExprType(a, scope, ctx, pos);
 						inferExprType(b, scope, ctx, pos);

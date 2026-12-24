@@ -87,54 +87,177 @@ class TyAbstractBinaryBinding {
 				+ declaration.getIdentity().getCanonicalKey());
 	}
 
+	static function isOwnedParameter(parameter:TyTypeParameterId, owned:Array<TyTypeParameterId>):Bool {
+		for (item in owned)
+			if (item.equals(parameter))
+				return true;
+		return false;
+	}
+
+	static function containsUnboundOwnedParameter(type:TyType, owned:Array<TyTypeParameterId>, bindings:haxe.ds.StringMap<TyType>):Bool {
+		if (type == null)
+			return false;
+		final parameter = type.getTypeParameterIdentity();
+		if (parameter != null)
+			return isOwnedParameter(parameter, owned) && !bindings.exists(parameter.getCanonicalKey());
+		if (type.isNullable())
+			return containsUnboundOwnedParameter(type.getNullableInner(), owned, bindings);
+		if (type.isFunction()) {
+			for (argument in type.getFunctionArguments())
+				if (containsUnboundOwnedParameter(argument, owned, bindings))
+					return true;
+			return containsUnboundOwnedParameter(type.getFunctionReturn(), owned, bindings);
+		}
+		for (argument in type.getTypeArguments())
+			if (containsUnboundOwnedParameter(argument, owned, bindings))
+				return true;
+		return false;
+	}
+
 	/**
-		The operator with its own type parameters bound to the operands that its first and second
-		parameters receive. Haxe 4.3.7 gives each such parameter a constrained monomorph and unifies
-		the operands with the mapped argument types (`operators.ml`, lines 466-520), so UInt's
-		`equalsInt<T:Int>(a:UInt, b:T)` serves `u == 3` with T = Int. Null when an operand breaks a
-		parameter's constraint (the declaration does not apply). A type parameter used anywhere but
-		as a whole parameter type is still unsupported (`ensureNonGeneric`).
+		Recursively match declared parameter syntax against an actual operand to bind
+		still-unbound owned type parameters (`Pointer<T>` <-> `Pointer<Int>`,
+		`MyType<U, D>` <-> `MyType<Int, Array<Int>>`). Already-bound parameters and
+		parameters owned by another binder are skipped so final argument/conversion
+		checking decides compatibility (including contravariant callbacks and widening).
+	**/
+	public static function bindParameters(declared:TyType, actual:TyType, owned:Array<TyTypeParameterId>, bindings:haxe.ds.StringMap<TyType>,
+			depth:Int = 0):Bool {
+		if (declared == null || !containsUnboundOwnedParameter(declared, owned, bindings))
+			return true;
+		if (depth > 8 || actual == null)
+			return false;
+		final parameter = declared.getTypeParameterIdentity();
+		if (parameter != null) {
+			if (!isOwnedParameter(parameter, owned))
+				return true;
+			final key = parameter.getCanonicalKey();
+			if (bindings.exists(key))
+				return true;
+			if (actual.hasUnknownComponent())
+				return false;
+			bindings.set(key, actual);
+			return true;
+		}
+		final revealedDeclared = TyAliasExpansion.reveal(declared);
+		final revealedActual = TyAliasExpansion.reveal(actual);
+		if (revealedDeclared.isNullable())
+			return bindParameters(revealedDeclared.unwrapNull(), revealedActual.unwrapNull(), owned, bindings, depth + 1);
+		if (revealedDeclared.isFunction() && revealedActual.isFunction()) {
+			final dArgs = revealedDeclared.getFunctionArguments();
+			final aArgs = revealedActual.getFunctionArguments();
+			if (dArgs.length != aArgs.length)
+				return false;
+			for (i in 0...dArgs.length)
+				if (!bindParameters(dArgs[i], aArgs[i], owned, bindings, depth + 1))
+					return false;
+			return bindParameters(revealedDeclared.getFunctionReturn(), revealedActual.getFunctionReturn(), owned, bindings, depth + 1);
+		}
+		final dId = revealedDeclared.getNominalIdentity();
+		final aId = revealedActual.getNominalIdentity();
+		if (dId != null && aId != null && dId.equals(aId)) {
+			final dArgs = revealedDeclared.getTypeArguments();
+			final aArgs = revealedActual.getTypeArguments();
+			if (dArgs.length != aArgs.length)
+				return false;
+			for (i in 0...dArgs.length)
+				if (!bindParameters(dArgs[i], aArgs[i], owned, bindings, depth + 1))
+					return false;
+			return true;
+		}
+		return false;
+	}
+
+	/** Whether concrete `boundArg` satisfies a substituted parameter constraint `resolvedBound`. **/
+	public static function satisfiesConstraint(index:TyperIndex, resolvedBound:TyType, boundArg:TyType):Bool {
+		if (resolvedBound == null || boundArg == null || boundArg.hasUnknownComponent())
+			return false;
+		if (TyAbstractBinaryConversion.select(index, resolvedBound, boundArg) != null)
+			return true;
+		final basic = TyAssignmentCompatibility.classify(resolvedBound, boundArg, Unchecked);
+		if (basic == Compatible)
+			return true;
+		return TyStructuralConstraint.constrain(index, new TyInferenceSolver("op-constraint"), TyInferenceSolver.fromType(boundArg), resolvedBound);
+	}
+
+	/**
+		The operator with enclosing-abstract and method-level type parameters bound to the operands
+		that its first and second parameters receive. Haxe 4.3.7 gives each parameter a constrained
+		monomorph and unifies the operands with the mapped argument types (`operators.ml`). Returns
+		null when an operand fails to match or breaks a substituted constraint.
 	**/
 	static function instantiate(index:TyperIndex, candidate:TyAbstractBinaryOperatorInfo, firstOperand:TyType, secondOperand:TyType, filePath:String,
 			position:HxPos):Null<TyAbstractBinaryOperatorInfo> {
 		final declaration = candidate.getDeclaration();
-		final parameters = declaration.getTypeParameterIds();
-		if (parameters.length == 0) {
+		final methodParams = declaration.getTypeParameterIds();
+		final ownerAbstract = declaration.getIsStatic() ? null : index.getAbstractByFullName(declaration.getOwner().getCanonicalName());
+		final ownerParams = ownerAbstract == null ? [] : ownerAbstract.getTypeParameterIds();
+		if (methodParams.length == 0 && ownerParams.length == 0) {
 			ensureNonGeneric(candidate, filePath, position);
 			return candidate;
 		}
 		final bindings = new haxe.ds.StringMap<TyType>();
-		for (pair in [
-			{declared: candidate.getLeftType(), actual: firstOperand},
-			{declared: candidate.getRightType(), actual: secondOperand}
-		]) {
-			final parameter = pair.declared.getTypeParameterIdentity();
-			if (parameter == null || parameters.filter(owned -> owned.equals(parameter)).length == 0) {
-				if (containsTypeParameter(pair.declared))
-					ensureNonGeneric(candidate, filePath, position);
-				continue;
-			}
-			if (pair.actual == null || pair.actual.hasUnknownComponent())
+		if (ownerParams.length > 0) {
+			final ownerIdentity = ownerAbstract.getIdentity();
+			// For instance operators, bind enclosing abstract type parameters only from
+			// parameter positions whose declared type is the owning abstract (normally the
+			// receiver `leftType`), never from arbitrary parameter positions such as `x:T`
+			// or contravariant callbacks `Handler<T>`.
+			final declaredLeftId = TyAliasExpansion.revealNonNullable(candidate.getLeftType()).getNominalIdentity();
+			final declaredRightId = TyAliasExpansion.revealNonNullable(candidate.getRightType()).getNominalIdentity();
+			final leftRevealed = firstOperand == null ? null : TyAliasExpansion.revealNonNullable(firstOperand);
+			final rightRevealed = secondOperand == null ? null : TyAliasExpansion.revealNonNullable(secondOperand);
+			if (declaredLeftId != null
+				&& declaredLeftId.equals(ownerIdentity)
+				&& leftRevealed != null
+				&& leftRevealed.getNominalIdentity() != null
+				&& leftRevealed.getNominalIdentity().equals(ownerIdentity)
+				&& !bindParameters(candidate.getLeftType(), leftRevealed, ownerParams, bindings))
 				return null;
-			final key = parameter.getCanonicalKey();
-			if (!bindings.exists(key))
-				bindings.set(key, pair.actual);
+			if (declaredRightId != null
+				&& declaredRightId.equals(ownerIdentity)
+				&& rightRevealed != null
+				&& rightRevealed.getNominalIdentity() != null
+				&& rightRevealed.getNominalIdentity().equals(ownerIdentity)
+				&& !bindParameters(candidate.getRightType(), rightRevealed, ownerParams, bindings))
+				return null;
+		}
+		if (methodParams.length > 0) {
+			if (!bindParameters(candidate.getLeftType(), firstOperand, methodParams, bindings)
+				|| !bindParameters(candidate.getRightType(), secondOperand, methodParams, bindings))
+				return null;
 		}
 		final constraints = declaration.getResolvedTypeParameterConstraints();
-		for (parameter in parameters) {
+		for (parameter in methodParams) {
 			final key = parameter.getCanonicalKey();
 			if (!bindings.exists(key))
-				ensureNonGeneric(candidate, filePath, position);
+				return null;
+			final boundArg = bindings.get(key);
 			final bounds = constraints.exists(key) ? constraints.get(key) : [];
-			for (bound in bounds)
-				if (TyAbstractBinaryConversion.select(index, bound, bindings.get(key)) == null)
+			for (bound in bounds) {
+				final resolvedBound = TyTypeSubstitution.apply(bound, bindings);
+				if (!satisfiesConstraint(index, resolvedBound, boundArg))
 					return null;
+			}
 		}
-		final result = TyTypeSubstitution.apply(candidate.getResultType(), bindings);
-		if (containsTypeParameter(result))
-			ensureNonGeneric(candidate, filePath, position);
-		return new TyAbstractBinaryOperatorInfo(candidate.getOperator(), declaration, TyTypeSubstitution.apply(candidate.getLeftType(), bindings),
-			TyTypeSubstitution.apply(candidate.getRightType(), bindings), result, candidate.getIsCommutative());
+		for (parameter in ownerParams) {
+			final key = parameter.getCanonicalKey();
+			if (!bindings.exists(key))
+				continue;
+			final boundArg = bindings.get(key);
+			for (bound in index.getParameterBounds(parameter)) {
+				final resolvedBound = TyTypeSubstitution.apply(bound, bindings);
+				if (!satisfiesConstraint(index, resolvedBound, boundArg))
+					return null;
+			}
+		}
+		final effective = withEffectiveResult(index, candidate);
+		final left = TyTypeSubstitution.apply(effective.getLeftType(), bindings);
+		final right = TyTypeSubstitution.apply(effective.getRightType(), bindings);
+		final result = TyTypeSubstitution.apply(effective.getResultType(), bindings);
+		if (containsTypeParameter(left) || containsTypeParameter(right) || containsTypeParameter(result))
+			return null;
+		return new TyAbstractBinaryOperatorInfo(effective.getOperator(), declaration, left, right, result, effective.getIsCommutative());
 	}
 
 	/** Keep declaration order; conversion quality only chooses one declaration's orientation. */
@@ -281,8 +404,16 @@ class TyAbstractBinaryBinding {
 
 		final explicitCandidates = collect(index, lookupLeft, rightType, op);
 		final explicit = firstMatch(index, explicitCandidates, leftType, rightType, filePath, position, indexedLeft);
-		if (explicit != null)
-			return validateBodyless(index, bind(explicit, op, false), filePath);
+		if (explicit != null) {
+			final info = withEffectiveResult(index, explicit.info);
+			return validateBodyless(index, bind({
+				info: info,
+				reverseArguments: explicit.reverseArguments,
+				sourceLeftArgument: explicit.sourceLeftArgument,
+				sourceRightArgument: explicit.sourceRightArgument,
+				resultConversion: explicit.resultConversion
+			}, op, false), filePath);
+		}
 
 		final baseOperator = HxBinaryOperatorTools.baseOperator(op);
 		if (baseOperator != null) {

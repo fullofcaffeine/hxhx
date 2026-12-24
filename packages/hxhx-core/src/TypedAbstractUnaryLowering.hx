@@ -415,12 +415,15 @@ class TypedAbstractUnaryLowering {
 		final selected = TyAbstractUnaryBinding.select(index, operand.getType(), op, fixity, filePath,
 			rebuilt.getPosition() == null ? HxPos.unknown() : rebuilt.getPosition());
 		if (selected == null) {
-			// `-T1` on a `to Int` abstract: make the conversion explicit for backends.
+			// `-T1` on a `to Int` (or `to UInt`) abstract: make the conversion explicit for backends.
 			final target = TyAbstractPrimitiveOperation.view(index, operand.getType());
 			final conversion = target == null ? null : TyImplicitConversionPlan.select(index, target, operand.getType());
-			return conversion != null
-				&& conversion.isAbstractTo()
-				&& conversion.isRepresentationPreservingAbstractConversion() ? rebuilt.withExpressions([conversion.apply(operand)]) : rebuilt;
+			if (conversion != null && conversion.isAbstractTo() && conversion.isRepresentationPreservingAbstractConversion())
+				return rebuilt.withExpressions([conversion.apply(operand)]);
+			return target != null
+				&& TyAbstractPrimitiveOperation.preservesStorageToView(index, operand.getType(), target) ? rebuilt.withExpressions([
+					TypedExpr.castValue(operand, target.getDisplay(), target, operand.getPosition(), true)
+				]) : rebuilt;
 		}
 		final declaration = selected.getDeclaration();
 		if (!declaration.getHasBody())

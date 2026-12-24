@@ -575,9 +575,10 @@ class TypedAbstractBinaryLowering {
 		if (target == null)
 			return value;
 		final conversion = TyImplicitConversionPlan.select(index, target, value.getType());
-		return conversion != null
-			&& conversion.isAbstractTo()
-			&& conversion.isRepresentationPreservingAbstractConversion() ? conversion.apply(value) : value;
+		if (conversion != null && conversion.isAbstractTo() && conversion.isRepresentationPreservingAbstractConversion())
+			return conversion.apply(value);
+		return TyAbstractPrimitiveOperation.preservesStorageToView(index, value.getType(),
+			target) ? TypedExpr.castValue(value, target.getDisplay(), target, value.getPosition(), true) : value;
 	}
 
 	static function assertNoAbstractBinaryExpression(expression:TypedExpr, index:TyperIndex, owner:String):Void {

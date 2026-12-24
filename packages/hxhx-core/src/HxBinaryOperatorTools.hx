@@ -34,8 +34,8 @@ class HxBinaryOperatorTools {
 	/** Operators that Haxe abstracts may lower through binary `@:op` selection. **/
 	public static function isAbstractOverloadable(op:String):Bool {
 		return switch (op) {
-			case "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | ">>>" | "&" | "|" | "^" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "+=" | "-=" | "*=" | "/=" |
-				"%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=":
+			case "+" | "-" | "*" | "/" | "%" | "<<" | ">>" | ">>>" | "&" | "|" | "^" | "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "+=" | "-=" | "*=" |
+				"/=" | "%=" | "<<=" | ">>=" | ">>>=" | "&=" | "|=" | "^=":
 				true;
 			case _:
 				false;
