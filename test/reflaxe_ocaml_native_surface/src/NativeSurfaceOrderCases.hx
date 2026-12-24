@@ -13,3 +13,37 @@ class StrictOrderCase {
 enum InventoryOrderCase {
 	Value;
 }
+
+/** Multi-field class checking exact violation parity across portable/atomic and strict modes. */
+class MultiFieldParityCase {
+	public static function firstNative():ocaml.SurfaceMarker {
+		final value:ocaml.SurfaceMarker = null;
+		return value;
+	}
+
+	public static function secondAtomic():haxe.atomic.SurfaceMarker {
+		final value:haxe.atomic.SurfaceMarker = null;
+		return value;
+	}
+
+	public static function thirdStrict():Int {
+		final inferred = "a" + 1;
+		var explicitDyn:Dynamic = inferred;
+		final raw:Int = cast(untyped __ocaml__("1"));
+		final reflected = Reflect.fields({v: explicitDyn});
+		final resolved = Type.resolveClass("MultiFieldParityCase");
+		return raw + reflected.length + (resolved == null ? 0 : 1);
+	}
+}
+
+/** Proves inferred `Dynamic` locals without explicit `:Dynamic` annotations are not flagged as `dynamic_var`. */
+class InferredDynamicOnlyCase {
+	static function dynamicSource():Dynamic {
+		return "ok";
+	}
+
+	public static function checkInferred():String {
+		final inferredLocal = dynamicSource();
+		return Std.string(inferredLocal);
+	}
+}

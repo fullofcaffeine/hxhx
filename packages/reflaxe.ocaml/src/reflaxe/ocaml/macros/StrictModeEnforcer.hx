@@ -9,6 +9,7 @@ import reflaxe.ocaml.OcamlAtomicSemantics;
 import reflaxe.ocaml.OcamlBuildContext;
 import reflaxe.ocaml.OcamlProfileContract;
 import reflaxe.ocaml.OcamlPortableNativeSurfacePolicy;
+import reflaxe.ocaml.macros.StrictModeSourceAnnotation.StrictModeSourceFileCache;
 import reflaxe.ocaml.macros.StrictModeSourceAnnotation.hasExplicitDynamicLocal;
 import reflaxe.ocaml.macros.OcamlNativeSurfaceQuery.NativeSurfaceCapture;
 
@@ -135,6 +136,13 @@ class StrictModeEnforcer {
 			&& buildContext.atomicSemantics == OcamlAtomicSemantics.Emulated;
 		final strictScope = if (buildContext.profile == OcamlProfileContract.Metal) "global_metal" else if (buildContext.strictUserBoundaries)
 			"global_strict" else "disabled";
+		final rootSlash = ensureTrailingSlash(projectRoot);
+		var requestedNativeSurfaces = 0;
+		if (buildContext.portableNativeSurfacePolicy != OcamlPortableNativeSurfacePolicy.Allow)
+			requestedNativeSurfaces |= NATIVE_SURFACE_OCAML;
+		if (atomicEmulationDiagnosticsEnabled)
+			requestedNativeSurfaces |= NATIVE_SURFACE_HAXE_ATOMIC;
+		final sourceCache = new StrictModeSourceFileCache();
 		performanceExpressionVisits = 0;
 		performanceStrictChecks = 0;
 		performancePortableNativeSurfaceChecks = 0;
@@ -154,21 +162,47 @@ class StrictModeEnforcer {
 			switch (moduleType) {
 				case TClassDecl(classRef):
 					final classType = classRef.get();
-					if (!isStrictProjectSource(classType.pos, projectRoot))
+					if (!isStrictProjectSource(classType.pos, rootSlash))
 						continue;
 					final strictForModule = strictGlobal;
 					if (!strictForModule && !portablePolicyEnabled && !atomicEmulationDiagnosticsEnabled)
 						continue;
 					final strictHardError = strictForModule && !fallbackAllowed;
 					final fields = classType.fields.get().concat(classType.statics.get());
-					for (field in fields) {
-						final expr = field.expr();
-						if (expr == null)
+					if (!strictForModule) {
+						final decodedExprs:Array<Null<TypedExpr>> = [];
+						final decodedParams:Array<Array<TypeParameter>> = [];
+						for (field in fields) {
+							final expr = field.expr();
+							if (expr == null)
+								continue;
+							decodedExprs.push(expr);
+							decodedParams.push(field.params);
+						}
+						if (decodedExprs.length == 0)
 							continue;
-						// The decoded body owns this cache; the next field read gets a fresh scan.
-						final nativeScan = new OcamlNativeSurfaceScan(getCapturedDeclarations, !strictForModule);
-						scanExpr(expr, strictForModule, strictHardError, buildContext.portableNativeSurfacePolicy, atomicEmulationDiagnosticsEnabled,
-							reported, violationIds, nativeScan);
+						// All field bodies for this class are decoded before scanning, so no
+						// field.expr() runs between find() calls within this class scan.
+						final nativeScan = new OcamlNativeSurfaceScan(getCapturedDeclarations, true);
+						for (index in 0...decodedExprs.length) {
+							final expr = decodedExprs[index];
+							decodedExprs[index] = null;
+							if (expr == null)
+								continue;
+							nativeScan.setMethodParameters(decodedParams[index]);
+							scanExprTree(expr, false, false, buildContext.portableNativeSurfacePolicy, atomicEmulationDiagnosticsEnabled,
+								requestedNativeSurfaces, reported, violationIds, nativeScan, sourceCache);
+						}
+					} else {
+						for (field in fields) {
+							final expr = field.expr();
+							if (expr == null)
+								continue;
+							// Strict checks can force types independently, so keep each field fresh with reuse disabled.
+							final nativeScan = new OcamlNativeSurfaceScan(getCapturedDeclarations, false);
+							scanExprTree(expr, true, strictHardError, buildContext.portableNativeSurfacePolicy, atomicEmulationDiagnosticsEnabled,
+								requestedNativeSurfaces, reported, violationIds, nativeScan, sourceCache);
+						}
 					}
 				case _:
 			}
@@ -191,60 +225,97 @@ class StrictModeEnforcer {
 		};
 	}
 
-	static function scanExpr(expr:TypedExpr, strictForModule:Bool, strictHardError:Bool, portableNativeSurfacePolicy:OcamlPortableNativeSurfacePolicy,
-			atomicEmulationDiagnosticsEnabled:Bool, reported:Map<String, Bool>, violationIds:Map<String, Bool>, nativeScan:OcamlNativeSurfaceScan):Void {
-		if (performanceLogLine != null) {
-			performanceExpressionVisits++;
-			if (strictForModule)
-				performanceStrictChecks++;
-			if (portableNativeSurfacePolicy != OcamlPortableNativeSurfacePolicy.Allow)
-				performancePortableNativeSurfaceChecks++;
-			if (atomicEmulationDiagnosticsEnabled)
-				performanceAtomicSemanticsChecks++;
-			if (performanceExpressionVisits % PERFORMANCE_PROGRESS_INTERVAL == 0) {
-				// Logging is caller-supplied code, so no class result may survive its callback.
-				nativeScan.invalidate();
-				performanceLogLine("reflaxe.ocaml: strict_mode_progress visits=" + Std.string(performanceExpressionVisits) + " strict_checks="
-					+ Std.string(performanceStrictChecks) + " portable_native_surface_checks=" + Std.string(performancePortableNativeSurfaceChecks)
-					+ " atomic_semantics_checks=" + Std.string(performanceAtomicSemanticsChecks) + " body_class_hits=" + Std.string(nativeScan.classHits)
-					+ " body_class_queries=" + Std.string(nativeScan.classQueries));
+	static function scanExprTree(rootExpr:TypedExpr, strictForModule:Bool, strictHardError:Bool, portableNativeSurfacePolicy:OcamlPortableNativeSurfacePolicy,
+			atomicEmulationDiagnosticsEnabled:Bool, requestedNativeSurfaces:Int, reported:Map<String, Bool>, violationIds:Map<String, Bool>,
+			nativeScan:OcamlNativeSurfaceScan, sourceCache:StrictModeSourceFileCache):Void {
+		final logLine = performanceLogLine;
+		final countPortable = portableNativeSurfacePolicy != OcamlPortableNativeSurfacePolicy.Allow;
+		function walk(expr:TypedExpr):Void {
+			if (logLine != null) {
+				performanceExpressionVisits++;
+				if (strictForModule)
+					performanceStrictChecks++;
+				if (countPortable)
+					performancePortableNativeSurfaceChecks++;
+				if (atomicEmulationDiagnosticsEnabled)
+					performanceAtomicSemanticsChecks++;
+				if (performanceExpressionVisits % PERFORMANCE_PROGRESS_INTERVAL == 0) {
+					// Logging is caller-supplied code, so no class result may survive its callback.
+					nativeScan.invalidate();
+					logLine("reflaxe.ocaml: strict_mode_progress visits=" + Std.string(performanceExpressionVisits) + " strict_checks="
+						+ Std.string(performanceStrictChecks) + " portable_native_surface_checks=" + Std.string(performancePortableNativeSurfaceChecks)
+						+ " atomic_semantics_checks=" + Std.string(performanceAtomicSemanticsChecks) + " body_class_hits=" + Std.string(nativeScan.classHits)
+						+ " body_class_queries=" + Std.string(nativeScan.classQueries));
+				}
 			}
+			if (strictForModule)
+				scanExprStrict(expr, strictHardError, reported, violationIds, sourceCache);
+			final nativeSurfaces = requestedNativeSurfaces == 0 ? 0 : nativeScan.find(expr, requestedNativeSurfaces);
+			if ((nativeSurfaces & NATIVE_SURFACE_OCAML) != 0)
+				scanExprPortableNativeSurface(expr, portableNativeSurfacePolicy, reported, violationIds);
+			if ((nativeSurfaces & NATIVE_SURFACE_HAXE_ATOMIC) != 0)
+				scanExprAtomicSemantics(expr, reported, violationIds);
+			TypedExprTools.iter(expr, walk);
 		}
-		if (strictForModule)
-			scanExprStrict(expr, strictHardError, reported, violationIds);
-		var requestedNativeSurfaces = 0;
-		if (portableNativeSurfacePolicy != OcamlPortableNativeSurfacePolicy.Allow)
-			requestedNativeSurfaces |= NATIVE_SURFACE_OCAML;
-		if (atomicEmulationDiagnosticsEnabled)
-			requestedNativeSurfaces |= NATIVE_SURFACE_HAXE_ATOMIC;
-		final nativeSurfaces = requestedNativeSurfaces == 0 ? 0 : nativeScan.find(expr, requestedNativeSurfaces);
-		if ((nativeSurfaces & NATIVE_SURFACE_OCAML) != 0)
-			scanExprPortableNativeSurface(expr, portableNativeSurfacePolicy, reported, violationIds);
-		if ((nativeSurfaces & NATIVE_SURFACE_HAXE_ATOMIC) != 0)
-			scanExprAtomicSemantics(expr, reported, violationIds);
-		TypedExprTools.iter(expr,
-			e -> scanExpr(e, strictForModule, strictHardError, portableNativeSurfacePolicy, atomicEmulationDiagnosticsEnabled, reported, violationIds,
-				nativeScan));
+		walk(rootExpr);
 	}
 
-	static function scanExprStrict(expr:TypedExpr, strictHardError:Bool, reported:Map<String, Bool>, violationIds:Map<String, Bool>):Void {
+	static function scanExprStrict(expr:TypedExpr, strictHardError:Bool, reported:Map<String, Bool>, violationIds:Map<String, Bool>,
+			sourceCache:StrictModeSourceFileCache):Void {
 		switch (expr.expr) {
 			case TCall(callTarget, _):
-				if (isOcamlInjectionCall(callTarget)) {
-					emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.", expr.pos,
-						strictHardError, reported, violationIds);
-				}
-				final reflectionCall = reflectionCallLabel(callTarget);
-				if (reflectionCall != null) {
-					emitStrictViolation("reflection_call_"
-						+ reflectionCall,
-						"ocaml metal strict mode forbids reflection call `"
-						+ reflectionCall
-						+ "` in application code.", expr.pos, strictHardError, reported,
-						violationIds);
+				switch (callTarget.expr) {
+					case TIdent(name):
+						if (name == "__ocaml__") {
+							emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.", expr.pos,
+								strictHardError, reported, violationIds);
+						}
+					case TLocal(variable):
+						if (variable.name == "__ocaml__") {
+							emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.", expr.pos,
+								strictHardError, reported, violationIds);
+						}
+					case TField(_, fieldAccess):
+						switch (fieldAccess) {
+							case FStatic(classRef, classField):
+								final fieldName = classField.get().name;
+								if (fieldName == "__ocaml__") {
+									emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.",
+										expr.pos, strictHardError, reported, violationIds);
+								}
+								final classRefName = classRef.toString();
+								if (classRefName == "Reflect" || classRefName == "Type") {
+									final classType = classRef.get();
+									if (classType.pack.length == 0 && (classType.name == "Reflect" || classType.name == "Type")) {
+										final reflectionCall = classType.name + "." + fieldName;
+										emitStrictViolation("reflection_call_"
+											+ reflectionCall,
+											"ocaml metal strict mode forbids reflection call `"
+											+ reflectionCall
+											+ "` in application code.", expr.pos,
+											strictHardError, reported, violationIds);
+									}
+								}
+							case FInstance(_, _, classField) | FAnon(classField) | FClosure(_, classField):
+								if (classField.get().name == "__ocaml__") {
+									emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.",
+										expr.pos, strictHardError, reported, violationIds);
+								}
+							case FEnum(_, enumField):
+								if (enumField.name == "__ocaml__") {
+									emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.",
+										expr.pos, strictHardError, reported, violationIds);
+								}
+							case FDynamic(name):
+								if (name == "__ocaml__") {
+									emitStrictViolation("raw_ocaml_injection", "ocaml metal strict mode forbids `__ocaml__` injection in application code.",
+										expr.pos, strictHardError, reported, violationIds);
+								}
+						}
+					case _:
 				}
 			case TVar(variable, _):
-				if (isDynamicType(variable.t) && hasExplicitDynamicLocal(variable.name, expr.pos)) {
+				if (isDynamicType(variable.t) && hasExplicitDynamicLocal(variable.name, expr.pos, sourceCache)) {
 					emitStrictViolation("dynamic_var", "ocaml metal strict mode forbids explicit `Dynamic` variable annotations in application code.",
 						expr.pos, strictHardError, reported, violationIds);
 				}
@@ -279,45 +350,6 @@ class StrictModeEnforcer {
 		emitAtomicSemanticsDiagnostic("portable_atomic_emulated",
 			"portable profile uses emulated `haxe.atomic.*` semantics (single-thread API parity only; not hardware/thread-level atomicity).", expr.pos,
 			reported, violationIds);
-	}
-
-	static function isOcamlInjectionCall(callTarget:TypedExpr):Bool {
-		return switch (callTarget.expr) {
-			case TIdent(name):
-				name == "__ocaml__";
-			case TLocal(variable):
-				variable.name == "__ocaml__";
-			case TField(_, fieldAccess):
-				switch (fieldAccess) {
-					case FInstance(_, _, classField) | FStatic(_, classField) | FAnon(classField) | FClosure(_, classField):
-						classField.get().name == "__ocaml__";
-					case FEnum(_, enumField):
-						enumField.name == "__ocaml__";
-					case FDynamic(name):
-						name == "__ocaml__";
-				}
-			case _:
-				false;
-		}
-	}
-
-	static function reflectionCallLabel(callTarget:TypedExpr):Null<String> {
-		return switch (callTarget.expr) {
-			case TField(_, fieldAccess):
-				switch (fieldAccess) {
-					case FStatic(classRef, classField):
-						final classType = classRef.get();
-						if (classType.pack.length == 0 && (classType.name == "Reflect" || classType.name == "Type")) {
-							classType.name + "." + classField.get().name;
-						} else {
-							null;
-						}
-					case _:
-						null;
-				}
-			case _:
-				null;
-		}
 	}
 
 	static function isDynamicType(type:Type):Bool {
@@ -375,8 +407,7 @@ class StrictModeEnforcer {
 		Context.warning(message + " Configure via -D ocaml_atomic_semantics=emulated.", pos);
 	}
 
-	static function isStrictProjectSource(pos:haxe.macro.Expr.Position, projectRoot:String):Bool {
-		final root = ensureTrailingSlash(projectRoot);
+	static function isStrictProjectSource(pos:haxe.macro.Expr.Position, root:String):Bool {
 		var file = normalizePath(Context.getPosInfos(pos).file);
 		if (file == null || file.length == 0)
 			return false;
