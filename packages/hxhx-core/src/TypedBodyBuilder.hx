@@ -979,7 +979,10 @@ class TypedBodyBuilder {
 						if (use != null)
 							uses.push(use);
 					}
-				final alignedBodies = typeResolver == null ? typedBodies : [for (body in typedBodies) TySourceTryResult.convertBranch(body, nodeType)];
+				final alignedBodies = typeResolver == null ? typedBodies : [
+					for (body in typedBodies)
+						conditionalBranch(TySourceTryResult.convertBranch(body, nodeType), nodeType, typeResolver)
+				];
 				TypedExpr.sourceTry(catches, alignedBodies, nodeType, exactPosition(sourcePosition), bindings).withCatchUses(uses);
 			case ESourceFor(binding, iterable, body, sourcePosition):
 				buildSourceFor(expression, binding, iterable, body, sourcePosition, nodeType, environment, typeResolver, callResolver, memberResolver);

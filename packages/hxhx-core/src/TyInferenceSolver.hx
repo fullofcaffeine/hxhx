@@ -243,19 +243,18 @@ class TyInferenceSolver {
 		};
 	}
 
-	/** A call through an untyped or hint-free cast result shares the callable's inferred result variable. */
+	/** A call through a solved or inferred callable shares the callable's result variable. */
 	public function inferredCallResult(term:TyInferenceTerm):Null<TyInferenceTerm> {
-		if (!isInferredCallableResult(term) && !term.match(Function(_, _, _)))
-			return null;
 		return switch follow(term) {
 			case Function(_, result, _): result;
 			case _: null;
 		};
 	}
 
-	/** Keep shared input and result variables when an untyped or cast result becomes callable. */
+	/** Keep shared input and result variables when a variable or container slot resolves to a callable. */
 	public function inferredCallable(term:TyInferenceTerm):TyInferenceTerm {
-		return isInferredCallableResult(term) ? follow(term) : term;
+		final resolved = follow(term);
+		return resolved.match(Function(_, _, _)) || isInferredCallableResult(term) ? resolved : term;
 	}
 
 	function allocate(openMethodParameter:Null<TyOpenMethodParameterId>, kind:TyInferenceVariableKind = Required):TyInferenceTerm {

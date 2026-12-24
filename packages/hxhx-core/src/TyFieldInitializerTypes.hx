@@ -113,6 +113,19 @@ class TyFieldInitializerTypes {
 	}
 
 	/**
+		Whether `field` is an unannotated `= null` field that has not yet been refined to a
+		concrete type. Reads of such fields into an explicit `Dynamic` destination are valid
+		without mutating the field's still-open state.
+	**/
+	public function isNullInitialized(field:TyFieldInfo):Bool {
+		if (field == null || !field.getType().isUnknown() || checked.exists(field))
+			return false;
+		if (!nullInitialized.exists(field))
+			result(field);
+		return nullInitialized.exists(field);
+	}
+
+	/**
 		Whether `field` is an unannotated generic-container field (`static var m = new Map();`,
 		`static var items = [];`) whose type arguments are still partially or fully unknown.
 	**/

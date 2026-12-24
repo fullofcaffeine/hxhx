@@ -35,7 +35,7 @@ private function isFunctionBranch(type:TyType):Bool
 	return TyFunctionConstraint.isFunctionConstraint(type) || TyFunctionConstraint.isFunctionValue(type);
 
 /** Equal backing storage is insufficient: an abstract must declare the selected conversion. */
-private function converts(source:TyType, target:TyType, index:TyperIndex):Bool {
+function converts(source:TyType, target:TyType, index:TyperIndex):Bool {
 	if (source.isUnknown() || source.isDynamic() || source.isVoid())
 		return false;
 	if (source.getSemanticKey() == target.getSemanticKey())

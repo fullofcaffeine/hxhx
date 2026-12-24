@@ -1743,8 +1743,10 @@ class TyFunctionInference {
 		final optional = signature == null ? [] : signature.getArgOptional();
 		return switch solver.inferredCallable(captured) {
 			case Function(parameters, result, shape):
-				// Written omission and rest rules belong to callback alignment. Only
-				// inferred fixed-arity calls use the deferred positional constraints here.
+				// Written omission, rest, and spread rules belong to callback alignment. Only
+				// inferred fixed-arity positional calls use deferred constraints here.
+				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
+					return null;
 				if (signature == null
 					&& shape.getFunctionParameters().filter(parameter -> parameter.isOptional || parameter.isRest).length > 0)
 					return null;
@@ -1757,8 +1759,23 @@ class TyFunctionInference {
 						if (index < optional.length && optional[index] && actual[index].isNullLiteral())
 							continue;
 						final argument = sourceTerm(arguments[index], environment);
-						if (argument == null && (actual[index].isDynamic() || actual[index].hasUnknownComponent()))
+						if (argument == null && actual[index].isDynamic()) {
+							if (candidate.preview(parameters[index]).hasUnknownComponent())
+								candidate.observeDynamicUse(parameters[index], false);
 							continue;
+						}
+						if (argument == null && actual[index].hasUnknownComponent())
+							continue;
+						if (actual[index].isNullLiteral()) {
+							switch candidate.follow(parameters[index]) {
+								case Variable(_):
+									candidate.constrain(parameters[index], Nullable(candidate.freshWithOrigin(parameters[index])));
+									continue;
+								case Nullable(inner) if (candidate.preview(inner).isUnknown()):
+									continue;
+								case _:
+							}
+						}
 						// Once inference has fixed a parameter, ordinary call compatibility
 						// decides admissible subtypes and conversions without rebinding it.
 						final expected = candidate.preview(parameters[index]);
@@ -1769,7 +1786,7 @@ class TyFunctionInference {
 									expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 							continue;
 						}
-						if (!candidate.constrain(parameters[index], argument == null ? TyInferenceSolver.fromType(actual[index]) : argument))
+						if (!candidate.constrainNullableInput(parameters[index], argument == null ? TyInferenceSolver.fromType(actual[index]) : argument))
 							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
 								expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 					}
@@ -2028,43 +2045,8 @@ class TyFunctionInference {
 					}
 				}
 			}
-			if (term != null) {
-				final context = expectedType.unwrapNull();
-				// Haxe 4.3.7 `unify` binds an unbound monomorph to the whole destination, wrapper
-				// included (tUnification.ml:637-644): `s.ext = ext` with `ext:Null<String>` gives the
-				// untyped input `Null<String>` (haxe.io.Path.withExtension). An input that earlier
-				// evidence already bound keeps its type.
-				if (expectedType.isNullable()
-					&& !context.isDynamic()
-					&& candidate.hasOmittedInputOrigin(term)
-					&& candidate.constrain(term, TyInferenceSolver.fromType(expectedType)))
-					continue;
-				// Assignment context constrains the value inside a nullable input. Keep
-				// its wrapper on the stored term so body publication still admits null.
-				// Follow first: an input bound to `Null<fresh>` by `value == null` is a variable here.
-				final value = switch candidate.follow(term) {
-					case Nullable(inner): inner;
-					case _: term;
-				};
-				// A declared Dynamic result crosses an assignment boundary without
-				// becoming the destination type, including through a solved variable.
-				// Preview follows explicit solutions but leaves deferred fallback holes
-				// unknown, so those variables still receive their concrete constraints.
-				if (candidate.preview(value).isDynamic())
-					continue;
-				final projected = TyInferenceNominalContext.view(semanticIndex, value, context);
-				final revealedContext = TyAliasExpansion.reveal(context);
-				// Callable assignment uses the existing parameter/result compatibility
-				// rules, including optional inputs, rather than exact solver equality.
-				final direct = revealedContext.isAnonymous()
-					|| revealedContext.isFunction() ? TyStructuralConstraint.constrain(semanticIndex, candidate, value,
-						context) : projected != null
-						&& TyStructuralConstraint.constrainNominalAssignment(semanticIndex, candidate, projected, context);
-				if (!direct
-					&& !TyInferenceAbstractDestination.constrain(semanticIndex, candidate, value, context)
-					&& TyAbstractMethodConversion.constrain(semanticIndex, candidate, value, context) == null)
-					return false;
-			}
+			if (term != null && !constrainSingleTerm(candidate, term, expectedType, semanticIndex))
+				return false;
 		}
 		for (partial in partialNominals) {
 			final term = sourceTerm(partial.expression, environment);
@@ -2099,6 +2081,56 @@ class TyFunctionInference {
 		if (boundParameter)
 			localBindingRevision++;
 		return true;
+	}
+
+	/** Constrain one already-resolved inference term against a complete destination without name re-lookup. */
+	public function constrainTerm(term:Null<TyInferenceTerm>, expectedType:TyType, semanticIndex:TyperIndex):Bool {
+		if (solver.isSealed() || term == null || expectedType == null || expectedType.hasUnknownComponent())
+			return false;
+		if (expectedType.isDynamic() || expectedType.isNullLiteral() || expectedType.isVoid() || expectedType.isNoNormalCompletion())
+			return false;
+		final candidate = solver.fork();
+		if (!constrainSingleTerm(candidate, term, expectedType, semanticIndex))
+			return false;
+		solver.commit(candidate);
+		return true;
+	}
+
+	static function constrainSingleTerm(candidate:TyInferenceSolver, term:TyInferenceTerm, expectedType:TyType, semanticIndex:TyperIndex):Bool {
+		final context = expectedType.unwrapNull();
+		// Haxe 4.3.7 `unify` binds an unbound monomorph to the whole destination, wrapper
+		// included (tUnification.ml:637-644): `s.ext = ext` with `ext:Null<String>` gives the
+		// untyped input `Null<String>` (haxe.io.Path.withExtension). An input that earlier
+		// evidence already bound keeps its type.
+		if (expectedType.isNullable()
+			&& !context.isDynamic()
+			&& candidate.hasOmittedInputOrigin(term)
+			&& candidate.constrain(term, TyInferenceSolver.fromType(expectedType)))
+			return true;
+		// Assignment context constrains the value inside a nullable input. Keep
+		// its wrapper on the stored term so body publication still admits null.
+		// Follow first: an input bound to `Null<fresh>` by `value == null` is a variable here.
+		final value = switch candidate.follow(term) {
+			case Nullable(inner): inner;
+			case _: term;
+		};
+		// A declared Dynamic result crosses an assignment boundary without
+		// becoming the destination type, including through a solved variable.
+		// Preview follows explicit solutions but leaves deferred fallback holes
+		// unknown, so those variables still receive their concrete constraints.
+		if (candidate.preview(value).isDynamic())
+			return true;
+		final projected = TyInferenceNominalContext.view(semanticIndex, value, context);
+		final revealedContext = TyAliasExpansion.reveal(context);
+		// Callable assignment uses the existing parameter/result compatibility
+		// rules, including optional inputs, rather than exact solver equality.
+		final direct = revealedContext.isAnonymous()
+			|| revealedContext.isFunction() ? TyStructuralConstraint.constrain(semanticIndex, candidate, value,
+				context) : projected != null
+				&& TyStructuralConstraint.constrainNominalAssignment(semanticIndex, candidate, projected, context);
+		return direct
+			|| TyInferenceAbstractDestination.constrain(semanticIndex, candidate, value, context)
+			|| TyAbstractMethodConversion.constrain(semanticIndex, candidate, value, context) != null;
 	}
 
 	/** Context can choose an empty literal's collection kind before it becomes a stored value. */
