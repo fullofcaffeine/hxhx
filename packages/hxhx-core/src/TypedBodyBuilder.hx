@@ -1166,10 +1166,23 @@ class TypedBodyBuilder {
 							.length > 0 ? TyType.functionType(resolution.getExpectedArguments(),
 							nodeType) : selected != null && selected.getIsEnumConstructor() ? TyCallableSignature.fromDeclaration(selected).getFunctionType() : typeResolver == null
 							|| environment == null ? null : typeResolver.callTargetType(callee, diagnosticPosition, environment);
-					final typedCallee = buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, null, callable);
+					// A resolved `using` extension call keeps its receiver field shape so `@:resolve`
+					// on an abstract receiver does not intercept the extension method name.
+					final typedCallee = switch (callee) {
+						case EField(extObject, extField) if (resolution.getExtensionProvider() != null):
+							TypedExpr.fieldRead(buildExpr(extObject, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
+								extField, callable == null ? TyType.unknown() : callable, null);
+						case _:
+							buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, null, callable);
+					};
 					// Inspect the callable shape without changing a nested call's exact
 					// result type: its own argument binding still owns that result.
-					final isFunctionValue = TyAliasExpansion.revealNonNullable(typedCallee.getType()).isFunction();
+					final revealedCalleeType = TyAliasExpansion.revealNonNullable(typedCallee.getType());
+					final callableCalleeType = typeResolver == null ? revealedCalleeType : typeResolver.callableTarget(revealedCalleeType);
+					final isFunctionValue = callableCalleeType.isFunction();
+					final effectiveCallee = isFunctionValue
+						&& callableCalleeType.getSemanticKey() != revealedCalleeType.getSemanticKey() ? TypedExpr.castValue(typedCallee, "",
+							callableCalleeType, typedCallee.getPosition(), true) : typedCallee;
 					final callback = resolution.getDeclaration() == null
 						&& typedCallee.getDeclaration() == null
 						&& isFunctionValue
@@ -1216,7 +1229,7 @@ class TypedBodyBuilder {
 								effectiveCallback = typeResolver.publishConvertedCallback(callback, arguments, TypedExpr.operandTypes(typedArguments, kinds));
 							}
 						}
-						TypedExpr.functionValueCall(typedCallee, typedArguments, nodeType, position, effectiveCallback);
+						TypedExpr.functionValueCall(effectiveCallee, typedArguments, nodeType, position, effectiveCallback);
 					} else {
 						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, position,
 							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider());

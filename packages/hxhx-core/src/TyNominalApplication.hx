@@ -82,6 +82,13 @@ function receiverBindings(index:TyperIndex, owner:TyNominalInfo, receiver:TyType
 	final originalIdentity = actual.getNominalIdentity();
 	final applied = originalIdentity != null
 		&& originalIdentity.equals(owner.getIdentity()) ? actual : TyNominalAncestor.view(index, actual, owner.getIdentity());
+	if (applied == null && originalIdentity != null && index != null) {
+		final absInfo = index.getAbstractByFullName(originalIdentity.getCanonicalName());
+		if (absInfo != null && absInfo.isForwarding() && !absInfo.isCoreType()) {
+			final underlying = applyType(index, absInfo, actual, absInfo.getUnderlyingType());
+			return receiverBindings(index, owner, underlying, depth + 1, visited);
+		}
+	}
 	final identity = applied == null ? null : applied.getNominalIdentity();
 	if (identity == null || applied.getTypeArguments().length != parameters.length)
 		return null;
@@ -97,7 +104,13 @@ function receiverBindings(index:TyperIndex, owner:TyNominalInfo, receiver:TyType
 function dynamicMemberType(index:TyperIndex, receiver:TyType):Null<TyType> {
 	if (index == null || receiver == null)
 		return null;
-	var current:Null<TyType> = receiver.unwrapNull();
+	var current:Null<TyType> = TyAliasExpansion.revealNonNullable(receiver);
+	// Parameterized `Dynamic<T>` (canonical `StdTypes.Dynamic`) exposes every field read with type `T`.
+	final directIdentity = current.getNominalIdentity();
+	if (directIdentity != null && directIdentity.getCanonicalName() == "StdTypes.Dynamic") {
+		final args = current.getTypeArguments();
+		return args.length == 1 ? args[0] : TyType.fromHintText("Dynamic");
+	}
 	final visited = new Array<String>();
 	while (current != null) {
 		final identity = current.getNominalIdentity();

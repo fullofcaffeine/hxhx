@@ -470,19 +470,34 @@ class TyperContext {
 		return [owners[0]];
 	}
 
-	/** Resolve inherited storage at its declaring class so bare reads retain the receiver and exact field identity. */
+	/** Resolve inherited storage at its declaring class or parent interface so reads retain exact field identity. */
 	public function instanceField(name:String, receiverOwner:TyNominalInfo):Null<TyFieldInfo> {
+		if (receiverOwner == null)
+			return null;
 		final seen = new haxe.ds.StringMap<Bool>();
-		var current = receiverOwner;
-		while (current != null) {
+		final queue = [receiverOwner];
+		var cursor = 0;
+		while (cursor < queue.length) {
+			final current = queue[cursor++];
 			final key = current.getIdentity().getCanonicalName();
 			if (seen.exists(key))
-				return null;
+				continue;
 			seen.set(key, true);
 			final field = current.fieldInfo(name);
 			if (field != null)
 				return field.getIsStatic() ? null : field;
-			current = superclass(current);
+			final parent = superclass(current);
+			if (parent != null)
+				queue.push(parent);
+			final cls = asClass(current);
+			if (cls != null && cls.getIsInterface() && index != null) {
+				for (iface in cls.getInterfaceTypes()) {
+					final identity = iface.getNominalIdentity();
+					final resolved = identity == null ? null : index.getByFullName(identity.getCanonicalName());
+					if (resolved != null)
+						queue.push(resolved);
+				}
+			}
 		}
 		return null;
 	}

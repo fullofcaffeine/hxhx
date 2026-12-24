@@ -278,7 +278,9 @@ class HxLexer {
 		}
 
 		var isFloat = false;
-		if (!eof() && peek(0) == ".".code && peek(1) != ".".code && (isDigit(peek(1)) || !isIdentStart(peek(1)))) {
+		final dotExponent = (peek(1) == "e".code || peek(1) == "E".code)
+			&& (isDigit(peek(2)) || ((peek(2) == "+".code || peek(2) == "-".code) && isDigit(peek(3))));
+		if (!eof() && peek(0) == ".".code && peek(1) != ".".code && (isDigit(peek(1)) || dotExponent || !isIdentStart(peek(1)))) {
 			isFloat = true;
 			bump(); // '.'
 			while (!eof() && (isDigit(peek(0)) || isNumericSeparator(peek(0))))

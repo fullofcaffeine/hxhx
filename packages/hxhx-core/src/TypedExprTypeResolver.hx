@@ -12,6 +12,9 @@ typedef TypedExprTypeResolver = {
 	/** The `@:resolve` / `@:op(a.b)` call that `object.field` stands for when `field` is no member of its abstract. */
 	final abstractFieldReader:(object:HxExpr, field:String, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
+	/** Unwrap `@:callable` abstracts to their applied underlying callable type. */
+	final callableTarget:(type:TyType) -> TyType;
+
 	/** Select a callable contract with contextual arguments before replaying its body. */
 	final lambdaType:(names:Array<String>, body:HxExpr, argumentTypes:Array<TyType>, signature:Null<HxLambdaSignature>, diagnosticPosition:HxPos,
 		environment:TyFunctionEnv) -> TyType;
