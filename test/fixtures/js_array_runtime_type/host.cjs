@@ -2,7 +2,7 @@
 const vm = require('node:vm')
 const originalArray = Array
 function Replacement() {}
-const values = [[], vm.runInNewContext('[1]'), { 0: 'item', length: 1 }, 'array', null, Array, Object.create(Array.prototype), [7], { __class__: { __hx_interfaces: [Array] } }]
+const values = [[], vm.runInNewContext('[1]'), { 0: 'item', length: 1 }, 'array', null, Array, Object.create(Array.prototype), [7], { __class__: { __interfaces__: [Array] } }]
 let next = 0
 let observations = 0
 global.Probe = Object.freeze({

@@ -13,6 +13,7 @@ private typedef JsClassUnit = {
 	final identity:String;
 	final superIdentity:Null<String>;
 	final declarationRank:Int;
+	final isInterface:Bool;
 	final interfaceRefs:Array<String>;
 	final runtimeTypes:JsRuntimeTypePlan;
 	final abstractValues:JsAbstractValuePlan;
@@ -97,7 +98,8 @@ class JsTargetCore implements ITargetCore {
 					identity: plan.identity,
 					superIdentity: plan.superIdentity,
 					declarationRank: inheritance.declarationRank(classProjection),
-					interfaceRefs: inheritance.interfaceReferences(classProjection),
+					isInterface: classProjection.requireSemanticFacts().getIsInterface(),
+					interfaceRefs: inheritance.interfaceReferences(classProjection).filter(ref -> ref != jsRef),
 					runtimeTypes: runtimeTypes,
 					abstractValues: abstractValues,
 					enumDeclarations: inheritance.requireRuntimeEnum,
@@ -738,7 +740,7 @@ class JsTargetCore implements ITargetCore {
 		emitInstanceFieldInitializers(writer, unit, scope);
 		if (ctor != null && emitKnownConstructorBody(writer, unit.fullName, params)) {
 			// Known constructor body emitted above.
-		} else if (ctor != null && !shouldEmitNeutralConstructorBody(unit.fullName)) {
+		} else if (ctor != null && !shouldEmitNeutralConstructorBody(unit.fullName, superRef)) {
 			emitConstructorStatements(writer, split.beforeSuper, scope, unit.fullName);
 			if (split.superCall != null)
 				emitConstructorStatements(writer, [split.superCall], scope, unit.fullName);
@@ -842,11 +844,27 @@ class JsTargetCore implements ITargetCore {
 			return true;
 		}
 
-		if (fullName == "haxe.io.Bytes") {
-			if (params.length < 2)
-				return false;
-			writer.writeln("this.length = " + params[0] + " == null ? 0 : (" + params[0] + " | 0);");
-			writer.writeln("this.b = " + params[1] + " == null ? [] : " + params[1] + ";");
+		if (fullName == "haxe.Exception" && params.length >= 3) {
+			// Real `haxe.Exception.new` currently trips `TypedCapturePlan` after `TypedFeatureSelection`
+			// prunes locals (`old`, `e`) inside inactive `__feature__('haxe.Exception.stack', ...)`.
+			writer.writeln("Error.call(this, " + params[0] + ");");
+			writer.writeln("this.message = " + params[0] + ";");
+			writer.writeln("this.__previousException = " + params[1] + ";");
+			writer.writeln("this.__nativeException = " + params[2] + " != null ? " + params[2] + " : this;");
+			return true;
+		}
+
+		if (fullName == "haxe.io.Bytes" && params.length > 0) {
+			if (params.length >= 2) {
+				writer.writeln("this.length = " + params[0] + " == null ? 0 : (" + params[0] + " | 0);");
+				writer.writeln("this.b = " + params[1] + " == null ? [] : " + params[1] + ";");
+			} else {
+				writer.writeln("if (arguments.length >= 2) { this.length = arguments[0] == null ? 0 : (arguments[0] | 0); this.b = arguments[1] == null ? [] : arguments[1]; }");
+				writer.writeln("else if (" + params[0] + " != null && typeof " + params[0] + ".byteLength === \"number\") { this.length = " + params[0]
+					+ ".byteLength; this.b = new Uint8Array(" + params[0] + "); this.b.bufferValue = " + params[0] + "; " + params[0] + ".hxBytes = this; "
+					+ params[0] + ".bytes = this.b; }");
+				writer.writeln("else { this.b = " + params[0] + " == null ? [] : " + params[0] + "; this.length = this.b.length | 0; }");
+			}
 			return true;
 		}
 
@@ -2271,6 +2289,7 @@ class JsTargetCore implements ITargetCore {
 
 	/** Boolean class markers are not names; retain the native constructor name in that case. */
 	static function emitJsBootInstanceofBody(writer:JsWriter, value:String, cls:String):Void {
+		final bootRef = JsNameMangler.classVarName("js.Boot");
 		writer.writeln("if (" + cls + " == null) return false;");
 		writer.writeln("var __hx_name = null;");
 		writer.writeln("if (typeof " + cls + " === \"string\") __hx_name = " + cls + ";");
@@ -2290,6 +2309,7 @@ class JsTargetCore implements ITargetCore {
 		writer.writeln("try { if (" + value + " instanceof " + cls + ") return true; } catch (__hx_error) {}");
 		writer.popIndent();
 		writer.writeln("}");
+		writer.writeln("if (" + cls + ".__isInterface__ === true) return " + bootRef + ".__implements(" + value + ", " + cls + ");");
 		writer.writeln("if (typeof " + value + " === \"object\") {");
 		writer.pushIndent();
 		writer.writeln("if (" + value + ".__class__ === " + cls + ") return true;");
@@ -3569,7 +3589,7 @@ class JsTargetCore implements ITargetCore {
 		return null;
 	}
 
-	static function shouldEmitNeutralConstructorBody(fullName:String):Bool {
+	static function shouldEmitNeutralConstructorBody(fullName:String, superRef:Null<String>):Bool {
 		if (fullName == "Array")
 			return true;
 		if (fullName == "String")
@@ -3578,7 +3598,7 @@ class JsTargetCore implements ITargetCore {
 			return true;
 		if (fullName == "sys.io.Process")
 			return true;
-		return isCompileTimeMacroApi(fullName) || isStdExceptionClass(fullName);
+		return isCompileTimeMacroApi(fullName) || (superRef == null && isStdExceptionClass(fullName));
 	}
 
 	static function shouldEmitNeutralInstanceFunctionBody(fullName:String, fnName:String):Bool {
@@ -3682,6 +3702,7 @@ class JsTargetCore implements ITargetCore {
 		emitRuntimePrelude(writer);
 		JsRuntimeTypeSupport.emitDefinition(writer);
 		JsMethodValueSupport.emitRuntime(writer);
+		JsResourceSupport.emitDefinition(writer, context.resources);
 		final classRefs = buildClassRefs(classes.bySimpleName, classes.byFullName);
 
 		final declarationOrder = classes.units.copy();
@@ -3696,8 +3717,8 @@ class JsTargetCore implements ITargetCore {
 
 		// All interface values exist before membership metadata or user initializers run.
 		for (unit in classes.units)
-			if (unit.externRef == null && unit.interfaceRefs.length > 0)
-				writer.writeln(unit.jsRef + ".__hx_interfaces = [" + unit.interfaceRefs.join(", ") + "];");
+			if (!unit.usesHostPath && unit.externRef == null && !unit.receiverPlan.isExtern)
+				JsRuntimeTypeSupport.emitInterfaceMetadata(writer, unit.jsRef, unit.isInterface, unit.interfaceRefs);
 
 		for (unit in classes.units)
 			if (!unit.usesHostPath

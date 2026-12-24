@@ -48,8 +48,16 @@ function emitDefinition(writer:JsWriter):Void {
 	writer.writeln("if (value == null || typeof type !== \"function\") return false;");
 	writer.writeln("if (value instanceof type) return true;");
 	writer.writeln("var owner = value.__class__;");
-	writer.writeln("var interfaces = owner == null ? null : owner.__hx_interfaces;");
+	writer.writeln("var interfaces = owner == null ? null : owner.__interfaces__;");
 	writer.writeln("return interfaces != null && interfaces.indexOf(type) >= 0;");
 	writer.popIndent();
 	writer.writeln("}");
+}
+
+/** Emit upstream-compatible `__isInterface__` and `__interfaces__` metadata for one generated unit. */
+function emitInterfaceMetadata(writer:JsWriter, jsRef:String, isInterface:Bool, interfaceRefs:Array<String>):Void {
+	if (isInterface)
+		writer.writeln(jsRef + ".__isInterface__ = true;");
+	if (interfaceRefs.length > 0)
+		writer.writeln(jsRef + ".__interfaces__ = [" + interfaceRefs.join(", ") + "];");
 }

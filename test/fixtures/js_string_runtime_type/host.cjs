@@ -1,7 +1,7 @@
 const vm = require('node:vm')
 const original = String
 function Replacement() {}
-const values = ['word', '', new String('word'), Object.create(String.prototype), null, String, vm.runInNewContext('new String("word")'), { __class__: { __hx_interfaces: [String] } }]
+const values = ['word', '', new String('word'), Object.create(String.prototype), null, String, vm.runInNewContext('new String("word")'), { __class__: { __interfaces__: [String] } }]
 let next = 0
 let observations = 0
 global.Probe = {
