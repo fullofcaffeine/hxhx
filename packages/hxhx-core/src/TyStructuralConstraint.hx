@@ -670,8 +670,12 @@ private function memberRules(wanted:TyAnonymousField, supplied:TyAnonymousField,
 	return switch [wanted.kind, supplied.kind] {
 		case [Method(first), Method(second)]: instantiatesSupplied || first.length == 0 && second.length == 0;
 		// A public writable function value can supply a method contract. The
-		// reverse direction cannot grant write access to an ordinary method.
+		// reverse direction cannot grant write access to an ordinary method,
+		// while a read-only `(default, never)` / `(default, null)` field accepts one
+		// (matching Haxe 4.3.7; `final` fields remain rejected for methods).
 		case [Method(parameters), Variable(false, getter, setter)]: parameters.length == 0 && supplied.type.isFunction() && access(getter) == "default" && access(setter) == "default";
+		case [Variable(false, wantedGet, wantedSet), Method(second)]
+			if ((wantedSet == "never" || wantedSet == "null") && (access(wantedGet) == "default" || access(wantedGet) == "dynamic")): instantiatesSupplied || second.length == 0;
 		case [
 			Variable(wantedFinal, wantedGet, wantedSet),
 			Variable(suppliedFinal, suppliedGet, suppliedSet)
@@ -732,6 +736,80 @@ private function member(index:TyperIndex, receiver:TyType, name:String, seen:Arr
 	}
 	final parent = owner.getSuperType();
 	return parent == null ? null : member(index, TyTypeSubstitution.apply(parent, bindings), name, seen.concat([owner.getFullName()]));
+}
+
+/** Resolve one public static member of a concrete class declaration for `Class` structural assignment (`var t:TD = C`). */
+private function staticMember(index:TyperIndex, owner:TyClassInfo, name:String):Null<TyAnonymousField> {
+	final methods = owner.staticMethodCandidates(name);
+	if (methods.length > 0) {
+		if (methods.length != 1)
+			return null;
+		final declaration = owner.declarationForSignature(methods[0]);
+		if (declaration == null || !declaration.getIsPublic() || declaration.getIsEnumConstructor())
+			return null;
+		final signature = index.getMethodBodyResults().signature(declaration);
+		final effective = TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType();
+		return {
+			name: name,
+			type: effective,
+			kind: Method(declaration.getTypeParameterIds()),
+			isOptional: false,
+			visibility: Public,
+			metadata: declaration.getMetadata(),
+			position: declaration.getPosition()
+		};
+	}
+	final field = owner.fieldInfo(name);
+	if (field != null && field.getIsStatic() && field.getIsPublic()) {
+		return {
+			name: name,
+			type: index.getFieldInitializerTypes().result(field),
+			kind: Variable(field.getIsFinal(), field.getPropertyGet(), field.getPropertySet()),
+			isOptional: false,
+			visibility: Public,
+			metadata: [],
+			position: HxPos.unknown()
+		};
+	}
+	return null;
+}
+
+/**
+	Whether an un-erased class value `C` (or statics alias `var s = C`) satisfies an anonymous
+	structural type via its public static methods and fields (`var t:{function f(v:Int):String;} = C`).
+	Erased `Class<C>` values do not carry this permission in Haxe 4.3.7.
+**/
+function staticClassSatisfies(index:TyperIndex, owner:Null<TyNominalInfo>, expected:TyType):Bool {
+	if (index == null || owner == null || expected == null || !Std.isOfType(owner, TyClassInfo))
+		return false;
+	final cls:TyClassInfo = cast owner;
+	if (cls.getIsInterface() || cls.getIsEnum())
+		return false;
+	final target = TyAliasExpansion.revealNonNullable(expected);
+	if (!target.isAnonymous() || target.hasUnknownComponent())
+		return false;
+	final solver = new TyInferenceSolver("static-class-structural");
+	final wantedFields = target.getAnonymousFields();
+	for (wanted in wantedFields) {
+		final supplied = staticMember(index, cls, wanted.name);
+		if (supplied == null) {
+			if (wanted.isOptional)
+				continue;
+			return false;
+		}
+		if (!memberRules(wanted, supplied, true))
+			return false;
+		final memberBindings = new StringMap<TyInferenceTerm>();
+		switch supplied.kind {
+			case Method(parameters) if (parameters.length > 0):
+				for (parameter in parameters)
+					memberBindings.set(parameter.getCanonicalKey(), solver.freshMethodParameter(parameter));
+			case _:
+		}
+		if (!value(index, solver, term(supplied.type, memberBindings), wanted.type, memberDirection(wanted), []))
+			return false;
+	}
+	return true;
 }
 
 /** Substitute owner variables through nested records and callables without materializing unsolved values. */

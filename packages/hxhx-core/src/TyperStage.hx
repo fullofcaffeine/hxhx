@@ -1323,6 +1323,11 @@ class TyperStage {
 			null, false, 0, field.getIsStatic(), new TyControlScope(field.getCanonicalKey(), TypedBodyFingerprint.forExpression(initializer), Initializer),
 			null, parameters);
 		final result = inferExprType(initializer, scope, context, HxFieldDecl.getPos(source));
+		if (field.getType().isUnknown() && initializer != null) {
+			final staticsOwner = classStaticsOwner(initializer, scope, context);
+			if (staticsOwner != null)
+				index.getFieldInitializerTypes().recordStaticsOwner(field, staticsOwner);
+		}
 		scope.sealInference();
 		return result;
 	}
@@ -1700,7 +1705,11 @@ class TyperStage {
 					parameters: lexicalEnvironment.getInference().receiverCallParameters(callExpression, declaration, parameters),
 					sources: arguments,
 					index: context.getIndex(),
-					extensionProvider: extensionProvider
+					extensionProvider: extensionProvider,
+					staticClassSources: [
+						for (argument in arguments)
+							staticClassValueOwner(argument, inferenceEnvironment, context) != null
+					]
 				});
 			}
 			final expectedArguments = named != null ? named.getExpectedArguments() : inferredCall == null ? callArgumentExpectedTypes(declaration,
@@ -1728,7 +1737,7 @@ class TyperStage {
 					};
 				}
 				if (method.getIsEnumConstructor())
-					return null;
+					return TypedMemberResolution.enumConstructorValue(method);
 				// Instance bodies have no implicit static-method binding. Preserve
 				// the selected class when a bare static method is used as a value.
 				final qualifyBareMethod = switch (expression) {
@@ -2688,7 +2697,7 @@ class TyperStage {
 
 	/** Align a candidate with the same structural and conversion rules used for its overload score. */
 	static function methodArgumentOrder(signature:TyFunSig, sources:Array<HxExpr>, types:Array<TyType>, parameters:Array<TyTypeParameterId>, index:TyperIndex,
-			literalType:(Int, TyType) -> Null<TyType>):Null<TyMethodArgumentOrder> {
+			literalType:(Int, TyType) -> Null<TyType>, ?staticClassOwner:(Int) -> Null<TyNominalInfo>):Null<TyMethodArgumentOrder> {
 		return TyMethodArgumentOrder.select(signature, sources, (source, slot, spread) -> {
 			final parameter = TyCallableSignature.argumentParameter(signature, slot);
 			if (spread)
@@ -2716,6 +2725,11 @@ class TyperStage {
 			// the same distance. The shared assignment owner rejects Float to Int.
 			if (parameter.type.unwrapNull().isPrimitive() && types[source].unwrapNull().isPrimitive())
 				return TyAssignmentCompatibility.classify(parameter.type, types[source], Unchecked);
+			if (staticClassOwner != null && TyAliasExpansion.revealNonNullable(parameter.type).isAnonymous()) {
+				final classOwner = staticClassOwner(source);
+				if (classOwner != null && TyStructuralConstraint.staticClassSatisfies(index, classOwner, parameter.type))
+					return Compatible;
+			}
 			final contextual = TypedCollectionExpectation.select(sources[source], parameter.type);
 			return overloadArgScore(parameter.type, contextual == null ? types[source] : contextual, parameters, index) >= 0 ? Compatible : Incompatible;
 		});
@@ -3554,7 +3568,8 @@ class TyperStage {
 			if (initialTrial != null)
 				initial = initialTrial.getSignature();
 			final methodTypeParameters = TyMethodGenericBinding.inferableTypeParameters(declaration);
-			final order = methodArgumentOrder(initial, args, argTypes, methodTypeParameters, ctx.getIndex(), literalType);
+			final order = methodArgumentOrder(initial, args, argTypes, methodTypeParameters, ctx.getIndex(), literalType,
+				index -> staticClassValueOwner(args[index], pass1Scope, ctx));
 			if (order == null) {
 				if (initial.acceptsArity(args.length))
 					rejectedArgumentTypes = true;
@@ -3592,6 +3607,19 @@ class TyperStage {
 						if (selected != null)
 							contextual[index] = selected;
 					}
+			}
+			// An un-erased static class value (`C` or `var s = C`) satisfying an anonymous structural
+			// parameter (`callApi(MathBox)`) adapts to that structural parameter for overload scoring.
+			if (!retainedUpdateOperands && args.length > 0) {
+				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
+					ctx.getIndex()) : applied.getArgs());
+				for (index in 0...args.length) {
+					if (index < expected.length && TyAliasExpansion.revealNonNullable(expected[index]).isAnonymous()) {
+						final classOwner = staticClassValueOwner(args[index], pass1Scope, ctx);
+						if (classOwner != null && TyStructuralConstraint.staticClassSatisfies(ctx.getIndex(), classOwner, expected[index]))
+							contextual[index] = expected[index];
+					}
+				}
 			}
 			// An untyped callback input that only carries field requirements binds no type parameter.
 			for (index in 0...args.length) {
@@ -3872,7 +3900,7 @@ class TyperStage {
 				};
 			}
 		}
-		if (rejected)
+		if (rejected && ctx.extensionFields(field, receiverType).length == 0)
 			throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(receiverType).getDisplay() + " has no field " + field);
 		return null;
 	}
@@ -3888,6 +3916,110 @@ class TyperStage {
 				return true;
 		}
 		return false;
+	}
+
+	/**
+		Match a static function-valued field exposed by active `using` / `@:using` providers
+		(`static final foo = (a:Int) -> a * 2; 5.foo()`).
+
+		When `argsAlreadyInferred` is true, `args` were already inferred on `scope` by the caller;
+		we constrain open callback inputs through `TyCallbackArgumentContext.resolve` without
+		re-traversing `args` on the live `scope`, then record the exact selection on `scope`'s
+		inference state so `TypedBodyBuilder` never hijacks own fields during replay.
+	**/
+	static function resolveExtensionFieldCall(callExpr:HxExpr, receiver:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
+			pos:HxPos, expectedResult:Null<TyType>, argsAlreadyInferred:Bool, ?knownReceiverType:TyType):Null<TyType> {
+		final inferenceScope = scope.copyForInference();
+		final receiverType = knownReceiverType != null ? knownReceiverType : inferExprType(receiver, inferenceScope, ctx, pos);
+		final candidates = ctx.extensionFields(field, receiverType);
+		if (candidates.length == 0)
+			return null;
+		final suppliedArgs = args == null ? [] : args;
+		final extensionArguments = [receiver].concat(suppliedArgs);
+		final kinds:Array<TyCallAlignment.TyCallOperandKind> = [
+			for (argument in extensionArguments)
+				argument.match(ECall(EIdent("__hxhx_spread"), [_])) ? Spread : Value
+		];
+		final staticClassSources = [
+			for (argument in extensionArguments)
+				staticClassValueOwner(argument, scope, ctx) != null
+		];
+		final isStaticClass = (source:Int) -> source < staticClassSources.length && staticClassSources[source];
+		var rejected = false;
+		for (candidate in candidates) {
+			final fnType = candidate.callableType;
+			final fnParams = fnType.getFunctionArguments();
+			if (fnParams.length == 0)
+				continue;
+			if (!receiverType.hasUnknownComponent() && overloadArgScore(fnParams[0], receiverType, [], ctx.getIndex()) < 0) {
+				rejected = true;
+				continue;
+			}
+			final signature = TyCallableSignature.fromFunctionValue(fnType);
+			final probeTypes = [receiverType];
+			for (arg in suppliedArgs)
+				probeTypes.push(argsAlreadyInferred ? scope.getInference()
+					.expressionType(arg, inferExprType(arg, inferenceScope.copyForInference(), ctx, pos),
+						scope) : inferExprType(arg, inferenceScope.copyForInference(), ctx, pos));
+			final probeScope = scope.copyForInference();
+			final probe = TyCallbackArgumentContext.resolve(signature, extensionArguments, probeTypes.copy(), kinds, probeScope, ctx.getIndex(), null,
+				isStaticClass);
+			switch (probe) {
+				case Rejected(_):
+					rejected = true;
+				case Aligned(_):
+					final liveTypes = [receiverType];
+					if (argsAlreadyInferred) {
+						for (index in 0...suppliedArgs.length)
+							liveTypes.push(probeTypes[index + 1]);
+					} else {
+						for (arg in suppliedArgs)
+							liveTypes.push(inferExprType(arg, scope, ctx, pos));
+					}
+					final parameters = signature.getParameters().filter(parameter -> !parameter.isRest);
+					TyBasicNullArgument.check(parameters.map(parameter -> parameter.type), parameters.map(parameter -> parameter.isOptional), liveTypes, ctx,
+						pos, false);
+					final resolved = TyCallbackArgumentContext.resolve(signature, extensionArguments, liveTypes, kinds, scope, ctx.getIndex(), null,
+						isStaticClass);
+					switch (resolved) {
+						case Rejected(failure):
+							throw new TyperError(ctx.getFilePath(), pos, TyCallValidation.describeFailure(failure, signature, liveTypes, kinds));
+						case Aligned(slots):
+							final binding = TyCallbackArgumentContext.publishSlots(signature, extensionArguments, liveTypes, ctx.getIndex(), slots,
+								isStaticClass);
+							if (callExpr != null && !scope.getInference().isSealed())
+								scope.getInference().recordExtensionFieldCall({
+									expression: callExpr,
+									usingProvider: candidate.usingProvider,
+									isAbstractProvider: candidate.isAbstractProvider,
+									field: candidate.field,
+									fieldType: fnType,
+									binding: binding,
+									staticClassSources: staticClassSources
+								});
+							return fnType.getFunctionReturn();
+					}
+			}
+		}
+		if (rejected)
+			throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(receiverType).getDisplay() + " has no field " + field);
+		return null;
+	}
+
+	/** Un-erased static class owner for `C` or `var s = C` (excluding erased `Class<C>` variables). */
+	static function staticClassValueOwner(expression:HxExpr, scope:TyFunctionEnv, ctx:TyperContext):Null<TyNominalInfo> {
+		if (expression == null || ctx == null || ctx.getIndex() == null)
+			return null;
+		final alias = TypedRuntimeTypeResolver.staticsAlias(expression, scope, ctx);
+		if (alias != null)
+			return alias;
+		final runtimeTarget = TypedRuntimeTypeResolver.resolve(expression, scope, ctx, ValueExpression);
+		if (runtimeTarget == null)
+			return null;
+		return switch (runtimeTarget.getKind()) {
+			case Nominal(identity): ctx.getIndex().getByFullName(identity.getCanonicalName());
+			case _: null;
+		};
 	}
 
 	/**
@@ -3929,16 +4061,17 @@ class TyperStage {
 		no type parameter: a generic callee's argument context names that callee's binders, which
 		mean nothing at the call site (upstream has fresh monomorphs there).
 	**/
-	static function expectedEnumApplication(constructor:Null<TyImportedStaticMethod>, expected:Null<TyType>):Null<TyType>
-		return constructor == null ? null : expectedEnumOfOwner(constructor.getProvider(), expected);
+	static function expectedEnumApplication(constructor:Null<TyImportedStaticMethod>, expected:Null<TyType>, ?index:TyperIndex):Null<TyType>
+		return constructor == null ? null : expectedEnumOfOwner(constructor.getProvider(), expected, index);
 
-	static function expectedEnumOfOwner(owner:Null<TyNominalInfo>, expected:Null<TyType>):Null<TyType>
-		return owner != null && owner.getIsEnum() ? expectedEnumOf(owner.getIdentity().getCanonicalName(), expected) : null;
+	static function expectedEnumOfOwner(owner:Null<TyNominalInfo>, expected:Null<TyType>, ?index:TyperIndex):Null<TyType>
+		return owner != null && owner.getIsEnum() ? expectedEnumOf(owner.getIdentity().getCanonicalName(), expected, index) : null;
 
-	static function expectedEnumOf(enumName:String, expected:Null<TyType>):Null<TyType> {
+	static function expectedEnumOf(enumName:String, expected:Null<TyType>, ?index:TyperIndex):Null<TyType> {
 		if (expected == null)
 			return null;
-		final revealed = TyAliasExpansion.revealNonNullable(expected);
+		final enumExpected = index == null ? TyAliasExpansion.revealNonNullable(expected) : TyperContext.expectedEnumType(index, expected);
+		final revealed = enumExpected == null ? TyAliasExpansion.revealNonNullable(expected) : enumExpected;
 		final identity = revealed.getNominalIdentity();
 		return identity != null
 			&& identity.getCanonicalName() == enumName
@@ -3966,22 +4099,24 @@ class TyperStage {
 				final moduleEnumConstructor = expectedConstructor == null ? ctx.moduleEnumConstructorMethod(name) : expectedConstructor;
 				if (moduleEnumConstructor != null)
 					return resolveCallSelectionCandidate(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args, scope, ctx,
-						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult), expectedResult);
+						pos, moduleEnumConstructor.getCandidates(), null, expectedEnumApplication(expectedConstructor, expectedResult, ctx.getIndex()),
+						expectedResult);
 				final importedMethod = ctx.importedStaticMethod(name);
 				return importedMethod == null ? null : resolveCallSelectionCandidate(importedMethod.getProvider(), importedMethod.getMemberName(), true, args,
-					scope, ctx, pos, importedMethod.getCandidates(), null, expectedEnumApplication(importedMethod, expectedResult), expectedResult);
+					scope, ctx, pos, importedMethod.getCandidates(), null, expectedEnumApplication(importedMethod, expectedResult, ctx.getIndex()),
+					expectedResult);
 			case EField(object, field) | ENullSafeField(object, field):
 				final callExpected = callee.match(ENullSafeField(_, _)) ? null : expectedResult;
 				switch (object) {
 					case EIdent(typeOrValue):
-						// A local holding a class's statics (`var s = Something`) calls its static methods.
-						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope);
+						// A local or unannotated field holding a class/enum statics (`var s = Something`) calls its static members.
+						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
 							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx) : null;
 						if (staticOwner != null) {
 							final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 							return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
-								expectedEnumOfOwner(effectiveStaticOwner, callExpected), callExpected);
+								expectedEnumOfOwner(effectiveStaticOwner, callExpected, ctx.getIndex()), callExpected);
 						}
 					case _:
 						final dotted = dottedFieldPath(object);
@@ -3993,7 +4128,7 @@ class TyperStage {
 								if (staticOwner != null) {
 									final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 									return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
-										expectedEnumOfOwner(effectiveStaticOwner, callExpected), callExpected);
+										expectedEnumOfOwner(effectiveStaticOwner, callExpected, ctx.getIndex()), callExpected);
 								}
 							}
 						}
@@ -4127,7 +4262,8 @@ class TyperStage {
 			for (argument in args)
 				argument.match(ECall(EIdent("__hxhx_spread"), [_])) ? Spread : Value
 		];
-		switch (TyCallbackArgumentContext.resolve(signature, args, argumentTypes, kinds, scope, ctx.getIndex(), callee)) {
+		switch (TyCallbackArgumentContext.resolve(signature, args, argumentTypes, kinds, scope, ctx.getIndex(), callee,
+			source -> staticClassValueOwner(args[source], scope, ctx) != null)) {
 			case Rejected(failure):
 				throw new TyperError(ctx.getFilePath(), pos, TyCallValidation.describeFailure(failure, signature, argumentTypes, kinds));
 			case Aligned(_):
@@ -4622,16 +4758,32 @@ class TyperStage {
 		this selection boundary.
 	 */
 	/**
-		The class whose statics an untyped local's initializer names: `var s = Something;` (or an
-		alias of such a local). Haxe 4.3.7 types that local as the class's statics, so its fields
-		are static accesses (`TySymbol.getStaticsOwner`). Interfaces and enums have no such statics.
+		The class or enum whose statics an untyped local or field initializer names:
+		`var s = Something;`, `static var e = Dummy;` (or an alias of such a binding).
+		Haxe 4.3.7 types that binding as the class/enum statics (`TySymbol.getStaticsOwner`
+		or `TyFieldInitializerTypes.staticsOwnerOf`). Interfaces have no such statics.
 	**/
 	static function classStaticsOwner(initializer:HxExpr, scope:TyFunctionEnv, ctx:TyperContext):Null<TyNominalInfo> {
 		final owner = TypedRuntimeTypeResolver.resolveQualifier(initializer, scope, ctx);
 		if (owner == null || !Std.isOfType(owner, TyClassInfo))
 			return null;
 		final cls:TyClassInfo = cast owner;
-		return cls.getIsInterface() || cls.getIsEnum() ? null : owner;
+		return cls.getIsInterface() ? null : owner;
+	}
+
+	/** Resolve an unambiguous payload enum constructor referenced as a bare function value (`list.map(A)`, `foo(Add, ...)`). */
+	static function bareEnumConstructorDeclaration(name:String, ctx:TyperContext, ?expected:TyType):Null<TyDeclarationInfo> {
+		final expectedCtor = ctx.expectedEnumConstructorMethod(name, expected);
+		final selected = expectedCtor != null ? expectedCtor : ctx.moduleEnumConstructorMethod(name);
+		if (selected != null && selected.getCandidates().length == 1)
+			return selected.getProvider().declarationForSignature(selected.getCandidates()[0]);
+		final imported = ctx.importedStaticMethod(name);
+		if (imported != null && imported.getCandidates().length == 1) {
+			final decl = imported.getProvider().declarationForSignature(imported.getCandidates()[0]);
+			if (decl != null && decl.getIsEnumConstructor())
+				return decl;
+		}
+		return null;
 	}
 
 	static function resolveStaticMethodValue(expression:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, ?expected:TyType):Null<TyDeclarationInfo> {
@@ -4650,10 +4802,17 @@ class TyperStage {
 					null;
 				} else {
 					final current = select(ctx.currentClass(), name);
-					final imported = current == null
-						&& !currentMethodShadowsExpectedEnum(name, scope, ctx, expected) ? ctx.importedStaticMethod(name) : null;
-					current != null ? current : imported != null
-					&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
+					if (current != null) {
+						current;
+					} else if (!currentMethodShadowsExpectedEnum(name, scope, ctx, expected)) {
+						final imported = ctx.importedStaticMethod(name);
+						final importedDecl = imported != null
+							&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
+						final enumCtor = bareEnumConstructorDeclaration(name, ctx, expected);
+						enumCtor != null ? enumCtor : importedDecl;
+					} else {
+						null;
+					}
 				}
 			case EField(object, name):
 				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx), name, ctx), name);
@@ -4851,7 +5010,7 @@ class TyperStage {
 				final dotted = dottedFieldPath(object);
 				final dottedParts = dotted.split(".");
 				final dottedLast = dottedParts.length == 0 ? "" : dottedParts[dottedParts.length - 1];
-				final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope);
+				final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 				final staticOwner = alias != null ? alias : dotted.length == 0
 					|| scope.resolveSymbol(dottedParts[0]) != null
 					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
@@ -4888,8 +5047,10 @@ class TyperStage {
 	static function selectedFieldType(field:TyFieldInfo, receiver:Null<TyType>, expected:Null<TyType>, ctx:TyperContext):TyType {
 		final contextual = ctx.expectedEnumConstructorField(field.getName(), expected);
 		if (contextual == field) {
+			final expectedEnum = TyperContext.expectedEnumType(ctx.getIndex(), expected);
 			final owner = TyperContext.expectedEnumOwner(ctx.getIndex(), expected);
-			return TyNominalApplication.applyType(ctx.getIndex(), owner, TyAliasExpansion.revealNonNullable(expected), field.getType());
+			return TyNominalApplication.applyType(ctx.getIndex(), owner, expectedEnum == null ? TyAliasExpansion.revealNonNullable(expected) : expectedEnum,
+				field.getType());
 		}
 		return TyNominalApplication.fieldType(ctx.getIndex(), field, receiver);
 	}
@@ -5143,8 +5304,8 @@ class TyperStage {
 					// binders applied (expectedEnumApplication). Inference records that exact
 					// callable, so a replay without the context reads the same result. A sealed
 					// replay that has the context when inference had none keeps the ordinary path.
-					final contextualEnum = declaration.getIsEnumConstructor() ? expectedEnumOf(declaration.getOwner().getCanonicalName(),
-						expectedResult) : null;
+					final contextualEnum = declaration.getIsEnumConstructor() ? expectedEnumOf(declaration.getOwner().getCanonicalName(), expectedResult,
+						ctx.getIndex()) : null;
 					final expectedEnum = contextualEnum != null
 						&& (!scope.getInference().isSealed()
 							|| scope.getInference().directCallType(expr, declaration) != null) ? contextualEnum : null;
@@ -5252,8 +5413,12 @@ class TyperStage {
 				.filter(view -> TyStructuralConstraint.constrain(ctx.getIndex(), new TyInferenceSolver("structural-assignment"),
 					TyInferenceSolver.fromType(view), expectedResult.unwrapNull()))
 				.length > 0;
+			final staticClassOwner = staticClassValueOwner(expr, scope, ctx);
+			final throughStaticClass = staticClassOwner != null
+				&& TyStructuralConstraint.staticClassSatisfies(ctx.getIndex(), staticClassOwner, expectedResult.unwrapNull());
 			if (!TyStructuralConstraint.constrain(ctx.getIndex(), validation, TyInferenceSolver.fromType(result.unwrapNull()), expectedResult.unwrapNull())
 				&& !throughDeclaredCast
+				&& !throughStaticClass
 				&& TyAbstractMethodConversion.select(ctx.getIndex(), expectedResult, result) == null)
 				throw new TyperError(ctx.getFilePath(), pos, "class value does not satisfy its structural type");
 		}
@@ -5695,8 +5860,8 @@ class TyperStage {
 			case _:
 		}
 
-		// A local holding a class's statics (`var s = Something`) reads its static members.
-		final staticsAlias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
+		// A local or unannotated field holding a class/enum statics (`var s = Something`, `static var e = Dummy`) reads its static members.
+		final staticsAlias = TypedRuntimeTypeResolver.staticsAlias(obj, scope, ctx);
 		if (staticsAlias != null) {
 			inferExprType(obj, scope, ctx, pos);
 			final effectiveAlias = TyReceiverMemberLookup.forwardedStaticOwner(staticsAlias, _field, ctx);
@@ -5797,6 +5962,9 @@ class TyperStage {
 			}
 			if (memberType != null)
 				return memberType;
+			if (!scope.isUntypedContext()
+				&& (c.getIdentity().getCanonicalName() == "Enum" || c.getIdentity().getCanonicalName() == "Class"))
+				throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(effectiveObjTy).getDisplay() + " has no field " + _field);
 			if (isStrict())
 				throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
 			return TyType.unknown();
@@ -5804,10 +5972,15 @@ class TyperStage {
 		final dynamicMember = TyNominalApplication.dynamicMemberType(ctx.getIndex(), effectiveObjTy);
 		if (dynamicMember != null)
 			return dynamicMember;
+		if (!scope.isUntypedContext() && effectiveObjTy != null) {
+			final erasedId = TyAliasExpansion.revealNonNullable(effectiveObjTy).getNominalIdentity();
+			if (erasedId != null && (erasedId.getCanonicalName() == "Enum" || erasedId.getCanonicalName() == "Class"))
+				throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(effectiveObjTy).getDisplay() + " has no field " + _field);
+		}
 		return TyType.unknown();
 	}
 
-	static function inferFieldCallType(callee:HxExpr, sourceCallee:HxExpr, obj:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv,
+	static function inferFieldCallType(callExpr:HxExpr, callee:HxExpr, sourceCallee:HxExpr, obj:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv,
 			ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>, ?capture:TyMethodCallCapture):TyType {
 		// Static call through a type name, qualified path, or statics-alias local
 		// (`Util.ping()`, `pack.sub.Type.method()`, `var s = Type; s.ping()`).
@@ -5817,7 +5990,7 @@ class TyperStage {
 		final dotted = dottedFieldPath(obj);
 		final dottedParts = dotted.split(".");
 		final dottedLast = dottedParts.length == 0 ? "" : dottedParts[dottedParts.length - 1];
-		final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope);
+		final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope, ctx);
 		final rawStaticOwner = alias != null ? alias : dotted.length == 0
 			|| scope.resolveSymbol(dottedParts[0]) != null
 			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
@@ -5831,8 +6004,20 @@ class TyperStage {
 					return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
 				}
 			}
+			// `@:using` / `using` extensions on `Class<T>` / `Enum<T>` static receivers
+			// (`Maker.fromLabel(...)`, `Kind.fromCode(...)`) when the type declares no static member.
+			if ((staticField == null || !staticField.getIsStatic()) && staticOwner.staticMethodCandidates(field).length == 0) {
+				final staticObjTy = inferExprType(obj, scope.copyForInference(), ctx, pos);
+				final staticExt = resolveExtensionCall(obj, field, args, scope, ctx, pos, true, staticObjTy.hasUnknownComponent() ? null : staticObjTy);
+				if (staticExt != null)
+					return staticExt.type;
+				final staticExtField = resolveExtensionFieldCall(callExpr, obj, field, args, scope, ctx, pos, expectedResult, false,
+					staticObjTy.hasUnknownComponent() ? null : staticObjTy);
+				if (staticExtField != null)
+					return staticExtField;
+			}
 			return selectedCallType(resolveMethodCall(staticOwner, field, true, args, scope, ctx, pos, null, null, false, false,
-				expectedEnumOfOwner(staticOwner, expectedResult), expectedResult),
+				expectedEnumOfOwner(staticOwner, expectedResult, ctx.getIndex()), expectedResult),
 				capture);
 		}
 		// `obj` is a value expression, not a static type qualifier.
@@ -5867,10 +6052,18 @@ class TyperStage {
 			return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, dynamicCallable);
 		final readerCall = abstractFieldReader(obj, objTy, field, ctx);
 		if (readerCall != null) {
-			// In Haxe 4.3.7, `using` static extensions take precedence over `@:resolve` / `@:op(a.b)`.
+			// In Haxe 4.3.7, `using` static extensions (both methods and static function fields)
+			// take precedence over `@:resolve` / `@:op(a.b)`.
 			final maybeExtensions = ctx.extensionMethods(field, objTy);
-			if (maybeExtensions.length == 0
-				|| resolveExtensionCall(obj, field, args, scope.copyForInference(), ctx, pos, false, objTy.hasUnknownComponent() ? null : objTy) == null) {
+			final maybeExtFields = ctx.extensionFields(field, objTy);
+			final hasMethodExt = maybeExtensions.length > 0
+				&& (try resolveExtensionCall(obj, field, args, scope.copyForInference(), ctx, pos, false,
+					objTy.hasUnknownComponent() ? null : objTy) catch (_:TyperError) null) != null;
+			final hasFieldExt = !hasMethodExt
+				&& maybeExtFields.length > 0
+				&& (try resolveExtensionFieldCall(null, obj, field, args, scope.copyForInference(), ctx, pos, expectedResult, false,
+					objTy.hasUnknownComponent() ? null : objTy) catch (_:TyperError) null) != null;
+			if (!hasMethodExt && !hasFieldExt) {
 				final resolvedCallable = TyReceiverMemberLookup.callableTarget(inferExprType(readerCall, scope, ctx, pos), ctx.getIndex());
 				if (!resolvedCallable.isFunction() && !resolvedCallable.isDynamic() && !resolvedCallable.isUnknown())
 					throw new TyperError(ctx.getFilePath(), pos, resolvedCallable.getDisplay() + " cannot be called");
@@ -5882,6 +6075,10 @@ class TyperStage {
 		final refreshedObjTy = args.length == 0 ? objTy : scope.getInference().expressionType(obj, objTy, scope);
 		final extension = resolveExtensionCall(obj, field, args, scope, ctx, pos, true, refreshedObjTy.hasUnknownComponent() ? null : refreshedObjTy);
 		if (extension == null) {
+			final extensionField = resolveExtensionFieldCall(callExpr, obj, field, args, scope, ctx, pos, expectedResult, true,
+				refreshedObjTy.hasUnknownComponent() ? null : refreshedObjTy);
+			if (extensionField != null)
+				return extensionField;
 			if (dynamicCallable != null && !dynamicCallable.isUnknown())
 				throw new TyperError(ctx.getFilePath(), pos, dynamicCallable.getDisplay() + " cannot be called");
 			TyReceiverMemberLookup.rejectAbsent({
@@ -6113,10 +6310,26 @@ class TyperStage {
 					final methodRef = currentMethod == null
 						&& fieldType == null
 						&& !currentMethodShadowsExpectedEnum(name, scope, ctx, expectedResult) ? importedStaticMethodReferenceType(name, ctx) : currentMethod;
+					final enumCtorDecl = fieldType == null
+						&& methodRef == null
+						&& !currentMethodShadowsExpectedEnum(name, scope, ctx,
+							expectedResult) ? bareEnumConstructorDeclaration(name, ctx, expectedResult) : null;
 					if (fieldType != null) {
 						fieldType;
 					} else if (methodRef != null) {
 						methodRef;
+					} else if (enumCtorDecl != null) {
+						final fnType = TyCallableSignature.fromDeclaration(enumCtorDecl).getFunctionType();
+						final ctorOwner = ctx.getIndex() == null ? null : ctx.getIndex().getByFullName(enumCtorDecl.getOwner().getCanonicalName());
+						final ownerParams = ctorOwner == null ? [] : TyNominalApplication.parameterIds(ctorOwner);
+						if (ownerParams.length > 0) {
+							scope.getInference().captureMethod(expr, fnType, ownerParams, enumCtorDecl.getSignature());
+							if (expectedResult != null && !scope.getInference().constrain([expr], [expectedResult], scope, ctx.getIndex()))
+								throw new TyperError(ctx.getFilePath(), pos, "generic callback conflicts with its expected type");
+							scope.getInference().expressionType(expr, fnType, scope);
+						} else {
+							fnType;
+						}
 					} else {
 						// Runtime class values were resolved above. Preserve the existing enum
 						// constructor path until its separate typed-enum owner replaces it.
@@ -6284,14 +6497,14 @@ class TyperStage {
 							if (moduleEnumConstructor != null) {
 								selectedCallType(resolveMethodCall(moduleEnumConstructor.getProvider(), moduleEnumConstructor.getMemberName(), true, args,
 									scope, ctx, pos, moduleEnumConstructor.getCandidates(), null, null, false, false,
-									expectedEnumApplication(expectedConstructor, expectedResult), expectedResult),
+									expectedEnumApplication(expectedConstructor, expectedResult, ctx.getIndex()), expectedResult),
 									capture);
 							} else {
 								final importedMethod = scope.resolveSymbol(name) == null ? ctx.importedStaticMethod(name) : null;
 								if (importedMethod != null) {
 									selectedCallType(resolveMethodCall(importedMethod.getProvider(), importedMethod.getMemberName(), true, args, scope, ctx,
 										pos, importedMethod.getCandidates(), null, null, false, false,
-										expectedEnumApplication(importedMethod, expectedResult), expectedResult),
+										expectedEnumApplication(importedMethod, expectedResult, ctx.getIndex()), expectedResult),
 										capture);
 								} else {
 									final localSymbol = scope.resolveSymbol(name);
@@ -6305,9 +6518,9 @@ class TyperStage {
 							}
 						}
 					case EField(obj, field):
-						inferFieldCallType(callee, sourceCallee, obj, field, args, scope, ctx, pos, expectedResult, capture);
+						inferFieldCallType(expr, callee, sourceCallee, obj, field, args, scope, ctx, pos, expectedResult, capture);
 					case ENullSafeField(obj, field):
-						final callResult = inferFieldCallType(callee, sourceCallee, obj, field, args, scope, ctx, pos, null, capture);
+						final callResult = inferFieldCallType(expr, callee, sourceCallee, obj, field, args, scope, ctx, pos, null, capture);
 						callResult.isNullable() ? callResult : TyType.nullable(callResult);
 					case _:
 						inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult);

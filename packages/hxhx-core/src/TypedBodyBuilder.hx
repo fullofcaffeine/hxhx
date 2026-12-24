@@ -9,6 +9,52 @@
 	location of the complete construct.
 **/
 class TypedBodyBuilder {
+	/** Eta-expand a payload enum constructor used as a first-class function value (`list.map(A)`, `var f = E.A`). */
+	static function buildEnumConstructorValue(declaration:TyDeclarationInfo, nodeType:TyType, position:Null<HxPos>, environment:Null<TyFunctionEnv>):TypedExpr {
+		final sig = TyCallableSignature.fromDeclaration(declaration);
+		final callableType = nodeType != null && nodeType.isFunction() ? nodeType : sig.getFunctionType();
+		final argTypes = callableType.getFunctionArguments();
+		final returnType = callableType.getFunctionReturn();
+		final argNames = new Array<String>();
+		final argBindings = new Array<TyLocalBinding>();
+		final argReads = new Array<TypedExpr>();
+		final sigParams = sig.getParameters();
+		final lambdaParams = new Array<HxLambdaSignature.HxLambdaParameter>();
+		for (index in 0...argTypes.length) {
+			final isOptional = index < sigParams.length && sigParams[index].isOptional;
+			lambdaParams.push({
+				typeHint: argTypes[index].getCanonicalDisplay(),
+				isOptional: isOptional,
+				isRest: false,
+				hasDefault: false
+			});
+			if (environment != null) {
+				final binding = environment.allocateEnumEtaParameter(argTypes[index]);
+				argNames.push(binding.getSourceName());
+				argBindings.push(binding);
+				argReads.push(TypedExpr.localRead(binding.getSourceName(), argTypes[index], position, binding));
+			} else {
+				final name = "__hxhx_enum_arg_" + index;
+				argNames.push(name);
+				argReads.push(TypedExpr.nameRead(name, argTypes[index], position));
+			}
+		}
+		final callee = TypedExpr.nameRead(declaration.getSignature().getName(), callableType, position);
+		final call = TypedExpr.call(callee, argReads, declaration, returnType, position, true);
+		final target = environment == null ? null : environment.allocateEnumEtaControlTarget("enum-ctor-eta:" + declaration.getIdentity().getCanonicalKey()
+			+ ":" + argNames.join(","));
+		final body = target == null ? TypedExpr.returnExpr(call, returnType,
+			position) : TypedExpr.returnExpr(call, returnType, position).withControlTarget(target);
+		final facts = new HxSourceFunction({
+			kind: Arrow,
+			placement: Value,
+			arguments: argNames,
+			signature: new HxLambdaSignature(lambdaParams, returnType.getCanonicalDisplay())
+		});
+		final fn = TypedExpr.sourceFunctionExpr(facts, body, [], callableType, position, argBindings);
+		return target == null ? fn : fn.withControlTarget(target);
+	}
+
 	/** Project the selected indexed helper as a normal call, preserving receiver-first evaluation and its call argument plan. */
 	static function buildIndexedAccess(source:HxExpr, type:TyType, position:Null<HxPos>, diagnosticPosition:HxPos, environment:Null<TyFunctionEnv>,
 			typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
@@ -1079,7 +1125,15 @@ class TypedBodyBuilder {
 				} else {
 					final memberResolution = memberResolver == null
 						|| environment == null ? null : memberResolver(expression, diagnosticPosition, environment, expected);
-					memberResolution == null ? TypedExpr.enumValue(name, nodeType, position) : memberResolution.nameRead(name, nodeType, position);
+					final enumCtor = selectedCallType == null
+						&& memberResolution != null ? memberResolution.getEnumConstructorValue() : null;
+					if (enumCtor != null) {
+						buildEnumConstructorValue(enumCtor, nodeType, position, environment);
+					} else if (memberResolution != null && memberResolution.getEnumConstructorValue() != null) {
+						TypedExpr.enumValue(name, nodeType, position);
+					} else {
+						memberResolution == null ? TypedExpr.enumValue(name, nodeType, position) : memberResolution.nameRead(name, nodeType, position);
+					}
 				}
 			case EThis:
 				TypedExpr.thisValue(nodeType, position);
@@ -1094,11 +1148,22 @@ class TypedBodyBuilder {
 				} else {
 					final memberResolution = memberResolver == null
 						|| environment == null ? null : memberResolver(expression, diagnosticPosition, environment, expected);
-					memberResolution == null ? TypedExpr.nameRead(name, nodeType, position) : memberResolution.nameRead(name, nodeType, position);
+					final enumCtor = selectedCallType == null
+						&& memberResolution != null ? memberResolution.getEnumConstructorValue() : null;
+					if (enumCtor != null) {
+						buildEnumConstructorValue(enumCtor, nodeType, position, environment);
+					} else if (memberResolution != null && memberResolution.getEnumConstructorValue() != null) {
+						TypedExpr.nameRead(name, nodeType, position);
+					} else {
+						memberResolution == null ? TypedExpr.nameRead(name, nodeType, position) : memberResolution.nameRead(name, nodeType, position);
+					}
 				}
 			case EField(object, field):
 				final memberResolution = memberResolver == null
 					|| environment == null ? null : memberResolver(expression, diagnosticPosition, environment, expected);
+				final enumCtor = selectedCallType == null && memberResolution != null ? memberResolution.getEnumConstructorValue() : null;
+				if (enumCtor != null)
+					return buildEnumConstructorValue(enumCtor, nodeType, position, environment);
 				// `@:resolve` / `@:op(a.b)`: an unknown field of an abstract reads through its resolver method.
 				final readerCall = memberResolution == null
 					|| !memberResolution.isUnresolvedAbstractField()
@@ -1110,7 +1175,8 @@ class TypedBodyBuilder {
 					qualifier;
 				} else {
 					final receiver = buildExpr(object, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-					memberResolution == null ? TypedExpr.fieldRead(receiver, field, nodeType,
+					memberResolution == null
+					|| memberResolution.getEnumConstructorValue() != null ? TypedExpr.fieldRead(receiver, field, nodeType,
 						position) : memberResolution.fieldRead(receiver, field, nodeType, position);
 				}
 			case ENullSafeField(object, field):
@@ -1149,6 +1215,49 @@ class TypedBodyBuilder {
 					final resolution = callResolver == null
 						|| environment == null ? new TypedCallResolution() : callResolver(callee, arguments, diagnosticPosition, environment, expression,
 							expected);
+					final extField = resolution.getDeclaration() == null
+						&& environment != null ? environment.getInference().extensionFieldCall(expression) : null;
+					if (extField != null) {
+						switch (callee) {
+							case EField(extObject, _):
+								final extCallee = if (extField.isAbstractProvider) {
+									TypedExpr.nameRead(extField.field.getName(), extField.fieldType, position, extField.field, true);
+								} else {
+									final providerTarget = new TypedRuntimeTypeTarget(Nominal(extField.usingProvider),
+										extField.usingProvider.getCanonicalName());
+									final providerValue = TypedExpr.runtimeTypeValue(providerTarget, position);
+									TypedExpr.fieldRead(providerValue, extField.field.getName(), extField.fieldType, position, extField.field);
+								};
+								final allSources = [extObject].concat(arguments);
+								final expectedArgs = extField.binding.getExpectedArguments();
+								var typedAll = buildExpressions(allSources, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+									expectedArgs);
+								var effectiveBinding = extField.binding;
+								if (typeResolver != null) {
+									var convertedAny = false;
+									final converted = [
+										for (index in 0...typedAll.length) {
+											final original = typedAll[index];
+											final updated = index < expectedArgs.length
+												&& !expectedArgs[index].isUnknown()
+												&& !original.getType()
+													.isNoNormalCompletion() ? typeResolver.convertValue(original, expectedArgs[index]) : original;
+											if (updated != original
+												&& updated.getType().getSemanticKey() != original.getType().getSemanticKey()) convertedAny = true;
+											updated;
+										}
+									];
+									typedAll = converted;
+									if (convertedAny) {
+										final kinds = TypedExpr.operandKinds(typedAll);
+										effectiveBinding = typeResolver.publishConvertedCallback(extField.binding, allSources,
+											TypedExpr.operandTypes(typedAll, kinds));
+									}
+								}
+								return TypedExpr.functionValueCall(extCallee, typedAll, nodeType, position, effectiveBinding);
+							case _:
+						}
+					}
 					// A declaration-selected generic call owns its applied signature. Replaying
 					// its callee must not allocate an unrelated stored-method capture.
 					// A selected enum constructor also owns its callable signature: the

@@ -67,7 +67,7 @@ class TypedRuntimeTypeResolver {
 		The same lexical and member shadowing rules still apply to their qualifiers.
 	 */
 	public static function resolveQualifier(expression:HxExpr, environment:TyFunctionEnv, context:TyperContext):Null<TyNominalInfo> {
-		final alias = staticsAlias(expression, environment);
+		final alias = staticsAlias(expression, environment, context);
 		if (alias != null)
 			return alias;
 		final name = visiblePath(expression, environment, context, ValueExpression);
@@ -86,16 +86,26 @@ class TypedRuntimeTypeResolver {
 	}
 
 	/**
-		The class whose statics a local holds (`TySymbol.getStaticsOwner`): `var s = Something;`
-		makes `s.f` a static access of `Something`, as Haxe 4.3.7 types such a local as the class's
-		statics. Only a plain local qualifies, so dropping the receiver never skips a computation.
+		The class or enum whose statics a local or unannotated field holds (`var s = Something;`,
+		`static var e = Dummy;`). Haxe 4.3.7 types such bindings as the class/enum statics, so
+		field reads access static members or enum constructors without erasing to `Class<T>`/`Enum<T>`.
 	**/
-	public static function staticsAlias(expression:HxExpr, environment:TyFunctionEnv):Null<TyNominalInfo> {
+	public static function staticsAlias(expression:HxExpr, environment:TyFunctionEnv, ?context:TyperContext):Null<TyNominalInfo> {
 		return switch expression {
-			case EParenthesized(inner, _): staticsAlias(inner, environment);
+			case EParenthesized(inner, _): staticsAlias(inner, environment, context);
 			case EIdent(name):
 				final symbol = environment == null ? null : environment.resolveSymbol(name);
-				symbol == null ? null : symbol.getStaticsOwner();
+				if (symbol != null)
+					return symbol.getStaticsOwner();
+				if (context == null || context.getIndex() == null)
+					return null;
+				final current = context.currentClass();
+				if (current == null)
+					return null;
+				final own = current.fieldInfo(name);
+				final isStatic = environment != null && environment.isStaticContext();
+				final field = if (own != null) (isStatic && !own.getIsStatic() ? null : own) else (isStatic ? null : context.instanceField(name, current));
+				field == null ? null : context.getIndex().getFieldInitializerTypes().staticsOwnerOf(field);
 			case _: null;
 		};
 	}

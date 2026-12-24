@@ -37,7 +37,8 @@ private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, ac
 }
 
 /** Query source-aware assignment without changing inference or emitting conversions. */
-private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType, actual:TyType, spread:Bool):TyCallArgumentCompatibility {
+private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType, actual:TyType, spread:Bool,
+		allowStaticClass:Bool = false):TyCallArgumentCompatibility {
 	if (spread)
 		return TyAssignmentCompatibility.classifyRestSpread(expected, actual);
 	if (!TyStructuralArgument.literalFits(expression, expected))
@@ -46,6 +47,19 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	if (TyFunctionConstraint.accepts(expected.unwrapNull(), actual))
 		return Compatible;
 	final structural = TyStructuralArgument.compatibility(index, expected, actual);
+	if (structural == Compatible)
+		return Compatible;
+	if (allowStaticClass && index != null && TyAliasExpansion.revealNonNullable(expected).isAnonymous()) {
+		final actualRevealed = TyAliasExpansion.revealNonNullable(actual);
+		final actualId = actualRevealed.getNominalIdentity();
+		final actualArgs = actualRevealed.getTypeArguments();
+		if (actualId != null && actualId.getCanonicalName() == "Class" && actualArgs.length == 1) {
+			final classId = actualArgs[0].unwrapNull().getNominalIdentity();
+			final classOwner = classId == null ? null : index.getByFullName(classId.getCanonicalName());
+			if (TyStructuralConstraint.staticClassSatisfies(index, classOwner, expected))
+				return Compatible;
+		}
+	}
 	if (structural != null)
 		return structural;
 	final basic = TyAssignmentCompatibility.classify(expected, actual, Unchecked);
@@ -91,7 +105,8 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 }
 
 /** Check a selected signature without publishing a binding or changing the source operands. */
-function align(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex):TyCallAlignmentResult {
+function align(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex,
+		?isStaticClass:(Int) -> Bool):TyCallAlignmentResult {
 	if (arguments.length != types.length)
 		throw "call alignment requires one type per operand";
 	final kinds:Array<TyCallOperandKind> = [
@@ -100,30 +115,33 @@ function align(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Arr
 	];
 	final parameters = signature.getParameters();
 	return TyCallAlignment.align(parameters, kinds,
-		(source, parameter, spread) -> compatible(index, arguments[source], parameters[parameter].type, types[source], spread));
+		(source, parameter,
+				spread) -> compatible(index, arguments[source], parameters[parameter].type, types[source],
+				spread, isStaticClass != null && isStaticClass(source)));
 }
 
 /** Freeze a captured call only after its shared variables have their final types. */
-function publish(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex):TyCallArgumentBinding {
+function publish(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex,
+		?isStaticClass:(Int) -> Bool):TyCallArgumentBinding {
 	final kinds:Array<TyCallOperandKind> = [
 		for (argument in arguments)
 			argument.match(ECall(EIdent("__hxhx_spread"), [_])) ? Spread : Value
 	];
-	return switch align(signature, arguments, types, index) {
+	return switch align(signature, arguments, types, index, isStaticClass) {
 		case Aligned(slots): new TyCallArgumentBinding(signature, types, kinds, slots, Unchecked);
 		case Rejected(failure): throw "cannot publish captured callback arguments: " + TyCallValidation.describeFailure(failure, signature, types, kinds);
 	};
 }
 
 /** Validate converted operands against the already selected slots; conversions must never reselect an optional parameter. */
-function publishSelected(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex,
-		order:TyMethodArgumentOrder):TyCallArgumentBinding {
-	return publishSlots(signature, arguments, types, index, order.getSlots());
+function publishSelected(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex, order:TyMethodArgumentOrder,
+		?isStaticClass:(Int) -> Bool):TyCallArgumentBinding {
+	return publishSlots(signature, arguments, types, index, order.getSlots(), isStaticClass);
 }
 
 /** Final callback publication checks retained slots after inference, without selecting a different optional argument. */
-function publishSlots(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex,
-		slots:Array<TyCallArgumentSlot>):TyCallArgumentBinding {
+function publishSlots(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, index:TyperIndex, slots:Array<TyCallArgumentSlot>,
+		?isStaticClass:(Int) -> Bool):TyCallArgumentBinding {
 	if (arguments.length != types.length)
 		throw "selected call requires one final type per source operand";
 	final parameters = signature.getParameters();
@@ -138,7 +156,8 @@ function publishSlots(signature:TyCallableSignature, arguments:Array<HxExpr>, ty
 		if (source != next || source >= types.length || (kinds[source] == Spread) != spread)
 			throw "selected call changed source order or spread shape";
 		next++;
-		if (compatible(index, arguments[source], parameters[parameter].type, types[source], spread) != Compatible)
+		if (compatible(index, arguments[source], parameters[parameter].type, types[source],
+			spread, isStaticClass != null && isStaticClass(source)) != Compatible)
 			throw "selected call conversion does not satisfy its retained parameter: "
 				+ types[source].getSemanticKey() + " -> " + parameters[parameter].type.getSemanticKey();
 	}
@@ -196,7 +215,7 @@ function dynamicInputTypes(signature:TyCallableSignature, slots:Array<TyCallArgu
 	alignment may commit; source expressions are never inferred a second time.
  */
 function resolve(signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>, kinds:Array<TyCallOperandKind>, environment:TyFunctionEnv,
-		index:TyperIndex, ?callee:HxExpr):TyCallAlignmentResult {
+		index:TyperIndex, ?callee:HxExpr, ?isStaticClass:(Int) -> Bool):TyCallAlignmentResult {
 	final inference = environment.getInference();
 	final retained = callee == null ? null : inference.callbackBinding(callee);
 	if (retained != null) {
@@ -230,7 +249,8 @@ function resolve(signature:TyCallableSignature, arguments:Array<HxExpr>, types:A
 			&& types[source].isUnknown()
 			&& parameters[parameter].type.isDynamic() ? inference.callbackContextType(sources[source], types[source], environment,
 				parameters[parameter].type) : types[source];
-		final original = compatible(index, sources[source], parameters[parameter].type, contextual, spread);
+		final allowStatic = isStaticClass != null && isStaticClass(source);
+		final original = compatible(index, sources[source], parameters[parameter].type, contextual, spread, allowStatic);
 		if (!types[source].hasUnknownComponent() || !inference.canReceiveContext(sources[source], environment))
 			return original;
 		final expected = context(source, parameter, spread);
@@ -239,7 +259,8 @@ function resolve(signature:TyCallableSignature, arguments:Array<HxExpr>, types:A
 		final trial = inference.fork();
 		if (!trial.constrain([sources[source]], [expected], environment, index))
 			return Incompatible;
-		return compatible(index, sources[source], parameters[parameter].type, trial.callbackContextType(sources[source], types[source], environment), spread);
+		return compatible(index, sources[source], parameters[parameter].type, trial.callbackContextType(sources[source], types[source], environment), spread,
+			allowStatic);
 	});
 	return switch aligned {
 		case Rejected(_): aligned;
@@ -283,7 +304,8 @@ function resolve(signature:TyCallableSignature, arguments:Array<HxExpr>, types:A
 						&& parameters[parameter].type.isDynamic() ? trial.callbackContextType(sources[source], solved[source], environment,
 							parameters[parameter].type) : solved[source];
 					if (failure == null)
-						switch compatible(index, sources[source], parameters[parameter].type, contextual, spread) {
+						switch compatible(index, sources[source], parameters[parameter].type, contextual,
+							spread, isStaticClass != null && isStaticClass(source)) {
 							case Compatible:
 							case Incompatible:
 								failure = IncompatibleArgument(source, parameter);
@@ -306,7 +328,8 @@ function resolve(signature:TyCallableSignature, arguments:Array<HxExpr>, types:A
 						if (!inference.constrain(selectedSources, selectedTypes, environment, index))
 							throw "callback argument constraints changed after isolated validation";
 						if (callee != null)
-							inference.recordCallbackAlignment(callee, signature, arguments, types, slots, environment, index);
+							inference.recordCallbackAlignment(callee, signature, arguments, types, slots, environment, index,
+								isStaticClass == null ? null : [for (source in 0...sources.length) isStaticClass(source)]);
 						for (source in 0...sources.length)
 							types[source] = trial.expressionType(sources[source], types[source], environment);
 						checked;
