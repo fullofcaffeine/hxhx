@@ -2619,9 +2619,10 @@ class TyperStage {
 				if (argumentScore < minScore)
 					minScore = argumentScore;
 			}
-			// Keep container conversions strictly below an exact semantic match (`4`),
-			// including nested and multi-parameter containers (`Array<Array<T>>`, `Map<K, V>`).
-			return minScore > 3 ? 3 : minScore;
+			// Keep non-exact same-constructor matches strictly below an exact semantic match (`4`),
+			// while keeping concrete/type-parameter applications (`3`, e.g. `Child<T>`, `Array<NumB>`)
+			// above inherited generic ancestors (`2`) and `Dynamic`-arg containers (`2` -> `1`).
+			return minScore == 0 ? 2 : 3;
 		}
 		// A concrete ancestor application is less specific than an exact match.
 		// Keep generic argument equality here: inheritance must not erase binders.
@@ -2632,7 +2633,7 @@ class TyperStage {
 		if (ancestor != null && !TyMethodGenericBinding.sameTypeConstructor(expected, actual)) {
 			final ancestorScore = overloadArgScore(expected, ancestor, methodTypeParameters, semanticIndex, viewDepth, inTypeArgument);
 			// An exact generic shape outranks a match reached through inheritance.
-			return ancestorScore < 0 ? -1 : ancestorScore > 2 ? 2 : ancestorScore;
+			return ancestorScore < 0 ? -1 : ancestorScore > 2 ? 2 : (ancestorScore > 0 ? ancestorScore - 1 : 0);
 		}
 		final implicitConversion = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
 		if (implicitConversion != null && implicitConversion.isRepresentationPreservingAbstractConversion())
