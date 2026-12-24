@@ -1,3 +1,5 @@
+private typedef IntArrayAlias = Array<Int>;
+
 /**
 	Exercises the supported ways a Haxe program consumes an `Iterator<Int>`.
 
@@ -71,6 +73,25 @@ class Main {
 		return count;
 	}
 
+	static function countOptionalArray(?xs:Array<Int>):Int {
+		return Lambda.count(xs);
+	}
+
+	static function countOptionalArrayLocal(?xs:Array<Int>):Int {
+		final it:Iterable<Int> = xs;
+		return Lambda.count(it);
+	}
+
+	static function countOptionalArrayAssign(?xs:Array<Int>):Int {
+		var it:Iterable<Int> = null;
+		it = xs;
+		return Lambda.count(it);
+	}
+
+	static function countOptionalArrayAlias(?xs:IntArrayAlias):Int {
+		return Lambda.count(xs);
+	}
+
 	static function main():Void {
 		emit("literal.sum=" + sum(fromArray([1, 2, 3])));
 		emit("method.values=" + consumeMethodValues(fromArray([4, 5])));
@@ -83,5 +104,10 @@ class Main {
 		arrayBuilds = 0;
 		final iteratorFactory = makeArray().iterator;
 		emit("array.stored=" + consumeArrayIterator(iteratorFactory()) + ":builds=" + arrayBuilds);
+
+		emit("array.opt.call=" + countOptionalArray([10, 20, 30]));
+		emit("array.opt.local=" + countOptionalArrayLocal([10, 20]));
+		emit("array.opt.assign=" + countOptionalArrayAssign([10, 20, 30, 40]));
+		emit("array.opt.alias=" + countOptionalArrayAlias([10]));
 	}
 }

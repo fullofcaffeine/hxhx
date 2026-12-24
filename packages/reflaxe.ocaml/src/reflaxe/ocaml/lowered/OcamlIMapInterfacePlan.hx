@@ -108,6 +108,7 @@ class OcamlIMapInterfacePlan {
 	public static inline final CONVERSION_PROOF_CLAIM = OcamlIMapInterfaceContract.CONVERSION_PROOF_CLAIM;
 	public static inline final CALL_PROOF_CLAIM = OcamlIMapInterfaceContract.CALL_PROOF_CLAIM;
 	public static inline final STORAGE_ALIAS_PROOF_CLAIM = OcamlIMapInterfaceContract.STORAGE_ALIAS_PROOF_CLAIM;
+	static inline final EMPTY_REVISION = "sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
 
 	final binding:OcamlFunctionPlanBinding;
 	final conversionsByExpression:ObjectMap<TypedExpr, OcamlIMapInterfaceConversionMaterialization>;
@@ -160,8 +161,9 @@ class OcamlIMapInterfacePlan {
 			requireCallDecision(decision);
 		for (decision in orderedStorageAliases)
 			requireStorageAliasDecision(decision);
-		revision = "sha256:"
-			+ Sha256.encode(orderedConversions.map(conversionFingerprint)
+		revision = orderedConversions.length == 0
+			&& orderedCalls.length == 0
+			&& orderedStorageAliases.length == 0 ? EMPTY_REVISION : "sha256:" + Sha256.encode(orderedConversions.map(conversionFingerprint)
 				.concat(orderedCalls.map(callFingerprint))
 				.concat(orderedStorageAliases.map(storageAliasFingerprint))
 				.join("\n"));
@@ -565,7 +567,7 @@ class OcamlIMapInterfacePlanner {
 		final conversions:ObjectMap<TypedExpr, OcamlIMapInterfaceConversionMaterialization> = new ObjectMap();
 		final calls:ObjectMap<TypedExpr, OcamlIMapInterfaceCallDecision> = new ObjectMap();
 		final storageAliases = planStandardMapStorageAliases(expression);
-		final iMapLocalUses = analyzeIMapLocalUses(expression);
+		var iMapLocalUses:Null<Map<Int, IMapLocalUses>> = null;
 
 		function registerConversion(targetType:Type, value:TypedExpr, role:OcamlIMapInterfaceConversionRole, roleIdentity:String):Void {
 			final selected = selectConversion(targetType, value, role, roleIdentity);
@@ -613,9 +615,20 @@ class OcamlIMapInterfacePlanner {
 				case TReturn(value) if (value != null && functionResultType != null):
 					registerConversion(functionResultType, value, OcamlIMapInterfaceConversionRole.ReturnValue, "return-value");
 				case TVar(variable, initializer) if (initializer != null):
-					if (storageAliases.initializers.get(initializer) == null)
-						registerConversion(variable.t, initializer, nullableIMapLocalRole(variable, initializer, iMapLocalUses.get(variable.id)),
-							localIdentities.require(variable).id);
+					if (storageAliases.initializers.get(initializer) == null) {
+						final role = if (exactIMap(variable.t) != null
+							&& nullableStandardMapAbstractTypes(conversionSourceType(initializer)) != null) {
+							var uses = iMapLocalUses;
+							if (uses == null) {
+								uses = analyzeIMapLocalUses(expression);
+								iMapLocalUses = uses;
+							}
+							nullableIMapLocalRole(variable, initializer, uses.get(variable.id));
+						} else {
+							OcamlIMapInterfaceConversionRole.LocalInitializer;
+						}
+						registerConversion(variable.t, initializer, role, localIdentities.require(variable).id);
+					}
 				case TBinop(OpAssign, left, right):
 					registerConversion(left.t, right, OcamlIMapInterfaceConversionRole.Assignment, "assignment");
 				case _:
@@ -784,7 +797,7 @@ class OcamlIMapInterfacePlanner {
 	**/
 	function planStandardMapStorageAliases(expression:TypedExpr):PlannedStandardMapStorageAliases {
 		final candidates:Map<Int, PendingStandardMapStorageAlias> = [];
-		final localSources = OcamlSingleWriteSource.localInitializerSources(expression);
+		var localSources:Null<ObjectMap<TypedExpr, TypedExpr>> = null;
 
 		function collect(current:TypedExpr):Void {
 			switch (current.expr) {
@@ -792,7 +805,16 @@ class OcamlIMapInterfacePlanner {
 					return;
 				case TVar(local, initializer) if (initializer != null):
 					final target = exactIMap(local.t);
-					final source = standardMapStorageSource(initializer, localSources.get(initializer));
+					final source = if (target == null) {
+						null;
+					} else {
+						var sources = localSources;
+						if (sources == null) {
+							sources = OcamlSingleWriteSource.localInitializerSources(expression);
+							localSources = sources;
+						}
+						standardMapStorageSource(initializer, sources.get(initializer));
+					}
 					if (target != null && source != null && sameType(target.key, source.key) && sameType(target.value, source.value)) {
 						candidates.set(local.id, {
 							localId: local.id,
