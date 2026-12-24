@@ -77,6 +77,9 @@ class ModuleLoader extends LazyTypeLoader {
 	**/
 	final expandDependencies:Bool;
 
+	/** Whether this compilation emits no backend output (`--hxhx-no-emit` / `--hxhx-type-only`). */
+	final noEmit:Bool;
+
 	// Module-path based cycle/dup guard.
 	final visited:haxe.ds.StringMap<Bool>;
 	final visitedSourceFiles = new haxe.ds.StringMap<Bool>();
@@ -100,7 +103,7 @@ class ModuleLoader extends LazyTypeLoader {
 
 	public function new(classPaths:Array<String>, defines:haxe.ds.StringMap<String>, index:TyperIndex, ?onMissingType:String->Bool,
 			?expandDependencies:Bool = true, ?sourceProvider:CompilerSourceProvider, ?prepareModule:ResolvedModule->ResolvedModule,
-			?macroContext:MacroCompilationContext, ?beforePublish:(ResolvedModule, TyperIndex, ModuleLoader) -> ResolvedModule) {
+			?macroContext:MacroCompilationContext, ?beforePublish:(ResolvedModule, TyperIndex, ModuleLoader) -> ResolvedModule, noEmit:Bool = false) {
 		super();
 		this.classPaths = classPaths == null ? [] : classPaths;
 		this.defines = defines == null ? new haxe.ds.StringMap<String>() : defines;
@@ -109,6 +112,7 @@ class ModuleLoader extends LazyTypeLoader {
 		this.prepareModule = prepareModule == null ? null : {invoke: prepareModule};
 		this.beforePublish = beforePublish == null ? null : {invoke: beforePublish};
 		this.expandDependencies = expandDependencies;
+		this.noEmit = noEmit;
 		this.sourceProvider = sourceProvider == null ? new CompilerSourceProvider() : sourceProvider;
 		this.macroContext = macroContext == null ? MacroCompilationContext.standardMacroModulesOnly() : macroContext;
 		this.visited = new haxe.ds.StringMap<Bool>();
@@ -597,6 +601,9 @@ class ModuleLoader extends LazyTypeLoader {
 
 	override public function hasDefine(name:String):Bool
 		return defines.exists(name);
+
+	override public function isNoEmit():Bool
+		return noEmit;
 
 	override public function isMacroModule(modulePath:String, filePath:String):Bool
 		return macroContext.isMacroModule(modulePath, filePath);

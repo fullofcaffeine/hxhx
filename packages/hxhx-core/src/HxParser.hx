@@ -5510,9 +5510,13 @@ class HxParser {
 			var parenDepth = 0;
 			var bracketDepth = 0;
 			var angleDepth = 0;
-			// A generic type can contain an anonymous structure, such as `Array<{ value:Int }>`. Its
-			// field semicolons must not end the surrounding enum or abstract header.
+			// A generic type or abstract `from`/`to` conversion can contain an anonymous
+			// structure, such as `Array<{ value:Int }>` or `abstract A({}) from {}`. Its
+			// braces and field semicolons must not open or end the surrounding type header.
 			var nestedTypeBraceDepth = 0;
+			var expectingTypeStart = false;
+			var prevWasMinus = false;
+			var prevWasDot = false;
 			while (!cur.kind.match(TEof)) {
 				if (bodyDepth > 0) {
 					switch (cur.kind) {
@@ -5530,44 +5534,107 @@ class HxParser {
 					continue;
 				}
 
+				final atHeaderTop = parenDepth == 0 && bracketDepth == 0 && angleDepth == 0 && nestedTypeBraceDepth == 0;
 				switch (cur.kind) {
 					case TLParen:
+						prevWasMinus = false;
+						prevWasDot = false;
 						parenDepth++;
+						expectingTypeStart = false;
 						bump();
 					case TRParen:
+						prevWasMinus = false;
+						prevWasDot = false;
 						if (parenDepth > 0)
 							parenDepth--;
+						if (parenDepth == 0 && bracketDepth == 0 && angleDepth == 0 && nestedTypeBraceDepth == 0)
+							expectingTypeStart = false;
 						bump();
 					case TOther(code) if (code == "[".code):
+						prevWasMinus = false;
+						prevWasDot = false;
 						bracketDepth++;
+						expectingTypeStart = false;
 						bump();
 					case TOther(code) if (code == "]".code):
+						prevWasMinus = false;
+						prevWasDot = false;
 						if (bracketDepth > 0)
 							bracketDepth--;
 						bump();
 					case TOther(code) if (code == "<".code):
+						prevWasMinus = false;
+						prevWasDot = false;
 						angleDepth++;
+						expectingTypeStart = false;
+						bump();
+					case TOther(code) if (code == "-".code):
+						prevWasMinus = true;
+						prevWasDot = false;
 						bump();
 					case TOther(code) if (code == ">".code):
-						if (angleDepth > 0)
-							angleDepth--;
+						prevWasDot = false;
+						if (prevWasMinus) {
+							prevWasMinus = false;
+							if (atHeaderTop)
+								expectingTypeStart = true;
+						} else {
+							if (angleDepth > 0)
+								angleDepth--;
+							if (parenDepth == 0 && bracketDepth == 0 && angleDepth == 0 && nestedTypeBraceDepth == 0)
+								expectingTypeStart = false;
+						}
+						bump();
+					case TColon:
+						prevWasMinus = false;
+						prevWasDot = false;
+						if (atHeaderTop)
+							expectingTypeStart = true;
+						bump();
+					case TDot:
+						prevWasMinus = false;
+						prevWasDot = true;
+						bump();
+					case TOther(code) if (code == "&".code || code == "?".code):
+						prevWasMinus = false;
+						prevWasDot = false;
+						if (atHeaderTop)
+							expectingTypeStart = true;
+						bump();
+					case TIdent(ident) if (atHeaderTop && !expectingTypeStart && !prevWasDot && (ident == "from" || ident == "to")):
+						prevWasMinus = false;
+						prevWasDot = false;
+						expectingTypeStart = true;
 						bump();
 					case TLBrace:
-						if (parenDepth == 0 && bracketDepth == 0 && angleDepth == 0 && nestedTypeBraceDepth == 0) {
+						prevWasMinus = false;
+						prevWasDot = false;
+						if (atHeaderTop && !expectingTypeStart) {
 							bodyDepth = 1;
 						} else {
 							nestedTypeBraceDepth++;
+							expectingTypeStart = false;
 						}
 						bump();
 					case TRBrace:
+						prevWasMinus = false;
+						prevWasDot = false;
 						if (nestedTypeBraceDepth > 0)
 							nestedTypeBraceDepth--;
+						if (parenDepth == 0 && bracketDepth == 0 && angleDepth == 0 && nestedTypeBraceDepth == 0)
+							expectingTypeStart = false;
 						bump();
 					case TSemicolon:
+						prevWasMinus = false;
+						prevWasDot = false;
 						bump();
 						if (nestedTypeBraceDepth == 0)
 							return;
 					case _:
+						prevWasMinus = false;
+						prevWasDot = false;
+						if (atHeaderTop)
+							expectingTypeStart = false;
 						bump();
 				}
 			}

@@ -624,7 +624,7 @@ class Stage3Compiler {
 				return dispatchOnTypeNotFoundHooks(buildMacroPreparer.getSession(), typePath, requestOutput);
 			},
 				!noEmit, requestContext.sourceProvider, buildMacroPreparer.prepare, macroContext,
-				#if hxhx_stage0_no_expr_macros null #else classBuildRunner.beforePublish #end);
+				#if hxhx_stage0_no_expr_macros null #else classBuildRunner.beforePublish #end, noEmit || typeOnly);
 			#if !hxhx_stage0_no_expr_macros
 			genericBuildRunner.bindToIndex(index, loader);
 			#end

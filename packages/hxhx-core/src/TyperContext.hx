@@ -77,6 +77,10 @@ class TyperContext {
 	public function hasDefine(name:String):Bool
 		return loader != null && loader.hasDefine(name);
 
+	/** Whether this request emits no backend code (`--hxhx-no-emit` / `--hxhx-type-only`). */
+	public function isNoEmit():Bool
+		return loader != null && loader.isNoEmit();
+
 	public function getFilePath():String
 		return filePath;
 
@@ -374,6 +378,96 @@ class TyperContext {
 			return null;
 		}
 		return search(receiverOwner == null ? currentClass() : receiverOwner);
+	}
+
+	/** Whether `owner` declares overloaded instance methods for `name`. */
+	static function hasOverloadDeclaration(owner:TyNominalInfo, name:String):Bool {
+		final candidates = owner.instanceMethodCandidates(name);
+		if (candidates.length > 1)
+			return true;
+		for (signature in candidates) {
+			final declaration = owner.declarationForSignature(signature);
+			if (declaration == null)
+				continue;
+			if (declaration.getImplementation() != declaration)
+				return true;
+			for (meta in declaration.getMetadata()) {
+				final clean = StringTools.trim(meta);
+				if (clean == "overload"
+					|| clean == ":overload"
+					|| clean == "@:overload"
+					|| StringTools.startsWith(clean, "overload(")
+					|| StringTools.startsWith(clean, ":overload(")
+					|| StringTools.startsWith(clean, "@:overload("))
+					return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+		Collect all declaring owners contributing instance `overload` candidates for `name`
+		in child-first order (superclass chain for classes; BFS from `start` over all extended
+		interfaces so sibling and diamond interface branches are all visited). Non-overloaded
+		methods stay on the single nearest owner so ordinary overrides replace their parent
+		without merging.
+	**/
+	public function instanceMethodOverloadOwners(name:String, ?receiverOwner:TyNominalInfo):Array<TyNominalInfo> {
+		if (name == null || name.length == 0)
+			return [];
+		final start = receiverOwner == null ? currentClass() : receiverOwner;
+		if (start == null)
+			return [];
+		final startCls = asClass(start);
+		if (startCls == null || !startCls.getIsInterface()) {
+			final first = instanceMethodOwner(name, start);
+			if (first == null)
+				return [];
+			if (!hasOverloadDeclaration(first, name))
+				return [first];
+			final owners = new Array<TyNominalInfo>();
+			final seen = new haxe.ds.StringMap<Bool>();
+			var current:Null<TyNominalInfo> = first;
+			while (current != null) {
+				final fullName = current.getFullName();
+				if (seen.exists(fullName))
+					break;
+				seen.set(fullName, true);
+				if (current.instanceMethodCandidates(name).length > 0)
+					owners.push(current);
+				current = superclass(current);
+			}
+			return owners;
+		}
+		final owners = new Array<TyNominalInfo>();
+		final seen = new haxe.ds.StringMap<Bool>();
+		final queue = [start];
+		var cursor = 0;
+		var anyOverload = false;
+		while (cursor < queue.length) {
+			final current = queue[cursor++];
+			final fullName = current.getFullName();
+			if (seen.exists(fullName))
+				continue;
+			seen.set(fullName, true);
+			if (current.instanceMethodCandidates(name).length > 0) {
+				owners.push(current);
+				if (hasOverloadDeclaration(current, name))
+					anyOverload = true;
+			}
+			final cls = asClass(current);
+			if (cls != null && cls.getIsInterface() && index != null) {
+				for (parent in cls.getInterfaceTypes()) {
+					final identity = parent.getNominalIdentity();
+					final resolved = identity == null ? null : index.getByFullName(identity.getCanonicalName());
+					if (resolved != null)
+						queue.push(resolved);
+				}
+			}
+		}
+		if (owners.length <= 1 || anyOverload)
+			return owners;
+		return [owners[0]];
 	}
 
 	/** Resolve inherited storage at its declaring class so bare reads retain the receiver and exact field identity. */

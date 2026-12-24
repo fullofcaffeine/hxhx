@@ -49,6 +49,9 @@ private enum IndexedArgumentAdmission {
 
 	/** Raw `Null<A>` unary result passed to setter parameter `A`, justified only by its own computation chain. */
 	ArgumentUnaryNullableAbstract(result:IndexedUnaryAbstractResult, placeTerm:TyInferenceTerm);
+
+	/** A `Dynamic` place result passed unchanged to an inferable generic setter type parameter `<T>`. */
+	ArgumentDynamicGenericParameter(declaration:TyDeclarationInfo, rawParameter:TyType);
 }
 
 /** Closed evidence, subordinate to one update query rather than a second operator selector. */
@@ -144,6 +147,34 @@ class TyIndexedComputedResult {
 		if (input.source != input.query.placeResultSource || !TyNullableIntegerResult.admits(expected, input.type))
 			throw "indexed argument does not fit its exact selected parameter";
 		return new TyIndexedComputedResult(input.query, input.query.setterInputSource, input.type, CheckedArgument(input, expected, ArgumentAssignment));
+	}
+
+	/** A `Dynamic` place result passes unchanged into an open inferable generic setter type parameter `<T>`. */
+	static function admittedDynamicGenericArgument(input:TyIndexedComputedResult, expected:TyType, declaration:TyDeclarationInfo,
+			rawParameter:TyType):TyIndexedComputedResult {
+		if (input.source != input.query.placeResultSource
+			|| !input.type.unwrapNull().isDynamic()
+			|| expected == null
+			|| !expected.isUnknown()
+			|| declaration == null
+			|| rawParameter == null
+			|| !TyMethodGenericBinding.isInferableParameter(rawParameter, TyMethodGenericBinding.inferableTypeParameters(declaration)))
+			throw "indexed dynamic generic argument does not fit its exact selected parameter";
+		return new TyIndexedComputedResult(input.query, input.query.setterInputSource, input.type,
+			CheckedArgument(input, expected, ArgumentDynamicGenericParameter(declaration, rawParameter)));
+	}
+
+	/** Whether this setter input was explicitly admitted as `Dynamic` for an inferable generic parameter of `declaration`. */
+	function validatesDynamicGenericDeclaration(declaration:TyDeclarationInfo):Bool {
+		return switch evidence {
+			case CheckedArgument(_, expected, ArgumentDynamicGenericParameter(recorded, rawParameter)):
+				recorded == declaration
+				&& expected.isUnknown()
+				&& type.unwrapNull().isDynamic()
+				&& TyMethodGenericBinding.isInferableParameter(rawParameter, TyMethodGenericBinding.inferableTypeParameters(recorded));
+			case _:
+				false;
+		};
 	}
 
 	/** The checked numeric step over a nullable abstract getter, when this is such a builtin result. */
@@ -394,6 +425,12 @@ class TyIndexedComputedResult {
 					case ArgumentUnaryNullableAbstract(result, placeTerm): validateUnaryResult(result, environment,
 							inference); input.unaryAbstractPlaceResult() == result && inference.sourceTerm(query.placeResultSource,
 							environment) == placeTerm && result.operand.admits(expected, type);
+					case ArgumentDynamicGenericParameter(declaration, rawParameter):
+						input.type.unwrapNull().isDynamic()
+						&& expected.isUnknown()
+						&& declaration != null
+						&& rawParameter != null
+						&& TyMethodGenericBinding.isInferableParameter(rawParameter, TyMethodGenericBinding.inferableTypeParameters(declaration));
 				};
 				if (!admitted)
 					throw "indexed checked argument no longer fits its exact selected parameter";
