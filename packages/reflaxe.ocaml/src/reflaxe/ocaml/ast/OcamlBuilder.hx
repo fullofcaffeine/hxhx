@@ -194,9 +194,11 @@ import reflaxe.ocaml.lowered.OcamlStaticStoragePlan.OcamlStaticStorageEntry;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldDecision;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldPlanner;
+import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlTuplePairMaterializationMode;
 import reflaxe.ocaml.lowered.OcamlStructuralIteratorCallModel.OcamlStructuralIteratorOperation;
 import reflaxe.ocaml.lowered.OcamlStandardArrayCallModel.OcamlStandardArrayCallContract;
 import reflaxe.ocaml.lowered.OcamlStandardIMapCallModel.OcamlStandardIMapCallContract;
+import reflaxe.ocaml.lowered.OcamlStandardIMapCallModel.OcamlStandardIMapOperation;
 import reflaxe.ocaml.lowered.OcamlStructuralIteratorCallModel.OcamlStructuralIteratorCallContract;
 import reflaxe.ocaml.lowered.OcamlStringDefaultPlan;
 import reflaxe.ocaml.lowered.OcamlStringRepresentationMaterializer;
@@ -695,8 +697,13 @@ class OcamlBuilder {
 			// The receiver and assigned value can contain separately planned work.
 			// Reconcile only the completed call subtree created for this field.
 			runtimeAuthority.reconcileExpression(materialization.runtimeOperation);
-			if (decision.operation == ProjectTupleValue) {
+			if (decision.operation == ProjectTupleKey || decision.operation == ProjectTupleValue) {
 				OcamlGenericContainerCarrier.unboxContainerElement(resultType, materialization.expression, genericContainerCarrierServices());
+			} else if (decision.operation == ReadStoredField
+				&& OcamlValueConversion.between(OcamlValueCarrier.DynamicObj,
+					OcamlValueConversion.carrierOf(resultType)) == OcamlValueConversionKind.UntagNullableBool) {
+				// `HxAnon` stores `Null<Bool>` in tagged Dynamic form; restore the plain nullable carrier.
+				applyValueConversion(OcamlValueConversionKind.UntagNullableBool, materialization.expression);
 			} else if (decision.operation == CaptureIteratorMethod && decision.fieldName == "next") {
 				switch (TypeTools.follow(resultType)) {
 					case TFun([], itemType) if (OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(itemType))):
@@ -2050,7 +2057,8 @@ class OcamlBuilder {
 		omitted argument is then bound before invocation, so runtime order does not
 		depend on OCaml function-application behavior.
 	**/
-	function buildPlannedCall(call:OcamlCallDecision, callee:Null<TypedExpr>, arguments:Array<TypedExpr>, position:Position):OcamlExpr {
+	function buildPlannedCall(call:OcamlCallDecision, callee:Null<TypedExpr>, arguments:Array<TypedExpr>, position:Position,
+			?callExpression:TypedExpr):OcamlExpr {
 		try {
 			OcamlCallPlan.requireCall(call);
 			if (call.kind == OcamlCallKind.GenericInstanceHaxeMethod)
@@ -2062,7 +2070,7 @@ class OcamlBuilder {
 			if (call.kind == OcamlCallKind.StandardIMapMethod)
 				return callPlanInvariant('obsolete standard IMap call "${call.id}" reached syntax after the interface-adapter hard cut', position);
 			if (call.kind == OcamlCallKind.StructuralIteratorMethod)
-				return buildPlannedStructuralIteratorCall(call, callee, arguments, position);
+				return buildPlannedStructuralIteratorCall(call, callee, arguments, position, callExpression);
 			if (call.kind == OcamlCallKind.DirectStaticHaxeMethod
 				|| call.kind == OcamlCallKind.DirectInstanceHaxeMethod
 				|| call.kind == OcamlCallKind.DirectHaxeConstructor) {
@@ -2750,7 +2758,8 @@ class OcamlBuilder {
 		and invokes the preselected `HxIterator.next` helper. It does not build an
 		intermediate method closure or infer the operation again from a field name.
 	**/
-	function buildPlannedStructuralIteratorCall(call:OcamlCallDecision, callee:Null<TypedExpr>, arguments:Array<TypedExpr>, position:Position):OcamlExpr {
+	function buildPlannedStructuralIteratorCall(call:OcamlCallDecision, callee:Null<TypedExpr>, arguments:Array<TypedExpr>, position:Position,
+			?callExpression:TypedExpr):OcamlExpr {
 		final target = call.structuralIteratorTarget;
 		if (target == null)
 			return callPlanInvariant('structural Iterator call "${call.id}" has no sealed target', position);
@@ -2790,7 +2799,103 @@ class OcamlBuilder {
 		if (target.operation == OcamlStructuralIteratorOperation.Next) {
 			runtimeCall = OcamlGenericContainerCarrier.unboxContainerElement(iteratorCallResultType, runtimeCall, genericContainerCarrierServices());
 		}
-		return OcamlExpr.ELet(receiverName, buildExpr(receiver), runtimeCall, false);
+		final result = OcamlExpr.ELet(receiverName, buildExpr(receiver), runtimeCall, false);
+		if (target.operation == OcamlStructuralIteratorOperation.Next && callExpression != null && currentStructuralFieldPlan != null) {
+			final mode = currentStructuralFieldPlan.tuplePairMaterializationFor(callExpression);
+			if (mode != null)
+				return buildMaterializeTuplePairToAnon(result, mode == ConcreteObjPair);
+		}
+		return result;
+	}
+
+	function hxAnonCreateExpr():OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxAnon"), "create"), [OcamlExpr.EConst(OcamlConst.CUnit)]);
+	}
+
+	function hxAnonSetExpr(anonExpr:OcamlExpr, fieldName:String, valueExpr:OcamlExpr):OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxAnon"), "set"), [anonExpr, OcamlExpr.EConst(OcamlConst.CString(fieldName)), valueExpr]);
+	}
+
+	function hxAnonGetExpr(anonExpr:OcamlExpr, fieldName:String):OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxAnon"), "get"), [anonExpr, OcamlExpr.EConst(OcamlConst.CString(fieldName))]);
+	}
+
+	function hxIteratorHasNextExpr(iterExpr:OcamlExpr):OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxIterator"), "hasNext"), [iterExpr]);
+	}
+
+	function hxIteratorNextExpr(iterExpr:OcamlExpr):OcamlExpr {
+		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxIterator"), "next"), [iterExpr]);
+	}
+
+	function hxIteratorTypeExpr(itemType:OcamlTypeExpr):OcamlTypeExpr {
+		return OcamlTypeExpr.TApp("HxIterator.t", [itemType]);
+	}
+
+	/** Converts one Map `(key, value)` OCaml tuple into a portable `HxAnon` `{key, value}` record. */
+	function buildMaterializeTuplePairToAnon(pairExpr:OcamlExpr, concreteObjPair:Bool):OcamlExpr {
+		final pairTmp = freshTmp("kv_pair");
+		final anonTmp = freshTmp("kv_anon");
+		final boundPair = concreteObjPair ? OcamlExpr.EAnnot(pairExpr,
+			OcamlTypeExpr.TTuple([OcamlTypeExpr.TIdent("Obj.t"), OcamlTypeExpr.TIdent("Obj.t")])) : pairExpr;
+		final keyExpr = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [
+			OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Stdlib"), "fst"), [OcamlExpr.EIdent(pairTmp)])
+		]);
+		final valueExpr = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [
+			OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Stdlib"), "snd"), [OcamlExpr.EIdent(pairTmp)])
+		]);
+		final body = OcamlExpr.ELet(anonTmp, hxAnonCreateExpr(), OcamlExpr.ESeq([
+			OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [hxAnonSetExpr(OcamlExpr.EIdent(anonTmp), "key", keyExpr)]),
+			OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [hxAnonSetExpr(OcamlExpr.EIdent(anonTmp), "value", valueExpr)]),
+			OcamlExpr.EIdent(anonTmp)
+		]), false);
+		return OcamlExpr.ELet(pairTmp, boundPair, body, false);
+	}
+
+	/** Wraps an escaping Map pair iterator so each `next()` call yields a portable `HxAnon` record. */
+	function buildWrapTupleIteratorToAnon(iteratorExpr:OcamlExpr):OcamlExpr {
+		final rawTmp = freshTmp("kv_iter_raw");
+		final iterTmp = freshTmp("kv_iter");
+		final rawIdent = OcamlExpr.EIdent(rawTmp);
+		final objIterType = hxIteratorTypeExpr(OcamlTypeExpr.TIdent("Obj.t"));
+		final tupleIterType = hxIteratorTypeExpr(OcamlTypeExpr.TTuple([OcamlTypeExpr.TIdent("Obj.t"), OcamlTypeExpr.TIdent("Obj.t")]));
+		final typedIter = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [rawIdent]), tupleIterType);
+		final hasNextBody = hxIteratorHasNextExpr(OcamlExpr.EIdent(iterTmp));
+		final nextBody = buildMaterializeTuplePairToAnon(hxIteratorNextExpr(OcamlExpr.EIdent(iterTmp)), false);
+		final wrappedRecord = OcamlExpr.EAnnot(OcamlExpr.ERecord([
+			{name: "hasNext", value: OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], hasNextBody)},
+			{name: "next", value: OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], nextBody)}
+		]), objIterType);
+		final whenNonNull = OcamlExpr.ELet(iterTmp, typedIter, wrappedRecord, false);
+		final whenNull = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [rawIdent]), objIterType);
+		final isNull = OcamlExpr.EBinop(OcamlBinop.PhysEq, rawIdent, hxNullSentinel());
+		return OcamlExpr.ELet(rawTmp, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [iteratorExpr]),
+			OcamlExpr.EIf(isNull, whenNull, whenNonNull), false);
+	}
+
+	/** Adapts a user `IMap.keyValueIterator()` (`HxAnon` entries) to the `(Obj.t * Obj.t)` `IMap` wire carrier. */
+	function buildAdaptUserKeyValueIteratorToTuples(resultType:Type, iteratorExpr:OcamlExpr):OcamlExpr {
+		final rawTmp = freshTmp("imap_user_iter_raw");
+		final iterTmp = freshTmp("imap_user_iter");
+		final entryTmp = freshTmp("imap_user_entry");
+		final rawIdent = OcamlExpr.EIdent(rawTmp);
+		final objIterType = hxIteratorTypeExpr(OcamlTypeExpr.TIdent("Obj.t"));
+		final tupleIterType = hxIteratorTypeExpr(OcamlTypeExpr.TTuple([OcamlTypeExpr.TIdent("Obj.t"), OcamlTypeExpr.TIdent("Obj.t")]));
+		final typedIter = OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [rawIdent]), objIterType);
+		final hasNextBody = hxIteratorHasNextExpr(OcamlExpr.EIdent(iterTmp));
+		final nextBody = OcamlExpr.ELet(entryTmp, hxIteratorNextExpr(OcamlExpr.EIdent(iterTmp)), OcamlExpr.ETuple([
+			hxAnonGetExpr(OcamlExpr.EIdent(entryTmp), "key"),
+			hxAnonGetExpr(OcamlExpr.EIdent(entryTmp), "value")
+		]), false);
+		final adaptedRecord = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [
+			OcamlExpr.EAnnot(OcamlExpr.ERecord([
+				{name: "hasNext", value: OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], hasNextBody)},
+				{name: "next", value: OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], nextBody)}
+			]), tupleIterType)
+		]);
+		final whenNonNull = OcamlExpr.ELet(iterTmp, typedIter, adaptedRecord, false);
+		final isNull = OcamlExpr.EBinop(OcamlBinop.PhysEq, rawIdent, hxNullSentinel());
+		return OcamlExpr.ELet(rawTmp, coerceToObjCarrier(resultType, iteratorExpr), OcamlExpr.EIf(isNull, rawIdent, whenNonNull), false);
 	}
 
 	/** Resolves one pre-emission static cell and rejects an unsafe late cross-type reference. */
@@ -3156,12 +3261,18 @@ class OcamlBuilder {
 	}
 
 	/** Renders one checked interface call and reports any stale syntax input at its source position. */
-	function buildPlannedIMapInterfaceCall(decision:OcamlIMapInterfaceCallDecision, callee:TypedExpr, arguments:Array<TypedExpr>, position:Position):OcamlExpr {
-		return try {
+	function buildPlannedIMapInterfaceCall(decision:OcamlIMapInterfaceCallDecision, callee:TypedExpr, arguments:Array<TypedExpr>, position:Position,
+			expression:TypedExpr):OcamlExpr {
+		final built = try {
 			OcamlIMapInterfaceSyntax.buildCall(decision, callee, arguments, iMapInterfaceSyntaxServices());
 		} catch (error:Dynamic) {
-			callPlanInvariant(Std.string(error), position);
+			return callPlanInvariant(Std.string(error), position);
+		};
+		if (decision.operation == OcamlStandardIMapOperation.Pairs
+			&& (currentStructuralFieldPlan == null || !currentStructuralFieldPlan.keepsRawTupleIterator(expression))) {
+			return buildWrapTupleIteratorToAnon(built);
 		}
+		return built;
 	}
 
 	/** Materializes one concrete-to-interface conversion selected from the final typed body. */
@@ -3196,6 +3307,7 @@ class OcamlBuilder {
 			coerceToObjectCarrier: (type, value) -> coerceToObjCarrier(type, value),
 			unboxNullableContainerResult: (type,
 				value) -> OcamlGenericContainerCarrier.unboxNullableContainerResult(type, value, genericContainerCarrierServices()),
+			adaptUserKeyValueIteratorResult: (resultType, value) -> buildAdaptUserKeyValueIteratorToTuples(resultType, value),
 			userMethodTarget: method -> iMapInterfaceUserMethodTarget(method)
 		};
 	}
@@ -4794,7 +4906,7 @@ class OcamlBuilder {
 			case _ if (plannedIMapStorageAliasUse != null):
 				callPlanInvariant('standard Map storage alias "${plannedIMapStorageAliasUse.id}" no longer matches its sealed local occurrence', e.pos);
 			case TCall(callee, arguments) if (plannedIMapInterfaceCall != null):
-				buildPlannedIMapInterfaceCall(plannedIMapInterfaceCall, callee, arguments, e.pos);
+				buildPlannedIMapInterfaceCall(plannedIMapInterfaceCall, callee, arguments, e.pos, e);
 			case TCall(_, _) if (iMapInterfaceCallCandidate):
 				callPlanInvariant("an exact IMap interface call reached syntax without its sealed dispatch decision", e.pos);
 			case TCall(_, arguments) if (plannedReflectCompareCall != null):
@@ -4808,7 +4920,7 @@ class OcamlBuilder {
 			case TNew(_, _, arguments) if (plannedCall != null):
 				buildPlannedCall(plannedCall, null, arguments, e.pos);
 			case TCall(callee, arguments) if (plannedCall != null):
-				buildPlannedCall(plannedCall, callee, arguments, e.pos);
+				buildPlannedCall(plannedCall, callee, arguments, e.pos, e);
 			case TCall(_, _) if (genericEnumCallbackCall != null):
 				buildGenericEnumCallbackCall(genericEnumCallbackCall);
 			case TCall(_, _) if (genericCallSelect(e, representationRegistry) != null):
@@ -5934,6 +6046,11 @@ class OcamlBuilder {
 													typeExprFromHaxeType(e.t)) : converted;
 											} else if (isNativeHxMapGet) {
 												OcamlGenericContainerCarrier.unboxNullableContainerResult(e.t, staticCall, genericContainerCarrierServices());
+											} else
+												if (reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract.isTargetNativeMapPairIteratorCall(e)
+												&& (currentStructuralFieldPlan == null
+													|| !currentStructuralFieldPlan.keepsRawTupleIterator(e))) {
+												buildWrapTupleIteratorToAnon(staticCall);
 											} else {
 												staticCall;
 											}
@@ -6120,8 +6237,10 @@ class OcamlBuilder {
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 														OcamlCallEvaluationOrder.apply(callFn, [objExpr].concat(args), builtArgs, freshTmp, "call_arg");
 													}
+													final usesVtableDispatch = !(isSuperReceiver && allowSuperCall) && isDispatchRecv;
 													// An instance method or property getter declared to return a class type parameter `T`
 													// (e.g. `get_value():T`) returns the generic `Obj.t` carrier. Convert at concrete call sites.
+													// Similarly, vtable method slots erase structural `Iterator`/`KeyValueIterator` returns to `Obj.t`.
 													final genericReturnConversion = !cls.isExtern ? switch (TypeTools.follow(cf.type)) {
 														case TFun(_, declaredRet): OcamlValueConversion.decideGenericRead(declaredRet, e.t);
 														case _: null;
@@ -6130,6 +6249,11 @@ class OcamlBuilder {
 														final converted = applyValueConversion(genericReturnConversion, instanceCall);
 														OcamlValueConversion.carrierOf(e.t) == FunctionValue ? OcamlExpr.EAnnot(converted,
 															typeExprFromHaxeType(e.t)) : converted;
+													} else if (usesVtableDispatch && isIteratorAnon(e.t)) {
+														final itemType = iteratorAnonItemType(e.t);
+														final iterCarrier = hxIteratorTypeExpr(itemType != null ? typeExprFromHaxeType(itemType) : OcamlTypeExpr.TIdent("Obj.t"));
+														OcamlExpr.EAnnot(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [instanceCall]),
+															iterCarrier);
 													} else {
 														instanceCall;
 													}
@@ -10277,6 +10401,16 @@ class OcamlBuilder {
 		}
 		if (isFloatType(returnType) && isIntType(value.t)) {
 			return OcamlExpr.EApp(OcamlExpr.EIdent("float_of_int"), [buildExpr(value)]);
+		}
+		// Returning a concrete iterator class instance (such as `ArrayIterator`) from a
+		// function declared to return structural `Iterator<T>` / `KeyValueIterator<K, V>`
+		// must adapt it to the `{ hasNext, next }` `HxIterator.t` record carrier.
+		if (isIteratorAnon(unwrapNullType(returnType))) {
+			switch (followNoAbstracts(unwrapNullType(value.t))) {
+				case TInst(_, _) if (!isDynamicLike(value.t)):
+					return coerceForAssignment(returnType, value);
+				case _:
+			}
 		}
 		// Class / interface upcasts on direct and tail returns (for example,
 		// returning a private subclass record from a function declared to return

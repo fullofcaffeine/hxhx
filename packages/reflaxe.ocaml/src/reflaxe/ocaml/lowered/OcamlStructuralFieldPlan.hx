@@ -557,6 +557,34 @@ class OcamlStructuralFieldContract {
 }
 
 #if macro
+/** How an escaping `next()` call on a raw Map tuple iterator materializes its pair. */
+enum OcamlTuplePairMaterializationMode {
+	/** Iterator also feeds tuple projections, so OCaml unifies the concrete tuple type. */
+	PolymorphicPair;
+
+	/** Iterator feeds no tuple projections; annotate `(Obj.t * Obj.t)` to avoid weak type vars. */
+	ConcreteObjPair;
+}
+
+private enum OcamlLocalReadRole {
+	IteratorCallReceiver(callExpr:TypedExpr, operation:OcamlStructuralIteratorOperation);
+	RelayToLocal(targetLocalId:Int);
+	PairFieldRead;
+	PairFieldWrite;
+	Other;
+}
+
+private typedef OcamlTupleIteratorCandidate = {
+	final proof:OcamlTupleIteratorLocalProof;
+	final producerExpression:TypedExpr;
+}
+
+private typedef OcamlTuplePairFlowAnalysis = {
+	final pairs:Map<Int, OcamlTuplePairLocalProof>;
+	final rawTupleIterators:ObjectMap<TypedExpr, Bool>;
+	final materializedNextCalls:ObjectMap<TypedExpr, OcamlTuplePairMaterializationMode>;
+}
+
 private typedef OcamlStructuralFieldOccurrence = {
 	final expression:TypedExpr;
 	final decisionId:String;
@@ -590,11 +618,16 @@ private typedef OcamlLocalInitializer = {
 class OcamlStructuralFieldPlan {
 	final decisionsById:Map<String, OcamlStructuralFieldDecision> = [];
 	final decisionIdByExpression:ObjectMap<TypedExpr, String> = new ObjectMap();
+	final rawTupleIterators:ObjectMap<TypedExpr, Bool>;
+	final materializedNextCalls:ObjectMap<TypedExpr, OcamlTuplePairMaterializationMode>;
 	final ordered:Array<OcamlStructuralFieldDecision>;
 
 	public final revision:String;
 
-	public function new(decisions:Array<OcamlStructuralFieldDecision>, ?occurrences:Array<OcamlStructuralFieldOccurrence>) {
+	public function new(decisions:Array<OcamlStructuralFieldDecision>, ?occurrences:Array<OcamlStructuralFieldOccurrence>,
+			?rawTupleIterators:ObjectMap<TypedExpr, Bool>, ?materializedNextCalls:ObjectMap<TypedExpr, OcamlTuplePairMaterializationMode>) {
+		this.rawTupleIterators = rawTupleIterators ?? new ObjectMap();
+		this.materializedNextCalls = materializedNextCalls ?? new ObjectMap();
 		ordered = decisions.map(decision -> OcamlStructuralFieldContract.copy(decision));
 		ordered.sort((left, right) -> Reflect.compare(left.id, right.id));
 		for (decision in ordered) {
@@ -648,6 +681,16 @@ class OcamlStructuralFieldPlan {
 	public function decisions():Array<OcamlStructuralFieldDecision> {
 		return ordered.map(decision -> OcamlStructuralFieldContract.copy(decision));
 	}
+
+	/** Reports whether one Map pair-iterator producer stays on its raw OCaml tuple carrier. */
+	public function keepsRawTupleIterator(expression:TypedExpr):Bool {
+		return rawTupleIterators.exists(expression);
+	}
+
+	/** Returns how a `next()` call on a raw Map tuple iterator must materialize an `HxAnon` entry. */
+	public function tuplePairMaterializationFor(expression:TypedExpr):Null<OcamlTuplePairMaterializationMode> {
+		return materializedNextCalls.get(expression);
+	}
 }
 
 /** Selects overlapping structural fields from one exact final typed body. */
@@ -674,14 +717,14 @@ class OcamlStructuralFieldPlanner {
 	/**
 		Plans stored fields, Iterator method values, and proven Map-pair fields.
 
-		A Map pair is admitted only when two existing typed call decisions form a
-		complete chain: a local receives `IMap.keyValueIterator()`, then another
-		local receives `next()` from that unchanged iterator local. This early
-		ownership step is what lets syntax use an OCaml tuple for that pair while
-		keeping unrelated anonymous `{key, value}` objects on `HxAnon`.
+		A Map pair stays on the OCaml tuple fast path only when its iterator and
+		pair locals stay non-escaping within the function body. Any escaping
+		iterator or pair local materializes as a genuine `HxAnon` `{key, value}`
+		record before leaving its tuple-proven scope.
 	**/
 	public function plan(root:TypedExpr):OcamlStructuralFieldPlan {
-		tuplePairsByHostLocalId = discoverTuplePairLocals(root);
+		final flow = analyzeTuplePairFlow(root);
+		tuplePairsByHostLocalId = flow.pairs;
 		final decisions:Array<OcamlStructuralFieldDecision> = [];
 		final occurrences:Array<OcamlStructuralFieldOccurrence> = [];
 
@@ -722,7 +765,7 @@ class OcamlStructuralFieldPlanner {
 		}
 
 		visit(root);
-		return new OcamlStructuralFieldPlan(decisions, occurrences);
+		return new OcamlStructuralFieldPlan(decisions, occurrences, flow.rawTupleIterators, flow.materializedNextCalls);
 	}
 
 	/** Returns whether syntax must demand a decision for this expression. */
@@ -870,46 +913,205 @@ class OcamlStructuralFieldPlanner {
 	}
 
 	/**
-		Finds pair locals whose tuple representation is proven by existing calls.
+		Finds pair locals whose tuple representation is proven by existing calls
+		and tracks which Map pair iterators and `next()` calls must materialize
+		into `HxAnon` records because the iterator or pair escapes.
 
-		Direct compiler-typed producers establish the tuple representation. The
-		shared single-write analysis also retains a producer through a temporary
-		initialized before this local in the same block. Inlining an instance Map's
-		iterator introduces that shape. Field names and anonymous-object shape
-		alone never establish a tuple proof.
+		A tuple-yielding iterator producer stays raw only when:
+		- it is consumed exclusively through direct `hasNext()`/`next()` calls on
+		  a single-write non-escaping local (optionally via a single-write relay
+		  local proven by `OcamlSingleWriteSource`), or
+		- it is the direct receiver of `.hasNext()` (no pair escapes).
+
+		A pair local stays a tuple only when it is never reassigned and every read
+		of the local is an admitted `.key`/`.value` structural field read or write.
+		Every other `next()` call on a raw tuple iterator materializes its pair
+		into `HxAnon` at the call site.
 	**/
-	function discoverTuplePairLocals(root:TypedExpr):Map<Int, OcamlTuplePairLocalProof> {
+	function analyzeTuplePairFlow(root:TypedExpr):OcamlTuplePairFlowAnalysis {
 		final initializers:Array<OcamlLocalInitializer> = [];
-		final reassigned:Map<Int, Bool> = [];
+		final writes:Map<Int, Int> = [];
+		final reads:Map<Int, Array<OcamlLocalReadRole>> = [];
+		final producerWriteTarget:ObjectMap<TypedExpr, Int> = new ObjectMap();
+		final directHasNextProducers:ObjectMap<TypedExpr, Bool> = new ObjectMap();
+		final localSources = OcamlSingleWriteSource.localInitializerSources(root);
 
-		function visit(expression:TypedExpr):Void {
+		function addWrite(localId:Int, count:Int):Void {
+			final current = writes.get(localId);
+			writes.set(localId, (current == null ? 0 : current) + count);
+		}
+
+		function addRead(localId:Int, role:OcamlLocalReadRole):Void {
+			var list = reads.get(localId);
+			if (list == null) {
+				list = [];
+				reads.set(localId, list);
+			}
+			list.push(role);
+		}
+
+		function isTupleIteratorProducerExpr(expression:TypedExpr):Bool {
+			final interfaceCall = iMapInterfaces.callFor(expression);
+			if (interfaceCall != null && interfaceCall.operation == OcamlStandardIMapOperation.Pairs)
+				return true;
+			final call = calls.decisionFor(expression);
+			if (call != null
+				&& call.kind == OcamlCallKind.StandardIMapMethod
+				&& call.standardIMapTarget != null
+				&& call.standardIMapTarget.operation == OcamlStandardIMapOperation.Pairs)
+				return true;
+			return OcamlStandardMapCarrierContract.pairProducerForExpression(expression) != null;
+		}
+
+		function visit(expression:TypedExpr, statementPosition:Bool):Void {
 			switch (expression.expr) {
-				case TVar(local, initializer) if (initializer != null):
-					initializers.push({
-						hostLocalId: local.id,
-						semanticTypeId: TypeTools.toString(local.t),
-						resolvedSemanticTypeId: resolvedSemanticTypeId(local.t),
-						expression: initializer
-					});
-					TypedExprTools.iter(initializer, visit);
-				case TBinop(OpAssign, {expr: TLocal(local)}, value):
-					reassigned.set(local.id, true);
-					visit(value);
-				case TBinop(OpAssignOp(_), {expr: TLocal(local)}, value):
-					reassigned.set(local.id, true);
-					visit(value);
-				case TUnop(OpIncrement | OpDecrement, _, {expr: TLocal(local)}):
-					reassigned.set(local.id, true);
+				case TBlock(statements):
+					for (index in 0...statements.length) {
+						final isStatement = statementPosition || index < statements.length - 1;
+						visit(statements[index], isStatement);
+					}
+				case TFunction(tfunc):
+					visit(tfunc.expr, true);
+				case TVar(local, initializer):
+					if (initializer != null) {
+						addWrite(local.id, 1);
+						initializers.push({
+							hostLocalId: local.id,
+							semanticTypeId: TypeTools.toString(local.t),
+							resolvedSemanticTypeId: resolvedSemanticTypeId(local.t),
+							expression: initializer
+						});
+						final innerInit = transparentExpression(initializer);
+						if (localSources.exists(initializer)) {
+							switch (innerInit.expr) {
+								case TLocal(sourceLocal):
+									addRead(sourceLocal.id, RelayToLocal(local.id));
+								case _:
+									visit(initializer, false);
+							}
+						} else {
+							if (isTupleIteratorProducerExpr(innerInit))
+								producerWriteTarget.set(innerInit, local.id);
+							visit(initializer, false);
+						}
+					}
+				case TBinop(OpAssign, lhs, value):
+					final innerLhs = transparentExpression(lhs);
+					switch (innerLhs.expr) {
+						case TLocal(local):
+							addWrite(local.id, 1);
+							final innerValue = transparentExpression(value);
+							if (statementPosition && isTupleIteratorProducerExpr(innerValue))
+								producerWriteTarget.set(innerValue, local.id);
+							visit(value, false);
+						case TField(receiver, FAnon(fieldRef)) if (fieldRef.get().name == "key" || fieldRef.get().name == "value"):
+							final receiverLocal = localExpressionVar(receiver);
+							if (receiverLocal != null
+								&& TypeTools.toString(receiver.t) == TypeTools.toString(receiverLocal.t)
+								&& anonymousStructures.operationFor(expression, representations) == null) {
+								addRead(receiverLocal.id, PairFieldWrite);
+							} else {
+								visit(receiver, false);
+							}
+							visit(value, false);
+						case _:
+							visit(lhs, false);
+							visit(value, false);
+					}
+				case TBinop(OpAssignOp(_), lhs, value):
+					switch (transparentExpression(lhs).expr) {
+						case TLocal(local):
+							addWrite(local.id, 2);
+						case TField(receiver, FAnon(_)):
+							visit(receiver, false);
+						case _:
+							visit(lhs, false);
+					}
+					visit(value, false);
+				case TUnop(OpIncrement | OpDecrement, _, operand):
+					switch (transparentExpression(operand).expr) {
+						case TLocal(local):
+							addWrite(local.id, 2);
+						case TField(receiver, FAnon(_)):
+							visit(receiver, false);
+						case _:
+							visit(operand, false);
+					}
+				case TCall({expr: TField(receiver, FAnon(_))}, []):
+					final call = calls.decisionFor(expression);
+					final target = call == null ? null : call.structuralIteratorTarget;
+					if (call != null && call.kind == OcamlCallKind.StructuralIteratorMethod && target != null) {
+						final receiverLocal = localExpressionVar(receiver);
+						if (receiverLocal != null && target.receiverSemanticTypeId == TypeTools.toString(receiverLocal.t)) {
+							addRead(receiverLocal.id, IteratorCallReceiver(expression, target.operation));
+							return;
+						}
+						final innerReceiver = transparentExpression(receiver);
+						if (target.operation == OcamlStructuralIteratorOperation.HasNext && isTupleIteratorProducerExpr(innerReceiver)) {
+							directHasNextProducers.set(innerReceiver, true);
+							visit(innerReceiver, false);
+							return;
+						}
+					}
+					visit(receiver, false);
+				case TField(receiver, FAnon(fieldRef)) if (fieldRef.get().name == "key" || fieldRef.get().name == "value"):
+					final field = fieldRef.get();
+					final receiverLocal = localExpressionVar(receiver);
+					if (receiverLocal != null
+						&& TypeTools.toString(receiver.t) == TypeTools.toString(receiverLocal.t)
+						&& OcamlStructuralIteratorCallContract.selectMethodValue(receiver, field) == null
+						&& anonymousStructures.operationFor(expression, representations) == null) {
+						addRead(receiverLocal.id, PairFieldRead);
+					} else {
+						visit(receiver, false);
+					}
+				case TLocal(local):
+					addRead(local.id, Other);
+				case TWhile(condition, body, _):
+					visit(condition, false);
+					visit(body, true);
+				case TIf(condition, thenBranch, elseBranch):
+					visit(condition, false);
+					visit(thenBranch, statementPosition);
+					if (elseBranch != null)
+						visit(elseBranch, statementPosition);
 				case _:
-					TypedExprTools.iter(expression, visit);
+					TypedExprTools.iter(expression, child -> visit(child, false));
 			}
 		}
 
-		visit(root);
-		final localSources = OcamlSingleWriteSource.localInitializerSources(root);
-		final iterators:Map<Int, OcamlTupleIteratorLocalProof> = [];
+		visit(root, true);
+
+		function localReads(localId:Int):Array<OcamlLocalReadRole> {
+			final list = reads.get(localId);
+			return list == null ? [] : list;
+		}
+
+		function hasOnlyIteratorCallReads(localId:Int):Bool {
+			for (role in localReads(localId)) {
+				switch (role) {
+					case IteratorCallReceiver(_, _):
+					case _:
+						return false;
+				}
+			}
+			return true;
+		}
+
+		function hasOnlyPairFieldReads(localId:Int):Bool {
+			for (role in localReads(localId)) {
+				switch (role) {
+					case PairFieldRead | PairFieldWrite:
+					case _:
+						return false;
+				}
+			}
+			return true;
+		}
+
+		final candidateIterators:Map<Int, OcamlTupleIteratorCandidate> = [];
 		for (initializer in initializers) {
-			if (reassigned.exists(initializer.hostLocalId))
+			if (writes.get(initializer.hostLocalId) != 1 || !hasOnlyIteratorCallReads(initializer.hostLocalId))
 				continue;
 			final expression = transparentExpression(provenLocalSource(localSources, initializer.expression));
 			final interfaceCall = iMapInterfaces.callFor(expression);
@@ -957,12 +1159,50 @@ class OcamlStructuralFieldPlanner {
 			}
 			if (proof == null)
 				continue;
-			iterators.set(initializer.hostLocalId, proof);
+			candidateIterators.set(initializer.hostLocalId, {proof: proof, producerExpression: expression});
+		}
+
+		final rawTupleIterators:ObjectMap<TypedExpr, Bool> = new ObjectMap();
+		for (producer in directHasNextProducers.keys())
+			rawTupleIterators.set(producer, true);
+
+		function isValidRelayLocal(relayId:Int):Bool {
+			if (writes.get(relayId) != 1)
+				return false;
+			for (role in localReads(relayId)) {
+				switch (role) {
+					case IteratorCallReceiver(_, _):
+						if (!candidateIterators.exists(relayId))
+							return false;
+					case RelayToLocal(targetLocalId):
+						if (!candidateIterators.exists(targetLocalId))
+							return false;
+					case _:
+						return false;
+				}
+			}
+			return true;
+		}
+
+		// Verify that every relay local backing a candidate iterator also stays non-escaping.
+		final iterators:Map<Int, OcamlTupleIteratorLocalProof> = [];
+		final iteratorProducers:Map<Int, TypedExpr> = [];
+		for (localId => candidate in candidateIterators) {
+			final writeTarget = producerWriteTarget.get(candidate.producerExpression);
+			if (writeTarget == null)
+				continue;
+			if (writeTarget == localId || isValidRelayLocal(writeTarget)) {
+				iterators.set(localId, candidate.proof);
+				iteratorProducers.set(localId, candidate.producerExpression);
+				rawTupleIterators.set(candidate.producerExpression, true);
+			}
 		}
 
 		final pairs:Map<Int, OcamlTuplePairLocalProof> = [];
+		final nonEscapingNextCalls:ObjectMap<TypedExpr, Bool> = new ObjectMap();
+		final producersWithTuplePairUse:ObjectMap<TypedExpr, Bool> = new ObjectMap();
 		for (initializer in initializers) {
-			if (reassigned.exists(initializer.hostLocalId))
+			if (writes.get(initializer.hostLocalId) != 1 || !hasOnlyPairFieldReads(initializer.hostLocalId))
 				continue;
 			final expression = transparentExpression(initializer.expression);
 			final call = calls.decisionFor(expression);
@@ -983,8 +1223,31 @@ class OcamlStructuralFieldPlanner {
 				pairLocalId: localIdentities.requireHostId(initializer.hostLocalId).id,
 				pairSemanticTypeId: initializer.semanticTypeId
 			});
+			nonEscapingNextCalls.set(expression, true);
+			final producer = receiverHostId == null ? null : iteratorProducers.get(receiverHostId);
+			if (producer != null)
+				producersWithTuplePairUse.set(producer, true);
 		}
-		return pairs;
+
+		final materializedNextCalls:ObjectMap<TypedExpr, OcamlTuplePairMaterializationMode> = new ObjectMap();
+		for (iteratorLocalId in iterators.keys()) {
+			final producer = iteratorProducers.get(iteratorLocalId);
+			final mode = (producer != null && producersWithTuplePairUse.exists(producer)) ? PolymorphicPair : ConcreteObjPair;
+			for (role in localReads(iteratorLocalId)) {
+				switch (role) {
+					case IteratorCallReceiver(callExpr, operation) if (operation == OcamlStructuralIteratorOperation.Next):
+						if (!nonEscapingNextCalls.exists(callExpr))
+							materializedNextCalls.set(callExpr, mode);
+					case _:
+				}
+			}
+		}
+
+		return {
+			pairs: pairs,
+			rawTupleIterators: rawTupleIterators,
+			materializedNextCalls: materializedNextCalls
+		};
 	}
 
 	/** Returns the tuple proof only for a `key` or `value` read on its exact pair local. */
@@ -1026,7 +1289,7 @@ class OcamlStructuralFieldPlanner {
 
 	static function transparentExpression(expression:TypedExpr):TypedExpr {
 		return switch (expression.expr) {
-			case TMeta(_, inner): transparentExpression(inner);
+			case TParenthesis(inner), TMeta(_, inner): transparentExpression(inner);
 			case TCast(inner, null): transparentExpression(inner);
 			case _: expression;
 		}
@@ -1045,11 +1308,16 @@ class OcamlStructuralFieldPlanner {
 		return TypeTools.toString(TypeTools.follow(type));
 	}
 
-	static function localExpressionId(expression:TypedExpr):Null<Int> {
+	static function localExpressionVar(expression:TypedExpr):Null<TVar> {
 		return switch (transparentExpression(expression).expr) {
-			case TLocal(local): local.id;
+			case TLocal(local): local;
 			case _: null;
 		}
+	}
+
+	static function localExpressionId(expression:TypedExpr):Null<Int> {
+		final local = localExpressionVar(expression);
+		return local == null ? null : local.id;
 	}
 
 	static function structuralCallReceiverLocalId(expression:TypedExpr):Null<Int> {

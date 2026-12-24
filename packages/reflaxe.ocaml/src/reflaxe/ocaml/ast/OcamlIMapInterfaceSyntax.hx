@@ -31,6 +31,7 @@ typedef OcamlIMapInterfaceSyntaxServices = {
 	final typeExpression:Type->OcamlTypeExpr;
 	final coerceToObjectCarrier:(Type, OcamlExpr) -> OcamlExpr;
 	final unboxNullableContainerResult:(Type, OcamlExpr) -> OcamlExpr;
+	final adaptUserKeyValueIteratorResult:(Type, OcamlExpr) -> OcamlExpr;
 	final userMethodTarget:OcamlIMapInterfaceMethodMaterialization->OcamlExpr;
 }
 
@@ -349,7 +350,9 @@ class OcamlIMapInterfaceSyntax {
 	static function adaptConcreteMethodResult(operation:OcamlStandardIMapOperation, resultType:Type, result:OcamlExpr,
 			services:OcamlIMapInterfaceSyntaxServices):OcamlExpr {
 		return switch (operation) {
-			case Get, Keys, Values, Pairs, Copy:
+			case Pairs:
+				services.adaptUserKeyValueIteratorResult(resultType, result);
+			case Get, Keys, Values, Copy:
 				services.coerceToObjectCarrier(resultType, result);
 			case Set, Exists, Remove, ToString, Clear:
 				result;
