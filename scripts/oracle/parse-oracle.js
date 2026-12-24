@@ -278,17 +278,43 @@ async function withOracleHeavyLease(options, env, fn, hooks = {}) {
   }
 }
 
+function sanitizeDryRunAction(action) {
+  switch (action) {
+    case 'acquired': return 'acquired'
+    case 'reentrant': return 'reentrant'
+    case 'skipped': return 'skipped'
+    default: return 'unknown'
+  }
+}
+
+function sanitizeDryRunReason(reason) {
+  switch (reason) {
+    case 'acquired': return 'acquired'
+    case 'reentrant': return 'reentrant'
+    case 'ci': return 'ci'
+    case 'flag': return 'flag'
+    case 'oracle_env': return 'oracle_env'
+    case 'skip_env': return 'skip_env'
+    case 'held_env': return 'held_env'
+    default: return 'other'
+  }
+}
+
 async function runDryRunLease(options, env = process.env, hooks = {}) {
-  const oracleLabel = hooks.label || ORACLE_LABEL
+  const oracleLabel = hooks.label === 'typed-oracle' ? 'typed-oracle' : ORACLE_LABEL
   let inside = null
   await withOracleHeavyLease(options, env, async state => {
     const snapshot = state.action === 'skipped' ? null : readLeaseSnapshot(state.config.leaseFile)
+    const threshold = Math.max(0, Math.round(Number(state.config.minAvailableMemoryGiB) * 100) / 100)
+    const hasOwnerPid = Boolean(snapshot && snapshot.record && snapshot.record.owner && Number.isInteger(snapshot.record.owner.pid) && snapshot.record.owner.pid > 0)
     inside = {
-      oracle: oracleLabel, action: state.action, reason: state.reason,
-      minAvailableMemoryGiB: state.config.minAvailableMemoryGiB,
+      oracle: oracleLabel,
+      action: sanitizeDryRunAction(state.action),
+      reason: sanitizeDryRunReason(state.reason),
+      minAvailableMemoryGiB: Number.isFinite(threshold) ? threshold : 0,
       leasePresentInside: Boolean(snapshot && snapshot.status === 'read'),
-      leaseOwnerPidInside: snapshot && snapshot.record && snapshot.record.owner ? snapshot.record.owner.pid : null,
-      childLeaseHeldEnv: state.childEnv.HXHX_HEAVY_RUN_LEASE_HELD || ''
+      leaseOwnerPresentInside: hasOwnerPid,
+      childLeaseHeld: Boolean(state.childEnv && state.childEnv.HXHX_HEAVY_RUN_LEASE_HELD === '1')
     }
   }, hooks)
   const afterStatus = inside.action === 'acquired' ? readLeaseSnapshot(resolveHeavyLeaseConfig(options, env).leaseFile).status : null
