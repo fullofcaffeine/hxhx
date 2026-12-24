@@ -29,8 +29,10 @@ class TyImplicitConversionPlan {
 	final score:Int;
 	final backingType:Null<TyType>;
 	final coreTypeCast:Bool;
+	final representationPreserving:Bool;
 
-	function new(kind:String, actualType:TyType, expectedType:TyType, viaType:Null<TyType>, score:Int, ?backingType:TyType, coreTypeCast:Bool = false) {
+	function new(kind:String, actualType:TyType, expectedType:TyType, viaType:Null<TyType>, score:Int, ?backingType:TyType, coreTypeCast:Bool = false,
+			representationPreserving:Bool = false) {
 		this.kind = kind;
 		this.actualType = actualType;
 		this.expectedType = expectedType;
@@ -38,6 +40,46 @@ class TyImplicitConversionPlan {
 		this.score = score;
 		this.backingType = backingType;
 		this.coreTypeCast = coreTypeCast;
+		this.representationPreserving = representationPreserving;
+	}
+
+	/**
+		Unwrap non-`@:coreType` abstracts and typedef aliases to their underlying storage type
+		so header conversions between two abstracts sharing the same storage (e.g. `MyInt(Int)`
+		-> `MyInt2(Int) from MyInt`) are recognized as representation-preserving casts.
+		Returns `null` for `Unknown`, unresolved, or cyclic types so incomplete declarations
+		never compare storage-equal.
+	**/
+	static function underlyingStorageType(index:Null<TyperIndex>, type:TyType, ?visited:haxe.ds.StringMap<Bool>):Null<TyType> {
+		if (type == null)
+			return null;
+		final current = TyAliasExpansion.reveal(type);
+		if (current.isUnknown() || current.isUnresolved())
+			return null;
+		if (index == null || current.isNullable())
+			return current;
+		final identity = current.getNominalIdentity();
+		if (identity == null)
+			return current;
+		final info = index.getAbstractByFullName(identity.getCanonicalName());
+		if (info == null || info.isCoreType())
+			return current;
+		final bindings = abstractBindings(info, current);
+		if (bindings == null)
+			return current;
+		final seen = visited == null ? new haxe.ds.StringMap<Bool>() : visited;
+		final key = current.getSemanticKey();
+		if (seen.exists(key))
+			return null;
+		seen.set(key, true);
+		return underlyingStorageType(index, TyTypeSubstitution.apply(info.getUnderlyingType(), bindings), seen);
+	}
+
+	/** Whether two storage types are complete, acyclic, and share the exact same semantic key. */
+	static function sameUnderlyingStorage(index:Null<TyperIndex>, left:TyType, right:TyType):Bool {
+		final leftStorage = underlyingStorageType(index, left);
+		final rightStorage = underlyingStorageType(index, right);
+		return leftStorage != null && rightStorage != null && leftStorage.getSemanticKey() == rightStorage.getSemanticKey();
 	}
 
 	static function nullableCompatible(expected:TyType, actual:TyType):Bool {
@@ -93,9 +135,12 @@ class TyImplicitConversionPlan {
 				for (type in actualAbstract.getImplicitToTypes())
 					TyTypeSubstitution.apply(type, actualBindings)
 			], expected);
-			if (via != null)
-				return new TyImplicitConversionPlan(ABSTRACT_TO, actual, expected, via, 2,
-					TyTypeSubstitution.apply(actualAbstract.getUnderlyingType(), actualBindings), actualAbstract.isCoreType());
+			if (via != null) {
+				final backing = TyTypeSubstitution.apply(actualAbstract.getUnderlyingType(), actualBindings);
+				final preservesStorage = actualAbstract.isCoreType()
+					|| (!(via.isNullable() && !expected.isNullable()) && sameUnderlyingStorage(index, backing, expected));
+				return new TyImplicitConversionPlan(ABSTRACT_TO, actual, expected, via, 2, backing, actualAbstract.isCoreType(), preservesStorage);
+			}
 		}
 
 		final expectedIdentity = expected.getNominalIdentity();
@@ -107,9 +152,14 @@ class TyImplicitConversionPlan {
 				for (type in expectedAbstract.getImplicitFromTypes())
 					TyTypeSubstitution.apply(type, expectedBindings)
 			], actual, true);
-			if (via != null)
-				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, via, via.isDynamic() ? 1 : 2,
-					TyTypeSubstitution.apply(expectedAbstract.getUnderlyingType(), expectedBindings), expectedAbstract.isCoreType());
+			if (via != null) {
+				final backing = TyTypeSubstitution.apply(expectedAbstract.getUnderlyingType(), expectedBindings);
+				final preservesStorage = expectedAbstract.isCoreType()
+					|| backing.isDynamic()
+					|| (!(actual.isNullable() && !via.isNullable()) && sameUnderlyingStorage(index, backing, actual));
+				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, via, via.isDynamic() ? 1 : 2, backing, expectedAbstract.isCoreType(),
+					preservesStorage);
+			}
 		}
 
 		if (expected.isDynamic())
@@ -149,6 +199,8 @@ class TyImplicitConversionPlan {
 		// A `@:coreType` abstract has no backing type: its target defines the representation,
 		// and Haxe 4.3.7 types its header conversion (`abstract Async to Handle`) as a cast.
 		if (coreTypeCast && (isAbstractTo() || kind == ABSTRACT_FROM))
+			return true;
+		if (representationPreserving && (isAbstractTo() || kind == ABSTRACT_FROM))
 			return true;
 		if (backingType == null)
 			return false;
