@@ -1843,7 +1843,7 @@ class TyFunctionInference {
 			final checkedSignature = input.index.getMethodBodyResults().signature(declaration);
 			final candidate = fork();
 			if (!candidate.constrainMember(input.expression, owner, checkedSignature, input.argumentTypes, input.environment, input.index, null,
-				ownerArguments))
+				ownerArguments, declaration))
 				continue;
 			final applied = TyNominalApplication.signature(input.index, owner, candidate.solver.preview(ownerTerm), signature);
 			final score = input.score(applied, TyMethodGenericBinding.inferableTypeParameters(declaration));
@@ -2121,7 +2121,7 @@ class TyFunctionInference {
 		owner and repeats the successful constraint only for its selected declaration.
 	 */
 	public function constrainMember(receiver:HxExpr, provider:TyNominalInfo, signature:TyFunSig, actual:Array<TyType>, environment:TyFunctionEnv,
-			index:TyperIndex, ?supplied:MemberInputSources, ?providerArguments:Array<TyInferenceTerm>):Bool {
+			index:TyperIndex, ?supplied:MemberInputSources, ?providerArguments:Array<TyInferenceTerm>, ?resolvedDeclaration:TyDeclarationInfo):Bool {
 		if (solver.isSealed())
 			return true;
 		// An inherited constructor names its owner's arguments, already projected from the allocated class.
@@ -2212,6 +2212,108 @@ class TyFunctionInference {
 					index: index
 				}))
 				return false;
+		}
+		// Method-generic parameter constraints can reference the open receiver's owner
+		// parameters (e.g. `class Holder<T> { function check<A:Array<T>>(a:A) {} }`).
+		// Bind open receiver variables when the supplied argument matches the bound shape;
+		// mismatches remain untouched so `TyMethodGenericBinding.constraintFailure` reports
+		// the exact upstream constraint diagnostic.
+		final declaration = resolvedDeclaration != null ? resolvedDeclaration : provider.declarationForSignature(signature);
+		final methodParameters = declaration == null ? [] : declaration.getTypeParameterIds();
+		if (declaration != null && methodParameters.length > 0) {
+			final constraints = declaration.getResolvedTypeParameterConstraints();
+			var referencesOwner = false;
+			if (constraints != null)
+				for (paramBounds in constraints)
+					for (rawBound in paramBounds)
+						if (TyTypeSubstitution.parameterIdentities(rawBound).filter(p -> bindings.exists(p.getCanonicalKey())).length > 0) {
+							referencesOwner = true;
+							break;
+						}
+			if (referencesOwner) {
+				final methodBindings = TyMethodGenericBinding.bindings(signature, actual, actual.length,
+					TyMethodGenericBinding.inferableTypeParameters(declaration), index);
+				if (methodBindings != null) {
+					for (methodParam in methodParameters) {
+						final key = methodParam.getCanonicalKey();
+						final suppliedType = methodBindings.get(key);
+						final paramBounds = constraints.get(key);
+						if (suppliedType == null || suppliedType.isUnknown() || suppliedType.isDynamic() || suppliedType.isNullLiteral() || paramBounds == null)
+							continue;
+						for (rawBound in paramBounds) {
+							final rawReferenced = TyTypeSubstitution.parameterIdentities(rawBound);
+							var hasOpenOwnerParam = false;
+							var hasUnresolvedParam = false;
+							for (param in rawReferenced) {
+								final paramKey = param.getCanonicalKey();
+								final ownerTerm = bindings.get(paramKey);
+								if (ownerTerm != null) {
+									if (candidate.preview(ownerTerm).hasUnknownComponent())
+										hasOpenOwnerParam = true;
+								} else {
+									final boundType = methodBindings.get(paramKey);
+									if (boundType == null || boundType.isUnknown() || boundType.isNullLiteral())
+										hasUnresolvedParam = true;
+								}
+							}
+							if (!hasOpenOwnerParam || hasUnresolvedParam)
+								continue;
+							// Substitute owner and method parameters in one pass so a method
+							// parameter instantiated with an outer class's same-owner type
+							// parameter cannot be captured by this receiver's open variables.
+							final boundCandidate = candidate.fork();
+							final combinedBindings = new StringMap<TyInferenceTerm>();
+							for (ownerKey => ownerTerm in bindings)
+								combinedBindings.set(ownerKey, ownerTerm);
+							for (param in rawReferenced) {
+								final paramKey = param.getCanonicalKey();
+								if (!bindings.exists(paramKey))
+									combinedBindings.set(paramKey, fromTypePreservingOpen(boundCandidate, methodBindings.get(paramKey)));
+							}
+							function boundTerm(type:TyType):TyInferenceTerm
+								return TyInferenceSubstitution.apply(type, combinedBindings);
+							final expectedTerm = boundTerm(rawBound.unwrapNull());
+							final matched = if (suppliedType.hasUnknownComponent()) {
+								final openTerm = fromTypePreservingOpen(boundCandidate, suppliedType);
+								final projected = TyInferenceNominalContext.view(index, openTerm, boundCandidate.preview(expectedTerm));
+								projected != null
+								&& boundCandidate.constrainNullableInput(expectedTerm, projected);
+							} else {
+								final actualType = suppliedType.unwrapNull();
+								final expectedIdentity = rawBound.unwrapNull().getNominalIdentity();
+								final ancestor = expectedIdentity == null ? null : TyNominalAncestor.view(index, actualType, expectedIdentity);
+								boundCandidate.constrainNullableInput(expectedTerm,
+									TyInferenceSolver.fromType(ancestor == null ? actualType : ancestor)) || TyInferenceAbstractInput.constrain({
+									solver: boundCandidate,
+									expected: rawBound.unwrapNull(),
+									actual: actualType,
+									term: boundTerm,
+									index: index
+								}) || TyInferenceAbstractOutput.constrain({
+									solver: boundCandidate,
+									expected: rawBound.unwrapNull(),
+									actual: actualType,
+									term: boundTerm,
+									index: index
+								});
+							};
+							var ownerImproved = !suppliedType.hasUnknownComponent();
+							if (matched && !ownerImproved) {
+								for (param in rawReferenced) {
+									final ownerTerm = bindings.get(param.getCanonicalKey());
+									if (ownerTerm != null
+										&& candidate.preview(ownerTerm).getSemanticKey() != boundCandidate.preview(ownerTerm).getSemanticKey()) {
+										ownerImproved = true;
+										break;
+									}
+								}
+							}
+							if (matched && ownerImproved)
+								candidate.commit(boundCandidate);
+						}
+					}
+				}
+			}
 		}
 		solver.commit(candidate);
 		return true;
