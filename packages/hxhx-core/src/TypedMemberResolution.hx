@@ -3,6 +3,7 @@ private enum MemberValue {
 	DataField(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool, nonRuntimeQualifier:Bool);
 	StaticMethod(declaration:TyDeclarationInfo, qualifyOwner:Bool, nonRuntimeQualifier:Bool);
 	InstanceMethod(declaration:TyDeclarationInfo, implicitReceiver:Null<TyType>);
+	EnumConstructorValue(declaration:TyDeclarationInfo);
 	UnresolvedAbstractField;
 }
 
@@ -20,6 +21,21 @@ class TypedMemberResolution {
 	/** Retain the receiver's abstract category without inventing a field or callable declaration. */
 	public static function unresolvedAbstractField():TypedMemberResolution {
 		return new TypedMemberResolution(UnresolvedAbstractField);
+	}
+
+	/** Retain a payload enum constructor used as a first-class function value (`list.map(A)`, `var f = E.A`). */
+	public static function enumConstructorValue(declaration:TyDeclarationInfo):TypedMemberResolution {
+		if (declaration == null || !declaration.getIsEnumConstructor())
+			throw "enum constructor value resolution requires an exact enum constructor";
+		return new TypedMemberResolution(EnumConstructorValue(declaration));
+	}
+
+	/** The exact enum constructor when used as a first-class function value, or null otherwise. */
+	public function getEnumConstructorValue():Null<TyDeclarationInfo> {
+		return switch (value) {
+			case EnumConstructorValue(declaration): declaration;
+			case _: null;
+		};
 	}
 
 	/** Whether the receiver is an abstract on which no member of this name was found. */
@@ -65,7 +81,7 @@ class TypedMemberResolution {
 		return switch (value) {
 			case DataField(field, _, isEnumConstructor, _):
 				isSwitchConstantField(field, isEnumConstructor);
-			case StaticMethod(_, _, _) | InstanceMethod(_, _) | UnresolvedAbstractField:
+			case StaticMethod(_, _, _) | InstanceMethod(_, _) | EnumConstructorValue(_) | UnresolvedAbstractField:
 				false;
 		};
 	}
@@ -101,6 +117,7 @@ class TypedMemberResolution {
 	/** Imported aliases use the selected owner; same-class reads retain their lexical form. */
 	public function nameRead(name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
+			case EnumConstructorValue(_): throw "enum constructor value must be eta-expanded by TypedBodyBuilder";
 			case UnresolvedAbstractField: throw "unresolved abstract member requires an explicit receiver";
 			case DataField(field, qualify, _, _): TypedExpr.nameRead(name, type, position, field, qualify);
 			case StaticMethod(declaration, qualify, _): TypedExpr.staticMethodRead(name, declaration, type, position, qualify);
@@ -114,6 +131,7 @@ class TypedMemberResolution {
 	/** Retain the receiver child so value evaluation is never discarded by member projection. */
 	public function fieldRead(object:TypedExpr, name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
+			case EnumConstructorValue(_): throw "enum constructor value must be eta-expanded by TypedBodyBuilder";
 			case UnresolvedAbstractField: TypedExpr.unresolvedAbstractFieldRead(object, name, type, position);
 			case DataField(field, _, _, _): TypedExpr.fieldRead(object, name, type, position, field);
 			case StaticMethod(declaration, _, _): TypedExpr.staticMethodRead(name, declaration, type, position, false, object);

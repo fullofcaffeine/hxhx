@@ -44,6 +44,18 @@ private typedef InferredCapturedCall = {
 	final types:Array<TyType>;
 	final index:TyperIndex;
 	final ?selectedSlots:Array<TyCallArgumentSlot>;
+	final ?staticClassSources:Array<Bool>;
+}
+
+/** One selected `using` static function-valued field call (`5.twice()` -> `FnExt.twice(5)`), retained for replay. */
+typedef TyExtensionFieldCallSelection = {
+	final expression:HxExpr;
+	final usingProvider:TyNominalTypeId;
+	final isAbstractProvider:Bool;
+	final field:TyFieldInfo;
+	final fieldType:TyType;
+	final binding:TyCallArgumentBinding;
+	final staticClassSources:Array<Bool>;
 }
 
 /**
@@ -74,6 +86,7 @@ class TyFunctionInference {
 	var directCalls:Array<InferredDirectCall> = [];
 	var receiverCalls:Array<TyReceiverCallContext> = [];
 	var capturedCalls:Array<InferredCapturedCall> = [];
+	var extensionFieldCalls:Array<TyExtensionFieldCallSelection> = [];
 	var localGenericSchemes:StringMap<TyLocalGenericScheme> = new StringMap();
 	var sourceGenericSchemes:Array<{final source:HxExpr; final scheme:TyLocalGenericScheme;}> = [];
 	var localGenericCalls:Array<{final expression:HxExpr; final callable:TyType;}> = [];
@@ -178,6 +191,7 @@ class TyFunctionInference {
 			unchangedArray(() -> directCalls),
 			unchangedArray(() -> receiverCalls),
 			unchangedArray(() -> capturedCalls),
+			unchangedArray(() -> extensionFieldCalls),
 			unchangedArray(() -> localGenericCalls),
 			unchangedArray(() -> callbackArguments),
 			unchangedArray(() -> sourceFunctions),
@@ -305,6 +319,7 @@ class TyFunctionInference {
 		directCalls = trial.candidate.directCalls.copy();
 		receiverCalls = trial.candidate.receiverCalls.copy();
 		capturedCalls = trial.candidate.capturedCalls.copy();
+		extensionFieldCalls = trial.candidate.extensionFieldCalls.copy();
 		callbackArguments = trial.candidate.callbackArguments.copy();
 		sourceFunctions = trial.candidate.sourceFunctions.copy();
 		iteratorProtocols = trial.candidate.iteratorProtocols.copy();
@@ -829,7 +844,7 @@ class TyFunctionInference {
 	 */
 	@:allow(TyCallbackArgumentContext)
 	function recordCallbackAlignment(callee:HxExpr, signature:TyCallableSignature, arguments:Array<HxExpr>, types:Array<TyType>,
-			slots:Array<TyCallArgumentSlot>, environment:TyFunctionEnv, index:TyperIndex):Void {
+			slots:Array<TyCallArgumentSlot>, environment:TyFunctionEnv, index:TyperIndex, ?staticClassSources:Array<Bool>):Void {
 		if (solver.isSealed())
 			throw "callback alignment is absent from sealed inference";
 		// An untyped or hint-free cast callable shares its result variable with later uses.
@@ -866,8 +881,25 @@ class TyFunctionInference {
 						case _:
 							slot;
 					}
-			]
+			],
+			staticClassSources: staticClassSources == null ? null : staticClassSources.copy()
 		});
+	}
+
+	/** Record an exact selected `using` static function-valued field call so replay never hijacks own fields. */
+	public function recordExtensionFieldCall(selection:TyExtensionFieldCallSelection):Void {
+		if (solver.isSealed())
+			return;
+		extensionFieldCalls = extensionFieldCalls.filter(entry -> entry.expression != selection.expression);
+		extensionFieldCalls.push(selection);
+	}
+
+	/** Retrieve the recorded `using` static function-valued field call for this exact `ECall` expression, if any. */
+	public function extensionFieldCall(expression:HxExpr):Null<TyExtensionFieldCallSelection> {
+		for (entry in extensionFieldCalls)
+			if (entry.expression == expression)
+				return entry;
+		return null;
 	}
 
 	public function new(owner:String) {
@@ -950,6 +982,7 @@ class TyFunctionInference {
 		candidate.directCalls = directCalls.copy();
 		candidate.receiverCalls = receiverCalls.copy();
 		candidate.capturedCalls = capturedCalls.copy();
+		candidate.extensionFieldCalls = extensionFieldCalls.copy();
 		candidate.localGenericCalls = localGenericCalls.copy();
 		candidate.sourceGenericSchemes = sourceGenericSchemes.copy();
 		for (key => value in localGenericSchemes)
@@ -2601,8 +2634,10 @@ class TyFunctionInference {
 			final signature = TyCallableSignature.fromFunctionValue(publishTerm(call.callable));
 			final converted = call.selectedSlots == null ? types : TyCallbackArgumentContext.dynamicInputTypes(signature, call.selectedSlots, types,
 				operand -> call.terms[operand] != null && solver.isUnresolvedInput(call.terms[operand]));
-			final binding = call.selectedSlots == null ? TyCallbackArgumentContext.publish(signature, call.arguments, types,
-				call.index) : TyCallbackArgumentContext.publishSlots(signature, call.arguments, converted, call.index, call.selectedSlots);
+			final isStaticClass = call.staticClassSources == null ? null : (source:Int) -> source < call.staticClassSources.length
+				&& call.staticClassSources[source];
+			final binding = call.selectedSlots == null ? TyCallbackArgumentContext.publish(signature, call.arguments, types, call.index,
+				isStaticClass) : TyCallbackArgumentContext.publishSlots(signature, call.arguments, converted, call.index, call.selectedSlots, isStaticClass);
 			published.push({callee: call.callee, binding: binding});
 		}
 		return published;

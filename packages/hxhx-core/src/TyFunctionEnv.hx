@@ -43,6 +43,27 @@ class TyFunctionEnv {
 	var untypedContext:Bool = false;
 	var speculative:Bool = false;
 	var indexedUpdateAllocator:Null<TyCompilerTemporaryAllocator> = null;
+	var enumEtaOrdinal:Int = 0;
+	var enumEtaControlOrdinal:Int = 0;
+
+	/** Allocate a deterministic lambda parameter binding for an eta-expanded enum constructor value without disturbing replay. */
+	public function allocateEnumEtaParameter(type:TyType):TyLocalBinding {
+		final ordinal = enumEtaOrdinal++;
+		final generatedName = "__hxhx_enum_arg_" + ordinal;
+		return new TyLocalBinding(TyLocalId.forLoweredDeclaration(ownerIdentity, "enum-ctor-eta-v1", ordinal, generatedName, LambdaParameter), generatedName,
+			type, LambdaParameter);
+	}
+
+	/** Allocate a deterministic function control target for an eta-expanded enum constructor value without disturbing replay. */
+	public function allocateEnumEtaControlTarget(sourceIdentity:String):TyControlTarget {
+		return new TyControlTarget({
+			ownerIdentity: ownerIdentity,
+			sourceRevision: "enum-ctor-eta-control-v1",
+			ordinal: enumEtaControlOrdinal++,
+			kind: Function,
+			sourceIdentity: sourceIdentity
+		});
+	}
 
 	/**
 		The one allocator for every declared indexed update projected while this

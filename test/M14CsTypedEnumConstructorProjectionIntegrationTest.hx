@@ -218,10 +218,27 @@ class M14CsTypedEnumConstructorProjectionIntegrationTest {
 			assertTrue(declaration.getIdentity().getCanonicalKey().indexOf(declaration.getOwner().getCanonicalName() + "#static:") == 0,
 				"enum constructor declaration identity is not canonical");
 		}
+		// Upstream Haxe 4.3.7 resolves same-module bare enum constructors in source order
+		// (later enum declaration shadows earlier ones, unit/issues/Issue2623), while an
+		// unimported cross-module bare constructor remains unresolved without traversal guesses.
 		final ambiguous = ambiguousProgram();
-		final ambiguousCall = variableInitializer(ambiguous, "ambiguous");
-		assertTrue(ambiguousCall.getTag() == TypedExprTag.Call && ambiguousCall.getDeclaration() == null,
-			"duplicate bare enum constructors must not select an owner by traversal order");
+		final shadowedCall = variableInitializer(ambiguous, "ambiguous");
+		assertTrue(shadowedCall.getTag() == TypedExprTag.Call
+			&& shadowedCall.getDeclaration() != null
+			&& shadowedCall.getDeclaration().getIsEnumConstructor()
+			&& shadowedCall.getDeclaration().getOwner().getCanonicalName() == "demo.Ambiguous.Second",
+			"same-module bare enum constructor must resolve to the later shadowing enum (demo.Ambiguous.Second)");
+		final firstMod = new ResolvedModule("demo.First", "demo/First.hx",
+			ParserStage.parse("package demo;\nenum First { Same(value:Int); }\n", "demo/First.hx"));
+		final secondMod = new ResolvedModule("demo.Second", "demo/Second.hx",
+			ParserStage.parse("package demo;\nenum Second { Same(value:Int); }\n", "demo/Second.hx"));
+		final callerMod = new ResolvedModule("demo.Caller", "demo/Caller.hx",
+			ParserStage.parse("package demo;\nclass Caller { static function probe() { var unresolved = Same(1); } }\n", "demo/Caller.hx"));
+		final crossIndex = TyperIndex.build([firstMod, secondMod, callerMod]);
+		final crossProgram = MacroStage.expandProgram([TyperStage.typeResolvedModule(callerMod, crossIndex)], []);
+		final unresolvedCall = variableInitializer(crossProgram, "unresolved");
+		assertTrue(unresolvedCall.getTag() == TypedExprTag.Call && unresolvedCall.getDeclaration() == null,
+			"unimported cross-module bare enum constructors must not select an owner by traversal order");
 		final qualifiedCall = variableInitializer(ambiguous, "qualified");
 		assertTrue(qualifiedCall.getTag() == TypedExprTag.Call
 			&& qualifiedCall.getDeclaration() != null

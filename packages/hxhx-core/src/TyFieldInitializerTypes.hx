@@ -39,6 +39,7 @@ class TyFieldInitializerTypes {
 	final nullInitialized = new haxe.ds.ObjectMap<TyFieldInfo, NullInitializedField>();
 	final openNominal = new haxe.ds.ObjectMap<TyFieldInfo, OpenNominalField>();
 	final refinedOpenNominal = new haxe.ds.ObjectMap<TyFieldInfo, Bool>();
+	final staticsOwners = new haxe.ds.ObjectMap<TyFieldInfo, TyNominalInfo>();
 	final active = new haxe.ds.ObjectMap<TyFieldInfo, Bool>();
 	var revision:Int = 0;
 	var infer:Null<(TyFieldInfo, HxFieldDecl) -> TyType>;
@@ -65,11 +66,13 @@ class TyFieldInitializerTypes {
 		final previous = sources.get(field);
 		sources.set(field, updated);
 		if (previous != updated) {
-			final invalidated = checked.exists(field) || nullInitialized.exists(field) || openNominal.exists(field) || refinedOpenNominal.exists(field);
+			final invalidated = checked.exists(field) || nullInitialized.exists(field) || openNominal.exists(field) || refinedOpenNominal.exists(field)
+				|| staticsOwners.exists(field);
 			checked.remove(field);
 			nullInitialized.remove(field);
 			openNominal.remove(field);
 			refinedOpenNominal.remove(field);
+			staticsOwners.remove(field);
 			if (invalidated)
 				revision++;
 		}
@@ -77,6 +80,25 @@ class TyFieldInitializerTypes {
 
 	public function configure(infer:(TyFieldInfo, HxFieldDecl) -> TyType):Void {
 		this.infer = infer;
+	}
+
+	/** Record the class/enum whose statics an unannotated field holds (`static var e = Dummy`). */
+	public function recordStaticsOwner(field:TyFieldInfo, owner:Null<TyNominalInfo>):Void {
+		if (field == null || !field.getType().isUnknown())
+			return;
+		if (owner == null)
+			staticsOwners.remove(field);
+		else
+			staticsOwners.set(field, owner);
+	}
+
+	/** The class/enum whose statics an unannotated field holds, inferring its initializer lazily if needed. */
+	public function staticsOwnerOf(field:TyFieldInfo):Null<TyNominalInfo> {
+		if (field == null || !field.getType().isUnknown())
+			return null;
+		if (!staticsOwners.exists(field) && !checked.exists(field))
+			result(field);
+		return staticsOwners.get(field);
 	}
 
 	/**

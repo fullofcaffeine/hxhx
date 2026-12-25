@@ -557,12 +557,49 @@ class TyperContext {
 		return Std.isOfType(provider, TyAbstractInfo) && (cast provider : TyAbstractInfo).getEnumDomain() != null ? cast provider : null;
 	}
 
-	public static function expectedEnumOwner(index:TyperIndex, expected:Null<TyType>):Null<TyNominalInfo> {
+	/**
+		Reveal the exact indexed enum type of a written or enclosing expected type,
+		including an abstract whose unique `from` header accepts an enum (`abstract Maybe<T>(Option<T>) from Option<T>`).
+	**/
+	public static function expectedEnumType(index:TyperIndex, expected:Null<TyType>):Null<TyType> {
 		if (index == null || expected == null)
 			return null;
-		final identity = TyAliasExpansion.revealNonNullable(expected).getNominalIdentity();
+		final revealed = TyAliasExpansion.revealNonNullable(expected);
+		final identity = revealed.getNominalIdentity();
 		final provider = identity == null ? null : index.getByFullName(identity.getCanonicalName());
-		return provider != null && provider.getIsEnum() ? provider : null;
+		if (provider == null)
+			return null;
+		if (provider.getIsEnum())
+			return revealed;
+		if (Std.isOfType(provider, TyAbstractInfo)) {
+			final abstractInfo:TyAbstractInfo = cast provider;
+			if (abstractInfo.getEnumDomain() != null)
+				return null;
+			final params = abstractInfo.getTypeParameterIds();
+			final args = revealed.getTypeArguments();
+			if (params.length != args.length)
+				return null;
+			final bindings = TyTypeSubstitution.bind(params, args, abstractInfo.getIdentity().getCanonicalName());
+			var matched:Null<TyType> = null;
+			for (fromType in abstractInfo.getImplicitFromTypes()) {
+				final applied = TyAliasExpansion.revealNonNullable(TyTypeSubstitution.apply(fromType, bindings));
+				final fromId = applied.getNominalIdentity();
+				final fromOwner = fromId == null ? null : index.getByFullName(fromId.getCanonicalName());
+				if (fromOwner == null || !fromOwner.getIsEnum())
+					continue;
+				if (matched != null && matched.getSemanticKey() != applied.getSemanticKey())
+					return null;
+				matched = applied;
+			}
+			return matched;
+		}
+		return null;
+	}
+
+	public static function expectedEnumOwner(index:TyperIndex, expected:Null<TyType>):Null<TyNominalInfo> {
+		final enumType = expectedEnumType(index, expected);
+		final identity = enumType == null ? null : enumType.getNominalIdentity();
+		return identity == null ? null : index.getByFullName(identity.getCanonicalName());
 	}
 
 	/** Select a payload constructor only from the actual expected enum declaration. */
@@ -595,12 +632,11 @@ class TyperContext {
 	}
 
 	/**
-		Resolve one unique enum constructor declared by a type in the current module.
+		Resolve an unqualified enum constructor declared by an enum in the current module.
 
-		Haxe makes same-module enum constructors available as bare calls. The
-		semantic owner is selected here, before target projection. If two enums
-		declare the same constructor name, this bounded lookup returns no result
-		instead of letting traversal order pick one.
+		Haxe 4.3.7 makes same-module enum constructors available bare in source order, with
+		later enum declarations in the module shadowing earlier ones of the same name (including
+		when a later nullary constructor shadows an earlier payload constructor, or vice versa).
 	**/
 	public function moduleEnumConstructorMethod(name:String):Null<TyImportedStaticMethod> {
 		if (index == null || name == null || name.length == 0)
@@ -615,17 +651,21 @@ class TyperContext {
 					if (provider.declarationForSignature(candidate) != null
 						&& provider.declarationForSignature(candidate).getIsEnumConstructor()) candidate
 			];
-			if (eligible.length == 0)
+			if (eligible.length > 0) {
+				selectedProvider = provider;
+				selectedCandidates = eligible;
 				continue;
-			if (selectedProvider != null)
-				return null;
-			selectedProvider = provider;
-			selectedCandidates = eligible;
+			}
+			final nullary = provider.fieldInfo(name);
+			if (nullary != null && nullary.getIsStatic() && nullary.getIsPublic()) {
+				selectedProvider = null;
+				selectedCandidates = [];
+			}
 		}
 		return selectedProvider == null ? null : new TyImportedStaticMethod(selectedProvider, name, selectedCandidates);
 	}
 
-	/** A nullary constructor is an exact enum-valued field, not a string literal. */
+	/** A nullary constructor is an exact enum-valued field, shadowed by later same-module enums. */
 	public function moduleEnumConstructorField(name:String):Null<TyFieldInfo> {
 		if (index == null || name == null || name.length == 0)
 			return null;
@@ -634,11 +674,16 @@ class TyperContext {
 			if (!provider.getIsEnum())
 				continue;
 			final field = provider.fieldInfo(name);
-			if (field == null || !field.getIsStatic() || !field.getIsPublic())
+			if (field != null && field.getIsStatic() && field.getIsPublic()) {
+				selected = field;
 				continue;
-			if (selected != null)
-				return null;
-			selected = field;
+			}
+			final hasPayload = provider.staticMethodCandidates(name)
+				.filter(candidate -> provider.declarationForSignature(candidate) != null
+					&& provider.declarationForSignature(candidate).getIsEnumConstructor())
+				.length > 0;
+			if (hasPayload)
+				selected = null;
 		}
 		return selected;
 	}
@@ -753,48 +798,92 @@ class TyperContext {
 		loaded for enum receivers and follow all explicit using providers.
 	**/
 	/**
-		The static-extension providers that the receiver's own type names with `@:using`,
-		as in Haxe 4.3.7: `@:using(pk.Res.ResTools) enum Res<T>` makes `result.resolve()`
-		call `ResTools.resolve(result)` without a `using` line. Each path resolves in the
-		module that declares the type, and its module loads on demand.
+		The static-extension providers that the receiver's type (or its class/interface ancestors,
+		or the inner type `T` of a `Class<T>` / `Enum<T>` static receiver) names with `@:using`,
+		as in Haxe 4.3.7. Each path resolves in the module that declares the type and loads on demand.
 	**/
 	function typeUsingProviders(receiver:Null<TyType>):Array<TyNominalInfo> {
 		final providers = new Array<TyNominalInfo>();
 		if (index == null || receiver == null)
 			return providers;
-		final identity = TyAliasExpansion.revealNonNullable(receiver).getNominalIdentity();
-		final declared = identity == null ? null : index.getTypeUsing(identity.getCanonicalName());
-		if (declared == null)
-			return providers;
-		var pathOffset = declared.paths.length - 1;
-		while (pathOffset >= 0) {
-			final path = declared.paths[pathOffset];
-			if (loader != null)
-				loader.ensureModuleAvailable(path);
-			final moduleProviders = index.resolveModuleUsingProviders(path);
-			if (moduleProviders.length > 0) {
-				var providerOffset = moduleProviders.length - 1;
-				while (providerOffset >= 0) {
-					providers.push(moduleProviders[providerOffset]);
-					providerOffset--;
-				}
-			} else {
-				if (loader != null)
-					loader.ensureDeclarationAvailable(path, declared.context);
-				final provider = index.resolveNominalProvider(path, declared.context);
-				if (provider != null)
-					providers.push(provider);
+		final queue = new Array<String>();
+		final seenTypes = new haxe.ds.StringMap<Bool>();
+		final seenProviders = new haxe.ds.StringMap<Bool>();
+		function enqueueType(type:Null<TyType>):Void {
+			if (type == null)
+				return;
+			final scheme = type.getClassValueScheme();
+			if (scheme != null) {
+				final schemeName = scheme.getIdentity().getCanonicalName();
+				if (!seenTypes.exists(schemeName))
+					queue.push(schemeName);
 			}
-			pathOffset--;
+			final revealed = TyAliasExpansion.revealNonNullable(type);
+			final identity = revealed.getNominalIdentity();
+			if (identity == null)
+				return;
+			final canonical = identity.getCanonicalName();
+			if ((canonical == "Class" || canonical == "Enum") && revealed.getTypeArguments().length == 1)
+				enqueueType(revealed.getTypeArguments()[0]);
+			if (!seenTypes.exists(canonical))
+				queue.push(canonical);
+		}
+		enqueueType(receiver);
+		var cursor = 0;
+		while (cursor < queue.length) {
+			final canonical = queue[cursor++];
+			if (seenTypes.exists(canonical))
+				continue;
+			seenTypes.set(canonical, true);
+			final declared = index.getTypeUsing(canonical);
+			if (declared != null) {
+				var pathOffset = declared.paths.length - 1;
+				while (pathOffset >= 0) {
+					final path = declared.paths[pathOffset];
+					if (loader != null)
+						loader.ensureModuleAvailable(path);
+					final moduleProviders = index.resolveModuleUsingProviders(path);
+					if (moduleProviders.length > 0) {
+						var providerOffset = moduleProviders.length - 1;
+						while (providerOffset >= 0) {
+							final provider = moduleProviders[providerOffset];
+							if (!seenProviders.exists(provider.getFullName())) {
+								seenProviders.set(provider.getFullName(), true);
+								providers.push(provider);
+							}
+							providerOffset--;
+						}
+					} else {
+						if (loader != null)
+							loader.ensureDeclarationAvailable(path, declared.context);
+						final provider = index.resolveNominalProvider(path, declared.context);
+						if (provider != null && !seenProviders.exists(provider.getFullName())) {
+							seenProviders.set(provider.getFullName(), true);
+							providers.push(provider);
+						}
+					}
+					pathOffset--;
+				}
+			}
+			final nominal = index.getByFullName(canonical);
+			if (nominal != null) {
+				final parent = superclass(nominal);
+				if (parent != null && !seenTypes.exists(parent.getFullName()))
+					queue.push(parent.getFullName());
+				final cls = asClass(nominal);
+				if (cls != null) {
+					for (iface in cls.getInterfaceTypes()) {
+						final ifaceId = TyAliasExpansion.revealNonNullable(iface).getNominalIdentity();
+						if (ifaceId != null && !seenTypes.exists(ifaceId.getCanonicalName()))
+							queue.push(ifaceId.getCanonicalName());
+					}
+				}
+			}
 		}
 		return providers;
 	}
 
-	public function extensionMethods(name:String, ?receiver:TyType):Array<TyExtensionMethod> {
-		final out = new Array<TyExtensionMethod>();
-		if (index == null || name == null || name.length == 0)
-			return out;
-		final current = currentClass();
+	function orderedUsingProviders(receiver:Null<TyType>):Array<TyNominalTypeId> {
 		final orderedProviders = new Array<TyNominalTypeId>();
 		for (directiveOffset in 0...resolvedDirectives.length) {
 			final directive = resolvedDirectives[resolvedDirectives.length - 1 - directiveOffset];
@@ -815,7 +904,15 @@ class TyperContext {
 			if (provider != null && orderedProviders.filter(value -> value.getCanonicalName() == provider.getFullName()).length == 0)
 				orderedProviders.push(provider.getIdentity());
 		}
-		for (usingIdentity in orderedProviders) {
+		return orderedProviders;
+	}
+
+	public function extensionMethods(name:String, ?receiver:TyType):Array<TyExtensionMethod> {
+		final out = new Array<TyExtensionMethod>();
+		if (index == null || name == null || name.length == 0)
+			return out;
+		final current = currentClass();
+		for (usingIdentity in orderedUsingProviders(receiver)) {
 			var declaring = index.getByFullName(usingIdentity.getCanonicalName());
 			final seen = new haxe.ds.StringMap<Bool>();
 			while (declaring != null && !seen.exists(declaring.getFullName())) {
@@ -831,6 +928,50 @@ class TyperContext {
 				if (eligible.length > 0)
 					out.push(new TyExtensionMethod(usingIdentity, declaring, name, eligible));
 				declaring = superclass(declaring);
+			}
+		}
+		return out;
+	}
+
+	/** Static function-valued fields exposed by active `using` / `@:using` providers (e.g. `static final foo = (a:Int) -> ...`). */
+	public function extensionFields(name:String, ?receiver:TyType):Array<{
+		usingProvider:TyNominalTypeId,
+		declaring:TyNominalInfo,
+		isAbstractProvider:Bool,
+		field:TyFieldInfo,
+		callableType:TyType
+	}> {
+		final out = new Array<{
+			usingProvider:TyNominalTypeId,
+			declaring:TyNominalInfo,
+			isAbstractProvider:Bool,
+			field:TyFieldInfo,
+			callableType:TyType
+		}>();
+		if (index == null || name == null || name.length == 0)
+			return out;
+		final current = currentClass();
+		for (usingIdentity in orderedUsingProviders(receiver)) {
+			final declaring = index.getByFullName(usingIdentity.getCanonicalName());
+			if (declaring == null || declaring.getIsEnum())
+				continue;
+			final isAbstract = Std.isOfType(declaring, TyAbstractInfo);
+			final cls = asClass(declaring);
+			if (!isAbstract && (cls == null || cls.getIsInterface()))
+				continue;
+			// Haxe does not inherit static fields on subclasses, so inspect `declaring` directly.
+			final field = declaring.fieldInfo(name);
+			if (field != null && field.getIsStatic() && (field.getIsPublic() || classIsOrExtends(current, declaring))) {
+				final rawType = index.getFieldInitializerTypes().result(field);
+				final callable = TyReceiverMemberLookup.callableTarget(rawType, index);
+				if (callable.isFunction() && callable.getFunctionArguments().length > 0)
+					out.push({
+						usingProvider: usingIdentity,
+						declaring: declaring,
+						isAbstractProvider: isAbstract,
+						field: field,
+						callableType: callable
+					});
 			}
 		}
 		return out;

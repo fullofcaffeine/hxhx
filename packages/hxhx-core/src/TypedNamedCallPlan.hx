@@ -7,6 +7,7 @@ class TypedNamedCallPlan {
 	final sources:Array<HxExpr>;
 	final index:TyperIndex;
 	final extensionProvider:Null<TyNominalTypeId>;
+	final staticClassSources:Null<Array<Bool>>;
 
 	public function new(input:{
 		declaration:TyDeclarationInfo,
@@ -15,7 +16,8 @@ class TypedNamedCallPlan {
 		parameters:Array<TyType>,
 		sources:Array<HxExpr>,
 		index:TyperIndex,
-		extensionProvider:Null<TyNominalTypeId>
+		extensionProvider:Null<TyNominalTypeId>,
+		?staticClassSources:Array<Bool>
 	}) {
 		declaration = input.declaration;
 		signature = input.signature;
@@ -24,6 +26,7 @@ class TypedNamedCallPlan {
 		sources = input.sources.copy();
 		index = input.index;
 		extensionProvider = input.extensionProvider;
+		staticClassSources = input.staticClassSources == null ? null : input.staticClassSources.copy();
 	}
 
 	public function getExpectedArguments():Array<TyType>
@@ -163,7 +166,9 @@ class TypedNamedCallPlan {
 		final callable = TyCallableSignature.fromFunctionValue(TyType.functionSignature(parameters, result));
 		final kinds = TypedExpr.operandKinds(values);
 		final types = TypedExpr.operandTypes(values, kinds);
-		return new TypedNamedCallBinding(declaration, extensionProvider, TyCallbackArgumentContext.publishSelected(callable, sources, types, index, order));
+		return new TypedNamedCallBinding(declaration, extensionProvider,
+			TyCallbackArgumentContext.publishSelected(callable, sources, types, index, order,
+				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]));
 	}
 
 	static function mentionsDynamic(type:TyType):Bool {

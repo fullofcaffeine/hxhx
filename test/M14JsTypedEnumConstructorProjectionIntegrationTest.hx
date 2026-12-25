@@ -208,9 +208,26 @@ class M14JsTypedEnumConstructorProjectionIntegrationTest {
 		assertTrue(exact.declaration == declaration.getIdentity().getCanonicalKey(), "projected marker lost the exact declaration identity");
 		assertTrue(exact.constructor == "AlphaValue" && exact.arguments.length == 2, "projected marker lost its constructor or ordered argument list");
 
-		final ambiguous = variableInitializer(program(ambiguousSource()), "ambiguous");
-		assertTrue(ambiguous.getTag() == TypedExprTag.Call && ambiguous.getDeclaration() == null,
-			"an ambiguous bare constructor must not select an owner by traversal order");
+		// Upstream Haxe 4.3.7 resolves same-module bare enum constructors in source order
+		// (later enum declaration shadows earlier ones, unit/issues/Issue2623), while an
+		// unimported cross-module bare constructor remains unresolved without traversal guesses.
+		final shadowed = variableInitializer(program(ambiguousSource()), "ambiguous");
+		assertTrue(shadowed.getTag() == TypedExprTag.Call
+			&& shadowed.getDeclaration() != null
+			&& shadowed.getDeclaration().getIsEnumConstructor()
+			&& shadowed.getDeclaration().getOwner().getCanonicalName() == "demo.Main.Second",
+			"same-module bare enum constructor must resolve to the later shadowing enum (demo.Main.Second)");
+		final firstMod = new ResolvedModule("demo.First", "demo/First.hx",
+			ParserStage.parse("package demo;\nenum First { Shared(value:Int); }\n", "demo/First.hx"));
+		final secondMod = new ResolvedModule("demo.Second", "demo/Second.hx",
+			ParserStage.parse("package demo;\nenum Second { Shared(value:Int); }\n", "demo/Second.hx"));
+		final callerMod = new ResolvedModule("demo.Caller", "demo/Caller.hx",
+			ParserStage.parse("package demo;\nclass Caller { static function main() { var unresolved = Shared(1); } }\n", "demo/Caller.hx"));
+		final crossIndex = TyperIndex.build([firstMod, secondMod, callerMod]);
+		final crossProgram = MacroStage.expandProgram([TyperStage.typeResolvedModule(callerMod, crossIndex)], []);
+		final unresolved = variableInitializer(crossProgram, "unresolved");
+		assertTrue(unresolved.getTag() == TypedExprTag.Call && unresolved.getDeclaration() == null,
+			"an unimported cross-module bare constructor must not select an owner by traversal order");
 		assertMissingCarrierFailsClosed();
 
 		final tmpRoot = Path.normalize(".tmp/m14_js_typed_enum_constructor_projection_" + Std.string(Date.now().getTime()));
