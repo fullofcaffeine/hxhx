@@ -2471,7 +2471,9 @@ class TyperStage {
 			return 4;
 		if (exp == "Unknown" || act == "Unknown" || exp == "Dynamic" || act == "Dynamic")
 			return 0;
-		if ((exp == "Float" && act == "Int") || (exp == "Int" && act == "Float"))
+		if (exp == "Float" && act == "Int")
+			return 2;
+		if (exp == "Int" && act == "Float")
 			return 1;
 		return -1;
 	}
@@ -2483,7 +2485,7 @@ class TyperStage {
 		turning the backend carrier into the binding key.
 	**/
 	static function overloadArgScore(expected:TyType, actual:TyType, methodTypeParameters:Array<TyTypeParameterId>, semanticIndex:TyperIndex,
-			viewDepth:Int = 0):Int {
+			viewDepth:Int = 0, inTypeArgument:Bool = false):Int {
 		if (expected == null || actual == null)
 			return -1;
 		if (actual.isNoNormalCompletion())
@@ -2492,7 +2494,7 @@ class TyperStage {
 		if (classScheme != null
 			&& expected.unwrapNull().getNominalIdentity() != null
 			&& expected.unwrapNull().getNominalIdentity().getCanonicalName() == "Class")
-			return overloadArgScore(expected, classScheme.preview(), methodTypeParameters, semanticIndex);
+			return overloadArgScore(expected, classScheme.preview(), methodTypeParameters, semanticIndex, viewDepth, inTypeArgument);
 		if (TyMethodGenericBinding.isInferableParameter(expected, methodTypeParameters))
 			return actual.isUnknown() || actual.isDynamic() || actual.isNullLiteral() ? 0 : 1;
 		// An omitted input that is still unknown takes a generic parameter's type from the
@@ -2511,28 +2513,52 @@ class TyperStage {
 		// still requires the target's rule or an explicit nullable parameter.
 		if (actual.isNullLiteral())
 			return TyNullArgument.acceptsLiteral(expected, semanticIndex) ? 0 : -1;
-		if (expected.isNullable() || actual.isNullable())
-			return overloadArgScore(expected.unwrapNull(), actual.unwrapNull(), methodTypeParameters, semanticIndex);
+		final revealedExpected = TyAliasExpansion.reveal(expected);
+		final revealedActual = TyAliasExpansion.reveal(actual);
+		if (revealedExpected.isNullable() || revealedActual.isNullable()) {
+			final expectedInner = revealedExpected.unwrapNull();
+			final actualInner = revealedActual.unwrapNull();
+			final unwrappedScore = overloadArgScore(expectedInner, actualInner, methodTypeParameters, semanticIndex, viewDepth, inTypeArgument);
+			if (unwrappedScore < 0)
+				return -1;
+			// For basic unboxed value types (`Int`, `Float`, `Bool`, non-`Any` `@:coreType`),
+			// `Null<T>` and `T` differ in boxing representation: an exact nullability match (`4`)
+			// outranks a single boxing/unboxing mismatch (`2`, same conversion tier as `Int -> Float`
+			// widening), and a combined nullability + widening step scores `1` (below either single
+			// step, above `Dynamic` `0`). Reference types (`String`, classes) keep identical scores.
+			if (revealedExpected.isNullable() != revealedActual.isNullable()
+				&& isNonNullDynamicUnboxedParam(expectedInner, semanticIndex)) {
+				if (unwrappedScore == 4)
+					return 2;
+				if (unwrappedScore == 2)
+					return 1;
+			}
+			return unwrappedScore;
+		}
 		// A caller's T satisfies Null<T> through the existing nullable relation;
 		// only a different underlying destination needs a bound proof.
 		// An unknown receiver parameter is still awaiting inference, not a bound
 		// the caller must prove before selection can constrain that receiver.
 		if (actual.isTypeParameter() && !expected.isDynamic() && !expected.isUnknown() && semanticIndex != null)
 			return TyCallerConstraintProof.accepts(expected, actual, semanticIndex.getParameterBounds,
-				(target, bound) -> overloadArgScore(target, bound, methodTypeParameters, semanticIndex) >= 0) ? 1 : -1;
+				(target, bound) -> overloadArgScore(target, bound, methodTypeParameters, semanticIndex, viewDepth, inTypeArgument) >= 0) ? 1 : -1;
 		// Executable abstract conversions are weaker than exact or header matches.
 		// Selection owns a private solver; ranking must not mutate caller inference.
-		if (TyAbstractMethodConversion.select(semanticIndex, expected, actual) != null)
+		// Inside invariant container type arguments (`Array<A>` -> `Array<B>`), an executable
+		// `@:from`/`@:to` method cannot run elementwise and must not be admitted.
+		if (!inTypeArgument && TyAbstractMethodConversion.select(semanticIndex, expected, actual) != null)
 			return 1;
 		// A parameter that names this method's own type parameters accepts a value that converts
 		// to it through an abstract cast, as upstream unifies with those parameters still open
 		// (haxe_ocaml-uyvpx). Selection specializes the parameter; the ordinary conversion then emits it.
-		if (viewDepth < 2 && namesMethodParameter(expected, methodTypeParameters)) {
+		// Inside invariant container type arguments (`inTypeArgument`), executable abstract views
+		// cannot run elementwise and must not be admitted.
+		if (!inTypeArgument && viewDepth < 2 && namesMethodParameter(expected, methodTypeParameters)) {
 			for (view in TyAbstractConversionViews.outputs(semanticIndex, actual))
-				if (overloadArgScore(expected, view, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+				if (overloadArgScore(expected, view, methodTypeParameters, semanticIndex, viewDepth + 1, inTypeArgument) >= 0)
 					return 1;
 			for (view in TyAbstractConversionViews.inputs(semanticIndex, expected))
-				if (overloadArgScore(view, actual, methodTypeParameters, semanticIndex, viewDepth + 1) >= 0)
+				if (overloadArgScore(view, actual, methodTypeParameters, semanticIndex, viewDepth + 1, inTypeArgument) >= 0)
 					return 1;
 		}
 		final structural = TyStructuralArgument.compatibility(semanticIndex, expected, actual, methodTypeParameters);
@@ -2561,7 +2587,8 @@ class TyperStage {
 				return -1;
 			var score = 0;
 			for (index in 0...expectedArguments.length) {
-				final argumentScore = overloadArgScore(expectedArguments[index], actualArguments[index], methodTypeParameters, semanticIndex);
+				final argumentScore = overloadArgScore(expectedArguments[index], actualArguments[index], methodTypeParameters, semanticIndex, viewDepth,
+					inTypeArgument);
 				if (argumentScore < 0)
 					return -1;
 				score += argumentScore;
@@ -2576,7 +2603,7 @@ class TyperStage {
 			// the first applicable signature claims the metadata overload group.
 			if (expectedReturn.isDynamic() && actualReturn.isVoid())
 				return -1;
-			final returnScore = overloadArgScore(expectedReturn, actualReturn, methodTypeParameters, semanticIndex);
+			final returnScore = overloadArgScore(expectedReturn, actualReturn, methodTypeParameters, semanticIndex, viewDepth, inTypeArgument);
 			return returnScore < 0 ? -1 : score + returnScore;
 		}
 		final expectedArguments = expected.getTypeArguments();
@@ -2584,14 +2611,18 @@ class TyperStage {
 		if (expectedArguments.length > 0
 			&& expectedArguments.length == actualArguments.length
 			&& TyMethodGenericBinding.sameTypeConstructor(expected, actual)) {
-			var score = 2;
+			var minScore = 4;
 			for (index in 0...expectedArguments.length) {
-				final argumentScore = overloadArgScore(expectedArguments[index], actualArguments[index], methodTypeParameters, semanticIndex);
+				final argumentScore = overloadArgScore(expectedArguments[index], actualArguments[index], methodTypeParameters, semanticIndex, viewDepth, true);
 				if (argumentScore < 0)
 					return -1;
-				score += argumentScore;
+				if (argumentScore < minScore)
+					minScore = argumentScore;
 			}
-			return score;
+			// Keep non-exact same-constructor matches strictly below an exact semantic match (`4`),
+			// while keeping concrete/type-parameter applications (`3`, e.g. `Child<T>`, `Array<NumB>`)
+			// above inherited generic ancestors (`2`) and `Dynamic`-arg containers (`2` -> `1`).
+			return minScore == 0 ? 2 : 3;
 		}
 		// A concrete ancestor application is less specific than an exact match.
 		// Keep generic argument equality here: inheritance must not erase binders.
@@ -2600,9 +2631,9 @@ class TyperStage {
 		if (ancestor != null && ancestor.getSemanticKey() == expected.getSemanticKey())
 			return 3;
 		if (ancestor != null && !TyMethodGenericBinding.sameTypeConstructor(expected, actual)) {
-			final ancestorScore = overloadArgScore(expected, ancestor, methodTypeParameters, semanticIndex);
+			final ancestorScore = overloadArgScore(expected, ancestor, methodTypeParameters, semanticIndex, viewDepth, inTypeArgument);
 			// An exact generic shape outranks a match reached through inheritance.
-			return ancestorScore < 0 ? -1 : ancestorScore > 2 ? 2 : ancestorScore;
+			return ancestorScore < 0 ? -1 : ancestorScore > 2 ? 2 : (ancestorScore > 0 ? ancestorScore - 1 : 0);
 		}
 		final implicitConversion = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
 		if (implicitConversion != null && implicitConversion.isRepresentationPreservingAbstractConversion())
