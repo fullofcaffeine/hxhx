@@ -433,15 +433,18 @@ let rec substituteExpression = fun expression place parameters renamedLocals -> 
 
 let primitiveOperand = fun value index -> (try let target = Obj.magic (TyAbstractPrimitiveOperation.view (Obj.magic index) (Obj.magic (TypedExpr.getType (Obj.magic value) ()))) in (
   ignore (if target == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr value)) else ());
-  let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic target) (Obj.magic (TypedExpr.getType (Obj.magic value) ()))) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-    ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isAbstractTo (Obj.magic conversion) () && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_539 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic value)) in (
-      tempResult := __assign_539;
-      __assign_539
-    ) else let __assign_540 = Obj.magic value in (
-      tempResult := __assign_540;
-      __assign_540
-    ));
-    !tempResult
+  let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic target) (Obj.magic (TypedExpr.getType (Obj.magic value) ()))) in (
+    ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isAbstractTo (Obj.magic conversion) () && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic value)))) else ());
+    let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
+      ignore (if TyAbstractPrimitiveOperation.preservesStorageToView (Obj.magic index) (Obj.magic (TypedExpr.getType (Obj.magic value) ())) (Obj.magic target) then let __assign_539 = Obj.magic (TypedExpr.castValue (Obj.magic value) (TyType.getDisplay (Obj.magic target) () : string) (Obj.magic target) (Obj.magic (TypedExpr.getPosition (Obj.magic value) ())) true) in (
+        tempResult := __assign_539;
+        __assign_539
+      ) else let __assign_540 = Obj.magic value in (
+        tempResult := __assign_540;
+        __assign_540
+      ));
+      !tempResult
+    )
   )
 ) with
   | HxRuntime.Hx_return __ret_541 -> (Obj.obj __ret_541 : TypedExpr.t) : TypedExpr.t)

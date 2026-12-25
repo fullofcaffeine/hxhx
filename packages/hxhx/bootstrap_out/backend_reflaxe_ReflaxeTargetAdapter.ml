@@ -17,7 +17,7 @@ let backend = fun descriptor coreEmitFactory -> let __ctor_arg_0_4 = descriptor 
 
 let registration = fun descriptor coreEmitFactory -> let __anon_6 = HxAnon.create () in (
   ignore (HxAnon.set __anon_6 "descriptor" descriptor);
-  ignore (HxAnon.set __anon_6 "create" (Obj.repr (fun () -> backend descriptor coreEmitFactory)));
+  ignore (HxAnon.set __anon_6 "create" (Obj.repr (fun () -> (Obj.magic (backend descriptor coreEmitFactory) : Backend_IBackend.t))));
   __anon_6
 )
 

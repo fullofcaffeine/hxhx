@@ -119,6 +119,8 @@ let infer = fun input -> (try let tempShortCircuit = ref (false : bool) in (
             ignore (HxAnon.set __anon_39 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
             ignore (HxAnon.set __anon_39 "typeExpression" (Obj.repr (fun value -> let __typed_function_40 = (Obj.obj (HxAnon.get input "typeExpression") : _ -> _ -> _) in let __typed_argument_41 = Obj.magic value in let __typed_argument_42 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (let __callable_raw_43 = Obj.repr __typed_function_40 in if Obj.is_block __callable_raw_43 && (Obj.tag __callable_raw_43 = Obj.closure_tag || Obj.tag __callable_raw_43 = Obj.infix_tag) then __typed_function_40 else invalid_arg "Cannot call null") __typed_argument_41 __typed_argument_42)));
             ignore (HxAnon.set __anon_39 "typeBody" (Obj.repr (!yieldedType)));
+            ignore (HxAnon.set __anon_39 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
+            ignore (HxAnon.set __anon_39 "probeExpression" (Obj.obj (HxAnon.get input "probeExpression")));
             __anon_39
           ))) "bodyType")) in (
             tempResult := __assign_38;

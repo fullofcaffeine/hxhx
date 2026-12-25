@@ -43,51 +43,82 @@ let abstractInfo = fun index hx_type -> (try (
 ) with
   | HxRuntime.Hx_return __ret_7 -> (Obj.obj __ret_7 : TyAbstractInfo.t) : TyAbstractInfo.t)
 
-let primitiveTargets = fun index hx_type -> let info = Obj.magic (abstractInfo (Obj.magic index) (Obj.magic hx_type)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
-  ignore (if info == Obj.magic (HxRuntime.hx_null) then let __assign_8 = Obj.magic (let __arr_9 = HxArray.create () in __arr_9) in (
-    tempResult := __assign_8;
-    __assign_8
-  ) else let __assign_10 = Obj.magic (let __array_receiver_11 = Obj.magic ((Obj.magic info : TyAbstractInfo.t).getImplicitToTypes (Obj.magic info) ()) in let __array_arg_0_12 = fun target -> TyType.isPrimitive (Obj.magic target) () && not (TyType.isVoid (Obj.magic target) ()) in HxArray.filter __array_receiver_11 __array_arg_0_12) in (
-    tempResult := __assign_10;
-    __assign_10
-  ));
-  !tempResult
-)
+let preservesStorageToUInt = fun index hx_type declared -> (try (
+  ignore (if index == Obj.magic (HxRuntime.hx_null) || hx_type == Obj.magic (HxRuntime.hx_null) || TyType.isNullable (Obj.magic hx_type) () || declared == Obj.magic (HxRuntime.hx_null) || TyType.isNullable (Obj.magic declared) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic declared) ()) in (
+    ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_8 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_9 = "UInt" in not (HxString.equals __string_eq_left_8 __string_eq_right_9)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    let plan = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic declared) (Obj.magic hx_type)) in plan != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isAbstractTo (Obj.magic plan) () && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic plan) ()
+  )
+) with
+  | HxRuntime.Hx_return __ret_10 -> (Obj.obj __ret_10 : bool) : bool)
+
+let primitiveTargets = fun index hx_type -> (try let info = Obj.magic (abstractInfo (Obj.magic index) (Obj.magic hx_type)) in (
+  ignore (if info == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __arr_11 = HxArray.create () in __arr_11))) else ());
+  let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic info : TyAbstractInfo.t).getImplicitToTypes (Obj.magic info) ()) in (
+    ignore (while !_g < HxArray.length _g1 do ignore (let target = Obj.magic (let __array_read_receiver_12 = _g1 in let __array_read_index_13 = !_g in HxArray.get (Obj.magic __array_read_receiver_12) __array_read_index_13) in (
+      ignore (let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
+        ignore (_g := __new_15);
+        __new_15
+      ));
+      if TyType.isPrimitive (Obj.magic target) () && not (TyType.isVoid (Obj.magic target) ()) then ignore (let __array_receiver_16 = Obj.magic out in let __array_arg_0_17 = Obj.magic target in HxArray.push __array_receiver_16 __array_arg_0_17) else ignore (if preservesStorageToUInt (Obj.magic index) (Obj.magic hx_type) (Obj.magic target) then ignore (let __array_receiver_18 = Obj.magic out in let __array_arg_0_19 = Obj.magic (TyType.fromHintText ("Int" : string)) in HxArray.push __array_receiver_18 __array_arg_0_19) else ())
+    )) done);
+    out
+  )
+) with
+  | HxRuntime.Hx_return __ret_20 -> (Obj.obj __ret_20 : TyType.t HxArray.t) : TyType.t HxArray.t)
+
+let preservesStorageToView = fun index hx_type target -> (try (
+  ignore (if index == Obj.magic (HxRuntime.hx_null) || hx_type == Obj.magic (HxRuntime.hx_null) || TyType.isNullable (Obj.magic hx_type) () || target == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_21 = TyType.getDisplay (Obj.magic target) () in let __string_eq_right_22 = "Int" in not (HxString.equals __string_eq_left_21 __string_eq_right_22)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+  let info = Obj.magic (abstractInfo (Obj.magic index) (Obj.magic hx_type)) in (
+    ignore (if info == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic info : TyAbstractInfo.t).getImplicitToTypes (Obj.magic info) ()) in (
+      ignore (while !_g < HxArray.length _g1 do ignore (let declared = Obj.magic (let __array_read_receiver_23 = _g1 in let __array_read_index_24 = !_g in HxArray.get (Obj.magic __array_read_receiver_23) __array_read_index_24) in (
+        ignore (let __old_25 = !_g in let __new_26 = HxInt.add __old_25 1 in (
+          ignore (_g := __new_26);
+          __new_26
+        ));
+        if preservesStorageToUInt (Obj.magic index) (Obj.magic hx_type) (Obj.magic declared) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+      )) done);
+      false
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : bool) : bool)
 
 let view = fun index hx_type -> (try let targets = Obj.magic (primitiveTargets (Obj.magic index) (Obj.magic hx_type)) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length targets do ignore (let target = Obj.magic (let __array_read_receiver_13 = targets in let __array_read_index_14 = !_g in HxArray.get (Obj.magic __array_read_receiver_13) __array_read_index_14) in (
-    ignore (let __old_15 = !_g in let __new_16 = HxInt.add __old_15 1 in (
-      ignore (_g := __new_16);
-      __new_16
+  ignore (while !_g < HxArray.length targets do ignore (let target = Obj.magic (let __array_read_receiver_28 = targets in let __array_read_index_29 = !_g in HxArray.get (Obj.magic __array_read_receiver_28) __array_read_index_29) in (
+    ignore (let __old_30 = !_g in let __new_31 = HxInt.add __old_30 1 in (
+      ignore (_g := __new_31);
+      __new_31
     ));
-    if let __string_eq_left_17 = TyType.getDisplay (Obj.magic target) () in let __string_eq_right_18 = "Int" in HxString.equals __string_eq_left_17 __string_eq_right_18 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr target)) else ()
+    if let __string_eq_left_32 = TyType.getDisplay (Obj.magic target) () in let __string_eq_right_33 = "Int" in HxString.equals __string_eq_left_32 __string_eq_right_33 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr target)) else ()
   )) done);
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-    ignore (if HxArray.length targets = 0 then let __assign_19 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_19;
-      __assign_19
-    ) else let __assign_20 = Obj.magic (Obj.magic (let __array_read_receiver_21 = targets in let __array_read_index_22 = 0 in HxArray.get (Obj.magic __array_read_receiver_21) __array_read_index_22)) in (
-      tempResult := __assign_20;
-      __assign_20
+    ignore (if HxArray.length targets = 0 then let __assign_34 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempResult := __assign_34;
+      __assign_34
+    ) else let __assign_35 = Obj.magic (Obj.magic (let __array_read_receiver_36 = targets in let __array_read_index_37 = 0 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37)) in (
+      tempResult := __assign_35;
+      __assign_35
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : TyType.t) : TyType.t)
 
 let kindOf = fun index hx_type -> (try let value = Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ()) in (
   ignore (if TyType.isDynamic (Obj.magic value) () then Stdlib.raise (HxRuntime.Hx_return (Obj.repr DynamicValue)) else ());
   let targets = Obj.magic (primitiveTargets (Obj.magic index) (Obj.magic hx_type)) in (
-    ignore (if HxArray.length targets <> 0 then let names = Obj.magic (let __array_receiver_24 = Obj.magic targets in let __array_arg_0_25 = fun target -> TyType.getDisplay (Obj.magic target) () in HxArray.map __array_receiver_24 __array_arg_0_25) in (
-      ignore (if (let __array_receiver_26 = Obj.magic names in let __array_arg_0_27 = ("Int" : string) in HxArray.indexOf_default __array_receiver_26 __array_arg_0_27) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr IntAbstract)) else ());
-      ignore (if (let __array_receiver_28 = Obj.magic names in let __array_arg_0_29 = ("Float" : string) in HxArray.indexOf_default __array_receiver_28 __array_arg_0_29) < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr OtherAbstract)) else ());
+    ignore (if HxArray.length targets <> 0 then let names = Obj.magic (let __array_receiver_39 = Obj.magic targets in let __array_arg_0_40 = fun target -> TyType.getDisplay (Obj.magic target) () in HxArray.map __array_receiver_39 __array_arg_0_40) in (
+      ignore (if (let __array_receiver_41 = Obj.magic names in let __array_arg_0_42 = ("Int" : string) in HxArray.indexOf_default __array_receiver_41 __array_arg_0_42) >= 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr IntAbstract)) else ());
+      ignore (if (let __array_receiver_43 = Obj.magic names in let __array_arg_0_44 = ("Float" : string) in HxArray.indexOf_default __array_receiver_43 __array_arg_0_44) < 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr OtherAbstract)) else ());
       let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if TyType.isUnknown (Obj.magic (let __obj_30 = abstractInfo (Obj.magic index) (Obj.magic hx_type) in (Obj.magic __obj_30 : TyAbstractInfo.t).getUnderlyingType (Obj.magic __obj_30) ())) () then let __assign_31 = Obj.magic (Obj.repr CoreFloatAbstract) in (
-          tempResult := __assign_31;
-          __assign_31
-        ) else let __assign_32 = Obj.magic (Obj.repr FloatAbstract) in (
-          tempResult := __assign_32;
-          __assign_32
+        ignore (if TyType.isUnknown (Obj.magic (let __obj_45 = abstractInfo (Obj.magic index) (Obj.magic hx_type) in (Obj.magic __obj_45 : TyAbstractInfo.t).getUnderlyingType (Obj.magic __obj_45) ())) () then let __assign_46 = Obj.magic (Obj.repr CoreFloatAbstract) in (
+          tempResult := __assign_46;
+          __assign_46
+        ) else let __assign_47 = Obj.magic (Obj.repr FloatAbstract) in (
+          tempResult := __assign_47;
+          __assign_47
         ));
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (!tempResult))))
       )
@@ -95,66 +126,66 @@ let kindOf = fun index hx_type -> (try let value = Obj.magic (TyType.unwrapNull 
     ignore (if not (TyType.isPrimitive (Obj.magic value) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
     let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
       ignore (let _g = (TyType.getDisplay (Obj.magic value) () : string) in match _g with
-        | "Bool" -> let __assign_34 = Obj.magic (Obj.repr BoolValue) in (
-          tempResult1 := __assign_34;
-          __assign_34
+        | "Bool" -> let __assign_49 = Obj.magic (Obj.repr BoolValue) in (
+          tempResult1 := __assign_49;
+          __assign_49
         )
-        | "Float" -> let __assign_35 = Obj.magic (Obj.repr FloatValue) in (
-          tempResult1 := __assign_35;
-          __assign_35
+        | "Float" -> let __assign_50 = Obj.magic (Obj.repr FloatValue) in (
+          tempResult1 := __assign_50;
+          __assign_50
         )
-        | "Int" -> let __assign_36 = Obj.magic (Obj.repr IntValue) in (
-          tempResult1 := __assign_36;
-          __assign_36
+        | "Int" -> let __assign_51 = Obj.magic (Obj.repr IntValue) in (
+          tempResult1 := __assign_51;
+          __assign_51
         )
-        | "String" -> let __assign_37 = Obj.magic (Obj.repr StringValue) in (
-          tempResult1 := __assign_37;
-          __assign_37
+        | "String" -> let __assign_52 = Obj.magic (Obj.repr StringValue) in (
+          tempResult1 := __assign_52;
+          __assign_52
         )
-        | _ -> let __assign_33 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-          tempResult1 := __assign_33;
-          __assign_33
+        | _ -> let __assign_48 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+          tempResult1 := __assign_48;
+          __assign_48
         ));
       Obj.magic (!tempResult1)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_53 -> (Obj.obj __ret_53 : Obj.t) : Obj.t)
 
 let isAbstractKind = fun kind -> let tempResult = ref (false : bool) in (
   ignore (match kind with
-    | IntAbstract | CoreFloatAbstract | FloatAbstract | OtherAbstract -> let __assign_40 = true in (
-      tempResult := __assign_40;
-      __assign_40
+    | IntAbstract | CoreFloatAbstract | FloatAbstract | OtherAbstract -> let __assign_55 = true in (
+      tempResult := __assign_55;
+      __assign_55
     )
-    | _ -> let __assign_39 = false in (
-      tempResult := __assign_39;
-      __assign_39
+    | _ -> let __assign_54 = false in (
+      tempResult := __assign_54;
+      __assign_54
     ));
   !tempResult
 )
 
-let failure = fun message -> let __anon_41 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_41 "failure" (Obj.repr message));
-  ignore (HxAnon.set __anon_41 "result" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
-  __anon_41
+let failure = fun message -> let __anon_56 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_56 "failure" (Obj.repr message));
+  ignore (HxAnon.set __anon_56 "result" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
+  __anon_56
 )
 
-let success = fun name -> let __anon_42 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_42 "failure" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
-  ignore (HxAnon.set __anon_42 "result" (Obj.repr (TyType.fromHintText (name : string))));
-  __anon_42
+let success = fun name -> let __anon_57 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_57 "failure" (Obj.repr (Obj.magic (HxRuntime.hx_null))));
+  ignore (HxAnon.set __anon_57 "result" (Obj.repr (TyType.fromHintText (name : string))));
+  __anon_57
 )
 
 let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
-  ignore (if isAbstractKind (Obj.magic (let __array_read_receiver_52 = kinds in let __array_read_index_53 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53))))) then let __assign_54 = 0 in (
-    tempNumber := __assign_54;
-    __assign_54
-  ) else let __assign_55 = 1 in (
-    tempNumber := __assign_55;
-    __assign_55
+  ignore (if isAbstractKind (Obj.magic (let __array_read_receiver_67 = kinds in let __array_read_index_68 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68))))) then let __assign_69 = 0 in (
+    tempNumber := __assign_69;
+    __assign_69
+  ) else let __assign_70 = 1 in (
+    tempNumber := __assign_70;
+    __assign_70
   ));
-  let abstractSide = !tempNumber in let otherSide = HxInt.sub 1 abstractSide in let other = Obj.magic (let __array_read_receiver_56 = kinds in let __array_read_index_57 = otherSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57)))) in let tempBool = ref (false : bool) in (
+  let abstractSide = !tempNumber in let otherSide = HxInt.sub 1 abstractSide in let other = Obj.magic (let __array_read_receiver_71 = kinds in let __array_read_index_72 = otherSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72)))) in let tempBool = ref (false : bool) in (
     ignore (if (match other with
       | IntValue -> 0
       | FloatValue -> 1
@@ -164,12 +195,12 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
       | IntAbstract -> 5
       | CoreFloatAbstract -> 6
       | FloatAbstract -> 7
-      | OtherAbstract -> 8) = 3 then let __assign_58 = true in (
-      tempBool := __assign_58;
-      __assign_58
-    ) else let __assign_59 = false in (
-      tempBool := __assign_59;
-      __assign_59
+      | OtherAbstract -> 8) = 3 then let __assign_73 = true in (
+      tempBool := __assign_73;
+      __assign_73
+    ) else let __assign_74 = false in (
+      tempBool := __assign_74;
+      __assign_74
     ));
     ignore (if !tempBool then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (success ("String" : string)))) else ());
     let tempBool1 = ref (false : bool) in (
@@ -182,12 +213,12 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
         | IntAbstract -> 5
         | CoreFloatAbstract -> 6
         | FloatAbstract -> 7
-        | OtherAbstract -> 8) = 2 then let __assign_60 = true in (
-        tempBool1 := __assign_60;
-        __assign_60
-      ) else let __assign_61 = false in (
-        tempBool1 := __assign_61;
-        __assign_61
+        | OtherAbstract -> 8) = 2 then let __assign_75 = true in (
+        tempBool1 := __assign_75;
+        __assign_75
+      ) else let __assign_76 = false in (
+        tempBool1 := __assign_76;
+        __assign_76
       ));
       ignore (if !tempBool1 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (success ("Dynamic" : string)))) else ());
       let tempBool2 = ref (false : bool) in (
@@ -200,15 +231,15 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
           | IntAbstract -> 5
           | CoreFloatAbstract -> 6
           | FloatAbstract -> 7
-          | OtherAbstract -> 8) = 4 then let __assign_62 = true in (
-          tempBool2 := __assign_62;
-          __assign_62
-        ) else let __assign_63 = false in (
-          tempBool2 := __assign_63;
-          __assign_63
+          | OtherAbstract -> 8) = 4 then let __assign_77 = true in (
+          tempBool2 := __assign_77;
+          __assign_77
+        ) else let __assign_78 = false in (
+          tempBool2 := __assign_78;
+          __assign_78
         ));
-        ignore (if !tempBool2 || isAbstractKind (Obj.magic other) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_68 = "Cannot add " in let __string_part_69 = HxString.toStdString (let __array_read_receiver_64 = shown in let __array_read_index_65 = 0 in HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65) in let __string_part_70 = " and " in let __string_part_71 = HxString.toStdString (let __array_read_receiver_66 = shown in let __array_read_index_67 = 1 in HxArray.get (Obj.magic __array_read_receiver_66) __array_read_index_67) in ((__string_part_68 ^ __string_part_69) ^ __string_part_70) ^ __string_part_71 : string)))) else ());
-        let subject = Obj.magic (let __array_read_receiver_72 = kinds in let __array_read_index_73 = abstractSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_72) __array_read_index_73)))) in let tempBool3 = ref (false : bool) in (
+        ignore (if !tempBool2 || isAbstractKind (Obj.magic other) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_83 = "Cannot add " in let __string_part_84 = HxString.toStdString (let __array_read_receiver_79 = shown in let __array_read_index_80 = 0 in HxArray.get (Obj.magic __array_read_receiver_79) __array_read_index_80) in let __string_part_85 = " and " in let __string_part_86 = HxString.toStdString (let __array_read_receiver_81 = shown in let __array_read_index_82 = 1 in HxArray.get (Obj.magic __array_read_receiver_81) __array_read_index_82) in ((__string_part_83 ^ __string_part_84) ^ __string_part_85) ^ __string_part_86 : string)))) else ());
+        let subject = Obj.magic (let __array_read_receiver_87 = kinds in let __array_read_index_88 = abstractSide in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_87) __array_read_index_88)))) in let tempBool3 = ref (false : bool) in (
           ignore (if (match other with
             | IntValue -> 0
             | FloatValue -> 1
@@ -218,12 +249,12 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
             | IntAbstract -> 5
             | CoreFloatAbstract -> 6
             | FloatAbstract -> 7
-            | OtherAbstract -> 8) = 0 then let __assign_74 = true in (
-            tempBool3 := __assign_74;
-            __assign_74
-          ) else let __assign_75 = false in (
-            tempBool3 := __assign_75;
-            __assign_75
+            | OtherAbstract -> 8) = 0 then let __assign_89 = true in (
+            tempBool3 := __assign_89;
+            __assign_89
+          ) else let __assign_90 = false in (
+            tempBool3 := __assign_90;
+            __assign_90
           ));
           ignore (if !tempBool3 then let tempBool4 = ref (false : bool) in (
             ignore (if (match subject with
@@ -235,12 +266,12 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
               | IntAbstract -> 5
               | CoreFloatAbstract -> 6
               | FloatAbstract -> 7
-              | OtherAbstract -> 8) = 6 then let __assign_76 = true in (
-              tempBool4 := __assign_76;
-              __assign_76
-            ) else let __assign_77 = false in (
-              tempBool4 := __assign_77;
-              __assign_77
+              | OtherAbstract -> 8) = 6 then let __assign_91 = true in (
+              tempBool4 := __assign_91;
+              __assign_91
+            ) else let __assign_92 = false in (
+              tempBool4 := __assign_92;
+              __assign_92
             ));
             ignore (if !tempBool4 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (success ("Float" : string)))) else ());
             let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let tempBool5 = ref (false : bool) in (
@@ -253,19 +284,19 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
                 | IntAbstract -> 5
                 | CoreFloatAbstract -> 6
                 | FloatAbstract -> 7
-                | OtherAbstract -> 8) = 5 then let __assign_78 = true in (
-                tempBool5 := __assign_78;
-                __assign_78
-              ) else let __assign_79 = false in (
-                tempBool5 := __assign_79;
-                __assign_79
+                | OtherAbstract -> 8) = 5 then let __assign_93 = true in (
+                tempBool5 := __assign_93;
+                __assign_93
+              ) else let __assign_94 = false in (
+                tempBool5 := __assign_94;
+                __assign_94
               ));
-              ignore (if !tempBool5 then let __assign_80 = Obj.magic (success ("Int" : string)) in (
-                tempResult := __assign_80;
-                __assign_80
-              ) else let __assign_81 = Obj.magic (failure (let __string_part_84 = HxString.toStdString (let __array_read_receiver_82 = shown in let __array_read_index_83 = abstractSide in HxArray.get (Obj.magic __array_read_receiver_82) __array_read_index_83) in let __string_part_85 = " should be Int" in __string_part_84 ^ __string_part_85 : string)) in (
-                tempResult := __assign_81;
-                __assign_81
+              ignore (if !tempBool5 then let __assign_95 = Obj.magic (success ("Int" : string)) in (
+                tempResult := __assign_95;
+                __assign_95
+              ) else let __assign_96 = Obj.magic (failure (let __string_part_99 = HxString.toStdString (let __array_read_receiver_97 = shown in let __array_read_index_98 = abstractSide in HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98) in let __string_part_100 = " should be Int" in __string_part_99 ^ __string_part_100 : string)) in (
+                tempResult := __assign_96;
+                __assign_96
               ));
               Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (!tempResult))))
             )
@@ -280,19 +311,19 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
               | IntAbstract -> 5
               | CoreFloatAbstract -> 6
               | FloatAbstract -> 7
-              | OtherAbstract -> 8) = 8 then let __assign_86 = true in (
-              tempBool6 := __assign_86;
-              __assign_86
-            ) else let __assign_87 = false in (
-              tempBool6 := __assign_87;
-              __assign_87
+              | OtherAbstract -> 8) = 8 then let __assign_101 = true in (
+              tempBool6 := __assign_101;
+              __assign_101
+            ) else let __assign_102 = false in (
+              tempBool6 := __assign_102;
+              __assign_102
             ));
-            ignore (if !tempBool6 then let __assign_88 = Obj.magic (failure (let __string_part_91 = HxString.toStdString (let __array_read_receiver_89 = shown in let __array_read_index_90 = abstractSide in HxArray.get (Obj.magic __array_read_receiver_89) __array_read_index_90) in let __string_part_92 = " should be Float" in __string_part_91 ^ __string_part_92 : string)) in (
-              tempResult1 := __assign_88;
-              __assign_88
-            ) else let __assign_93 = Obj.magic (success ("Float" : string)) in (
-              tempResult1 := __assign_93;
-              __assign_93
+            ignore (if !tempBool6 then let __assign_103 = Obj.magic (failure (let __string_part_106 = HxString.toStdString (let __array_read_receiver_104 = shown in let __array_read_index_105 = abstractSide in HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105) in let __string_part_107 = " should be Float" in __string_part_106 ^ __string_part_107 : string)) in (
+              tempResult1 := __assign_103;
+              __assign_103
+            ) else let __assign_108 = Obj.magic (success ("Float" : string)) in (
+              tempResult1 := __assign_108;
+              __assign_108
             ));
             Obj.magic (!tempResult1)
           )
@@ -301,116 +332,116 @@ let addition = fun kinds shown -> (try let tempNumber = ref (0 : int) in (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_94 -> (Obj.obj __ret_94 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_109 -> (Obj.obj __ret_109 : Obj.t) : Obj.t)
 
-let arithmetic = fun op kinds shown -> (try let floating = ref (let __string_eq_left_95 = op in let __string_eq_right_96 = "/" in HxString.equals __string_eq_left_95 __string_eq_right_96) in (
-  ignore (let _g = Obj.magic (let __array_read_receiver_97 = kinds in let __array_read_index_98 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_97) __array_read_index_98)))) in match _g with
+let arithmetic = fun op kinds shown -> (try let floating = ref (let __string_eq_left_110 = op in let __string_eq_right_111 = "/" in HxString.equals __string_eq_left_110 __string_eq_right_111) in (
+  ignore (let _g = Obj.magic (let __array_read_receiver_112 = kinds in let __array_read_index_113 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_112) __array_read_index_113)))) in match _g with
     | IntValue | IntAbstract -> ignore ()
-    | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_103 = true in (
-      floating := __assign_103;
-      __assign_103
+    | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_118 = true in (
+      floating := __assign_118;
+      __assign_118
     ))
-    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_101 = HxString.toStdString (let __array_read_receiver_99 = shown in let __array_read_index_100 = 0 in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100) in let __string_part_102 = " should be Int" in __string_part_101 ^ __string_part_102 : string)))));
-  ignore (let _g = Obj.magic (let __array_read_receiver_104 = kinds in let __array_read_index_105 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_104) __array_read_index_105)))) in match _g with
+    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_116 = HxString.toStdString (let __array_read_receiver_114 = shown in let __array_read_index_115 = 0 in HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115) in let __string_part_117 = " should be Int" in __string_part_116 ^ __string_part_117 : string)))));
+  ignore (let _g = Obj.magic (let __array_read_receiver_119 = kinds in let __array_read_index_120 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_119) __array_read_index_120)))) in match _g with
     | IntValue | IntAbstract -> ignore ()
-    | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_110 = true in (
-      floating := __assign_110;
-      __assign_110
+    | FloatValue | DynamicValue | CoreFloatAbstract -> ignore (let __assign_125 = true in (
+      floating := __assign_125;
+      __assign_125
     ))
-    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_108 = HxString.toStdString (let __array_read_receiver_106 = shown in let __array_read_index_107 = 1 in HxArray.get (Obj.magic __array_read_receiver_106) __array_read_index_107) in let __string_part_109 = " should be Int" in __string_part_108 ^ __string_part_109 : string)))));
+    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_123 = HxString.toStdString (let __array_read_receiver_121 = shown in let __array_read_index_122 = 1 in HxArray.get (Obj.magic __array_read_receiver_121) __array_read_index_122) in let __string_part_124 = " should be Int" in __string_part_123 ^ __string_part_124 : string)))));
   let tempString = ref (HxString.hx_null_string : string) in (
-    ignore (if !floating then let __assign_111 = "Float" in (
-      tempString := __assign_111;
-      __assign_111
-    ) else let __assign_112 = "Int" in (
-      tempString := __assign_112;
-      __assign_112
+    ignore (if !floating then let __assign_126 = "Float" in (
+      tempString := __assign_126;
+      __assign_126
+    ) else let __assign_127 = "Int" in (
+      tempString := __assign_127;
+      __assign_127
     ));
     success (!tempString : string)
   )
 ) with
-  | HxRuntime.Hx_return __ret_113 -> (Obj.obj __ret_113 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_128 -> (Obj.obj __ret_128 : Obj.t) : Obj.t)
 
 let bitwise = fun kinds shown -> (try (
-  ignore (let _g = Obj.magic (let __array_read_receiver_114 = kinds in let __array_read_index_115 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_114) __array_read_index_115)))) in match _g with
+  ignore (let _g = Obj.magic (let __array_read_receiver_129 = kinds in let __array_read_index_130 = 0 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130)))) in match _g with
     | IntValue | DynamicValue | IntAbstract -> ignore ()
-    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_118 = HxString.toStdString (let __array_read_receiver_116 = shown in let __array_read_index_117 = 0 in HxArray.get (Obj.magic __array_read_receiver_116) __array_read_index_117) in let __string_part_119 = " should be Int" in __string_part_118 ^ __string_part_119 : string)))));
-  ignore (let _g = Obj.magic (let __array_read_receiver_120 = kinds in let __array_read_index_121 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121)))) in match _g with
+    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_133 = HxString.toStdString (let __array_read_receiver_131 = shown in let __array_read_index_132 = 0 in HxArray.get (Obj.magic __array_read_receiver_131) __array_read_index_132) in let __string_part_134 = " should be Int" in __string_part_133 ^ __string_part_134 : string)))));
+  ignore (let _g = Obj.magic (let __array_read_receiver_135 = kinds in let __array_read_index_136 = 1 in Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_135) __array_read_index_136)))) in match _g with
     | IntValue | DynamicValue | IntAbstract -> ignore ()
-    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_124 = HxString.toStdString (let __array_read_receiver_122 = shown in let __array_read_index_123 = 1 in HxArray.get (Obj.magic __array_read_receiver_122) __array_read_index_123) in let __string_part_125 = " should be Int" in __string_part_124 ^ __string_part_125 : string)))));
+    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (failure (let __string_part_139 = HxString.toStdString (let __array_read_receiver_137 = shown in let __array_read_index_138 = 1 in HxArray.get (Obj.magic __array_read_receiver_137) __array_read_index_138) in let __string_part_140 = " should be Int" in __string_part_139 ^ __string_part_140 : string)))));
   success ("Int" : string)
 ) with
-  | HxRuntime.Hx_return __ret_126 -> (Obj.obj __ret_126 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_141 -> (Obj.obj __ret_141 : Obj.t) : Obj.t)
 
 let display = fun hx_type index -> (try let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) ()) in let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
-  ignore (if identity == Obj.magic (HxRuntime.hx_null) || index == Obj.magic (HxRuntime.hx_null) then let __assign_136 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-    tempMaybeTyNominalInfo := __assign_136;
-    __assign_136
-  ) else let __assign_137 = Obj.magic (Obj.magic (let __call_arg_0_138 = Obj.magic index in let __call_arg_1_139 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_138 __call_arg_1_139)) in (
-    tempMaybeTyNominalInfo := __assign_137;
-    __assign_137
+  ignore (if identity == Obj.magic (HxRuntime.hx_null) || index == Obj.magic (HxRuntime.hx_null) then let __assign_151 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeTyNominalInfo := __assign_151;
+    __assign_151
+  ) else let __assign_152 = Obj.magic (Obj.magic (let __call_arg_0_153 = Obj.magic index in let __call_arg_1_154 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_153 __call_arg_1_154)) in (
+    tempMaybeTyNominalInfo := __assign_152;
+    __assign_152
   ));
   let owner = Obj.magic (!tempMaybeTyNominalInfo) in (
     ignore (if owner == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyType.getDisplay (Obj.magic (TyType.unwrapNull (Obj.magic hx_type) ())) ()))) else ());
-    let hx_module = ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () : string) in let dot = let __string_receiver_140 = hx_module in let __string_argument_0_141 = "." in HxString.lastIndexOf __string_receiver_140 __string_argument_0_141 (HxString.length __string_receiver_140) in let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if dot < 0 then let __assign_142 = ("" : string) in (
-        tempString := __assign_142;
-        __assign_142
-      ) else let __assign_143 = (let __string_receiver_144 = hx_module in let __string_argument_0_145 = 0 in let __string_argument_1_146 = HxInt.add dot 1 in HxString.substr __string_receiver_144 __string_argument_0_145 __string_argument_1_146 : string) in (
-        tempString := __assign_143;
-        __assign_143
+    let hx_module = ((Obj.magic owner : TyNominalInfo.t).getModulePath (Obj.magic owner) () : string) in let dot = let __string_receiver_155 = hx_module in let __string_argument_0_156 = "." in HxString.lastIndexOf __string_receiver_155 __string_argument_0_156 (HxString.length __string_receiver_155) in let tempString = ref (HxString.hx_null_string : string) in (
+      ignore (if dot < 0 then let __assign_157 = ("" : string) in (
+        tempString := __assign_157;
+        __assign_157
+      ) else let __assign_158 = (let __string_receiver_159 = hx_module in let __string_argument_0_160 = 0 in let __string_argument_1_161 = HxInt.add dot 1 in HxString.substr __string_receiver_159 __string_argument_0_160 __string_argument_1_161 : string) in (
+        tempString := __assign_158;
+        __assign_158
       ));
-      let __string_part_147 = HxString.toStdString (!tempString) in let __string_part_148 = HxString.toStdString ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ()) in __string_part_147 ^ __string_part_148
+      let __string_part_162 = HxString.toStdString (!tempString) in let __string_part_163 = HxString.toStdString ((Obj.magic owner : TyNominalInfo.t).getShortName (Obj.magic owner) ()) in __string_part_162 ^ __string_part_163
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_149 -> (Obj.obj __ret_149 : string) : string)
+  | HxRuntime.Hx_return __ret_164 -> (Obj.obj __ret_164 : string) : string)
 
 let operation = fun index op left right -> (try (
   ignore (if left == Obj.magic (HxRuntime.hx_null) || right == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let leftKind = kindOf (Obj.magic index) (Obj.magic left) in let rightKind = kindOf (Obj.magic index) (Obj.magic right) in (
     ignore (if leftKind == Obj.magic (HxRuntime.hx_null) || rightKind == Obj.magic (HxRuntime.hx_null) || not (isAbstractKind (Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" leftKind))) && not (isAbstractKind (Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" rightKind))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-    let shown = Obj.magic (let __represented_array_43 = HxArray.create () in let __represented_array_element_0_44 = display (Obj.magic left) (Obj.magic index) in (
-      ignore (HxArray.push __represented_array_43 __represented_array_element_0_44);
-      let __represented_array_element_1_45 = display (Obj.magic right) (Obj.magic index) in (
-        ignore (HxArray.push __represented_array_43 __represented_array_element_1_45);
-        __represented_array_43
+    let shown = Obj.magic (let __represented_array_58 = HxArray.create () in let __represented_array_element_0_59 = display (Obj.magic left) (Obj.magic index) in (
+      ignore (HxArray.push __represented_array_58 __represented_array_element_0_59);
+      let __represented_array_element_1_60 = display (Obj.magic right) (Obj.magic index) in (
+        ignore (HxArray.push __represented_array_58 __represented_array_element_1_60);
+        __represented_array_58
       )
-    )) in let kinds = Obj.magic (let __arr_46 = HxArray.create () in (
-      ignore (HxArray.push __arr_46 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" leftKind));
-      ignore (HxArray.push __arr_46 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" rightKind));
-      __arr_46
+    )) in let kinds = Obj.magic (let __arr_61 = HxArray.create () in (
+      ignore (HxArray.push __arr_61 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" leftKind));
+      ignore (HxArray.push __arr_61 (HxEnum.box_if_needed "_TyAbstractPrimitiveOperation.TyOperandKind" rightKind));
+      __arr_61
     )) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
       ignore (match op with
-        | "%" | "*" | "-" | "/" -> let __assign_48 = Obj.magic (arithmetic (op : string) (Obj.magic kinds) (Obj.magic shown)) in (
-          tempResult := __assign_48;
-          __assign_48
+        | "%" | "*" | "-" | "/" -> let __assign_63 = Obj.magic (arithmetic (op : string) (Obj.magic kinds) (Obj.magic shown)) in (
+          tempResult := __assign_63;
+          __assign_63
         )
-        | "+" -> let __assign_49 = Obj.magic (addition (Obj.magic kinds) (Obj.magic shown)) in (
-          tempResult := __assign_49;
-          __assign_49
+        | "+" -> let __assign_64 = Obj.magic (addition (Obj.magic kinds) (Obj.magic shown)) in (
+          tempResult := __assign_64;
+          __assign_64
         )
-        | "&" | "<<" | ">>" | ">>>" | "^" | "|" -> let __assign_50 = Obj.magic (bitwise (Obj.magic kinds) (Obj.magic shown)) in (
-          tempResult := __assign_50;
-          __assign_50
+        | "&" | "<<" | ">>" | ">>>" | "^" | "|" -> let __assign_65 = Obj.magic (bitwise (Obj.magic kinds) (Obj.magic shown)) in (
+          tempResult := __assign_65;
+          __assign_65
         )
-        | _ -> let __assign_47 = Obj.magic (HxRuntime.hx_null) in (
-          tempResult := __assign_47;
-          __assign_47
+        | _ -> let __assign_62 = Obj.magic (HxRuntime.hx_null) in (
+          tempResult := __assign_62;
+          __assign_62
         ));
       Obj.magic (!tempResult)
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_51 -> (Obj.obj __ret_51 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_66 -> (Obj.obj __ret_66 : Obj.t) : Obj.t)
 
 let unary = fun index operand -> (try let kind = kindOf (Obj.magic index) (Obj.magic operand) in (
   ignore (if kind == Obj.magic (HxRuntime.hx_null) || not (isAbstractKind (Obj.obj (HxEnum.unbox_or_obj "_TyAbstractPrimitiveOperation.TyOperandKind" kind))) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let tempBool = ref (false : bool) in (
-    ignore (if kind == Obj.magic (HxRuntime.hx_null) then let __assign_127 = false in (
-      tempBool := __assign_127;
-      __assign_127
-    ) else if (let __enum_idx_128 = kind in if __enum_idx_128 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_128 with
+    ignore (if kind == Obj.magic (HxRuntime.hx_null) then let __assign_142 = false in (
+      tempBool := __assign_142;
+      __assign_142
+    ) else if (let __enum_idx_143 = kind in if __enum_idx_143 == HxRuntime.hx_null then -1 else match Obj.obj __enum_idx_143 with
       | IntValue -> 0
       | FloatValue -> 1
       | DynamicValue -> 2
@@ -419,21 +450,21 @@ let unary = fun index operand -> (try let kind = kindOf (Obj.magic index) (Obj.m
       | IntAbstract -> 5
       | CoreFloatAbstract -> 6
       | FloatAbstract -> 7
-      | OtherAbstract -> 8) = 5 then let __assign_129 = true in (
-      tempBool := __assign_129;
-      __assign_129
-    ) else let __assign_130 = false in (
-      tempBool := __assign_130;
-      __assign_130
+      | OtherAbstract -> 8) = 5 then let __assign_144 = true in (
+      tempBool := __assign_144;
+      __assign_144
+    ) else let __assign_145 = false in (
+      tempBool := __assign_145;
+      __assign_145
     ));
-    ignore (if !tempBool then let __assign_131 = Obj.magic (success ("Int" : string)) in (
-      tempResult := __assign_131;
-      __assign_131
-    ) else let __assign_132 = Obj.magic (failure (let __string_part_133 = HxString.toStdString (display (Obj.magic operand) (Obj.magic index)) in let __string_part_134 = " should be Int" in __string_part_133 ^ __string_part_134 : string)) in (
-      tempResult := __assign_132;
-      __assign_132
+    ignore (if !tempBool then let __assign_146 = Obj.magic (success ("Int" : string)) in (
+      tempResult := __assign_146;
+      __assign_146
+    ) else let __assign_147 = Obj.magic (failure (let __string_part_148 = HxString.toStdString (display (Obj.magic operand) (Obj.magic index)) in let __string_part_149 = " should be Int" in __string_part_148 ^ __string_part_149 : string)) in (
+      tempResult := __assign_147;
+      __assign_147
     ));
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_135 -> (Obj.obj __ret_135 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_150 -> (Obj.obj __ret_150 : Obj.t) : Obj.t)

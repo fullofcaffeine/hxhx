@@ -62,32 +62,119 @@ let select = fun index operandType op fixity filePath position -> (try (
       let candidates = Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getUnaryOperators (Obj.magic abstractInfo) (Obj.magic op) (Obj.magic fixity)) in (
         ignore (if HxArray.length candidates = 0 && ((let __enum_eq_left_25 = op in let __enum_eq_right_26 = HxUnaryOperator.Negate in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_26)) || (let __enum_eq_left_27 = op in let __enum_eq_right_28 = HxUnaryOperator.BitwiseNot in HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_left_27) == HxEnum.unbox_or_obj "HxUnaryOperator" (Obj.repr __enum_eq_right_28))) && TyAbstractPrimitiveOperation.view (Obj.magic index) (Obj.magic operandType) != Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
         ignore (if HxArray.length candidates = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_33 = (filePath : string) in let __ctor_arg_1_34 = Obj.magic position in let __ctor_arg_2_35 = (let __string_part_29 = "No applicable abstract unary operator " in let __string_part_30 = HxString.toStdString (operatorLabel (Obj.magic op) (Obj.magic fixity)) in let __string_part_31 = " for " in let __string_part_32 = HxString.toStdString (TyType.getDisplay (Obj.magic operandType) ()) in ((__string_part_29 ^ __string_part_30) ^ __string_part_31) ^ __string_part_32 : string) in TyperError.create __ctor_arg_0_33 __ctor_arg_1_34 __ctor_arg_2_35)) ["Dynamic"] else ());
-        let applicable = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-          ignore (while !_g < HxArray.length candidates do ignore (let candidate = Obj.magic (let __array_read_receiver_36 = candidates in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
+        let applicable = Obj.magic (HxArray.create ()) in let ownerParams = Obj.magic ((Obj.magic abstractInfo : TyAbstractInfo.t).getTypeParameterIds (Obj.magic abstractInfo) ()) in let ownerArgs = Obj.magic (TyType.getTypeArguments (Obj.magic operandType) ()) in let _g = ref 0 in (
+          ignore (while !_g < HxArray.length candidates do try ignore (let candidate = Obj.magic (let __array_read_receiver_36 = candidates in let __array_read_index_37 = !_g in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
             ignore (let __old_38 = !_g in let __new_39 = HxInt.add __old_38 1 in (
               ignore (_g := __new_39);
               __new_39
             ));
-            let declaration = Obj.magic (TyAbstractOperatorInfo.getDeclaration (Obj.magic candidate) ()) in (
-              ignore (if HxArray.length ((Obj.magic abstractInfo : TyAbstractInfo.t).getTypeParameters (Obj.magic abstractInfo) ()) > 0 || HxArray.length (TyDeclarationInfo.getTypeParameters (Obj.magic declaration) ()) > 0 || containsTypeParameter (Obj.magic (TyAbstractOperatorInfo.getOperandType (Obj.magic candidate) ())) || containsTypeParameter (Obj.magic (TyAbstractOperatorInfo.getResultType (Obj.magic candidate) ())) then HxType.hx_throw_typed_rtti (Obj.repr (unsupportedGeneric (filePath : string) (Obj.magic position) (Obj.magic operandType) (Obj.magic declaration))) ["Dynamic"] else ());
-              if let __string_eq_left_40 = TyType.getSemanticKey (Obj.magic (TyAbstractOperatorInfo.getOperandType (Obj.magic candidate) ())) () in let __string_eq_right_41 = TyType.getSemanticKey (Obj.magic operandType) () in HxString.equals __string_eq_left_40 __string_eq_right_41 then ignore (let __array_receiver_42 = Obj.magic applicable in let __array_arg_0_43 = Obj.magic candidate in HxArray.push __array_receiver_42 __array_arg_0_43) else ()
+            let declaration = Obj.magic (TyAbstractOperatorInfo.getDeclaration (Obj.magic candidate) ()) in let bindings = Obj.magic (HxMap.create_string ()) in (
+              ignore (if not (TyDeclarationInfo.getIsStatic (Obj.magic declaration) ()) && HxArray.length ownerParams > 0 then ignore ((
+                ignore (if HxArray.length ownerParams <> HxArray.length ownerArgs then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                let _g2 = ref 0 in let _g1 = HxArray.length ownerParams in while !_g2 < _g1 do ignore (let i = let __old_40 = !_g2 in let __new_41 = HxInt.add __old_40 1 in (
+                  ignore (_g2 := __new_41);
+                  __old_40
+                ) in let key = (TyTypeParameterId.getCanonicalKey (Obj.magic (let __array_read_receiver_42 = ownerParams in let __array_read_index_43 = i in HxArray.get (Obj.magic __array_read_receiver_42) __array_read_index_43)) () : string) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic (let __array_read_receiver_44 = ownerArgs in let __array_read_index_45 = i in HxArray.get (Obj.magic __array_read_receiver_44) __array_read_index_45))) done
+              )) else ());
+              let methodParams = Obj.magic (TyDeclarationInfo.getTypeParameterIds (Obj.magic declaration) ()) in (
+                ignore (if HxArray.length methodParams > 0 then ignore ((
+                  ignore (if not (TyAbstractBinaryBinding.bindParameters (Obj.magic (TyAbstractOperatorInfo.getOperandType (Obj.magic candidate) ())) (Obj.magic operandType) (Obj.magic methodParams) (Obj.magic bindings) (Obj.magic (HxRuntime.hx_null))) then Stdlib.raise (HxRuntime.Hx_continue) else ());
+                  let boundsOk = ref true in let constraints = Obj.magic (TyDeclarationInfo.getResolvedTypeParameterConstraints (Obj.magic declaration) ()) in let _g2 = ref 0 in (
+                    ignore (try while !_g2 < HxArray.length methodParams do ignore (let parameter = Obj.magic (let __array_read_receiver_46 = methodParams in let __array_read_index_47 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) in (
+                      ignore (let __old_48 = !_g2 in let __new_49 = HxInt.add __old_48 1 in (
+                        ignore (_g2 := __new_49);
+                        __new_49
+                      ));
+                      let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in (
+                        ignore (if not (HxMap.exists_string (Obj.magic bindings) (key : string)) then ignore ((
+                          ignore (let __assign_50 = false in (
+                            boundsOk := __assign_50;
+                            __assign_50
+                          ));
+                          Stdlib.raise (HxRuntime.Hx_break)
+                        )) else ());
+                        let boundArg = Obj.magic (HxMap.get_string (Obj.magic bindings) (key : string)) in let tempMaybeArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in (
+                          ignore (if HxMap.exists_string (Obj.magic constraints) (key : string) then let __assign_51 = Obj.magic (Obj.magic (HxMap.get_string (Obj.magic constraints) (key : string))) in (
+                            tempMaybeArray := __assign_51;
+                            __assign_51
+                          ) else let __assign_52 = Obj.magic (Obj.magic (let __arr_53 = HxArray.create () in __arr_53)) in (
+                            tempMaybeArray := __assign_52;
+                            __assign_52
+                          ));
+                          let bounds = Obj.magic (!tempMaybeArray) in let _g3 = ref 0 in (
+                            ignore (try while !_g3 < HxArray.length bounds do ignore (let bound = Obj.magic (let __array_read_receiver_54 = bounds in let __array_read_index_55 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_54) __array_read_index_55) in (
+                              ignore (let __old_56 = !_g3 in let __new_57 = HxInt.add __old_56 1 in (
+                                ignore (_g3 := __new_57);
+                                __new_57
+                              ));
+                              let resolvedBound = Obj.magic (TyTypeSubstitution.apply (Obj.magic bound) (Obj.magic bindings)) in if not (TyAbstractBinaryBinding.satisfiesConstraint (Obj.magic index) (Obj.magic resolvedBound) (Obj.magic boundArg)) then ignore ((
+                                ignore (let __assign_58 = false in (
+                                  boundsOk := __assign_58;
+                                  __assign_58
+                                ));
+                                Stdlib.raise (HxRuntime.Hx_break)
+                              )) else ()
+                            )) done with
+                              | HxRuntime.Hx_break -> ());
+                            if not (!boundsOk) then Stdlib.raise (HxRuntime.Hx_break) else ()
+                          )
+                        )
+                      )
+                    )) done with
+                      | HxRuntime.Hx_break -> ());
+                    if not (!boundsOk) then Stdlib.raise (HxRuntime.Hx_continue) else ()
+                  )
+                )) else ());
+                let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                  ignore (if TyType.hasUnknownComponent (Obj.magic (TyAbstractOperatorInfo.getResultType (Obj.magic candidate) ())) () then let __assign_59 = Obj.magic (TyFunSig.getReturnType (Obj.magic (let __call_arg_0_60 = Obj.magic (TyperIndex.getMethodBodyResults (Obj.magic index) ()) in let __call_arg_1_61 = Obj.magic declaration in TyMethodBodyResults.signature __call_arg_0_60 __call_arg_1_61)) ()) in (
+                    tempTyType := __assign_59;
+                    __assign_59
+                  ) else let __assign_62 = Obj.magic (TyAbstractOperatorInfo.getResultType (Obj.magic candidate) ()) in (
+                    tempTyType := __assign_62;
+                    __assign_62
+                  ));
+                  let rawResult = Obj.magic (!tempTyType) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                    ignore (if let __iterator_receiver_63 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic bindings))) in HxIterator.hasNext __iterator_receiver_63 then let __assign_64 = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyAbstractOperatorInfo.getOperandType (Obj.magic candidate) ())) (Obj.magic bindings)) in (
+                      tempTyType1 := __assign_64;
+                      __assign_64
+                    ) else let __assign_65 = Obj.magic (TyAbstractOperatorInfo.getOperandType (Obj.magic candidate) ()) in (
+                      tempTyType1 := __assign_65;
+                      __assign_65
+                    ));
+                    let substitutedOperand = Obj.magic (!tempTyType1) in let tempTyType2 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                      ignore (if let __iterator_receiver_66 = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic bindings))) in HxIterator.hasNext __iterator_receiver_66 then let __assign_67 = Obj.magic (TyTypeSubstitution.apply (Obj.magic rawResult) (Obj.magic bindings)) in (
+                        tempTyType2 := __assign_67;
+                        __assign_67
+                      ) else let __assign_68 = Obj.magic rawResult in (
+                        tempTyType2 := __assign_68;
+                        __assign_68
+                      ));
+                      let substitutedResult = Obj.magic (!tempTyType2) in (
+                        ignore (if containsTypeParameter (Obj.magic substitutedOperand) || containsTypeParameter (Obj.magic substitutedResult) then HxType.hx_throw_typed_rtti (Obj.repr (unsupportedGeneric (filePath : string) (Obj.magic position) (Obj.magic operandType) (Obj.magic declaration))) ["Dynamic"] else ());
+                        if let __string_eq_left_69 = TyType.getSemanticKey (Obj.magic substitutedOperand) () in let __string_eq_right_70 = TyType.getSemanticKey (Obj.magic operandType) () in HxString.equals __string_eq_left_69 __string_eq_right_70 then ignore (let __array_receiver_71 = Obj.magic applicable in let __array_arg_0_72 = Obj.magic (let __ctor_arg_0_73 = Obj.magic (TyAbstractOperatorInfo.getOperator (Obj.magic candidate) ()) in let __ctor_arg_1_74 = Obj.magic (TyAbstractOperatorInfo.getFixity (Obj.magic candidate) ()) in let __ctor_arg_2_75 = Obj.magic declaration in let __ctor_arg_3_76 = Obj.magic substitutedOperand in let __ctor_arg_4_77 = Obj.magic substitutedResult in TyAbstractOperatorInfo.create __ctor_arg_0_73 __ctor_arg_1_74 __ctor_arg_2_75 __ctor_arg_3_76 __ctor_arg_4_77) in HxArray.push __array_receiver_71 __array_arg_0_72) else ()
+                      )
+                    )
+                  )
+                )
+              )
             )
-          )) done);
-          ignore (if HxArray.length applicable = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_48 = (filePath : string) in let __ctor_arg_1_49 = Obj.magic position in let __ctor_arg_2_50 = (let __string_part_44 = "No applicable abstract unary operator " in let __string_part_45 = HxString.toStdString (operatorLabel (Obj.magic op) (Obj.magic fixity)) in let __string_part_46 = " for " in let __string_part_47 = HxString.toStdString (TyType.getDisplay (Obj.magic operandType) ()) in ((__string_part_44 ^ __string_part_45) ^ __string_part_46) ^ __string_part_47 : string) in TyperError.create __ctor_arg_0_48 __ctor_arg_1_49 __ctor_arg_2_50)) ["Dynamic"] else ());
-          ignore (if HxArray.length applicable > 1 then let _g = Obj.magic (let __represented_array_51 = HxArray.create () in __represented_array_51) in let _g1 = ref 0 in (
-            ignore (while !_g1 < HxArray.length applicable do ignore (let candidate = Obj.magic (let __array_read_receiver_52 = applicable in let __array_read_index_53 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_52) __array_read_index_53) in (
-              ignore (let __old_54 = !_g1 in let __new_55 = HxInt.add __old_54 1 in (
-                ignore (_g1 := __new_55);
-                __new_55
+          )) with
+            | HxRuntime.Hx_continue -> () done);
+          ignore (if HxArray.length applicable = 0 then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_82 = (filePath : string) in let __ctor_arg_1_83 = Obj.magic position in let __ctor_arg_2_84 = (let __string_part_78 = "No applicable abstract unary operator " in let __string_part_79 = HxString.toStdString (operatorLabel (Obj.magic op) (Obj.magic fixity)) in let __string_part_80 = " for " in let __string_part_81 = HxString.toStdString (TyType.getDisplay (Obj.magic operandType) ()) in ((__string_part_78 ^ __string_part_79) ^ __string_part_80) ^ __string_part_81 : string) in TyperError.create __ctor_arg_0_82 __ctor_arg_1_83 __ctor_arg_2_84)) ["Dynamic"] else ());
+          ignore (if HxArray.length applicable > 1 then let _g = Obj.magic (let __represented_array_85 = HxArray.create () in __represented_array_85) in let _g1 = ref 0 in (
+            ignore (while !_g1 < HxArray.length applicable do ignore (let candidate = Obj.magic (let __array_read_receiver_86 = applicable in let __array_read_index_87 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87) in (
+              ignore (let __old_88 = !_g1 in let __new_89 = HxInt.add __old_88 1 in (
+                ignore (_g1 := __new_89);
+                __new_89
               ));
-              let __array_receiver_56 = Obj.magic _g in let __array_arg_0_57 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (TyAbstractOperatorInfo.getDeclaration (Obj.magic candidate) ())) ())) () : string) in HxArray.push __array_receiver_56 __array_arg_0_57
+              let __array_receiver_90 = Obj.magic _g in let __array_arg_0_91 = (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic (TyAbstractOperatorInfo.getDeclaration (Obj.magic candidate) ())) ())) () : string) in HxArray.push __array_receiver_90 __array_arg_0_91
             )) done);
-            let tempArray = Obj.magic _g in let identities = Obj.magic tempArray in HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_64 = (filePath : string) in let __ctor_arg_1_65 = Obj.magic position in let __ctor_arg_2_66 = (let __string_part_58 = "Ambiguous abstract unary operator " in let __string_part_59 = HxString.toStdString (operatorLabel (Obj.magic op) (Obj.magic fixity)) in let __string_part_60 = " for " in let __string_part_61 = HxString.toStdString (TyType.getDisplay (Obj.magic operandType) ()) in let __string_part_62 = "; candidates: " in let __string_part_63 = HxString.toStdString (HxArray.join identities ", " (HxString.toStdString)) in ((((__string_part_58 ^ __string_part_59) ^ __string_part_60) ^ __string_part_61) ^ __string_part_62) ^ __string_part_63 : string) in TyperError.create __ctor_arg_0_64 __ctor_arg_1_65 __ctor_arg_2_66)) ["Dynamic"]
+            let tempArray = Obj.magic _g in let identities = Obj.magic tempArray in HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_98 = (filePath : string) in let __ctor_arg_1_99 = Obj.magic position in let __ctor_arg_2_100 = (let __string_part_92 = "Ambiguous abstract unary operator " in let __string_part_93 = HxString.toStdString (operatorLabel (Obj.magic op) (Obj.magic fixity)) in let __string_part_94 = " for " in let __string_part_95 = HxString.toStdString (TyType.getDisplay (Obj.magic operandType) ()) in let __string_part_96 = "; candidates: " in let __string_part_97 = HxString.toStdString (HxArray.join identities ", " (HxString.toStdString)) in ((((__string_part_92 ^ __string_part_93) ^ __string_part_94) ^ __string_part_95) ^ __string_part_96) ^ __string_part_97 : string) in TyperError.create __ctor_arg_0_98 __ctor_arg_1_99 __ctor_arg_2_100)) ["Dynamic"]
           ) else ());
-          let __array_read_receiver_67 = applicable in let __array_read_index_68 = 0 in HxArray.get (Obj.magic __array_read_receiver_67) __array_read_index_68
+          let __array_read_receiver_101 = applicable in let __array_read_index_102 = 0 in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_69 -> (Obj.obj __ret_69 : TyAbstractOperatorInfo.t) : TyAbstractOperatorInfo.t)
+  | HxRuntime.Hx_return __ret_103 -> (Obj.obj __ret_103 : TyAbstractOperatorInfo.t) : TyAbstractOperatorInfo.t)

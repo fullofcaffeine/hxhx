@@ -192,8 +192,8 @@ let select = fun input -> let query = Obj.magic (Obj.obj (HxAnon.get input "quer
     | TyIndexedUpdateSelection.Unary (_p0, _p1) -> ignore ((
       ignore _p0;
       ignore _p1;
-      let integer = TyNullableIntegerResult.isInteger (Obj.magic (!left)) in (
-        ignore (if not (integer) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) ()) then ignore (let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+      let integer = TyNullableIntegerResult.isInteger (Obj.magic (!left)) in let dynamicOperand = TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in (
+        ignore (if not (integer) && not (dynamicOperand) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) ()) then ignore (let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
           ignore (if nullableOperand == Obj.magic (HxRuntime.hx_null) then let __assign_61 = Obj.magic (!left) in (
             tempTyType := __assign_61;
             __assign_61
@@ -232,245 +232,256 @@ let select = fun input -> let query = Obj.magic (Obj.obj (HxAnon.get input "quer
           ignore (if integer then let __assign_75 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
             tempRight := __assign_75;
             __assign_75
-          ) else let __assign_76 = Obj.magic (!left) in (
+          ) else if dynamicOperand then let __assign_76 = Obj.magic (TyType.fromHintText ("Float" : string)) in (
             tempRight := __assign_76;
             __assign_76
-          ));
-          let __assign_77 = Obj.magic (!tempRight) in (
-            result := __assign_77;
+          ) else let __assign_77 = Obj.magic (!left) in (
+            tempRight := __assign_77;
             __assign_77
+          ));
+          let __assign_78 = Obj.magic (!tempRight) in (
+            result := __assign_78;
+            __assign_78
           )
         )
       )
     ))
-    | TyIndexedUpdateSelection.Compound _p0 -> ignore (let _g2 = (_p0 : string) in let compound = (_g2 : string) in let op = (let __call_arg_0_78 = compound in HxBinaryOperatorTools.baseOperator __call_arg_0_78 : string) in (
-      ignore (if let __string_eq_left_79 = op in let __string_eq_right_80 = "+" in HxString.equals __string_eq_left_79 __string_eq_right_80 then ignore (let operands = TyAdditionOperandInference.constrain (let __anon_81 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_81 "left" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
-        ignore (HxAnon.set __anon_81 "right" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
-        ignore (HxAnon.set __anon_81 "leftType" (Obj.repr (!left)));
-        ignore (HxAnon.set __anon_81 "rightType" (Obj.repr (!right)));
-        ignore (HxAnon.set __anon_81 "scope" (Obj.repr scope));
-        ignore (HxAnon.set __anon_81 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
-        ignore (HxAnon.set __anon_81 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
-        ignore (HxAnon.set __anon_81 "position" (Obj.repr (Obj.obj (HxAnon.get input "position"))));
-        __anon_81
+    | TyIndexedUpdateSelection.Compound _p0 -> ignore (let _g2 = (_p0 : string) in let compound = (_g2 : string) in let op = (let __call_arg_0_79 = compound in HxBinaryOperatorTools.baseOperator __call_arg_0_79 : string) in (
+      ignore (if let __string_eq_left_80 = op in let __string_eq_right_81 = "+" in HxString.equals __string_eq_left_80 __string_eq_right_81 then ignore (let operands = TyAdditionOperandInference.constrain (let __anon_82 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_82 "left" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
+        ignore (HxAnon.set __anon_82 "right" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
+        ignore (HxAnon.set __anon_82 "leftType" (Obj.repr (!left)));
+        ignore (HxAnon.set __anon_82 "rightType" (Obj.repr (!right)));
+        ignore (HxAnon.set __anon_82 "scope" (Obj.repr scope));
+        ignore (HxAnon.set __anon_82 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
+        ignore (HxAnon.set __anon_82 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
+        ignore (HxAnon.set __anon_82 "position" (Obj.repr (Obj.obj (HxAnon.get input "position"))));
+        __anon_82
       )) in (
-        ignore (let __assign_82 = Obj.magic (Obj.obj (HxAnon.get operands "left")) in (
-          left := __assign_82;
-          __assign_82
-        ));
-        let __assign_83 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get operands "right"))) in (
-          right := __assign_83;
+        ignore (let __assign_83 = Obj.magic (Obj.obj (HxAnon.get operands "left")) in (
+          left := __assign_83;
           __assign_83
+        ));
+        let __assign_84 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get operands "right"))) in (
+          right := __assign_84;
+          __assign_84
         )
       )) else ());
       ignore (if nullableOperand != Obj.magic (HxRuntime.hx_null) then ignore (TyIndexedNullableAbstractOperand.validate (Obj.magic nullableOperand) (Obj.magic scope) (Obj.magic (HxRuntime.hx_null))) else ());
-      ignore (let __assign_84 = Obj.magic (Obj.magic (TyAbstractBinaryBinding.selectIndexed (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (!left)) (Obj.magic (!right)) (compound : string) (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) (Obj.magic nullableOperand))) in (
-        bound := __assign_84;
-        __assign_84
+      ignore (let __assign_85 = Obj.magic (Obj.magic (TyAbstractBinaryBinding.selectIndexed (Obj.magic (Obj.obj (HxAnon.get input "index"))) (Obj.magic (!left)) (Obj.magic (!right)) (compound : string) (Obj.obj (HxAnon.get input "filePath") : string) (Obj.magic (Obj.obj (HxAnon.get input "position"))) (Obj.magic nullableOperand))) in (
+        bound := __assign_85;
+        __assign_85
       ));
-      if !bound != Obj.magic (HxRuntime.hx_null) then ignore (let info = Obj.magic (TyBoundAbstractBinaryOperator.getOperatorInfo (Obj.magic (!bound)) ()) in let declaration = Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic info) ()) in let sourceLeft = let __anon_85 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_85 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
-        ignore (HxAnon.set __anon_85 "type" (Obj.repr (!left)));
-        ignore (HxAnon.set __anon_85 "argument" (Obj.repr (TyBoundAbstractBinaryOperator.getSourceLeftArgument (Obj.magic (!bound)) ())));
-        __anon_85
-      ) in let sourceRight = let __anon_86 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_86 "source" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
-        ignore (HxAnon.set __anon_86 "type" (Obj.repr (!right)));
-        ignore (HxAnon.set __anon_86 "argument" (Obj.repr (TyBoundAbstractBinaryOperator.getSourceRightArgument (Obj.magic (!bound)) ())));
+      if !bound != Obj.magic (HxRuntime.hx_null) then ignore (let info = Obj.magic (TyBoundAbstractBinaryOperator.getOperatorInfo (Obj.magic (!bound)) ()) in let declaration = Obj.magic (TyAbstractBinaryOperatorInfo.getDeclaration (Obj.magic info) ()) in let sourceLeft = let __anon_86 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_86 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
+        ignore (HxAnon.set __anon_86 "type" (Obj.repr (!left)));
+        ignore (HxAnon.set __anon_86 "argument" (Obj.repr (TyBoundAbstractBinaryOperator.getSourceLeftArgument (Obj.magic (!bound)) ())));
         __anon_86
+      ) in let sourceRight = let __anon_87 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_87 "source" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
+        ignore (HxAnon.set __anon_87 "type" (Obj.repr (!right)));
+        ignore (HxAnon.set __anon_87 "argument" (Obj.repr (TyBoundAbstractBinaryOperator.getSourceRightArgument (Obj.magic (!bound)) ())));
+        __anon_87
       ) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-        ignore (if TyBoundAbstractBinaryOperator.getReverseArguments (Obj.magic (!bound)) () then let __assign_87 = Obj.magic (let __arr_88 = HxArray.create () in (
-          ignore (HxArray.push __arr_88 sourceRight);
-          ignore (HxArray.push __arr_88 sourceLeft);
-          __arr_88
+        ignore (if TyBoundAbstractBinaryOperator.getReverseArguments (Obj.magic (!bound)) () then let __assign_88 = Obj.magic (let __arr_89 = HxArray.create () in (
+          ignore (HxArray.push __arr_89 sourceRight);
+          ignore (HxArray.push __arr_89 sourceLeft);
+          __arr_89
         )) in (
-          tempArray := __assign_87;
-          __assign_87
-        ) else let __assign_89 = Obj.magic (let __arr_90 = HxArray.create () in (
-          ignore (HxArray.push __arr_90 sourceLeft);
-          ignore (HxArray.push __arr_90 sourceRight);
-          __arr_90
+          tempArray := __assign_88;
+          __assign_88
+        ) else let __assign_90 = Obj.magic (let __arr_91 = HxArray.create () in (
+          ignore (HxArray.push __arr_91 sourceLeft);
+          ignore (HxArray.push __arr_91 sourceRight);
+          __arr_91
         )) in (
-          tempArray := __assign_89;
-          __assign_89
+          tempArray := __assign_90;
+          __assign_90
         ));
         let oriented = Obj.magic (!tempArray) in (
-          ignore (validateInputs (let __anon_91 = HxAnon.create () in (
-            ignore (HxAnon.set __anon_91 "query" (Obj.repr query));
-            ignore (HxAnon.set __anon_91 "binding" (Obj.repr (!bound)));
-            ignore (HxAnon.set __anon_91 "sources" (Obj.repr (let __array_receiver_92 = Obj.magic oriented in let __array_arg_0_93 = fun entry -> Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in HxArray.map __array_receiver_92 (fun __arr_map_x_94 -> let __arr_map_arg_95 = __arr_map_x_94 in let __arr_map_res_96 = __array_arg_0_93 __arr_map_arg_95 in Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr __arr_map_res_96))))));
-            ignore (HxAnon.set __anon_91 "types" (Obj.repr (let __array_receiver_97 = Obj.magic oriented in let __array_arg_0_98 = fun entry -> Obj.obj (HxAnon.get entry "type") in HxArray.map __array_receiver_97 __array_arg_0_98)));
-            ignore (HxAnon.set __anon_91 "plans" (Obj.repr (let __array_receiver_99 = Obj.magic oriented in let __array_arg_0_100 = fun entry -> Obj.obj (HxAnon.get entry "argument") in HxArray.map __array_receiver_99 __array_arg_0_100)));
-            __anon_91
+          ignore (validateInputs (let __anon_92 = HxAnon.create () in (
+            ignore (HxAnon.set __anon_92 "query" (Obj.repr query));
+            ignore (HxAnon.set __anon_92 "binding" (Obj.repr (!bound)));
+            ignore (HxAnon.set __anon_92 "sources" (Obj.repr (let __array_receiver_93 = Obj.magic oriented in let __array_arg_0_94 = fun entry -> Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in HxArray.map __array_receiver_93 (fun __arr_map_x_95 -> let __arr_map_arg_96 = __arr_map_x_95 in let __arr_map_res_97 = __array_arg_0_94 __arr_map_arg_96 in Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr __arr_map_res_97))))));
+            ignore (HxAnon.set __anon_92 "types" (Obj.repr (let __array_receiver_98 = Obj.magic oriented in let __array_arg_0_99 = fun entry -> Obj.obj (HxAnon.get entry "type") in HxArray.map __array_receiver_98 __array_arg_0_99)));
+            ignore (HxAnon.set __anon_92 "plans" (Obj.repr (let __array_receiver_100 = Obj.magic oriented in let __array_arg_0_101 = fun entry -> Obj.obj (HxAnon.get entry "argument") in HxArray.map __array_receiver_100 __array_arg_0_101)));
+            __anon_92
           )));
           let _g3 = ref 0 in (
-            ignore (while !_g3 < HxArray.length oriented do ignore (let entry = let __array_read_receiver_101 = oriented in let __array_read_index_102 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102 in (
-              ignore (let __old_103 = !_g3 in let __new_104 = HxInt.add __old_103 1 in (
-                ignore (_g3 := __new_104);
-                __new_104
+            ignore (while !_g3 < HxArray.length oriented do ignore (let entry = let __array_read_receiver_102 = oriented in let __array_read_index_103 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_102) __array_read_index_103 in (
+              ignore (let __old_104 = !_g3 in let __new_105 = HxInt.add __old_104 1 in (
+                ignore (_g3 := __new_105);
+                __new_105
               ));
               TyAbstractBinaryArgument.validateSource (Obj.magic (Obj.obj (HxAnon.get entry "argument"))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")))) (Obj.magic scope) (Obj.magic (HxRuntime.hx_null))
             )) done);
             let tempArray1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-              ignore (if TyDeclarationInfo.getIsStatic (Obj.magic declaration) () then let __assign_105 = Obj.magic oriented in (
-                tempArray1 := __assign_105;
-                __assign_105
-              ) else let __assign_106 = Obj.magic (let __array_receiver_107 = Obj.magic oriented in let __array_arg_0_108 = 1 in HxArray.slice_default __array_receiver_107 __array_arg_0_108) in (
+              ignore (if TyDeclarationInfo.getIsStatic (Obj.magic declaration) () then let __assign_106 = Obj.magic oriented in (
                 tempArray1 := __assign_106;
                 __assign_106
+              ) else let __assign_107 = Obj.magic (let __array_receiver_108 = Obj.magic oriented in let __array_arg_0_109 = 1 in HxArray.slice_default __array_receiver_108 __array_arg_0_109) in (
+                tempArray1 := __assign_107;
+                __assign_107
               ));
-              let explicit = Obj.magic (!tempArray1) in let sources = Obj.magic (let __array_receiver_109 = Obj.magic explicit in let __array_arg_0_110 = fun entry -> Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in HxArray.map __array_receiver_109 (fun __arr_map_x_111 -> let __arr_map_arg_112 = __arr_map_x_111 in let __arr_map_res_113 = __array_arg_0_110 __arr_map_arg_112 in Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr __arr_map_res_113)))) in let types = Obj.magic (let __array_receiver_114 = Obj.magic explicit in let __array_arg_0_115 = fun entry -> Obj.obj (HxAnon.get entry "type") in HxArray.map __array_receiver_114 __array_arg_0_115) in let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let order = Obj.magic (TyMethodArgumentOrder.select (Obj.magic signature) (Obj.magic sources) (fun source parameter _hx -> (
+              let explicit = Obj.magic (!tempArray1) in let sources = Obj.magic (let __array_receiver_110 = Obj.magic explicit in let __array_arg_0_111 = fun entry -> Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get entry "source")) in HxArray.map __array_receiver_110 (fun __arr_map_x_112 -> let __arr_map_arg_113 = __arr_map_x_112 in let __arr_map_res_114 = __array_arg_0_111 __arr_map_arg_113 in Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr __arr_map_res_114)))) in let types = Obj.magic (let __array_receiver_115 = Obj.magic explicit in let __array_arg_0_116 = fun entry -> Obj.obj (HxAnon.get entry "type") in HxArray.map __array_receiver_115 __array_arg_0_116) in let signature = Obj.magic (TyDeclarationInfo.getSignature (Obj.magic declaration) ()) in let order = Obj.magic (TyMethodArgumentOrder.select (Obj.magic signature) (Obj.magic sources) (fun source parameter _hx -> (
                 ignore _hx;
                 (try (
                   ignore (if source <> parameter || source >= HxArray.length explicit then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TyCallArgumentCompatibility.Incompatible))) else ());
                   TyCallArgumentCompatibility.Compatible
                 ) with
-                  | HxRuntime.Hx_return __ret_116 -> (Obj.obj __ret_116 : TyCallArgumentCompatibility.tycallargumentcompatibility) : TyCallArgumentCompatibility.tycallargumentcompatibility)
+                  | HxRuntime.Hx_return __ret_117 -> (Obj.obj __ret_117 : TyCallArgumentCompatibility.tycallargumentcompatibility) : TyCallArgumentCompatibility.tycallargumentcompatibility)
               ))) in (
-                ignore (if order == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_117 = fail in let __typed_argument_118 = ("Selected indexed operator lost its declared argument order" : string) in (let __callable_raw_119 = Obj.repr __typed_function_117 in if Obj.is_block __callable_raw_119 && (Obj.tag __callable_raw_119 = Obj.closure_tag || Obj.tag __callable_raw_119 = Obj.infix_tag) then __typed_function_117 else invalid_arg "Cannot call null") __typed_argument_118)) ["Dynamic"] else ());
-                let __assign_120 = Obj.magic (let __call_arg_0_138 = Obj.magic inference in let __call_arg_1_139 = let __anon_121 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_121 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).computedSource))));
-                  ignore (HxAnon.set __anon_121 "declaration" (Obj.repr declaration));
-                  ignore (HxAnon.set __anon_121 "callable" (Obj.repr (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())));
-                  ignore (HxAnon.set __anon_121 "signature" (Obj.repr signature));
-                  ignore (HxAnon.set __anon_121 "order" (Obj.repr order));
-                  ignore (HxAnon.set __anon_121 "arguments" (Obj.repr sources));
-                  ignore (HxAnon.set __anon_121 "actual" (Obj.repr types));
-                  ignore (HxAnon.set __anon_121 "environment" (Obj.repr scope));
-                  ignore (HxAnon.set __anon_121 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
-                  ignore (HxAnon.set __anon_121 "accepts" (Obj.repr (fun _hx _1 -> (
+                ignore (if order == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_118 = fail in let __typed_argument_119 = ("Selected indexed operator lost its declared argument order" : string) in (let __callable_raw_120 = Obj.repr __typed_function_118 in if Obj.is_block __callable_raw_120 && (Obj.tag __callable_raw_120 = Obj.closure_tag || Obj.tag __callable_raw_120 = Obj.infix_tag) then __typed_function_118 else invalid_arg "Cannot call null") __typed_argument_119)) ["Dynamic"] else ());
+                let __assign_121 = Obj.magic (let __call_arg_0_139 = Obj.magic inference in let __call_arg_1_140 = let __anon_122 = HxAnon.create () in (
+                  ignore (HxAnon.set __anon_122 "expression" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).computedSource))));
+                  ignore (HxAnon.set __anon_122 "declaration" (Obj.repr declaration));
+                  ignore (HxAnon.set __anon_122 "callable" (Obj.repr (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())));
+                  ignore (HxAnon.set __anon_122 "signature" (Obj.repr signature));
+                  ignore (HxAnon.set __anon_122 "order" (Obj.repr order));
+                  ignore (HxAnon.set __anon_122 "arguments" (Obj.repr sources));
+                  ignore (HxAnon.set __anon_122 "actual" (Obj.repr types));
+                  ignore (HxAnon.set __anon_122 "environment" (Obj.repr scope));
+                  ignore (HxAnon.set __anon_122 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
+                  ignore (HxAnon.set __anon_122 "accepts" (Obj.repr (fun _hx _1 -> (
                     ignore _hx;
                     (
                       ignore _1;
                       false
                     )
                   ))));
-                  ignore (HxAnon.set __anon_121 "acceptsAt" (Obj.repr (fun source expected actual -> source < HxArray.length explicit && TyMethodArgumentOrder.parameterIndex (Obj.magic order) source < HxArray.length (TyFunSig.getArgs (Obj.magic signature) ()) && (let __string_eq_left_122 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_124 = TyFunSig.getArgs (Obj.magic signature) () in let __array_read_index_125 = TyMethodArgumentOrder.parameterIndex (Obj.magic order) source in HxArray.get (Obj.magic __array_read_receiver_124) __array_read_index_125)) () in let __string_eq_right_123 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_122 __string_eq_right_123) && TyAbstractBinaryArgument.admitsSource (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_128 = explicit in let __array_read_index_129 = source in HxArray.get (Obj.magic __array_read_receiver_128) __array_read_index_129) "argument"))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_126 = explicit in let __array_read_index_127 = source in HxArray.get (Obj.magic __array_read_receiver_126) __array_read_index_127) "source")))) && (let __string_eq_left_130 = TyType.getSemanticKey (Obj.magic (TyAbstractBinaryArgument.getExpectedType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_132 = explicit in let __array_read_index_133 = source in HxArray.get (Obj.magic __array_read_receiver_132) __array_read_index_133) "argument"))) ())) () in let __string_eq_right_131 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_130 __string_eq_right_131) && (let __string_eq_left_134 = TyType.getSemanticKey (Obj.magic (TyAbstractBinaryArgument.getActualType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_136 = explicit in let __array_read_index_137 = source in HxArray.get (Obj.magic __array_read_receiver_136) __array_read_index_137) "argument"))) ())) () in let __string_eq_right_135 = TyType.getSemanticKey (Obj.magic actual) () in HxString.equals __string_eq_left_134 __string_eq_right_135))));
-                  __anon_121
-                ) in TyFunctionInference.inferDirectCall __call_arg_0_138 __call_arg_1_139) in (
-                  result := __assign_120;
-                  __assign_120
+                  ignore (HxAnon.set __anon_122 "acceptsAt" (Obj.repr (fun source expected actual -> source < HxArray.length explicit && TyMethodArgumentOrder.parameterIndex (Obj.magic order) source < HxArray.length (TyFunSig.getArgs (Obj.magic signature) ()) && (let __string_eq_left_123 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_125 = TyFunSig.getArgs (Obj.magic signature) () in let __array_read_index_126 = TyMethodArgumentOrder.parameterIndex (Obj.magic order) source in HxArray.get (Obj.magic __array_read_receiver_125) __array_read_index_126)) () in let __string_eq_right_124 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_123 __string_eq_right_124) && TyAbstractBinaryArgument.admitsSource (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_129 = explicit in let __array_read_index_130 = source in HxArray.get (Obj.magic __array_read_receiver_129) __array_read_index_130) "argument"))) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get (let __array_read_receiver_127 = explicit in let __array_read_index_128 = source in HxArray.get (Obj.magic __array_read_receiver_127) __array_read_index_128) "source")))) && (let __string_eq_left_131 = TyType.getSemanticKey (Obj.magic (TyAbstractBinaryArgument.getExpectedType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_133 = explicit in let __array_read_index_134 = source in HxArray.get (Obj.magic __array_read_receiver_133) __array_read_index_134) "argument"))) ())) () in let __string_eq_right_132 = TyType.getSemanticKey (Obj.magic expected) () in HxString.equals __string_eq_left_131 __string_eq_right_132) && (let __string_eq_left_135 = TyType.getSemanticKey (Obj.magic (TyAbstractBinaryArgument.getActualType (Obj.magic (Obj.obj (HxAnon.get (let __array_read_receiver_137 = explicit in let __array_read_index_138 = source in HxArray.get (Obj.magic __array_read_receiver_137) __array_read_index_138) "argument"))) ())) () in let __string_eq_right_136 = TyType.getSemanticKey (Obj.magic actual) () in HxString.equals __string_eq_left_135 __string_eq_right_136))));
+                  __anon_122
+                ) in TyFunctionInference.inferDirectCall __call_arg_0_139 __call_arg_1_140) in (
+                  result := __assign_121;
+                  __assign_121
                 )
               )
             )
           )
         )
-      )) else ignore (if (let __array_receiver_140 = Obj.magic (let __represented_array_141 = HxArray.create () in let __represented_array_element_0_142 = "&" in (
-        ignore (HxArray.push __represented_array_141 __represented_array_element_0_142);
-        let __represented_array_element_1_143 = "|" in (
-          ignore (HxArray.push __represented_array_141 __represented_array_element_1_143);
-          let __represented_array_element_2_144 = "^" in (
-            ignore (HxArray.push __represented_array_141 __represented_array_element_2_144);
-            let __represented_array_element_3_145 = "<<" in (
-              ignore (HxArray.push __represented_array_141 __represented_array_element_3_145);
-              let __represented_array_element_4_146 = ">>" in (
-                ignore (HxArray.push __represented_array_141 __represented_array_element_4_146);
-                let __represented_array_element_5_147 = ">>>" in (
-                  ignore (HxArray.push __represented_array_141 __represented_array_element_5_147);
-                  __represented_array_141
+      )) else ignore (if (let __array_receiver_141 = Obj.magic (let __represented_array_142 = HxArray.create () in let __represented_array_element_0_143 = "&" in (
+        ignore (HxArray.push __represented_array_142 __represented_array_element_0_143);
+        let __represented_array_element_1_144 = "|" in (
+          ignore (HxArray.push __represented_array_142 __represented_array_element_1_144);
+          let __represented_array_element_2_145 = "^" in (
+            ignore (HxArray.push __represented_array_142 __represented_array_element_2_145);
+            let __represented_array_element_3_146 = "<<" in (
+              ignore (HxArray.push __represented_array_142 __represented_array_element_3_146);
+              let __represented_array_element_4_147 = ">>" in (
+                ignore (HxArray.push __represented_array_142 __represented_array_element_4_147);
+                let __represented_array_element_5_148 = ">>>" in (
+                  ignore (HxArray.push __represented_array_142 __represented_array_element_5_148);
+                  __represented_array_142
                 )
               )
             )
           )
         )
-      )) in let __array_arg_0_148 = (op : string) in HxArray.indexOf_default __array_receiver_140 __array_arg_0_148) >= 0 then ignore ((
-        ignore (TyBitwiseOperandInference.constrain (let __anon_149 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_149 "sources" (Obj.repr (let __arr_150 = HxArray.create () in (
-            ignore (HxArray.push __arr_150 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))))));
-            ignore (HxArray.push __arr_150 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))))));
-            __arr_150
-          ))));
-          ignore (HxAnon.set __anon_149 "types" (Obj.repr (let __arr_151 = HxArray.create () in (
-            ignore (HxArray.push __arr_151 (!left));
-            ignore (HxArray.push __arr_151 (!right));
+      )) in let __array_arg_0_149 = (op : string) in HxArray.indexOf_default __array_receiver_141 __array_arg_0_149) >= 0 then ignore ((
+        ignore (TyBitwiseOperandInference.constrain (let __anon_150 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_150 "sources" (Obj.repr (let __arr_151 = HxArray.create () in (
+            ignore (HxArray.push __arr_151 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.magic ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))))));
+            ignore (HxArray.push __arr_151 (Obj.magic (HxEnum.box_if_needed "HxExpr" (Obj.repr (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))))))));
             __arr_151
           ))));
-          ignore (HxAnon.set __anon_149 "scope" (Obj.repr scope));
-          ignore (HxAnon.set __anon_149 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
-          ignore (HxAnon.set __anon_149 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
-          ignore (HxAnon.set __anon_149 "position" (Obj.repr (Obj.obj (HxAnon.get input "position"))));
-          __anon_149
+          ignore (HxAnon.set __anon_150 "types" (Obj.repr (let __arr_152 = HxArray.create () in (
+            ignore (HxArray.push __arr_152 (!left));
+            ignore (HxArray.push __arr_152 (!right));
+            __arr_152
+          ))));
+          ignore (HxAnon.set __anon_150 "scope" (Obj.repr scope));
+          ignore (HxAnon.set __anon_150 "index" (Obj.repr (Obj.obj (HxAnon.get input "index"))));
+          ignore (HxAnon.set __anon_150 "filePath" (Obj.repr (Obj.obj (HxAnon.get input "filePath"))));
+          ignore (HxAnon.set __anon_150 "position" (Obj.repr (Obj.obj (HxAnon.get input "position"))));
+          __anon_150
         )));
-        ignore (let __assign_152 = Obj.magic (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource)) (Obj.magic (!left)) (Obj.magic scope)) in (
-          left := __assign_152;
-          __assign_152
-        ));
-        ignore (let __assign_153 = Obj.magic (Obj.magic (TyFunctionInference.expressionType (Obj.magic inference) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))))) (Obj.magic (!right)) (Obj.magic scope))) in (
-          right := __assign_153;
+        ignore (let __assign_153 = Obj.magic (TyFunctionInference.expressionType (Obj.magic inference) (Obj.magic ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource)) (Obj.magic (!left)) (Obj.magic scope)) in (
+          left := __assign_153;
           __assign_153
         ));
-        ignore (if (let __string_eq_left_154 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in let __string_eq_right_155 = "primitive:Int" in not (HxString.equals __string_eq_left_154 __string_eq_right_155)) || (let __string_eq_left_156 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () in let __string_eq_right_157 = "primitive:Int" in not (HxString.equals __string_eq_left_156 __string_eq_right_157)) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_158 = fail in let __typed_argument_159 = ("Indexed bitwise operation requires Int operands" : string) in (let __callable_raw_160 = Obj.repr __typed_function_158 in if Obj.is_block __callable_raw_160 && (Obj.tag __callable_raw_160 = Obj.closure_tag || Obj.tag __callable_raw_160 = Obj.infix_tag) then __typed_function_158 else invalid_arg "Cannot call null") __typed_argument_159)) ["Dynamic"] else ());
-        let __assign_161 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
-          result := __assign_161;
-          __assign_161
+        ignore (let __assign_154 = Obj.magic (Obj.magic (TyFunctionInference.expressionType (Obj.magic inference) (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right"))))) (Obj.magic (!right)) (Obj.magic scope))) in (
+          right := __assign_154;
+          __assign_154
+        ));
+        let leftOk = (let __string_eq_left_155 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in let __string_eq_right_156 = "primitive:Int" in HxString.equals __string_eq_left_155 __string_eq_right_156) || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in let rightOk = (let __string_eq_left_157 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () in let __string_eq_right_158 = "primitive:Int" in HxString.equals __string_eq_left_157 __string_eq_right_158) || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () in (
+          ignore (if not (leftOk) || not (rightOk) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_159 = fail in let __typed_argument_160 = ("Indexed bitwise operation requires Int operands" : string) in (let __callable_raw_161 = Obj.repr __typed_function_159 in if Obj.is_block __callable_raw_161 && (Obj.tag __callable_raw_161 = Obj.closure_tag || Obj.tag __callable_raw_161 = Obj.infix_tag) then __typed_function_159 else invalid_arg "Cannot call null") __typed_argument_160)) ["Dynamic"] else ());
+          let __assign_162 = Obj.magic (TyType.fromHintText ("Int" : string)) in (
+            result := __assign_162;
+            __assign_162
+          )
         )
-      )) else ignore (if (let __string_eq_left_162 = op in let __string_eq_right_163 = "+" in HxString.equals __string_eq_left_162 __string_eq_right_163) && ((let __string_eq_left_164 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in let __string_eq_right_165 = "primitive:String" in HxString.equals __string_eq_left_164 __string_eq_right_165) || (let __string_eq_left_166 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () in let __string_eq_right_167 = "primitive:String" in HxString.equals __string_eq_left_166 __string_eq_right_167)) then ignore (let __assign_168 = Obj.magic (TyType.fromHintText ("String" : string)) in (
-        result := __assign_168;
-        __assign_168
+      )) else ignore (if (let __string_eq_left_163 = op in let __string_eq_right_164 = "+" in HxString.equals __string_eq_left_163 __string_eq_right_164) && ((let __string_eq_left_165 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () in let __string_eq_right_166 = "primitive:String" in HxString.equals __string_eq_left_165 __string_eq_right_166) || (let __string_eq_left_167 = TyType.getSemanticKey (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () in let __string_eq_right_168 = "primitive:String" in HxString.equals __string_eq_left_167 __string_eq_right_168)) then ignore (let __assign_169 = Obj.magic (TyType.fromHintText ("String" : string)) in (
+        result := __assign_169;
+        __assign_169
+      )) else ignore (if (let __string_eq_left_170 = op in let __string_eq_right_171 = "+" in HxString.equals __string_eq_left_170 __string_eq_right_171) && (TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) ()) then ignore (let __assign_172 = Obj.magic (TyType.fromHintText ("Dynamic" : string)) in (
+        result := __assign_172;
+        __assign_172
+      )) else ignore (if (TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () || TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) ()) && (TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) () || TyNullableIntegerResult.isInteger (Obj.magic (!left)) || TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) ()) && (TyType.isDynamic (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) () || TyNullableIntegerResult.isInteger (Obj.magic (!right)) || TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) ()) then ignore (let __assign_173 = Obj.magic (TyType.fromHintText ("Float" : string)) in (
+        result := __assign_173;
+        __assign_173
       )) else ignore ((
-        ignore (if not (TyNullableIntegerResult.isInteger (Obj.magic (!left))) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) ()) || not (TyNullableIntegerResult.isInteger (Obj.magic (!right))) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_169 = fail in let __typed_argument_170 = ("Indexed arithmetic requires complete numeric operands" : string) in (let __callable_raw_171 = Obj.repr __typed_function_169 in if Obj.is_block __callable_raw_171 && (Obj.tag __callable_raw_171 = Obj.closure_tag || Obj.tag __callable_raw_171 = Obj.infix_tag) then __typed_function_169 else invalid_arg "Cannot call null") __typed_argument_170)) ["Dynamic"] else ());
+        ignore (if not (TyNullableIntegerResult.isInteger (Obj.magic (!left))) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!left)) ())) ()) || not (TyNullableIntegerResult.isInteger (Obj.magic (!right))) && not (TyType.isNumeric (Obj.magic (TyType.unwrapNull (Obj.magic (!right)) ())) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_174 = fail in let __typed_argument_175 = ("Indexed arithmetic requires complete numeric operands" : string) in (let __callable_raw_176 = Obj.repr __typed_function_174 in if Obj.is_block __callable_raw_176 && (Obj.tag __callable_raw_176 = Obj.closure_tag || Obj.tag __callable_raw_176 = Obj.infix_tag) then __typed_function_174 else invalid_arg "Cannot call null") __typed_argument_175)) ["Dynamic"] else ());
         let tempRight1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-          ignore (if let __string_eq_left_172 = op in let __string_eq_right_173 = "/" in HxString.equals __string_eq_left_172 __string_eq_right_173 then let __assign_174 = Obj.magic (TyType.fromHintText ("Float" : string)) in (
-            tempRight1 := __assign_174;
-            __assign_174
-          ) else let __assign_175 = Obj.magic (TyNullableIntegerResult.result (Obj.magic (!left)) (Obj.magic (!right))) in (
-            tempRight1 := __assign_175;
-            __assign_175
+          ignore (if let __string_eq_left_177 = op in let __string_eq_right_178 = "/" in HxString.equals __string_eq_left_177 __string_eq_right_178 then let __assign_179 = Obj.magic (TyType.fromHintText ("Float" : string)) in (
+            tempRight1 := __assign_179;
+            __assign_179
+          ) else let __assign_180 = Obj.magic (TyNullableIntegerResult.result (Obj.magic (!left)) (Obj.magic (!right))) in (
+            tempRight1 := __assign_180;
+            __assign_180
           ));
-          ignore (let __assign_176 = Obj.magic (!tempRight1) in (
-            result := __assign_176;
-            __assign_176
+          ignore (let __assign_181 = Obj.magic (!tempRight1) in (
+            result := __assign_181;
+            __assign_181
           ));
-          ignore (if !result == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_177 = Obj.magic (TyType.unify (Obj.magic (!left)) (Obj.magic (!right))) in (
-            result := __assign_177;
-            __assign_177
+          ignore (if !result == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_182 = Obj.magic (TyType.unify (Obj.magic (!left)) (Obj.magic (!right))) in (
+            result := __assign_182;
+            __assign_182
           )) else ());
-          if !result == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_178 = fail in let __typed_argument_179 = ("Indexed arithmetic operands are incompatible" : string) in (let __callable_raw_180 = Obj.repr __typed_function_178 in if Obj.is_block __callable_raw_180 && (Obj.tag __callable_raw_180 = Obj.closure_tag || Obj.tag __callable_raw_180 = Obj.infix_tag) then __typed_function_178 else invalid_arg "Cannot call null") __typed_argument_179)) ["Dynamic"] else ()
+          if !result == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (let __typed_function_183 = fail in let __typed_argument_184 = ("Indexed arithmetic operands are incompatible" : string) in (let __callable_raw_185 = Obj.repr __typed_function_183 in if Obj.is_block __callable_raw_185 && (Obj.tag __callable_raw_185 = Obj.closure_tag || Obj.tag __callable_raw_185 = Obj.infix_tag) then __typed_function_183 else invalid_arg "Cannot call null") __typed_argument_184)) ["Dynamic"] else ()
         )
-      ))))
+      ))))))
     )));
   let tempArray2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t HxArray.t) in (
-    ignore (if Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")) == Obj.magic (HxRuntime.hx_null) then let __assign_181 = Obj.magic (let __arr_182 = HxArray.create () in (
-      ignore (HxArray.push __arr_182 (let __anon_183 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_183 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
-        ignore (HxAnon.set __anon_183 "type" (Obj.repr (!left)));
-        __anon_183
+    ignore (if Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")) == Obj.magic (HxRuntime.hx_null) then let __assign_186 = Obj.magic (let __arr_187 = HxArray.create () in (
+      ignore (HxArray.push __arr_187 (let __anon_188 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_188 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
+        ignore (HxAnon.set __anon_188 "type" (Obj.repr (!left)));
+        __anon_188
       )));
-      __arr_182
+      __arr_187
     )) in (
-      tempArray2 := __assign_181;
-      __assign_181
-    ) else let __assign_184 = Obj.magic (let __arr_185 = HxArray.create () in (
-      ignore (HxArray.push __arr_185 (let __anon_186 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_186 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
-        ignore (HxAnon.set __anon_186 "type" (Obj.repr (!left)));
-        __anon_186
+      tempArray2 := __assign_186;
+      __assign_186
+    ) else let __assign_189 = Obj.magic (let __arr_190 = HxArray.create () in (
+      ignore (HxArray.push __arr_190 (let __anon_191 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_191 "source" (HxEnum.box_if_needed "HxExpr" (Obj.repr ((Obj.magic query : TyIndexedUpdateSelection.tyindexedupdatequery_t).getterSource))));
+        ignore (HxAnon.set __anon_191 "type" (Obj.repr (!left)));
+        __anon_191
       )));
-      ignore (HxArray.push __arr_185 (let __anon_187 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_187 "source" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
-        ignore (HxAnon.set __anon_187 "type" (Obj.repr (!right)));
-        __anon_187
+      ignore (HxArray.push __arr_190 (let __anon_192 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_192 "source" (HxEnum.box_if_needed "HxExpr" (Obj.obj (HxEnum.unbox_or_obj "HxExpr" (HxAnon.get input "right")))));
+        ignore (HxAnon.set __anon_192 "type" (Obj.repr (!right)));
+        __anon_192
       )));
-      __arr_185
+      __arr_190
     )) in (
-      tempArray2 := __assign_184;
-      __assign_184
+      tempArray2 := __assign_189;
+      __assign_189
     ));
     let operands = Obj.magic (!tempArray2) in let tempTyIndexedComputedResult = ref (Obj.magic (HxRuntime.hx_null) : TyIndexedComputedResult.t) in (
-      ignore (if !bound == Obj.magic (HxRuntime.hx_null) then let __assign_188 = Obj.magic (TyIndexedComputedResult.builtin (Obj.magic query) (Obj.magic (!result)) (Obj.magic operands) (Obj.magic (!numericStep))) in (
-        tempTyIndexedComputedResult := __assign_188;
-        __assign_188
-      ) else let __assign_189 = Obj.magic (TyIndexedComputedResult.selected (Obj.magic query) (Obj.magic (!bound)) (Obj.magic (!result)) (Obj.magic operands)) in (
-        tempTyIndexedComputedResult := __assign_189;
-        __assign_189
+      ignore (if !bound == Obj.magic (HxRuntime.hx_null) then let __assign_193 = Obj.magic (TyIndexedComputedResult.builtin (Obj.magic query) (Obj.magic (!result)) (Obj.magic operands) (Obj.magic (!numericStep))) in (
+        tempTyIndexedComputedResult := __assign_193;
+        __assign_193
+      ) else let __assign_194 = Obj.magic (TyIndexedComputedResult.selected (Obj.magic query) (Obj.magic (!bound)) (Obj.magic (!result)) (Obj.magic operands)) in (
+        tempTyIndexedComputedResult := __assign_194;
+        __assign_194
       ));
       let computed = Obj.magic (!tempTyIndexedComputedResult) in (
         ignore (TyIndexedComputedResult.register (Obj.magic computed) (Obj.magic (Obj.obj (HxAnon.get input "trial"))) (Obj.magic scope));
-        let __anon_190 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_190 "computed" (Obj.repr computed));
-          ignore (HxAnon.set __anon_190 "binary" (Obj.repr (!bound)));
-          __anon_190
+        let __anon_195 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_195 "computed" (Obj.repr computed));
+          ignore (HxAnon.set __anon_195 "binary" (Obj.repr (!bound)));
+          __anon_195
         )
       )
     )

@@ -20,18 +20,18 @@ let expectedType = fun field inferred -> (try (
   | HxRuntime.Hx_return __ret_3 -> (Obj.obj __ret_3 : TyType.t) : TyType.t)
 
 let rec rejectInstanceReceiver = fun expression filePath -> ignore (let field = Obj.magic (TypedExpr.getFieldInfo (Obj.magic expression) ()) in (
-  ignore (if (let __enum_eq_left_24 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_25 = TypedExpr.ThisValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_24) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_25)) || (let __enum_eq_left_26 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_27 = TypedExpr.SuperValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_26) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_27)) || (let __enum_eq_left_28 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_29 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_28) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_29)) && field != Obj.magic (HxRuntime.hx_null) && not (TyFieldInfo.getIsStatic (Obj.magic field) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_30 = (filePath : string) in let __ctor_arg_1_31 = Obj.magic (TypedExpr.getPosition (Obj.magic expression) ()) in let __ctor_arg_2_32 = ("Cannot access this or other member field in variable initialization" : string) in TyperError.create __ctor_arg_0_30 __ctor_arg_1_31 __ctor_arg_2_32)) ["Dynamic"] else ());
-  let _g = ref 0 in let _g1 = Obj.magic (TypedExpr.getExpressions (Obj.magic expression) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_33 = _g1 in let __array_read_index_34 = !_g in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34) in (
-    ignore (let __old_35 = !_g in let __new_36 = HxInt.add __old_35 1 in (
-      ignore (_g := __new_36);
-      __new_36
+  ignore (if (let __enum_eq_left_39 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_40 = TypedExpr.ThisValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_39) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_40)) || (let __enum_eq_left_41 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_42 = TypedExpr.SuperValue in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_41) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_42)) || (let __enum_eq_left_43 = TypedExpr.getTag (Obj.magic expression) () in let __enum_eq_right_44 = TypedExpr.NameRead in HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_left_43) == HxEnum.unbox_or_obj "TypedExprTag" (Obj.repr __enum_eq_right_44)) && field != Obj.magic (HxRuntime.hx_null) && not (TyFieldInfo.getIsStatic (Obj.magic field) ()) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_45 = (filePath : string) in let __ctor_arg_1_46 = Obj.magic (TypedExpr.getPosition (Obj.magic expression) ()) in let __ctor_arg_2_47 = ("Cannot access this or other member field in variable initialization" : string) in TyperError.create __ctor_arg_0_45 __ctor_arg_1_46 __ctor_arg_2_47)) ["Dynamic"] else ());
+  let _g = ref 0 in let _g1 = Obj.magic (TypedExpr.getExpressions (Obj.magic expression) ()) in while !_g < HxArray.length _g1 do ignore (let child = Obj.magic (let __array_read_receiver_48 = _g1 in let __array_read_index_49 = !_g in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in (
+    ignore (let __old_50 = !_g in let __new_51 = HxInt.add __old_50 1 in (
+      ignore (_g := __new_51);
+      __new_51
     ));
     rejectInstanceReceiver (Obj.magic child) (filePath : string)
   )) done
 ))
 
-let adapt = fun index field expression filePath -> (try (
-  ignore (if not (TyFieldInfo.getIsStatic (Obj.magic field) ()) then ignore (rejectInstanceReceiver (Obj.magic expression) (filePath : string)) else ());
+let adapt = fun index field expression filePath -> let expression = ref expression in (try (
+  ignore (if not (TyFieldInfo.getIsStatic (Obj.magic field) ()) then ignore (rejectInstanceReceiver (Obj.magic (!expression)) (filePath : string)) else ());
   ignore (if TyFieldConstant.isEnumValue (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) () then let tempMaybeTyAbstractInfo = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractInfo.t) in (
     ignore (if index == Obj.magic (HxRuntime.hx_null) then let __assign_4 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
       tempMaybeTyAbstractInfo := __assign_4;
@@ -51,8 +51,8 @@ let adapt = fun index field expression filePath -> (try (
         | TyFieldConstant.StringValue _ -> 5
         | TyFieldConstant.BoolValue _ -> 6) = 1 then let _g2 = (match _g with
         | TyFieldConstant.Unresolved __enum_param_8 -> __enum_param_8
-        | _ -> failwith "Unexpected enum parameter" : string) in let reason = (_g2 : string) in HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_9 = (filePath : string) in let __ctor_arg_1_10 = Obj.magic (TypedExpr.getPosition (Obj.magic expression) ()) in let __ctor_arg_2_11 = ("Unresolved enum-abstract constant: " ^ HxString.toStdString reason : string) in TyperError.create __ctor_arg_0_9 __ctor_arg_1_10 __ctor_arg_2_11)) ["Dynamic"] else ignore ());
-      ignore (if let __string_eq_left_12 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic expression) ())) () in let __string_eq_right_13 = TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () in HxString.equals __string_eq_left_12 __string_eq_right_13 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr expression)) else ());
+        | _ -> failwith "Unexpected enum parameter" : string) in let reason = (_g2 : string) in HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_9 = (filePath : string) in let __ctor_arg_1_10 = Obj.magic (TypedExpr.getPosition (Obj.magic (!expression)) ()) in let __ctor_arg_2_11 = ("Unresolved enum-abstract constant: " ^ HxString.toStdString reason : string) in TyperError.create __ctor_arg_0_9 __ctor_arg_1_10 __ctor_arg_2_11)) ["Dynamic"] else ignore ());
+      ignore (if let __string_eq_left_12 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ())) () in let __string_eq_right_13 = TyType.getSemanticKey (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () in HxString.equals __string_eq_left_12 __string_eq_right_13 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!expression))) else ());
       let tempLeft = ref (false : bool) in let _g = Obj.magic (TyFieldConstant.getKind (Obj.magic (TyFieldInfo.getConstant (Obj.magic field) ())) ()) in (
         ignore (if (match _g with
           | TyFieldConstant.Ordinary -> 0
@@ -68,22 +68,55 @@ let adapt = fun index field expression filePath -> (try (
           tempLeft := __assign_15;
           __assign_15
         ));
-        let declaredNull = !tempLeft && TyType.isNullLiteral (Obj.magic (TypedExpr.getType (Obj.magic expression) ())) () in (
-          ignore (if not (declaredNull) && (let __string_eq_left_16 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic expression) ())) () in let __string_eq_right_17 = TyType.getSemanticKey (Obj.magic ((Obj.magic owner : TyAbstractInfo.t).getUnderlyingType (Obj.magic owner) ())) () in not (HxString.equals __string_eq_left_16 __string_eq_right_17)) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_18 = (filePath : string) in let __ctor_arg_1_19 = Obj.magic (TypedExpr.getPosition (Obj.magic expression) ()) in let __ctor_arg_2_20 = ("Enum constant initializer does not match its backing type" : string) in TyperError.create __ctor_arg_0_18 __ctor_arg_1_19 __ctor_arg_2_20)) ["Dynamic"] else ());
-          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.castValue (Obj.magic expression) (TyType.getDisplay (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () : string) (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) (Obj.magic (TypedExpr.getPosition (Obj.magic expression) ())) true)))
+        let declaredNull = !tempLeft && TyType.isNullLiteral (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ())) () in (
+          ignore (if not (declaredNull) && (let __string_eq_left_16 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ())) () in let __string_eq_right_17 = TyType.getSemanticKey (Obj.magic ((Obj.magic owner : TyAbstractInfo.t).getUnderlyingType (Obj.magic owner) ())) () in not (HxString.equals __string_eq_left_16 __string_eq_right_17)) then ignore (let backingConversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic ((Obj.magic owner : TyAbstractInfo.t).getUnderlyingType (Obj.magic owner) ())) (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ()))) in let widensToFloat = (let __string_eq_left_18 = TyType.getSemanticKey (Obj.magic ((Obj.magic owner : TyAbstractInfo.t).getUnderlyingType (Obj.magic owner) ())) () in let __string_eq_right_19 = "primitive:Float" in HxString.equals __string_eq_left_18 __string_eq_right_19) && (let __string_eq_left_20 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ())) () in let __string_eq_right_21 = "primitive:Int" in HxString.equals __string_eq_left_20 __string_eq_right_21) in let tempMaybeTyAbstractInfo1 = ref (Obj.magic (HxRuntime.hx_null) : TyAbstractInfo.t) in (
+            ignore (if (let __string_eq_left_22 = TyType.getSemanticKey (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ())) () in let __string_eq_right_23 = "primitive:Int" in HxString.equals __string_eq_left_22 __string_eq_right_23) && index != Obj.magic (HxRuntime.hx_null) then let __assign_24 = Obj.magic (Obj.magic (TyperIndex.getAbstractByFullName (Obj.magic index) ("UInt" : string))) in (
+              tempMaybeTyAbstractInfo1 := __assign_24;
+              __assign_24
+            ) else let __assign_25 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeTyAbstractInfo1 := __assign_25;
+              __assign_25
+            ));
+            let uintOwner = Obj.magic (!tempMaybeTyAbstractInfo1) in let tempMaybeTyImplicitConversionPlan = ref (Obj.magic (HxRuntime.hx_null) : TyImplicitConversionPlan.t) in (
+              ignore (if uintOwner == Obj.magic (HxRuntime.hx_null) then let __assign_26 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTyImplicitConversionPlan := __assign_26;
+                __assign_26
+              ) else let __assign_27 = Obj.magic (Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic ((Obj.magic owner : TyAbstractInfo.t).getUnderlyingType (Obj.magic owner) ())) (Obj.magic (TyType.nominal (Obj.magic ((Obj.magic uintOwner : TyNominalInfo.t).getIdentity (Obj.magic uintOwner) ())) (Obj.magic (let __arr_28 = HxArray.create () in __arr_28)) (Obj.magic (HxRuntime.hx_null)))))) in (
+                tempMaybeTyImplicitConversionPlan := __assign_27;
+                __assign_27
+              ));
+              let uintBacking = Obj.magic (!tempMaybeTyImplicitConversionPlan) in let viaUInt = uintBacking != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic uintBacking) () in (
+                ignore (if not (widensToFloat) && not (viaUInt) && (backingConversion == Obj.magic (HxRuntime.hx_null) || not (TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic backingConversion) ())) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_29 = (filePath : string) in let __ctor_arg_1_30 = Obj.magic (TypedExpr.getPosition (Obj.magic (!expression)) ()) in let __ctor_arg_2_31 = ("Enum constant initializer does not match its backing type" : string) in TyperError.create __ctor_arg_0_29 __ctor_arg_1_30 __ctor_arg_2_31)) ["Dynamic"] else ());
+                if backingConversion != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_32 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic backingConversion) (Obj.magic (!expression))) in (
+                  expression := __assign_32;
+                  __assign_32
+                )) else ignore (if viaUInt then ignore (let toUInt = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic (TyType.nominal (Obj.magic ((Obj.magic uintOwner : TyNominalInfo.t).getIdentity (Obj.magic uintOwner) ())) (Obj.magic (let __arr_33 = HxArray.create () in __arr_33)) (Obj.magic (HxRuntime.hx_null)))) (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ()))) in (
+                  ignore (if toUInt != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_34 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic toUInt) (Obj.magic (!expression))) in (
+                    expression := __assign_34;
+                    __assign_34
+                  )) else ());
+                  let __assign_35 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic uintBacking) (Obj.magic (!expression))) in (
+                    expression := __assign_35;
+                    __assign_35
+                  )
+                )) else ())
+              )
+            )
+          )) else ());
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (TypedExpr.castValue (Obj.magic (!expression)) (TyType.getDisplay (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) () : string) (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) (Obj.magic (TypedExpr.getPosition (Obj.magic (!expression)) ())) true)))
         )
       )
     )
   ) else ());
-  let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) (Obj.magic (TypedExpr.getType (Obj.magic expression) ()))) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
-    ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_21 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic expression)) in (
-      tempResult := __assign_21;
-      __assign_21
-    ) else let __assign_22 = Obj.magic expression in (
-      tempResult := __assign_22;
-      __assign_22
+  let conversion = Obj.magic (TyImplicitConversionPlan.select (Obj.magic index) (Obj.magic (TyFieldInfo.getType (Obj.magic field) ())) (Obj.magic (TypedExpr.getType (Obj.magic (!expression)) ()))) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedExpr.t) in (
+    ignore (if conversion != Obj.magic (HxRuntime.hx_null) && TyImplicitConversionPlan.isRepresentationPreservingAbstractConversion (Obj.magic conversion) () then let __assign_36 = Obj.magic (TyImplicitConversionPlan.apply (Obj.magic conversion) (Obj.magic (!expression))) in (
+      tempResult := __assign_36;
+      __assign_36
+    ) else let __assign_37 = Obj.magic (!expression) in (
+      tempResult := __assign_37;
+      __assign_37
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_23 -> (Obj.obj __ret_23 : TypedExpr.t) : TypedExpr.t)
+  | HxRuntime.Hx_return __ret_38 -> (Obj.obj __ret_38 : TypedExpr.t) : TypedExpr.t)

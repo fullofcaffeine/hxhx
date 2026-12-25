@@ -96,7 +96,7 @@ let emitTarget = fun target program context -> let tempResult = ref (Obj.magic (
 
 let registration = fun d target -> let __anon_19 = HxAnon.create () in (
   ignore (HxAnon.set __anon_19 "descriptor" d);
-  ignore (HxAnon.set __anon_19 "create" (Obj.repr (fun () -> Backend_TargetCoreBackend.create d (fun program context -> emitTarget (Obj.magic target) (Obj.magic program) (Obj.magic context)))));
+  ignore (HxAnon.set __anon_19 "create" (Obj.repr (fun () -> (Obj.magic (Backend_TargetCoreBackend.create d (fun program context -> emitTarget (Obj.magic target) (Obj.magic program) (Obj.magic context))) : Backend_IBackend.t))));
   __anon_19
 )
 

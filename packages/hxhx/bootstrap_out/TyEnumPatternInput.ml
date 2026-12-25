@@ -6,8 +6,8 @@ let __reflaxe_ocaml__ = ()
 
 let resolve = fun patterns context position -> (try (
   ignore (if patterns == Obj.magic (HxRuntime.hx_null) || TyperContext.getIndex (Obj.magic context) () == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let selected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let accept = fun hx_type -> ignore (try ignore ((
-    ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || TyType.hasUnknownComponent (Obj.magic hx_type) () || HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 0 then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  let selected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let literalSelected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let firstSelected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let sawNullBeforeFirst = ref false in let sawUnresolvedNamedPattern = ref false in let accept = fun hx_type -> (try (
+    ignore (if hx_type == Obj.magic (HxRuntime.hx_null) || TyType.hasUnknownComponent (Obj.magic hx_type) () || HxArray.length (TyType.getTypeArguments (Obj.magic hx_type) ()) <> 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
       ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_1 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
         tempMaybeTyNominalInfo := __assign_1;
@@ -17,99 +17,174 @@ let resolve = fun patterns context position -> (try (
         __assign_2
       ));
       let owner = Obj.magic (!tempMaybeTyNominalInfo) in (
-        ignore (if owner == Obj.magic (HxRuntime.hx_null) || not ((Obj.magic owner : TyNominalInfo.t).getIsEnum (Obj.magic owner) ()) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+        ignore (if owner == Obj.magic (HxRuntime.hx_null) || not ((Obj.magic owner : TyNominalInfo.t).getIsEnum (Obj.magic owner) ()) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
         ignore (if !selected != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_5 = TyType.getSemanticKey (Obj.magic (!selected)) () in let __string_eq_right_6 = TyType.getSemanticKey (Obj.magic hx_type) () in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) then HxType.hx_throw_typed_rtti (Obj.repr (let __ctor_arg_0_7 = (TyperContext.getFilePath (Obj.magic context) () : string) in let __ctor_arg_1_8 = Obj.magic position in let __ctor_arg_2_9 = ("switch patterns require different enum input types" : string) in TyperError.create __ctor_arg_0_7 __ctor_arg_1_8 __ctor_arg_2_9)) ["Dynamic"] else ());
-        let __assign_10 = Obj.magic (Obj.magic hx_type) in (
+        ignore (let __assign_10 = Obj.magic (Obj.magic hx_type) in (
           selected := __assign_10;
           __assign_10
-        )
+        ));
+        ignore (if !firstSelected == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_11 = Obj.magic (Obj.magic hx_type) in (
+          firstSelected := __assign_11;
+          __assign_11
+        )) else ());
+        true
       )
     )
-  )) with
-    | HxRuntime.Hx_return_void -> ()) in let constructor = fun name payload -> ignore (try ignore (let dot = let __string_receiver_12 = name in let __string_argument_0_13 = "." in HxString.lastIndexOf __string_receiver_12 __string_argument_0_13 (HxString.length __string_receiver_12) in if dot >= 0 then ignore (let owner = Obj.magic (let __call_arg_0_17 = Obj.magic context in let __call_arg_1_18 = (let __string_receiver_14 = name in let __string_argument_0_15 = 0 in let __string_argument_1_16 = dot in HxString.substr __string_receiver_14 __string_argument_0_15 __string_argument_1_16 : string) in TyperContext.resolveType __call_arg_0_17 __call_arg_1_18) in (
-    ignore (if owner == Obj.magic (HxRuntime.hx_null) || not ((Obj.magic owner : TyNominalInfo.t).getIsEnum (Obj.magic owner) ()) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-    let member = (let __string_receiver_19 = name in let __string_argument_0_20 = HxInt.add dot 1 in HxString.substr __string_receiver_19 __string_argument_0_20 (-1) : string) in if payload then ignore (let signature = Obj.magic ((Obj.magic owner : TyNominalInfo.t).staticMethod (Obj.magic owner) (member : string)) in let tempMaybeTyDeclarationInfo = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
-      ignore (if signature == Obj.magic (HxRuntime.hx_null) then let __assign_21 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTyDeclarationInfo := __assign_21;
-        __assign_21
-      ) else let __assign_22 = Obj.magic (Obj.magic ((Obj.magic owner : TyNominalInfo.t).declarationForSignature (Obj.magic owner) (Obj.magic signature))) in (
-        tempMaybeTyDeclarationInfo := __assign_22;
-        __assign_22
+  ) with
+    | HxRuntime.Hx_return __ret_12 -> (Obj.obj __ret_12 : bool) : bool) in let acceptLiteral = fun hint -> ignore (if !literalSelected == Obj.magic (HxRuntime.hx_null) then ignore ((
+    ignore (let __assign_13 = Obj.magic (Obj.magic (TyType.fromHintText (hint : string))) in (
+      literalSelected := __assign_13;
+      __assign_13
+    ));
+    if !firstSelected == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_14 = Obj.magic (Obj.magic (!literalSelected)) in (
+      firstSelected := __assign_14;
+      __assign_14
+    )) else ()
+  )) else ()) in let constructor = fun name payload -> ignore (let resolved = ref false in let dot = let __string_receiver_15 = name in let __string_argument_0_16 = "." in HxString.lastIndexOf __string_receiver_15 __string_argument_0_16 (HxString.length __string_receiver_15) in (
+    ignore (if dot >= 0 then ignore (let owner = Obj.magic (let __call_arg_0_20 = Obj.magic context in let __call_arg_1_21 = (let __string_receiver_17 = name in let __string_argument_0_18 = 0 in let __string_argument_1_19 = dot in HxString.substr __string_receiver_17 __string_argument_0_18 __string_argument_1_19 : string) in TyperContext.resolveType __call_arg_0_20 __call_arg_1_21) in if owner != Obj.magic (HxRuntime.hx_null) && (Obj.magic owner : TyNominalInfo.t).getIsEnum (Obj.magic owner) () then ignore (let member = (let __string_receiver_22 = name in let __string_argument_0_23 = HxInt.add dot 1 in HxString.substr __string_receiver_22 __string_argument_0_23 (-1) : string) in if payload then ignore (let signature = Obj.magic ((Obj.magic owner : TyNominalInfo.t).staticMethod (Obj.magic owner) (member : string)) in let tempMaybeTyDeclarationInfo = ref (Obj.magic (HxRuntime.hx_null) : TyDeclarationInfo.t) in (
+      ignore (if signature == Obj.magic (HxRuntime.hx_null) then let __assign_24 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTyDeclarationInfo := __assign_24;
+        __assign_24
+      ) else let __assign_25 = Obj.magic (Obj.magic ((Obj.magic owner : TyNominalInfo.t).declarationForSignature (Obj.magic owner) (Obj.magic signature))) in (
+        tempMaybeTyDeclarationInfo := __assign_25;
+        __assign_25
       ));
-      let declaration = Obj.magic (!tempMaybeTyDeclarationInfo) in if declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then ignore (let __typed_function_23 = accept in let __typed_argument_24 = Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ()) in (let __callable_raw_25 = Obj.repr __typed_function_23 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_23 else invalid_arg "Cannot call null") __typed_argument_24) else ()
-    )) else ignore (let field = Obj.magic ((Obj.magic owner : TyNominalInfo.t).fieldInfo (Obj.magic owner) (member : string)) in if field != Obj.magic (HxRuntime.hx_null) && TyFieldInfo.getIsStatic (Obj.magic field) () then ignore (let __typed_function_26 = accept in let __typed_argument_27 = Obj.magic (TyFieldInfo.getType (Obj.magic field) ()) in (let __callable_raw_28 = Obj.repr __typed_function_26 in if Obj.is_block __callable_raw_28 && (Obj.tag __callable_raw_28 = Obj.closure_tag || Obj.tag __callable_raw_28 = Obj.infix_tag) then __typed_function_26 else invalid_arg "Cannot call null") __typed_argument_27) else ())
-  )) else ignore (if payload then ignore (let local = Obj.magic (TyperContext.moduleEnumConstructorMethod (Obj.magic context) (name : string)) in let tempMaybeTyImportedStaticMethod = ref (Obj.magic (HxRuntime.hx_null) : TyImportedStaticMethod.t) in (
-    ignore (if local == Obj.magic (HxRuntime.hx_null) then let __assign_29 = Obj.magic (Obj.magic (TyperContext.importedStaticMethod (Obj.magic context) (name : string))) in (
-      tempMaybeTyImportedStaticMethod := __assign_29;
-      __assign_29
-    ) else let __assign_30 = Obj.magic (Obj.magic local) in (
-      tempMaybeTyImportedStaticMethod := __assign_30;
+      let declaration = Obj.magic (!tempMaybeTyDeclarationInfo) in if declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then ignore (let __assign_26 = let __typed_function_27 = accept in let __typed_argument_28 = Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ()) in (let __callable_raw_29 = Obj.repr __typed_function_27 in if Obj.is_block __callable_raw_29 && (Obj.tag __callable_raw_29 = Obj.closure_tag || Obj.tag __callable_raw_29 = Obj.infix_tag) then __typed_function_27 else invalid_arg "Cannot call null") __typed_argument_28 in (
+        resolved := __assign_26;
+        __assign_26
+      )) else ()
+    )) else ignore (let field = Obj.magic ((Obj.magic owner : TyNominalInfo.t).fieldInfo (Obj.magic owner) (member : string)) in if field != Obj.magic (HxRuntime.hx_null) && TyFieldInfo.getIsStatic (Obj.magic field) () then ignore (let __assign_30 = let __typed_function_31 = accept in let __typed_argument_32 = Obj.magic (TyFieldInfo.getType (Obj.magic field) ()) in (let __callable_raw_33 = Obj.repr __typed_function_31 in if Obj.is_block __callable_raw_33 && (Obj.tag __callable_raw_33 = Obj.closure_tag || Obj.tag __callable_raw_33 = Obj.infix_tag) then __typed_function_31 else invalid_arg "Cannot call null") __typed_argument_32 in (
+      resolved := __assign_30;
       __assign_30
-    ));
-    let hx_method = Obj.magic (!tempMaybeTyImportedStaticMethod) in (
-      ignore (if hx_method == Obj.magic (HxRuntime.hx_null) || not (let __obj_31 = TyImportedStaticMethod.getProvider (Obj.magic hx_method) () in (Obj.magic __obj_31 : TyNominalInfo.t).getIsEnum (Obj.magic __obj_31) ()) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-      let _g = ref 0 in let _g1 = Obj.magic (TyImportedStaticMethod.getCandidates (Obj.magic hx_method) ()) in while !_g < HxArray.length _g1 do ignore (let signature = Obj.magic (let __array_read_receiver_32 = _g1 in let __array_read_index_33 = !_g in HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33) in (
-        ignore (let __old_34 = !_g in let __new_35 = HxInt.add __old_34 1 in (
-          ignore (_g := __new_35);
-          __new_35
+    )) else ())) else ()) else ignore (if payload then ignore (let local = Obj.magic (TyperContext.moduleEnumConstructorMethod (Obj.magic context) (name : string)) in let tempMaybeTyImportedStaticMethod = ref (Obj.magic (HxRuntime.hx_null) : TyImportedStaticMethod.t) in (
+      ignore (if local == Obj.magic (HxRuntime.hx_null) then let __assign_34 = Obj.magic (Obj.magic (TyperContext.importedStaticMethod (Obj.magic context) (name : string))) in (
+        tempMaybeTyImportedStaticMethod := __assign_34;
+        __assign_34
+      ) else let __assign_35 = Obj.magic (Obj.magic local) in (
+        tempMaybeTyImportedStaticMethod := __assign_35;
+        __assign_35
+      ));
+      let hx_method = Obj.magic (!tempMaybeTyImportedStaticMethod) in if hx_method != Obj.magic (HxRuntime.hx_null) && (let __obj_36 = TyImportedStaticMethod.getProvider (Obj.magic hx_method) () in (Obj.magic __obj_36 : TyNominalInfo.t).getIsEnum (Obj.magic __obj_36) ()) then ignore (let _g = ref 0 in let _g1 = Obj.magic (TyImportedStaticMethod.getCandidates (Obj.magic hx_method) ()) in while !_g < HxArray.length _g1 do ignore (let signature = Obj.magic (let __array_read_receiver_37 = _g1 in let __array_read_index_38 = !_g in HxArray.get (Obj.magic __array_read_receiver_37) __array_read_index_38) in (
+        ignore (let __old_39 = !_g in let __new_40 = HxInt.add __old_39 1 in (
+          ignore (_g := __new_40);
+          __new_40
         ));
-        let declaration = Obj.magic (let __obj_36 = TyImportedStaticMethod.getProvider (Obj.magic hx_method) () in (Obj.magic __obj_36 : TyNominalInfo.t).declarationForSignature (Obj.magic __obj_36) (Obj.magic signature)) in if declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () then ignore (let __typed_function_37 = accept in let __typed_argument_38 = Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ()) in (let __callable_raw_39 = Obj.repr __typed_function_37 in if Obj.is_block __callable_raw_39 && (Obj.tag __callable_raw_39 = Obj.closure_tag || Obj.tag __callable_raw_39 = Obj.infix_tag) then __typed_function_37 else invalid_arg "Cannot call null") __typed_argument_38) else ()
-      )) done
-    )
-  )) else ignore (let local = Obj.magic (TyperContext.moduleEnumConstructorField (Obj.magic context) (name : string)) in let tempMaybeTyFieldInfo = ref (Obj.magic (HxRuntime.hx_null) : TyFieldInfo.t) in (
-    ignore (if local == Obj.magic (HxRuntime.hx_null) then let __assign_40 = Obj.magic (Obj.magic (TyperContext.importedStaticField (Obj.magic context) (name : string))) in (
-      tempMaybeTyFieldInfo := __assign_40;
-      __assign_40
-    ) else let __assign_41 = Obj.magic (Obj.magic local) in (
-      tempMaybeTyFieldInfo := __assign_41;
-      __assign_41
-    ));
-    let field = Obj.magic (!tempMaybeTyFieldInfo) in if field != Obj.magic (HxRuntime.hx_null) then ignore (let __typed_function_42 = accept in let __typed_argument_43 = Obj.magic (TyFieldInfo.getType (Obj.magic field) ()) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43) else ()
-  )))) with
-    | HxRuntime.Hx_return_void -> ()) in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern -> unit) in (
-    ignore (let __assign_46 = Obj.magic (fun pattern -> ignore (match pattern with
+        let declaration = Obj.magic (let __obj_41 = TyImportedStaticMethod.getProvider (Obj.magic hx_method) () in (Obj.magic __obj_41 : TyNominalInfo.t).declarationForSignature (Obj.magic __obj_41) (Obj.magic signature)) in if declaration != Obj.magic (HxRuntime.hx_null) && TyDeclarationInfo.getIsEnumConstructor (Obj.magic declaration) () && (let __typed_function_42 = accept in let __typed_argument_43 = Obj.magic (TyFunSig.getReturnType (Obj.magic signature) ()) in (let __callable_raw_44 = Obj.repr __typed_function_42 in if Obj.is_block __callable_raw_44 && (Obj.tag __callable_raw_44 = Obj.closure_tag || Obj.tag __callable_raw_44 = Obj.infix_tag) then __typed_function_42 else invalid_arg "Cannot call null") __typed_argument_43) then ignore (let __assign_45 = true in (
+          resolved := __assign_45;
+          __assign_45
+        )) else ()
+      )) done) else ()
+    )) else ignore (let local = Obj.magic (TyperContext.moduleEnumConstructorField (Obj.magic context) (name : string)) in let tempMaybeTyFieldInfo = ref (Obj.magic (HxRuntime.hx_null) : TyFieldInfo.t) in (
+      ignore (if local == Obj.magic (HxRuntime.hx_null) then let __assign_46 = Obj.magic (Obj.magic (TyperContext.importedStaticField (Obj.magic context) (name : string))) in (
+        tempMaybeTyFieldInfo := __assign_46;
+        __assign_46
+      ) else let __assign_47 = Obj.magic (Obj.magic local) in (
+        tempMaybeTyFieldInfo := __assign_47;
+        __assign_47
+      ));
+      let field = Obj.magic (!tempMaybeTyFieldInfo) in if field != Obj.magic (HxRuntime.hx_null) then ignore (let __assign_48 = let __typed_function_49 = accept in let __typed_argument_50 = Obj.magic (TyFieldInfo.getType (Obj.magic field) ()) in (let __callable_raw_51 = Obj.repr __typed_function_49 in if Obj.is_block __callable_raw_51 && (Obj.tag __callable_raw_51 = Obj.closure_tag || Obj.tag __callable_raw_51 = Obj.infix_tag) then __typed_function_49 else invalid_arg "Cannot call null") __typed_argument_50 in (
+        resolved := __assign_48;
+        __assign_48
+      )) else ()
+    ))));
+    if not (!resolved) then ignore (let __assign_52 = true in (
+      sawUnresolvedNamedPattern := __assign_52;
+      __assign_52
+    )) else ()
+  )) in let visit = ref (Obj.magic (HxRuntime.hx_null) : HxSwitchPattern.hxswitchpattern -> unit) in (
+    ignore (let __assign_53 = Obj.magic (fun pattern -> ignore (match pattern with
+      | HxSwitchPattern.PNull -> ignore (if !firstSelected == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_54 = true in (
+        sawNullBeforeFirst := __assign_54;
+        __assign_54
+      )) else ())
+      | HxSwitchPattern.PBool _p0 -> ignore ((
+        ignore _p0;
+        let __call_callee_55 = acceptLiteral in let __call_arg_0_57 = "Bool" in (let __callable_raw_56 = Obj.repr __call_callee_55 in if Obj.is_block __callable_raw_56 && (Obj.tag __callable_raw_56 = Obj.closure_tag || Obj.tag __callable_raw_56 = Obj.infix_tag) then __call_callee_55 else invalid_arg "Cannot call null") __call_arg_0_57
+      ))
+      | HxSwitchPattern.PString _p0 -> ignore ((
+        ignore _p0;
+        let __call_callee_58 = acceptLiteral in let __call_arg_0_60 = "String" in (let __callable_raw_59 = Obj.repr __call_callee_58 in if Obj.is_block __callable_raw_59 && (Obj.tag __callable_raw_59 = Obj.closure_tag || Obj.tag __callable_raw_59 = Obj.infix_tag) then __call_callee_58 else invalid_arg "Cannot call null") __call_arg_0_60
+      ))
+      | HxSwitchPattern.PInt (_p0, _p1) -> ignore ((
+        ignore _p0;
+        ignore _p1;
+        let __call_callee_61 = acceptLiteral in let __call_arg_0_63 = "Int" in (let __callable_raw_62 = Obj.repr __call_callee_61 in if Obj.is_block __callable_raw_62 && (Obj.tag __callable_raw_62 = Obj.closure_tag || Obj.tag __callable_raw_62 = Obj.infix_tag) then __call_callee_61 else invalid_arg "Cannot call null") __call_arg_0_63
+      ))
+      | HxSwitchPattern.PFloat _p0 -> ignore ((
+        ignore _p0;
+        let __call_callee_64 = acceptLiteral in let __call_arg_0_66 = "Float" in (let __callable_raw_65 = Obj.repr __call_callee_64 in if Obj.is_block __callable_raw_65 && (Obj.tag __callable_raw_65 = Obj.closure_tag || Obj.tag __callable_raw_65 = Obj.infix_tag) then __call_callee_64 else invalid_arg "Cannot call null") __call_arg_0_66
+      ))
       | HxSwitchPattern.PEnumValue (_p0, _p1) -> ignore (let _g = (_p0 : string) in (
         ignore _p1;
-        let name = (_g : string) in let __call_callee_47 = constructor in let __call_arg_0_49 = name in let __call_arg_1_50 = false in (let __callable_raw_48 = Obj.repr __call_callee_47 in if Obj.is_block __callable_raw_48 && (Obj.tag __callable_raw_48 = Obj.closure_tag || Obj.tag __callable_raw_48 = Obj.infix_tag) then __call_callee_47 else invalid_arg "Cannot call null") __call_arg_0_49 __call_arg_1_50
+        let name = (_g : string) in let __call_callee_67 = constructor in let __call_arg_0_69 = name in let __call_arg_1_70 = false in (let __callable_raw_68 = Obj.repr __call_callee_67 in if Obj.is_block __callable_raw_68 && (Obj.tag __callable_raw_68 = Obj.closure_tag || Obj.tag __callable_raw_68 = Obj.infix_tag) then __call_callee_67 else invalid_arg "Cannot call null") __call_arg_0_69 __call_arg_1_70
       ))
       | HxSwitchPattern.PEnumExtract (_p0, _p1, _p2) -> ignore (let _g = (_p0 : string) in (
         ignore _p1;
         ignore _p2;
-        let name = (_g : string) in let __call_callee_51 = constructor in let __call_arg_0_53 = name in let __call_arg_1_54 = true in (let __callable_raw_52 = Obj.repr __call_callee_51 in if Obj.is_block __callable_raw_52 && (Obj.tag __callable_raw_52 = Obj.closure_tag || Obj.tag __callable_raw_52 = Obj.infix_tag) then __call_callee_51 else invalid_arg "Cannot call null") __call_arg_0_53 __call_arg_1_54
+        let name = (_g : string) in let __call_callee_71 = constructor in let __call_arg_0_73 = name in let __call_arg_1_74 = true in (let __callable_raw_72 = Obj.repr __call_callee_71 in if Obj.is_block __callable_raw_72 && (Obj.tag __callable_raw_72 = Obj.closure_tag || Obj.tag __callable_raw_72 = Obj.infix_tag) then __call_callee_71 else invalid_arg "Cannot call null") __call_arg_0_73 __call_arg_1_74
       ))
       | HxSwitchPattern.PCapture (_p0, _p1) -> ignore ((
         ignore _p0;
-        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __typed_function_55 = !visit in let __typed_argument_56 = Obj.magic inner in (let __callable_raw_57 = Obj.repr __typed_function_55 in if Obj.is_block __callable_raw_57 && (Obj.tag __callable_raw_57 = Obj.closure_tag || Obj.tag __callable_raw_57 = Obj.infix_tag) then __typed_function_55 else invalid_arg "Cannot call null") __typed_argument_56
+        let _g2 = Obj.magic _p1 in let inner = Obj.magic _g2 in let __typed_function_75 = !visit in let __typed_argument_76 = Obj.magic inner in (let __callable_raw_77 = Obj.repr __typed_function_75 in if Obj.is_block __callable_raw_77 && (Obj.tag __callable_raw_77 = Obj.closure_tag || Obj.tag __callable_raw_77 = Obj.infix_tag) then __typed_function_75 else invalid_arg "Cannot call null") __typed_argument_76
       ))
       | HxSwitchPattern.PGuard (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
         ignore _p1;
-        let inner = Obj.magic _g in let __typed_function_58 = !visit in let __typed_argument_59 = Obj.magic inner in (let __callable_raw_60 = Obj.repr __typed_function_58 in if Obj.is_block __callable_raw_60 && (Obj.tag __callable_raw_60 = Obj.closure_tag || Obj.tag __callable_raw_60 = Obj.infix_tag) then __typed_function_58 else invalid_arg "Cannot call null") __typed_argument_59
+        let inner = Obj.magic _g in let __typed_function_78 = !visit in let __typed_argument_79 = Obj.magic inner in (let __callable_raw_80 = Obj.repr __typed_function_78 in if Obj.is_block __callable_raw_80 && (Obj.tag __callable_raw_80 = Obj.closure_tag || Obj.tag __callable_raw_80 = Obj.infix_tag) then __typed_function_78 else invalid_arg "Cannot call null") __typed_argument_79
       ))
-      | HxSwitchPattern.PUnsupportedPattern _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __typed_function_61 = !visit in let __typed_argument_62 = Obj.magic inner in (let __callable_raw_63 = Obj.repr __typed_function_61 in if Obj.is_block __callable_raw_63 && (Obj.tag __callable_raw_63 = Obj.closure_tag || Obj.tag __callable_raw_63 = Obj.infix_tag) then __typed_function_61 else invalid_arg "Cannot call null") __typed_argument_62)
+      | HxSwitchPattern.PUnsupportedPattern _p0 -> ignore (let _g = Obj.magic _p0 in let inner = Obj.magic _g in let __typed_function_81 = !visit in let __typed_argument_82 = Obj.magic inner in (let __callable_raw_83 = Obj.repr __typed_function_81 in if Obj.is_block __callable_raw_83 && (Obj.tag __callable_raw_83 = Obj.closure_tag || Obj.tag __callable_raw_83 = Obj.infix_tag) then __typed_function_81 else invalid_arg "Cannot call null") __typed_argument_82)
       | HxSwitchPattern.POr (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
         ignore _p1;
-        let alternatives = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length alternatives do ignore (let alternative = Obj.magic (let __array_read_receiver_64 = alternatives in let __array_read_index_65 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_64) __array_read_index_65)))) in (
-          ignore (let __old_66 = !_g2 in let __new_67 = HxInt.add __old_66 1 in (
-            ignore (_g2 := __new_67);
-            __new_67
+        let alternatives = Obj.magic _g in let _g2 = ref 0 in while !_g2 < HxArray.length alternatives do ignore (let alternative = Obj.magic (let __array_read_receiver_84 = alternatives in let __array_read_index_85 = !_g2 in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_84) __array_read_index_85)))) in (
+          ignore (let __old_86 = !_g2 in let __new_87 = HxInt.add __old_86 1 in (
+            ignore (_g2 := __new_87);
+            __new_87
           ));
-          let __typed_function_68 = !visit in let __typed_argument_69 = Obj.magic alternative in (let __callable_raw_70 = Obj.repr __typed_function_68 in if Obj.is_block __callable_raw_70 && (Obj.tag __callable_raw_70 = Obj.closure_tag || Obj.tag __callable_raw_70 = Obj.infix_tag) then __typed_function_68 else invalid_arg "Cannot call null") __typed_argument_69
+          let __typed_function_88 = !visit in let __typed_argument_89 = Obj.magic alternative in (let __callable_raw_90 = Obj.repr __typed_function_88 in if Obj.is_block __callable_raw_90 && (Obj.tag __callable_raw_90 = Obj.closure_tag || Obj.tag __callable_raw_90 = Obj.infix_tag) then __typed_function_88 else invalid_arg "Cannot call null") __typed_argument_89
         )) done
       ))
       | _ -> ignore ())) in (
-      visit := __assign_46;
-      __assign_46
+      visit := __assign_53;
+      __assign_53
     ));
     let _g = ref 0 in (
-      ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_71 = patterns in let __array_read_index_72 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_71) __array_read_index_72)))) in (
-        ignore (let __old_73 = !_g in let __new_74 = HxInt.add __old_73 1 in (
-          ignore (_g := __new_74);
-          __new_74
+      ignore (while !_g < HxArray.length patterns do ignore (let pattern = Obj.magic (let __array_read_receiver_91 = patterns in let __array_read_index_92 = !_g in Obj.obj (HxEnum.unbox_or_obj "HxSwitchPattern" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_91) __array_read_index_92)))) in (
+        ignore (let __old_93 = !_g in let __new_94 = HxInt.add __old_93 1 in (
+          ignore (_g := __new_94);
+          __new_94
         ));
-        let __typed_function_75 = !visit in let __typed_argument_76 = Obj.magic pattern in (let __callable_raw_77 = Obj.repr __typed_function_75 in if Obj.is_block __callable_raw_77 && (Obj.tag __callable_raw_77 = Obj.closure_tag || Obj.tag __callable_raw_77 = Obj.infix_tag) then __typed_function_75 else invalid_arg "Cannot call null") __typed_argument_76
+        let __typed_function_95 = !visit in let __typed_argument_96 = Obj.magic pattern in (let __callable_raw_97 = Obj.repr __typed_function_95 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_95 else invalid_arg "Cannot call null") __typed_argument_96
       )) done);
-      !selected
+      ignore (if !selected != Obj.magic (HxRuntime.hx_null) then let tempMaybeTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+        ignore (if !literalSelected != Obj.magic (HxRuntime.hx_null) then let __assign_98 = Obj.magic (Obj.magic (!firstSelected)) in (
+          tempMaybeTyType := __assign_98;
+          __assign_98
+        ) else let __assign_99 = Obj.magic (Obj.magic (!selected)) in (
+          tempMaybeTyType := __assign_99;
+          __assign_99
+        ));
+        let chosen = Obj.magic (!tempMaybeTyType) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+          ignore (if !sawNullBeforeFirst && not (TyType.isNullable (Obj.magic chosen) ()) then let __assign_100 = Obj.magic (Obj.magic (TyType.nullable (Obj.magic chosen) (Obj.magic (HxRuntime.hx_null)))) in (
+            tempResult := __assign_100;
+            __assign_100
+          ) else let __assign_101 = Obj.magic (Obj.magic chosen) in (
+            tempResult := __assign_101;
+            __assign_101
+          ));
+          Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!tempResult)))
+        )
+      ) else ());
+      ignore (if !literalSelected == Obj.magic (HxRuntime.hx_null) || !sawUnresolvedNamedPattern then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+      let tempResult1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+        ignore (if !sawNullBeforeFirst && not (TyType.isNullable (Obj.magic (!literalSelected)) ()) then let __assign_102 = Obj.magic (Obj.magic (TyType.nullable (Obj.magic (!literalSelected)) (Obj.magic (HxRuntime.hx_null)))) in (
+          tempResult1 := __assign_102;
+          __assign_102
+        ) else let __assign_103 = Obj.magic (Obj.magic (!literalSelected)) in (
+          tempResult1 := __assign_103;
+          __assign_103
+        ));
+        !tempResult1
+      )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_78 -> (Obj.obj __ret_78 : TyType.t) : TyType.t)
+  | HxRuntime.Hx_return __ret_104 -> (Obj.obj __ret_104 : TyType.t) : TyType.t)
