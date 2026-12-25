@@ -74,8 +74,34 @@ class TypedPropertyLowering {
 		final children = expression.getExpressions();
 		final receiver = field.getIsStatic() ? null : children.length == 1 ? children[0] : TypedExpr.thisValue(receiverType, expression.getPosition());
 		var provider = index.getByFullName(field.getOwner().getCanonicalName());
-		if (receiver != null && receiver.getType().unwrapNull().getNominalIdentity() != null)
-			provider = index.getByFullName(receiver.getType().unwrapNull().getNominalIdentity().getCanonicalName());
+		if (receiver != null) {
+			// Unwrap aliases and `@:forward` abstracts to the underlying class/subclass receiver so
+			// forwarded properties resolve their class getter/setter (including subclass overrides).
+			var unwrapped = TyAliasExpansion.revealNonNullable(receiver.getType());
+			var depth = 0;
+			while (depth < 8) {
+				final receiverIdentity = unwrapped.getNominalIdentity();
+				if (receiverIdentity == null)
+					break;
+				final absInfo = index.getAbstractByFullName(receiverIdentity.getCanonicalName());
+				if (absInfo != null
+					&& !receiverIdentity.equals(field.getOwner())
+					&& absInfo.forwardsField(field.getName())
+					&& !absInfo.isCoreType()
+					&& !absInfo.hasDeclaredInstanceMember(field.getName())) {
+					unwrapped = TyAliasExpansion.revealNonNullable(TyNominalApplication.applyType(index, absInfo, unwrapped, absInfo.getUnderlyingType()));
+					depth++;
+					continue;
+				}
+				break;
+			}
+			final resolvedIdentity = unwrapped.getNominalIdentity();
+			if (resolvedIdentity != null) {
+				final candidate = index.getByFullName(resolvedIdentity.getCanonicalName());
+				if (candidate != null)
+					provider = candidate;
+			}
+		}
 		final visited = new haxe.ds.StringMap<Bool>();
 		var declaration:Null<TyDeclarationInfo> = null;
 		while (provider != null) {

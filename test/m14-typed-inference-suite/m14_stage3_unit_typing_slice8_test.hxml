@@ -1,0 +1,7 @@
+-cp packages/hxhx-core/src
+-cp packages/hxhx/src
+-cp packages/reflaxe.ocaml/src
+-cp test
+-D hxhx
+-main M14Stage3UnitTypingSlice8Test
+--interp

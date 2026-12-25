@@ -19,8 +19,11 @@ class TyAbstractInfo extends TyNominalInfo {
 	final enumDomain:Null<TyEnumAbstractDomain>;
 	final multiTypePolicy:Null<TyMultiTypePolicy>;
 	final coreType:Bool;
+	final callable:Bool;
 	final forwarding:Bool;
 	final forwardedFields:Null<Array<String>>;
+	final forwardingStatics:Bool;
+	final forwardedStaticFields:Null<Array<String>>;
 	var fieldReader:Null<TyDeclarationInfo>;
 
 	public function new(identity:TyNominalTypeId, shortName:String, modulePath:String, fields:haxe.ds.StringMap<TyFieldInfo>,
@@ -31,8 +34,11 @@ class TyAbstractInfo extends TyNominalInfo {
 			enumDomain:Null<TyEnumAbstractDomain>,
 			multiType:Null<TyMultiTypePolicy>,
 			?coreType:Bool,
+			?callable:Bool,
 			?forwarding:Bool,
 			?forwardedFields:Null<Array<String>>,
+			?forwardingStatics:Bool,
+			?forwardedStaticFields:Null<Array<String>>,
 			?allowTargets:Array<String>
 		}) {
 		super(identity, shortName, modulePath, fields, properties, staticMethods, instanceMethods, staticMethodLists, instanceMethodLists, declarations,
@@ -47,8 +53,11 @@ class TyAbstractInfo extends TyNominalInfo {
 		this.enumDomain = policies.enumDomain;
 		this.multiTypePolicy = policies.multiType;
 		this.coreType = policies.coreType == true;
+		this.callable = policies.callable == true;
 		this.forwarding = policies.forwarding == true;
 		this.forwardedFields = policies.forwardedFields == null ? null : policies.forwardedFields.copy();
+		this.forwardingStatics = policies.forwardingStatics == true;
+		this.forwardedStaticFields = policies.forwardedStaticFields == null ? null : policies.forwardedStaticFields.copy();
 		}
 
 	/** Null for ordinary abstracts; otherwise retain the exact declaration-bound specialization policy. */
@@ -61,6 +70,10 @@ class TyAbstractInfo extends TyNominalInfo {
 	**/
 	public function isCoreType():Bool
 		return coreType;
+
+	/** Whether the abstract is declared `@:callable` so values may be invoked as their underlying callable type. */
+	public function isCallable():Bool
+		return callable;
 
 	/** Whether the abstract is declared `@:forward` (with or without a field list). */
 	public function isForwarding():Bool
@@ -79,6 +92,23 @@ class TyAbstractInfo extends TyNominalInfo {
 		return forwardedFields.indexOf(name) >= 0;
 	}
 
+	/** Whether the abstract is declared `@:forwardStatics` (with or without a field list). */
+	public function isForwardingStatics():Bool
+		return forwardingStatics;
+
+	/**
+		Whether the abstract forwards the static field `name` to its underlying type.
+		Returns `false` without `@:forwardStatics`, `true` for bare `@:forwardStatics` /
+		`@:forwardStatics()`, and otherwise checks the listed identifiers.
+	**/
+	public function forwardsStaticField(name:String):Bool {
+		if (!forwardingStatics || name == null || name.length == 0)
+			return false;
+		if (forwardedStaticFields == null)
+			return true;
+		return forwardedStaticFields.indexOf(name) >= 0;
+	}
+
 	/**
 		Whether this abstract explicitly declares an instance field, instance property, or instance
 		method named `name`. Static members do not shadow forwarded underlying instance members.
@@ -91,6 +121,17 @@ class TyAbstractInfo extends TyNominalInfo {
 		if (prop != null && !prop.getIsStatic())
 			return true;
 		return instanceMethodCandidates(name).length > 0;
+	}
+
+	/** Whether this abstract explicitly declares a static field, static property, or static method named `name`. **/
+	public function hasDeclaredStaticMember(name:String):Bool {
+		final field = fieldInfo(name);
+		if (field != null && field.getIsStatic())
+			return true;
+		final prop = propertyInfo(name);
+		if (prop != null && prop.getIsStatic())
+			return true;
+		return staticMethodCandidates(name).length > 0;
 	}
 
 	/**

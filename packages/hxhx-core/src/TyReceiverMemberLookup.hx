@@ -27,6 +27,64 @@ function owner(receiver:TyType, context:TyperContext, depth:Int = 0):Null<TyNomi
 }
 
 /**
+	Unwrap `@:forward` abstracts to the underlying receiver type that owns `name`,
+	stopping as soon as an abstract declares its own instance member `name` or does not
+	forward `name`. Non-forwarding types and `@:coreType` abstracts return unchanged.
+ */
+function forwardedReceiver(receiver:TyType, name:String, context:TyperContext, depth:Int = 0):TyType {
+	if (context.getIndex() == null || receiver == null || depth > 8)
+		return receiver;
+	final value = TyAliasExpansion.revealNonNullable(receiver);
+	final identity = value.getNominalIdentity();
+	if (identity == null)
+		return receiver;
+	final absInfo = context.getIndex().getAbstractByFullName(identity.getCanonicalName());
+	if (absInfo != null && absInfo.forwardsField(name) && !absInfo.isCoreType() && !absInfo.hasDeclaredInstanceMember(name)) {
+		final underlying = TyNominalApplication.applyType(context.getIndex(), absInfo, value, absInfo.getUnderlyingType());
+		return forwardedReceiver(underlying, name, context, depth + 1);
+	}
+	return receiver;
+}
+
+/**
+	Resolve `@:forwardStatics` from an abstract qualifier to the underlying nominal owner
+	when the abstract forwards static member `name` and does not shadow it with its own
+	static declaration.
+ */
+function forwardedStaticOwner(owner:Null<TyNominalInfo>, name:String, context:TyperContext, depth:Int = 0):Null<TyNominalInfo> {
+	if (owner == null || context.getIndex() == null || depth > 8 || !Std.isOfType(owner, TyAbstractInfo))
+		return owner;
+	final absInfo:TyAbstractInfo = cast owner;
+	if (!absInfo.forwardsStaticField(name) || absInfo.isCoreType() || absInfo.hasDeclaredStaticMember(name))
+		return owner;
+	final underlying = TyAliasExpansion.revealNonNullable(absInfo.getUnderlyingType());
+	final underlyingIdentity = underlying.getNominalIdentity();
+	if (underlyingIdentity == null)
+		return owner;
+	final next = context.getIndex().getByFullName(underlyingIdentity.getCanonicalName());
+	return next == null ? owner : forwardedStaticOwner(next, name, context, depth + 1);
+}
+
+/**
+	Unwrap `@:callable` abstracts (including `haxe.Constraints.Function` over `Dynamic`)
+	to their applied underlying callable type. Non-callable abstracts return unchanged.
+ */
+function callableTarget(receiver:TyType, index:Null<TyperIndex>, depth:Int = 0):TyType {
+	if (receiver == null || index == null || depth > 8)
+		return receiver;
+	final value = TyAliasExpansion.revealNonNullable(receiver);
+	final identity = value.getNominalIdentity();
+	if (identity == null)
+		return value;
+	final absInfo = index.getAbstractByFullName(identity.getCanonicalName());
+	if (absInfo != null && absInfo.isCallable() && !absInfo.getUnderlyingType().isUnknown()) {
+		final underlying = TyNominalApplication.applyType(index, absInfo, value, absInfo.getUnderlyingType());
+		return callableTarget(underlying, index, depth + 1);
+	}
+	return value;
+}
+
+/**
 	The bound of a type parameter receiver or underlying type of a `@:forward` abstract that
 	exposes the structure field `name`, or the receiver itself. `k.hashCode()` with
 	`K:{function hashCode():Int;}` (haxe.ds.HashMap), a typedef bound, or a `@:forward` abstract

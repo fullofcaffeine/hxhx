@@ -1,6 +1,6 @@
 /** Exact alternatives for data fields and unambiguous method selections. */
 private enum MemberValue {
-	DataField(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool);
+	DataField(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool, nonRuntimeQualifier:Bool);
 	StaticMethod(declaration:TyDeclarationInfo, qualifyOwner:Bool, nonRuntimeQualifier:Bool);
 	InstanceMethod(declaration:TyDeclarationInfo, implicitReceiver:Null<TyType>);
 	UnresolvedAbstractField;
@@ -26,10 +26,10 @@ class TypedMemberResolution {
 	public function isUnresolvedAbstractField():Bool
 		return value.match(UnresolvedAbstractField);
 
-	public static function field(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool = false):TypedMemberResolution {
-		if (field == null || (qualifyOwner && !field.getIsStatic()))
+	public static function field(field:TyFieldInfo, qualifyOwner:Bool, isEnumConstructor:Bool = false, nonRuntimeQualifier:Bool = false):TypedMemberResolution {
+		if (field == null || ((qualifyOwner || nonRuntimeQualifier) && !field.getIsStatic()))
 			throw "member field resolution requires an exact field and a valid qualifier";
-		return new TypedMemberResolution(DataField(field, qualifyOwner, isEnumConstructor));
+		return new TypedMemberResolution(DataField(field, qualifyOwner, isEnumConstructor, nonRuntimeQualifier));
 	}
 
 	/**
@@ -63,7 +63,7 @@ class TypedMemberResolution {
 	**/
 	public function isSwitchConstantPattern():Bool {
 		return switch (value) {
-			case DataField(field, _, isEnumConstructor):
+			case DataField(field, _, isEnumConstructor, _):
 				isSwitchConstantField(field, isEnumConstructor);
 			case StaticMethod(_, _, _) | InstanceMethod(_, _) | UnresolvedAbstractField:
 				false;
@@ -85,6 +85,7 @@ class TypedMemberResolution {
 	 */
 	public function nonRuntimeQualifierRead(name:String, type:TyType, position:Null<HxPos>):Null<TypedExpr> {
 		return switch (value) {
+			case DataField(field, _, _, true): TypedExpr.nameRead(name, type, position, field, true);
 			case StaticMethod(declaration, _, true): TypedExpr.staticMethodRead(name, declaration, type, position, true);
 			case _: null;
 		};
@@ -101,7 +102,7 @@ class TypedMemberResolution {
 	public function nameRead(name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
 			case UnresolvedAbstractField: throw "unresolved abstract member requires an explicit receiver";
-			case DataField(field, qualify, _): TypedExpr.nameRead(name, type, position, field, qualify);
+			case DataField(field, qualify, _, _): TypedExpr.nameRead(name, type, position, field, qualify);
 			case StaticMethod(declaration, qualify, _): TypedExpr.staticMethodRead(name, declaration, type, position, qualify);
 			case InstanceMethod(declaration, receiver):
 				if (receiver == null || receiver.isUnknown())
@@ -114,7 +115,7 @@ class TypedMemberResolution {
 	public function fieldRead(object:TypedExpr, name:String, type:TyType, position:Null<HxPos>):TypedExpr {
 		return switch (value) {
 			case UnresolvedAbstractField: TypedExpr.unresolvedAbstractFieldRead(object, name, type, position);
-			case DataField(field, _, _): TypedExpr.fieldRead(object, name, type, position, field);
+			case DataField(field, _, _, _): TypedExpr.fieldRead(object, name, type, position, field);
 			case StaticMethod(declaration, _, _): TypedExpr.staticMethodRead(name, declaration, type, position, false, object);
 			case InstanceMethod(declaration, _): TypedExpr.instanceMethodRead(object, name, declaration, type, position);
 		};
