@@ -94,6 +94,49 @@ class TyImplicitConversionPlan {
 		return false;
 	}
 
+	/** Return `T` when `type` is parameterized `Dynamic<T>` (`StdTypes.Dynamic<T>`), otherwise null. **/
+	static function dynamicElementType(type:TyType):Null<TyType> {
+		if (type == null)
+			return null;
+		final revealed = TyAliasExpansion.revealNonNullable(type);
+		final identity = revealed.getNominalIdentity();
+		if (identity != null && identity.getCanonicalName() == "StdTypes.Dynamic" && revealed.getTypeArguments().length == 1)
+			return revealed.getTypeArguments()[0];
+		return null;
+	}
+
+	/**
+		Whether `actual` satisfies parameterized `Dynamic<T>` (for example `{a: 1}` satisfying
+		`Dynamic<Int>` for `abstract DynamicAccess<T>(Dynamic<T>) from Dynamic<T>`).
+		Every field of an anonymous structure must be compatible with `T`.
+	**/
+	static function satisfiesParameterizedDynamic(index:Null<TyperIndex>, expected:TyType, actual:TyType):Bool {
+		final element = dynamicElementType(expected);
+		if (element == null || actual == null || actual.isUnknown())
+			return false;
+		final revealedActual = TyAliasExpansion.revealNonNullable(actual);
+		if (revealedActual.isDynamic())
+			return true;
+		if (!revealedActual.isAnonymous())
+			return false;
+		if (element.isDynamic() || element.isUnknown())
+			return true;
+		for (field in revealedActual.getAnonymousFields()) {
+			final ft = field.type;
+			if (ft.isDynamic() || ft.isUnknown())
+				continue;
+			if (TyAssignmentCompatibility.classify(element, ft, Unchecked) == Compatible)
+				continue;
+			if (index != null && select(index, element, ft) != null)
+				continue;
+			final proof = new TyInferenceSolver("dynamic-element");
+			if (index != null && TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(ft), element))
+				continue;
+			return false;
+		}
+		return true;
+	}
+
 	/** A declared Dynamic input is a fallback; it must not hide conflicting specific conversions. */
 	static function uniqueCompatible(types:Array<TyType>, expected:TyType, allowDynamicInput:Bool = false):Null<TyType> {
 		var selected:Null<TyType> = null;
@@ -170,12 +213,15 @@ class TyImplicitConversionPlan {
 				if (candidate.isDynamic() || (actual.isNullable() && !candidate.isNullable()))
 					continue;
 				final revealedCandidate = TyAliasExpansion.revealNonNullable(candidate);
-				if (!revealedCandidate.isAnonymous())
-					continue;
-				if (!sameUnderlyingStorage(index, backing, candidate))
-					continue;
-				final proof = new TyInferenceSolver("abstract-from-structural");
-				if (!TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(actual), candidate))
+				final matchesStructural = revealedCandidate.isAnonymous() && sameUnderlyingStorage(index, backing, candidate) && {
+					final proof = new TyInferenceSolver("abstract-from-structural");
+					TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(actual), candidate);
+				};
+				final matchesDynamicParam = !matchesStructural
+					&& dynamicElementType(candidate) != null
+					&& sameUnderlyingStorage(index, backing, candidate)
+					&& satisfiesParameterizedDynamic(index, candidate, actual);
+				if (!matchesStructural && !matchesDynamicParam)
 					continue;
 				if (structuralVia != null && structuralVia.getSemanticKey() != candidate.getSemanticKey()) {
 					structuralAmbiguous = true;
@@ -187,7 +233,7 @@ class TyImplicitConversionPlan {
 				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, structuralVia, 2, backing, expectedAbstract.isCoreType(), true);
 		}
 
-		if (expected.isDynamic())
+		if (expected.isDynamic() || satisfiesParameterizedDynamic(index, expected, actual))
 			return new TyImplicitConversionPlan(DYNAMIC, actual, expected, null, 1);
 		return null;
 	}

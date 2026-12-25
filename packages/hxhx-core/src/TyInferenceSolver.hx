@@ -345,7 +345,7 @@ class TyInferenceSolver {
 				final ordinal = signature.getAnonymousFieldNames().indexOf(name);
 				ordinal < 0 ? null : fields[ordinal];
 			case Nullable(inner): field(inner, name, resolveMember);
-			case Nominal(_, _) if (resolveMember != null):
+			case Nominal(_, _) | Known(_) if (resolveMember != null):
 				final projected = resolveMember(follow(term), name);
 				if (projected != null)
 					assertOwned(projected);
@@ -633,7 +633,7 @@ class TyInferenceSolver {
 				if (occurs(identity, value)) false; else {
 					for (entry in fieldRequirements[identity.ordinal]) {
 						final target = field(value, entry.name, resolveMember);
-						if (target == null || !unify(entry.term, target, resolveMember))
+						if (target == null || !unifyFieldRequirement(entry.term, target, resolveMember))
 							return false;
 					}
 					solutions[identity.ordinal] = copyTerm(value);
@@ -665,6 +665,30 @@ class TyInferenceSolver {
 				secondSignature) && unifyArguments(firstArguments, secondArguments, resolveMember) && unify(firstResult, secondResult, resolveMember);
 			case [Structure(first, firstSignature), Structure(second, secondSignature)]: matchingStructuralRules(firstSignature, secondSignature,
 					followsNull) && unifyArguments(first, second, resolveMember);
+			case _: false;
+		};
+	}
+
+	/**
+		Discharge one required field against a concrete member type, allowing non-null-safe
+		`Null<T>` <-> `T` return/value unification (e.g. `Array<String>.shift():Null<String>`
+		discharging a field call requirement `shift():String`).
+	**/
+	function unifyFieldRequirement(required:TyInferenceTerm, supplied:TyInferenceTerm, ?resolveMember:TyInferenceMemberResolver):Bool {
+		if (unify(required, supplied, resolveMember))
+			return true;
+		final a = follow(required);
+		final b = follow(supplied);
+		return switch [a, b] {
+			case [Function(rArgs, rRet, rSig), Function(sArgs, sRet, sSig)]
+				if (matchingCallableRules(rSig, sSig) && unifyArguments(rArgs, sArgs, resolveMember)):
+				switch [follow(rRet), follow(sRet)] {
+					case [rInner, Nullable(sInner)]: unify(rInner, sInner, resolveMember);
+					case [Nullable(rInner), sInner]: unify(rInner, sInner, resolveMember);
+					case _: false;
+				};
+			case [rInner, Nullable(sInner)]: unify(rInner, sInner, resolveMember);
+			case [Nullable(rInner), sInner]: unify(rInner, sInner, resolveMember);
 			case _: false;
 		};
 	}

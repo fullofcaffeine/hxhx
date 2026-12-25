@@ -145,12 +145,18 @@ class TyAbstractMethodConversion {
 					variables.set(parameter.getCanonicalKey(), candidate.fresh());
 			function applied(type:TyType):TyInferenceTerm
 				return term(TyTypeSubstitution.apply(type, ownerBindings), variables);
-			if (!candidate.constrain(applied(signature.getFunctionReturn()), TyInferenceSolver.fromType(expected)))
-				continue;
 			if (staticOutput) {
 				// The static method reads the source's underlying value, with the owner's arguments applied.
+				// Bind the input parameter first so generic `@:to` helpers (such as `Map.toIntMap<K:Int, V>`)
+				// resolve their return type before checking against structural destinations (`KeyValueIterable`).
 				final underlying = TyTypeSubstitution.apply(owner.getUnderlyingType(), ownerBindings);
 				if (!candidate.constrain(applied(parameters[0].type), TyInferenceSolver.fromType(underlying)))
+					continue;
+			}
+			final appliedReturn = applied(signature.getFunctionReturn());
+			if (!candidate.constrain(appliedReturn, TyInferenceSolver.fromType(expected))) {
+				final revealedExpected = TyAliasExpansion.revealNonNullable(expected);
+				if (!revealedExpected.isAnonymous() || !TyStructuralConstraint.constrain(index, candidate, appliedReturn, expected))
 					continue;
 			}
 			final input = output ? TyInferenceSolver.fromType(sourceType) : applied(parameters[0].type);

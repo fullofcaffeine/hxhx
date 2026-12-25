@@ -270,9 +270,41 @@ class TyperContext {
 		};
 		if (index == null)
 			return new TyResolvedTypeUse(type, [], context.position);
-		if (loader != null && type.isUnresolved())
-			loader.ensureDeclarationAvailable(type.getUnresolvedPath(), context);
+		if (loader != null)
+			ensureTypeLoaded(type, context);
 		return index.resolveTypeUse(type, context);
+	}
+
+	function ensureTypeLoaded(type:TyType, context:TyTypeDeclaration.TyTypeResolutionContext):Void {
+		if (type == null || loader == null)
+			return;
+		if (type.isNullable()) {
+			ensureTypeLoaded(type.getNullableInner(), context);
+			return;
+		}
+		if (type.isFunction()) {
+			for (arg in type.getFunctionArguments())
+				ensureTypeLoaded(arg, context);
+			ensureTypeLoaded(type.getFunctionReturn(), context);
+			return;
+		}
+		if (type.isAnonymous()) {
+			for (field in type.getAnonymousFieldTypes())
+				ensureTypeLoaded(field, context);
+			return;
+		}
+		if (!type.isUnresolved())
+			return;
+		final path = type.getUnresolvedPath();
+		if (type.getTypeArguments().length == 0 && StringTools.startsWith(StringTools.trim(path), "{")) {
+			final syntax = try HxTypedefParser.parseTypeHint(path) catch (_:haxe.Exception) null;
+			if (syntax != null)
+				ensureParsedTypeSyntaxLoaded(syntax, context);
+			return;
+		}
+		loader.ensureDeclarationAvailable(path, context);
+		for (arg in type.getTypeArguments())
+			ensureTypeLoaded(arg, context);
 	}
 
 	/**

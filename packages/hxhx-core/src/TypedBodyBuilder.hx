@@ -1323,6 +1323,7 @@ class TypedBodyBuilder {
 						var effectiveCallback = callback;
 						if (localGenericCall == null && callback != null && typeResolver != null) {
 							final callbackExpected = callback.getExpectedArguments();
+							final callbackOperands = callback.getOperandTypes();
 							var convertedAny = false;
 							final convertedArguments = [
 								for (index in 0...typedArguments.length) {
@@ -1331,8 +1332,11 @@ class TypedBodyBuilder {
 										&& !callbackExpected[index].isUnknown()
 										&& !original.getType()
 											.isNoNormalCompletion() ? typeResolver.convertValue(original, callbackExpected[index]) : original;
-									if (converted != original
-										&& converted.getType().getSemanticKey() != original.getType().getSemanticKey()) convertedAny = true;
+									final recordedKey = index < callbackOperands.length ? callbackOperands[index].getSemanticKey() : null;
+									if ((converted != original
+										&& converted.getType().getSemanticKey() != original.getType().getSemanticKey())
+										|| (recordedKey != null
+											&& converted.getType().getSemanticKey() != recordedKey)) convertedAny = true;
 									converted;
 								}
 							];

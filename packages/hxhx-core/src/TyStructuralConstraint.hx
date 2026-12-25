@@ -460,6 +460,34 @@ function inferredMember(index:TyperIndex, receiver:TyInferenceTerm, name:String)
 			for (i in 0...parameters.length)
 				bindings.set(parameters[i].getCanonicalKey(), arguments[i]);
 			term(supplied.type, bindings);
+		case Known(type):
+			final revealed = TyAliasExpansion.revealNonNullable(type);
+			if (revealed.isAnonymous()) {
+				final field = TyStructuralFieldRead.resolveField(revealed, name);
+				if (field == null)
+					return null;
+				switch field.kind {
+					case Variable(_, getter, _) if (getter == "never" || getter == "null"): return null;
+					case Method(binders) if (binders.length != 0): return null;
+					case _:
+				}
+				return TyInferenceSolver.fromType(TyStructuralFieldRead.readType(field));
+			}
+			if (revealed.getSemanticKey() == "primitive:String") {
+				final stringOwner = index.getByFullName("String");
+				if (stringOwner == null)
+					return null;
+				final supplied = member(index, TyType.nominal(stringOwner.getIdentity(), []), name, []);
+				if (supplied == null)
+					return null;
+				switch supplied.kind {
+					case Variable(_, getter, _) if (getter == "never" || getter == "null"): return null;
+					case Method(binders) if (binders.length != 0): return null;
+					case _:
+				}
+				return TyInferenceSolver.fromType(supplied.type);
+			}
+			null;
 		case _: null;
 	};
 }
