@@ -899,6 +899,28 @@ class MacroTypedExprExport {
 		final facts = node.getSourceFunction();
 		final exprs = node.getExpressions();
 		final body = exprs[0];
+		final controlTarget = node.getControlTarget();
+		if (controlTarget != null
+			&& StringTools.startsWith(controlTarget.getSourceIdentity(), "enum-ctor-eta:")
+			&& body != null
+			&& body.getTag() == ReturnExpr
+			&& body.getExpressions().length == 1) {
+			final call = body.getExpressions()[0];
+			final decl = call.getDeclaration();
+			if (decl != null && decl.getIsEnumConstructor()) {
+				final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+				if (owner != null) {
+					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, nodeType);
+						return;
+					}
+				}
+			}
+		}
 		final defaults = exprs.slice(1);
 		final argNames = facts == null ? node.getTexts() : facts.getArguments();
 		final declaredName = facts == null ? null : facts.getDeclaredName();

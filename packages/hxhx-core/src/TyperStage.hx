@@ -5962,8 +5962,7 @@ class TyperStage {
 			}
 			if (memberType != null)
 				return memberType;
-			if (!scope.isUntypedContext()
-				&& (c.getIdentity().getCanonicalName() == "Enum" || c.getIdentity().getCanonicalName() == "Class"))
+			if (!scope.isUntypedContext() && c.getIdentity().getCanonicalName() == "Enum")
 				throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(effectiveObjTy).getDisplay() + " has no field " + _field);
 			if (isStrict())
 				throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
@@ -5974,7 +5973,7 @@ class TyperStage {
 			return dynamicMember;
 		if (!scope.isUntypedContext() && effectiveObjTy != null) {
 			final erasedId = TyAliasExpansion.revealNonNullable(effectiveObjTy).getNominalIdentity();
-			if (erasedId != null && (erasedId.getCanonicalName() == "Enum" || erasedId.getCanonicalName() == "Class"))
+			if (erasedId != null && erasedId.getCanonicalName() == "Enum")
 				throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(effectiveObjTy).getDisplay() + " has no field " + _field);
 		}
 		return TyType.unknown();
