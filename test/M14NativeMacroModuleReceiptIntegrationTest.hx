@@ -34,9 +34,18 @@ class M14NativeMacroModuleReceiptIntegrationTest {
 
 	static final digestA = StringTools.lpad("", "a", 64);
 
+	static function ensureDirectory(path:String):Void {
+		try {
+			FileSystem.createDirectory(path);
+		} catch (error:haxe.Exception) {
+			if (!FileSystem.exists(path) || !FileSystem.isDirectory(path))
+				throw error;
+		}
+	}
+
 	static function main():Void {
 		// A fresh checkout has no .tmp yet; fullPath needs an existing directory.
-		FileSystem.createDirectory(".tmp");
+		ensureDirectory(".tmp");
 		final root = FileSystem.fullPath(".tmp") + "/m14-native-macro-receipt-" + Std.string(Std.int(haxe.Timer.stamp() * 1000000));
 		FileSystem.createDirectory(root + "/build");
 		final receiptPath = root + "/receipt.json";

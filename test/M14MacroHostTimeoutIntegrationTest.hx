@@ -41,10 +41,18 @@ class M14MacroHostTimeoutIntegrationTest {
 		FileSystem.deleteDirectory(path);
 	}
 
+	static function ensureDirectory(path:String):Void {
+		try {
+			FileSystem.createDirectory(path);
+		} catch (error:haxe.Exception) {
+			if (!FileSystem.exists(path) || !FileSystem.isDirectory(path))
+				throw error;
+		}
+	}
+
 	static function main():Void {
 		final baseTmp = Path.join([Sys.getCwd(), ".tmp"]);
-		if (!FileSystem.exists(baseTmp))
-			FileSystem.createDirectory(baseTmp);
+		ensureDirectory(baseTmp);
 		final tempDir = mkTempDir(baseTmp);
 		final hostScript = Path.join([tempDir, "hanging-macro-host.sh"]);
 		final script = [

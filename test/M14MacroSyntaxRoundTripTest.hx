@@ -44,6 +44,15 @@ class M14MacroSyntaxRoundTripTest {
 			+ "`");
 	}
 
+	static function ensureTmpDirectory():Void {
+		try {
+			sys.FileSystem.createDirectory(".tmp");
+		} catch (error:haxe.Exception) {
+			if (!sys.FileSystem.exists(".tmp") || !sys.FileSystem.isDirectory(".tmp"))
+				throw error;
+		}
+	}
+
 	static function parse(file:String):HxModuleDecl
 		return ParserStage.parse(sys.io.File.getContent(file), file).getDecl();
 
@@ -519,7 +528,7 @@ class M14MacroSyntaxRoundTripTest {
 			"(x:{function g<T:Iterable<Int>>(t:T):T; function k<A, B>(a:A, b:B):A;})",
 			"(x:{a:Int, ?b:String})"
 		];
-		sys.FileSystem.createDirectory(".tmp");
+		ensureTmpDirectory();
 		for (text in code) {
 			sys.io.File.saveContent(file, text);
 			roundTrip(file, HxParser.parseExprText(text, file));
@@ -546,7 +555,7 @@ class M14MacroSyntaxRoundTripTest {
 	**/
 	static function expressionMetadata():Void {
 		final file = ".tmp/m14_expression_metadata.hx";
-		sys.FileSystem.createDirectory(".tmp");
+		ensureTmpDirectory();
 		for (text in [
 			"(@myMeta x)",
 			"(@:keep x)",
@@ -588,7 +597,7 @@ class M14MacroSyntaxRoundTripTest {
 			"(unit.HelperMacros.pipeMarkupLiteral(<xml abc />) == \"<xml abc />\")",
 			"(unit.HelperMacros.pipeMarkupLiteralUnprocessed(<$xml></$xml>) == \"<$xml></$xml>\")"
 		];
-		sys.FileSystem.createDirectory(".tmp");
+		ensureTmpDirectory();
 		for (text in code) {
 			sys.io.File.saveContent(file, text);
 			roundTrip(file, HxParser.parseExprText(text, file));
@@ -636,7 +645,7 @@ class M14MacroSyntaxRoundTripTest {
 			"switch (x) { case (_ : Int) => 0: 1; case (f(_)) => 0: 2; }",
 			"switch (x) { case x = f(_) => 2: x; case (a => b) => c: c; }"
 		];
-		sys.FileSystem.createDirectory(".tmp");
+		ensureTmpDirectory();
 		for (text in cases) {
 			sys.io.File.saveContent(file, text);
 			final parsed = HxParser.parseExprText(text, file);

@@ -12,10 +12,16 @@
  */
 
 const childProcess = require('child_process')
+const fs = require('fs')
+const path = require('path')
 const { loadPlan } = require('./core-test-shards')
 const { maybePrepareSharedArtifact } = require('./macro-host-test-artifact')
 
 const SERIAL_ONLY_COMMANDS = new Set(['test:clean-artifacts'])
+
+function ensureTmpDir(cwd) {
+  fs.mkdirSync(path.join(cwd, '.tmp'), { recursive: true })
+}
 
 function fail(message) {
   throw new Error(message)
@@ -294,6 +300,9 @@ function main() {
     console.log(`[core-test-shard] START shard=${shard.id} commands=${shard.commands.length}${effectiveJobs > 1 ? ` jobs=${effectiveJobs}` : ''}`)
     if (sharedArtifact) console.log('[core-test-shard] SHARED_ARTIFACT macro-host PASS build_count=1')
     const commandEnv = sharedArtifact ? { ...process.env, ...sharedArtifact.environment } : process.env
+    // Pre-create .tmp once before spawning workers so concurrent commands and
+    // upstream `haxe` invocations do not race on mkdir(".tmp").
+    ensureTmpDir(process.cwd())
     if (effectiveJobs > 1 && shard.commands.length > 1) {
       return runShardParallel(shard, effectiveJobs, commandEnv, timeoutMs, shardStartedAt)
     }
