@@ -21,6 +21,9 @@ typedef JsClassInheritanceNode = {
 
 	/** Enum-only declaration data, copied from exact checked facts before rendering. */
 	final enumConstructors:Null<Array<JsEnumDeclaration.JsEnumConstructorPlan>>;
+
+	/** Non-storage virtual instance property names, copied from exact checked facts before rendering. */
+	final virtualInstanceFields:Array<String>;
 };
 
 /**
@@ -94,7 +97,11 @@ class JsClassInheritancePlan {
 					abstractReceiver: switch (facts.getNominalKind()) {
 						case AbstractValue(_): true;
 						case _: false;
-					}
+					},
+					virtualInstanceFields: [
+						for (field in facts.copyFields())
+							if (!field.isStatic && !field.hasStorage) field.name
+					]
 				};
 				byReference.set(reference, identity);
 				byIdentity.set(identity, node);

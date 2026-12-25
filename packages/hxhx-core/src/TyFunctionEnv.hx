@@ -465,6 +465,40 @@ class TyFunctionEnv {
 		return new TyFunctionEnv(name, params, locals, finalReturnType, finalReturnExprType, ownerIdentity, scopes, replayMode, replayCursor, staticContext,
 			controlScope == null ? null : controlScope.copy(), inference, typeParameters, settledOpenFunction).withEnclosingSymbolsFrom(this);
 
+	/**
+		Derive an immutable environment view with declarations removed from the frozen local
+		catalog (for example, locals declared exclusively inside pruned inactive `__feature__`
+		branches). Preserves exact identities, declaration order, parameter catalog, scopes,
+		control scope, and sealed inference facts without mutating the source environment.
+	**/
+	public function withoutLocals(prunedKeys:StringMap<Bool>):TyFunctionEnv {
+		if (replayMode)
+			throw "cannot prune locals from an active replay environment";
+		if (prunedKeys == null)
+			return this;
+		final retainedLocals = new Array<TySymbol>();
+		var removed = false;
+		for (local in locals) {
+			if (prunedKeys.exists(local.getIdentity().getCanonicalKey())) {
+				removed = true;
+			} else {
+				retainedLocals.push(local);
+			}
+		}
+		if (!removed)
+			return this;
+		final retainedScopes = [
+			for (scope in scopes) [
+				for (symbol in scope)
+					if (!prunedKeys.exists(symbol.getIdentity().getCanonicalKey())) symbol
+			]
+		];
+		final derived = new TyFunctionEnv(name, params, retainedLocals, returnType, returnExprType, ownerIdentity, retainedScopes, false, 0, staticContext,
+			controlScope == null ? null : controlScope.copy(), inference, typeParameters, settledOpenFunctionReturn).withEnclosingSymbolsFrom(this);
+		derived.setDeclaration(declaration);
+		return derived;
+	}
+
 	/** Source control requires a catalog tied to the current owning function revision. */
 	public function requireControlScope():TyControlScope {
 		if (controlScope == null)

@@ -22,30 +22,63 @@ function lower(program:MacroExpandedProgram, activeFeatures:Array<String>):Macro
 		for (index in 0...selectedFeatures.length)
 			if (previousFeatures[index] != selectedFeatures[index])
 				changedProgram = true;
-	function expression(node:TypedExpr):TypedExpr {
+	function collectDeclaredExpressions(node:TypedExpr, target:StringMap<Bool>):Void {
+		switch node.getTag() {
+			case MacroExpr | MacroType | IteratorProtocol:
+				return;
+			case LocalRead:
+			case _:
+				for (binding in node.getLocalBindings())
+					if (!binding.getIdentity().isCompilerTemporary())
+						target.set(binding.getIdentity().getCanonicalKey(), true);
+		}
+		for (child in node.getExpressions())
+			collectDeclaredExpressions(child, target);
+	}
+	function collectDeclaredStatements(node:TypedStmt, target:StringMap<Bool>):Void {
+		for (binding in node.getLocalBindings())
+			if (!binding.getIdentity().isCompilerTemporary())
+				target.set(binding.getIdentity().getCanonicalKey(), true);
+		for (child in node.getExpressions())
+			collectDeclaredExpressions(child, target);
+		for (child in node.getStatements())
+			collectDeclaredStatements(child, target);
+	}
+	function expression(node:TypedExpr, ?pruned:StringMap<Bool>):TypedExpr {
 		final children = node.getExpressions();
 		switch node.getTag() {
 			case MacroExpr | MacroType:
 				return node;
+			case IteratorProtocol:
+				final replaced = [for (child in children) expression(child, null)];
+				for (index in 0...children.length)
+					if (children[index] != replaced[index])
+						return node.withExpressions(replaced);
+				return node;
 			case FeatureDefinition:
-				return expression(children[0]);
+				return expression(children[0], pruned);
 			case FeatureSelection:
-				if (active.exists(node.getTexts()[0]))
-					return expression(children[0]);
-				return children.length == 2 ? expression(children[1]) : TypedExpr.sourceGroup([], TyType.fromHintText("Void"), node.getPosition());
+				if (active.exists(node.getTexts()[0])) {
+					if (pruned != null && children.length == 2)
+						collectDeclaredExpressions(children[1], pruned);
+					return expression(children[0], pruned);
+				}
+				if (pruned != null && children.length >= 1)
+					collectDeclaredExpressions(children[0], pruned);
+				return children.length == 2 ? expression(children[1], pruned) : TypedExpr.sourceGroup([], TyType.fromHintText("Void"), node.getPosition());
 			case _:
 		}
-		final replaced = [for (child in children) expression(child)];
+		final replaced = [for (child in children) expression(child, pruned)];
 		for (index in 0...children.length)
 			if (children[index] != replaced[index])
 				return node.withExpressions(replaced);
 		return node;
 	}
-	function statement(node:TypedStmt):TypedStmt {
+	function statement(node:TypedStmt, ?pruned:StringMap<Bool>):TypedStmt {
 		final expressions = node.getExpressions();
 		final statements = node.getStatements();
-		final replacedExpressions = [for (child in expressions) expression(child)];
-		final replacedStatements = [for (child in statements) statement(child)];
+		final replacedExpressions = [for (child in expressions) expression(child, pruned)];
+		final replacedStatements = [for (child in statements) statement(child, pruned)];
 		for (index in 0...expressions.length)
 			if (expressions[index] != replacedExpressions[index])
 				return node.withChildren(replacedExpressions, replacedStatements);
@@ -62,14 +95,46 @@ function lower(program:MacroExpandedProgram, activeFeatures:Array<String>):Macro
 					var changedClass = false;
 					final functions = [
 						for (fn in owner.getFunctions()) {
+							final pruned = new StringMap<Bool>();
 							final statements = fn.getBody().getStatements();
-							final replacements = [for (entry in statements) statement(entry)];
-							var changed = false;
+							final replacements = [for (entry in statements) statement(entry, pruned)];
+							var changedStatements = false;
 							for (index in 0...statements.length)
 								if (statements[index] != replacements[index])
-									changed = true;
+									changedStatements = true;
+							final defaults = fn.getDefaults();
+							final replacedDefaults = [
+								for (entry in defaults) {
+									final replacement = expression(entry.getExpression(), pruned);
+									replacement != entry.getExpression() ? new TypedFunctionDefault(entry.getParameterIndex(), replacement) : entry;
+								}
+							];
+							var changedDefaults = false;
+							for (index in 0...defaults.length)
+								if (defaults[index] != replacedDefaults[index])
+									changedDefaults = true;
+							var loweredEnvironment:Null<TyFunctionEnv> = null;
+							final environment = fn.getEnvironment();
+							if (environment != null && pruned.iterator().hasNext()) {
+								final surviving = new StringMap<Bool>();
+								for (entry in replacements)
+									collectDeclaredStatements(entry, surviving);
+								for (entry in replacedDefaults)
+									collectDeclaredExpressions(entry.getExpression(), surviving);
+								final exclusivePruned = new StringMap<Bool>();
+								for (key in pruned.keys())
+									if (!surviving.exists(key))
+										exclusivePruned.set(key, true);
+								if (exclusivePruned.iterator().hasNext()) {
+									final derived = environment.withoutLocals(exclusivePruned);
+									if (derived != environment)
+										loweredEnvironment = derived;
+								}
+							}
+							final changed = changedStatements || changedDefaults || loweredEnvironment != null;
 							if (changed) changedClass = true;
-							changed ? fn.withBody(new TypedFunctionBody(replacements, fn.getBody().getSourceFingerprint())) : fn;
+							changed ? fn.withBody(new TypedFunctionBody(replacements, fn.getBody().getSourceFingerprint()),
+								changedDefaults ? replacedDefaults : null, loweredEnvironment) : fn;
 						}
 					];
 					final fields = [
