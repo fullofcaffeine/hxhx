@@ -2,10 +2,10 @@
   "schema": "reflaxe-ocaml-private-runtime-reference-inventory.v1",
   "model": "source-level-legacy-reference-migration-inventory",
   "authority": "migration-inventory-only",
-  "reviewBead": "haxe_ocaml-9cqxj",
+  "reviewBead": "haxe_ocaml-a2geo",
   "sourceRoot": "packages/reflaxe.ocaml/src/reflaxe/ocaml",
   "generator": "scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js",
-  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-9cqxj",
+  "regenerationCommand": "node scripts/ci/reflaxe-ocaml-runtime-reference-inventory.js --write --review-bead haxe_ocaml-a2geo",
   "completionRule": "This inventory must be empty before runtime-reference authority can be complete.",
   "megaFileRisks": [
     {
@@ -15,25 +15,25 @@
     }
   ],
   "counts": {
-    "total": 194,
+    "total": 200,
     "byDomain": {
-      "expression": 193,
-      "type": 1
+      "expression": 198,
+      "type": 2
     },
     "byMigrationFamily": {
-      "builder-anon": 12,
+      "builder-anon": 15,
       "builder-array": 26,
       "builder-boolean-carriers": 15,
       "builder-dynamic-runtime": 1,
       "builder-enum": 18,
       "builder-int": 58,
-      "builder-iterator": 1,
+      "builder-iterator": 4,
       "builder-nullable-carriers": 42,
       "builder-string": 1,
       "builder-type": 20
     }
   },
-  "inventoryRevision": "62fa959e71c80dd0bd05e5f4bdd4a0f59c0e5644446b7fed3cdfde29d1d3e28f",
+  "inventoryRevision": "acc4c138aab20ea759af36c9de39e0b9c6deca3c1a351c8a89b6a26650b08535",
   "entries": [
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.hx_null::1",
@@ -114,6 +114,66 @@
       "rootModule": "HxRuntime",
       "ordinal": 6,
       "migrationFamily": "builder-nullable-carriers"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.create::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxAnon.create",
+      "rootModule": "HxAnon",
+      "ordinal": 1,
+      "migrationFamily": "builder-anon"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxAnon.set",
+      "rootModule": "HxAnon",
+      "ordinal": 1,
+      "migrationFamily": "builder-anon"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxAnon.get",
+      "rootModule": "HxAnon",
+      "ordinal": 1,
+      "migrationFamily": "builder-anon"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxIterator.hasNext::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxIterator.hasNext",
+      "rootModule": "HxIterator",
+      "ordinal": 1,
+      "migrationFamily": "builder-iterator"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxIterator.next::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxIterator.next",
+      "rootModule": "HxIterator",
+      "ordinal": 1,
+      "migrationFamily": "builder-iterator"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::type::TApp::HxIterator.t::1",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "type",
+      "construction": "TApp",
+      "symbol": "HxIterator.t",
+      "rootModule": "HxIterator",
+      "ordinal": 1,
+      "migrationFamily": "builder-iterator"
     },
     {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxRuntime.box_bool::1",
@@ -646,33 +706,33 @@
       "migrationFamily": "builder-nullable-carriers"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::1",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::2",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.get",
       "rootModule": "HxAnon",
-      "ordinal": 1,
+      "ordinal": 2,
       "migrationFamily": "builder-anon"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.create::1",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.create::2",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.create",
       "rootModule": "HxAnon",
-      "ordinal": 1,
+      "ordinal": 2,
       "migrationFamily": "builder-anon"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::1",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::2",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.set",
       "rootModule": "HxAnon",
-      "ordinal": 1,
+      "ordinal": 2,
       "migrationFamily": "builder-anon"
     },
     {
@@ -766,16 +826,6 @@
       "migrationFamily": "builder-array"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::2",
-      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
-      "domain": "expression",
-      "construction": "EField(EIdent)",
-      "symbol": "HxAnon.set",
-      "rootModule": "HxAnon",
-      "ordinal": 2,
-      "migrationFamily": "builder-anon"
-    },
-    {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::3",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
@@ -783,6 +833,16 @@
       "symbol": "HxAnon.set",
       "rootModule": "HxAnon",
       "ordinal": 3,
+      "migrationFamily": "builder-anon"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::4",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxAnon.set",
+      "rootModule": "HxAnon",
+      "ordinal": 4,
       "migrationFamily": "builder-anon"
     },
     {
@@ -1516,13 +1576,13 @@
       "migrationFamily": "builder-nullable-carriers"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::type::TApp::HxIterator.t::1",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::type::TApp::HxIterator.t::2",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "type",
       "construction": "TApp",
       "symbol": "HxIterator.t",
       "rootModule": "HxIterator",
-      "ordinal": 1,
+      "ordinal": 2,
       "migrationFamily": "builder-iterator"
     },
     {
@@ -1676,13 +1736,13 @@
       "migrationFamily": "builder-enum"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.create::2",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.create::3",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.create",
       "rootModule": "HxAnon",
-      "ordinal": 2,
+      "ordinal": 3,
       "migrationFamily": "builder-anon"
     },
     {
@@ -1696,13 +1756,13 @@
       "migrationFamily": "builder-nullable-carriers"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::4",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::5",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.set",
       "rootModule": "HxAnon",
-      "ordinal": 4,
+      "ordinal": 5,
       "migrationFamily": "builder-anon"
     },
     {
@@ -1796,23 +1856,23 @@
       "migrationFamily": "builder-int"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::2",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::3",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.get",
       "rootModule": "HxAnon",
-      "ordinal": 2,
+      "ordinal": 3,
       "migrationFamily": "builder-anon"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::5",
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.set::6",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
       "construction": "EField(EIdent)",
       "symbol": "HxAnon.set",
       "rootModule": "HxAnon",
-      "ordinal": 5,
+      "ordinal": 6,
       "migrationFamily": "builder-anon"
     },
     {
@@ -1906,16 +1966,6 @@
       "migrationFamily": "builder-array"
     },
     {
-      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::3",
-      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
-      "domain": "expression",
-      "construction": "EField(EIdent)",
-      "symbol": "HxAnon.get",
-      "rootModule": "HxAnon",
-      "ordinal": 3,
-      "migrationFamily": "builder-anon"
-    },
-    {
       "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::4",
       "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
       "domain": "expression",
@@ -1933,6 +1983,16 @@
       "symbol": "HxAnon.get",
       "rootModule": "HxAnon",
       "ordinal": 5,
+      "migrationFamily": "builder-anon"
+    },
+    {
+      "id": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx::expression::EField(EIdent)::HxAnon.get::6",
+      "path": "packages/reflaxe.ocaml/src/reflaxe/ocaml/ast/OcamlBuilder.hx",
+      "domain": "expression",
+      "construction": "EField(EIdent)",
+      "symbol": "HxAnon.get",
+      "rootModule": "HxAnon",
+      "ordinal": 6,
       "migrationFamily": "builder-anon"
     },
     {

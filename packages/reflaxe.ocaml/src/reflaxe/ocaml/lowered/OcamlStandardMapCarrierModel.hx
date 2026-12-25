@@ -374,6 +374,41 @@ class OcamlStandardMapCarrierContract {
 		};
 	}
 
+	/**
+		Reports whether `expression` is a target-authored `NativeHxMapIterator.of_array`
+		call wrapping `NativeHxMap.pairs_string`, `pairs_int`, or `pairs_object`,
+		regardless of whether its key type is admitted for direct tuple projection.
+	**/
+	public static function isTargetNativeMapPairIteratorCall(expression:TypedExpr):Bool {
+		return switch (expression.expr) {
+			case TCall({expr: TField(_, FStatic(iteratorClassRef, iteratorFieldRef))}, [pairsExpression]):
+				final iteratorClass = iteratorClassRef.get();
+				final iteratorSource = OcamlTypedDeclarationIdentity.canonicalSourceName(iteratorClass.meta,
+					(iteratorClass.pack ?? []).concat([iteratorClass.name]).join("."), "a class");
+				if (iteratorSource != "haxe.ds.NativeHxMapIterator"
+					|| iteratorFieldRef.get().name != "of_array") false; else switch (unwrapTransparentPairExpr(pairsExpression).expr) {
+					case TCall({expr: TField(_, FStatic(mapClassRef, pairsFieldRef))}, [_]): final mapClass = mapClassRef.get(); final mapSource = OcamlTypedDeclarationIdentity.canonicalSourceName(mapClass.meta,
+							(mapClass.pack ?? []).concat([mapClass.name])
+							.join("."),
+							"a class"); final pairFunction = pairsFieldRef.get()
+							.name; mapSource == "haxe.ds.NativeHxMap" && (pairFunction == "pairs_string" || pairFunction == "pairs_int"
+							|| pairFunction == "pairs_object");
+					case _:
+						false;
+				}
+			case _:
+				false;
+		}
+	}
+
+	static function unwrapTransparentPairExpr(expression:TypedExpr):TypedExpr {
+		return switch (expression.expr) {
+			case TParenthesis(inner), TMeta(_, inner): unwrapTransparentPairExpr(inner);
+			case TCast(inner, null): unwrapTransparentPairExpr(inner);
+			case _: expression;
+		}
+	}
+
 	static function pairTypesFromArray(type:Type):Null<{key:String, value:String}> {
 		return switch (TypeTools.follow(type)) {
 			case TInst(arrayRef, [pairType]) if (arrayRef.get().pack.length == 0 && arrayRef.get().name == "Array"):
