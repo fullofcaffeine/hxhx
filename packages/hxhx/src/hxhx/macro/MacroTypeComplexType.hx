@@ -35,17 +35,19 @@ import haxe.macro.Expr;
 class MacroTypeComplexType {
 	final index:TyperIndex;
 	final callFile:String;
+	final lookupNominal:String->Null<TyNominalInfo>;
 
-	function new(index:TyperIndex, callFile:String) {
+	function new(index:TyperIndex, callFile:String, ?lookupNominal:String->Null<TyNominalInfo>) {
 		this.index = index;
 		this.callFile = callFile;
+		this.lookupNominal = lookupNominal != null ? lookupNominal : name -> index.getByFullName(name);
 	}
 
 	/** Convert `type` to a `ComplexType`, or `null` when `type` contains an unbound monomorph. */
-	public static function build(type:TyType, index:TyperIndex, callFile:String):Null<ComplexType> {
+	public static function build(type:TyType, index:TyperIndex, callFile:String, ?lookupNominal:String->Null<TyNominalInfo>):Null<ComplexType> {
 		if (type == null)
 			return null;
-		return new MacroTypeComplexType(index, callFile).convert(type);
+		return new MacroTypeComplexType(index, callFile, lookupNominal).convert(type);
 	}
 
 	function convert(type:TyType):Null<ComplexType> {
@@ -129,7 +131,7 @@ class MacroTypeComplexType {
 		}
 		final identity = type.getNominalIdentity();
 		if (identity != null) {
-			final info = index.getByFullName(identity.getCanonicalName());
+			final info = lookupNominal(identity.getCanonicalName());
 			if (info == null)
 				throw new MacroTypeUnsupported("the type `" + type.getDisplay() + "` has no declaration in this compilation");
 			final params = typeParams(type.getTypeArguments());

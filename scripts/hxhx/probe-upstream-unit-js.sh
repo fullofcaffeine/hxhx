@@ -244,6 +244,13 @@ else
   DRY_COMPILER_CMD=("${HXHX_BIN_ARG:-<fast-current-source-hxhx-bin>}")
 fi
 
+EFFECTIVE_HXHX_REPO_ROOT="${HXHX_REPO_ROOT:-$ROOT}"
+EFFECTIVE_HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES="${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:-1}"
+EFFECTIVE_HAXE_STD_PATH="${HAXE_STD_PATH:-}"
+if [ -z "$EFFECTIVE_HAXE_STD_PATH" ] && [ -d "$UPSTREAM_DIR/std" ]; then
+  EFFECTIVE_HAXE_STD_PATH="$UPSTREAM_DIR/std"
+fi
+
 if [ "$DRY_RUN" = "1" ]; then
   if [ "$MODE_FULL" = "1" ]; then
     target_mode="full"
@@ -257,6 +264,8 @@ if [ "$DRY_RUN" = "1" ]; then
   fi
   printf 'probe_mode=%s\nprobe_target_mode=%s\nprobe_upstream_dir=%s\nprobe_unit_dir=%s\nprobe_out_dir=%s\nprobe_cases=%s\n' \
     "$PROBE_MODE" "$target_mode" "$UPSTREAM_DIR" "$UNIT_DIR" "$OUT_DIR" "$case_summary"
+  printf 'probe_hxhx_repo_root=%s\nprobe_haxe_std_path=%s\nprobe_resolve_implicit_package_types=%s\n' \
+    "$EFFECTIVE_HXHX_REPO_ROOT" "$EFFECTIVE_HAXE_STD_PATH" "$EFFECTIVE_HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES"
   printf 'probe_compiler_cmd='; printf '%q ' "${DRY_COMPILER_CMD[@]}"; printf '\n'
   exit 0
 fi
@@ -494,11 +503,11 @@ expand_hxml_for_full_scratch() {
   done <"$src_file"
 }
 
-: "${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:=1}"
-export HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES
+export HXHX_REPO_ROOT="$EFFECTIVE_HXHX_REPO_ROOT"
+export HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES="$EFFECTIVE_HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES"
 export XDG_CACHE_HOME="${XDG_CACHE_HOME:-$OUT_DIR/cache}"
-if [ -z "${HAXE_STD_PATH:-}" ] && [ -f "$UPSTREAM_DIR/std/StdTypes.hx" ]; then
-  export HAXE_STD_PATH="$UPSTREAM_DIR/std"
+if [ -n "$EFFECTIVE_HAXE_STD_PATH" ]; then
+  export HAXE_STD_PATH="$EFFECTIVE_HAXE_STD_PATH"
 fi
 
 run_probe_case() {

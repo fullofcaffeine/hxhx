@@ -40,6 +40,7 @@ typedef MacroTypedExprExportHost = {
 	final index:TyperIndex;
 	final activeContext:TyperContext;
 	final callFile:String;
+	final resolveNominalInfo:(String) -> Null<TyNominalInfo>;
 	final writeType:(MacroSyntaxWireWriter, TyType) -> Void;
 	final writeTypes:(MacroSyntaxWireWriter, Array<TyType>) -> Void;
 	final writeVariableField:(MacroSyntaxWireWriter, TyFieldInfo, Position) -> Void;
@@ -342,7 +343,7 @@ class MacroTypedExprExport {
 		final name = texts.length > 0 ? texts[0] : "";
 		final decl = node.getDeclaration();
 		if (decl != null && decl.getIsStatic()) {
-			final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			final owner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 			if (owner != null) {
 				if (owner.getIsEnum() || decl.getIsEnumConstructor()) {
 					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
@@ -365,7 +366,7 @@ class MacroTypedExprExport {
 		}
 		final field = node.getFieldInfo();
 		if (field != null) {
-			final owner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			final owner = host.resolveNominalInfo(field.getOwner().getCanonicalName());
 			if (owner != null) {
 				if (field.getIsStatic()) {
 					if (owner.getIsEnum()) {
@@ -411,7 +412,7 @@ class MacroTypedExprExport {
 		final name = texts.length > 0 ? texts[0] : "";
 		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
 		final identity = revealed.getNominalIdentity();
-		final owner = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+		final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
 		if (owner != null && owner.getIsEnum()) {
 			final ctorIndex = findEnumConstructorIndex(owner, name);
 			if (ctorIndex >= 0) {
@@ -444,7 +445,7 @@ class MacroTypedExprExport {
 		final exprs = node.getExpressions();
 		final target = node.getRuntimeTypeTarget();
 		writer.string("TCall");
-		final stdInfo = host.index.getByFullName("Std");
+		final stdInfo = host.resolveNominalInfo("Std");
 		if (stdInfo != null) {
 			final isOfTypeDecl = stdInfo.declarationForSignature(stdInfo.staticMethod("isOfType"));
 			if (isOfTypeDecl != null) {
@@ -481,7 +482,7 @@ class MacroTypedExprExport {
 		// Static method or enum constructor access (e.g. `Math.max`, `Main.scale`, `Mode.Slow(10)`).
 		final decl = node.getDeclaration() != null ? node.getDeclaration() : callDecl;
 		if (decl != null && decl.getIsStatic()) {
-			final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			final owner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 			if (owner != null) {
 				if (owner.getIsEnum() || decl.getIsEnumConstructor()) {
 					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
@@ -512,7 +513,7 @@ class MacroTypedExprExport {
 		// Static field or enum constructor access (e.g. `Color.Red`, `Foo.BAR`).
 		final field = node.getFieldInfo();
 		if (field != null && field.getIsStatic()) {
-			final owner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			final owner = host.resolveNominalInfo(field.getOwner().getCanonicalName());
 			if (owner != null) {
 				if (owner.getIsEnum()) {
 					final ctorIndex = findEnumConstructorIndex(owner, field.getName());
@@ -545,7 +546,7 @@ class MacroTypedExprExport {
 		if (receiver.getTag() == RuntimeTypeValue) {
 			final target = receiver.getRuntimeTypeTarget();
 			final declId = target == null ? null : target.getDeclarationIdentity();
-			final owner = declId == null ? null : host.index.getByFullName(declId.getCanonicalName());
+			final owner = declId == null ? null : host.resolveNominalInfo(declId.getCanonicalName());
 			if (owner != null && owner.getIsEnum()) {
 				final ctorIndex = findEnumConstructorIndex(owner, fieldName);
 				if (ctorIndex >= 0) {
@@ -566,7 +567,7 @@ class MacroTypedExprExport {
 
 		// 1. Instance method access (`a.f` -> `FClosure`, `a.f(x)` -> `FInstance`).
 		if (decl != null && !decl.getIsStatic()) {
-			final declOwner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+			final declOwner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 			final receiverClass = resolveClassForInstanceReceiver(revealed, declOwner);
 			writer.string("TField");
 			writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
@@ -593,7 +594,7 @@ class MacroTypedExprExport {
 
 		// 2. Instance variable/property read (`a.v`, `"foo".length`).
 		if (field != null && !field.getIsStatic()) {
-			final fieldOwner = host.index.getByFullName(field.getOwner().getCanonicalName());
+			final fieldOwner = host.resolveNominalInfo(field.getOwner().getCanonicalName());
 			final receiverClass = resolveClassForInstanceReceiver(revealed, fieldOwner);
 			if (receiverClass != null) {
 				writer.string("TField");
@@ -697,7 +698,8 @@ class MacroTypedExprExport {
 			final canonical = identity.getCanonicalName();
 			if (visited.indexOf(canonical) >= 0)
 				break;
-			final info = host.index.getAbstractByFullName(canonical);
+			final nominal = host.resolveNominalInfo(canonical);
+			final info:Null<TyAbstractInfo> = nominal != null && Std.isOfType(nominal, TyAbstractInfo) ? cast nominal : null;
 			if (info == null || !info.forwardsField(fieldName) || info.isCoreType())
 				break;
 			if (info.hasDeclaredInstanceMember(fieldName))
@@ -785,10 +787,10 @@ class MacroTypedExprExport {
 		params:Array<TyType>
 	}> {
 		if (revealed.isPrimitive() && revealed.getDisplay() == "String")
-			return {info: host.index.getByFullName("String"), primitiveName: "String", params: []};
+			return {info: host.resolveNominalInfo("String"), primitiveName: "String", params: []};
 		final identity = revealed.getNominalIdentity();
 		if (identity != null) {
-			final info = host.index.getByFullName(identity.getCanonicalName());
+			final info = host.resolveNominalInfo(identity.getCanonicalName());
 			if (info != null && !Std.isOfType(info, TyAbstractInfo) && !info.getIsEnum())
 				return {info: info, primitiveName: null, params: revealed.getTypeArguments()};
 		}
@@ -806,7 +808,7 @@ class MacroTypedExprExport {
 		// Static extension call (`using StringTools; "foo".endsWith("o")`): lower callee to
 		// `FStatic(provider, method)` and prepend the receiver expression as the first argument.
 		if (extensionProvider != null && decl != null && callee.getTag() == FieldRead && callee.getExpressions().length == 1) {
-			final providerInfo = host.index.getByFullName(extensionProvider.getCanonicalName());
+			final providerInfo = host.resolveNominalInfo(extensionProvider.getCanonicalName());
 			if (providerInfo != null) {
 				final receiver = callee.getExpressions()[0];
 				writer.string("TCall");
@@ -834,7 +836,7 @@ class MacroTypedExprExport {
 		final exprs = node.getExpressions();
 		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
 		final identity = revealed.getNominalIdentity();
-		var info = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+		var info = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
 		var params = revealed.getTypeArguments();
 		// If `new` constructed a `@:multiType` abstract such as `Map<String, Int>`, select its
 		// concrete storage class (`haxe.ds.StringMap<Int>`) for `TNew`'s `Ref<ClassType>`.
@@ -846,7 +848,7 @@ class MacroTypedExprExport {
 						final storage = TyAliasExpansion.revealNonNullable(plan.getStorageType());
 						final storageId = storage.getNominalIdentity();
 						if (storageId != null) {
-							info = host.index.getByFullName(storageId.getCanonicalName());
+							info = host.resolveNominalInfo(storageId.getCanonicalName());
 							params = storage.getTypeArguments();
 						}
 					case Ordinary | Rejected(_):
@@ -908,7 +910,7 @@ class MacroTypedExprExport {
 			final call = body.getExpressions()[0];
 			final decl = call.getDeclaration();
 			if (decl != null && decl.getIsEnumConstructor()) {
-				final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+				final owner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 				if (owner != null) {
 					final ctorIndex = findEnumConstructorIndex(owner, decl.getSignature().getName());
 					if (ctorIndex >= 0) {
@@ -1241,7 +1243,7 @@ class MacroTypedExprExport {
 			case PEnumValue(name, _):
 				final revealed = TyAliasExpansion.revealNonNullable(scrutineeType);
 				final identity = revealed.getNominalIdentity();
-				final owner = identity == null ? null : host.index.getByFullName(identity.getCanonicalName());
+				final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
 				if (owner != null && owner.getIsEnum()) {
 					final ctorIndex = findEnumConstructorIndex(owner, name);
 					if (ctorIndex >= 0) {
@@ -1297,7 +1299,7 @@ class MacroTypedExprExport {
 	function writeRuntimeTargetModuleType(target:TypedRuntimeTypeTarget):Void {
 		final declId = target.getDeclarationIdentity();
 		if (declId != null) {
-			final info = host.index.getByFullName(declId.getCanonicalName());
+			final info = host.resolveNominalInfo(declId.getCanonicalName());
 			if (info != null) {
 				if (Std.isOfType(info, TyAbstractInfo)) {
 					writer.string("TAbstract");
@@ -1317,7 +1319,7 @@ class MacroTypedExprExport {
 		final name = target.getSourceSpelling();
 		if (name == "String") {
 			writer.string("TClassDecl");
-			host.writeRef(writer, MacroTypeHandles.issue("primitive:String", Primitive("String", host.index.getByFullName("String"))), "String");
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:String", Primitive("String", host.resolveNominalInfo("String"))), "String");
 		} else {
 			writer.string("TAbstract");
 			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, host.index.getByFullName(name))), name);
@@ -1338,12 +1340,13 @@ class MacroTypedExprExport {
 		if (type.isPrimitive()) {
 			final name = type.getDisplay();
 			writer.string(name == "String" ? "TClassDecl" : "TAbstract");
-			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, host.index.getByFullName(name))), name);
+			final primitiveInfo = name == "String" ? host.resolveNominalInfo("String") : host.index.getByFullName(name);
+			host.writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, primitiveInfo)), name);
 			return;
 		}
 		final identity = type.getNominalIdentity();
 		if (identity != null) {
-			final info = host.index.getByFullName(identity.getCanonicalName());
+			final info = host.resolveNominalInfo(identity.getCanonicalName());
 			if (info != null) {
 				if (Std.isOfType(info, TyAbstractInfo)) {
 					writer.string("TAbstract");

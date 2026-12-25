@@ -24,15 +24,17 @@ package hxhx.macro;
 **/
 class MacroTypeText {
 	final index:TyperIndex;
+	final lookupNominal:String->Null<TyNominalInfo>;
 	final monomorphs:Array<TyType> = [];
 
-	function new(index:TyperIndex) {
+	function new(index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>) {
 		this.index = index;
+		this.lookupNominal = lookupNominal != null ? lookupNominal : name -> index.getByFullName(name);
 	}
 
 	/** Upstream's text for `type`; a type hxhx cannot describe to a macro is `MacroTypeUnsupported`. */
-	public static function print(type:TyType, index:TyperIndex):String
-		return new MacroTypeText(index).show(type);
+	public static function print(type:TyType, index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>):String
+		return new MacroTypeText(index, lookupNominal).show(type);
 
 	function show(type:TyType):String {
 		if (type.isNullable())
@@ -50,7 +52,7 @@ class MacroTypeText {
 			return type.getDisplay();
 		final identity = type.getNominalIdentity();
 		if (identity != null) {
-			final info = index.getByFullName(identity.getCanonicalName());
+			final info = lookupNominal(identity.getCanonicalName());
 			if (info == null)
 				throw new MacroTypeUnsupported("the type `" + type.getDisplay() + "` has no declaration in this compilation");
 			return path(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private) + parameters(type.getTypeArguments());

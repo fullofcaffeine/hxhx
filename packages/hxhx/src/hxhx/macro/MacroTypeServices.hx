@@ -251,11 +251,30 @@ class MacroTypeServices {
 		return metadataOverlay;
 
 	/**
+		Look up nominal type `canonical` in `index`, syncing pending macro-defined modules and
+		demand-loading / publishing its declaration through `loader` when it is not yet indexed.
+	**/
+	public function resolveNominalInfo(canonical:String):Null<TyNominalInfo> {
+		if (canonical == null || canonical.length == 0)
+			return null;
+		var info = index.getByFullName(canonical);
+		if (info != null)
+			return info;
+		syncPendingDefinedModules();
+		info = index.getByFullName(canonical);
+		if (info != null)
+			return info;
+		if (loader == null)
+			return null;
+		return loader.ensureNominalAvailable(canonical);
+	}
+
+	/**
 		Return the effective `Metadata` entries for nominal type `fullName`, combining parsed
 		declaration metadata with any request-local `meta.add` / `meta.remove` overlay mutations.
 	**/
 	public function getClassMetadataEntries(fullName:String):Metadata {
-		final info = index.getByFullName(fullName);
+		final info = resolveNominalInfo(fullName);
 		if (info == null)
 			return metadataOverlay.applyToMetadata(fullName, []);
 		final source = sourceClass(info);
@@ -442,6 +461,7 @@ class MacroTypeServices {
 			index: index,
 			activeContext: activeContext,
 			callFile: callFile,
+			resolveNominalInfo: resolveNominalInfo,
 			writeType: writeType,
 			writeTypes: writeTypes,
 			writeVariableField: writeVariableField,
@@ -543,7 +563,7 @@ class MacroTypeServices {
 			return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + raw);
 		final resolved = switch declaration.getKind() {
 			case Nominal(identity):
-				final info = index.getByFullName(identity.getCanonicalName());
+				final info = resolveNominalInfo(identity.getCanonicalName());
 				if (info == null)
 					return MacroContextWire.respondError(MacroContextWire.ERROR, "Type not found : " + raw);
 				final parameters = TyNominalApplication.parameterIds(info);
@@ -567,7 +587,7 @@ class MacroTypeServices {
 		final type = importType(reader);
 		reader.finish();
 		final text = try {
-			MacroTypeText.print(type, index);
+			MacroTypeText.print(type, index, resolveNominalInfo);
 		} catch (error:MacroTypeUnsupported) {
 			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
 		}
@@ -580,7 +600,7 @@ class MacroTypeServices {
 		final type = importType(reader);
 		reader.finish();
 		final complex = try {
-			MacroTypeComplexType.build(type, index, callFile);
+			MacroTypeComplexType.build(type, index, callFile, resolveNominalInfo);
 		} catch (error:MacroTypeUnsupported) {
 			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
 		}
@@ -838,8 +858,11 @@ class MacroTypeServices {
 		final identity = type.getNominalIdentity();
 		if (identity == null)
 			return null;
-		final info = index.getAbstractByFullName(identity.getCanonicalName());
-		return info != null && !info.isCoreType() ? info : null;
+		final info = resolveNominalInfo(identity.getCanonicalName());
+		if (info == null || !Std.isOfType(info, TyAbstractInfo))
+			return null;
+		final absInfo:TyAbstractInfo = cast info;
+		return !absInfo.isCoreType() ? absInfo : null;
 	}
 
 	function unwrapAbstractStep(info:TyAbstractInfo, current:TyType):TyType {
@@ -942,7 +965,8 @@ class MacroTypeServices {
 		if (type.isPrimitive()) {
 			final name = type.getDisplay();
 			writer.string(name == "String" ? "TInst" : "TAbstract");
-			writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, index.getByFullName(name))), name);
+			final primitiveInfo = name == "String" ? resolveNominalInfo("String") : index.getByFullName(name);
+			writeRef(writer, MacroTypeHandles.issue("primitive:" + name, Primitive(name, primitiveInfo)), name);
 			writer.count(0);
 			return;
 		}
@@ -958,7 +982,7 @@ class MacroTypeServices {
 		}
 		if (identity != null) {
 			final canonical = identity.getCanonicalName();
-			var info = index.getByFullName(canonical);
+			var info = resolveNominalInfo(canonical);
 			if (info == null
 				&& (canonical == "Class" || canonical == "Enum" || canonical == "StdTypes.Class" || canonical == "StdTypes.Enum")) {
 				final shortName = StringTools.endsWith(canonical, "Enum") ? "Enum" : "Class";
@@ -1065,7 +1089,7 @@ class MacroTypeServices {
 		final scope = parameter.getScopeIdentity();
 		if (StringTools.startsWith(scope, "nominal:")) {
 			final canonical = scope.substr("nominal:".length);
-			final info = index.getByFullName(canonical);
+			final info = resolveNominalInfo(canonical);
 			if (info != null)
 				return {
 					pack: ownerPack(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private),
@@ -1085,7 +1109,7 @@ class MacroTypeServices {
 		}
 		if (StringTools.startsWith(scope, "abstract:")) {
 			final canonical = scope.substr("abstract:".length);
-			final info = index.getByFullName(canonical);
+			final info = resolveNominalInfo(canonical);
 			if (info != null)
 				return {
 					pack: ownerPack(info.getModulePath(), info.getShortName(), info.getVisibility() == HxVisibility.Private),
@@ -1099,7 +1123,7 @@ class MacroTypeServices {
 			final parts = scope.substr("method:".length).split("#");
 			final ownerCanonical = parts.length > 0 ? parts[0] : "";
 			final methodName = parts.length > 2 ? parts[2] : "";
-			final info = ownerCanonical.length == 0 ? null : index.getByFullName(ownerCanonical);
+			final info = ownerCanonical.length == 0 ? null : resolveNominalInfo(ownerCanonical);
 			return {
 				pack: methodName.length > 0 ? [methodName] : [],
 				module: info != null ? info.getModulePath() : fallbackModule
@@ -1118,7 +1142,7 @@ class MacroTypeServices {
 				if (decl != null)
 					ownerModule = decl.getModulePath();
 			} else if (StringTools.startsWith(ownerPrefix, "nominal:")) {
-				final info = index.getByFullName(ownerPrefix.substr("nominal:".length));
+				final info = resolveNominalInfo(ownerPrefix.substr("nominal:".length));
 				if (info != null)
 					ownerModule = info.getModulePath();
 			}
@@ -1282,7 +1306,7 @@ class MacroTypeServices {
 
 	function classApplication(writer:MacroSyntaxWireWriter, type:TyType):Void {
 		final identity = type.getNominalIdentity();
-		final info = identity == null ? null : index.getByFullName(identity.getCanonicalName());
+		final info = identity == null ? null : resolveNominalInfo(identity.getCanonicalName());
 		if (info == null)
 			throw new MacroTypeUnsupported("the class `" + type.getDisplay() + "` has no declaration in this compilation");
 		writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), nominalLabel(info));
