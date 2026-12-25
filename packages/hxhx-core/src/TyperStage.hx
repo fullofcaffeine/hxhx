@@ -3675,17 +3675,21 @@ class TyperStage {
 				}
 			}
 			// An untyped callback input or open variable that only carries field requirements
-			// binds no type parameter; verify open variables satisfy the candidate parameter first.
-			final candidateCheckInference = candidateInference.fork();
-			final candidateExpected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
-				ctx.getIndex()) : applied.getArgs());
+			// binds no type parameter. When multiple candidates or extension probing must
+			// disambiguate overloads, verify open variables satisfy the candidate parameter;
+			// a single direct candidate defers constraint checking to `selectCandidate` so
+			// nominal member diagnostics stay exact.
+			final candidateCheckInference = candidates.length > 1 || probe ? candidateInference.fork() : null;
+			final candidateExpected = candidateCheckInference == null ? null : order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration,
+				applied, ranked, ctx.getIndex()) : applied.getArgs());
 			var openConstraintFailed = false;
 			for (index in 0...args.length) {
 				final opened = candidateInference.openCallbackInputs(args[index], contextual[index], pass1Scope);
 				if (opened != null) {
 					contextual[index] = opened;
 				} else if (candidateInference.isOpenStructuralVariable(args[index], contextual[index], pass1Scope)) {
-					if (index < candidateExpected.length
+					if (candidateCheckInference != null
+						&& index < candidateExpected.length
 						&& !candidateCheckInference.constrain([args[index]], [candidateExpected[index]], pass1Scope, ctx.getIndex())) {
 						openConstraintFailed = true;
 						break;
