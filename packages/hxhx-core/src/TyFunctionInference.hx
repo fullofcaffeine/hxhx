@@ -1221,6 +1221,38 @@ class TyFunctionInference {
 		solver.commit(candidate);
 	}
 
+	/**
+		Record a method call on an open variable receiver (e.g. `var f = s -> s.toUpperCase()`),
+		linking the receiver's field requirement to a callable term whose return variable owns this call's
+		result. When a later call constrains `s` to `String`, the solver discharges `toUpperCase` and
+		binds the return variable to `String`.
+	**/
+	public function inferOpenFieldCall(callExpr:HxExpr, callee:HxExpr, arguments:Array<HxExpr>, actual:Array<TyType>, environment:TyFunctionEnv):Null<TyType> {
+		final existing = occurrence(callExpr);
+		if (existing != null)
+			return solver.isSealed() ? publishTerm(existing) : solver.preview(existing);
+		if (solver.isSealed())
+			return null;
+		final fieldTerm = sourceTerm(callee, environment);
+		if (fieldTerm == null || !solver.follow(fieldTerm).match(Variable(_)))
+			return null;
+		if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
+			return null;
+		final inputs = [
+			for (index in 0...arguments.length) {
+				final argTerm = sourceTerm(arguments[index], environment);
+				argTerm == null ? TyInferenceSolver.fromType(actual[index]) : argTerm;
+			}
+		];
+		final candidate = solver.fork();
+		final result = candidate.freshOpenFunctionResult();
+		if (!candidate.constrain(fieldTerm, Function(inputs, result, TyType.functionType(actual, TyType.unknown()))))
+			return null;
+		solver.commit(candidate);
+		occurrences.push({expression: callExpr, term: result});
+		return solver.preview(result);
+	}
+
 	/** Query the sealed input origin, including retained aliases, without inventing evidence for an arbitrary Unknown value. */
 	public function isUnresolvedInput(expression:HxExpr, environment:TyFunctionEnv):Bool {
 		if (!solver.isSealed())
@@ -1528,29 +1560,58 @@ class TyFunctionInference {
 		constrains the callback's own terms, where the solver checks the field requirements.
 		Returns null when no input is open.
 	 */
-	public function openCallbackInputs(expression:HxExpr, type:TyType):Null<TyType> {
+	public function openCallbackInputs(expression:HxExpr, type:TyType, ?environment:TyFunctionEnv):Null<TyType> {
 		// Read-only: sealed replay must select the same candidate as the first traversal.
 		if (type == null || !type.isFunction())
 			return null;
-		for (entry in sourceFunctions)
-			if (entry.source == expression) {
-				final parameters = type.getFunctionArguments();
-				if (parameters.length != entry.arguments.length)
-					return null;
-				var changed = false;
-				final opened = new Array<TyType>();
-				for (index in 0...parameters.length) {
-					final open = switch solver.follow(entry.arguments[index]) {
-						case Variable(_): true;
-						case Nullable(inner): solver.follow(inner).match(Variable(_));
-						case _: false;
-					};
-					changed = changed || open;
-					opened.push(open ? TyType.unknown() : parameters[index]);
-				}
-				return changed ? type.withFunctionTypes(opened, type.getFunctionReturn()) : null;
+		function openFromTerms(argumentTerms:Array<TyInferenceTerm>):Null<TyType> {
+			final parameters = type.getFunctionArguments();
+			if (parameters.length != argumentTerms.length)
+				return null;
+			var changed = false;
+			final opened = new Array<TyType>();
+			for (index in 0...parameters.length) {
+				final open = switch solver.follow(argumentTerms[index]) {
+					case Variable(_): true;
+					case Nullable(inner): solver.follow(inner).match(Variable(_));
+					case _: false;
+				};
+				changed = changed || open;
+				opened.push(open ? TyType.unknown() : parameters[index]);
 			}
+			return changed ? type.withFunctionTypes(opened, type.getFunctionReturn()) : null;
+		}
+		for (entry in sourceFunctions)
+			if (entry.source == expression)
+				return openFromTerms(entry.arguments);
+		if (environment != null) {
+			final term = sourceTerm(expression, environment);
+			if (term != null)
+				switch solver.follow(term) {
+					case Function(arguments, _, _):
+						return openFromTerms(arguments);
+					case _:
+				}
+		}
 		return null;
+	}
+
+	/**
+		True when `expression` is backed by an open inference variable whose current preview is an
+		anonymous structure synthesized solely from field requirements (e.g. an unannotated recursive
+		function parameter `e` after reading `e.expr`), rather than a closed structural literal.
+	**/
+	public function isOpenStructuralVariable(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Bool {
+		if (type == null || !type.unwrapNull().isAnonymous() || environment == null)
+			return false;
+		final term = sourceTerm(expression, environment);
+		if (term == null)
+			return false;
+		return switch solver.follow(term) {
+			case Variable(_): true;
+			case Nullable(inner): solver.follow(inner).match(Variable(_));
+			case _: false;
+		};
 	}
 
 	/** Record a named generic local function's polymorphic scheme for per-call instantiation and replay. */
@@ -1776,10 +1837,19 @@ class TyFunctionInference {
 					final actual = input.actual[offset];
 					final scheme = actual.getClassValueScheme();
 					final parameter = input.callable.getFunctionArguments()[input.order.parameterIndex(offset)].unwrapNull();
-					if (term == null
-						&& scheme != null
-						&& parameter.getNominalIdentity() != null
-						&& parameter.getNominalIdentity().getCanonicalName() == "Class") term = candidate.classValueTerm(argument, scheme, input.environment);
+					final parameterIdentity = parameter.getTypeParameterIdentity();
+					final expectsClass = (parameter.getNominalIdentity() != null
+						&& parameter.getNominalIdentity().getCanonicalName() == "Class")
+						|| (parameterIdentity != null && [
+							for (i in 0...offset)
+								if (input.actual[i].unwrapNull().getNominalIdentity() != null
+									&& input.actual[i].unwrapNull().getNominalIdentity().getCanonicalName() == "Class") {
+									final priorParameter = input.callable.getFunctionArguments()[input.order.parameterIndex(i)].unwrapNull();
+									final priorIdentity = priorParameter.getTypeParameterIdentity();
+									priorIdentity != null
+									&& priorIdentity.equals(parameterIdentity);
+								}].indexOf(true) >= 0);
+					if (term == null && scheme != null && expectsClass) term = candidate.classValueTerm(argument, scheme, input.environment);
 					if (term == null && actual.isAnonymous() && actual.hasUnknownComponent()) term = candidate.buildLiteralTerm(argument, actual,
 						input.environment);
 					// Ordinary written values need no inference occurrence, but their
@@ -1850,32 +1920,42 @@ class TyFunctionInference {
 		return switch solver.inferredCallable(captured) {
 			case Function(parameters, result, shape):
 				// Written omission, rest, and spread rules belong to callback alignment. Only
-				// inferred fixed-arity positional calls use deferred constraints here.
+				// inferred fixed-arity positional calls (or unambiguous trailing optional omission
+				// where all supplied slots are required and all omitted slots are optional) use
+				// deferred constraints here.
 				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
 					return null;
+				final shapeParams = shape.getFunctionParameters();
+				final hasUnambiguousTrailingOptionals = signature == null
+					&& actual.length <= shapeParams.length
+					&& shapeParams.filter(parameter -> parameter.isRest).length == 0
+					&& [for (i in 0...actual.length) shapeParams[i].isOptional].indexOf(true) < 0
+					&& [for (i in actual.length...shapeParams.length) shapeParams[i].isOptional].indexOf(false) < 0;
 				if (signature == null
-					&& shape.getFunctionParameters().filter(parameter -> parameter.isOptional || parameter.isRest).length > 0)
+					&& shapeParams.filter(parameter -> parameter.isOptional || parameter.isRest).length > 0
+					&& !hasUnambiguousTrailingOptionals)
 					return null;
 				if (actual.length > parameters.length
-					|| (signature == null ? parameters.length != actual.length : !signature.acceptsArity(actual.length)))
+					|| (signature == null ? (!hasUnambiguousTrailingOptionals && parameters.length != actual.length) : !signature.acceptsArity(actual.length)))
 					throw "captured callback argument count differs";
 				if (!solver.isSealed()) {
+					final semanticIndex = index;
 					final candidate = solver.fork();
-					for (index in 0...actual.length) {
-						if (index < optional.length && optional[index] && actual[index].isNullLiteral())
+					for (argIndex in 0...actual.length) {
+						if (argIndex < optional.length && optional[argIndex] && actual[argIndex].isNullLiteral())
 							continue;
-						final argument = sourceTerm(arguments[index], environment);
-						if (argument == null && actual[index].isDynamic()) {
-							if (candidate.preview(parameters[index]).hasUnknownComponent())
-								candidate.observeDynamicUse(parameters[index], false);
+						final argument = sourceTerm(arguments[argIndex], environment);
+						if (argument == null && actual[argIndex].isDynamic()) {
+							if (candidate.preview(parameters[argIndex]).hasUnknownComponent())
+								candidate.observeDynamicUse(parameters[argIndex], false);
 							continue;
 						}
-						if (argument == null && actual[index].hasUnknownComponent())
+						if (argument == null && actual[argIndex].hasUnknownComponent())
 							continue;
-						if (actual[index].isNullLiteral()) {
-							switch candidate.follow(parameters[index]) {
+						if (actual[argIndex].isNullLiteral()) {
+							switch candidate.follow(parameters[argIndex]) {
 								case Variable(_):
-									candidate.constrain(parameters[index], Nullable(candidate.freshWithOrigin(parameters[index])));
+									candidate.constrain(parameters[argIndex], Nullable(candidate.freshWithOrigin(parameters[argIndex])));
 									continue;
 								case Nullable(inner) if (candidate.preview(inner).isUnknown()):
 									continue;
@@ -1884,15 +1964,21 @@ class TyFunctionInference {
 						}
 						// Once inference has fixed a parameter, ordinary call compatibility
 						// decides admissible subtypes and conversions without rebinding it.
-						final expected = candidate.preview(parameters[index]);
-						final supplied = argument == null ? actual[index] : candidate.preview(argument);
-						if (!expected.hasUnknownComponent() && !supplied.hasUnknownComponent()) {
+						// An unsolved `Variable(_)` whose preview renders field requirements as
+						// a structure is still open and must bind via `constrainTerms`.
+						final expected = candidate.preview(parameters[argIndex]);
+						final supplied = argument == null ? actual[argIndex] : candidate.preview(argument);
+						if (!candidate.follow(parameters[argIndex]).match(Variable(_))
+							&& !expected.hasUnknownComponent()
+							&& !supplied.hasUnknownComponent()) {
 							if (!accepts(expected, supplied))
 								throw localGenericCapture ? (supplied.getDisplay() + " should be " +
 									expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 							continue;
 						}
-						if (!candidate.constrainNullableInput(parameters[index], argument == null ? TyInferenceSolver.fromType(actual[index]) : argument))
+						final suppliedTerm = argument == null ? TyInferenceSolver.fromType(actual[argIndex]) : argument;
+						if (!TyStructuralConstraint.constrainTerms(semanticIndex, candidate, parameters[argIndex], suppliedTerm)
+							&& !candidate.constrainNullableInput(parameters[argIndex], suppliedTerm))
 							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
 								expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 					}
@@ -2061,11 +2147,14 @@ class TyFunctionInference {
 		var collections:Null<haxe.ds.IntMap<TyInferenceTerm>> = null;
 		final inputs = new Array<{expression:HxExpr, type:TyType}>();
 		final partialNominals = new Array<{expression:HxExpr, type:TyType}>();
+		final partialFunctions = new Array<{expression:HxExpr, type:TyType}>();
 		function append(expression:HxExpr, type:TyType):Void {
 			if (type.hasUnknownComponent()) {
 				final unwrapped = type.unwrapNull();
 				if (!type.isUnknown() && unwrapped.getNominalIdentity() != null && unwrapped.getTypeArguments().length > 0)
 					partialNominals.push({expression: expression, type: type});
+				else if (!type.isUnknown() && unwrapped.isFunction())
+					partialFunctions.push({expression: expression, type: type});
 				return;
 			}
 			inputs.push({expression: expression, type: type});
@@ -2173,6 +2262,23 @@ class TyFunctionInference {
 				case _:
 			}
 		}
+		for (partial in partialFunctions) {
+			final term = sourceTerm(partial.expression, environment);
+			if (term == null)
+				continue;
+			final unwrappedPartial = partial.type.unwrapNull();
+			final expectedArgs = unwrappedPartial.getFunctionArguments();
+			final expectedRet = unwrappedPartial.getFunctionReturn();
+			switch candidate.follow(nonNullableReceiver(candidate.follow(term))) {
+				case Function(actualArgs, actualRet, _) if (actualArgs.length == expectedArgs.length):
+					for (argIndex in 0...actualArgs.length)
+						if (!constrainPartialType(semanticIndex, candidate, actualArgs[argIndex], expectedArgs[argIndex]))
+							return false;
+					if (expectedRet != null && !constrainPartialType(semanticIndex, candidate, actualRet, expectedRet))
+						return false;
+				case _:
+			}
+		}
 		solver.commit(candidate);
 		if (collections != null) {
 			for (index => term in collections)
@@ -2224,7 +2330,10 @@ class TyFunctionInference {
 		// becoming the destination type, including through a solved variable.
 		// Preview follows explicit solutions but leaves deferred fallback holes
 		// unknown, so those variables still receive their concrete constraints.
-		if (candidate.preview(value).isDynamic())
+		final previewValue = candidate.preview(value);
+		if (previewValue.isDynamic())
+			return true;
+		if (previewValue.getClassValueScheme() != null && previewValue.getClassValueScheme().accepts(context))
 			return true;
 		final projected = TyInferenceNominalContext.view(semanticIndex, value, context);
 		final revealedContext = TyAliasExpansion.reveal(context);
@@ -2269,8 +2378,18 @@ class TyFunctionInference {
 				return true;
 			// An inferred input can reach its container through a solved variable (`?path`
 			// followed by `path = new Array()`), so follow it on both sides of the wrapper.
-			switch solver.follow(nonNullableReceiver(solver.follow(receiverTerm))) {
+			// When a subclass allocation (`new EnumValueMap()`) invokes a method inherited from a
+			// generic superclass (`BalancedTree.set`), project the receiver variables through the
+			// declared inheritance edge so the superclass parameters constrain the subclass.
+			final unwrappedReceiver = solver.follow(nonNullableReceiver(solver.follow(receiverTerm)));
+			switch unwrappedReceiver {
 				case Nominal(identity, arguments) if (identity.equals(provider.getIdentity())): arguments;
+				case Nominal(_, _):
+					final projected = TyInferenceNominalContext.view(index, unwrappedReceiver, TyType.nominal(provider.getIdentity(), []));
+					switch projected {
+						case Nominal(projectedIdentity, projectedArgs) if (projectedIdentity.equals(provider.getIdentity())): projectedArgs;
+						case _: return true;
+					};
 				case _: return true;
 			}
 		};
@@ -2474,8 +2593,9 @@ class TyFunctionInference {
 		final actualFollowed = candidate.follow(actual);
 		switch actualFollowed {
 			case Variable(_):
-				return candidate.constrain(actualFollowed,
-					expected.hasUnknownComponent() ? fromTypePreservingOpen(candidate, expected) : TyInferenceSolver.fromType(expected));
+				if (!expected.hasUnknownComponent())
+					return constrainSingleTerm(candidate, actualFollowed, expected, semanticIndex);
+				return candidate.constrain(actualFollowed, fromTypePreservingOpen(candidate, expected));
 			case Nullable(actualInner):
 				return constrainPartialType(semanticIndex, candidate, actualInner, expected.unwrapNull());
 			case Nominal(actualIdentity, actualArgs):

@@ -145,12 +145,20 @@ class TyAbstractMethodConversion {
 					variables.set(parameter.getCanonicalKey(), candidate.fresh());
 			function applied(type:TyType):TyInferenceTerm
 				return term(TyTypeSubstitution.apply(type, ownerBindings), variables);
-			if (!candidate.constrain(applied(signature.getFunctionReturn()), TyInferenceSolver.fromType(expected)))
-				continue;
 			if (staticOutput) {
-				// The static method reads the source's underlying value, with the owner's arguments applied.
+				// The static `@:to` method reads the source's underlying value with the owner's
+				// arguments applied. Upstream Haxe 4.3.7 unifies this parameter invariantly against
+				// `underlying` (rejecting non-parameterized widening such as `Int` -> `Float`, while
+				// admitting constrained type parameters like `<V:Float>(x:V)` or `Map.toIntMap<K:Int, V>`).
+				// Binding it first resolves generic `@:to` return types before structural matching.
 				final underlying = TyTypeSubstitution.apply(owner.getUnderlyingType(), ownerBindings);
 				if (!candidate.constrain(applied(parameters[0].type), TyInferenceSolver.fromType(underlying)))
+					continue;
+			}
+			final appliedReturn = applied(signature.getFunctionReturn());
+			if (!candidate.constrain(appliedReturn, TyInferenceSolver.fromType(expected))) {
+				final revealedExpected = TyAliasExpansion.revealNonNullable(expected);
+				if (!revealedExpected.isAnonymous() || !TyStructuralConstraint.constrain(index, candidate, appliedReturn, expected))
 					continue;
 			}
 			final input = output ? TyInferenceSolver.fromType(sourceType) : applied(parameters[0].type);

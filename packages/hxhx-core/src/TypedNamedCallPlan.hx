@@ -119,6 +119,7 @@ class TypedNamedCallPlan {
 				case Omitted: true;
 				case Supplied(sourceIndex): sourceIndex < actualTypes.length && (actualTypes[sourceIndex].isNullLiteral()
 						|| actualTypes[sourceIndex].isUnknown()
+						|| (actualTypes[sourceIndex].isFunction() && actualTypes[sourceIndex].hasUnknownComponent())
 						|| (!actualTypes[sourceIndex].hasUnknownComponent() && mentionsDynamic(actualTypes[sourceIndex])));
 				case _: false;
 			};

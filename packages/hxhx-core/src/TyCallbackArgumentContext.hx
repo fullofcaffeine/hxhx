@@ -7,10 +7,19 @@ import TyCallAlignment.TyCallOperandKind;
 	only whole input slots with no written annotation may remain unknown.
  */
 private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, actual:TyType):Bool {
-	if (!expected.isFunction()
-		|| !actual.isFunction()
-		|| expected.getSemanticKey() != actual.getSemanticKey()
-		|| actual.getFunctionReturn().hasUnknownComponent())
+	if (!expected.isFunction() || !actual.isFunction())
+		return false;
+	final expectedInputs = expected.getFunctionArguments();
+	final inputs = actual.getFunctionArguments();
+	if (expectedInputs.length != inputs.length)
+		return false;
+	final expectedReturn = expected.getFunctionReturn();
+	final actualReturn = actual.getFunctionReturn();
+	if (expectedReturn == null || actualReturn == null || actualReturn.hasUnknownComponent())
+		return false;
+	if (expectedReturn.isDynamic() && actualReturn.isVoid())
+		return false;
+	if (!expectedReturn.isDynamic() && !expectedReturn.isVoid() && expectedReturn.getSemanticKey() != actualReturn.getSemanticKey())
 		return false;
 	final source = switch expression {
 		case EParenthesized(inner, _) | EPrivateAccess(inner, _): return sourceOmittedInputsMatch(inner, expected, actual);
@@ -20,7 +29,6 @@ private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, ac
 	if (source == null)
 		return false;
 	final parameters = source.getSignature().getParameters();
-	final inputs = actual.getFunctionArguments();
 	if (parameters.length != inputs.length)
 		return false;
 	var found = false;
@@ -29,8 +37,10 @@ private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, ac
 			final hint = parameters[index].typeHint;
 			if (parameters[index].isRest || (hint != null && StringTools.trim(hint).length > 0))
 				return false;
+			if (!expectedInputs[index].isUnknown() && !expectedInputs[index].isDynamic())
+				return false;
 			found = true;
-		} else if (inputs[index].hasUnknownComponent())
+		} else if (inputs[index].hasUnknownComponent() || expectedInputs[index].getSemanticKey() != inputs[index].getSemanticKey())
 			return false;
 	}
 	return found;

@@ -9,11 +9,18 @@ function resolve(receiver:TyType, name:String):Null<TyType> {
 	final value = TyAliasExpansion.revealNonNullable(receiver);
 	if (value.isDynamic())
 		return TyType.fromHintText("Dynamic");
+	final field = resolveField(receiver, name);
+	return field == null ? null : readType(field);
+}
+
+/** Resolve the full anonymous field declaration (preserving generic method binders) when present. **/
+function resolveField(receiver:TyType, name:String):Null<TyAnonymousField> {
+	final value = TyAliasExpansion.revealNonNullable(receiver);
 	if (!value.isAnonymous())
 		return null;
 	for (field in value.getAnonymousFields())
 		if (field.name == name)
-			return readType(field);
+			return field;
 	return null;
 }
 

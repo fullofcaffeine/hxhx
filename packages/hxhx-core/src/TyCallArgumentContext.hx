@@ -22,6 +22,73 @@ function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<A
 }
 
 /**
+	Specialize one positional argument's expected context using method type-parameter bindings
+	already collected from earlier arguments (`0...slot`), matching Haxe 4.3.7 left-to-right call
+	argument typing (`Lambda.fold(["b","c"], (s, acc) -> s + acc, "a")` and `eq(enumVal, Ctor)`).
+	Returns null when candidates disagree, any candidate's prefix conflicts, or the specialized
+	parameter supplies no concrete callback input, collection, enum, or enum-abstract context.
+**/
+function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParameters:Array<Array<TyTypeParameterId>>, prefixTypes:Array<TyType>, slot:Int,
+		declarationIndex:TyperIndex, argument:HxExpr):Null<TyType> {
+	if (signatures.length == 0 || slot < 0 || slot >= sharedPositionalCount(signatures, arity))
+		return null;
+	if (methodParameters != null && methodParameters.length != signatures.length)
+		throw "call context requires method binders for each signature";
+	final isClosureLiteral = switch (unwrapParenthesized(argument)) {
+		case ELambda(_, _, _) | ESourceFunction(_, _, _, _): true;
+		case _: false;
+	};
+	var agreedExpected:Null<TyType> = null;
+	for (candidateIndex in 0...signatures.length) {
+		final signature = signatures[candidateIndex];
+		final params = methodParameters == null ? [] : methodParameters[candidateIndex];
+		final bindings = new haxe.ds.StringMap<TyType>();
+		if (params.length > 0 && slot > 0) {
+			final inferred = TyMethodGenericBinding.bindings(signature, prefixTypes, slot, params, declarationIndex);
+			if (inferred == null)
+				return null;
+			for (parameter in params) {
+				final key = parameter.getCanonicalKey();
+				final bound = inferred.get(key);
+				bindings.set(key, bound == null ? TyType.unknown() : bound);
+			}
+		} else {
+			for (parameter in params)
+				bindings.set(parameter.getCanonicalKey(), TyType.unknown());
+		}
+		final raw = TyTypeSubstitution.apply(signature.getArgs()[slot], bindings);
+		final expected = raw.isFunction()
+			&& raw.getFunctionReturn().hasUnknownComponent() ? raw.withFunctionTypes(raw.getFunctionArguments(), TyType.unknown()) : raw;
+		final admissible = if (expected.isFunction()) {
+			isClosureLiteral
+			&& expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0;
+		} else {
+			TypedCollectionExpectation.context(expected) != null || (!expected.hasUnknownComponent()
+				&& (TyperContext.expectedEnumOwner(declarationIndex, expected) != null
+					|| TyperContext.expectedEnumAbstract(declarationIndex, expected) != null));
+		};
+		if (!admissible)
+			return null;
+		if (agreedExpected == null)
+			agreedExpected = expected;
+		else if (agreedExpected.getSemanticKey() != expected.getSemanticKey())
+			return null;
+	}
+	return agreedExpected;
+}
+
+private function unwrapParenthesized(expr:HxExpr):HxExpr {
+	var current = expr;
+	while (true)
+		switch (current) {
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+				current = inner;
+			case _:
+				return current;
+		}
+}
+
+/**
 	Find a concrete anonymous-structure parameter type agreed upon by every
 	admitted candidate at each unambiguous positional slot.
 

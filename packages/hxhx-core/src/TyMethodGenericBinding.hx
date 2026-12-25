@@ -593,6 +593,14 @@ class TyMethodGenericBinding {
 			}
 			if (selectedSignature)
 				return previous.getSemanticKey() == actual.getSemanticKey();
+			final previousScheme = previous.getClassValueScheme();
+			final actualScheme = actual.getClassValueScheme();
+			if (actualScheme != null && previousScheme == null && actualScheme.accepts(previous)) {
+				final unifiedScheme = unifyBinding(previous, actualScheme.preview());
+				if (unifiedScheme != null)
+					bindings.set(parameterKey, unifiedScheme);
+				return true;
+			}
 			final unified = unifyBinding(previous, actual);
 			if (unified == null)
 				return assignsToBinding(index, previous, actual);
@@ -714,6 +722,10 @@ class TyMethodGenericBinding {
 			return unified;
 		if (left == null || right == null || (!left.hasUnknownComponent() && !right.hasUnknownComponent()))
 			return null;
+		if (left.isNullable() || right.isNullable()) {
+			final inner = unifyBinding(left.unwrapNull(), right.unwrapNull());
+			return inner == null ? null : TyType.nullable(inner);
+		}
 		final leftId = left.getNominalIdentity();
 		final rightId = right.getNominalIdentity();
 		if (leftId != null && rightId != null && left.getAliasDefinition() == null && right.getAliasDefinition() == null && leftId.equals(rightId)) {
@@ -739,6 +751,7 @@ class TyMethodGenericBinding {
 		return identity != null && identity.getCanonicalName() == "Any";
 	}
 
+	@:allow(TyCallArgumentContext)
 	@:allow(TyFunctionInference)
 	@:allow(TypedNamedCallPlan)
 	static function bindings(sig:TyFunSig, argTypes:Array<TyType>, suppliedArity:Int, methodTypeParameters:Array<TyTypeParameterId>,

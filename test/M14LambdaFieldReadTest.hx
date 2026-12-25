@@ -25,7 +25,7 @@ class M14LambdaFieldReadTest {
 		requireUpstreamError("Wrong", "Wrong.hx:7: characters 4-34 : Int should be String");
 
 		typeModule("Main");
-		requireRejected("Wrong", "Wrong.hx:6:", "");
+		requireRejected("Wrong", "Wrong.hx:7:", "Int should be String");
 
 		final out = ".tmp/m14-lambda-field-read";
 		compile([
