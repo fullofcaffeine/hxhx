@@ -23,9 +23,48 @@ private typedef IterationLocal = {
  */
 class TypedIteratorProtocol {
 	/** Replay consumes only the exact query occurrences recorded by inference. */
-	public static function protocol(source:HxExpr, selected:TyIteratorProtocolSource, build:HxExpr->TypedExpr):TypedExpr {
+	public static function protocol(source:HxExpr, selected:TyIteratorProtocolSource, build:HxExpr->TypedExpr, ?environment:TyFunctionEnv,
+			?convertValue:(TypedExpr, TyType) -> TypedExpr, ?loopTarget:TyControlTarget):TypedExpr {
 		if (!selected.owns(source))
 			throw "iterator protocol belongs to another authored source occurrence";
+		if (selected.indexed) {
+			if (environment == null || loopTarget == null)
+				throw "indexed iterator protocol requires its owning environment and loop target";
+			final typedTarget = build(source);
+			final position = typedTarget.getPosition();
+			final intType = TyType.fromHintText("Int");
+			final boolType = TyType.fromHintText("Bool");
+			final allocator = new TyCompilerTemporaryAllocator(environment.getOwnerIdentity(), "iterator-protocol-v2:" + loopTarget.getCanonicalIdentity(),
+				"__hxhx_iterator_");
+			final targetBinding = allocator.allocate("target", typedTarget.getType());
+			final indexBinding = allocator.allocate("index", intType);
+			final targetRead = TypedExpr.localRead(targetBinding.getSourceName(), targetBinding.getType(), position, targetBinding);
+			final indexRead = TypedExpr.localRead(indexBinding.getSourceName(), indexBinding.getType(), position, indexBinding);
+			final typedLength = environment.withProtocolSource(source, typedTarget.getType(), () -> build(selected.lengthExpr), targetRead);
+			final typedElement = environment.withProtocolSources([
+				{source: source, type: typedTarget.getType(), typed: targetRead},
+				{source: selected.indexExpr, type: intType, typed: indexRead}
+			], () -> build(selected.next));
+			return TypedExpr.iteratorProtocol({
+				acquire: typedTarget,
+				condition: TypedExpr.binary("<", indexRead, typedLength, boolType, position),
+				next: typedElement,
+				fields: [],
+				indexedBindings: [targetBinding, indexBinding]
+			});
+		}
+		if (selected.acquireTargetType != null) {
+			if (environment == null || convertValue == null)
+				throw "converted iterator protocol requires its owning environment and converter";
+			final typedSource = build(source);
+			final typedAcquire = convertValue(typedSource, selected.acquireTargetType);
+			return environment.withProtocolSource(selected.acquire, typedAcquire.getType(), () -> TypedExpr.iteratorProtocol({
+				acquire: typedAcquire,
+				condition: build(selected.condition),
+				next: build(selected.next),
+				fields: selected.kind == Values ? [] : [build(selected.key), build(selected.value)]
+			}), typedAcquire);
+		}
 		return TypedExpr.iteratorProtocol({
 			acquire: build(selected.acquire),
 			condition: build(selected.condition),
@@ -44,6 +83,14 @@ class TypedIteratorProtocol {
 		for (child in children)
 			if (child.getType().hasUnknownComponent())
 				throw "iterator protocol operands must have complete types";
+		final indexedBindings = node.getLocalBindings();
+		if (indexedBindings.length != 0) {
+			if (indexedBindings.length != 2 || children.length != 3)
+				throw "indexed iterator protocol requires target/index bindings and three operands";
+			if (indexedBindings[0].getType().getSemanticKey() != children[0].getType().getSemanticKey()
+				|| indexedBindings[1].getType().getSemanticKey() != "primitive:Int")
+				throw "indexed iterator bindings must match target type and Int index";
+		}
 	}
 
 	/**
@@ -108,11 +155,42 @@ class TypedIteratorProtocol {
 	}
 
 	/** Validate once and prepare both executable forms from the same selected protocol. */
-	static function prepare<T>(input:IterationInput<T>):{cursor:IterationLocal, locals:Array<IterationLocal>, condition:TypedExpr} {
+	static function prepare<T>(input:IterationInput<T>):{
+		cursors:Array<IterationLocal>,
+		locals:Array<IterationLocal>,
+		postLocals:Array<TypedExpr>,
+		condition:TypedExpr
+	} {
 		if (input.target == null || input.target.getOwnerIdentity() != input.owner)
 			throw "iterator lowering requires its exact loop and source bindings";
 		assertProtocol(input.protocol);
 		final operands = input.protocol.getExpressions();
+		final indexedBindings = input.protocol.getLocalBindings();
+		if (indexedBindings.length == 2) {
+			if (operands.length != 3 || input.bindings.length != 1)
+				throw "indexed iterator protocol requires one value binding and three protocol operands";
+			final acquire = operands[0];
+			final condition = operands[1];
+			final element = operands[2];
+			final targetBinding = indexedBindings[0];
+			final indexBinding = indexedBindings[1];
+			final binding = input.bindings[0];
+			if (binding.getType().getSemanticKey() != element.getType().getSemanticKey())
+				throw "indexed iterator result changed its source binding type";
+			final intType = TyType.fromHintText("Int");
+			final indexRead = TypedExpr.localRead(indexBinding.getSourceName(), intType, input.position, indexBinding);
+			final advance = TypedExpr.assign(indexRead,
+				TypedExpr.binary("+", indexRead, TypedExpr.intLiteral(1, intType, input.position), intType, input.position), intType, input.position);
+			return {
+				cursors: [
+					{binding: targetBinding, initializer: acquire},
+					{binding: indexBinding, initializer: TypedExpr.intLiteral(0, intType, input.position)}
+				],
+				locals: [{binding: binding, initializer: element, target: input.target}],
+				postLocals: [advance],
+				condition: condition
+			};
+		}
 		final pairProtocol = operands.length == 5;
 		if (input.bindings.length != (pairProtocol ? 2 : 1))
 			throw "iterator lowering changed the selected source binding count";
@@ -139,7 +217,12 @@ class TypedIteratorProtocol {
 				throw "iterator result changed its source binding type";
 			locals.push({binding: binding, initializer: fields[index], target: input.target});
 		}
-		return {cursor: {binding: iterator, initializer: acquire}, locals: locals, condition: receiver(hasNext, iteratorRead)};
+		return {
+			cursors: [{binding: iterator, initializer: acquire}],
+			locals: locals,
+			postLocals: [],
+			condition: receiver(hasNext, iteratorRead)
+		};
 	}
 
 	/** Statement loops retain their original statement body and control destination. */
@@ -151,11 +234,12 @@ class TypedIteratorProtocol {
 				.withControlTarget(local.target);
 		}
 		final body = [for (local in plan.locals) variable(local)];
+		for (step in plan.postLocals)
+			body.push(TypedStmt.expressionStmt(step, input.position));
 		body.push(input.body);
-		return TypedStmt.block([
-			variable(plan.cursor),
-			TypedStmt.whileStmt(plan.condition, TypedStmt.block(body, input.position), input.position).withControlTarget(input.target)
-		], input.position);
+		final outer = [for (cursor in plan.cursors) variable(cursor)];
+		outer.push(TypedStmt.whileStmt(plan.condition, TypedStmt.block(body, input.position), input.position).withControlTarget(input.target));
+		return TypedStmt.block(outer, input.position);
 	}
 
 	/**
@@ -174,10 +258,11 @@ class TypedIteratorProtocol {
 					.withControlTarget(local.target)], voidType, input.position);
 		}
 		final body = [for (local in plan.locals) variable(local)];
+		for (step in plan.postLocals)
+			body.push(step);
 		body.push(input.body);
-		return TypedExpr.block([
-			variable(plan.cursor),
-			TypedExpr.whileExpr(plan.condition, body, true, voidType, input.position, Normal).withControlTarget(input.target)
-		], voidType, input.position);
+		final outer = [for (cursor in plan.cursors) variable(cursor)];
+		outer.push(TypedExpr.whileExpr(plan.condition, body, true, voidType, input.position, Normal).withControlTarget(input.target));
+		return TypedExpr.block(outer, voidType, input.position);
 	}
 }

@@ -35,10 +35,23 @@ function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePa
 			final backingConversion = TyImplicitConversionPlan.select(index, owner.getUnderlyingType(), expression.getType());
 			final widensToFloat = owner.getUnderlyingType().getSemanticKey() == "primitive:Float"
 				&& expression.getType().getSemanticKey() == "primitive:Int";
-			if (!widensToFloat && (backingConversion == null || !backingConversion.isRepresentationPreservingAbstractConversion()))
+			final uintOwner = expression.getType().getSemanticKey() == "primitive:Int"
+				&& index != null ? index.getAbstractByFullName("UInt") : null;
+			final uintBacking = uintOwner == null ? null : TyImplicitConversionPlan.select(index, owner.getUnderlyingType(),
+				TyType.nominal(uintOwner.getIdentity(), []));
+			final viaUInt = uintBacking != null && uintBacking.isRepresentationPreservingAbstractConversion();
+			if (!widensToFloat
+				&& !viaUInt
+				&& (backingConversion == null || !backingConversion.isRepresentationPreservingAbstractConversion()))
 				throw new TyperError(filePath, expression.getPosition(), "Enum constant initializer does not match its backing type");
 			if (backingConversion != null)
 				expression = backingConversion.apply(expression);
+			else if (viaUInt) {
+				final toUInt = TyImplicitConversionPlan.select(index, TyType.nominal(uintOwner.getIdentity(), []), expression.getType());
+				if (toUInt != null)
+					expression = toUInt.apply(expression);
+				expression = uintBacking.apply(expression);
+			}
 		}
 		return TypedExpr.castValue(expression, field.getType().getDisplay(), field.getType(), expression.getPosition(), true);
 	}

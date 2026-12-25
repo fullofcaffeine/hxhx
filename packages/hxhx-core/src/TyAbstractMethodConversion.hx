@@ -233,7 +233,7 @@ class TyAbstractMethodConversion {
 	}
 
 	@:allow(TyMultiTypeSelection)
-	static function hasConversion(metadata:Array<String>, direction:String):Bool {
+	public static function hasConversion(metadata:Array<String>, direction:String):Bool {
 		for (entry in metadata) {
 			var name = StringTools.trim(entry);
 			while (StringTools.startsWith(name, "@") || StringTools.startsWith(name, ":"))

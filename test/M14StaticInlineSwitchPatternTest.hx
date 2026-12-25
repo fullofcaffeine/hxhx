@@ -15,9 +15,10 @@ import sys.io.File;
 	  unvalidated.
 
 	What
-	- Positive cases (`Main`, `CoercedFloatExpr`, `ClassValueCastAlongsideInline`): qualified
+	- Positive cases (`Main`, `CoercedFloatExpr`, `ClassValueCastAlongsideInline`, `NonInlineStaticFinal`): qualified
 	  (`AccessoryName.SETUP_NAME`, `utest.TestData.AccessoryName.TEARDOWN_NAME`,
 	  `AccessoryName.setupName`), unqualified in-class `public`/`private` `static inline var`/`final`,
+	  non-inline `static final` (`Consts.NON_INLINE_FINAL`),
 	  subclass qualified access (`BaseConsts.PUB_TAG` / `BaseConsts.PRIV_TAG`), `@:allow` on class,
 	  field, and package, statically imported (`import pkg.Consts.IMPORTED_ONE`, aliased, and
 	  wildcard `import pkg.Consts.WildConsts.*`), Int/neg-Int/Float/neg-Float/coerced-Float/Bool/
@@ -28,7 +29,7 @@ import sys.io.File;
 	- Negative controls: qualified & unqualified type mismatch, Float & coerced-Float on Int,
 	  typed `Null<String>` null constant on Int, `enum abstract` `@:to` method rejection and
 	  no-`to` rejection on `Int`/`String`, mutable `static var`, getter property `(get, never)`,
-	  non-inline `static final` fail-closed, non-constant `static inline var`, private cross-class
+	  non-constant `static inline var`, private cross-class
 	  access, cross-enum mismatch, qualified enum constructor on `String` and class instance,
 	  nonexistent qualified field (`Consts.DOES_NOT_EXIST`), payload extraction on a constant, and
 	  unqualified inherited static non-resolution (`UnqualifiedInheritedStatic`).
@@ -68,6 +69,7 @@ class M14StaticInlineSwitchPatternTest {
 		final mainTyped = typeModule("Main");
 		typeModule("CoercedFloatExpr");
 		typeModule("ClassValueCastAlongsideInline");
+		typeModule("NonInlineStaticFinal");
 		verifyConstantModelAndDependencyInvalidation(mainTyped.index);
 		verifyInlineFieldConstantSafetyEdges();
 		verifyUnqualifiedInheritedStaticNotResolved();
@@ -81,7 +83,6 @@ class M14StaticInlineSwitchPatternTest {
 		requireRejected("EnumAbstractNoToString", "StrictEnumForStr should be String");
 		requireRejected("MutableStaticVar", "Only inline or read-only (default, never) fields can be used as a pattern");
 		requireRejected("GetterPropertyPattern", "Only inline or read-only (default, never) fields can be used as a pattern");
-		requireRejected("NonInlineStaticFinal", "Non-inline static final");
 		requireRejected("NonConstantInline", "Unrecognized pattern");
 		requireRejected("PrivateCrossClass", "Cannot access private field SECRET");
 		requireRejected("CrossEnumMismatch", "Invalid enum pattern SecondEnum.Beta: constructor belongs to another enum");
@@ -100,8 +101,8 @@ class M14StaticInlineSwitchPatternTest {
 		requireCompileRejected(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "EnumOnString"], "Invalid enum pattern SampleColor.Red");
 		requireCompileRejected(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "EnumOnClass"], "Invalid enum pattern SampleKind.Alpha");
 		requireCompileRejected(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "MissingFieldPattern"], "Consts has no field DOES_NOT_EXIST");
-		requireCompileRejected(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "NonInlineStaticFinal"], "Non-inline static final");
 		requireCompileRejected(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "PayloadOnConstant"], "Unrecognized pattern");
+		compile(["--hxhx-no-run", "--no-output", "-cp", ROOT, "-main", "NonInlineStaticFinal"]);
 
 		final out = ".tmp/m14-static-inline-switch-pattern";
 		compile([
@@ -134,6 +135,22 @@ class M14StaticInlineSwitchPatternTest {
 		]);
 		final jsExprOut = run("node", [out + "/js-expr/out.js"]);
 		require(jsExprOut == expectedExpr, "js-native CoercedFloatExpr output differs from upstream:\n" + jsExprOut);
+		final expectedNonInline = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "NonInlineStaticFinal", "--interp"]);
+		compile([
+			"--hxhx-backend",
+			"js-native",
+			"--hxhx-no-run",
+			"--hxhx-out",
+			out + "/js-non-inline",
+			"-cp",
+			ROOT,
+			"-main",
+			"NonInlineStaticFinal",
+			"--js",
+			out + "/js-non-inline/out.js"
+		]);
+		final jsNonInlineOut = run("node", [out + "/js-non-inline/out.js"]);
+		require(jsNonInlineOut == expectedNonInline, "js-native NonInlineStaticFinal output differs from upstream:\n" + jsNonInlineOut);
 		// Class-value `case cast Array:` / `case cast haxe.ds.StringMap:` is a typing seam
 		// (backends do not yet lower class-value cast patterns, haxe_ocaml-lncpt): verify full
 		// `--no-output` typing succeeds alongside `AccessoryName.SETUP_NAME`.

@@ -457,10 +457,11 @@ class TypedExpr {
 		acquire:TypedExpr,
 		condition:TypedExpr,
 		next:TypedExpr,
-		fields:Array<TypedExpr>
+		fields:Array<TypedExpr>,
+		?indexedBindings:Array<TyLocalBinding>
 	}):TypedExpr
 		return new TypedExpr(IteratorProtocol, TyType.fromHintText("Void"), input.acquire.getPosition(), null,
-			[input.acquire, input.condition, input.next].concat(input.fields));
+			[input.acquire, input.condition, input.next].concat(input.fields), null, false, 0, 0.0, null, null, null, null, null, input.indexedBindings);
 
 	/** Ordered catch declarations and all bodies remain visible to typed replay and macro syntax. */
 	public static function sourceTry(catches:Array<HxSourceCatch>, bodies:Array<TypedExpr>, type:TyType, position:Null<HxPos>,

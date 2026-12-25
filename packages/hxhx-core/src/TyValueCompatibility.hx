@@ -15,8 +15,12 @@ function accepts(index:TyperIndex, expected:TyType, actual:TyType, expression:Hx
 	if (TyAbstractMethodConversion.select(index, expected, actual) != null)
 		return true;
 	final conversion = TyImplicitConversionPlan.select(index, expected, actual);
-	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion())
+	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion()) {
+		final via = conversion.getViaType();
+		if (via != null && !TyStructuralArgument.literalFits(expression, via))
+			return false;
 		return true;
+	}
 	if (actual.isTypeParameter() && index != null)
 		return TyCallerConstraintProof.accepts(expected, actual, index.getParameterBounds, (target, bound) -> accepts(index, target, bound, expression));
 	final proof = new TyInferenceSolver("value-assignment");

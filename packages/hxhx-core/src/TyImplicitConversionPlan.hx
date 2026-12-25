@@ -148,18 +148,43 @@ class TyImplicitConversionPlan {
 			|| index == null ? null : index.getAbstractByFullName(expectedIdentity.getCanonicalName());
 		final expectedBindings = abstractBindings(expectedAbstract, expected);
 		if (expectedBindings != null) {
-			final via = uniqueCompatible([
+			final instantiatedFromTypes = [
 				for (type in expectedAbstract.getImplicitFromTypes())
 					TyTypeSubstitution.apply(type, expectedBindings)
-			], actual, true);
+			];
+			final backing = TyTypeSubstitution.apply(expectedAbstract.getUnderlyingType(), expectedBindings);
+			final via = uniqueCompatible(instantiatedFromTypes, actual, true);
 			if (via != null) {
-				final backing = TyTypeSubstitution.apply(expectedAbstract.getUnderlyingType(), expectedBindings);
 				final preservesStorage = expectedAbstract.isCoreType()
 					|| backing.isDynamic()
 					|| (!(actual.isNullable() && !via.isNullable()) && sameUnderlyingStorage(index, backing, actual));
 				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, via, via.isDynamic() ? 1 : 2, backing, expectedAbstract.isCoreType(),
 					preservesStorage);
 			}
+			// Structural header `from` match (e.g. `abstract Iter<T>(Iterator<T>) from Iterator<T>`
+			// receiving a nominal `ArrayIterator<T>`): admitted only when a unique `from` type
+			// matches the abstract's underlying storage and `actual` satisfies it structurally.
+			var structuralVia:Null<TyType> = null;
+			var structuralAmbiguous = false;
+			for (candidate in instantiatedFromTypes) {
+				if (candidate.isDynamic() || (actual.isNullable() && !candidate.isNullable()))
+					continue;
+				final revealedCandidate = TyAliasExpansion.revealNonNullable(candidate);
+				if (!revealedCandidate.isAnonymous())
+					continue;
+				if (!sameUnderlyingStorage(index, backing, candidate))
+					continue;
+				final proof = new TyInferenceSolver("abstract-from-structural");
+				if (!TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(actual), candidate))
+					continue;
+				if (structuralVia != null && structuralVia.getSemanticKey() != candidate.getSemanticKey()) {
+					structuralAmbiguous = true;
+					break;
+				}
+				structuralVia = candidate;
+			}
+			if (structuralVia != null && !structuralAmbiguous)
+				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, structuralVia, 2, backing, expectedAbstract.isCoreType(), true);
 		}
 
 		if (expected.isDynamic())

@@ -14,10 +14,12 @@ enum TypedNamedPatternKind {
 class TypedNamedPattern {
 	final kind:TypedNamedPatternKind;
 	final argumentTypes:Null<Array<TyType>>;
+	final resolvedFieldType:Null<TyType>;
 
-	public function new(kind:TypedNamedPatternKind, ?argumentTypes:Array<TyType>) {
+	public function new(kind:TypedNamedPatternKind, ?argumentTypes:Array<TyType>, ?resolvedFieldType:TyType) {
 		this.kind = kind;
 		this.argumentTypes = argumentTypes == null ? null : argumentTypes.copy();
+		this.resolvedFieldType = resolvedFieldType;
 	}
 
 	public function getKind():TypedNamedPatternKind
@@ -27,13 +29,17 @@ class TypedNamedPattern {
 	public function getArgumentTypes():Null<Array<TyType>>
 		return argumentTypes == null ? null : argumentTypes.copy();
 
+	/** Resolved static field type (including inferred initializer types for unannotated `static final` fields). */
+	public function getResolvedFieldType():Null<TyType>
+		return resolvedFieldType;
+
 	public function withArgumentTypes(types:Null<Array<TyType>>):TypedNamedPattern
-		return new TypedNamedPattern(kind, types);
+		return new TypedNamedPattern(kind, types, resolvedFieldType);
 
 	public function substituteTypes(bindings:haxe.ds.StringMap<TyType>):TypedNamedPattern {
 		if (argumentTypes == null)
 			return this;
-		return new TypedNamedPattern(kind, [for (type in argumentTypes) TyTypeSubstitution.apply(type, bindings)]);
+		return new TypedNamedPattern(kind, [for (type in argumentTypes) TyTypeSubstitution.apply(type, bindings)], resolvedFieldType);
 	}
 
 	public function getSemanticKey():String {

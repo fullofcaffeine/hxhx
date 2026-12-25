@@ -120,15 +120,31 @@ private function checkNamedConstant(expected:Null<TyType>, field:TyFieldInfo, ct
 		case BoolValue(value):
 			constant(expected, constantType, EBool(value), ctx, pos);
 		case NullValue:
-			final declared = field.getType();
+			final declared = resolvedFieldType(field, ctx);
 			if (expected != null
 				&& known(expected)
 				&& declared != null
 				&& known(declared)
 				&& !acceptsWithoutMethodConversion(ctx.getIndex(), expected, declared))
 				throw new TyperError(ctx.getFilePath(), pos, display(declared, ctx.getIndex()) + " should be " + display(expected, ctx.getIndex()));
-		case Ordinary | Unresolved(_):
+		case Ordinary:
+			final declared = resolvedFieldType(field, ctx);
+			if (expected != null
+				&& known(expected)
+				&& declared != null
+				&& known(declared)
+				&& !acceptsWithoutMethodConversion(ctx.getIndex(), expected, declared))
+				throw new TyperError(ctx.getFilePath(), pos, display(declared, ctx.getIndex()) + " should be " + display(expected, ctx.getIndex()));
+		case Unresolved(_):
 	}
+}
+
+private function resolvedFieldType(field:TyFieldInfo, ctx:TyperContext):Null<TyType> {
+	final declared = field.getType();
+	if (declared != null && !declared.isUnknown())
+		return declared;
+	final index = ctx.getIndex();
+	return index == null ? declared : index.getFieldInitializerTypes().result(field);
 }
 
 /** Reject a constant whose type cannot be stored in the expected type, as `(constant : Expected)` would. */

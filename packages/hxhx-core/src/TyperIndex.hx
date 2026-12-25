@@ -1438,7 +1438,8 @@ class TyperIndex {
 		final classFields = HxClassDecl.getFields(classDeclaration);
 		final isEnumAbstract = hasMetadata(classMetadata, "__hxhx_enum_abstract");
 		final enumConstants = isEnumAbstract ? new TyEnumAbstractConstants(identity,
-			semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds), classFields) : null;
+			semanticType(metadataValue(classMetadata, "__hxhx_abstract_underlying"), packagePath, moduleName, directives, parameterIds), classFields, this,
+			ResolvedModule.getFilePath(module), semanticModulePath, packagePath, directives) : null;
 		final declaredFieldTypes = new StringMap<TyType>();
 		for (field in classFields) {
 			// Enum values have the abstract's identity even when their initializer
@@ -1457,8 +1458,9 @@ class TyperIndex {
 			final isInline = hasMetadata(fieldMetadata, "inline");
 			final fieldName = HxFieldDecl.getName(field);
 			final fieldType = declaredFieldTypes.get(fieldName);
-			final fieldConstant = isEnumValue ? enumConstants.resolve(fieldName) : (HxFieldDecl.getIsStatic(field)
-				&& isInline ? inlineConstants.resolve(fieldName) : null);
+			final fieldConstant = isEnumValue ? TyFieldConstant.deferredEnumValue(identity.getCanonicalName() + "." + fieldName,
+				() -> enumConstants.resolveKind(fieldName)) : (HxFieldDecl.getIsStatic(field)
+					&& isInline ? inlineConstants.resolve(fieldName) : null);
 			fields.set(fieldName,
 				new TyFieldInfo(identity, semanticModulePath, fieldName, fieldType, HxFieldDecl.getIsStatic(field),
 					HxFieldDecl.getVisibility(field) == HxVisibility.Public, HxFieldDecl.getIsFinal(field),

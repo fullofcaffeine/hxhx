@@ -855,8 +855,10 @@ class TypedBodyBuilder {
 		// Quoted syntax has no executing environment and must not select runtime iterator declarations.
 		final directBindings = TySourceFor.bindingTypes(binding, iterable, typedIterable.getType());
 		final types = environment == null ? [] : TySourceFor.bindingTypes(binding, iterable, typedIterable.getType(),
-			typeResolver == null ? null : source -> typeResolver.expressionType(source, sourcePosition, environment, null),
-			() -> environment.getInference().iteratorProtocolSource(iterable));
+			typeResolver == null ? null : source -> environment.withProtocolSource(iterable, typedIterable.getType(),
+				() -> typeResolver.expressionType(source, sourcePosition, environment, null), typedIterable),
+			() -> environment.getInference().iteratorProtocolSource(iterable), environment,
+			typeResolver == null ? null : source -> typeResolver.expressionType(source, sourcePosition, environment, null));
 		if (types == null)
 			throw "source for replay requires a resolved iterable protocol";
 		final controls = environment == null ? null : environment.requireControlScope();
@@ -877,7 +879,8 @@ class TypedBodyBuilder {
 		final protocol = environment == null
 			|| directBindings != null ? null : environment.withProtocolSource(iterable, typedIterable.getType(),
 				() -> TypedIteratorProtocol.protocol(iterable, environment.getInference().iteratorProtocolSource(iterable),
-					source -> buildExpr(source, null, sourcePosition, environment, typeResolver, callResolver, memberResolver)),
+					source -> buildExpr(source, null, sourcePosition, environment, typeResolver, callResolver, memberResolver), environment,
+					typeResolver == null ? null : (expr, dest) -> typeResolver.convertValue(expr, dest), target),
 				typedIterable);
 		return TypedExpr.sourceFor(binding, typedIterable, typedBody, nodeType, exactPosition(sourcePosition), bindings, target, protocol);
 	}
@@ -1812,8 +1815,11 @@ class TypedBodyBuilder {
 				final typedIterable = buildIterable(iterable, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final directBindings = TySourceFor.bindingTypes(Value(name), iterable, typedIterable.getType());
 				final bindingTypes = TySourceFor.bindingTypes(Value(name), iterable, typedIterable.getType(),
-					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null),
-					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable));
+					typeResolver == null ? null : expression -> environment == null ? typeResolver.expressionType(expression, diagnosticPosition, environment,
+						null) : environment.withProtocolSource(iterable, typedIterable.getType(),
+							() -> typeResolver.expressionType(expression, diagnosticPosition, environment, null), typedIterable),
+					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment,
+					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null));
 				if (environment != null && bindingTypes == null)
 					throw new TyperError("<typed-body>", diagnosticPosition, "value loop requires a resolved iterator protocol");
 				final controls = environment == null ? null : environment.requireControlScope();
@@ -1829,15 +1835,19 @@ class TypedBodyBuilder {
 				final protocol = environment == null
 					|| directBindings != null ? null : environment.withProtocolSource(iterable, typedIterable.getType(),
 						() -> TypedIteratorProtocol.protocol(iterable, environment.getInference().iteratorProtocolSource(iterable),
-							source -> buildExpr(source, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver)),
+							source -> buildExpr(source, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
+							environment, typeResolver == null ? null : (expr, dest) -> typeResolver.convertValue(expr, dest), target),
 						typedIterable);
 				TypedStmt.forIn(name, typedIterable, typedBody, storedPosition, binding, protocol).withControlTarget(target);
 			case SForKeyValue(keyName, valueName, iterable, body, _):
 				final typedIterable = buildExpr(iterable, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final directBindings = TySourceFor.bindingTypes(KeyValue(keyName, valueName), iterable, typedIterable.getType());
 				final bindingTypes = TySourceFor.bindingTypes(KeyValue(keyName, valueName), iterable, typedIterable.getType(),
-					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null),
-					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable));
+					typeResolver == null ? null : expression -> environment == null ? typeResolver.expressionType(expression, diagnosticPosition, environment,
+						null) : environment.withProtocolSource(iterable, typedIterable.getType(),
+							() -> typeResolver.expressionType(expression, diagnosticPosition, environment, null), typedIterable),
+					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment,
+					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null));
 				if (bindingTypes == null)
 					throw new TyperError("<typed-body>", diagnosticPosition, "key/value loop requires a resolved iterator protocol");
 				final controls = environment == null ? null : environment.requireControlScope();
@@ -1855,7 +1865,8 @@ class TypedBodyBuilder {
 					controls.exit(target);
 				final protocol = directBindings != null ? null : environment.withProtocolSource(iterable, typedIterable.getType(),
 					() -> TypedIteratorProtocol.protocol(iterable, environment.getInference().iteratorProtocolSource(iterable),
-						source -> buildExpr(source, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver)),
+						source -> buildExpr(source, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver), environment,
+						typeResolver == null ? null : (expr, dest) -> typeResolver.convertValue(expr, dest), target),
 					typedIterable);
 				TypedStmt.forKeyValue(keyName, valueName, typedIterable, typedBody, storedPosition, bindings, protocol).withControlTarget(target);
 			case SWhile(condition, body, _):
