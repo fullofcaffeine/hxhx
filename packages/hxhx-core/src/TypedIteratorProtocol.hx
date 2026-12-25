@@ -40,15 +40,15 @@ class TypedIteratorProtocol {
 			final indexBinding = allocator.allocate("index", intType);
 			final targetRead = TypedExpr.localRead(targetBinding.getSourceName(), targetBinding.getType(), position, targetBinding);
 			final indexRead = TypedExpr.localRead(indexBinding.getSourceName(), indexBinding.getType(), position, indexBinding);
-			final built = environment.withProtocolSource(source, typedTarget.getType(), () -> {
-				final typedLength = build(selected.lengthExpr);
-				final typedElement = environment.withProtocolSource(selected.indexExpr, intType, () -> build(selected.next), indexRead);
-				{length: typedLength, element: typedElement};
-			}, targetRead);
+			final typedLength = environment.withProtocolSource(source, typedTarget.getType(), () -> build(selected.lengthExpr), targetRead);
+			final typedElement = environment.withProtocolSources([
+				{source: source, type: typedTarget.getType(), typed: targetRead},
+				{source: selected.indexExpr, type: intType, typed: indexRead}
+			], () -> build(selected.next));
 			return TypedExpr.iteratorProtocol({
 				acquire: typedTarget,
-				condition: TypedExpr.binary("<", indexRead, built.length, boolType, position),
-				next: built.element,
+				condition: TypedExpr.binary("<", indexRead, typedLength, boolType, position),
+				next: typedElement,
 				fields: [],
 				indexedBindings: [targetBinding, indexBinding]
 			});

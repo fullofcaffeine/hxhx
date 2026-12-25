@@ -132,7 +132,7 @@ class TyMacroCallSiteBuilder {
 						.iteratorProtocolSource(iterable,
 							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values, iterableType, ctx.getIndex(), scope,
 								(probeScope, expr) -> TyperStage.inferExprType(expr, probeScope, ctx, position))),
-					scope);
+					scope, expression -> TyperStage.inferExprType(expression, scope, ctx, position));
 				scope.requireControlScope().enter(Loop, "<macro-call-site-for-in:" + name + ">");
 				scope.enterLexicalScope();
 				scope.declareLocal(name, bindingTypes != null
@@ -146,7 +146,7 @@ class TyMacroCallSiteBuilder {
 						.iteratorProtocolSource(iterable,
 							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues, iterableType, ctx.getIndex(),
 								scope, (probeScope, expr) -> TyperStage.inferExprType(expr, probeScope, ctx, position))),
-					scope);
+					scope, expression -> TyperStage.inferExprType(expression, scope, ctx, position));
 				scope.requireControlScope().enter(Loop, "<macro-call-site-for-kv:" + keyName + ":" + valueName + ">");
 				scope.enterLexicalScope();
 				scope.declareLocal(keyName, bindingTypes != null
@@ -179,7 +179,7 @@ class TyMacroCallSiteBuilder {
 						.iteratorProtocolSource(iterable,
 							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), mode, iterableType, ctx.getIndex(), scope,
 								(probeScope, expr) -> TyperStage.inferExprType(expr, probeScope, ctx, position))),
-					scope);
+					scope, expression -> TyperStage.inferExprType(expression, scope, ctx, position));
 				final names = HxForBinding.names(binding);
 				scope.requireControlScope().enter(Loop, "<macro-call-site-source-for:" + names.join(",") + ">");
 				scope.enterLexicalScope();
@@ -224,7 +224,7 @@ class TyMacroCallSiteBuilder {
 							.iteratorProtocolSource(iterable,
 								source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values, itTy, ctx.getIndex(), scope,
 									(probeScope, expr) -> TyperStage.inferExprType(expr, probeScope, ctx, position))),
-						scope);
+						scope, expression -> TyperStage.inferExprType(expression, scope, ctx, position));
 					if (bindingTypes != null && bindingTypes.length > 0)
 						elemTy = bindingTypes[0];
 				}

@@ -71,6 +71,18 @@ class M14KeyValueProtocolFactsTest {
 				if (environment.protocolSourceType(source) != null)
 					throw "nested query retained the wrong source occurrence";
 			});
+			final companionSource:HxExpr = EInt(0);
+			final companionTyped = TypedExpr.intLiteral(0, type, HxPos.unknown());
+			environment.withProtocolSources([
+				{source: copiedSource, type: type, typed: typed},
+				{source: companionSource, type: type, typed: companionTyped}
+			], () -> {
+				if (environment.protocolSourceType(source) != null)
+					throw "multi-source query retained an enclosing source occurrence";
+				if (environment.protocolSourceExpression(copiedSource) != typed
+					|| environment.protocolSourceExpression(companionSource) != companionTyped)
+					throw "multi-source query did not bind its explicit companion placeholders";
+			});
 			if (environment.protocolSourceExpression(source) != typed)
 				throw "nested query failed to restore its enclosing reference";
 		}, typed);

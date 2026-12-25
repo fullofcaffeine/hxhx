@@ -857,7 +857,8 @@ class TypedBodyBuilder {
 		final types = environment == null ? [] : TySourceFor.bindingTypes(binding, iterable, typedIterable.getType(),
 			typeResolver == null ? null : source -> environment.withProtocolSource(iterable, typedIterable.getType(),
 				() -> typeResolver.expressionType(source, sourcePosition, environment, null), typedIterable),
-			() -> environment.getInference().iteratorProtocolSource(iterable), environment);
+			() -> environment.getInference().iteratorProtocolSource(iterable), environment,
+			typeResolver == null ? null : source -> typeResolver.expressionType(source, sourcePosition, environment, null));
 		if (types == null)
 			throw "source for replay requires a resolved iterable protocol";
 		final controls = environment == null ? null : environment.requireControlScope();
@@ -1817,7 +1818,8 @@ class TypedBodyBuilder {
 					typeResolver == null ? null : expression -> environment == null ? typeResolver.expressionType(expression, diagnosticPosition, environment,
 						null) : environment.withProtocolSource(iterable, typedIterable.getType(),
 							() -> typeResolver.expressionType(expression, diagnosticPosition, environment, null), typedIterable),
-					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment);
+					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment,
+					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null));
 				if (environment != null && bindingTypes == null)
 					throw new TyperError("<typed-body>", diagnosticPosition, "value loop requires a resolved iterator protocol");
 				final controls = environment == null ? null : environment.requireControlScope();
@@ -1844,7 +1846,8 @@ class TypedBodyBuilder {
 					typeResolver == null ? null : expression -> environment == null ? typeResolver.expressionType(expression, diagnosticPosition, environment,
 						null) : environment.withProtocolSource(iterable, typedIterable.getType(),
 							() -> typeResolver.expressionType(expression, diagnosticPosition, environment, null), typedIterable),
-					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment);
+					environment == null ? null : () -> environment.getInference().iteratorProtocolSource(iterable), environment,
+					typeResolver == null ? null : expression -> typeResolver.expressionType(expression, diagnosticPosition, environment, null));
 				if (bindingTypes == null)
 					throw new TyperError("<typed-body>", diagnosticPosition, "key/value loop requires a resolved iterator protocol");
 				final controls = environment == null ? null : environment.requireControlScope();

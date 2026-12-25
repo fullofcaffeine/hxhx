@@ -90,39 +90,76 @@ class TyFunctionEnv {
 	public function markSpeculative():Void
 		speculative = true;
 
-	final protocolSources:Array<{
+	var protocolSources:Array<{
 		final source:HxExpr;
 		final fingerprint:String;
 		final type:TyType;
 		final typed:Null<TypedExpr>;
 	}> = [];
 
-	/**
-		Protocol queries refer to an iterable (or compiler-owned protocol placeholder) that this
-		traversal already checked. Do not visit its nested declarations again. Entries stack so
-		indexed loop queries can bind both the saved receiver and index placeholder simultaneously.
-	 */
-	public function withProtocolSource<T>(source:HxExpr, type:TyType, action:() -> T, ?typed:TypedExpr):T {
+	static function makeProtocolSourceEntry(source:HxExpr, type:TyType, ?typed:TypedExpr):{
+		final source:HxExpr;
+		final fingerprint:String;
+		final type:TyType;
+		final typed:Null<TypedExpr>;
+	} {
 		if (typed != null && typed.getType().getSemanticKey() != type.getSemanticKey())
 			throw "protocol source reference changed its checked type";
-		protocolSources.push({
+		return {
 			source: source,
 			fingerprint: TypedBodyFingerprint.exactExpression(source),
 			type: type,
 			typed: typed
-		});
+		};
+	}
+
+	/**
+		Protocol queries refer to an iterable (or compiler-owned protocol placeholder) that this
+		traversal already checked. Do not visit its nested declarations again. A nested query
+		replaces the active frame so an inner query can never reuse an enclosing iterable's
+		occurrence, and restores the previous frame on exit.
+	 */
+	public function withProtocolSource<T>(source:HxExpr, type:TyType, action:() -> T, ?typed:TypedExpr):T {
+		return withProtocolSourceEntries([makeProtocolSourceEntry(source, type, typed)], action);
+	}
+
+	/**
+		Bind an explicit set of companion protocol placeholders for a single query (for example,
+		the saved receiver and index placeholder of an indexed `length`/`@:arrayAccess` loop),
+		still replacing any enclosing protocol frame so foreign occurrences cannot leak in.
+	 */
+	public function withProtocolSources<T>(entries:Array<{
+		final source:HxExpr;
+		final type:TyType;
+		final typed:Null<TypedExpr>;
+	}>, action:() -> T):T {
+		final built = [
+			for (entry in entries)
+				makeProtocolSourceEntry(entry.source, entry.type, entry.typed)
+		];
+		return withProtocolSourceEntries(built, action);
+	}
+
+	function withProtocolSourceEntries<T>(nextEntries:Array<{
+		final source:HxExpr;
+		final fingerprint:String;
+		final type:TyType;
+		final typed:Null<TypedExpr>;
+	}>, action:() -> T):T {
+		final previous = protocolSources;
+		protocolSources = nextEntries;
 		try {
 			final result = action();
-			protocolSources.pop();
+			protocolSources = previous;
 			return result;
 		} catch (error:TyperError) {
-			protocolSources.pop();
+			protocolSources = previous;
 			throw error;
 		} catch (error:String) {
-			protocolSources.pop();
+			protocolSources = previous;
 			throw error;
 		} catch (error:haxe.Exception) {
-			protocolSources.pop();
+			protocolSources = previous;
 			throw error;
 		}
 	}

@@ -55,9 +55,11 @@ function selectProtocol(source:HxExpr, resolve:HxExpr->TyType, owner:String, kin
 			final convertedTarget = selectAbstractIteratorTarget(absInfo, revealed, index);
 			if (convertedTarget != null) {
 				final converted = TyIteratorProtocolSource.convertedIterator(source, owner, convertedTarget);
-				final activeProbeScope = probeScope != null ? probeScope : scope;
-				final resolveConverted = expression -> activeProbeScope == null ? probe(expression) : activeProbeScope.withProtocolSource(converted.acquire,
-					convertedTarget, () -> probe(expression));
+				final resolveConverted = expression -> if (probeScope != null && resolveIn != null) {
+					probeScope.withProtocolSource(converted.acquire, convertedTarget, () -> resolveIn(probeScope, expression));
+				} else {
+					probe(expression);
+				};
 				final convertedOk = try {
 					resolveConverted(converted.condition).getSemanticKey() == "primitive:Bool" && !resolveConverted(converted.value).hasUnknownComponent();
 				} catch (_:TyperError) {
@@ -232,7 +234,7 @@ function protocolDiagnostic(type:TyType, protocol:Null<TyIteratorProtocolSource>
 
 /** Select concrete loop-local types from iterable facts shared by typing and replay. */
 function bindingTypes(binding:HxForBinding, iterable:HxExpr, type:TyType, ?resolve:HxExpr->TyType, ?protocol:() -> TyIteratorProtocolSource,
-		?scope:TyFunctionEnv):Null<Array<TyType>> {
+		?scope:TyFunctionEnv, ?resolveUnwrapped:HxExpr->TyType):Null<Array<TyType>> {
 	switch iterable {
 		case ERange(_, _):
 			return switch binding {
@@ -251,7 +253,8 @@ function bindingTypes(binding:HxForBinding, iterable:HxExpr, type:TyType, ?resol
 		// executes each next operation exactly once, including for plain values.
 		final selected = protocol();
 		final eval = if (selected.acquireTargetType != null && scope != null) {
-			expression -> scope.withProtocolSource(selected.acquire, selected.acquireTargetType, () -> resolve(expression));
+			final evalBase = resolveUnwrapped != null ? resolveUnwrapped : resolve;
+			expression -> scope.withProtocolSource(selected.acquire, selected.acquireTargetType, () -> evalBase(expression));
 		} else {
 			resolve;
 		};
@@ -301,7 +304,7 @@ function infer(input:{
 					.iteratorProtocolSource(iterable,
 						source -> selectProtocol(source, inferProtocol, input.scope.getOwnerIdentity(), binding.match(Value(_)) ? Values : KeyValues,
 							iterableType, input.index, input.scope, input.probeExpression)),
-				input.scope);
+				input.scope, input.typeExpression);
 			if (types == null) {
 				final fallback = "source for requires a resolved iterable protocol";
 				final message = protocolDiagnostic(iterableType,

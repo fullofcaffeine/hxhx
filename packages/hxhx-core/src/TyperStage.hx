@@ -2085,7 +2085,7 @@ class TyperStage {
 						.iteratorProtocolSource(iterable,
 							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), Values, iterableType, ctx.getIndex(), scope,
 								(probeScope, expr) -> inferExprType(expr, probeScope, ctx, pos))),
-					scope);
+					scope, expression -> inferExprType(expression, scope, ctx, pos));
 				if (bindingTypes == null)
 					throw new TyperError(ctx.getFilePath(), pos,
 						TySourceFor.protocolDiagnostic(iterableType,
@@ -2106,7 +2106,7 @@ class TyperStage {
 						.iteratorProtocolSource(iterable,
 							source -> TySourceFor.selectProtocol(source, inferProtocol, scope.getOwnerIdentity(), KeyValues, iterableType, ctx.getIndex(),
 								scope, (probeScope, expr) -> inferExprType(expr, probeScope, ctx, pos))),
-					scope);
+					scope, expression -> inferExprType(expression, scope, ctx, pos));
 				if (bindingTypes == null)
 					throw new TyperError(ctx.getFilePath(), pos,
 						TySourceFor.protocolDiagnostic(iterableType,
