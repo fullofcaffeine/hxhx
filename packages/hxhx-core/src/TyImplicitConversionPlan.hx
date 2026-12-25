@@ -186,6 +186,10 @@ class TyImplicitConversionPlan {
 	public function isAbstractTo():Bool
 		return kind == ABSTRACT_TO;
 
+	/** Whether this plan relies on a `@:coreType` abstract header cast without an underlying storage type. **/
+	public function isCoreTypeCast():Bool
+		return coreTypeCast;
+
 	/**
 		Whether a declared abstract conversion preserves the stored value.
 

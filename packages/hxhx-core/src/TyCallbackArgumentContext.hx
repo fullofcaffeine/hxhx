@@ -52,8 +52,9 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	if (basic == Unknown && sourceOmittedInputsMatch(expression, expected, actual))
 		return Compatible;
 	// Anonymous type arguments assign structurally when exact equality fails, as Haxe 4.3.7's
-	// unify_with_variance does (an Array of `{name:String}` literals is an `Array<FunctionArg>`).
-	if (basic == Unknown && TyStructuralConstraint.assignsNominalArguments(index, expected, actual))
+	// unify_with_variance does (an Array of `{name:String}` literals is an `Array<FunctionArg>`),
+	// and representation-preserving abstract elements (including `from Dynamic`) also assign.
+	if ((basic == Unknown || basic == Incompatible) && TyStructuralConstraint.assignsNominalArguments(index, expected, actual))
 		return Compatible;
 	if (basic != Unknown || expected.hasUnknownComponent() || actual.hasUnknownComponent())
 		return basic;
@@ -71,14 +72,19 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	// alignment skip an optional parameter without guessing for unknown types.
 	if (target.isPrimitive() && TyEnumValueCompatibility.isConcreteEnum(index, actual.unwrapNull()))
 		return Incompatible;
-	final identity = target.getNominalIdentity();
-	final ancestor = identity == null ? null : TyNominalAncestor.view(index, actual.unwrapNull(), identity);
-	if (ancestor != null && ancestor.getSemanticKey() == target.getSemanticKey())
+	final revealedTarget = TyAliasExpansion.revealNonNullable(target);
+	final identity = revealedTarget.getNominalIdentity();
+	final revealedActual = TyAliasExpansion.revealNonNullable(actual);
+	final ancestor = identity == null ? null : TyNominalAncestor.view(index, revealedActual, identity);
+	if (ancestor != null
+		&& (ancestor.getSemanticKey() == revealedTarget.getSemanticKey()
+			|| TyAssignmentCompatibility.classify(revealedTarget, ancestor, Unchecked) == Compatible
+			|| TyStructuralConstraint.assignsNominalArguments(index, revealedTarget, ancestor)))
 		return Compatible;
 	// A declared abstract header or executable `@:from`/`@:to` conversion method can
 	// admit this argument; TypedBodyBuilder materializes executable conversions at the
 	// call site and re-validates the retained slots on the converted operand types.
-	final conversion = TyImplicitConversionPlan.select(index, target, actual.unwrapNull());
+	final conversion = TyImplicitConversionPlan.select(index, revealedTarget, revealedActual);
 	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion())
 		return Compatible;
 	return TyAbstractMethodConversion.select(index, expected, actual) != null ? Compatible : Unknown;

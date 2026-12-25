@@ -5232,7 +5232,8 @@ class TyperStage {
 				&& !TyFieldAssignment.explicitlyUntyped(expr)
 				&& (expectedResult.getClassValueScheme() != null
 					|| TyMethodGenericBinding.sameTypeConstructor(expectedResult.unwrapNull(), result.unwrapNull()))
-				&& TyAssignmentCompatibility.classify(expectedResult, result, Unchecked) == Incompatible)
+				&& TyAssignmentCompatibility.classify(expectedResult, result, Unchecked) == Incompatible
+				&& !TyStructuralConstraint.assignsNominalArguments(ctx.getIndex(), expectedResult, result))
 				throw new TyperError(ctx.getFilePath(), pos, "value " + result.getDisplay() + " is not compatible with " + expectedResult.getDisplay());
 		if (expectedResult != null)
 			TyLambdaResultContract.check(result, expectedResult, ctx.getFilePath(), pos, isStrict());
