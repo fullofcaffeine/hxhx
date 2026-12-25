@@ -3,6 +3,7 @@
 
 const childProcess = require('child_process')
 const fs = require('fs')
+const os = require('os')
 const path = require('path')
 const vm = require('vm')
 const {
@@ -52,12 +53,13 @@ function requireIncludes(content, snippet, label) {
 function checkCommandFailureReporting() {
   const source = fs.readFileSync(path.join(__dirname, 'core-test-shard.js'), 'utf8')
   const commands = ['test:first', 'test:middle', 'test:last']
-  function observe(outcomes, shared = false, corrupt = false, env = {}) {
+  function observe(outcomes, shared = false, corrupt = false, env = {}, extraArgs = []) {
     const invoked = []
     const options = []
     const lines = []
     const artifactResults = []
-    const runtime = { argv: ['node', 'core-test-shard.js', '--shard', 'fixture'], platform: 'linux', env, cwd: () => repoRoot }
+    const mkdirCalls = []
+    const runtime = { argv: ['node', 'core-test-shard.js', '--shard', 'fixture', ...extraArgs], platform: 'linux', env, cwd: () => repoRoot }
     const artifact = {
       environment: {},
       verify: () => { if (corrupt) throw new Error('artifact changed') },
@@ -69,6 +71,13 @@ function checkCommandFailureReporting() {
       process: runtime,
       console: { log: line => lines.push(line), error: line => lines.push(line) },
       require: name => {
+        if (name === 'fs') return {
+          mkdirSync: (target, mkdirOptions) => {
+            assert(invoked.length === 0, 'shard must pre-create .tmp before spawning any command')
+            mkdirCalls.push({ target, options: mkdirOptions })
+          }
+        }
+        if (name === 'path') return path
         if (name === 'child_process') return {
           spawnSync: (executable, args, spawnOptions) => {
             assert(executable === 'npm' && args[0] === 'run', 'runner changed npm invocation')
@@ -82,9 +91,18 @@ function checkCommandFailureReporting() {
         throw new Error(`unexpected runner dependency: ${name}`)
       }
     }, { filename: 'core-test-shard.js' })
-    return { invoked, options, lines: lines.join('\n'), status: runtime.exitCode || 0, artifactResults }
+    return { invoked, options, mkdirCalls, lines: lines.join('\n'), status: runtime.exitCode || 0, artifactResults }
   }
+  const listed = observe([], false, false, {}, ['--list'])
+  assert(listed.status === 0 && listed.invoked.length === 0 && listed.mkdirCalls.length === 0, '--list must stay read-only and skip .tmp creation')
   const success = observe([])
+  assert(
+    success.mkdirCalls.length === 1 &&
+      success.mkdirCalls[0].target === path.join(repoRoot, '.tmp') &&
+      success.mkdirCalls[0].options &&
+      success.mkdirCalls[0].options.recursive === true,
+    'shard runner must pre-create .tmp recursively before running commands'
+  )
   assert(success.status === 0 && success.invoked.join() === commands.join(), 'successful commands must run once in order')
   requireIncludes(success.lines, 'PASS shard=fixture', 'successful shard')
   for (const outcomes of [[{ status: 0 }, { status: 7 }], [{ status: 3 }, { status: 0 }, { status: 9 }]]) {
@@ -132,19 +150,31 @@ function checkCommandFailureReporting() {
 async function checkParallelShardExecution() {
   const source = fs.readFileSync(path.join(__dirname, 'core-test-shard.js'), 'utf8')
   const { EventEmitter } = require('events')
-  async function observeParallel(commands, outcomesByCommand, env = { CORE_SHARD_JOBS: '3' }) {
+  async function observeParallel(commands, outcomesByCommand, env = { CORE_SHARD_JOBS: '3' }, options = {}) {
+    const cwd = options.cwd || repoRoot
+    const useRealFs = Boolean(options.useRealFs)
     const events = []
     const lines = []
     let active = 0
     let maxActive = 0
     let nextPid = 1000
-    const runtime = { argv: ['node', 'core-test-shard.js', '--shard', 'fixture'], platform: 'linux', env, cwd: () => repoRoot }
+    const runtime = { argv: ['node', 'core-test-shard.js', '--shard', 'fixture'], platform: 'linux', env, cwd: () => cwd }
     vm.runInNewContext(source, {
       process: runtime,
       console: { log: line => lines.push(line), error: line => lines.push(line) },
       setTimeout,
       clearTimeout,
       require: name => {
+        if (name === 'fs') {
+          if (useRealFs) return fs
+          return {
+            mkdirSync: (target, mkdirOptions) => {
+              assert(mkdirOptions && mkdirOptions.recursive === true, 'parallel runner must create .tmp with { recursive: true }')
+              events.push(`mkdir:${target}`)
+            }
+          }
+        }
+        if (name === 'path') return path
         if (name === 'child_process') return {
           spawnSync: (executable, args) => {
             assert(executable === 'npm' && args[0] === 'run', 'serial fallback changed npm invocation')
@@ -155,6 +185,10 @@ async function checkParallelShardExecution() {
           },
           spawn: (executable, args) => {
             assert(executable === 'npm' && args[0] === 'run', 'parallel runner changed npm invocation')
+            if (useRealFs) {
+              const tmpPath = path.join(cwd, '.tmp')
+              assert(fs.existsSync(tmpPath) && fs.statSync(tmpPath).isDirectory(), '.tmp must already exist on disk before parallel workers spawn')
+            }
             const command = args[1]
             events.push(`start:${command}`)
             active += 1
@@ -200,9 +234,24 @@ async function checkParallelShardExecution() {
     'test:c': { status: 0, delayMs: 20, stdout: 'C_OK\n' }
   })
   assert(clean.status === 0, `parallel shard failed:\n${clean.lines}`)
+  assert(clean.events[0] === `mkdir:${path.join(repoRoot, '.tmp')}`, `expected .tmp mkdir before parallel spawns, saw ${clean.events[0]}`)
   assert(clean.maxActive === 3, `expected 3 concurrent workers, saw ${clean.maxActive}`)
   assert(clean.events[clean.events.length - 1] === 'sync:test:clean-artifacts', 'test:clean-artifacts must run serially after parallel commands drain')
   requireIncludes(clean.lines, 'PASS shard=fixture', 'parallel shard pass')
+
+  const realTmpCwd = fs.mkdtempSync(path.join(os.tmpdir(), 'hxhx-core-shard-tmp-'))
+  try {
+    assert(!fs.existsSync(path.join(realTmpCwd, '.tmp')), 'fresh temp cwd must start without .tmp')
+    const realFsRun = await observeParallel(['test:a', 'test:b', 'test:c'], {
+      'test:a': { status: 0, delayMs: 10 },
+      'test:b': { status: 0, delayMs: 10 },
+      'test:c': { status: 0, delayMs: 10 }
+    }, { CORE_SHARD_JOBS: '3' }, { cwd: realTmpCwd, useRealFs: true })
+    assert(realFsRun.status === 0, `parallel shard real-fs .tmp pre-creation check failed:\n${realFsRun.lines}`)
+    assert(fs.existsSync(path.join(realTmpCwd, '.tmp')) && fs.statSync(path.join(realTmpCwd, '.tmp')).isDirectory(), 'parallel shard must leave .tmp created before workers spawn')
+  } finally {
+    fs.rmSync(realTmpCwd, { recursive: true, force: true })
+  }
 
   const ordinaryFail = await observeParallel(['test:a', 'test:b', 'test:c'], {
     'test:a': { status: 0, delayMs: 10 },

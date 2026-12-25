@@ -29,8 +29,17 @@ class M14ProjectMacroPluginSingleArtifactTest {
 		p.close();
 	}
 
+	static function ensureDirectory(path:String):Void {
+		try {
+			FileSystem.createDirectory(path);
+		} catch (error:haxe.Exception) {
+			if (!FileSystem.exists(path) || !FileSystem.isDirectory(path))
+				throw error;
+		}
+	}
+
 	static function main():Void {
-		FileSystem.createDirectory(".tmp");
+		ensureDirectory(".tmp");
 		final root = Path.normalize(FileSystem.fullPath(".tmp") + "/m14-plugin-single-artifact-" + Std.string(Std.int(haxe.Timer.stamp() * 1000000)));
 		try {
 			final srcDir = root + "/src", runtimeDir = root + "/runtime", cacheRoot = root + "/cache";

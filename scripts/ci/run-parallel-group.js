@@ -149,6 +149,9 @@ function runOne(entry, index, total, activeChildren) {
 async function runManifest(manifest, jobs) {
   const total = manifest.entries.length
   const startedAt = Date.now()
+  // Pre-create .tmp once before parallel workers start so concurrent Haxe
+  // invocations do not race on mkdir(".tmp").
+  fs.mkdirSync(path.join(process.cwd(), '.tmp'), { recursive: true })
   console.log(`[parallel-group] START group=${manifest.name} steps=${total} jobs=${Math.min(jobs, total)}`)
   const failures = []
   const activeChildren = new Set()

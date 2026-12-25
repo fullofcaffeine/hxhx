@@ -25,7 +25,7 @@ function assertProgramRuntime(program:MacroExpandedProgram, module:String, expec
 	can collide and let one successful fixture remove another fixture's artifact.
  */
 function reserveOutput():String {
-	FileSystem.createDirectory(".tmp");
+	ensureDirectory(".tmp");
 	final process = new sys.io.Process("mktemp", ["-d", ".tmp/js_runtime_fixture_XXXXXX"]);
 	final output = StringTools.trim(process.stdout.readAll().toString());
 	final errors = process.stderr.readAll().toString();
@@ -34,6 +34,16 @@ function reserveOutput():String {
 	if (code != 0 || output.length == 0)
 		throw "cannot reserve JavaScript fixture output: " + errors;
 	return output;
+}
+
+/** Race-safe directory creation when concurrent test processes share `.tmp`. */
+private function ensureDirectory(path:String):Void {
+	try {
+		FileSystem.createDirectory(path);
+	} catch (error:haxe.Exception) {
+		if (!FileSystem.exists(path) || !FileSystem.isDirectory(path))
+			throw error;
+	}
 }
 
 /** Remove only the successful fixture's allocated output directory. */
