@@ -74,6 +74,7 @@ jobs:
           node_version: ${{ env.NODE_VERSION }}
           haxe_version: ${{ env.HAXE_VERSION }}
           apt_cache_set: base
+          dune_cache_profile: native
 
       - name: Run upstream-vs-hxhx JS oracle smoke
         env:

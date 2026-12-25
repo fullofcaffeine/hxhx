@@ -25,6 +25,10 @@ inputs:
     description: Save downloaded apt packages on main pushes when cache missed
     required: false
     default: 'false'
+  dune_cache_profile:
+    description: Dune build cache profile partition (default or native)
+    required: false
+    default: 'default'
 
 outputs:
   apt_cache_hit:
@@ -45,8 +49,21 @@ runs:
         apt_prefix="${RUNNER_OS}-apt-ocaml414-${{ inputs.apt_cache_set }}-v1-${ImageOS:-unknown}-"
         echo "apt_prefix=${apt_prefix}" >> "$GITHUB_OUTPUT"
         echo "apt_key=${apt_prefix}${ImageVersion:-unknown}-$(date -u +%G-W%V)" >> "$GITHUB_OUTPUT"
-        dune_prefix="${RUNNER_OS}-dune-ocaml414-v1-${ImageOS:-unknown}-"
+        case "${{ inputs.dune_cache_profile }}" in
+          default)
+            dune_prefix="${RUNNER_OS}-dune-ocaml414-v1-${ImageOS:-unknown}-"
+            ;;
+          native)
+            dune_prefix="${RUNNER_OS}-dune-ocaml414-native-v1-${ImageOS:-unknown}-"
+            ;;
+          *)
+            echo "Invalid dune_cache_profile: ${{ inputs.dune_cache_profile }} (expected default or native)" >&2
+            exit 2
+            ;;
+        esac
+        dune_fallback_prefix="${RUNNER_OS}-dune-ocaml414-v1-${ImageOS:-unknown}-"
         echo "dune_prefix=${dune_prefix}" >> "$GITHUB_OUTPUT"
+        echo "dune_fallback_prefix=${dune_fallback_prefix}" >> "$GITHUB_OUTPUT"
         echo "dune_key=${dune_prefix}$(date -u +%G-W%V)-${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
 
     - name: Restore downloaded apt packages
@@ -65,6 +82,7 @@ runs:
         key: ${{ steps.cache-keys.outputs.dune_key }}
         restore-keys: |
           ${{ steps.cache-keys.outputs.dune_prefix }}
+          ${{ steps.cache-keys.outputs.dune_fallback_prefix }}
 
     - name: Install cached Ubuntu OCaml toolchain
       shell: bash

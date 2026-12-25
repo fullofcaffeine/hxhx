@@ -28,8 +28,12 @@ function main() {
   }
 
   const runReflaxePortable = process.env.CORE_TEST_RUN_REFLAXE_PORTABLE !== 'false'
+  const runReflaxeSelfCompile = process.env.CORE_TEST_RUN_REFLAXE_SELF_COMPILE !== 'false'
   const requiredJobs = new Set(jobsRequiredAtTier(plan.manifest, tier, {
-    surfaces: { 'reflaxe-portable': runReflaxePortable }
+    surfaces: {
+      'reflaxe-portable': runReflaxePortable,
+      'reflaxe-self-compile': runReflaxeSelfCompile
+    }
   }))
   const allowSkipped = plan.manifest.aggregateJobs.filter(job => !requiredJobs.has(job))
   const failures = [
