@@ -7,7 +7,7 @@ import TyCallAlignment.TyCallOperandKind;
 	only whole input slots with no written annotation may remain unknown.
  */
 private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, actual:TyType):Bool {
-	if (!expected.isFunction() || !actual.isFunction() || actual.getFunctionReturn().hasUnknownComponent())
+	if (!expected.isFunction() || !actual.isFunction())
 		return false;
 	final expectedInputs = expected.getFunctionArguments();
 	final inputs = actual.getFunctionArguments();
@@ -15,9 +15,11 @@ private function sourceOmittedInputsMatch(expression:HxExpr, expected:TyType, ac
 		return false;
 	final expectedReturn = expected.getFunctionReturn();
 	final actualReturn = actual.getFunctionReturn();
-	if (expectedReturn == null
-		|| actualReturn == null
-		|| (!expectedReturn.isDynamic() && !expectedReturn.isVoid() && expectedReturn.getSemanticKey() != actualReturn.getSemanticKey()))
+	if (expectedReturn == null || actualReturn == null || actualReturn.hasUnknownComponent())
+		return false;
+	if (expectedReturn.isDynamic() && actualReturn.isVoid())
+		return false;
+	if (!expectedReturn.isDynamic() && !expectedReturn.isVoid() && expectedReturn.getSemanticKey() != actualReturn.getSemanticKey())
 		return false;
 	final source = switch expression {
 		case EParenthesized(inner, _) | EPrivateAccess(inner, _): return sourceOmittedInputsMatch(inner, expected, actual);

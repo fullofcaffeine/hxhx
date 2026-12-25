@@ -1837,12 +1837,18 @@ class TyFunctionInference {
 					final actual = input.actual[offset];
 					final scheme = actual.getClassValueScheme();
 					final parameter = input.callable.getFunctionArguments()[input.order.parameterIndex(offset)].unwrapNull();
+					final parameterIdentity = parameter.getTypeParameterIdentity();
 					final expectsClass = (parameter.getNominalIdentity() != null
 						&& parameter.getNominalIdentity().getCanonicalName() == "Class")
-						|| (parameter.isTypeParameter()
-							&& [for (i in 0...offset) input.actual[i]].filter(a -> a.unwrapNull().getNominalIdentity() != null
-								&& a.unwrapNull().getNominalIdentity().getCanonicalName() == "Class")
-								.length > 0);
+						|| (parameterIdentity != null && [
+							for (i in 0...offset)
+								if (input.actual[i].unwrapNull().getNominalIdentity() != null
+									&& input.actual[i].unwrapNull().getNominalIdentity().getCanonicalName() == "Class") {
+									final priorParameter = input.callable.getFunctionArguments()[input.order.parameterIndex(i)].unwrapNull();
+									final priorIdentity = priorParameter.getTypeParameterIdentity();
+									priorIdentity != null
+									&& priorIdentity.equals(parameterIdentity);
+								}].indexOf(true) >= 0);
 					if (term == null && scheme != null && expectsClass) term = candidate.classValueTerm(argument, scheme, input.environment);
 					if (term == null && actual.isAnonymous() && actual.hasUnknownComponent()) term = candidate.buildLiteralTerm(argument, actual,
 						input.environment);
@@ -2324,7 +2330,10 @@ class TyFunctionInference {
 		// becoming the destination type, including through a solved variable.
 		// Preview follows explicit solutions but leaves deferred fallback holes
 		// unknown, so those variables still receive their concrete constraints.
-		if (candidate.preview(value).isDynamic())
+		final previewValue = candidate.preview(value);
+		if (previewValue.isDynamic())
+			return true;
+		if (previewValue.getClassValueScheme() != null && previewValue.getClassValueScheme().accepts(context))
 			return true;
 		final projected = TyInferenceNominalContext.view(semanticIndex, value, context);
 		final revealedContext = TyAliasExpansion.reveal(context);

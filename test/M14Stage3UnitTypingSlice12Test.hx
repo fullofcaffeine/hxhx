@@ -149,6 +149,46 @@ class Main {
 	}
 }
 ', ["No compatible method signature", "should be"]);
+
+		assertRejected("Void-returning closure with omitted input is rejected for Dynamic -> Dynamic", '
+class Main {
+	static function take(f:Dynamic -> Dynamic):Void {}
+	static function main() {
+		take(function(x) {});
+	}
+}
+', ["Missing return", "No compatible method signature", "should be"]);
+
+		assertRejected("generic Dynamic-return callback rejects Void-returning closure with omitted input", '
+class Main {
+	static function take<T>(it:Iterable<T>, f:T -> Dynamic):Void {}
+	static function main() {
+		take([], function(x) {});
+	}
+}
+', [
+			"Missing return",
+			"No compatible method signature",
+			"should be",
+			"does not satisfy"
+		]);
+
+		final recursiveRefinedSource = '
+class Main {
+	static function wrap<T>(item:T, depth:Int) {
+		if (depth <= 0)
+			return [item];
+		return wrap(item, depth - 1);
+	}
+
+	static function main() {
+		final out = wrap("ok", 2);
+		final nested:Array<Array<Int>> = wrap([], 1);
+		Sys.println(out.join(",") + "|" + nested.length);
+	}
+}
+';
+		assertJsRuntime(recursiveRefinedSource, "ok|1\n");
 	}
 
 	static function testOpenLocalCallbacksAndStructuralVariables():Void {
@@ -237,7 +277,7 @@ class Main {
 ';
 		assertJsRuntime(source, "16|n3:n5\n");
 
-		assertRejected("generic structural method rejects mismatched callback input", '
+		assertRejected("generic structural method rejects mismatched callback return", '
 class Main {
 	static function main() {
 		final nums = ([3] : {function map<T>(f:Int -> T):Array<T>;});
@@ -256,15 +296,18 @@ class Box<T> {
 
 class Main {
 	static function same<T>(a:T, b:T):Bool return a == b;
+	static function pair<A, B>(a:A, b:B):B return b;
 
 	static function main() {
 		final emptyEq = same(Type.getClass(new Box()), Box);
 		final typedEq = same(Type.getClass(new Box(1)), Box);
-		Sys.println(emptyEq + "|" + typedEq);
+		final distinctCls = pair(Type.getClass([]), Box);
+		final typedBoxCls:Class<Box<Int>> = distinctCls;
+		Sys.println(emptyEq + "|" + typedEq + "|" + Type.getClassName(distinctCls) + "|" + Type.getClassName(typedBoxCls));
 	}
 }
 ';
-		assertJsRuntime(boxSource, "true|true\n");
+		assertJsRuntime(boxSource, "true|true|Box|Box\n");
 
 		final arraySource = '
 class Main {
@@ -312,15 +355,60 @@ abstract HolderBox(Holder) {
 	@:to public function asHolder():Holder return this;
 }
 
+abstract NumWrap<T>(T) {
+	public function new(value:T) this = value;
+	@:to public static function toHolder<V:Float>(value:V):Holder return new Holder(Std.string(value));
+}
+
 class Main {
 	static function main() {
 		final box = new HolderBox("ok");
 		final view:{function label():String;} = box;
-		Sys.println(view.label());
+		final numWrap = new NumWrap(7);
+		final numHolder:Holder = numWrap;
+		final numView:{function label():String;} = numWrap;
+		Sys.println(view.label() + "|" + numHolder.label() + "|" + numView.label());
 	}
 }
 ';
-		assertJsRuntime(source, "ok\n");
+		assertJsRuntime(source, "ok|7|7\n");
+
+		assertRejected("non-parameterized static @:to widening from Int to Float rejects like upstream", '
+class Tag {
+	public final n:Float;
+	public function new(n:Float) this.n = n;
+	public function label():String return Std.string(n);
+}
+abstract IntWrap(Int) {
+	public function new(v:Int) this = v;
+	@:to public static function toTag(x:Float):Tag return new Tag(x);
+}
+class Main {
+	static function take(t:Tag):Void {}
+	static function main() {
+		final w = new IntWrap(7);
+		take(w);
+	}
+}
+', ["No compatible method signature", "should be"]);
+
+		assertRejected("non-parameterized static @:to widening from Int to Float rejects structural target", '
+class Tag {
+	public final n:Float;
+	public function new(n:Float) this.n = n;
+	public function label():String return Std.string(n);
+}
+abstract IntWrap(Int) {
+	public function new(v:Int) this = v;
+	@:to public static function toTag(x:Float):Tag return new Tag(x);
+}
+class Main {
+	static function main() {
+		final w = new IntWrap(7);
+		final view:{function label():String;} = w;
+	}
+}
+', ["class value does not satisfy its structural type", "should be"]);
 
 		final mapAndDynamicAccessSource = '
 class Main {

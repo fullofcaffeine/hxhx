@@ -3516,8 +3516,13 @@ class TyperStage {
 		// Refresh stale previews before candidate alignment and scoring.
 		if (retainedArgumentTypes == null)
 			for (index in 0...args.length)
-				if (argSolverRevisions[index] != postArgsSolverRevision)
-					argTypes[index] = pass1Scope.getInference().expressionType(args[index], argTypes[index], pass1Scope);
+				if (argSolverRevisions[index] != postArgsSolverRevision) {
+					final refreshTarget = switch args[index] {
+						case ECall(EIdent("__hxhx_spread"), [container]): container;
+						case other: other;
+					};
+					argTypes[index] = pass1Scope.getInference().expressionType(refreshTarget, argTypes[index], pass1Scope);
+				}
 		if (argTypes.length != args.length)
 			throw "call selection requires one retained type per source argument";
 		// One declared candidate: apply the upstream per-target rule for null at a basic parameter.
@@ -4653,6 +4658,11 @@ class TyperStage {
 			ensurePrimitiveProviders(unwrapped.getFunctionReturn(), ctx);
 			return;
 		}
+		if (unwrapped.isAnonymous()) {
+			for (fieldType in unwrapped.getAnonymousFieldTypes())
+				ensurePrimitiveProviders(fieldType, ctx);
+			return;
+		}
 		for (arg in unwrapped.getTypeArguments())
 			ensurePrimitiveProviders(arg, ctx);
 	}
@@ -5444,9 +5454,11 @@ class TyperStage {
 					&& TyTypeSubstitution.parameterIdentities(refinedGenericReturn)
 						.filter(id -> declaration.getTypeParameterIds().filter(owned -> owned.equals(id)).length > 0)
 						.length > 0;
+				final usesRefinedGenericReturn = refinedMentionsMethodParam
+					&& (!scope.getInference().isSealed() || scope.getInference().directCallType(expr, declaration) != null);
 				selectedGenericResult = declaration != null
 					&& declaration.getTypeParameterIds().length > 0
-					&& (!declaredReturn.isUnknown() || refinedMentionsMethodParam);
+					&& (!declaredReturn.isUnknown() || usesRefinedGenericReturn);
 				if (selectedGenericResult) {
 					if (selection.order == null)
 						throw new TyperError(ctx.getFilePath(), pos, "generic call requires a complete selected argument mapping");
