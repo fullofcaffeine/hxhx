@@ -90,3 +90,9 @@ gitleaks.tar.gz
 .dolt/
 *.db
 .beads-credential-key
+
+# Cafetera / Caf derived outputs and local state (never commit private locks, leases, or derived guidance)
+/build/caf/
+/.caf/
+/caf/GENERATED_AGENTS.md
+
