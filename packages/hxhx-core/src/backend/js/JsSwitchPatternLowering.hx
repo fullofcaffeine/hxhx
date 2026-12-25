@@ -52,14 +52,7 @@ class JsSwitchPatternLowering {
 			case PBind(name):
 				{cond: "true", bindings: [{name: name, expr: scrutineeVar}]};
 			case POr(patterns):
-				final parts = new Array<String>();
-				var commonBindings:Null<Array<JsSwitchPatternBinding>> = null;
-				for (p in patterns) {
-					final lowered = lower(p, scrutineeVar, scope);
-					parts.push("(" + lowered.cond + ")");
-					commonBindings = mergeCommonBindings(commonBindings, lowered.bindings);
-				}
-				{cond: parts.length == 0 ? "false" : parts.join(" || "), bindings: commonBindings == null ? [] : commonBindings};
+				lowerOr(patterns, scrutineeVar, scope);
 		}
 	}
 
@@ -173,38 +166,119 @@ class JsSwitchPatternLowering {
 		return {cond: conds.join(" && "), bindings: bindings};
 	}
 
+	static function lowerOr(patterns:Array<HxSwitchPattern>, scrutineeVar:String, scope:Null<JsEmitScope>):JsSwitchPatternLowered {
+		final flat = new Array<HxSwitchPattern>();
+		flattenOrPatterns(patterns, flat);
+		if (flat.length == 0)
+			return {cond: "false", bindings: []};
+		final branches = new Array<JsSwitchPatternLowered>();
+		final parts = new Array<String>();
+		var stopCond = false;
+		for (p in flat) {
+			final lowered = lower(p, scrutineeVar, scope);
+			branches.push(lowered);
+			if (!stopCond) {
+				if (lowered.cond == "true") {
+					parts.push(parts.length == 0 ? "true" : "(true)");
+					stopCond = true;
+				} else if (lowered.cond != "false") {
+					parts.push("(" + lowered.cond + ")");
+				}
+			}
+		}
+		final cond = if (parts.length == 0) "false" else if (parts.length == 1 && parts[0] == "true") "true" else parts.join(" || ");
+		return {cond: cond, bindings: mergeCommonBindings(branches)};
+	}
+
+	static function flattenOrPatterns(patterns:Array<HxSwitchPattern>, out:Array<HxSwitchPattern>):Void {
+		if (patterns == null)
+			return;
+		for (pattern in patterns) {
+			switch (pattern) {
+				case POr(nested):
+					flattenOrPatterns(nested, out);
+				case _:
+					out.push(pattern);
+			}
+		}
+	}
+
 	static function lowerExtractor(extractorText:String, resultPattern:HxSwitchPattern, scrutineeVar:String, scope:Null<JsEmitScope>):JsSwitchPatternLowered {
-		final applied = switch (StringTools.trim(extractorText)) {
+		final trimmed = extractorText == null ? "" : StringTools.trim(extractorText);
+		final applied = switch (trimmed) {
 			case "Std.parseInt(_)":
 				JsIntegerParsing.call(scrutineeVar);
 			case "_.slice(0, 1)" | "_.slice(0,1)":
 				scrutineeVar + ".slice(0, 1)";
 			case _:
-				null;
-		}
-		final lowered = lower(resultPattern, applied == null ? scrutineeVar : applied, scope);
-		if (applied == null)
-			return {cond: "false", bindings: lowered.bindings};
-		return lowered;
+				throw "[js-native:unsupported_expr] kind=PExtractor detail=" + (trimmed.length > 0 ? trimmed : "<empty>");
+		};
+		return lower(resultPattern, applied, scope);
 	}
 
-	static function mergeCommonBindings(existing:Null<Array<JsSwitchPatternBinding>>, next:Array<JsSwitchPatternBinding>):Array<JsSwitchPatternBinding> {
-		if (existing == null)
-			return copyBindings(next);
-		if (next == null || existing.length != next.length)
+	static function mergeCommonBindings(branches:Array<JsSwitchPatternLowered>):Array<JsSwitchPatternBinding> {
+		if (branches == null || branches.length == 0)
 			return [];
-		final out = new Array<JsSwitchPatternBinding>();
-		for (binding in existing) {
-			var found = false;
-			for (candidate in next) {
-				if (candidate.name == binding.name && candidate.expr == binding.expr) {
-					found = true;
-					break;
-				}
-			}
-			if (!found)
+		if (branches.length == 1)
+			return copyBindings(branches[0].bindings);
+		final first = branches[0].bindings;
+		if (first == null || first.length == 0)
+			return [];
+
+		final firstOrder = new Array<String>();
+		final branchMaps = new Array<haxe.ds.StringMap<String>>();
+		for (i in 0...branches.length) {
+			final bindings = branches[i].bindings;
+			if (bindings == null || bindings.length != first.length)
 				return [];
-			out.push(binding);
+			final map = new haxe.ds.StringMap<String>();
+			for (binding in bindings) {
+				if (map.exists(binding.name))
+					return [];
+				map.set(binding.name, binding.expr);
+				if (i == 0)
+					firstOrder.push(binding.name);
+			}
+			branchMaps.push(map);
+		}
+
+		for (name in firstOrder) {
+			for (i in 1...branchMaps.length) {
+				if (!branchMaps[i].exists(name))
+					return [];
+			}
+		}
+
+		final out = new Array<JsSwitchPatternBinding>();
+		for (name in firstOrder) {
+			final reachable = new Array<{final cond:String; final expr:String;}>();
+			for (i in 0...branches.length) {
+				final branchCond = branches[i].cond;
+				if (branchCond == "false")
+					continue;
+				final branchExpr = branchMaps[i].get(name);
+				if (branchExpr == null)
+					return [];
+				reachable.push({cond: branchCond, expr: branchExpr});
+				if (branchCond == "true")
+					break;
+			}
+			if (reachable.length == 0) {
+				final fallbackExpr = branchMaps[0].get(name);
+				if (fallbackExpr == null)
+					return [];
+				out.push({name: name, expr: fallbackExpr});
+				continue;
+			}
+			var expr = reachable[reachable.length - 1].expr;
+			var idx = reachable.length - 2;
+			while (idx >= 0) {
+				final entry = reachable[idx];
+				if (entry.expr != expr)
+					expr = "((" + entry.cond + ") ? (" + entry.expr + ") : (" + expr + "))";
+				idx--;
+			}
+			out.push({name: name, expr: expr});
 		}
 		return out;
 	}
