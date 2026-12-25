@@ -64,22 +64,6 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 			classes.push(owner);
 		}
 	}
-	function retainFunction(fn:TypedFunction):Void {
-		final owner = functionOwners.get(fn);
-		if (owner == null)
-			throw "feature member closure requires an owned function";
-		if (!seenFunctions.exists(fn)) {
-			seenFunctions.set(fn, true);
-			functions.push(fn);
-			retainClass(owner);
-		}
-	}
-	function retainNominal(identity:TyNominalTypeId):Void {
-		final owner = nominalClasses.get(identity.getCanonicalName());
-		if (owner == null)
-			throw "feature class reference has no exact program provider: " + identity.getCanonicalName();
-		retainClass(owner);
-	}
 	function retainField(field:TyFieldInfo):Void {
 		final owner = fieldOwners.get(field);
 		if (owner == null)
@@ -89,6 +73,54 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 			fields.push(field);
 			retainClass(owner);
 		}
+	}
+	function retainFunction(fn:TypedFunction):Void {
+		final owner = functionOwners.get(fn);
+		if (owner == null)
+			throw "feature member closure requires an owned function";
+		if (!seenFunctions.exists(fn)) {
+			seenFunctions.set(fn, true);
+			functions.push(fn);
+			retainClass(owner);
+			final declaration = fn.getDeclaration();
+			if (declaration != null) {
+				final methodName = declaration.getSignature().getName();
+				final isGetter = StringTools.startsWith(methodName, "get_") && methodName.length > 4;
+				final isSetter = !isGetter && StringTools.startsWith(methodName, "set_") && methodName.length > 4;
+				if (isGetter || isSetter) {
+					final propertyName = methodName.substr(4);
+					final isStatic = declaration.getIsStatic();
+					var cursor:Null<TypedClass> = owner;
+					final visited = new haxe.ds.ObjectMap<TypedClass, Bool>();
+					while (cursor != null && !visited.exists(cursor)) {
+						visited.set(cursor, true);
+						final info = cursor.getSemanticInfo();
+						if (info != null) {
+							for (field in info.getFieldInfos()) {
+								if (field.getName() == propertyName
+									&& field.getIsStatic() == isStatic
+									&& ((isGetter && field.getPropertyGet() == "get")
+										|| (isSetter && field.getPropertyGet() != "get" && field.getPropertySet() == "set"))) {
+									retainField(field);
+									break;
+								}
+							}
+						}
+						if (isStatic)
+							break;
+						final parentType = cursor.getResolvedExtends();
+						final parentId = parentType == null ? null : parentType.getNominalIdentity();
+						cursor = parentId == null ? null : nominalClasses.get(parentId.getCanonicalName());
+					}
+				}
+			}
+		}
+	}
+	function retainNominal(identity:TyNominalTypeId):Void {
+		final owner = nominalClasses.get(identity.getCanonicalName());
+		if (owner == null)
+			throw "feature class reference has no exact program provider: " + identity.getCanonicalName();
+		retainClass(owner);
 	}
 	final structural = new TypedStructuralRetention(nominalClasses, retainFunction, retainField);
 	function expression(node:TypedExpr, selectedCallee:Bool = false, ?returnType:TyType):Void {

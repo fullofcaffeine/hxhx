@@ -171,6 +171,7 @@ class M14JsResourcesAndRuntimeParityTest {
 			'			caughtMsg = caught.message + "|" + (caught == ce);',
 			'		}',
 			'		js.Syntax.code("console.log({0})", "caught:" + caughtMsg);',
+			'		js.Syntax.code("console.log({0})", "exc.hasStack:" + js.Syntax.code("({0}.stack != null)", e2));',
 			'	}',
 			'}'
 		].join("\n") + "\n";
@@ -257,7 +258,46 @@ class M14JsResourcesAndRuntimeParityTest {
 				+ candidateEmptyRes;
 		Sys.println("JS_RESOURCES_RUNTIME_EMPTY_RES:PASS");
 
+		assertExceptionStackParity();
 		assertResourceSupportBoundaries();
+	}
+
+	static function exceptionStackFixtureSource():String {
+		return [
+			'class Main {',
+			'	static function main():Void {',
+			'		final e1 = new haxe.Exception("boom");',
+			'		final e2 = new haxe.Exception("outer", e1);',
+			'		final nativeErr = new js.lib.Error("native-boom");',
+			'		final e3 = new haxe.Exception("wrapped", e1, nativeErr);',
+			'		final stack1 = e1.stack;',
+			'		final stack2 = e2.stack;',
+			'		final stack3 = e3.stack;',
+			'		final keys:Array<String> = js.Syntax.code("Object.keys({0})", e2);',
+			'		keys.sort((a, b) -> a < b ? -1 : (a > b ? 1 : 0));',
+			'		final stackDesc:Dynamic = js.Syntax.code("Object.getOwnPropertyDescriptor({0}, \\"__exceptionStack\\")", e2);',
+			'		js.Syntax.code("console.log({0})", "excStack.meta:" + e1.message + "|" + (e2.previous == e1) + "|" + (e3.native == nativeErr));',
+			'		js.Syntax.code("console.log({0})", "excStack.nonEmpty:" + (stack1.length > 0) + "," + (stack2.length > 0) + "," + (stack3.length > 0));',
+			'		js.Syntax.code("console.log({0})", "excStack.details:" + (e1.details().indexOf("boom") >= 0) + "," + (e2.details().indexOf("outer") >= 0) + "," + (e2.details().indexOf("boom") >= 0));',
+			'		js.Syntax.code("console.log({0})", "excStack.keys:" + keys.join(","));',
+			'		js.Syntax.code("console.log({0})", "excStack.nonEnum:" + (stackDesc != null && stackDesc.enumerable == false));',
+			'	}',
+			'}'
+		].join("\n") + "\n";
+	}
+
+	static function assertExceptionStackParity():Void {
+		final source = exceptionStackFixtureSource();
+		final upstream = runUpstreamParity(source, [], "JS_EXCEPTION_STACK_PARITY");
+		final loaded = JsSourceProgramFixture.load({
+			sources: [{path: "Main.hx", source: source}],
+			requiredModules: ["haxe.Exception", "haxe.CallStack", "haxe.NativeStackTrace", "js.Boot"]
+		});
+		final retained = JsSourceProgramFixture.retain(loaded, "std");
+		final candidate = emitAndRunCandidate(retained, [], "JS_EXCEPTION_STACK_PARITY");
+		if (candidate != upstream)
+			throw "JS_EXCEPTION_STACK_PARITY differs from upstream:\n--- upstream ---\n" + upstream + "--- candidate ---\n" + candidate;
+		Sys.println("JS_EXCEPTION_STACK_PARITY:PASS");
 	}
 
 	static function assertRejects(action:Void->Void, expectedFragment:String, label:String):Void {

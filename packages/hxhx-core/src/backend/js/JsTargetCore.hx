@@ -844,16 +844,6 @@ class JsTargetCore implements ITargetCore {
 			return true;
 		}
 
-		if (fullName == "haxe.Exception" && params.length >= 3) {
-			// Real `haxe.Exception.new` currently trips `TypedCapturePlan` after `TypedFeatureSelection`
-			// prunes locals (`old`, `e`) inside inactive `__feature__('haxe.Exception.stack', ...)`.
-			writer.writeln("Error.call(this, " + params[0] + ");");
-			writer.writeln("this.message = " + params[0] + ";");
-			writer.writeln("this.__previousException = " + params[1] + ";");
-			writer.writeln("this.__nativeException = " + params[2] + " != null ? " + params[2] + " : this;");
-			return true;
-		}
-
 		if (fullName == "haxe.io.Bytes" && params.length > 0) {
 			if (params.length >= 2) {
 				writer.writeln("this.length = " + params[0] + " == null ? 0 : (" + params[0] + " | 0);");
@@ -1052,6 +1042,8 @@ class JsTargetCore implements ITargetCore {
 	static function emitInstanceFieldInitializers(writer:JsWriter, unit:JsClassUnit, scope:JsFunctionScope):Void {
 		for (field in HxClassDecl.getFields(unit.decl)) {
 			if (HxFieldDecl.getIsStatic(field))
+				continue;
+			if (unit.receiverPlan.virtualInstanceFields.indexOf(HxFieldDecl.getName(field)) >= 0)
 				continue;
 			final fieldRef = "this" + JsNameMangler.propertySuffix(HxFieldDecl.getName(field));
 			final init = HxFieldDecl.getInit(field);

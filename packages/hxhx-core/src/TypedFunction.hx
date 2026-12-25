@@ -84,11 +84,22 @@ class TypedFunction {
 	public function getDefaults():Array<TypedFunctionDefault>
 		return defaults.copy();
 
-	/** Return the same declaration revision with a structurally lowered semantic body. **/
-	public function withBody(loweredBody:TypedFunctionBody, ?loweredDefaults:Array<TypedFunctionDefault>):TypedFunction {
+	/** Return the same declaration revision with a structurally lowered semantic body and optional pruned environment. **/
+	public function withBody(loweredBody:TypedFunctionBody, ?loweredDefaults:Array<TypedFunctionDefault>, ?loweredEnvironment:TyFunctionEnv):TypedFunction {
 		assertParsedBodyCurrent();
-		return new TypedFunction(ownerName, sourceOrdinal, sourceDeclaration, declaration, environment, loweredBody,
-			loweredDefaults == null ? defaults : loweredDefaults, authoredDeclaration);
+		if (loweredEnvironment != null) {
+			if (environment == null || loweredEnvironment.getOwnerIdentity() != environment.getOwnerIdentity())
+				throw "lowered function environment belongs to another typed function";
+			final expectedParams = environment.getParams();
+			final actualParams = loweredEnvironment.getParams();
+			if (expectedParams.length != actualParams.length)
+				throw "lowered function environment changed its parameter count";
+			for (index in 0...expectedParams.length)
+				if (!expectedParams[index].getIdentity().equals(actualParams[index].getIdentity()))
+					throw "lowered function environment changed its parameter identities";
+		}
+		return new TypedFunction(ownerName, sourceOrdinal, sourceDeclaration, declaration, loweredEnvironment == null ? environment : loweredEnvironment,
+			loweredBody, loweredDefaults == null ? defaults : loweredDefaults, authoredDeclaration);
 	}
 
 	/** Compute the exact owner used by function-local identities before body typing begins. **/
