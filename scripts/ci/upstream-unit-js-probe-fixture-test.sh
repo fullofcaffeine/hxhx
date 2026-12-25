@@ -365,6 +365,18 @@ if [ "${HXHX_FORBID_STAGE0:-0}" != "1" ]; then
   echo "mock-hxhx: expected HXHX_FORBID_STAGE0=1 in native mode" >&2
   exit 91
 fi
+if [ -n "${EXPECTED_HXHX_REPO_ROOT:-}" ] && [ "${HXHX_REPO_ROOT:-}" != "$EXPECTED_HXHX_REPO_ROOT" ]; then
+  echo "mock-hxhx: expected HXHX_REPO_ROOT='$EXPECTED_HXHX_REPO_ROOT', got '${HXHX_REPO_ROOT:-}'" >&2
+  exit 85
+fi
+if [ -n "${EXPECTED_HAXE_STD_PATH:-}" ] && [ "${HAXE_STD_PATH:-}" != "$EXPECTED_HAXE_STD_PATH" ]; then
+  echo "mock-hxhx: expected HAXE_STD_PATH='$EXPECTED_HAXE_STD_PATH', got '${HAXE_STD_PATH:-}'" >&2
+  exit 86
+fi
+if [ -n "${EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES:-}" ] && [ "${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:-}" != "$EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES" ]; then
+  echo "mock-hxhx: expected HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES='$EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES', got '${HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES:-}'" >&2
+  exit 87
+fi
 
 js_out=""
 stage3_out=""
@@ -505,23 +517,43 @@ esac
 EOF
 chmod +x "$MOCK_BIN/mock-hxhx"
 
-# Verify --interp --dry-run does NOT pass -D hxhx_stage0_ocaml_only
+# Verify --interp --dry-run does NOT pass -D hxhx_stage0_ocaml_only and reports worktree env defaults
 dry_interp_out="$(
-  HAXELIB_BIN="$MOCK_BIN/haxelib" \
+  env -u HXHX_REPO_ROOT -u HAXE_STD_PATH -u HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES \
+    HAXELIB_BIN="$MOCK_BIN/haxelib" \
     bash "$RUNNER" --interp --dry-run --upstream-dir "$MOCK_UPSTREAM" --cases unit.TestPass --out-dir "$TMP_DIR/out-dry"
 )"
 grep -Fq "probe_mode=interp" <<<"$dry_interp_out" || fail "--interp --dry-run missing probe_mode=interp"
+grep -Fq "probe_hxhx_repo_root=$ROOT" <<<"$dry_interp_out" || fail "--dry-run missing probe_hxhx_repo_root=$ROOT"
+grep -Fq "probe_haxe_std_path=$MOCK_UPSTREAM/std" <<<"$dry_interp_out" || fail "--dry-run missing probe_haxe_std_path=$MOCK_UPSTREAM/std"
+grep -Fq "probe_resolve_implicit_package_types=1" <<<"$dry_interp_out" || fail "--dry-run missing probe_resolve_implicit_package_types=1"
 if grep -Fq "hxhx_stage0_ocaml_only" <<<"$dry_interp_out"; then
   fail "--interp mode must NOT pass -D hxhx_stage0_ocaml_only"
 fi
+
+# Verify caller overrides for HXHX_REPO_ROOT, HAXE_STD_PATH, and HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES are respected
+dry_override_out="$(
+  HXHX_REPO_ROOT="$TMP_DIR/custom-repo" \
+    HAXE_STD_PATH="$TMP_DIR/custom-std" \
+    HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES=0 \
+    HAXELIB_BIN="$MOCK_BIN/haxelib" \
+    bash "$RUNNER" --interp --dry-run --upstream-dir "$MOCK_UPSTREAM" --cases unit.TestPass --out-dir "$TMP_DIR/out-dry-override"
+)"
+grep -Fq "probe_hxhx_repo_root=$TMP_DIR/custom-repo" <<<"$dry_override_out" || fail "--dry-run failed to honor HXHX_REPO_ROOT override"
+grep -Fq "probe_haxe_std_path=$TMP_DIR/custom-std" <<<"$dry_override_out" || fail "--dry-run failed to honor HAXE_STD_PATH override"
+grep -Fq "probe_resolve_implicit_package_types=0" <<<"$dry_override_out" || fail "--dry-run failed to honor HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES override"
 
 # Lock mock upstream read-only and snapshot listing to prove ZERO mutation!
 upstream_before="$(cd "$MOCK_UPSTREAM" && find . | LC_ALL=C sort)"
 chmod -R a-w "$MOCK_UPSTREAM"
 
-# 3a. Multi-case --cases covering all 5 buckets
+# 3a. Multi-case --cases covering all 5 buckets + default worktree env exports
 CASES_JSON="$TMP_DIR/cases-summary.json"
-HAXELIB_BIN="$MOCK_BIN/haxelib" HXHX_BIN="$MOCK_BIN/mock-hxhx" \
+env -u HXHX_REPO_ROOT -u HAXE_STD_PATH -u HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES \
+  EXPECTED_HXHX_REPO_ROOT="$ROOT" \
+  EXPECTED_HAXE_STD_PATH="$MOCK_UPSTREAM/std" \
+  EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES=1 \
+  HAXELIB_BIN="$MOCK_BIN/haxelib" HXHX_BIN="$MOCK_BIN/mock-hxhx" \
   bash "$RUNNER" \
     --upstream-dir "$MOCK_UPSTREAM" \
     --out-dir "$TMP_DIR/out-cases" \
@@ -673,6 +705,31 @@ node -e '
   assert.strictEqual(s.total, 1);
   assert.strictEqual(s.buckets.pass, 1);
 ' "$RESOLVER_JSON"
+
+# 3g. Caller overrides for HXHX_REPO_ROOT, HAXE_STD_PATH, and HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES reach the compiler process
+OVERRIDE_JSON="$TMP_DIR/override-summary.json"
+HXHX_REPO_ROOT="$TMP_DIR/override-repo" \
+  HAXE_STD_PATH="$TMP_DIR/override-std" \
+  HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES=0 \
+  EXPECTED_HXHX_REPO_ROOT="$TMP_DIR/override-repo" \
+  EXPECTED_HAXE_STD_PATH="$TMP_DIR/override-std" \
+  EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES=0 \
+  HAXELIB_BIN="$MOCK_BIN/haxelib" \
+  HXHX_BIN="$MOCK_BIN/mock-hxhx" \
+  bash "$RUNNER" \
+    --upstream-dir "$MOCK_UPSTREAM" \
+    --out-dir "$TMP_DIR/out-override" \
+    --cases unit.TestPass \
+    --json-out "$OVERRIDE_JSON" \
+    --no-lease >/dev/null
+
+node -e '
+  const fs = require("fs");
+  const assert = require("assert");
+  const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  assert.strictEqual(s.total, 1);
+  assert.strictEqual(s.buckets.pass, 1);
+' "$OVERRIDE_JSON"
 
 # Verify upstream directory was completely untouched!
 upstream_after="$(cd "$MOCK_UPSTREAM" && find . | LC_ALL=C sort)"

@@ -100,6 +100,7 @@ class ModuleLoader extends LazyTypeLoader {
 	// Newly loaded modules (drained by the Stage3 driver).
 	final pending:Array<ResolvedModule>;
 	final signatureStates = new haxe.ds.StringMap<SignaturePreparationState>();
+	final publishingModules = new haxe.ds.StringMap<Bool>();
 
 	public function new(classPaths:Array<String>, defines:haxe.ds.StringMap<String>, index:TyperIndex, ?onMissingType:String->Bool,
 			?expandDependencies:Bool = true, ?sourceProvider:CompilerSourceProvider, ?prepareModule:ResolvedModule->ResolvedModule,
@@ -307,21 +308,10 @@ class ModuleLoader extends LazyTypeLoader {
 			}
 			ordered = orderSignatureWave(work, directSignatureDeps);
 			for (entryIndex in 0...ordered.length) {
-				var entry = ordered[entryIndex];
+				final entry = ordered[entryIndex];
 				if (signatureStates.get(entry.modulePath) == Ready || !waveOwned.exists(entry.modulePath))
 					continue;
-				if (beforePublish != null) {
-					final updated = invokeBeforePublish(entry);
-					if (updated != entry) {
-						index.replaceBuiltModule(updated);
-						replacePendingModule(entry.modulePath, updated);
-						ordered[entryIndex] = updated;
-						entry = updated;
-						prepareGeneratedSignatureDependencies(entry);
-					}
-				}
-				index.publishResolvedModule(entry, macroContext);
-				signatureStates.set(entry.modulePath, Ready);
+				ordered[entryIndex] = publishWaveEntry(entry);
 			}
 		} catch (error:TyperError) {
 			failPreparation();
@@ -335,13 +325,90 @@ class ModuleLoader extends LazyTypeLoader {
 		}
 		// Body-only link dependencies are independent of the now-final signatures.
 		if (expandDependencies)
-			for (entry in ordered)
-				if (pending.indexOf(entry) >= 0) {
-					final depSource = TyMacroTargetView.sourceForImplicitDependencies(entry.parsed, macroContext, entry.modulePath);
-					for (dependency in depsForParsedModule(depSource, entry.parsed.getDecl(), moduleDefines(entry.modulePath, entry.filePath)))
+			for (entry in ordered) {
+				final currentEntry = index.getRegisteredModule(entry.modulePath);
+				if (currentEntry != null && pending.indexOf(currentEntry) >= 0) {
+					final depSource = TyMacroTargetView.sourceForImplicitDependencies(currentEntry.parsed, macroContext, currentEntry.modulePath);
+					for (dependency in depsForParsedModule(depSource, currentEntry.parsed.getDecl(),
+						moduleDefines(currentEntry.modulePath, currentEntry.filePath)))
 						if (resolveModuleFile(dependency) != null)
 							loadModuleByPath(dependency);
 				}
+			}
+	}
+
+	function publishWaveEntry(entry:ResolvedModule):ResolvedModule {
+		final mp = entry.modulePath;
+		if (signatureStates.get(mp) == Ready || publishingModules.exists(mp))
+			return entry;
+		publishingModules.set(mp, true);
+		try {
+			var current = entry;
+			if (beforePublish != null) {
+				final updated = invokeBeforePublish(current);
+				if (updated != current) {
+					index.replaceBuiltModule(updated);
+					replacePendingModule(mp, updated);
+					current = updated;
+					prepareGeneratedSignatureDependencies(current);
+				}
+			}
+			index.publishResolvedModule(current, macroContext);
+			signatureStates.set(mp, Ready);
+			publishingModules.remove(mp);
+			return current;
+		} catch (error:TyperError) {
+			publishingModules.remove(mp);
+			throw error;
+		} catch (error:String) {
+			publishingModules.remove(mp);
+			throw error;
+		} catch (error:haxe.Exception) {
+			publishingModules.remove(mp);
+			throw error;
+		}
+	}
+
+	function publishPreparingModuleNow(owner:ResolvedModule, ?visited:haxe.ds.StringMap<Bool>):Void {
+		if (owner == null)
+			return;
+		final mp = owner.modulePath;
+		if (signatureStates.get(mp) != Preparing || publishingModules.exists(mp))
+			return;
+		final seen = visited == null ? new haxe.ds.StringMap<Bool>() : visited;
+		if (seen.exists(mp))
+			return;
+		seen.set(mp, true);
+		final decl = owner.parsed.getDecl();
+		final context:TyTypeResolutionContext = {
+			packagePath: HxModuleDecl.getPackagePath(decl),
+			modulePath: mp,
+			directives: HxModuleDecl.getDirectives(decl),
+			filePath: owner.filePath,
+			position: HxPos.unknown(),
+			parameters: []
+		};
+		for (classDecl in HxModuleDecl.getClasses(decl)) {
+			final parentHints = new Array<String>();
+			final extendsPath = HxClassDecl.getExtendsPath(classDecl);
+			if (extendsPath != null && StringTools.trim(extendsPath).length > 0)
+				parentHints.push(extendsPath);
+			for (path in HxClassDecl.getImplementsPaths(classDecl))
+				parentHints.push(path);
+			for (path in HxClassDecl.getInterfaceExtendsPaths(classDecl))
+				parentHints.push(path);
+			for (hint in parentHints) {
+				final parentModule = resolveInheritanceParentModulePath(hint, context);
+				if (parentModule == null || parentModule == mp)
+					continue;
+				if (signatureStates.get(parentModule) == Preparing && !publishingModules.exists(parentModule)) {
+					final parentOwner = index.getRegisteredModule(parentModule);
+					if (parentOwner != null)
+						publishPreparingModuleNow(parentOwner, seen);
+				}
+			}
+		}
+		publishWaveEntry(owner);
 	}
 
 	function invokeBeforePublish(module:ResolvedModule):ResolvedModule {
@@ -473,46 +540,153 @@ class ModuleLoader extends LazyTypeLoader {
 			}
 		}
 
-		final emitted = new Array<Bool>();
-		for (_ in 0...count)
-			emitted.push(false);
-		final ordered = new Array<ResolvedModule>();
-		for (_ in 0...count) {
-			var chosen = -1;
-			// Tier 1: no unemitted inheritance parents and no unemitted signature dependencies.
-			for (i in 0...count) {
-				if (!emitted[i] && primaryInDegree[i] == 0 && depInDegree[i] == 0) {
-					chosen = i;
-					break;
-				}
-			}
-			// Tier 2: break non-inheritance signature cycles while keeping inheritance parents first.
-			if (chosen < 0) {
-				var bestDep = -1;
-				for (i in 0...count) {
-					if (!emitted[i] && primaryInDegree[i] == 0) {
-						if (chosen < 0 || depInDegree[i] < bestDep) {
-							chosen = i;
-							bestDep = depInDegree[i];
+		// Compute SCCs of `depChildren` (iterative Tarjan) so cyclic source SCCs such as
+		// `{Array, ArrayIterator, ArrayKeyValueIterator}` always publish before downstream
+		// dependents (`Parent`, `Child`) that are outside the cycle.
+		final disc = [for (_ in 0...count) -1];
+		final low = [for (_ in 0...count) 0];
+		final onStack = [for (_ in 0...count) false];
+		final compOf = [for (_ in 0...count) -1];
+		final tarjanStack = new Array<Int>();
+		final framesNode = new Array<Int>();
+		final framesEdge = new Array<Int>();
+		final compNodes = new Array<Array<Int>>();
+		final compMinIndex = new Array<Int>();
+		var nextDisc = 0;
+		for (start in 0...count) {
+			if (disc[start] >= 0)
+				continue;
+			disc[start] = nextDisc;
+			low[start] = nextDisc;
+			nextDisc += 1;
+			tarjanStack.push(start);
+			onStack[start] = true;
+			framesNode.push(start);
+			framesEdge.push(0);
+			while (framesNode.length > 0) {
+				final top = framesNode.length - 1;
+				final v = framesNode[top];
+				final edgeIdx = framesEdge[top];
+				final neighbors = depChildren[v];
+				if (edgeIdx < neighbors.length) {
+					framesEdge[top] = edgeIdx + 1;
+					final w = neighbors[edgeIdx];
+					if (disc[w] < 0) {
+						disc[w] = nextDisc;
+						low[w] = nextDisc;
+						nextDisc += 1;
+						tarjanStack.push(w);
+						onStack[w] = true;
+						framesNode.push(w);
+						framesEdge.push(0);
+					} else if (onStack[w] && disc[w] < low[v]) {
+						low[v] = disc[w];
+					}
+				} else {
+					framesNode.pop();
+					framesEdge.pop();
+					if (framesNode.length > 0) {
+						final parent = framesNode[framesNode.length - 1];
+						if (low[v] < low[parent])
+							low[parent] = low[v];
+					}
+					if (low[v] == disc[v]) {
+						final compId = compNodes.length;
+						final members = new Array<Int>();
+						var minIdx = count;
+						while (true) {
+							final w = tarjanStack.pop();
+							onStack[w] = false;
+							compOf[w] = compId;
+							members.push(w);
+							if (w < minIdx)
+								minIdx = w;
+							if (w == v)
+								break;
 						}
+						members.sort((left, right) -> left - right);
+						compNodes.push(members);
+						compMinIndex.push(minIdx);
 					}
 				}
 			}
-			// Tier 3: break illegal inheritance cycles deterministically in discovery order.
-			if (chosen < 0) {
-				for (i in 0...count) {
-					if (!emitted[i]) {
-						chosen = i;
+		}
+
+		final compCount = compNodes.length;
+		final compChildren = [for (_ in 0...compCount) new Array<Int>()];
+		final compInDegree = [for (_ in 0...compCount) 0];
+		final compEmitted = [for (_ in 0...compCount) false];
+		for (u in 0...count) {
+			final cu = compOf[u];
+			for (v in depChildren[u]) {
+				final cv = compOf[v];
+				if (cu != cv && compChildren[cu].indexOf(cv) < 0) {
+					compChildren[cu].push(cv);
+					compInDegree[cv] += 1;
+				}
+			}
+		}
+
+		final emitted = [for (_ in 0...count) false];
+		final ordered = new Array<ResolvedModule>();
+		for (_ in 0...compCount) {
+			var chosenComp = -1;
+			var bestMinIdx = count;
+			for (c in 0...compCount) {
+				if (!compEmitted[c] && compInDegree[c] == 0 && (chosenComp < 0 || compMinIndex[c] < bestMinIdx)) {
+					chosenComp = c;
+					bestMinIdx = compMinIndex[c];
+				}
+			}
+			if (chosenComp < 0) {
+				for (c in 0...compCount) {
+					if (!compEmitted[c]) {
+						chosenComp = c;
 						break;
 					}
 				}
 			}
-			emitted[chosen] = true;
-			ordered.push(work[chosen]);
-			for (child in primaryChildren[chosen])
-				primaryInDegree[child] -= 1;
-			for (child in depChildren[chosen])
-				depInDegree[child] -= 1;
+			compEmitted[chosenComp] = true;
+			final members = compNodes[chosenComp];
+			for (_ in 0...members.length) {
+				var chosen = -1;
+				// Tier 1: no unemitted inheritance parents and no unemitted signature dependencies.
+				for (i in members) {
+					if (!emitted[i] && primaryInDegree[i] == 0 && depInDegree[i] == 0) {
+						chosen = i;
+						break;
+					}
+				}
+				// Tier 2: break non-inheritance signature cycles within this SCC while keeping inheritance parents first.
+				if (chosen < 0) {
+					var bestDep = -1;
+					for (i in members) {
+						if (!emitted[i] && primaryInDegree[i] == 0) {
+							if (chosen < 0 || depInDegree[i] < bestDep) {
+								chosen = i;
+								bestDep = depInDegree[i];
+							}
+						}
+					}
+				}
+				// Tier 3: break illegal inheritance cycles within this SCC deterministically in discovery order.
+				if (chosen < 0) {
+					for (i in members) {
+						if (!emitted[i]) {
+							chosen = i;
+							break;
+						}
+					}
+				}
+				emitted[chosen] = true;
+				ordered.push(work[chosen]);
+				for (child in primaryChildren[chosen])
+					primaryInDegree[child] -= 1;
+				for (child in depChildren[chosen])
+					depInDegree[child] -= 1;
+			}
+			for (nextComp in compChildren[chosenComp])
+				compInDegree[nextComp] -= 1;
 		}
 		return ordered;
 	}
@@ -553,6 +727,63 @@ class ModuleLoader extends LazyTypeLoader {
 				prepareSignatureDependencies(owner);
 		}
 		return declaration;
+	}
+
+	/**
+		Ensure canonical nominal type `canonicalName` (top-level stdlib type, packaged type, or
+		module sub-type) is loaded and published into `index`, including when its owning module is
+		already queued (`Preparing`) in an outer signature-preparation wave and not currently inside
+		its own `beforePublish` hook.
+	**/
+	public function ensureNominalAvailable(canonicalName:String):Null<TyNominalInfo> {
+		if (index == null || canonicalName == null)
+			return null;
+		final raw = StringTools.trim(canonicalName);
+		if (raw.length == 0)
+			return null;
+		final existing = index.getByFullName(raw);
+		if (existing != null)
+			return existing;
+		var declaration = index.getTypeDeclaration(raw);
+		if (declaration == null) {
+			final rootContext:TyTypeResolutionContext = {
+				packagePath: "",
+				modulePath: "",
+				directives: [],
+				filePath: "<nominal lookup>",
+				position: HxPos.unknown(),
+				parameters: []
+			};
+			// Root-qualify (`std.<canonical>`) so active package/import scope cannot shadow a
+			// canonical nominal identity. `loadModuleHeadersByPath` still registers private
+			// secondary types into `typeDeclarations` even when `resolve` filters by visibility.
+			declaration = declarationHeadersAvailable("std." + raw, rootContext);
+			if (declaration == null)
+				declaration = index.getTypeDeclaration(raw);
+			if (declaration == null && raw.indexOf(".") >= 0) {
+				final segments = raw.split(".");
+				if (segments.length >= 2 && segments[segments.length - 1] == segments[segments.length - 2]) {
+					final shortened = segments.slice(0, segments.length - 1).join(".");
+					declaration = declarationHeadersAvailable("std." + shortened, rootContext);
+					if (declaration == null)
+						declaration = index.getTypeDeclaration(shortened);
+				}
+			}
+		}
+		if (declaration == null)
+			return index.getByFullName(raw);
+		final ownerModulePath = declaration.getModulePath();
+		final owner = index.getRegisteredModule(ownerModulePath);
+		if (owner != null) {
+			final state = signatureStates.get(ownerModulePath);
+			if (state == Preparing) {
+				if (!publishingModules.exists(ownerModulePath))
+					publishPreparingModuleNow(owner);
+			} else {
+				prepareSignatureDependencies(owner);
+			}
+		}
+		return index.getByFullName(raw);
 	}
 
 	/**
