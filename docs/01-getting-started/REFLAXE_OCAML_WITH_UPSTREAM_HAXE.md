@@ -25,9 +25,9 @@ Decision note:
 
 ## Prerequisites
 
-- Haxe `4.3.7`
+- Haxe `4.3.7` (pinned in this repo by `.haxerc` via Lix; run `npx haxe` inside the repo)
 - Node.js + npm (for local repo tooling/lix workflows)
-- OCaml + dune + ocaml-findlib (if you want to build/run emitted OCaml)
+- OCaml `5.2+`, `dune`, and `ocamlfind` (to build and run emitted OCaml)
 
 macOS:
 
@@ -35,7 +35,18 @@ macOS:
 brew install ocaml dune ocaml-findlib
 ```
 
-Linux (Debian/Ubuntu):
+Linux (opam — recommended for OCaml 5.2+):
+
+```bash
+sudo apt-get update
+sudo apt-get install -y opam m4 pkg-config libgmp-dev
+opam init -a --disable-sandboxing
+opam switch create 5.2.1
+eval "$(opam env)"
+opam install -y dune ocamlfind
+```
+
+Linux (Debian/Ubuntu system packages, if your distro ships OCaml 5.2+):
 
 ```bash
 sudo apt-get update
@@ -197,17 +208,20 @@ Use that command in the monorepo rather than `haxelib run`: the source checkout
 intentionally exposes target `_std` roots directly, while a published package
 contains their flattened `.cross.hx` form.
 
-Compile with:
+Compile from the repository root (`haxe_libraries/reflaxe.ocaml.hxml` maps `-lib reflaxe.ocaml` to the checkout sources, so run `npx haxe` from the root):
 
 ```bash
-haxe -cp src -main Main -lib reflaxe.ocaml -D ocaml_output=out --no-output
+npx haxe -cp src -main Main -lib reflaxe.ocaml -D ocaml_output=out --no-output
 ```
 
-Build emitted OCaml natively:
+Build and run the emitted native OCaml executable:
 
 ```bash
-haxe -cp src -main Main -lib reflaxe.ocaml -D ocaml_output=out -D ocaml_build=native --no-output
+npx haxe -cp src -main Main -lib reflaxe.ocaml -D ocaml_output=out -D ocaml_build=native --no-output
+out/_build/default/out.exe
 ```
+
+When `dune` and `ocamlc` are on `PATH`, `reflaxe.ocaml` builds the generated OCaml automatically and stops with an error if the build fails. Add `-D ocaml_build=native` (or `byte`) to also fail when `dune` or `ocamlc` is missing from `PATH`. Add `-D ocaml_no_build` to emit OCaml sources without running Dune.
 
 ## Option B: use a released or locally built package outside this repo
 
@@ -293,9 +307,9 @@ Without it, target output is not selected.
 
 ## Relationship to `hxhx`
 
-- `hxhx` is the primary compiler product in this repo.
-- `reflaxe.ocaml` remains independently useful with upstream Haxe.
-- We keep both in one repo right now because active development is still tightly coupled.
+- `reflaxe.ocaml` 1.0 on upstream Haxe 4.3.7 is the first product in this repository.
+- `hxhx` compiles itself to a native binary through `reflaxe.ocaml`.
+- Both stay in one repository while active development remains coupled.
 
 ## Next doc
 

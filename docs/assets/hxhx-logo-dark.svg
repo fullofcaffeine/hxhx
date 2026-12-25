@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 160" width="512" height="160" role="img" aria-labelledby="hxhx-logo-dark-title">
+  <title id="hxhx-logo-dark-title">hxhx — Haxe in Haxe Compiler</title>
+
+  <!-- Recursive Mosaic Monogram centered at (80, 80) — dark-mode tuned contrast -->
+  <g transform="translate(80, 80)">
+    <!-- Solid base ring eliminates subpixel miter seams across all SVG renderers -->
+    <path fill="#F97316" fill-rule="evenodd" d="M-64,-64 H-16 L0,-48 L16,-64 H64 V-16 L48,0 L64,16 V64 H16 L0,48 L-16,64 H-64 V16 L-48,0 L-64,-16 Z M-52,-52 V-20 L-32,0 L-52,20 V52 H-20 L0,32 L20,52 H52 V20 L32,0 L52,-20 V-52 H20 L0,-32 L-20,-52 Z" />
+    <!-- Alternating Sunlit Gold beveled facets on outer frame -->
+    <polygon points="-64,-64 -52,-52 -52,-20 -32,0 -48,0 -64,-16" fill="#FACC15" />
+    <polygon points="0,-48 16,-64 64,-64 52,-52 20,-52 0,-32" fill="#FACC15" />
+    <polygon points="48,0 64,16 64,64 52,52 52,20 32,0" fill="#FACC15" />
+    <polygon points="0,48 -16,64 -64,64 -52,52 -20,52 0,32" fill="#FACC15" />
+
+    <!-- Solid inner base ring (Vibrant Orange) -->
+    <path fill="#FB923C" fill-rule="evenodd" d="M-46,-46 H-22 L0,-24 L22,-46 H46 V-22 L24,0 L46,22 V46 H22 L0,24 L-22,46 H-46 V22 L-24,0 L-46,-22 Z M-34,-34 V-26 L-8,0 L-34,26 V34 H-26 L0,8 L26,34 H34 V26 L8,0 L34,-26 V-34 H26 L0,-8 L-26,-34 Z" />
+    <!-- Alternating Crisp Light Slate beveled facets on inner frame -->
+    <polygon points="-46,-46 -34,-34 -34,-26 -8,0 -24,0 -46,-22" fill="#E2E8F0" />
+    <polygon points="0,-24 22,-46 46,-46 34,-34 26,-34 0,-8" fill="#E2E8F0" />
+    <polygon points="24,0 46,22 46,46 34,34 34,26 8,0" fill="#E2E8F0" />
+    <polygon points="0,24 -22,46 -46,46 -34,34 -26,34 0,8" fill="#E2E8F0" />
+  </g>
+
+  <!-- Crisp geometric wordmark: "hx" (Off-White) + "hx" (Vibrant Orange) -->
+  <g transform="translate(0, -4)">
+    <g fill="#F8FAFC">
+      <!-- h (x: 178..248) -->
+      <path d="M178 32 H195 V73 C200 65 209 60 221 60 C238 60 248 71 248 90 V128 H231 V92 C231 80 225 74 214 74 C203 74 195 82 195 94 V128 H178 Z" />
+      <!-- x (x: 260..328) -->
+      <path d="M260 62 H280 L294 83 L308 62 H328 L304 95 L329 128 H309 L294 106 L279 128 H259 L284 95 Z" />
+    </g>
+    <g fill="#FB923C">
+      <!-- h (x: 339..409) -->
+      <path d="M339 32 H356 V73 C361 65 370 60 382 60 C399 60 409 71 409 90 V128 H392 V92 C392 80 386 74 375 74 C364 74 356 82 356 94 V128 H339 Z" />
+      <!-- x (x: 421..489) -->
+      <path d="M421 62 H441 L455 83 L469 62 H489 L465 95 L490 128 H470 L455 106 L440 128 H420 L445 95 Z" />
+    </g>
+  </g>
+</svg>
