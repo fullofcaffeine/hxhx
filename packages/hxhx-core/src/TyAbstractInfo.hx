@@ -20,6 +20,7 @@ class TyAbstractInfo extends TyNominalInfo {
 	final multiTypePolicy:Null<TyMultiTypePolicy>;
 	final coreType:Bool;
 	final callable:Bool;
+	final arrayAccessForwarded:Bool;
 	final forwarding:Bool;
 	final forwardedFields:Null<Array<String>>;
 	final forwardingStatics:Bool;
@@ -35,6 +36,7 @@ class TyAbstractInfo extends TyNominalInfo {
 			multiType:Null<TyMultiTypePolicy>,
 			?coreType:Bool,
 			?callable:Bool,
+			?arrayAccessForwarded:Bool,
 			?forwarding:Bool,
 			?forwardedFields:Null<Array<String>>,
 			?forwardingStatics:Bool,
@@ -54,6 +56,7 @@ class TyAbstractInfo extends TyNominalInfo {
 		this.multiTypePolicy = policies.multiType;
 		this.coreType = policies.coreType == true;
 		this.callable = policies.callable == true;
+		this.arrayAccessForwarded = policies.arrayAccessForwarded == true;
 		this.forwarding = policies.forwarding == true;
 		this.forwardedFields = policies.forwardedFields == null ? null : policies.forwardedFields.copy();
 		this.forwardingStatics = policies.forwardingStatics == true;
@@ -74,6 +77,10 @@ class TyAbstractInfo extends TyNominalInfo {
 	/** Whether the abstract is declared `@:callable` so values may be invoked as their underlying callable type. */
 	public function isCallable():Bool
 		return callable;
+
+	/** Whether the abstract declaration carries type-level `@:arrayAccess` forwarding to its underlying type. */
+	public function isArrayAccessForwarded():Bool
+		return arrayAccessForwarded;
 
 	/** Whether the abstract is declared `@:forward` (with or without a field list). */
 	public function isForwarding():Bool

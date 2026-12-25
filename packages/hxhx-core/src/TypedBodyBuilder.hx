@@ -21,8 +21,9 @@ class TypedBodyBuilder {
 		final binding = selected.binding;
 		final sources = binding.getArguments();
 		if (binding.conversion != null) {
-			final receiver = typeResolver.convertValue(buildExpr(binding.receiver, null, diagnosticPosition, environment, typeResolver, callResolver,
-				memberResolver), binding.conversion);
+			final builtReceiver = buildExpr(binding.receiver, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+			final receiver = binding.underlyingForward ? TypedExpr.castValue(builtReceiver, "", binding.conversion, builtReceiver.getPosition(),
+				true) : typeResolver.convertValue(builtReceiver, binding.conversion);
 			final subscript = buildExpr(sources[0], null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 			final indexed = TypedExpr.arrayAccess(receiver, subscript, type, position);
 			return sources.length == 1 ? indexed : TypedExpr.assign(indexed,

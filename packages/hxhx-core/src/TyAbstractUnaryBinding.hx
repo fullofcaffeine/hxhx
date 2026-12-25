@@ -67,15 +67,54 @@ class TyAbstractUnaryBinding {
 				+ operandType.getDisplay());
 
 		final applicable = new Array<TyAbstractOperatorInfo>();
+		final ownerParams = abstractInfo.getTypeParameterIds();
+		final ownerArgs = operandType.getTypeArguments();
 		for (candidate in candidates) {
 			final declaration = candidate.getDeclaration();
-			if (abstractInfo.getTypeParameters().length > 0
-				|| declaration.getTypeParameters().length > 0
-				|| containsTypeParameter(candidate.getOperandType())
-				|| containsTypeParameter(candidate.getResultType()))
+			final bindings = new haxe.ds.StringMap<TyType>();
+			if (!declaration.getIsStatic() && ownerParams.length > 0) {
+				if (ownerParams.length != ownerArgs.length)
+					continue;
+				for (i in 0...ownerParams.length)
+					bindings.set(ownerParams[i].getCanonicalKey(), ownerArgs[i]);
+			}
+			final methodParams = declaration.getTypeParameterIds();
+			if (methodParams.length > 0) {
+				if (!TyAbstractBinaryBinding.bindParameters(candidate.getOperandType(), operandType, methodParams, bindings))
+					continue;
+				var boundsOk = true;
+				final constraints = declaration.getResolvedTypeParameterConstraints();
+				for (parameter in methodParams) {
+					final key = parameter.getCanonicalKey();
+					if (!bindings.exists(key)) {
+						boundsOk = false;
+						break;
+					}
+					final boundArg = bindings.get(key);
+					final bounds = constraints.exists(key) ? constraints.get(key) : [];
+					for (bound in bounds) {
+						final resolvedBound = TyTypeSubstitution.apply(bound, bindings);
+						if (!TyAbstractBinaryBinding.satisfiesConstraint(index, resolvedBound, boundArg)) {
+							boundsOk = false;
+							break;
+						}
+					}
+					if (!boundsOk)
+						break;
+				}
+				if (!boundsOk)
+					continue;
+			}
+			final rawResult = candidate.getResultType()
+				.hasUnknownComponent() ? index.getMethodBodyResults()
+				.signature(declaration)
+				.getReturnType() : candidate.getResultType();
+			final substitutedOperand = bindings.keys().hasNext() ? TyTypeSubstitution.apply(candidate.getOperandType(), bindings) : candidate.getOperandType();
+			final substitutedResult = bindings.keys().hasNext() ? TyTypeSubstitution.apply(rawResult, bindings) : rawResult;
+			if (containsTypeParameter(substitutedOperand) || containsTypeParameter(substitutedResult))
 				throw unsupportedGeneric(filePath, position, operandType, declaration);
-			if (candidate.getOperandType().getSemanticKey() == operandType.getSemanticKey())
-				applicable.push(candidate);
+			if (substitutedOperand.getSemanticKey() == operandType.getSemanticKey())
+				applicable.push(new TyAbstractOperatorInfo(candidate.getOperator(), candidate.getFixity(), declaration, substitutedOperand, substitutedResult));
 		}
 
 		if (applicable.length == 0)

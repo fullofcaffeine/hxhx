@@ -13,8 +13,10 @@ class TyIndexedAccessBinding {
 
 	public final declaration:Null<TyDeclarationInfo>;
 	public final conversion:Null<TyType>;
+	public final underlyingForward:Bool;
 
-	public function new(source:HxExpr, receiver:HxExpr, arguments:Array<HxExpr>, ?declaration:TyDeclarationInfo, ?conversion:TyType) {
+	public function new(source:HxExpr, receiver:HxExpr, arguments:Array<HxExpr>, ?declaration:TyDeclarationInfo, ?conversion:TyType,
+			underlyingForward:Bool = false) {
 		if ((declaration == null) == (conversion == null))
 			throw "indexed binding requires exactly one helper or declared conversion";
 		this.source = source;
@@ -23,6 +25,7 @@ class TyIndexedAccessBinding {
 		this.arguments = arguments.copy();
 		this.declaration = declaration;
 		this.conversion = conversion;
+		this.underlyingForward = underlyingForward;
 	}
 
 	/** Copy the list while retaining each original operand object. */
