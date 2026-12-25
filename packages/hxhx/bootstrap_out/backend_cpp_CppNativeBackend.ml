@@ -47,6 +47,6 @@ let descriptor = fun () -> let __anon_5 = HxAnon.create () in (
 
 let registration = fun () -> let d = descriptor () in let __anon_11 = HxAnon.create () in (
   ignore (HxAnon.set __anon_11 "descriptor" d);
-  ignore (HxAnon.set __anon_11 "create" (Obj.repr (fun () -> Backend_TargetCoreBackend.create d (fun program context -> Backend_cpp_CppTargetCore.emit (Obj.magic program) (Obj.magic context)))));
+  ignore (HxAnon.set __anon_11 "create" (Obj.repr (fun () -> (Obj.magic (Backend_TargetCoreBackend.create d (fun program context -> Backend_cpp_CppTargetCore.emit (Obj.magic program) (Obj.magic context))) : Backend_IBackend.t))));
   __anon_11
 )

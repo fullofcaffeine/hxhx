@@ -81,7 +81,7 @@ let baseOperator = fun (op : string) -> (let tempResult = ref (Obj.magic (HxRunt
 
 let isAbstractOverloadable = fun (op : string) -> (let tempResult = ref (false : bool) in (
   ignore (match op with
-    | "!=" | "%" | "%=" | "&" | "&=" | "*" | "*=" | "+" | "+=" | "-" | "-=" | "/" | "/=" | "<" | "<<" | "<<=" | "<=" | "==" | ">" | ">=" | ">>" | ">>=" | ">>>" | ">>>=" | "^" | "^=" | "|" | "|=" -> let __assign_16 = true in (
+    | "!=" | "%" | "%=" | "&" | "&=" | "*" | "*=" | "+" | "+=" | "-" | "-=" | "/" | "/=" | "<" | "<<" | "<<=" | "<=" | "==" | ">" | ">=" | ">>" | ">>=" | ">>>" | ">>>=" | "^" | "^=" | "in" | "|" | "|=" -> let __assign_16 = true in (
       tempResult := __assign_16;
       __assign_16
     )

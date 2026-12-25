@@ -14,13 +14,17 @@ let reference = fun self (target : TypedRuntimeTypeTarget.t) -> let tempResult =
       tempResult := __assign_38;
       __assign_38
     )
-    | TypedRuntimeTypeKind.ArrayCore -> let __assign_41 = (Backend_js_JsRuntimeTypeSupport.arrayReference () : string) in (
+    | TypedRuntimeTypeKind.EnumDeclaration _p0 -> let _g2 = Obj.magic _p0 in let identity = Obj.magic _g2 in let __assign_41 = (Obj.obj (HxAnon.get (let __call_arg_0_42 = Obj.magic ((Obj.magic self : t).inheritance) in let __call_arg_1_43 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in Backend_js_JsClassInheritancePlan.requireRuntimeEnum __call_arg_0_42 __call_arg_1_43) "reference") : string) in (
       tempResult := __assign_41;
       __assign_41
     )
-    | TypedRuntimeTypeKind.StringCore -> let __assign_42 = (Backend_js_JsRuntimeTypeSupport.stringReference () : string) in (
-      tempResult := __assign_42;
-      __assign_42
+    | TypedRuntimeTypeKind.ArrayCore -> let __assign_44 = (Backend_js_JsRuntimeTypeSupport.arrayReference () : string) in (
+      tempResult := __assign_44;
+      __assign_44
+    )
+    | TypedRuntimeTypeKind.StringCore -> let __assign_45 = (Backend_js_JsRuntimeTypeSupport.stringReference () : string) in (
+      tempResult := __assign_45;
+      __assign_45
     )
     | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_36 = "JavaScript core runtime type operand is unsupported: " in let __string_part_37 = HxString.toStdString (TypedRuntimeTypeTarget.getSemanticKey (Obj.magic target) ()) in __string_part_36 ^ __string_part_37)) ["Dynamic"]);
   !tempResult
@@ -92,18 +96,18 @@ let create = fun program inheritance2 -> let self = ({ __hx_type = HxType.instan
 
 let forFunction = fun self (fn : TypedBackendFunctionProjection.t) -> let _this = Obj.magic ((Obj.magic self : t).functions) in let tempBool = HxMap.exists_object (Obj.magic _this) fn in (
   ignore (if not (tempBool) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript runtime type scope has a foreign function projection") ["Dynamic"] else ());
-  let __anon_43 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_43 "requireOccurrence" (Obj.repr (fun a0 -> TypedBackendFunctionProjection.requireRuntimeType fn a0)));
-    ignore (HxAnon.set __anon_43 "reference" (Obj.repr (fun a0 -> reference self a0)));
-    __anon_43
+  let __anon_46 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_46 "requireOccurrence" (Obj.repr (fun a0 -> TypedBackendFunctionProjection.requireRuntimeType fn a0)));
+    ignore (HxAnon.set __anon_46 "reference" (Obj.repr (fun a0 -> reference self a0)));
+    __anon_46
   )
 )
 
 let forInitializer = fun self (declaration : HxFieldDecl.t) -> let _this = Obj.magic ((Obj.magic self : t).initializers) in let tempMaybeTypedBackendFieldInitializerProjection = Obj.magic (HxMap.get_object (Obj.magic _this) declaration) in let field = Obj.magic tempMaybeTypedBackendFieldInitializerProjection in (
   ignore (if field == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "JavaScript runtime type scope has a foreign field initializer") ["Dynamic"] else ());
-  let __anon_44 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_44 "requireOccurrence" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.requireRuntimeType field a0)));
-    ignore (HxAnon.set __anon_44 "reference" (Obj.repr (fun a0 -> reference self a0)));
-    __anon_44
+  let __anon_47 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_47 "requireOccurrence" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.requireRuntimeType field a0)));
+    ignore (HxAnon.set __anon_47 "reference" (Obj.repr (fun a0 -> reference self a0)));
+    __anon_47
   )
 )

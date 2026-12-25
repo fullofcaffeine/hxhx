@@ -16,18 +16,25 @@ let __empty = fun () -> ({ __hx_type = HxType.instance_marker "TyConstructibleBo
 let accepts = fun index target actual fits -> (try Obj.repr (let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic target) ()) in (
   ignore (if identity == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_1 = TyNominalTypeId.getCanonicalName (Obj.magic identity) () in let __string_eq_right_2 = "haxe.Constraints.Constructible" in not (HxString.equals __string_eq_left_1 __string_eq_right_2)) || HxArray.length (TyType.getTypeArguments (Obj.magic target) ()) <> 1 then Stdlib.raise (HxRuntime.Hx_return (HxRuntime.hx_null)) else ());
   let expected = Obj.magic (let __array_read_receiver_3 = TyType.getTypeArguments (Obj.magic target) () in let __array_read_index_4 = 0 in HxArray.get (Obj.magic __array_read_receiver_3) __array_read_index_4) in (
-    ignore (if TyType.getTypeParameterIdentity (Obj.magic actual) () != Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic actual) () == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+    ignore (if TyType.getTypeParameterIdentity (Obj.magic actual) () != Obj.magic (HxRuntime.hx_null) || TyType.getNominalIdentity (Obj.magic actual) () == Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_5 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_6 = "primitive:String" in not (HxString.equals __string_eq_left_5 __string_eq_right_6)) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
     let path = Obj.magic (TypedConstructorPath.select (Obj.magic index) (Obj.magic actual)) in (
-      ignore (if path == Obj.magic (HxRuntime.hx_null) || not (let __isOfTypeValue_5 = Obj.repr (TypedConstructorPath.getOwner (Obj.magic path) ()) in HxType.isOfType __isOfTypeValue_5 (HxType.class_ "TyClassInfo")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
+      ignore (if path == Obj.magic (HxRuntime.hx_null) then (
+        ignore (if (let __string_eq_left_7 = TyType.getSemanticKey (Obj.magic actual) () in let __string_eq_right_8 = "primitive:String" in HxString.equals __string_eq_left_7 __string_eq_right_8) && TyperIndex.getByFullName (Obj.magic index) ("String" : string) == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __typed_function_10 = fits in let __typed_argument_11 = Obj.magic expected in let __typed_argument_12 = Obj.magic (TyType.functionType (Obj.magic (let __arr_9 = HxArray.create () in (
+          ignore (HxArray.push __arr_9 (TyType.fromHintText ("String" : string)));
+          __arr_9
+        ))) (Obj.magic (TyType.fromHintText ("Void" : string))) (Obj.magic (HxRuntime.hx_null))) in (let __callable_raw_13 = Obj.repr __typed_function_10 in if Obj.is_block __callable_raw_13 && (Obj.tag __callable_raw_13 = Obj.closure_tag || Obj.tag __callable_raw_13 = Obj.infix_tag) then __typed_function_10 else invalid_arg "Cannot call null") __typed_argument_11 __typed_argument_12))) else ());
+        Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
+      ) else ());
+      ignore (if not (let __isOfTypeValue_14 = Obj.repr (TypedConstructorPath.getOwner (Obj.magic path) ()) in HxType.isOfType __isOfTypeValue_14 (HxType.class_ "TyClassInfo")) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr false)) else ());
       let owner = Obj.magic (TypedConstructorPath.getOwner (Obj.magic path) ()) in let ownerType = Obj.magic (TypedConstructorPath.getOwnerType (Obj.magic path) ()) in let bindings = Obj.magic (TyTypeSubstitution.bind (Obj.magic (TyNominalApplication.parameterIds (Obj.magic owner))) (Obj.magic (TyType.getTypeArguments (Obj.magic ownerType) ())) (TyNominalTypeId.getCanonicalName (Obj.magic ((Obj.magic owner : TyNominalInfo.t).getIdentity (Obj.magic owner) ())) () : string)) in let _g = ref 0 in let _g1 = Obj.magic ((Obj.magic owner : TyNominalInfo.t).instanceMethodCandidates (Obj.magic owner) ("new" : string)) in (
-        ignore (while !_g < HxArray.length _g1 do try ignore (let signature = Obj.magic (let __array_read_receiver_6 = _g1 in let __array_read_index_7 = !_g in HxArray.get (Obj.magic __array_read_receiver_6) __array_read_index_7) in (
-          ignore (let __old_8 = !_g in let __new_9 = HxInt.add __old_8 1 in (
-            ignore (_g := __new_9);
-            __new_9
+        ignore (while !_g < HxArray.length _g1 do try ignore (let signature = Obj.magic (let __array_read_receiver_15 = _g1 in let __array_read_index_16 = !_g in HxArray.get (Obj.magic __array_read_receiver_15) __array_read_index_16) in (
+          ignore (let __old_17 = !_g in let __new_18 = HxInt.add __old_17 1 in (
+            ignore (_g := __new_18);
+            __new_18
           ));
           let declaration = Obj.magic ((Obj.magic owner : TyNominalInfo.t).declarationForSignature (Obj.magic owner) (Obj.magic signature)) in (
             ignore (if declaration == Obj.magic (HxRuntime.hx_null) || not (TyDeclarationInfo.getIsPublic (Obj.magic declaration) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
-            let callable = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())) (Obj.magic bindings)) in let constructor = Obj.magic (let __call_arg_0_10 = Obj.magic callable in let __call_arg_1_11 = Obj.magic (TyType.getFunctionArguments (Obj.magic callable) ()) in let __call_arg_2_12 = Obj.magic (TyType.fromHintText ("Void" : string)) in TyType.withFunctionTypes __call_arg_0_10 __call_arg_1_11 __call_arg_2_12) in if let __typed_function_13 = fits in let __typed_argument_14 = Obj.magic expected in let __typed_argument_15 = Obj.magic constructor in (let __callable_raw_16 = Obj.repr __typed_function_13 in if Obj.is_block __callable_raw_16 && (Obj.tag __callable_raw_16 = Obj.closure_tag || Obj.tag __callable_raw_16 = Obj.infix_tag) then __typed_function_13 else invalid_arg "Cannot call null") __typed_argument_14 __typed_argument_15 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
+            let callable = Obj.magic (TyTypeSubstitution.apply (Obj.magic (TyCallableSignature.getFunctionType (Obj.magic (TyCallableSignature.fromDeclaration (Obj.magic declaration) (Obj.magic signature))) ())) (Obj.magic bindings)) in let constructor = Obj.magic (let __call_arg_0_19 = Obj.magic callable in let __call_arg_1_20 = Obj.magic (TyType.getFunctionArguments (Obj.magic callable) ()) in let __call_arg_2_21 = Obj.magic (TyType.fromHintText ("Void" : string)) in TyType.withFunctionTypes __call_arg_0_19 __call_arg_1_20 __call_arg_2_21) in if let __typed_function_22 = fits in let __typed_argument_23 = Obj.magic expected in let __typed_argument_24 = Obj.magic constructor in (let __callable_raw_25 = Obj.repr __typed_function_22 in if Obj.is_block __callable_raw_25 && (Obj.tag __callable_raw_25 = Obj.closure_tag || Obj.tag __callable_raw_25 = Obj.infix_tag) then __typed_function_22 else invalid_arg "Cannot call null") __typed_argument_23 __typed_argument_24 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ()
           )
         )) with
           | HxRuntime.Hx_continue -> () done);
@@ -36,4 +43,4 @@ let accepts = fun index target actual fits -> (try Obj.repr (let identity = Obj.
     )
   )
 )) with
-  | HxRuntime.Hx_return __ret_17 -> (__ret_17 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_26 -> (__ret_26 : Obj.t) : Obj.t)

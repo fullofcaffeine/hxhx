@@ -79,12 +79,12 @@ let hlDescriptor = fun () -> let __anon_15 = HxAnon.create () in (
 
 let nekoRegistration = fun () -> let d = nekoDescriptor () in let __anon_21 = HxAnon.create () in (
   ignore (HxAnon.set __anon_21 "descriptor" d);
-  ignore (HxAnon.set __anon_21 "create" (Obj.repr (fun () -> Backend_TargetCoreBackend.create d (fun program context -> Backend_vm_NekoTargetCore.emit (Obj.magic program) (Obj.magic context)))));
+  ignore (HxAnon.set __anon_21 "create" (Obj.repr (fun () -> (Obj.magic (Backend_TargetCoreBackend.create d (fun program context -> Backend_vm_NekoTargetCore.emit (Obj.magic program) (Obj.magic context))) : Backend_IBackend.t))));
   __anon_21
 )
 
 let hlRegistration = fun () -> let d = hlDescriptor () in let __anon_22 = HxAnon.create () in (
   ignore (HxAnon.set __anon_22 "descriptor" d);
-  ignore (HxAnon.set __anon_22 "create" (Obj.repr (fun () -> Backend_TargetCoreBackend.create d (fun program context -> Backend_vm_HashLinkTargetCore.emit (Obj.magic program) (Obj.magic context)))));
+  ignore (HxAnon.set __anon_22 "create" (Obj.repr (fun () -> (Obj.magic (Backend_TargetCoreBackend.create d (fun program context -> Backend_vm_HashLinkTargetCore.emit (Obj.magic program) (Obj.magic context))) : Backend_IBackend.t))));
   __anon_22
 )

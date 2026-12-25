@@ -17,7 +17,7 @@ let buildBuiltinRegistrations = fun () -> let registrations = Obj.magic (HxArray
   ignore (let __array_receiver_1 = Obj.magic registrations in let __array_arg_0_2 = Backend_ocaml_OcamlNativeBackend.registration () in HxArray.push __array_receiver_1 __array_arg_0_2);
   ignore (let __array_receiver_3 = Obj.magic registrations in let __array_arg_0_4 = let __anon_5 = HxAnon.create () in (
     ignore (HxAnon.set __anon_5 "descriptor" (Backend_ocaml_OcamlStage3Backend.descriptor ()));
-    ignore (HxAnon.set __anon_5 "create" (Obj.repr (fun () -> Backend_ocaml_OcamlStage3Backend.create ())));
+    ignore (HxAnon.set __anon_5 "create" (Obj.repr (fun () -> (Obj.magic (Backend_ocaml_OcamlStage3Backend.create ()) : Backend_IBackend.t))));
     __anon_5
   ) in HxArray.push __array_receiver_3 __array_arg_0_4);
   ignore (let __array_receiver_6 = Obj.magic registrations in let __array_arg_0_7 = Backend_vm_VmNativeBackend.nekoRegistration () in HxArray.push __array_receiver_6 __array_arg_0_7);
@@ -30,7 +30,7 @@ let buildBuiltinRegistrations = fun () -> let registrations = Obj.magic (HxArray
   ignore (let __array_receiver_20 = Obj.magic registrations in let __array_arg_0_21 = Backend_source_SourceNativeBackend.luaRegistration () in HxArray.push __array_receiver_20 __array_arg_0_21);
   ignore (let __array_receiver_22 = Obj.magic registrations in let __array_arg_0_23 = let __anon_24 = HxAnon.create () in (
     ignore (HxAnon.set __anon_24 "descriptor" (Backend_js_JsBackend.descriptor ()));
-    ignore (HxAnon.set __anon_24 "create" (Obj.repr (fun () -> Backend_js_JsBackend.create ())));
+    ignore (HxAnon.set __anon_24 "create" (Obj.repr (fun () -> (Obj.magic (Backend_js_JsBackend.create ()) : Backend_IBackend.t))));
     __anon_24
   ) in HxArray.push __array_receiver_22 __array_arg_0_23);
   registrations
