@@ -31,6 +31,17 @@ The repo pre-commit hook enforces staged local-path checks, staged secret scanni
 - Deterministic Haxe format check: `npm run guard:hx-format`
 - Public release preflight bundle: `npm run release:preflight`
 
+## Parser and typer oracles
+
+If you change the `hxhx` parser or typer, run the corresponding upstream oracle against Haxe 4.3.7:
+
+```bash
+npm run test:oracle:parse
+npm run test:oracle:typed
+```
+
+If an oracle pass count improves, update the baseline file (`scripts/oracle/parse-oracle-baseline.json` or `scripts/oracle/typed-oracle-baseline.json`) in the same pull request. For agent workflow rules and full test commands, read [AGENTS.md](AGENTS.md), [Testing](docs/01-getting-started/TESTING.md), and [Fast local validation](docs/01-getting-started/FAST_LOCAL_VALIDATION.md).
+
 ## CI alignment
 
 - CI runs `gitleaks` on full history in `.github/workflows/ci.yml`.

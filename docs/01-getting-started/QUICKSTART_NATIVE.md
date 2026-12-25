@@ -13,8 +13,8 @@ Canonical definitions:
 ## Prerequisites
 
 - Node.js + npm
-- OCaml + dune + ocaml-findlib
-- Haxe `4.3.7` (still used for bootstrap workflows)
+- OCaml `5.2+`, `dune`, and `ocamlfind`
+- Haxe `4.3.7` (pinned via `.haxerc` and Lix; run `npx haxe` inside the repo)
 
 ## 1) Build `hxhx`
 
@@ -33,16 +33,18 @@ HAXE_BIN="$HOME/haxe/versions/4.3.7/haxe" bash scripts/hxhx/regenerate-hxhx-boot
 
 ## 2) Run native lane with stage0 forbidden
 
-Native OCaml lane:
-
-```bash
-HXHX_FORBID_STAGE0=1 "$HXHX_BIN" --ocaml -cp src -main Main --hxhx-no-emit
-```
-
-Native JS lane:
+Native JS lane (most usable native lane today; works for the [declared JavaScript scope](../02-user-guide/HXHX_JS_NATIVE_SCOPE_1_0.md)):
 
 ```bash
 HXHX_FORBID_STAGE0=1 "$HXHX_BIN" --js out/main.js -cp src -main Main --hxhx-no-run
+```
+
+Without `--hxhx-no-run`, `hxhx` executes the emitted JS file with Node.js. During native compilation, `hxhx` also writes intermediate work files to `out_stage3` in the current directory.
+
+Native OCaml lane (parse and type check only; `--ocaml` emission currently accepts a small subset):
+
+```bash
+HXHX_FORBID_STAGE0=1 "$HXHX_BIN" --ocaml -cp src -main Main --hxhx-no-emit
 ```
 
 Macro runtime mode (native lane):

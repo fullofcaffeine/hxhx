@@ -1,51 +1,59 @@
 # What Works Today (Beginner Snapshot)
 
-This page is a fast status snapshot for newcomers.
+This page tracks current lane status, known limits, recent progress, and experimental use cases. For the current oracle and matrix counts, see the single status source in [README.md — Measured progress](../../README.md#measured-progress).
 
 If you need deeper architectural details, use:
 
-- `docs/02-user-guide/concepts/execution_modes.md`
-- `docs/02-user-guide/concepts/what_delegates_today.md`
+- [`docs/02-user-guide/concepts/execution_modes.md`](../02-user-guide/concepts/execution_modes.md)
+- [`docs/02-user-guide/concepts/what_delegates_today.md`](../02-user-guide/concepts/what_delegates_today.md)
 
 ## Workflows at a glance
 
 | Workflow | Command shape | Current status | Notes |
 | --- | --- | --- | --- |
-| Upstream Haxe + `reflaxe.ocaml` | `haxe -lib reflaxe.ocaml ...` | Preview | The most complete path. Read [Compile Haxe to OCaml](../../README.md#compile-haxe-to-ocaml) and the [measured progress](../../README.md#measured-progress). |
-| `hxhx` compat lane | `hxhx --ocaml-eval ...` / `hxhx --compat --js out.js ...` | Working | Delegates runtime compile to stage0 upstream `haxe`. |
-| `hxhx` native OCaml lane | `hxhx --ocaml ...` | Not usable yet | `--ocaml` runs the shared `reflaxe.ocaml` target core through `OcamlNativeTargetCore`. That core is frozen until decision D3. On 2026-11-18, the `hxhx` from `build-hxhx.sh` rejected a program with an empty `main`. The repository tests run this core only under the upstream interpreter. `--ocaml --hxhx-no-emit` works: it parses and types the program, and it does not generate OCaml. |
-| `hxhx` native JS lane | `hxhx --js out.js ...` | Working (scoped MVP) | Scope is intentionally bounded; see `docs/02-user-guide/HXHX_JS_NATIVE_SCOPE_1_0.md`. |
-| Native backend plugin loading | `-D hxhx_backend_plugin_manifest=...` | Working | Uses `ocaml-dynlink` manifest kind (`.cmxs` / `.cma`). |
-| One native Reflaxe target core for stock Haxe and `hxhx` | Planned M22 semantic ABI | Deferred | Current stock-Haxe eval-host and `hxhx` artifacts are host-specific. M22 waits for Full1, the authentic target hard cut, and two-generation self-promotion. It requires one semantic core and contract; one combined `.cmxs` is a feasibility experiment, while exact generated host shells are allowed. |
-| Native macro module loading | `macro.loadNativeModule`; in-process `expandSelected` | Working for one in-process identity macro (plugin ABI v2) | ABI/version validation is enforced before registration. The in-process mode runs a plugin's macro declarations on structured `Expr` arguments; the external host loads plugins but reports declarations unexecuted. Plugins are still built by hand, and no `Context` API is available. |
+| Upstream Haxe + `reflaxe.ocaml` | `npx haxe -lib reflaxe.ocaml ...` | Preview | Most complete path. Read [Compile Haxe to OCaml](../../README.md#compile-haxe-to-ocaml) and [Measured progress](../../README.md#measured-progress). |
+| `hxhx` compat lane | `hxhx --ocaml-eval ...` / `hxhx --compat --js out.js ...` | Working | Delegates runtime compilation to upstream Haxe (`stage0`). |
+| `hxhx` native JS lane | `HXHX_FORBID_STAGE0=1 "$HXHX_BIN" --js out.js ...` | Experimental (scoped) | Works within the [JavaScript scope](../02-user-guide/HXHX_JS_NATIVE_SCOPE_1_0.md). |
+| `hxhx` native OCaml lane | `hxhx --ocaml ...` | Not usable yet | `--ocaml` selects the narrow `OcamlNativeTargetCore` wrapper, which rejects ordinary programs today; full cutover to the standalone `reflaxe.ocaml` target core and retiring the Stage3 OCaml emitter wait for F2/F3. `--ocaml --hxhx-no-emit` parses and types without emitting OCaml. |
+| Haxe macros in `hxhx` | `--macro ...`, `@:build`, expression macros | Partial | Runs real project `--macro` plugins, macro reification, build macros with multi-file positions, and expression macros (including single-quoted strings) in the default in-process/worker path. The external macro host does not yet execute structured project macro declarations, and unsupported calls fail closed instead of silently delegating. See [Expression macros](../02-user-guide/HXHX_EXPRESSION_MACROS.md). |
+| Native backend plugin loading | `-D hxhx_backend_plugin_manifest=...` | Experimental | Uses `ocaml-dynlink` manifests (`.cmxs` / `.cma`). Broad M22 (native target plugin packaging) waits for F2 and F3. |
 
-A useful milestone, but not the finish line: strict/full M7 run `29321576340`
-proved that the bounded Macro, JavaScript, Neko, and plugin bundle works without
-delegating to stage0 at commit `30a0b371`. It does **not** yet prove the complete
-Full1 suite/target matrix or stage0-free bootstrap regeneration.
+"Stage0-forbidden" (`HXHX_FORBID_STAGE0=1`) applies to the compiler under test after `hxhx` is built: the run fails instead of quietly delegating to installed upstream `haxe`. Upstream Haxe can still build the starter compiler snapshot, and downstream tools (`node`, `dune`, `ocamlopt`) remain normal parts of their target lanes.
 
-“Stage0-forbidden” applies to the compiler-under-test after `hxhx` has been
-built: the workload must fail instead of quietly delegating to the installed
-upstream `haxe`. Stage0 may still be the starter compiler used to build the
-first binary, and downstream tools such as Node, Neko, dune, or clang remain
-normal parts of their target lanes.
+## Known limits
 
-The two selected macro runtime modes pass together in exact-commit run
-`29334023225`. A newer exact-commit run, `29349360051`, also proves the first
-project-defined Haxe macro path: `hxhx` generated a small authenticated plugin,
-then loaded and ran that same macro through both the in-process and external
-host modes without falling back to upstream Haxe. This is one no-argument macro
-proof, not a promise that every existing project macro is supported yet.
+- **Neither product is production-ready yet.** Always verify output against upstream Haxe 4.3.7.
+- **`reflaxe.ocaml` can still emit OCaml that fails to build outside tested paths.** All 239 representation-matrix cells match `haxe --interp`, while wider language/stdlib coverage, compile-time budgets, and packaging remain open under the [1.0 contract](../00-project/REFLAXE_OCAML_1_0_CONTRACT.md). Pass `-D ocaml_no_build` (or `-D ocaml_emit_only`) to write generated OCaml without running Dune.
+- **Macro coverage in `hxhx` remains partial.** The native Gate 1 Lite smoke test exercises initialization, build, and expression macros from the upstream unit suite without emitting JavaScript; see [Expression macros](../02-user-guide/HXHX_EXPRESSION_MACROS.md) for supported calls and current limits.
+- **The `hxhx` typer can still reject valid Haxe programs outside the oracle corpus.** Strict typing is not yet the default on every compile path.
+- **`hxhx --ocaml` is limited to the narrow `OcamlNativeTargetCore` wrapper.** Full cutover to the standalone `reflaxe.ocaml` target core, retirement of the Stage3 OCaml emitter, and two-generation native self-hosting without upstream Haxe (milestone F3) remain open; today `scripts/hxhx/build-hxhx.sh` builds from a committed OCaml snapshot generated by upstream Haxe and `reflaxe.ocaml`.
+- **Non-JS `hxhx` backends and M22 (native target plugin packaging) wait for F2/F3.** C++, HashLink, Neko, and other Full1 targets receive regression fixes only until the upstream JS unit suite passes.
+
+## Recent highlights
+
+- **`reflaxe.ocaml` soundness & compile-cost improvements:** Unified value-conversion and generic container/callback carrier rules cleared all 239 representation-matrix cells against `haxe --interp`, including nullable primitives/enums/functions, `Map`/`IMap` key-value iteration, and module-level `Null<Bool>` boundaries; compile-cost optimizations reduced OCaml lowering overhead significantly.
+- **Real `hxhx` `--macro` plugins and expanded reification:** Replaced hardcoded macro stub tables with compiled project `--macro` plugins and isolated worker execution, added macro reification forms (`macro class`, `$p{}`, `new $tp<T>()`, quoted switch/comprehensions, `macro @meta`), and preserved multi-file source positions for build macros.
+- **Native F2 JS pipeline progress:** Added stage0-free upstream JS unit probing (`scripts/hxhx/probe-upstream-unit-js.sh`), JS switch OR-pattern lowering, JS resources/catch/local-init parity, and demand-loaded nominal declarations for macro serializers.
+
+## Experimental and deferred use cases
+
+| Use case | State | Guide |
+| --- | --- | --- |
+| Run `reflaxe.ocaml` through `hxhx` | Not usable yet (ordinary programs fail) | [`REFLAXE_OCAML_WITH_HXHX.md`](REFLAXE_OCAML_WITH_HXHX.md) |
+| Embed `hxhx` as a subprocess | Experimental | [`EMBEDDING.md`](../02-user-guide/EMBEDDING.md) |
+| Package a Reflaxe target as a native `hxhx` plugin | Experimental (M22 waits for F2 and F3) | [`PROMOTE_REFLAXE_TO_NATIVE.md`](PROMOTE_REFLAXE_TO_NATIVE.md) |
+| Compile to non-JS targets with `hxhx` | Experimental (new features wait for F2) | [`HXHX_BUILTIN_BACKENDS.md`](../02-user-guide/HXHX_BUILTIN_BACKENDS.md) |
+| One native target core for upstream Haxe and `hxhx` | Planned (waits for F2) | [`NORTH_STAR_GOALS.md`](../00-project/NORTH_STAR_GOALS.md) |
 
 ## Recommended starting points by intent
 
 | I want to... | Start here |
 | --- | --- |
-| compile immediately with least risk | `docs/01-getting-started/QUICKSTART_COMPAT.md` |
-| validate non-delegating runtime paths | `docs/01-getting-started/QUICKSTART_NATIVE.md` |
-| compile to OCaml native executable with upstream `haxe` | `docs/01-getting-started/REFLAXE_OCAML_WITH_UPSTREAM_HAXE.md` |
-| test `reflaxe.ocaml` through `hxhx` | `docs/01-getting-started/REFLAXE_OCAML_WITH_HXHX.md` |
-| promote a Reflaxe backend to native plugin artifact | `docs/01-getting-started/PROMOTE_REFLAXE_TO_NATIVE.md` |
+| Compile Haxe to a native OCaml executable with upstream Haxe | [`REFLAXE_OCAML_WITH_UPSTREAM_HAXE.md`](REFLAXE_OCAML_WITH_UPSTREAM_HAXE.md) |
+| Try non-delegating `hxhx` native compilation | [`QUICKSTART_NATIVE.md`](QUICKSTART_NATIVE.md) |
+| Compile immediately with least risk (delegated compat lane) | [`QUICKSTART_COMPAT.md`](QUICKSTART_COMPAT.md) |
+| Test `reflaxe.ocaml` through `hxhx` | [`REFLAXE_OCAML_WITH_HXHX.md`](REFLAXE_OCAML_WITH_HXHX.md) |
+| Promote a Reflaxe backend to a native plugin artifact | [`PROMOTE_REFLAXE_TO_NATIVE.md`](PROMOTE_REFLAXE_TO_NATIVE.md) |
 
 ## High-signal verification commands
 
@@ -56,10 +64,4 @@ npm run test:upstream:replacement-ready:strict
 npm run test:hxhx:promotion-backend-smoke
 ```
 
-For CI gate meaning and marker expectations:
-
-- `docs/00-project/CI_GATES.md`
-
-For current macro support boundaries (compat vs native matrix):
-
-- `docs/02-user-guide/COMPILER_PLUGIN_SYSTEM.md`
+For CI gate meanings, see [`docs/00-project/CI_GATES.md`](../00-project/CI_GATES.md). For macro and plugin architecture, see [`docs/02-user-guide/COMPILER_PLUGIN_SYSTEM.md`](../02-user-guide/COMPILER_PLUGIN_SYSTEM.md).
