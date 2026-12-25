@@ -10,6 +10,9 @@ typedef JsClassInheritanceNode = {
 	/** A host owns extern implementation and prototype links. */
 	final isExtern:Bool;
 
+	/** Interfaces emit `__isInterface__ = true` for `js.Boot.__instanceof` dispatch. */
+	final isInterface:Bool;
+
 	/** Direct host paths emit no declaration and may be shared by several extern types. */
 	final usesHostPath:Bool;
 
@@ -68,6 +71,7 @@ class JsClassInheritancePlan {
 					fullName: fullName,
 					reference: reference,
 					isExtern: facts.getIsExtern(),
+					isInterface: facts.getIsInterface(),
 					usesHostPath: hostReference != null,
 					enumConstructors: switch (facts.getNominalKind()) {
 						case EnumValue: [

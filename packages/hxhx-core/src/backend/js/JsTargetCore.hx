@@ -98,7 +98,7 @@ class JsTargetCore implements ITargetCore {
 					identity: plan.identity,
 					superIdentity: plan.superIdentity,
 					declarationRank: inheritance.declarationRank(classProjection),
-					isInterface: classProjection.requireSemanticFacts().getIsInterface(),
+					isInterface: plan.isInterface,
 					interfaceRefs: inheritance.interfaceReferences(classProjection).filter(ref -> ref != jsRef),
 					runtimeTypes: runtimeTypes,
 					abstractValues: abstractValues,
