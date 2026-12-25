@@ -184,7 +184,7 @@ class JsExprEmitter {
 			case ETryCatchRaw(raw):
 				emitTryCatchRaw(raw, scope);
 			case ERange(startExpr, endExpr):
-				unsupported("ERange", "unlowered interval value");
+				emitRangeValue(startExpr, endExpr, scope);
 			case EArrayComprehension(name, iterable, guardExpr, yieldExpr):
 				emitArrayComprehension(name, iterable, guardExpr, yieldExpr, scope);
 			case ENew(typePath, args):
@@ -304,25 +304,31 @@ class JsExprEmitter {
 	}
 
 	static function sanitizeCatchTypeHints(raw:String):String {
+		if (raw == null || raw.indexOf("catch") < 0)
+			return raw;
 		final out = new StringBuf();
-		var offset = 0;
-		while (offset < raw.length) {
-			final catchIndex = raw.indexOf("catch(", offset);
-			if (catchIndex < 0) {
-				out.add(raw.substr(offset));
-				break;
+		var i = 0;
+		while (i < raw.length) {
+			final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (copied > i) {
+				i = copied;
+				continue;
 			}
-			out.add(raw.substring(offset, catchIndex));
-			final parenOpen = catchIndex + 5;
-			final parenClose = findMatching(raw, parenOpen, "(".code, ")".code);
-			if (parenClose < 0) {
-				out.add(raw.substr(catchIndex));
-				break;
+			if (startsWithRawKeyword(raw, i, "catch")) {
+				final parenOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, i + 5);
+				if (parenOpen < raw.length && raw.charCodeAt(parenOpen) == "(".code) {
+					final parenClose = findMatching(raw, parenOpen, "(".code, ")".code);
+					if (parenClose > parenOpen) {
+						out.add("catch(");
+						out.add(sanitizeCatchName(raw.substring(parenOpen + 1, parenClose)));
+						out.add(")");
+						i = parenClose + 1;
+						continue;
+					}
+				}
 			}
-			out.add("catch(");
-			out.add(sanitizeCatchName(raw.substring(parenOpen + 1, parenClose)));
-			out.add(")");
-			offset = parenClose + 1;
+			out.addChar(raw.charCodeAt(i));
+			i++;
 		}
 		return out.toString();
 	}
@@ -338,21 +344,22 @@ class JsExprEmitter {
 	}
 
 	static function blockToReturningJs(body:String, ?scope:JsEmitScope):String {
-		var trimmed = sanitizeRawHaxeExpressionSyntax(body == null ? "" : StringTools.trim(body), scope);
+		var trimmed = JsExprTryHelper.trimTrailingWhitespaceAndComments(sanitizeRawHaxeExpressionSyntax(body == null ? "" : StringTools.trim(body), scope));
 		while (StringTools.endsWith(trimmed, ";"))
-			trimmed = StringTools.trim(trimmed.substr(0, trimmed.length - 1));
-		trimmed = sanitizeRawHaxeExpressionSyntax(trimmed, scope);
+			trimmed = JsExprTryHelper.trimTrailingWhitespaceAndComments(StringTools.trim(trimmed.substr(0, trimmed.length - 1)));
+		trimmed = JsExprTryHelper.trimTrailingWhitespaceAndComments(sanitizeRawHaxeExpressionSyntax(trimmed, scope));
 		if (trimmed.length == 0)
 			return "return null;";
-		if (StringTools.startsWith(trimmed, "return ") || StringTools.startsWith(trimmed, "throw "))
+		if (JsExprTryHelper.startsWithControlStatement(trimmed, "return") || JsExprTryHelper.startsWithControlStatement(trimmed, "throw"))
 			return trimmed + ";";
 
 		final lastSemi = findLastTopLevelSemicolon(trimmed);
-		final prefix = lastSemi >= 0 ? trimmed.substr(0, lastSemi + 1) : "";
-		final expr = StringTools.trim(lastSemi >= 0 ? trimmed.substr(lastSemi + 1) : trimmed);
+		final tailStart = JsExprTryHelper.skipLeadingWhitespaceAndComments(trimmed, lastSemi >= 0 ? lastSemi + 1 : 0);
+		final prefix = tailStart > 0 ? trimmed.substr(0, tailStart) : "";
+		final expr = StringTools.trim(trimmed.substr(tailStart));
 		if (expr.length == 0)
 			return prefix + " return null;";
-		if (StringTools.startsWith(expr, "return ") || StringTools.startsWith(expr, "throw "))
+		if (JsExprTryHelper.startsWithControlStatement(expr, "return") || JsExprTryHelper.startsWithControlStatement(expr, "throw"))
 			return prefix + " " + expr + ";";
 		if (StringTools.startsWith(expr, "var ") || StringTools.startsWith(expr, "let ") || StringTools.startsWith(expr, "const "))
 			return trimmed + "; return null;";
@@ -377,25 +384,24 @@ class JsExprEmitter {
 		if (!startsWithRawKeyword(raw, 0, "while"))
 			return null;
 
-		final parenOpen = skipWhitespace(raw, 5);
+		final parenOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, 5);
 		if (parenOpen >= raw.length || raw.charCodeAt(parenOpen) != "(".code)
 			return null;
 		final parenClose = findMatching(raw, parenOpen, "(".code, ")".code);
 		if (parenClose < 0)
 			return null;
 
-		final bodyOpen = skipWhitespace(raw, parenClose + 1);
+		final bodyOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, parenClose + 1);
 		if (bodyOpen >= raw.length || raw.charCodeAt(bodyOpen) != "{".code)
 			return null;
 		final bodyClose = findMatching(raw, bodyOpen, "{".code, "}".code);
 		if (bodyClose < 0)
 			return null;
 
-		var trailing = StringTools.trim(raw.substr(bodyClose + 1));
-		while (StringTools.startsWith(trailing, ";"))
-			trailing = StringTools.trim(trailing.substr(1));
+		final trailingStart = JsExprTryHelper.skipLeadingWhitespaceCommentsAndSemis(raw, bodyClose + 1);
+		var trailing = JsExprTryHelper.trimTrailingWhitespaceAndComments(raw.substr(trailingStart));
 		while (StringTools.endsWith(trailing, ";"))
-			trailing = StringTools.trim(trailing.substr(0, trailing.length - 1));
+			trailing = JsExprTryHelper.trimTrailingWhitespaceAndComments(StringTools.trim(trailing.substr(0, trailing.length - 1)));
 
 		final cond = sanitizeRawHaxeExpressionSyntax(raw.substring(parenOpen + 1, parenClose), scope);
 		final body = sanitizeRawHaxeExpressionSyntax(raw.substring(bodyOpen + 1, bodyClose), scope);
@@ -408,38 +414,37 @@ class JsExprEmitter {
 		if (!startsWithRawKeyword(raw, 0, "if"))
 			return null;
 
-		final parenOpen = skipWhitespace(raw, 2);
+		final parenOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, 2);
 		if (parenOpen >= raw.length || raw.charCodeAt(parenOpen) != "(".code)
 			return null;
 		final parenClose = findMatching(raw, parenOpen, "(".code, ")".code);
 		if (parenClose < 0)
 			return null;
 
-		final thenOpen = skipWhitespace(raw, parenClose + 1);
+		final thenOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, parenClose + 1);
 		if (thenOpen >= raw.length || raw.charCodeAt(thenOpen) != "{".code)
 			return null;
 		final thenClose = findMatching(raw, thenOpen, "{".code, "}".code);
 		if (thenClose < 0)
 			return null;
 
-		var cursor = skipWhitespace(raw, thenClose + 1);
+		var cursor = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, thenClose + 1);
 		var elsePart = "";
 		if (startsWithRawKeyword(raw, cursor, "else")) {
-			final elseOpen = skipWhitespace(raw, cursor + 4);
+			final elseOpen = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, cursor + 4);
 			if (elseOpen >= raw.length || raw.charCodeAt(elseOpen) != "{".code)
 				return null;
 			final elseClose = findMatching(raw, elseOpen, "{".code, "}".code);
 			if (elseClose < 0)
 				return null;
 			elsePart = " else { " + sanitizeRawHaxeExpressionSyntax(raw.substring(elseOpen + 1, elseClose), scope) + " }";
-			cursor = skipWhitespace(raw, elseClose + 1);
+			cursor = JsExprTryHelper.skipLeadingWhitespaceAndComments(raw, elseClose + 1);
 		}
 
-		var trailing = StringTools.trim(raw.substr(cursor));
-		while (StringTools.startsWith(trailing, ";"))
-			trailing = StringTools.trim(trailing.substr(1));
+		final trailingStart = JsExprTryHelper.skipLeadingWhitespaceCommentsAndSemis(raw, cursor);
+		var trailing = JsExprTryHelper.trimTrailingWhitespaceAndComments(raw.substr(trailingStart));
 		while (StringTools.endsWith(trailing, ";"))
-			trailing = StringTools.trim(trailing.substr(0, trailing.length - 1));
+			trailing = JsExprTryHelper.trimTrailingWhitespaceAndComments(StringTools.trim(trailing.substr(0, trailing.length - 1)));
 		if (trailing.length == 0)
 			return null;
 
@@ -472,11 +477,12 @@ class JsExprEmitter {
 		final out = new StringBuf();
 		var i = 0;
 		while (i < raw.length) {
-			final code = raw.charCodeAt(i);
-			if (code == "\"".code || code == "'".code) {
-				i = copyQuotedRaw(raw, i, out);
+			final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (copied > i) {
+				i = copied;
 				continue;
 			}
+			final code = raw.charCodeAt(i);
 			if (code == "{".code && isNestedValueBlockOpen(raw, i)) {
 				final close = findMatching(raw, i, "{".code, "}".code);
 				if (close > i) {
@@ -527,7 +533,7 @@ class JsExprEmitter {
 			return -1;
 		final code = source.charCodeAt(i);
 		if (code == "\"".code || code == "'".code)
-			return skipQuotedRaw(source, i);
+			return JsExprTryHelper.skipStringOrComment(source, i);
 		if (!isRawIdentStart(code))
 			return -1;
 		i++;
@@ -543,11 +549,12 @@ class JsExprEmitter {
 		final out = new StringBuf();
 		var i = 0;
 		while (i < raw.length) {
-			final code = raw.charCodeAt(i);
-			if (code == "\"".code || code == "'".code) {
-				i = copyQuotedRaw(raw, i, out);
+			final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (copied > i) {
+				i = copied;
 				continue;
 			}
+			final code = raw.charCodeAt(i);
 
 			if (raw.substr(i, 3) == "new" && (i == 0 || !isRawIdentChar(raw.charCodeAt(i - 1)))) {
 				var ws = i + 3;
@@ -589,6 +596,11 @@ class JsExprEmitter {
 		final out = new StringBuf();
 		var i = 0;
 		while (i < raw.length) {
+			final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (copied > i) {
+				i = copied;
+				continue;
+			}
 			if (raw.substr(i, 2) == "@:") {
 				var j = i + 2;
 				while (j < raw.length && isMetadataPathChar(raw.charCodeAt(j)))
@@ -612,6 +624,11 @@ class JsExprEmitter {
 		final parenStack = new Array<Int>();
 		var i = 0;
 		while (i < raw.length) {
+			final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (copied > i) {
+				i = copied;
+				continue;
+			}
 			final code = raw.charCodeAt(i);
 			switch (code) {
 				case "(".code:
@@ -641,6 +658,11 @@ class JsExprEmitter {
 		final out = new StringBuf();
 		var i = 0;
 		while (i < raw.length) {
+			final outerCopied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+			if (outerCopied > i) {
+				i = outerCopied;
+				continue;
+			}
 			final keywordLength = localVarKeywordLengthAt(raw, i);
 			if (keywordLength <= 0) {
 				out.addChar(raw.charCodeAt(i));
@@ -656,10 +678,13 @@ class JsExprEmitter {
 			var bracketDepth = 0;
 			var declarationDone = false;
 			while (i < raw.length && !declarationDone) {
+				final copied = JsExprTryHelper.copyStringOrComment(raw, i, out);
+				if (copied > i) {
+					i = copied;
+					continue;
+				}
 				final code = raw.charCodeAt(i);
 				switch (code) {
-					case "\"".code | "'".code:
-						i = copyQuotedRaw(raw, i, out);
 					case "(".code:
 						parenDepth++;
 						out.addChar(code);
@@ -730,10 +755,13 @@ class JsExprEmitter {
 		var bracketDepth = 0;
 		var angleDepth = 0;
 		while (i < raw.length) {
+			final skipped = JsExprTryHelper.skipStringOrComment(raw, i);
+			if (skipped > i) {
+				i = skipped;
+				continue;
+			}
 			final code = raw.charCodeAt(i);
 			switch (code) {
-				case "\"".code | "'".code:
-					i = skipQuotedRaw(raw, i);
 				case "(".code:
 					parenDepth++;
 					i++;
@@ -767,41 +795,6 @@ class JsExprEmitter {
 				case _:
 					i++;
 			}
-		}
-		return i;
-	}
-
-	static function copyQuotedRaw(raw:String, offset:Int, out:StringBuf):Int {
-		final quote = raw.charCodeAt(offset);
-		out.addChar(quote);
-		var i = offset + 1;
-		while (i < raw.length) {
-			final code = raw.charCodeAt(i);
-			out.addChar(code);
-			i++;
-			if (code == "\\".code && i < raw.length) {
-				out.addChar(raw.charCodeAt(i));
-				i++;
-				continue;
-			}
-			if (code == quote)
-				break;
-		}
-		return i;
-	}
-
-	static function skipQuotedRaw(raw:String, offset:Int):Int {
-		final quote = raw.charCodeAt(offset);
-		var i = offset + 1;
-		while (i < raw.length) {
-			final code = raw.charCodeAt(i);
-			i++;
-			if (code == "\\".code && i < raw.length) {
-				i++;
-				continue;
-			}
-			if (code == quote)
-				break;
 		}
 		return i;
 	}
@@ -856,7 +849,13 @@ class JsExprEmitter {
 		var parenDepth = 0;
 		var braceDepth = 0;
 		var bracketDepth = 0;
-		for (i in start...end) {
+		var i = start;
+		while (i < end) {
+			final skipped = JsExprTryHelper.skipStringOrComment(source, i);
+			if (skipped > i) {
+				i = skipped < end ? skipped : end;
+				continue;
+			}
 			switch (source.charCodeAt(i)) {
 				case "(".code:
 					parenDepth++;
@@ -878,58 +877,17 @@ class JsExprEmitter {
 						return true;
 				case _:
 			}
+			i++;
 		}
 		return false;
 	}
 
 	static function findMatching(source:String, openIndex:Int, openCode:Int, closeCode:Int):Int {
-		if (source == null || openIndex < 0 || openIndex >= source.length || source.charCodeAt(openIndex) != openCode)
-			return -1;
-		var depth = 1;
-		var i = openIndex + 1;
-		while (i < source.length) {
-			final code = source.charCodeAt(i);
-			if (code == openCode) {
-				depth++;
-			} else if (code == closeCode) {
-				depth--;
-				if (depth == 0)
-					return i;
-			}
-			i++;
-		}
-		return -1;
+		return JsExprTryHelper.findMatching(source, openIndex, openCode, closeCode);
 	}
 
 	static function findLastTopLevelSemicolon(source:String):Int {
-		var parenDepth = 0;
-		var braceDepth = 0;
-		var bracketDepth = 0;
-		var last = -1;
-		for (i in 0...source.length) {
-			switch (source.charCodeAt(i)) {
-				case "(".code:
-					parenDepth++;
-				case ")".code:
-					if (parenDepth > 0)
-						parenDepth--;
-				case "{".code:
-					braceDepth++;
-				case "}".code:
-					if (braceDepth > 0)
-						braceDepth--;
-				case "[".code:
-					bracketDepth++;
-				case "]".code:
-					if (bracketDepth > 0)
-						bracketDepth--;
-				case ";".code:
-					if (parenDepth == 0 && braceDepth == 0 && bracketDepth == 0)
-						last = i;
-				case _:
-			}
-		}
-		return last;
+		return JsExprTryHelper.findLastTopLevelSemicolon(source);
 	}
 
 	static function resolveIdent(name:String, scope:JsEmitScope):String {
@@ -1091,21 +1049,7 @@ class JsExprEmitter {
 	static function emitEnumMatchValue(subject:HxExpr, pattern:HxExpr, scope:JsEmitScope):String {
 		final subjectJs = emit(subject, scope);
 		final patternJs = emit(pattern, scope);
-		return "(function(__hx_v, __hx_p) {"
-			+ "if (__hx_v == null || __hx_p == null) return false;"
-			+ "if ($hx_enum_constructor(__hx_v) == null || $hx_enum_constructor(__hx_v) !== $hx_enum_constructor(__hx_p)) return false;"
-			+ "var __hx_vp = $hx_enum_parameters(__hx_v);"
-			+ "var __hx_pp = $hx_enum_parameters(__hx_p);"
-			+ "if (__hx_vp.length !== __hx_pp.length) return false;"
-			+ "for (var __hx_i = 0; __hx_i < __hx_pp.length; __hx_i++) {"
-			+ "if (JSON.stringify(__hx_vp[__hx_i]) !== JSON.stringify(__hx_pp[__hx_i])) return false;"
-			+ "}"
-			+ "return true;"
-			+ "})("
-			+ subjectJs
-			+ ", "
-			+ patternJs
-			+ ")";
+		return JsEnumEquality.emitMatch(subjectJs, patternJs);
 	}
 
 	/**
@@ -1215,7 +1159,13 @@ class JsExprEmitter {
 				+ iterable
 				+ "; var __body = "
 				+ body
-				+ "; for (var __i = 0; __i < __iter.length; __i++) { __body(__iter[__i]); } return "
+				+ "; if (Array.isArray(__iter)) { for (var __i = 0; __i < __iter.length; __i++) { __body(__iter[__i]); } }"
+				+
+				" else if (__iter != null && typeof __iter.hasNext === \"function\" && typeof __iter.next === \"function\") { while (__iter.hasNext()) { __body(__iter.next()); } }"
+				+
+				" else if (__iter != null && typeof __iter.iterator === \"function\") { var __it = __iter.iterator(); while (__it.hasNext()) { __body(__it.next()); } }"
+				+ " else { for (var __i = 0; __i < __iter.length; __i++) { __body(__iter[__i]); } }"
+				+ " return "
 				+ continuation
 				+ "; })()";
 		}
@@ -1261,7 +1211,7 @@ class JsExprEmitter {
 					final catchFn = emit(catchFnExpr, scope);
 					out.push(head
 						+ " ("
-						+ emitCatchCondition(typeHint, "__hx_err")
+						+ JsExprTryHelper.emitCatchCondition(typeHint, "__hx_err", scope)
 						+ ") { var __hx_catch = "
 						+ catchFn
 						+ "; return __hx_catch(__hx_err); }");
@@ -1273,77 +1223,6 @@ class JsExprEmitter {
 		out.push("}");
 		out.push("})()");
 		return out.join(" ");
-	}
-
-	static function normalizeCatchType(typeHint:String):String {
-		if (typeHint == null)
-			return "";
-		var hint = StringTools.trim(typeHint);
-		if (hint.length == 0)
-			return "";
-		hint = StringTools.replace(hint, " ", "");
-		hint = StringTools.replace(hint, "\t", "");
-		hint = StringTools.replace(hint, "\n", "");
-		hint = StringTools.replace(hint, "\r", "");
-		while (StringTools.startsWith(hint, "Null<") && StringTools.endsWith(hint, ">"))
-			hint = hint.substr(5, hint.length - 6);
-		final genericAt = hint.indexOf("<");
-		if (genericAt >= 0)
-			hint = hint.substr(0, genericAt);
-		return hint;
-	}
-
-	static function simpleTypeName(fullName:String):String {
-		if (fullName == null || fullName.length == 0)
-			return "";
-		final parts = fullName.split(".");
-		return parts[parts.length - 1];
-	}
-
-	static function emitCatchCondition(typeHint:String, errRef:String):String {
-		final normalized = normalizeCatchType(typeHint);
-		if (normalized.length == 0 || normalized == "Dynamic" || normalized == "Any")
-			return "true";
-
-		return switch (normalized) {
-			case "String" | "StdTypes.String":
-				"(typeof " + errRef + " === \"string\" || " + errRef + " instanceof String)";
-			case "Bool" | "StdTypes.Bool":
-				"(typeof " + errRef + " === \"boolean\")";
-			case "Int" | "StdTypes.Int":
-				"(typeof " + errRef + " === \"number\" && ((" + errRef + " | 0) === " + errRef + "))";
-			case "Float" | "StdTypes.Float":
-				"(typeof " + errRef + " === \"number\")";
-			case "Array" | "StdTypes.Array":
-				"Array.isArray(" + errRef + ")";
-			default:
-				final simple = simpleTypeName(normalized);
-				final normalizedQuoted = JsNameMangler.quoteString(normalized);
-				final simpleQuoted = JsNameMangler.quoteString(simple);
-				"("
-				+ errRef
-				+ " != null && typeof "
-				+ errRef
-				+ " === \"object\" && ("
-				+ errRef
-				+ ".__hx_name === "
-				+ normalizedQuoted
-				+ " || "
-				+ errRef
-				+ ".__hx_name === "
-				+ simpleQuoted
-				+ " || ("
-				+ errRef
-				+ ".constructor != null && ("
-				+ errRef
-				+ ".constructor.__hx_name === "
-				+ normalizedQuoted
-				+ " || "
-				+ errRef
-				+ ".constructor.__hx_name === "
-				+ simpleQuoted
-				+ "))))";
-		}
 	}
 
 	static function hasForExprProbeArg(args:Array<HxExpr>):Bool {
@@ -1558,28 +1437,35 @@ class JsExprEmitter {
 		return code >= "A".code && code <= "Z".code;
 	}
 
+	static function unwrapParentheses(expr:HxExpr):HxExpr {
+		var current = expr;
+		while (true) {
+			switch (current) {
+				case EParenthesized(inner, _):
+					current = inner;
+				case _:
+					return current;
+			}
+		}
+	}
+
+	/**
+		Lower a value-position interval (`start...end`) into `new IntIterator(start, end)`
+		when `IntIterator` is bound in the emitted program scope. Unlowered raw intervals
+		without an `IntIterator` declaration still fail fast so no synthetic array or
+		non-`IntIterator` object is fabricated.
+	**/
+	static function emitRangeValue(startExpr:HxExpr, endExpr:HxExpr, scope:JsEmitScope):String {
+		final intIterRef = scope == null ? null : scope.resolveClassRef("IntIterator");
+		if (intIterRef != null)
+			return "new " + intIterRef + "(" + emit(startExpr, scope) + ", " + emit(endExpr, scope) + ")";
+		return unsupported("ERange", "unlowered interval value");
+	}
+
 	static function emitIsTypeTest(left:HxExpr, right:HxExpr, scope:JsEmitScope):String {
 		final value = emit(left, scope);
-		final typeName = typeTestName(right);
-		final test = switch (typeName) {
-			case "Float" | "Int":
-				'typeof __hx_is === "number"';
-			case "Bool":
-				'typeof __hx_is === "boolean"';
-			case "String":
-				'typeof __hx_is === "string" || __hx_is instanceof String';
-			case "Array":
-				"Array.isArray(__hx_is)";
-			case "Dynamic" | "Any":
-				"true";
-			case null:
-				"false";
-			case _:
-				final resolved = scope.resolveClassRef(typeName);
-				final parts = typeName.split(".");
-				final fallback = parts.length == 0 ? typeName : parts[parts.length - 1];
-				"__hx_is instanceof " + (resolved == null ? JsNameMangler.identifier(fallback) : resolved);
-		}
+		final typeName = typeTestName(unwrapParentheses(right));
+		final test = JsExprTryHelper.emitIsTypeTestCondition(typeName, "__hx_is", scope);
 		return "(function(__hx_is){ return " + test + "; })(" + value + ")";
 	}
 
@@ -1842,7 +1728,7 @@ class JsExprEmitter {
 
 	static function emitArrayComprehension(name:String, iterable:HxExpr, guardExpr:Null<HxExpr>, yieldExpr:HxExpr, scope:JsEmitScope):String {
 		final out = new Array<String>();
-		final iterName = "__arr_comp_" + JsNameMangler.identifier(name);
+		final iterName = "__arr_comp_item_" + JsNameMangler.identifier(name);
 		final iterLocals = new haxe.ds.StringMap<String>();
 		iterLocals.set(name, iterName);
 		final iterScope = nestedScope(scope, iterLocals);
@@ -1869,14 +1755,31 @@ class JsExprEmitter {
 				out.push("}");
 			case _:
 				out.push("var __arr_comp_iter = " + emit(iterable, scope) + ";");
-				out.push("for (var __arr_comp_i = 0; __arr_comp_i < __arr_comp_iter.length; __arr_comp_i++) {");
-				out.push("var " + iterName + " = __arr_comp_iter[__arr_comp_i];");
+				out.push("function __arr_comp_step(" + iterName + ") {");
 				pushYield();
+				out.push("}");
+				out.push("if (Array.isArray(__arr_comp_iter)) {");
+				out.push("for (var __arr_comp_i = 0; __arr_comp_i < __arr_comp_iter.length; __arr_comp_i++) {");
+				out.push("__arr_comp_step.call(this, __arr_comp_iter[__arr_comp_i]);");
+				out.push("}");
+				out.push("} else if (__arr_comp_iter != null && typeof __arr_comp_iter.hasNext === \"function\" && typeof __arr_comp_iter.next === \"function\") {");
+				out.push("while (__arr_comp_iter.hasNext()) {");
+				out.push("__arr_comp_step.call(this, __arr_comp_iter.next());");
+				out.push("}");
+				out.push("} else if (__arr_comp_iter != null && typeof __arr_comp_iter.iterator === \"function\") {");
+				out.push("var __arr_comp_it = __arr_comp_iter.iterator();");
+				out.push("while (__arr_comp_it.hasNext()) {");
+				out.push("__arr_comp_step.call(this, __arr_comp_it.next());");
+				out.push("}");
+				out.push("} else {");
+				out.push("for (var __arr_comp_i = 0; __arr_comp_i < __arr_comp_iter.length; __arr_comp_i++) {");
+				out.push("__arr_comp_step.call(this, __arr_comp_iter[__arr_comp_i]);");
+				out.push("}");
 				out.push("}");
 		}
 
 		out.push("return __arr_comp_out;");
-		out.push("})()");
+		out.push("}).call(this)");
 		return out.join(" ");
 	}
 
