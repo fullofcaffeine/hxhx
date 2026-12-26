@@ -575,6 +575,15 @@ if [ "$MODE_FULL" = "1" ]; then
 
   run_probe_case "full:compile-js.hxml" "$full_dir" "$full_js" "$full_dir/stage3_out" "$full_hxml" -js "$full_js"
 else
+  # Reuse one fixed `-cp "$OUT_DIR/harness"` directory across every case so
+  # `Stage3ProjectMacroPlugins.classPathsFor` and `ProjectMacroPluginCache` produce
+  # an identical classpath key across cases (reusing compiled `utest`/`unit` macro
+  # plugins instead of rebuilding them per case), while copying each generated
+  # `ProbeUnitCaseMain.hx` into `$case_dir/src` for per-case debugging provenance.
+  HARNESS_SRC="$OUT_DIR/harness"
+  rm -rf "$HARNESS_SRC"
+  mkdir -p "$HARNESS_SRC"
+
   for case_type in "${CASES[@]}"; do
     safe_slug="$(printf '%s' "$case_type" | LC_ALL=C tr '.' '_')"
     case_dir="$OUT_DIR/cases/$safe_slug"
@@ -584,7 +593,7 @@ else
     rm -rf "$case_dir"
     mkdir -p "$case_src"
 
-    cat >"$case_src/ProbeUnitCaseMain.hx" <<EOF
+    cat >"$HARNESS_SRC/ProbeUnitCaseMain.hx" <<EOF
 class ProbeUnitCaseMain {
 	public static function main() {
 		var runner = new utest.Runner();
@@ -594,10 +603,11 @@ class ProbeUnitCaseMain {
 	}
 }
 EOF
+    cp "$HARNESS_SRC/ProbeUnitCaseMain.hx" "$case_src/ProbeUnitCaseMain.hx"
 
     # `-D showheader` instructs utest.ui.Report to always print the summary header.
     case_compile_args=(
-      -cp "$case_src"
+      -cp "$HARNESS_SRC"
       -cp "$UNIT_DIR/src"
       "$UTEST_HXML"
       --debug
