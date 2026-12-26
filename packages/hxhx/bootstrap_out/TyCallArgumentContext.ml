@@ -4,102 +4,231 @@
 
 let __reflaxe_ocaml__ = ()
 
-let substitutedArguments = fun signatures methodParameters -> let _g = Obj.magic (let __arr_53 = HxArray.create () in __arr_53) in let _g1 = ref 0 in let _g2 = HxArray.length signatures in (
-  ignore (while !_g1 < _g2 do ignore (let index = let __old_54 = !_g1 in let __new_55 = HxInt.add __old_54 1 in (
-    ignore (_g1 := __new_55);
-    __old_54
+let unwrapParenthesized = fun expr -> (try let current = ref (Obj.magic expr) in let rec __while_loop_69 = fun () -> (
+  ignore (match !current with
+    | HxExpr.EParenthesized (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_67 = Obj.magic inner in (
+        current := __assign_67;
+        __assign_67
+      )
+    ))
+    | HxExpr.EPrivateAccess (_p0, _p1) -> ignore (let _g = Obj.magic _p0 in (
+      ignore _p1;
+      let inner = Obj.magic _g in let __assign_68 = Obj.magic inner in (
+        current := __assign_68;
+        __assign_68
+      )
+    ))
+    | _ -> Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!current))));
+  __while_loop_69 ()
+) in __while_loop_69 () with
+  | HxRuntime.Hx_return __ret_70 -> (Obj.obj __ret_70 : HxExpr.hxexpr) : HxExpr.hxexpr)
+
+let substitutedArguments = fun signatures methodParameters -> let _g = Obj.magic (let __arr_98 = HxArray.create () in __arr_98) in let _g1 = ref 0 in let _g2 = HxArray.length signatures in (
+  ignore (while !_g1 < _g2 do ignore (let index = let __old_99 = !_g1 in let __new_100 = HxInt.add __old_99 1 in (
+    ignore (_g1 := __new_100);
+    __old_99
   ) in let bindings = Obj.magic (HxMap.create_string ()) in (
-    ignore (if methodParameters != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in let _g4 = Obj.magic (let __array_read_receiver_56 = methodParameters in let __array_read_index_57 = index in HxArray.get (Obj.magic __array_read_receiver_56) __array_read_index_57) in while !_g3 < HxArray.length _g4 do ignore (let parameter = Obj.magic (let __array_read_receiver_58 = _g4 in let __array_read_index_59 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
-      ignore (let __old_60 = !_g3 in let __new_61 = HxInt.add __old_60 1 in (
-        ignore (_g3 := __new_61);
-        __new_61
+    ignore (if methodParameters != Obj.magic (HxRuntime.hx_null) then ignore (let _g3 = ref 0 in let _g4 = Obj.magic (let __array_read_receiver_101 = methodParameters in let __array_read_index_102 = index in HxArray.get (Obj.magic __array_read_receiver_101) __array_read_index_102) in while !_g3 < HxArray.length _g4 do ignore (let parameter = Obj.magic (let __array_read_receiver_103 = _g4 in let __array_read_index_104 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_103) __array_read_index_104) in (
+      ignore (let __old_105 = !_g3 in let __new_106 = HxInt.add __old_105 1 in (
+        ignore (_g3 := __new_106);
+        __new_106
       ));
       let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let value = Obj.magic (TyType.unknown ()) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic value)
     )) done) else ());
-    let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in let _g3 = Obj.magic (let __arr_62 = HxArray.create () in __arr_62) in let _g4 = ref 0 in let _g5 = Obj.magic (TyFunSig.getArgs (Obj.magic (let __array_read_receiver_63 = signatures in let __array_read_index_64 = index in HxArray.get (Obj.magic __array_read_receiver_63) __array_read_index_64)) ()) in (
-      ignore (while !_g4 < HxArray.length _g5 do ignore (let hx_type = Obj.magic (let __array_read_receiver_65 = _g5 in let __array_read_index_66 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_65) __array_read_index_66) in (
-        ignore (let __old_67 = !_g4 in let __new_68 = HxInt.add __old_67 1 in (
-          ignore (_g4 := __new_68);
-          __new_68
+    let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyType.t HxArray.t) in let _g3 = Obj.magic (let __arr_107 = HxArray.create () in __arr_107) in let _g4 = ref 0 in let _g5 = Obj.magic (TyFunSig.getArgs (Obj.magic (let __array_read_receiver_108 = signatures in let __array_read_index_109 = index in HxArray.get (Obj.magic __array_read_receiver_108) __array_read_index_109)) ()) in (
+      ignore (while !_g4 < HxArray.length _g5 do ignore (let hx_type = Obj.magic (let __array_read_receiver_110 = _g5 in let __array_read_index_111 = !_g4 in HxArray.get (Obj.magic __array_read_receiver_110) __array_read_index_111) in (
+        ignore (let __old_112 = !_g4 in let __new_113 = HxInt.add __old_112 1 in (
+          ignore (_g4 := __new_113);
+          __new_113
         ));
-        let __array_receiver_69 = Obj.magic _g3 in let __array_arg_0_70 = Obj.magic (TyTypeSubstitution.apply (Obj.magic hx_type) (Obj.magic bindings)) in HxArray.push __array_receiver_69 __array_arg_0_70
+        let __array_receiver_114 = Obj.magic _g3 in let __array_arg_0_115 = Obj.magic (TyTypeSubstitution.apply (Obj.magic hx_type) (Obj.magic bindings)) in HxArray.push __array_receiver_114 __array_arg_0_115
       )) done);
-      ignore (let __assign_71 = Obj.magic _g3 in (
-        tempArray := __assign_71;
-        __assign_71
+      ignore (let __assign_116 = Obj.magic _g3 in (
+        tempArray := __assign_116;
+        __assign_116
       ));
-      let __array_receiver_72 = Obj.magic _g in let __array_arg_0_73 = Obj.magic (!tempArray) in HxArray.push __array_receiver_72 __array_arg_0_73
+      let __array_receiver_117 = Obj.magic _g in let __array_arg_0_118 = Obj.magic (!tempArray) in HxArray.push __array_receiver_117 __array_arg_0_118
     )
   )) done);
   _g
 )
 
 let positionalArguments = fun signature arity -> (try let parameters = Obj.magic (TyFunSig.getArgs (Obj.magic signature) ()) in let optional = Obj.magic (TyFunSig.getArgOptional (Obj.magic signature) ()) in (
-  ignore (if (let __array_receiver_74 = Obj.magic (TyFunSig.getArgRest (Obj.magic signature) ()) in let __array_arg_0_75 = Obj.magic (HxRuntime.box_bool true) in HxArray.indexOf_default __array_receiver_74 __array_arg_0_75) >= 0 || HxArray.length parameters < arity then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ());
+  ignore (if (let __array_receiver_119 = Obj.magic (TyFunSig.getArgRest (Obj.magic signature) ()) in let __array_arg_0_120 = Obj.magic (HxRuntime.box_bool true) in HxArray.indexOf_default __array_receiver_119 __array_arg_0_120) >= 0 || HxArray.length parameters < arity then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ());
   ignore (if HxArray.length parameters = arity then Stdlib.raise (HxRuntime.Hx_return (Obj.repr arity)) else ());
   let _g = ref arity in let _g1 = HxArray.length parameters in (
-    ignore (while !_g < _g1 do ignore (let index = let __old_76 = !_g in let __new_77 = HxInt.add __old_76 1 in (
-      ignore (_g := __new_77);
-      __old_76
-    ) in if (let __array_read_receiver_78 = optional in let __array_read_index_79 = index in HxArray.get_bool (Obj.magic __array_read_receiver_78) __array_read_index_79) <> true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ()) done);
+    ignore (while !_g < _g1 do ignore (let index = let __old_121 = !_g in let __new_122 = HxInt.add __old_121 1 in (
+      ignore (_g := __new_122);
+      __old_121
+    ) in if (let __array_read_receiver_123 = optional in let __array_read_index_124 = index in HxArray.get_bool (Obj.magic __array_read_receiver_123) __array_read_index_124) <> true then Stdlib.raise (HxRuntime.Hx_return (Obj.repr 0)) else ()) done);
     let count = ref 0 in (
-      ignore (while !count < arity && (let __array_read_receiver_80 = optional in let __array_read_index_81 = !count in HxArray.get_bool (Obj.magic __array_read_receiver_80) __array_read_index_81) <> true do ignore (let __old_82 = !count in let __new_83 = HxInt.add __old_82 1 in (
-        ignore (count := __new_83);
-        __old_82
+      ignore (while !count < arity && (let __array_read_receiver_125 = optional in let __array_read_index_126 = !count in HxArray.get_bool (Obj.magic __array_read_receiver_125) __array_read_index_126) <> true do ignore (let __old_127 = !count in let __new_128 = HxInt.add __old_127 1 in (
+        ignore (count := __new_128);
+        __old_127
       )) done);
       !count
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_84 -> (Obj.obj __ret_84 : int) : int)
+  | HxRuntime.Hx_return __ret_129 -> (Obj.obj __ret_129 : int) : int)
 
 let sharedPositionalCount = fun signatures arity -> let positional = ref arity in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length signatures do ignore (let signature = Obj.magic (let __array_read_receiver_48 = signatures in let __array_read_index_49 = !_g in HxArray.get (Obj.magic __array_read_receiver_48) __array_read_index_49) in (
-    ignore (let __old_50 = !_g in let __new_51 = HxInt.add __old_50 1 in (
-      ignore (_g := __new_51);
-      __new_51
+  ignore (while !_g < HxArray.length signatures do ignore (let signature = Obj.magic (let __array_read_receiver_93 = signatures in let __array_read_index_94 = !_g in HxArray.get (Obj.magic __array_read_receiver_93) __array_read_index_94) in (
+    ignore (let __old_95 = !_g in let __new_96 = HxInt.add __old_95 1 in (
+      ignore (_g := __new_96);
+      __new_96
     ));
-    let count = positionalArguments (Obj.magic signature) arity in if count < !positional then ignore (let __assign_52 = count in (
-      positional := __assign_52;
-      __assign_52
+    let count = positionalArguments (Obj.magic signature) arity in if count < !positional then ignore (let __assign_97 = count in (
+      positional := __assign_97;
+      __assign_97
     )) else ()
   )) done);
   !positional
 )
 
+let prefixSpecialized = fun signatures arity methodParameters prefixTypes slot declarationIndex argument -> (try (
+  ignore (if HxArray.length signatures = 0 || slot < 0 || slot >= sharedPositionalCount (Obj.magic signatures) arity then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+  ignore (if methodParameters != Obj.magic (HxRuntime.hx_null) && HxArray.length methodParameters <> HxArray.length signatures then HxType.hx_throw_typed_rtti (Obj.repr "call context requires method binders for each signature") ["Dynamic"] else ());
+  let tempBool = ref (false : bool) in (
+    ignore (let _g = Obj.magic (unwrapParenthesized (Obj.magic argument)) in match _g with
+      | HxExpr.ELambda (_p0, _p1, _p2) -> (
+        ignore _p0;
+        ignore _p1;
+        ignore _p2;
+        let __assign_27 = true in (
+          tempBool := __assign_27;
+          __assign_27
+        )
+      )
+      | HxExpr.ESourceFunction (_p0, _p1, _p2, _p3) -> (
+        ignore _p0;
+        ignore _p1;
+        ignore _p2;
+        ignore _p3;
+        let __assign_28 = true in (
+          tempBool := __assign_28;
+          __assign_28
+        )
+      )
+      | _ -> let __assign_26 = false in (
+        tempBool := __assign_26;
+        __assign_26
+      ));
+    let isClosureLiteral = !tempBool in let agreedExpected = ref (Obj.magic (Obj.magic (HxRuntime.hx_null)) : TyType.t) in let _g = ref 0 in let _g1 = HxArray.length signatures in (
+      ignore (while !_g < _g1 do ignore (let candidateIndex = let __old_29 = !_g in let __new_30 = HxInt.add __old_29 1 in (
+        ignore (_g := __new_30);
+        __old_29
+      ) in let signature = Obj.magic (let __array_read_receiver_31 = signatures in let __array_read_index_32 = candidateIndex in HxArray.get (Obj.magic __array_read_receiver_31) __array_read_index_32) in let tempArray = ref (Obj.magic (HxRuntime.hx_null) : TyTypeParameterId.t HxArray.t) in (
+        ignore (if methodParameters == Obj.magic (HxRuntime.hx_null) then let __assign_33 = Obj.magic (let __arr_34 = HxArray.create () in __arr_34) in (
+          tempArray := __assign_33;
+          __assign_33
+        ) else let __assign_35 = Obj.magic (let __array_read_receiver_36 = methodParameters in let __array_read_index_37 = candidateIndex in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37) in (
+          tempArray := __assign_35;
+          __assign_35
+        ));
+        let params = Obj.magic (!tempArray) in let bindings = Obj.magic (HxMap.create_string ()) in (
+          ignore (if HxArray.length params > 0 && slot > 0 then ignore (let inferred = Obj.magic (TyMethodGenericBinding.bindings (Obj.magic signature) (Obj.magic prefixTypes) slot (Obj.magic params) (Obj.magic declarationIndex)) in (
+            ignore (if let __map_eq_left_38 = inferred in let __map_eq_right_39 = Obj.magic (HxRuntime.hx_null) in Obj.repr __map_eq_left_38 == Obj.repr __map_eq_right_39 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+            let _g2 = ref 0 in while !_g2 < HxArray.length params do ignore (let parameter = Obj.magic (let __array_read_receiver_40 = params in let __array_read_index_41 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
+              ignore (let __old_42 = !_g2 in let __new_43 = HxInt.add __old_42 1 in (
+                ignore (_g2 := __new_43);
+                __new_43
+              ));
+              let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let bound = Obj.magic (HxMap.get_string (Obj.magic inferred) (key : string)) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                ignore (if bound == Obj.magic (HxRuntime.hx_null) then let __assign_44 = Obj.magic (TyType.unknown ()) in (
+                  tempTyType := __assign_44;
+                  __assign_44
+                ) else let __assign_45 = Obj.magic bound in (
+                  tempTyType := __assign_45;
+                  __assign_45
+                ));
+                let value = Obj.magic (!tempTyType) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic value)
+              )
+            )) done
+          )) else ignore (let _g2 = ref 0 in while !_g2 < HxArray.length params do ignore (let parameter = Obj.magic (let __array_read_receiver_46 = params in let __array_read_index_47 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_46) __array_read_index_47) in (
+            ignore (let __old_48 = !_g2 in let __new_49 = HxInt.add __old_48 1 in (
+              ignore (_g2 := __new_49);
+              __new_49
+            ));
+            let key = (TyTypeParameterId.getCanonicalKey (Obj.magic parameter) () : string) in let value = Obj.magic (TyType.unknown ()) in HxMap.set_string (Obj.magic bindings) (key : string) (Obj.magic value)
+          )) done));
+          let raw = Obj.magic (TyTypeSubstitution.apply (Obj.magic (let __array_read_receiver_50 = TyFunSig.getArgs (Obj.magic signature) () in let __array_read_index_51 = slot in HxArray.get (Obj.magic __array_read_receiver_50) __array_read_index_51)) (Obj.magic bindings)) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+            ignore (if TyType.isFunction (Obj.magic raw) () && TyType.hasUnknownComponent (Obj.magic (TyType.getFunctionReturn (Obj.magic raw) ())) () then let __assign_52 = Obj.magic (let __call_arg_0_53 = Obj.magic raw in let __call_arg_1_54 = Obj.magic (TyType.getFunctionArguments (Obj.magic raw) ()) in let __call_arg_2_55 = Obj.magic (TyType.unknown ()) in TyType.withFunctionTypes __call_arg_0_53 __call_arg_1_54 __call_arg_2_55) in (
+              tempTyType1 := __assign_52;
+              __assign_52
+            ) else let __assign_56 = Obj.magic raw in (
+              tempTyType1 := __assign_56;
+              __assign_56
+            ));
+            let expected = Obj.magic (!tempTyType1) in let tempBool1 = ref (false : bool) in (
+              ignore (if TyType.isFunction (Obj.magic expected) () then let tempShortCircuit = ref (false : bool) in (
+                ignore (if isClosureLiteral then let __assign_57 = HxArray.length (let __array_receiver_58 = Obj.magic (TyType.getFunctionArguments (Obj.magic expected) ()) in let __array_arg_0_59 = fun hx_type -> not (TyType.hasUnknownComponent (Obj.magic hx_type) ()) in HxArray.filter __array_receiver_58 __array_arg_0_59) > 0 in (
+                  tempShortCircuit := __assign_57;
+                  __assign_57
+                ) else let __assign_60 = false in (
+                  tempShortCircuit := __assign_60;
+                  __assign_60
+                ));
+                let __assign_61 = !tempShortCircuit in (
+                  tempBool1 := __assign_61;
+                  __assign_61
+                )
+              ) else let __assign_62 = TypedCollectionExpectation.context (Obj.magic expected) != Obj.magic (HxRuntime.hx_null) || not (TyType.hasUnknownComponent (Obj.magic expected) ()) && (TyperContext.expectedEnumOwner (Obj.magic declarationIndex) (Obj.magic expected) != Obj.magic (HxRuntime.hx_null) || TyperContext.expectedEnumAbstract (Obj.magic declarationIndex) (Obj.magic expected) != Obj.magic (HxRuntime.hx_null)) in (
+                tempBool1 := __assign_62;
+                __assign_62
+              ));
+              let admissible = !tempBool1 in (
+                ignore (if not (admissible) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+                if !agreedExpected == Obj.magic (HxRuntime.hx_null) then ignore (let __assign_63 = Obj.magic (Obj.magic expected) in (
+                  agreedExpected := __assign_63;
+                  __assign_63
+                )) else ignore (if let __string_eq_left_64 = TyType.getSemanticKey (Obj.magic (!agreedExpected)) () in let __string_eq_right_65 = TyType.getSemanticKey (Obj.magic expected) () in not (HxString.equals __string_eq_left_64 __string_eq_right_65) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ())
+              )
+            )
+          )
+        )
+      )) done);
+      !agreedExpected
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_66 -> (Obj.obj __ret_66 : TyType.t) : TyType.t)
+
 let sharedAnonymous = fun signatures arity methodParameters -> (try (
   ignore (if methodParameters != Obj.magic (HxRuntime.hx_null) && HxArray.length methodParameters <> HxArray.length signatures then HxType.hx_throw_typed_rtti (Obj.repr "call context requires method binders for each signature") ["Dynamic"] else ());
-  let _g = Obj.magic (let __arr_26 = HxArray.create () in __arr_26) in let _g1 = ref 0 in let _g2 = arity in (
+  let _g = Obj.magic (let __arr_71 = HxArray.create () in __arr_71) in let _g1 = ref 0 in let _g2 = arity in (
     ignore (while !_g1 < _g2 do ignore ((
-      ignore (let __old_27 = !_g1 in let __new_28 = HxInt.add __old_27 1 in (
-        ignore (_g1 := __new_28);
-        __old_27
+      ignore (let __old_72 = !_g1 in let __new_73 = HxInt.add __old_72 1 in (
+        ignore (_g1 := __new_73);
+        __old_72
       ));
-      let __array_receiver_29 = Obj.magic _g in let __array_arg_0_30 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_29 __array_arg_0_30
+      let __array_receiver_74 = Obj.magic _g in let __array_arg_0_75 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_74 __array_arg_0_75
     )) done);
     let tempArray = Obj.magic _g in let contexts = Obj.magic tempArray in (
       ignore (if HxArray.length signatures = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr contexts)) else ());
       let positional = sharedPositionalCount (Obj.magic signatures) arity in (
         ignore (if positional = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr contexts)) else ());
         let arguments = Obj.magic (substitutedArguments (Obj.magic signatures) (Obj.magic methodParameters)) in let _g = ref 0 in let _g1 = positional in (
-          ignore (while !_g < _g1 do try ignore (let index = let __old_31 = !_g in let __new_32 = HxInt.add __old_31 1 in (
-            ignore (_g := __new_32);
-            __old_31
-          ) in let expected = Obj.magic (let __array_read_receiver_33 = let __array_read_receiver_35 = arguments in let __array_read_index_36 = 0 in HxArray.get (Obj.magic __array_read_receiver_35) __array_read_index_36 in let __array_read_index_34 = index in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34) in (
+          ignore (while !_g < _g1 do try ignore (let index = let __old_76 = !_g in let __new_77 = HxInt.add __old_76 1 in (
+            ignore (_g := __new_77);
+            __old_76
+          ) in let expected = Obj.magic (let __array_read_receiver_78 = let __array_read_receiver_80 = arguments in let __array_read_index_81 = 0 in HxArray.get (Obj.magic __array_read_receiver_80) __array_read_index_81 in let __array_read_index_79 = index in HxArray.get (Obj.magic __array_read_receiver_78) __array_read_index_79) in (
             ignore (if TyType.hasUnknownComponent (Obj.magic expected) () || not (TyType.isAnonymous (Obj.magic (TyAliasExpansion.revealNonNullable (Obj.magic expected))) ()) then Stdlib.raise (HxRuntime.Hx_continue) else ());
             let key = (TyType.getSemanticKey (Obj.magic expected) () : string) in let same = ref true in let _g2 = ref 1 in let _g3 = HxArray.length arguments in (
-              ignore (try while !_g2 < _g3 do ignore (let candidateIndex = let __old_37 = !_g2 in let __new_38 = HxInt.add __old_37 1 in (
-                ignore (_g2 := __new_38);
-                __old_37
-              ) in if let __string_eq_left_39 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_41 = let __array_read_receiver_43 = arguments in let __array_read_index_44 = candidateIndex in HxArray.get (Obj.magic __array_read_receiver_43) __array_read_index_44 in let __array_read_index_42 = index in HxArray.get (Obj.magic __array_read_receiver_41) __array_read_index_42)) () in let __string_eq_right_40 = key in not (HxString.equals __string_eq_left_39 __string_eq_right_40) then ignore ((
-                ignore (let __assign_45 = false in (
-                  same := __assign_45;
-                  __assign_45
+              ignore (try while !_g2 < _g3 do ignore (let candidateIndex = let __old_82 = !_g2 in let __new_83 = HxInt.add __old_82 1 in (
+                ignore (_g2 := __new_83);
+                __old_82
+              ) in if let __string_eq_left_84 = TyType.getSemanticKey (Obj.magic (let __array_read_receiver_86 = let __array_read_receiver_88 = arguments in let __array_read_index_89 = candidateIndex in HxArray.get (Obj.magic __array_read_receiver_88) __array_read_index_89 in let __array_read_index_87 = index in HxArray.get (Obj.magic __array_read_receiver_86) __array_read_index_87)) () in let __string_eq_right_85 = key in not (HxString.equals __string_eq_left_84 __string_eq_right_85) then ignore ((
+                ignore (let __assign_90 = false in (
+                  same := __assign_90;
+                  __assign_90
                 ));
                 Stdlib.raise (HxRuntime.Hx_break)
               )) else ()) done with
                 | HxRuntime.Hx_break -> ());
-              if !same then ignore (let __assign_46 = Obj.magic expected in HxArray.set (Obj.magic contexts) index __assign_46) else ()
+              if !same then ignore (let __assign_91 = Obj.magic expected in HxArray.set (Obj.magic contexts) index __assign_91) else ()
             )
           )) with
             | HxRuntime.Hx_continue -> () done);
@@ -109,53 +238,53 @@ let sharedAnonymous = fun signatures arity methodParameters -> (try (
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_47 -> (Obj.obj __ret_47 : TyType.t HxArray.t) : TyType.t HxArray.t)
+  | HxRuntime.Hx_return __ret_92 -> (Obj.obj __ret_92 : TyType.t HxArray.t) : TyType.t HxArray.t)
 
-let agreed = fun arguments arity declarationIndex -> (try let _g = Obj.magic (let __arr_98 = HxArray.create () in __arr_98) in let _g1 = ref 0 in let _g2 = arity in (
+let agreed = fun arguments arity declarationIndex -> (try let _g = Obj.magic (let __arr_143 = HxArray.create () in __arr_143) in let _g1 = ref 0 in let _g2 = arity in (
   ignore (while !_g1 < _g2 do ignore ((
-    ignore (let __old_99 = !_g1 in let __new_100 = HxInt.add __old_99 1 in (
-      ignore (_g1 := __new_100);
-      __old_99
+    ignore (let __old_144 = !_g1 in let __new_145 = HxInt.add __old_144 1 in (
+      ignore (_g1 := __new_145);
+      __old_144
     ));
-    let __array_receiver_101 = Obj.magic _g in let __array_arg_0_102 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_101 __array_arg_0_102
+    let __array_receiver_146 = Obj.magic _g in let __array_arg_0_147 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_146 __array_arg_0_147
   )) done);
   let tempArray = Obj.magic _g in let contexts = Obj.magic tempArray in (
     ignore (if HxArray.length arguments = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr contexts)) else ());
     let _g = ref 0 in let _g1 = arity in (
-      ignore (while !_g < _g1 do try ignore (let index = let __old_103 = !_g in let __new_104 = HxInt.add __old_103 1 in (
-        ignore (_g := __new_104);
-        __old_103
-      ) in let first = Obj.magic (let __array_read_receiver_105 = let __array_read_receiver_107 = arguments in let __array_read_index_108 = 0 in HxArray.get (Obj.magic __array_read_receiver_107) __array_read_index_108 in let __array_read_index_106 = index in HxArray.get (Obj.magic __array_read_receiver_105) __array_read_index_106) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-        ignore (if TyType.isFunction (Obj.magic first) () && TyType.hasUnknownComponent (Obj.magic (TyType.getFunctionReturn (Obj.magic first) ())) () then let __assign_109 = Obj.magic (let __call_arg_0_110 = Obj.magic first in let __call_arg_1_111 = Obj.magic (TyType.getFunctionArguments (Obj.magic first) ()) in let __call_arg_2_112 = Obj.magic (TyType.unknown ()) in TyType.withFunctionTypes __call_arg_0_110 __call_arg_1_111 __call_arg_2_112) in (
-          tempTyType := __assign_109;
-          __assign_109
-        ) else let __assign_113 = Obj.magic first in (
-          tempTyType := __assign_113;
-          __assign_113
+      ignore (while !_g < _g1 do try ignore (let index = let __old_148 = !_g in let __new_149 = HxInt.add __old_148 1 in (
+        ignore (_g := __new_149);
+        __old_148
+      ) in let first = Obj.magic (let __array_read_receiver_150 = let __array_read_receiver_152 = arguments in let __array_read_index_153 = 0 in HxArray.get (Obj.magic __array_read_receiver_152) __array_read_index_153 in let __array_read_index_151 = index in HxArray.get (Obj.magic __array_read_receiver_150) __array_read_index_151) in let tempTyType = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+        ignore (if TyType.isFunction (Obj.magic first) () && TyType.hasUnknownComponent (Obj.magic (TyType.getFunctionReturn (Obj.magic first) ())) () then let __assign_154 = Obj.magic (let __call_arg_0_155 = Obj.magic first in let __call_arg_1_156 = Obj.magic (TyType.getFunctionArguments (Obj.magic first) ()) in let __call_arg_2_157 = Obj.magic (TyType.unknown ()) in TyType.withFunctionTypes __call_arg_0_155 __call_arg_1_156 __call_arg_2_157) in (
+          tempTyType := __assign_154;
+          __assign_154
+        ) else let __assign_158 = Obj.magic first in (
+          tempTyType := __assign_158;
+          __assign_158
         ));
         let expected = Obj.magic (!tempTyType) in (
-          ignore (if TyType.isFunction (Obj.magic expected) () then ignore (if HxArray.length (let __array_receiver_114 = Obj.magic (TyType.getFunctionArguments (Obj.magic expected) ()) in let __array_arg_0_115 = fun hx_type -> TyType.hasUnknownComponent (Obj.magic hx_type) () in HxArray.filter __array_receiver_114 __array_arg_0_115) > 0 then Stdlib.raise (HxRuntime.Hx_continue) else ()) else ignore (if TypedCollectionExpectation.context (Obj.magic expected) == Obj.magic (HxRuntime.hx_null) && (TyType.hasUnknownComponent (Obj.magic expected) () || TyperContext.expectedEnumOwner (Obj.magic declarationIndex) (Obj.magic expected) == Obj.magic (HxRuntime.hx_null) && TyperContext.expectedEnumAbstract (Obj.magic declarationIndex) (Obj.magic expected) == Obj.magic (HxRuntime.hx_null)) then Stdlib.raise (HxRuntime.Hx_continue) else ()));
+          ignore (if TyType.isFunction (Obj.magic expected) () then ignore (if HxArray.length (let __array_receiver_159 = Obj.magic (TyType.getFunctionArguments (Obj.magic expected) ()) in let __array_arg_0_160 = fun hx_type -> TyType.hasUnknownComponent (Obj.magic hx_type) () in HxArray.filter __array_receiver_159 __array_arg_0_160) > 0 then Stdlib.raise (HxRuntime.Hx_continue) else ()) else ignore (if TypedCollectionExpectation.context (Obj.magic expected) == Obj.magic (HxRuntime.hx_null) && (TyType.hasUnknownComponent (Obj.magic expected) () || TyperContext.expectedEnumOwner (Obj.magic declarationIndex) (Obj.magic expected) == Obj.magic (HxRuntime.hx_null) && TyperContext.expectedEnumAbstract (Obj.magic declarationIndex) (Obj.magic expected) == Obj.magic (HxRuntime.hx_null)) then Stdlib.raise (HxRuntime.Hx_continue) else ()));
           let agreed__local = ref true in let _g2 = ref 0 in (
-            ignore (while !_g2 < HxArray.length arguments do ignore (let types = Obj.magic (let __array_read_receiver_116 = arguments in let __array_read_index_117 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_116) __array_read_index_117) in (
-              ignore (let __old_118 = !_g2 in let __new_119 = HxInt.add __old_118 1 in (
-                ignore (_g2 := __new_119);
-                __new_119
+            ignore (while !_g2 < HxArray.length arguments do ignore (let types = Obj.magic (let __array_read_receiver_161 = arguments in let __array_read_index_162 = !_g2 in HxArray.get (Obj.magic __array_read_receiver_161) __array_read_index_162) in (
+              ignore (let __old_163 = !_g2 in let __new_164 = HxInt.add __old_163 1 in (
+                ignore (_g2 := __new_164);
+                __new_164
               ));
-              let candidate = Obj.magic (let __array_read_receiver_120 = types in let __array_read_index_121 = index in HxArray.get (Obj.magic __array_read_receiver_120) __array_read_index_121) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
-                ignore (if TyType.isFunction (Obj.magic candidate) () && TyType.hasUnknownComponent (Obj.magic (TyType.getFunctionReturn (Obj.magic candidate) ())) () then let __assign_122 = Obj.magic (let __call_arg_0_123 = Obj.magic candidate in let __call_arg_1_124 = Obj.magic (TyType.getFunctionArguments (Obj.magic candidate) ()) in let __call_arg_2_125 = Obj.magic (TyType.unknown ()) in TyType.withFunctionTypes __call_arg_0_123 __call_arg_1_124 __call_arg_2_125) in (
-                  tempTyType1 := __assign_122;
-                  __assign_122
-                ) else let __assign_126 = Obj.magic candidate in (
-                  tempTyType1 := __assign_126;
-                  __assign_126
+              let candidate = Obj.magic (let __array_read_receiver_165 = types in let __array_read_index_166 = index in HxArray.get (Obj.magic __array_read_receiver_165) __array_read_index_166) in let tempTyType1 = ref (Obj.magic (HxRuntime.hx_null) : TyType.t) in (
+                ignore (if TyType.isFunction (Obj.magic candidate) () && TyType.hasUnknownComponent (Obj.magic (TyType.getFunctionReturn (Obj.magic candidate) ())) () then let __assign_167 = Obj.magic (let __call_arg_0_168 = Obj.magic candidate in let __call_arg_1_169 = Obj.magic (TyType.getFunctionArguments (Obj.magic candidate) ()) in let __call_arg_2_170 = Obj.magic (TyType.unknown ()) in TyType.withFunctionTypes __call_arg_0_168 __call_arg_1_169 __call_arg_2_170) in (
+                  tempTyType1 := __assign_167;
+                  __assign_167
+                ) else let __assign_171 = Obj.magic candidate in (
+                  tempTyType1 := __assign_171;
+                  __assign_171
                 ));
-                let comparable = Obj.magic (!tempTyType1) in if let __string_eq_left_127 = TyType.getSemanticKey (Obj.magic comparable) () in let __string_eq_right_128 = TyType.getSemanticKey (Obj.magic expected) () in not (HxString.equals __string_eq_left_127 __string_eq_right_128) then ignore (let __assign_129 = false in (
-                  agreed__local := __assign_129;
-                  __assign_129
+                let comparable = Obj.magic (!tempTyType1) in if let __string_eq_left_172 = TyType.getSemanticKey (Obj.magic comparable) () in let __string_eq_right_173 = TyType.getSemanticKey (Obj.magic expected) () in not (HxString.equals __string_eq_left_172 __string_eq_right_173) then ignore (let __assign_174 = false in (
+                  agreed__local := __assign_174;
+                  __assign_174
                 )) else ()
               )
             )) done);
-            if !agreed__local then ignore (let __assign_130 = Obj.magic expected in HxArray.set (Obj.magic contexts) index __assign_130) else ()
+            if !agreed__local then ignore (let __assign_175 = Obj.magic expected in HxArray.set (Obj.magic contexts) index __assign_175) else ()
           )
         )
       )) with
@@ -164,7 +293,7 @@ let agreed = fun arguments arity declarationIndex -> (try let _g = Obj.magic (le
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_131 -> (Obj.obj __ret_131 : TyType.t HxArray.t) : TyType.t HxArray.t)
+  | HxRuntime.Hx_return __ret_176 -> (Obj.obj __ret_176 : TyType.t HxArray.t) : TyType.t HxArray.t)
 
 let shared = fun signatures arity methodParameters declarationIndex -> (try (
   ignore (if methodParameters != Obj.magic (HxRuntime.hx_null) && HxArray.length methodParameters <> HxArray.length signatures then HxType.hx_throw_typed_rtti (Obj.repr "call context requires method binders for each signature") ["Dynamic"] else ());
@@ -209,26 +338,26 @@ let shared = fun signatures arity methodParameters declarationIndex -> (try (
   | HxRuntime.Hx_return __ret_25 -> (Obj.obj __ret_25 : TyType.t HxArray.t) : TyType.t HxArray.t)
 
 let functionValue = fun signature arity declarationIndex -> (try let parameters = Obj.magic (TyCallableSignature.getParameters (Obj.magic signature) ()) in let tempShortCircuit = ref (false : bool) in (
-  ignore (if HxArray.length parameters <> arity then let __assign_85 = true in (
-    tempShortCircuit := __assign_85;
-    __assign_85
-  ) else let __assign_86 = HxArray.length (let __array_receiver_87 = Obj.magic parameters in let __array_arg_0_88 = fun parameter -> HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") in HxArray.filter __array_receiver_87 __array_arg_0_88) > 0 in (
-    tempShortCircuit := __assign_86;
-    __assign_86
+  ignore (if HxArray.length parameters <> arity then let __assign_130 = true in (
+    tempShortCircuit := __assign_130;
+    __assign_130
+  ) else let __assign_131 = HxArray.length (let __array_receiver_132 = Obj.magic parameters in let __array_arg_0_133 = fun parameter -> HxRuntime.unbox_bool_or_obj (HxAnon.get parameter "isRest") in HxArray.filter __array_receiver_132 __array_arg_0_133) > 0 in (
+    tempShortCircuit := __assign_131;
+    __assign_131
   ));
-  ignore (if !tempShortCircuit then let _g = Obj.magic (let __arr_89 = HxArray.create () in __arr_89) in let _g1 = ref 0 in let _g2 = arity in (
+  ignore (if !tempShortCircuit then let _g = Obj.magic (let __arr_134 = HxArray.create () in __arr_134) in let _g1 = ref 0 in let _g2 = arity in (
     ignore (while !_g1 < _g2 do ignore ((
-      ignore (let __old_90 = !_g1 in let __new_91 = HxInt.add __old_90 1 in (
-        ignore (_g1 := __new_91);
-        __old_90
+      ignore (let __old_135 = !_g1 in let __new_136 = HxInt.add __old_135 1 in (
+        ignore (_g1 := __new_136);
+        __old_135
       ));
-      let __array_receiver_92 = Obj.magic _g in let __array_arg_0_93 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_92 __array_arg_0_93
+      let __array_receiver_137 = Obj.magic _g in let __array_arg_0_138 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in HxArray.push __array_receiver_137 __array_arg_0_138
     )) done);
     let tempResult = Obj.magic _g in Stdlib.raise (HxRuntime.Hx_return (Obj.repr tempResult))
   ) else ());
-  agreed (Obj.magic (let __arr_94 = HxArray.create () in (
-    ignore (HxArray.push __arr_94 (let __array_receiver_95 = Obj.magic parameters in let __array_arg_0_96 = fun parameter -> Obj.obj (HxAnon.get parameter "type") in HxArray.map __array_receiver_95 __array_arg_0_96));
-    __arr_94
+  agreed (Obj.magic (let __arr_139 = HxArray.create () in (
+    ignore (HxArray.push __arr_139 (let __array_receiver_140 = Obj.magic parameters in let __array_arg_0_141 = fun parameter -> Obj.obj (HxAnon.get parameter "type") in HxArray.map __array_receiver_140 __array_arg_0_141));
+    __arr_139
   ))) arity (Obj.magic declarationIndex)
 ) with
-  | HxRuntime.Hx_return __ret_97 -> (Obj.obj __ret_97 : TyType.t HxArray.t) : TyType.t HxArray.t)
+  | HxRuntime.Hx_return __ret_142 -> (Obj.obj __ret_142 : TyType.t HxArray.t) : TyType.t HxArray.t)

@@ -459,45 +459,45 @@ let lowerClasses = fun classes index2 filePath2 -> let _g = Obj.magic (let __arr
               tempArray2 := __assign_327;
               __assign_327
             ));
-            let __array_receiver_328 = Obj.magic _g2 in let __array_arg_0_329 = Obj.magic (let __call_arg_0_332 = Obj.magic fn in let __call_arg_1_333 = Obj.magic (let __ctor_arg_0_330 = Obj.magic (!tempArray1) in let __ctor_arg_1_331 = (TypedFunctionBody.getSourceFingerprint (Obj.magic (TypedFunction.getBody (Obj.magic fn) ())) () : string) in TypedFunctionBody.create __ctor_arg_0_330 __ctor_arg_1_331) in let __call_arg_2_334 = Obj.magic (!tempArray2) in TypedFunction.withBody __call_arg_0_332 __call_arg_1_333 __call_arg_2_334) in HxArray.push __array_receiver_328 __array_arg_0_329
+            let __array_receiver_328 = Obj.magic _g2 in let __array_arg_0_329 = Obj.magic (let __call_arg_0_332 = Obj.magic fn in let __call_arg_1_333 = Obj.magic (let __ctor_arg_0_330 = Obj.magic (!tempArray1) in let __ctor_arg_1_331 = (TypedFunctionBody.getSourceFingerprint (Obj.magic (TypedFunction.getBody (Obj.magic fn) ())) () : string) in TypedFunctionBody.create __ctor_arg_0_330 __ctor_arg_1_331) in let __call_arg_2_334 = Obj.magic (!tempArray2) in let __call_arg_3_335 = Obj.magic (HxRuntime.hx_null) in TypedFunction.withBody __call_arg_0_332 __call_arg_1_333 __call_arg_2_334 __call_arg_3_335) in HxArray.push __array_receiver_328 __array_arg_0_329
           )
         )
       )) done);
-      ignore (let __assign_335 = Obj.magic _g2 in (
-        tempArray := __assign_335;
-        __assign_335
+      ignore (let __assign_336 = Obj.magic _g2 in (
+        tempArray := __assign_336;
+        __assign_336
       ));
-      let functions = Obj.magic (!tempArray) in let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t HxArray.t) in let _g2 = Obj.magic (let __arr_336 = HxArray.create () in __arr_336) in let _g3 = ref 0 in let _g4 = Obj.magic (TypedClass.getFieldInitializers (Obj.magic typedClass) ()) in (
-        ignore (while !_g3 < HxArray.length _g4 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_337 = _g4 in let __array_read_index_338 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_337) __array_read_index_338) in (
-          ignore (let __old_339 = !_g3 in let __new_340 = HxInt.add __old_339 1 in (
-            ignore (_g3 := __new_340);
-            __new_340
+      let functions = Obj.magic (!tempArray) in let tempArray3 = ref (Obj.magic (HxRuntime.hx_null) : TypedFieldInitializer.t HxArray.t) in let _g2 = Obj.magic (let __arr_337 = HxArray.create () in __arr_337) in let _g3 = ref 0 in let _g4 = Obj.magic (TypedClass.getFieldInitializers (Obj.magic typedClass) ()) in (
+        ignore (while !_g3 < HxArray.length _g4 do ignore (let hx_initializer = Obj.magic (let __array_read_receiver_338 = _g4 in let __array_read_index_339 = !_g3 in HxArray.get (Obj.magic __array_read_receiver_338) __array_read_index_339) in (
+          ignore (let __old_340 = !_g3 in let __new_341 = HxInt.add __old_340 1 in (
+            ignore (_g3 := __new_341);
+            __new_341
           ));
-          let lowering = Obj.magic (let __ctor_arg_0_341 = Obj.magic index2 in let __ctor_arg_1_342 = (filePath2 : string) in let __ctor_arg_2_343 = Obj.magic owner2 in let __ctor_arg_3_344 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_345 = (TyFieldInfo.getCanonicalKey (Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ())) () : string) in create __ctor_arg_0_341 __ctor_arg_1_342 __ctor_arg_2_343 __ctor_arg_3_344 __ctor_arg_4_345) in let __array_receiver_346 = Obj.magic _g2 in let __array_arg_0_347 = Obj.magic (let __ctor_arg_0_352 = Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ()) in let __ctor_arg_1_353 = Obj.magic (let __call_arg_0_348 = Obj.magic lowering in let __call_arg_1_349 = Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()) in let __call_arg_2_350 = Obj.magic (HxRuntime.hx_null) in let __call_arg_3_351 = Obj.magic (HxRuntime.hx_null) in lower __call_arg_0_348 __call_arg_1_349 __call_arg_2_350 __call_arg_3_351) in TypedFieldInitializer.create __ctor_arg_0_352 __ctor_arg_1_353) in HxArray.push __array_receiver_346 __array_arg_0_347
+          let lowering = Obj.magic (let __ctor_arg_0_342 = Obj.magic index2 in let __ctor_arg_1_343 = (filePath2 : string) in let __ctor_arg_2_344 = Obj.magic owner2 in let __ctor_arg_3_345 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_346 = (TyFieldInfo.getCanonicalKey (Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ())) () : string) in create __ctor_arg_0_342 __ctor_arg_1_343 __ctor_arg_2_344 __ctor_arg_3_345 __ctor_arg_4_346) in let __array_receiver_347 = Obj.magic _g2 in let __array_arg_0_348 = Obj.magic (let __ctor_arg_0_353 = Obj.magic (TypedFieldInitializer.getField (Obj.magic hx_initializer) ()) in let __ctor_arg_1_354 = Obj.magic (let __call_arg_0_349 = Obj.magic lowering in let __call_arg_1_350 = Obj.magic (TypedFieldInitializer.getExpression (Obj.magic hx_initializer) ()) in let __call_arg_2_351 = Obj.magic (HxRuntime.hx_null) in let __call_arg_3_352 = Obj.magic (HxRuntime.hx_null) in lower __call_arg_0_349 __call_arg_1_350 __call_arg_2_351 __call_arg_3_352) in TypedFieldInitializer.create __ctor_arg_0_353 __ctor_arg_1_354) in HxArray.push __array_receiver_347 __array_arg_0_348
         )) done);
-        ignore (let __assign_354 = Obj.magic _g2 in (
-          tempArray3 := __assign_354;
-          __assign_354
+        ignore (let __assign_355 = Obj.magic _g2 in (
+          tempArray3 := __assign_355;
+          __assign_355
         ));
-        let initializers = Obj.magic (!tempArray3) in let __array_receiver_355 = Obj.magic _g in let __array_arg_0_356 = Obj.magic (let __call_arg_0_358 = Obj.magic typedClass in let __call_arg_1_359 = let __anon_357 = HxAnon.create () in (
-          ignore (HxAnon.set __anon_357 "functions" (Obj.repr functions));
-          ignore (HxAnon.set __anon_357 "fields" (Obj.repr (TypedClass.getFields (Obj.magic typedClass) ())));
-          ignore (HxAnon.set __anon_357 "initializers" (Obj.repr initializers));
-          __anon_357
-        ) in TypedClass.withMembers __call_arg_0_358 __call_arg_1_359) in HxArray.push __array_receiver_355 __array_arg_0_356
+        let initializers = Obj.magic (!tempArray3) in let __array_receiver_356 = Obj.magic _g in let __array_arg_0_357 = Obj.magic (let __call_arg_0_359 = Obj.magic typedClass in let __call_arg_1_360 = let __anon_358 = HxAnon.create () in (
+          ignore (HxAnon.set __anon_358 "functions" (Obj.repr functions));
+          ignore (HxAnon.set __anon_358 "fields" (Obj.repr (TypedClass.getFields (Obj.magic typedClass) ())));
+          ignore (HxAnon.set __anon_358 "initializers" (Obj.repr initializers));
+          __anon_358
+        ) in TypedClass.withMembers __call_arg_0_359 __call_arg_1_360) in HxArray.push __array_receiver_356 __array_arg_0_357
       )
     ))
   )) done);
   _g
 )
 
-let lowerModules = fun modules index2 -> let _g = Obj.magic (let __arr_360 = HxArray.create () in __arr_360) in let _g1 = ref 0 in (
-  ignore (while !_g1 < HxArray.length modules do ignore (let hx_module = Obj.magic (let __array_read_receiver_361 = modules in let __array_read_index_362 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_361) __array_read_index_362) in (
-    ignore (let __old_363 = !_g1 in let __new_364 = HxInt.add __old_363 1 in (
-      ignore (_g1 := __new_364);
-      __new_364
+let lowerModules = fun modules index2 -> let _g = Obj.magic (let __arr_361 = HxArray.create () in __arr_361) in let _g1 = ref 0 in (
+  ignore (while !_g1 < HxArray.length modules do ignore (let hx_module = Obj.magic (let __array_read_receiver_362 = modules in let __array_read_index_363 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_362) __array_read_index_363) in (
+    ignore (let __old_364 = !_g1 in let __new_365 = HxInt.add __old_364 1 in (
+      ignore (_g1 := __new_365);
+      __new_365
     ));
-    let __array_receiver_365 = Obj.magic _g in let __array_arg_0_366 = Obj.magic (let __call_arg_0_367 = Obj.magic hx_module in let __call_arg_1_368 = Obj.magic (lowerClasses (Obj.magic (TypedModule.getTypedClasses (Obj.magic hx_module) ())) (Obj.magic index2) (ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic hx_module) ())) () : string)) in TypedModule.withTypedClasses __call_arg_0_367 __call_arg_1_368) in HxArray.push __array_receiver_365 __array_arg_0_366
+    let __array_receiver_366 = Obj.magic _g in let __array_arg_0_367 = Obj.magic (let __call_arg_0_368 = Obj.magic hx_module in let __call_arg_1_369 = Obj.magic (lowerClasses (Obj.magic (TypedModule.getTypedClasses (Obj.magic hx_module) ())) (Obj.magic index2) (ParsedModule.getFilePath (Obj.magic (TypedModule.getParsed (Obj.magic hx_module) ())) () : string)) in TypedModule.withTypedClasses __call_arg_0_368 __call_arg_1_369) in HxArray.push __array_receiver_366 __array_arg_0_367
   )) done);
   _g
 )
