@@ -13,6 +13,8 @@
 	including methods that have no later nominal call reference.
 	Class-object references retain their resolved ancestors and interfaces, including
 	class initialization, without making every instance method reachable.
+	Try statements and try expressions also retain nominal catch targets and implicit
+	catch conversion/payload dependencies even when a handler never reads its catch binding.
 	Only declarations owned by this exact typed program can enter the work queue.
 **/
 function discover(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureDiscovery {
@@ -122,6 +124,54 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 			throw "feature class reference has no exact program provider: " + identity.getCanonicalName();
 		retainClass(owner);
 	}
+	function retainCatchDependencies(bindings:Array<TyLocalBinding>, uses:Array<TypedCatchUse>):Void {
+		for (binding in bindings) {
+			if (!binding.getKind().match(CatchVariable))
+				continue;
+			final bindingType = binding.getType();
+			if (bindingType == null)
+				continue;
+			final revealed = TyAliasExpansion.revealNonNullable(bindingType);
+			if (revealed.isDynamic())
+				continue;
+			final identity = revealed.getNominalIdentity();
+			if (identity == null)
+				continue;
+			switch (identity.getCanonicalName()) {
+				case "Dynamic" | "StdTypes.Dynamic" | "Any" | "Int" | "StdTypes.Int" | "Float" | "StdTypes.Float" | "Bool" | "StdTypes.Bool" | "String" |
+					"StdTypes.String" | "Array" | "StdTypes.Array":
+				case _:
+					retainNominal(identity);
+			}
+		}
+		for (use in uses) {
+			final targetOwner = use.target == null ? null : use.target.getDeclarationIdentity();
+			if (targetOwner != null) {
+				switch (use.target.getKind()) {
+					case Nominal(_) | EnumDeclaration(_):
+						retainNominal(targetOwner);
+					case _:
+						if (nominalClasses.exists(targetOwner.getCanonicalName()))
+							retainNominal(targetOwner);
+				}
+			}
+			if (use.conversion != null) {
+				var fn = declarations.get(use.conversion);
+				if (fn == null && use.conversion.getImplementation() != use.conversion) {
+					final provider = nominalClasses.get(use.conversion.getOwner().getCanonicalName());
+					if (provider != null && provider.getSemanticInfo().getDeclarations().indexOf(use.conversion) >= 0) {
+						use.conversion.requireSupportedImplementation();
+						fn = declarations.get(use.conversion.getImplementation());
+					}
+				}
+				if (fn == null)
+					throw "feature catch conversion has no owned function declaration";
+				retainFunction(fn);
+			}
+			if (use.payload != null)
+				retainField(use.payload);
+		}
+	}
 	final structural = new TypedStructuralRetention(nominalClasses, retainFunction, retainField);
 	function expression(node:TypedExpr, selectedCallee:Bool = false, ?returnType:TyType):Void {
 		if (node.getTag() == MacroExpr || node.getTag() == MacroType) {
@@ -129,6 +179,8 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 				retainClass(owner);
 			return;
 		}
+		if (node.getTag() == SourceTry || node.getTag() == ControlTry || node.getTag() == Lambda)
+			retainCatchDependencies(node.getLocalBindings(), node.getCatchUses());
 		final target = node.getRuntimeTypeTarget();
 		final identity = target == null ? null : target.getDeclarationIdentity();
 		if (identity != null)
@@ -205,6 +257,8 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 	}
 	function statement(node:TypedStmt, returnType:Null<TyType>):Void {
 		final values = node.getExpressions();
+		if (node.getTag() == Try)
+			retainCatchDependencies(node.getLocalBindings(), node.getCatchUses());
 		if (node.getTag() == Return && values.length == 1)
 			structural.boundary(returnType, values[0].getType());
 		if (node.getTag() == Var && values.length == 1 && node.getLocalBindings().length == 1)
