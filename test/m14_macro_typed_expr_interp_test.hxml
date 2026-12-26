@@ -1,3 +1,8 @@
 -cp test
 -cp packages/hxhx-core/src
 -main M14MacroTypedExprInterpTest
+--interp
+--next
+-cp test
+-cp packages/hxhx-core/src
+-main M14MacroTypedExprInterpObjectsTest

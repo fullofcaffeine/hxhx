@@ -1,0 +1,182 @@
+package hxhxmacrointerp;
+
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
+import hxhxmacrointerp.MacroTypedExprInterp as VM;
+import hxhxmacrointerp.MacroInterpOps;
+import hxhxmacrointerp.MacroInterpTypes;
+
+/** Static access binds only known host operations. Callback-taking operations
+	receive the invoking evaluator, including its current step and depth limits. */
+function lookup(owner:String, field:String):Value {
+	final key = owner + "." + field;
+	return switch key {
+		case "Math.PI": VFloat(Math.PI);
+		case "Math.NaN": VFloat(Math.NaN);
+		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
+		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
+		default: switch owner {
+				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
+				case "Math": VBuiltin(key, a -> math(field, a));
+				case "StringTools": VNative(key, (vm, a) -> strings(vm, field, a));
+				case "Std" | "Type" | "HxOverrides": VNative(key, (vm, a) -> standard(vm, key, a));
+				default: throw new Unsupported('Unregistered static $key');
+			}
+	}
+}
+
+/** Decimal input is signed, while hexadecimal input can supply all 32 bits.
+	Stop at the first non-digit and reject a sign or prefix without a digit. */
+private function parseInt(vm:VM, s:String):Value {
+	vm.spend(s.length);
+	final text = StringTools.ltrim(s);
+	final negative = text.charAt(0) == "-";
+	var i = negative || text.charAt(0) == "+" ? 1 : 0;
+	final hex = text.substr(i, 2).toLowerCase() == "0x";
+	if (hex)
+		i += 2;
+	final start = i;
+	final limit = hex ? 4294967295.0 : negative ? 2147483648.0 : 2147483647.0;
+	var n = 0.0;
+	while (i < text.length) {
+		final digit = "0123456789abcdef".indexOf(text.charAt(i).toLowerCase());
+		if (digit < 0 || (!hex && digit >= 10))
+			break;
+		n = n * (hex ? 16 : 10) + digit;
+		if (n > limit)
+			return VNull;
+		i++;
+	}
+	return i == start ? VNull : VInt(word(negative ? -n : n));
+}
+
+/** Eval rejects malformed numeric prefixes such as 1e even when the host
+	would accept their leading digits. Validate the prefix before conversion. */
+private function parseFloat(s:String):Float {
+	var i = 0;
+	function take(chars:String):Bool {
+		if (i == s.length || chars.indexOf(s.charAt(i)) < 0)
+			return false;
+		i++;
+		return true;
+	}
+	function digits() {
+		final start = i;
+		while (take("0123456789")) {}
+		return i > start;
+	}
+	take("+-");
+	var valid = digits();
+	if (take("."))
+		valid = digits() || valid;
+	if (take("eE")) {
+		take("+-");
+		valid = digits() && valid;
+	}
+	return !valid || take("eE+-.") ? Math.NaN : Std.parseFloat(s.substring(0, i));
+}
+
+private function word(n:Float):Int {
+	if (!Math.isFinite(n))
+		return n == Math.POSITIVE_INFINITY ? -1 : 0;
+	final truncated = (n < 0 ? Math.fceil(n) : Math.ffloor(n)) % 4294967296.0;
+	if (truncated > 2147483647.0)
+		return Std.int(truncated - 4294967296.0);
+	if (truncated < -2147483648.0)
+		return Std.int(truncated + 4294967296.0);
+	return Std.int(truncated);
+}
+
+private function standard(vm:VM, key:String, a:Array<Value>):Value {
+	final v = a[0];
+	return switch key {
+		case "HxOverrides.substr": MacroInterpAccess.substr(render(v), a[1], a[2]);
+		case "Std.string": VString(render(v, vm));
+		case "Std.int": VInt(word(number(v)));
+		case "Std.parseInt": v == VNull ? VNull : parseInt(vm, render(v));
+		case "Std.parseFloat":
+			final s = render(v);
+			vm.spend(s.length);
+			VFloat(parseFloat(StringTools.ltrim(s)));
+		case "Std.isOfType": VBool(compatible(v, a[1]));
+		case "Std.downcast": compatible(v, a[1]) ? v : VNull;
+		case "Type.enumEq": VBool(enumEq(vm, v, a[1]));
+		case "Type.getClass": classOf(v);
+		case "Type.getSuperClass": switch v {
+				case VClass(name):
+					final cls = vm.program.find(name);
+					if (cls == null)
+						throw new Unsupported('Type.getSuperClass requires a registered class: $name');
+					final base = cls.base;
+					base == null ? VNull : VClass(base.name);
+				default: VNull;
+			}
+		case "Type.getClassName" | "Type.getEnumName": v == VNull ? VNull : VString(typeLabel(v));
+		default: switch [key, v] {
+				case ["Type.enumIndex", VEnum(_, _, index, _)]: VInt(index);
+				case ["Type.enumConstructor", VEnum(_, ctor, _, _)]: VString(ctor);
+				case ["Type.enumParameters", VEnum(_, _, _, args)]:
+					vm.spend(args.length);
+					VArray(args.copy());
+				case ["Type.getEnum", VEnum(name, _, _, _)]: VEnumType(name);
+				default: throw new Unsupported('Unsupported $key');
+			}
+	}
+}
+
+private function enumEq(vm:VM, x:Value, y:Value):Bool {
+	vm.spend(1);
+	return switch [x, y] {
+		case [VEnum(t, _, i, a), VEnum(u, _, j, b)] if (t == u && i == j && a.length == b.length):
+			for (k in 0...a.length)
+				if (!enumEq(vm, a[k], b[k]))
+					return false;
+			true;
+		default: equal(x, y);
+	}
+}
+
+private function strings(vm:VM, name:String, a:Array<Value>):Value {
+	if (name == "hex") {
+		final digits = MacroInterpAccess.optionalInt(a[1]);
+		if (digits != null && digits > 0)
+			vm.spend(digits);
+		return VString(digits == null ? StringTools.hex(integer(a[0])) : StringTools.hex(integer(a[0]), digits));
+	}
+	final s = render(a[0]);
+	return switch name {
+		case "startsWith": VBool(StringTools.startsWith(s, render(a[1])));
+		case "endsWith": VBool(StringTools.endsWith(s, render(a[1])));
+		case "isSpace": VBool(StringTools.isSpace(s, integer(a[1])));
+		case "fastCodeAt":
+			final code = s.charCodeAt(integer(a[1]));
+			code == null ? VNull : VInt(code);
+		default:
+			vm.spend(s.length);
+			switch name {
+				case "contains": VBool(StringTools.contains(s, render(a[1])));
+				case "trim": VString(StringTools.trim(s));
+				case "ltrim": VString(StringTools.ltrim(s));
+				case "rtrim": VString(StringTools.rtrim(s));
+				case "replace": VString(StringTools.replace(s, render(a[1]), render(a[2])));
+				default: throw new Unsupported('Unsupported StringTools.$name');
+			}
+	}
+}
+
+private function math(name:String, a:Array<Value>):Value {
+	final f = number(a[0]);
+	return switch name {
+		case "abs": VFloat(Math.abs(f));
+		case "floor": VInt(word(Math.ffloor(f)));
+		case "ceil": VInt(word(Math.fceil(f)));
+		case "round": VInt(word(Math.fround(f)));
+		case "min": VFloat(Math.min(f, number(a[1])));
+		case "max": VFloat(Math.max(f, number(a[1])));
+		case "sqrt": VFloat(Math.sqrt(f));
+		case "pow": VFloat(Math.pow(f, number(a[1])));
+		case "isNaN": VBool(Math.isNaN(f));
+		case "isFinite": VBool(Math.isFinite(f));
+		default: throw new Unsupported('Unsupported Math.$name');
+	}
+}

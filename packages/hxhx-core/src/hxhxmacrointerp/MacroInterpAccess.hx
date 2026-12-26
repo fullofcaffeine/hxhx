@@ -12,13 +12,19 @@ enum MacroInterpAccess {
 	Field(receiver:Value, name:String);
 }
 
-function read(target:MacroInterpAccess):Value {
+function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 	return switch target {
 		case Local(cell): cell.value;
 		case Index(items, index): items[index] ?? VNull;
+		case Field(VClass(cls), name): vm.program.lookup(cls, name);
+		case Field(receiver = VInstance(cls, fields), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
+		case Field(VSuper(receiver, base), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
+		case Field(VStringBuf(buf), "length"): VInt(buf.length);
+		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_), name):
+			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
 		case Field(VObject(fields), name): fields.get(name) ?? VNull;
 		case Field(VArray(items), "length"): VInt(items.length);
-		case Field(VArray(items), name): arrayMethod(items, name);
+		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
 		case Field(VString(s), "length"): VInt(s.length);
 		case Field(VString(s), name): stringMethod(s, name);
 		case Field(_, name): throw new Unsupported('Cannot read field $name');
@@ -27,23 +33,8 @@ function read(target:MacroInterpAccess):Value {
 
 /** Both missing and typer-padded arguments mean omission. Use the shorter host
 	call in that case because JavaScript can coerce an explicit null to zero. */
-private function optionalInt(v:Null<Value>):Null<Int> {
+function optionalInt(v:Null<Value>):Null<Int> {
 	return v == null || v == VNull ? null : integer(v);
-}
-
-/** Bound methods retain the receiver even when stored in a local before the call. */
-private function arrayMethod(items:Array<Value>, name:String):Value {
-	return switch name {
-		case "push": VBuiltin(name, a -> VInt(items.push(a[0])));
-		case "pop": VBuiltin(name, _ -> items.pop() ?? VNull);
-		case "join": VBuiltin(name, a -> VString(items.map(render).join(render(a[0]))));
-		case "slice": VBuiltin(name, a -> {
-				final start = integer(a[0]);
-				final end = optionalInt(a[1]);
-				return VArray(end == null ? items.slice(start) : items.slice(start, end));
-			});
-		default: throw new Unsupported('Unsupported Array.$name');
-	}
 }
 
 /** The JavaScript typer can lower the bound method to a static helper. */
