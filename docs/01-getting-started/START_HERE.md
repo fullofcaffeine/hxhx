@@ -96,7 +96,8 @@ Read:
 ### 4) I want to promote a Reflaxe compiler/target to native plugin artifacts
 
 Use this when you want a runtime-loaded backend plugin instead of only linked-provider (Haxe type) plugin mode.
-For `reflaxe.elixir`, use the external fetched pilot workflow (no vendoring in this repo).
+The todo pilot uses this built-in JavaScript backend to run a sum. It never
+compiles the todo app or runs `reflaxe.elixir`.
 
 ```bash
 bash scripts/hxhx/plugin-init.sh \

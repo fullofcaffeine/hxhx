@@ -522,9 +522,8 @@ artifacts, and runtime behavior. Build the candidate and `hxhx` once per
 compatible matrix where possible; verify digests before reuse instead of
 silently rebuilding different inputs.
 
-The existing scheduled Reflaxe.Elixir promotion pilot is useful precursor
-evidence, but it does not by itself prove the future shared stock-Haxe/`hxhx`
-plugin ABI. M22.9 owns the retained authentic-compiler workload, M22.12 owns its
+The scheduled todo pilot checks only the built-in `hxhx` JavaScript plugin
+harness. It never runs the Elixir compiler or tests a shared plugin ABI. M22.9 owns the retained authentic-compiler workload, M22.12 owns its
 same-candidate release aggregate, and `haxe_ocaml-850ii.23` owns the trigger and
 cost-routing policy. Ordinary standalone target correctness remains owned by
 stock Haxe, focused tests, the package matrix, and upstream behavior oracles.

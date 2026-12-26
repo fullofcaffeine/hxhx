@@ -1,6 +1,8 @@
 # reflaxe.elixir Native Path Decision
 
-Last reviewed: 2026-04-03
+This April 2026 decision records the original host-adapter proposal.
+The December 2026 evidence correction below limits what its commands prove.
+Native Reflaxe compiler promotion remains unverified.
 
 This note records the architecture decision for `haxe.ocaml-xbnp.1`:
 
@@ -10,57 +12,34 @@ This note records the architecture decision for `haxe.ocaml-xbnp.1`:
 
 ## Decision
 
-Choose the external host-adapter/plugin path.
+The April decision chose the external host-adapter/plugin path for investigation.
 
 Do **not** pursue a `reflaxe.elixir` target-core migration inside this monorepo as the default or near-term path.
 
 In practical terms:
 
-- official native pressure-test path for `reflaxe.elixir` in this repo is the promoted host-adapter/plugin workflow
+- the plugin checks exercise host infrastructure only
 - raw source-host native verification remains diagnostic only
 - a native `reflaxe.elixir` target-core migration is a non-goal for this repo unless the provenance, ownership, and acceptance constraints change materially
 
-## Why this is the correct path
+## Evidence correction, December 2026
 
-### 1. It matches the current proven native surface
+The external checkout serves two different purposes.
 
-The official external `reflaxe.elixir` native proof in this repo is already:
+- `npm run test:hxhx:reflaxe-elixir-todo-pilot` puts todo sources on the
+  classpath and hashes a sample file. It runs a small sum with the built-in
+  JavaScript backend. `HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS` covers only
+  that harness.
+- `bash scripts/ci/run-rpmx-haxe-plugin-proof.sh` builds the `Run` CLI without
+  `-D reflaxe_runtime`. It excludes `ElixirCompiler`.
+  `RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS` requires a successful eval host load.
+  A skipped load fails the command.
 
-- `npm run test:hxhx:reflaxe-elixir-todo-pilot`
+Neither check executes the Elixir compiler. The
+[promotion contract](REFLAXE_PROMOTION_MATRIX_CONTRACT.md) requires a real
+compiler workload before a native compiler claim.
 
-That lane proves:
-
-1. fetch external `reflaxe.elixir` todo-app Haxe sources,
-2. generate promoted plugin artifacts,
-3. load the plugin through Stage3 backend selection,
-4. compile/run a deterministic marker sample.
-
-The testing contract already says this is the official native pressure-test surface:
-
-- `docs/01-getting-started/TESTING.md`
-- `docs/01-getting-started/REFLAXE_ELIXIR_TODO_PROMOTION_PILOT.md`
-
-So the architecture decision should align with the lane that is already proven, documented, and intentionally scoped.
-
-### 2. It matches the promotion matrix contract
-
-The promotion matrix already defines the supported paths as:
-
-1. `haxe + reflaxe.ocaml -> plugin`
-2. `hxhx + reflaxe.ocaml -> built-in target`
-3. `hxhx + reflaxe.ocaml -> plugin`
-
-That matrix does **not** claim:
-
-- a builtin `reflaxe.elixir` target inside `hxhx`
-- a target-core migration requirement for external Reflaxe compilers
-
-For `reflaxe.elixir`, the current contract is therefore:
-
-- prove interoperability through host adapters and promoted plugin artifacts,
-- not by importing or rewriting the backend into this monorepo.
-
-### 3. It preserves the repo's licensing/provenance boundary
+## Why the compiler stays external
 
 `reflaxe.elixir` is intentionally treated as an external fetched input in this repo.
 
@@ -73,7 +52,7 @@ Current repo posture already says:
 That posture fits the promoted host-adapter/plugin path well:
 
 - the external compiler remains external
-- this repo proves host/runtime interoperability
+- this repo tests the loader boundaries
 - we do not blur interoperability with ownership
 
 A target-core migration would pressure us toward one of these less-safe shapes:
@@ -84,21 +63,7 @@ A target-core migration would pressure us toward one of these less-safe shapes:
 
 That is a worse fit for the current repo boundary.
 
-### 4. It avoids solving the wrong problem
-
-The current hard problem is:
-
-- prove that external compiler-shaped workloads can run through the native promotion lanes with explicit, reproducible evidence
-
-The promoted plugin path already addresses that.
-
-A target-core migration would instead create a much larger new problem:
-
-- defining and maintaining a first-class native Elixir backend inside this monorepo
-
-That is not required to satisfy the current promotion contract.
-
-### 5. It matches current backend layering intent without overreaching
+### Backend ownership
 
 The backend-layering work in this repo is real:
 
@@ -112,22 +77,6 @@ It does **not** automatically imply that every external Reflaxe compiler should 
 
 For `reflaxe.elixir`, using that layering as a future option is acceptable.
 Using it as the required current path is not.
-
-## Chosen path
-
-The chosen path is:
-
-- external `reflaxe.elixir` sources remain outside this repo
-- this repo proves native progression through promoted host-adapter/plugin artifacts
-- `hxhx` is the host/runtime surface being validated
-- `reflaxe.elixir` remains an external pressure-test workload, not an in-repo backend ownership target
-
-This means the default progression model is:
-
-1. fetch external source checkout deterministically,
-2. build promoted plugin artifacts through the documented host-adapter tooling,
-3. load those artifacts in `hxhx`,
-4. measure acceptance through explicit proof markers and retained artifacts.
 
 ## Rejected path
 
@@ -153,36 +102,15 @@ These are explicitly out of scope for this decision:
 5. Do not redefine the promotion matrix so that external compiler parity requires target-core ownership here.
 6. Do not blur external workload pressure testing into semantic authority; upstream Haxe remains the semantics authority.
 
-## Gate impact
+## Diagnostic commands
 
-This decision changes what counts as acceptance evidence.
+`npm run test:hxhx:reflaxe-elixir-native-verify` separates the JavaScript
+harness from source-host diagnostics. Even if all commands succeed,
+the summary keeps native compiler status `unverified`.
+See [Testing](../01-getting-started/TESTING.md) for lane selection.
 
-### Release-relevant / official path
-
-These are the commands that matter for the chosen path:
-
-1. external native pilot:
-   - `npm run test:hxhx:reflaxe-elixir-todo-pilot`
-2. upstream-host plugin proof for the general promotion contract:
-   - `bash scripts/ci/run-rpmx-haxe-plugin-proof.sh`
-3. native plugin/system guardrails that keep the promotion substrate healthy:
-   - `npm run test:plugins:strict-matrix`
-   - `npm run -s ci:guards`
-
-### Diagnostic only
-
-This remains valuable, but it is not the official acceptance contract:
-
-1. raw source-host verifier:
-   - `npm run test:hxhx:reflaxe-elixir-native-verify`
-
-That lane is useful for:
-
-- discovering source-host gaps,
-- classifying host-routing failures,
-- and prioritizing future work.
-
-It is **not** the path we should force into green before we can claim the official external native promotion path works.
+Use `npm run test:plugins:strict-matrix` and `npm run -s ci:guards` for
+general plugin and repository checks.
 
 ## Pass/fail rule for future reconsideration
 
@@ -194,33 +122,6 @@ We may revisit target-core migration later, but only if all of the following bec
 4. The maintenance cost of owning an Elixir backend in this repo is explicitly accepted.
 
 If those are not true, this decision stands.
-
-## Runnable validation commands
-
-Official native pressure-test path:
-
-```bash
-npm run test:hxhx:reflaxe-elixir-todo-pilot
-```
-
-General promotion proof from the upstream-host side:
-
-```bash
-bash scripts/ci/run-rpmx-haxe-plugin-proof.sh
-```
-
-Promotion substrate / plugin-system health:
-
-```bash
-npm run test:plugins:strict-matrix
-npm run -s ci:guards
-```
-
-Diagnostic-only raw source-host verifier:
-
-```bash
-npm run test:hxhx:reflaxe-elixir-native-verify
-```
 
 ## Related docs
 

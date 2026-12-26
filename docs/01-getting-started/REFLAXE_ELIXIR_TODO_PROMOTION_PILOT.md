@@ -1,15 +1,17 @@
-# Reflaxe.Elixir Todo-App Promotion Pilot
+# Check the hxhx backend plugin loader with JavaScript
 
-This guide is a reproducible pilot for compiling code from the external `reflaxe.elixir` todo-app example through the `hxhx` native promotion lane.
+The command retains its original todo pilot name. It exercises the built-in
+JavaScript backend (`backend.js.JsBackend`, target `js-native`). It never
+compiles the todo app or runs the `reflaxe.elixir` compiler.
 
-## Goal
+## What runs
 
-Prove an end-to-end path:
-
-1. fetch external todo-app Haxe sources,
-2. generate native backend plugin artifacts (`plugin-init` + `promote-backend-plugin` path),
-3. load that plugin through Stage3 backend selection,
-4. compile and run a deterministic sample.
+1. The script adds the external todo source directory to the classpath.
+   It records a hash of `server/services/MockOAuthIdentity.hx` for identification.
+2. It builds a plugin and manifest for the built-in provider.
+3. With upstream fallback disabled, `hxhx` selects `provider/js-native-wrapper`
+   and compiles the script's own `Main.hx`.
+4. Node runs the generated JavaScript. The program adds 1, 2 and 3.
 
 ## One-command run (clean checkout)
 
@@ -26,25 +28,18 @@ REFLAXE_ELIXIR_REF=<40-character-commit-sha> npm run test:hxhx:reflaxe-elixir-to
 `REFLAXE_ELIXIR_REF` must be a full commit SHA. Branches, tags, and symbolic refs such as `main`
 fail before any checkout is created so CI evidence cannot drift.
 
-Expected terminal markers:
+Look for these lines on a successful run.
 
-- source pin marker:
-  - `REFLAXE_ELIXIR_PINNED:PASS`
-- backend selection marker:
-  - `backend_selected_impl=provider/js-native-wrapper`
-- success markers:
-  - `TODO_PILOT:sum=6`
-  - `pilot_sample_hash=<hash>`
-  - `PILOT_REFLAXE_ELIXIR_TODO:PASS`
-  - `REFLAXE_ELIXIR_PROMOTION_NATIVE:PASS`
-- compile regressions fail by default (`HXHX_PILOT_STRICT=1` default).
+```text
+backend_selected_impl=provider/js-native-wrapper
+TODO_PILOT:sum=6
+compiler_under_test=hxhx_builtin_js_backend_harness_only
+reflaxe_elixir_executed=false
+HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS
+```
 
-## What the pilot proves
-
-- External `reflaxe.elixir` todo-app sources are consumable in a native plugin lane.
-- Pilot verifies a stable todo-app sample module hash (`server/services/MockOAuthIdentity.hx`) from the fetched checkout.
-- Promotion scaffolding/build/load are stable with a deterministic output check.
-- Stage3 backend selection can be driven by promoted plugin manifest input.
+`REFLAXE_ELIXIR_PINNED:PASS` only confirms the fetched revision.
+The source hash and classpath do not establish which modules ran.
 
 ## Evidence artifacts
 
@@ -65,9 +60,13 @@ The artifact bundle contains promotion and load evidence:
 - `compile.stdout.log`
 - `node.stdout.log`
 - `todo_pilot.js`
-- `reflaxe-elixir-promotion-native.summary.json`
+- `hxhx-backend-plugin-harness-smoke.summary.json`
 
-## Legacy report-only blocker mode
+The JSON summary records the same marker, `compiler_under_test` and
+`reflaxe_elixir_executed: false`. The matrix wrapper requires the marker
+and the summary before it emits `RPMX_HXHX_HARNESS_SMOKE:PASS`.
+
+## Report-only blocker mode
 
 If Stage3 emits:
 
@@ -76,7 +75,7 @@ If Stage3 emits:
 the script reports:
 
 - `pilot_blocker=...`
-- `PILOT_REFLAXE_ELIXIR_TODO:BLOCKED`
+- `HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:BLOCKED`
 
 and fails by default (`HXHX_PILOT_STRICT=1`).
 
@@ -86,11 +85,7 @@ To keep report-only behavior for investigation:
 HXHX_PILOT_STRICT=0 npm run test:hxhx:reflaxe-elixir-todo-pilot
 ```
 
-## What the pilot does not prove
-
-- It does not claim full native `elixir` backend support inside `hxhx` yet.
-- It does not replace upstream `haxe` + `reflaxe.elixir` workflows.
-- It does not vendor external sources into this repo.
+A report-only exit without the success marker fails both wrappers.
 
 ## External source integration decision
 
@@ -118,7 +113,8 @@ This pilot is intentionally **non-required** for PR merges.
 - GitHub scheduled/manual lane: `.github/workflows/reflaxe-elixir-pilot.yml`
 - CI uploads the evidence bundle as `reflaxe-elixir-promotion-native-<run-id>` with 14-day retention.
 
-This keeps core CI fast while preserving a repeatable promotion pilot lane for maintainers.
+The workflow and upload still use historical names. Read the harness JSON
+inside the upload to identify what ran.
 
 ## License/provenance boundary
 
@@ -129,4 +125,4 @@ Important licensing posture:
 
 - `reflaxe.elixir` is copyleft-licensed (see that repo's license docs for exact terms/version).
 - This monorepo remains MIT-focused, so `reflaxe.elixir` is integrated as an **external fetched input**, not a bundled tracked source.
-- The pilot validates interoperability/promotion workflow; it does not change distribution licensing for this repository.
+- The pilot checks the JavaScript harness and it does not change distribution licensing for this repository.

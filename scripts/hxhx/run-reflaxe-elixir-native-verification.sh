@@ -8,9 +8,9 @@ SUMMARY_SCRIPT="$ROOT/scripts/ci/reflaxe-elixir-native-verification-summary.js"
 
 RUN_ID="${PYBM_RUN_ID:-$(date -u +%Y%m%d-%H%M%S)}"
 ARTIFACT_DIR="${PYBM_ARTIFACT_DIR:-$ROOT/.artifacts/pybm/reflaxe-elixir-native-verify/$RUN_ID}"
-LANES="${PYBM_LANES:-official-native-path,runtime-smoke,todo-build-tests}"
+LANES="${PYBM_LANES:-backend-plugin-harness,runtime-smoke,todo-build-tests}"
 if [ "$LANES" = "all" ]; then
-  LANES="official-native-path,runtime-smoke,todo-build-tests"
+  LANES="backend-plugin-harness,runtime-smoke,todo-build-tests"
 fi
 
 mkdir -p "$ARTIFACT_DIR"
@@ -49,7 +49,6 @@ resolve_source_repo() {
   fi
   local fetch_output
   fetch_output="$(bash "$FETCH_SCRIPT")"
-  printf '%s\n' "$fetch_output" >&2
   printf '%s\n' "$fetch_output" | awk -F= '/^reflaxe_elixir_dir=/{print $2}' | tail -n1
 }
 
@@ -80,14 +79,17 @@ classify_failure() {
   fi
 }
 
-run_official_native_path() {
-  local lane_dir="$ARTIFACT_DIR/official-native-path"
+run_backend_plugin_harness() {
+  local lane_dir="$ARTIFACT_DIR/backend-plugin-harness"
   mkdir -p "$lane_dir"
   set +e
-  HXHX_PILOT_ARTIFACT_DIR="$lane_dir" bash "$PILOT_SCRIPT" >"$lane_dir/stdout.log" 2>"$lane_dir/stderr.log"
+  REFLAXE_ELIXIR_DIR="$source_repo" HXHX_PILOT_ARTIFACT_DIR="$lane_dir" bash "$PILOT_SCRIPT" >"$lane_dir/stdout.log" 2>"$lane_dir/stderr.log"
   local code="$?"
   set -e
-  cat "$lane_dir/stdout.log"
+  if [ "$code" -eq 0 ] && ! grep -qx 'HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS' "$lane_dir/stdout.log"; then
+    echo "Missing backend plugin harness smoke marker in $lane_dir/stdout.log" >&2
+    code=1
+  fi
   if [ "$code" -ne 0 ]; then
     cat "$lane_dir/stderr.log" >&2
   fi
@@ -98,7 +100,7 @@ run_official_native_path() {
       echo "status=fail"
     fi
     echo "exit_code=$code"
-  } >"$ARTIFACT_DIR/official-native-path.result.env"
+  } >"$ARTIFACT_DIR/backend-plugin-harness.result.env"
   return "$code"
 }
 
@@ -143,6 +145,14 @@ run_source_host_lane() {
   fi
 }
 
+IFS=, read -ra requested_lanes <<< "$LANES"
+for lane in "${requested_lanes[@]}"; do
+  case "$lane" in
+    backend-plugin-harness|runtime-smoke|todo-build-tests) ;;
+    *) echo "Unknown diagnostic lane: $lane" >&2; exit 2 ;;
+  esac
+done
+
 require_executable "$PILOT_SCRIPT"
 require_executable "$SUMMARY_SCRIPT"
 
@@ -153,9 +163,9 @@ echo "reflaxe_elixir_native_verify_source_commit=$source_commit"
 echo "reflaxe_elixir_native_verify_artifact_dir=$ARTIFACT_DIR"
 echo "reflaxe_elixir_native_verify_lanes=$LANES"
 
-official_status=0
-if has_lane "official-native-path"; then
-  run_official_native_path || official_status="$?"
+harness_status=0
+if has_lane "backend-plugin-harness"; then
+  run_backend_plugin_harness || harness_status="$?"
 fi
 
 diagnostic_hxhx_bin=""
@@ -191,6 +201,6 @@ node "$SUMMARY_SCRIPT" \
   --source-repo "$source_repo" \
   --source-commit "$source_commit"
 
-if [ "$official_status" -ne 0 ]; then
-  exit "$official_status"
+if [ "$harness_status" -ne 0 ]; then
+  exit "$harness_status"
 fi

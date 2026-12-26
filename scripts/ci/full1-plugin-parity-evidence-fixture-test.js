@@ -83,8 +83,11 @@ function fixtures() {
         evidenceArtifact,
         builtArtifacts: ['plugin.cma', 'plugin.cmxs'],
         loadStatus: 'pass',
+        loadedArtifact: 'plugin.cmxs',
       },
-      evidence: { upstreamProofResult: 'RPMX_HAXE_PLUGIN:PASS' },
+      scope: 'cli_run_without_reflaxe_runtime',
+      elixir_compiler_included: false,
+      evidence: { upstreamProofResult: 'RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS' },
     },
   }
 }
@@ -147,6 +150,11 @@ assertRejected(run(null, { removeEvidenceId: 'hxhx-to-hxhx' }), 'missing plugin 
 assertRejected(run(values => { values['upstream-host-adapter'].pluginArtifact.evidenceArtifact = '../outside.cmxs' }), 'must stay beside')
 assertRejected(run(values => { values['hxhx-to-hxhx'].sampleCompile.runtimeStdout = 'wrong' }), 'generated program output')
 assertRejected(run(values => { values['upstream-host-adapter'].synthetic = true }), 'authentic, not synthetic')
+assertRejected(run(values => { values['upstream-host-adapter'].pluginArtifact.loadStatus = 'skip_host_abi' }), 'did not load')
+assertRejected(run(values => { delete values['upstream-host-adapter'].pluginArtifact.loadedArtifact }), 'loaded artifact')
+assertRejected(run(values => { delete values['upstream-host-adapter'].scope }), 'scope')
+assertRejected(run(values => { values['upstream-host-adapter'].elixir_compiler_included = true }), 'ElixirCompiler')
+assertRejected(run(values => { values['upstream-host-adapter'].evidence.upstreamProofResult = 'RPMX_HAXE_PLUGIN:PASS' }), 'CLI plugin')
 assertRejected(run(null, { matrixResult: 'failure' }), 'matrix result is failure')
 
 console.log('FULL1_PLUGIN_PARITY_EVIDENCE_FIXTURES:PASS')

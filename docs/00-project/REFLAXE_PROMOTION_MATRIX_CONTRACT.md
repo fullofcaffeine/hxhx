@@ -1,6 +1,8 @@
 # Reflaxe Promotion Matrix Contract
 
-Last audited: 2026-07-18
+Native Reflaxe compiler promotion remains unverified. The current checks cover
+plugin loading, a JavaScript sample and a command-line executable build.
+The product paths below describe requirements for future acceptance.
 
 This page is the canonical contract for building Reflaxe compilers to native OCaml through `reflaxe.ocaml`.
 
@@ -131,28 +133,27 @@ Rules:
 
 ## Required evidence
 
-Required per-path markers:
+The current checks have narrower success criteria.
 
-- `RPMX_HAXE_PLUGIN:PASS`
-- `RPMX_HXHX_BUILTIN:PASS`
-- `RPMX_HXHX_PLUGIN:PASS`
+- `RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS` requires an actual upstream eval load of
+  the `Run` plugin. The summary must record `scope: "cli_run_without_reflaxe_runtime"`
+  and `elixir_compiler_included: false`. If neither artifact loads, even
+  `skip_host_abi` fails the command.
+- `RPMX_HXHX_HARNESS_SMOKE:PASS` requires `HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS`.
+  The harness records `compiler_under_test: "hxhx_builtin_js_backend_harness_only"`
+  and `reflaxe_elixir_executed: false`. It compiles a sum with the built-in
+  JavaScript backend and runs it in Node.
+- `RPMX_HXHX_BUILTIN:PASS` covers a native build of the `Run` entry point.
 
-Required aggregate marker:
+`RPMX_SMOKE_MATRIX:PASS` combines these three checks for one checkout.
+None of them establishes that the native Elixir compiler ran.
+See the [historical measurements](REFLAXE_PROMOTION_MATRIX_TRADEOFFS.md)
+for the skipped load that invalidated the earlier comparison.
 
-- `RO_PROMOTION_MATRIX:PASS`
-
-These existing markers describe the current promotion matrix. They do not
-authorize the future shared-ABI claim. M22 additionally requires
-`M22_REFLAXE_NATIVE_COMPILER_SDK:PASS`, whose aggregate opens both host proofs,
-compares plugin payload and any loader-shell digests, and rejects unjustified
-packaging divergence.
-
-The aggregate marker is valid only when:
-
-1. the matrix contract is explicit,
-2. all supported path proofs are green for the chosen workload family,
-3. the performance/operational comparison exists,
-4. the recommendation doc exists.
+A promotion claim still requires all paths to execute a real compiler workload,
+a performance and operational comparison, and a recommendation based on it.
+The separate M22 proposal requires `M22_REFLAXE_NATIVE_COMPILER_SDK:PASS`
+to compare both host proofs, payloads and loader shells.
 
 ## Required comparison dimensions
 

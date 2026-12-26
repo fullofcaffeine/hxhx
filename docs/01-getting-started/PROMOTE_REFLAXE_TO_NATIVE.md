@@ -218,7 +218,8 @@ Plugin runtime loading smoke:
 npm run test:hxhx:native-plugin-runtime-smoke
 ```
 
-Reflaxe.elixir external pilot (external fetched workflow):
+Check the built-in JS backend with a small sum. This uses an external
+todo checkout on the classpath and never runs `reflaxe.elixir`.
 
 ```bash
 npm run test:hxhx:reflaxe-elixir-todo-pilot

@@ -108,8 +108,12 @@ function fail(message) {
 const rpmxSummaryPath = process.env.RPMX_SUMMARY
 const rpmxSummary = JSON.parse(fs.readFileSync(rpmxSummaryPath, 'utf8'))
 
-if (rpmxSummary.result !== 'RPMX_HAXE_PLUGIN:PASS') {
-  fail(`unexpected rpmx result: ${rpmxSummary.result}`)
+if (rpmxSummary.scope !== 'cli_run_without_reflaxe_runtime' || rpmxSummary.elixir_compiler_included !== false) {
+  fail('expected the Run CLI without ElixirCompiler')
+}
+
+if (rpmxSummary.result !== 'RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS') {
+  fail('expected a successful CLI plugin load smoke')
 }
 
 if (!rpmxSummary.host?.compilerPath || !rpmxSummary.host?.compilerVersion) {
@@ -120,8 +124,9 @@ if (rpmxSummary.proof?.loadStatus !== 'pass') {
   fail(`expected eval host adapter to load an artifact, got loadStatus=${rpmxSummary.proof?.loadStatus}`)
 }
 
-if (!rpmxSummary.proof?.loadArtifact) {
-  fail('rpmx summary is missing the loaded artifact path')
+if (!rpmxSummary.proof.loadArtifact || !Array.isArray(rpmxSummary.proof.builtArtifacts)
+    || !rpmxSummary.proof.builtArtifacts.includes(rpmxSummary.proof.loadArtifact)) {
+  fail('rpmx loaded artifact must be one of the built plugins')
 }
 
 const loadedArtifact = rpmxSummary.proof.loadArtifact
@@ -143,7 +148,9 @@ const summary = {
     attempt: process.env.WORKFLOW_RUN_ATTEMPT,
   },
   runId: process.env.RUN_ID,
-  proof: 'reflaxe.ocaml upstream Haxe artifact loaded through explicit upstream Haxe eval host adaptation',
+  proof: 'Upstream Haxe eval loaded the Run CLI plugin built without reflaxe_runtime.',
+  scope: rpmxSummary.scope,
+  elixir_compiler_included: rpmxSummary.elixir_compiler_included,
   repoRoot: process.env.ROOT,
   artifactCompiler: {
     kind: 'upstream-haxe',
@@ -202,6 +209,7 @@ load_artifact="$(node -e 'const fs=require("fs"); const s=JSON.parse(fs.readFile
 echo "full1_plugin_upstream_host_adapter_summary=$summary_json"
 echo "full1_plugin_upstream_host_adapter_artifact_compiler=$host_path"
 echo "full1_plugin_upstream_host_adapter_artifact_compiler_version=$host_version"
+echo "full1_plugin_upstream_host_adapter_scope=cli_run_without_reflaxe_runtime"
 echo "full1_plugin_upstream_host_adapter_load_api=eval.vm.Context.loadPlugin"
 echo "full1_plugin_upstream_host_adapter_loaded_artifact=$load_artifact"
 echo "REFLAXE_OCAML_PLUGIN_UPSTREAM_HOST_ADAPTER:PASS"

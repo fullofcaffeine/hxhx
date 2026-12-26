@@ -1120,45 +1120,17 @@ Notes:
     - macro-library smoke (`reflaxe.ocaml` build fixture + Stage3 `--library` activation from `haxe_libraries/*.hxml`)
     - eval.vm plugin API smoke (`eval.vm.Context.loadPlugin`)
     - Stage3 plugin fixture (`hxhxmacros.PluginFixtureMacros.init()`) with hook/classpath/module emission checks.
-  - external official plugin-hosted proof lane (manual/non-required):
-    - `npm run test:hxhx:reflaxe-elixir-todo-pilot`
-    - fetches external todo-app Haxe sources, promotes a native plugin artifact, and compiles/runs a deterministic marker sample through Stage3 backend selection.
-    - this is the current official native `hxhx` surface for external `reflaxe-elixir` pressure testing.
-    - local runs clean temporary build output by default; set `HXHX_PILOT_ARTIFACT_DIR=.artifacts/xbnp/reflaxe-elixir-todo-pilot/manual` to retain the small evidence bundle
-    - the scheduled/manual GitHub lane uploads `reflaxe-elixir-promotion-native-<run-id>` with `reflaxe-elixir-promotion-native.summary.json`, promotion checksums, compile log, and node output
-    - detailed guide: `docs/01-getting-started/REFLAXE_ELIXIR_TODO_PROMOTION_PILOT.md`
-  - external repo-harness verifier (manual/non-required):
-    - `npm run test:hxhx:reflaxe-elixir-native-verify`
-    - runs upstream-vs-native verification against the real `vendor/reflaxe-elixir` harness entrypoints and writes retained evidence under `.artifacts/pybm/reflaxe-elixir-native-verify/<run-id>/`
-    - this runner is currently a diagnostic baseline for raw source-based `hxhx-as-haxe` workflows, not the official native promotion contract
-    - the official native contract for external `reflaxe-elixir` pressure tests is the promoted host-adapter/plugin path documented in `docs/01-getting-started/REFLAXE_ELIXIR_TODO_PROMOTION_PILOT.md`
-    - summary JSON now separates those lanes explicitly:
-      - `proof.officialNativePath`
-      - `proof.diagnosticSourceHostBaseline`
-    - supports lane narrowing with `PYBM_LANES=<csv>`; useful first lanes are:
-      - `ci-guards`
-      - `runtime-smoke`
-      - `todo-build-tests`
-      - `todo-mix-test`
-      - `qa-sentinel`
-    - current verifier artifacts include:
-      - `ci-guards`: `.artifacts/pybm/reflaxe-elixir-native-verify/20260320-015843/reflaxe-elixir-native-verify.summary.json`
-      - `npm-test`: `.artifacts/pybm/reflaxe-elixir-native-verify/20260319-172613/reflaxe-elixir-native-verify.summary.json`
-      - `qa-sentinel`: `.artifacts/pybm/reflaxe-elixir-native-verify/20260318-220339/reflaxe-elixir-native-verify.summary.json`
-      - `todo-mix-test`: `.artifacts/pybm/reflaxe-elixir-native-verify/20260320-015723/reflaxe-elixir-native-verify.summary.json`
-      - `todo-build-tests`: `.artifacts/pybm/reflaxe-elixir-native-verify/20260318-220548/reflaxe-elixir-native-verify.summary.json`
-    - current official native promoted path result:
-      - `proof.officialNativePath.status = pass`
-      - the promoted host-adapter/plugin path compiles, selects `provider/js-native-wrapper`, and the todo pilot runtime passes
-    - current diagnostic source-host split:
-      - `ci-guards`: upstream and native both pass
-      - `npm-test`: upstream now passes after verifier Mix preflight; native source-host baseline classifies as `native_source_target_unimplemented`
-      - `todo-mix-test`: upstream now passes after verifier Mix preflight; native source-host baseline classifies as `no_target_selected`
-      - `todo-build-tests`: upstream passes; native source-host baseline classifies as `no_target_selected`
-      - `qa-sentinel`: upstream passes; native source-host baseline classifies as `no_target_selected`
-      - this means the official promoted native path is green, while the remaining raw source-host gaps are either:
-        - the already-tracked source-host adapter gap for ordinary source-based Reflaxe Elixir HXML workflows, or
-        - narrower host-routing failures such as `no_target_selected`
+  - JavaScript backend plugin harness (manual and scheduled)
+    - `npm run test:hxhx:reflaxe-elixir-todo-pilot` runs a sum with the built-in JavaScript provider.
+    - The script uses the todo checkout for the classpath and a file hash. It never runs the Elixir compiler.
+    - `HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS` requires `provider/js-native-wrapper` and `TODO_PILOT:sum=6`.
+    - Set `HXHX_PILOT_ARTIFACT_DIR` to keep `hxhx-backend-plugin-harness-smoke.summary.json`, checksums and logs.
+    - See the [harness guide](REFLAXE_ELIXIR_TODO_PROMOTION_PILOT.md) for the historical workflow and upload names.
+  - External source diagnostics (manual)
+    - `npm run test:hxhx:reflaxe-elixir-native-verify` writes `.artifacts/pybm/reflaxe-elixir-native-verify/<run-id>/reflaxe-elixir-native-verify.summary.json`.
+    - Use `PYBM_LANES` to select any comma-separated subset of `backend-plugin-harness`, `runtime-smoke` and `todo-build-tests`.
+    - `proof.backendPluginHarness` reports the JavaScript sample. `proof.diagnosticSourceHostBaseline` reports the external HXML commands with upstream fallback disabled.
+    - A failed check exits nonzero. Even when all requested checks succeed, native compiler status stays `unverified` with no aggregate pass marker.
   - `Stage0 Source Smoke` workflow (`.github/workflows/stage0-source-smoke.yml`) separately validates
     stage0 source-build behavior (`HXHX_FORCE_STAGE0=1`) on a nightly/manual lane
     (tuned with `HXHX_STAGE0_OCAML_BUILD=byte`, `HXHX_STAGE0_DISABLE_PREPASSES=1`, and `HXHX_STAGE0_NO_INLINE=1`; the lane enforces `>=8GB` swapfile capacity on ubuntu runners to reduce OOM kills).

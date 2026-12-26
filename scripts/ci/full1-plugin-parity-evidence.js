@@ -161,7 +161,12 @@ function validateUpstreamHostAdapter(summary) {
   requireValue(summary.pluginArtifact?.loadStatus === 'pass', 'upstream host adapter did not load the plugin')
   requireValue(Array.isArray(summary.pluginArtifact?.builtArtifacts) && summary.pluginArtifact.builtArtifacts.length === 2,
     'host-adapter proof did not record both plugin artifacts')
-  requireValue(summary.evidence?.upstreamProofResult === 'RPMX_HAXE_PLUGIN:PASS', 'upstream workload proof did not pass')
+  const loaded = summary.pluginArtifact.loadedArtifact
+  requireValue(typeof loaded === 'string' && loaded.length > 0 && summary.pluginArtifact.builtArtifacts.includes(loaded),
+    'loaded artifact must be one of the built plugins')
+  requireValue(summary.scope === 'cli_run_without_reflaxe_runtime', 'expected Run CLI scope without reflaxe_runtime')
+  requireValue(summary.elixir_compiler_included === false, 'Run CLI must exclude ElixirCompiler')
+  requireValue(summary.evidence?.upstreamProofResult === 'RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS', 'CLI plugin load smoke did not pass')
 }
 
 function artifactName(spec, context) {
@@ -202,6 +207,10 @@ function evaluate(context) {
         summary_schema: summary.schema,
         plugin_artifact_sha256: pluginDigest,
         marker: spec.marker,
+        ...(spec.id === 'upstream-host-adapter' && {
+          scope: summary.scope,
+          elixir_compiler_included: summary.elixir_compiler_included,
+        }),
         verified: true,
       })
     } catch (error) {
