@@ -213,7 +213,8 @@ class TypedPropertyLowering {
 			if (tag == Assign)
 				return access(target, true, lower(children[1], uncheckedChildren, privateAccess), uncheckedPlace, privatePlace);
 			if (tag == CompoundAssign) {
-				final op = HxBinaryOperatorTools.baseOperator(expression.getTexts()[0]);
+				final rawOp = expression.getTexts()[0];
+				final op = rawOp == "??=" ? "??" : HxBinaryOperatorTools.baseOperator(rawOp);
 				if (op == null)
 					throw error(expression, "Property compound update requires its binary operator");
 				return update(expression, target, lower(children[1], uncheckedChildren, privateAccess), op, false, uncheckedPlace, privatePlace);

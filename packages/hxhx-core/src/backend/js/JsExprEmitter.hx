@@ -1501,7 +1501,7 @@ class JsExprEmitter {
 		if (op == "??") {
 			final l = emit(left, scope);
 			final r = emit(right, scope);
-			return "(function(__hx_coalesce){ return (__hx_coalesce != null) ? __hx_coalesce : " + r + "; })(" + l + ")";
+			return "(function(__hx_coalesce){ return (__hx_coalesce != null) ? __hx_coalesce : " + r + "; }).call(this, " + l + ")";
 		}
 		if ((op == "==" || op == "!=") && (isNullLiteral(left) || isNullLiteral(right))) {
 			final nullAwareOp = op == "==" ? "==" : "!=";
