@@ -2,3 +2,9 @@
 
 -main M8DuneErgonomicsIntegrationTest
 --interp
+--next
+-cp test
+-cp packages/reflaxe.ocaml/src
+-D reflaxe_runtime
+-main OcamlBuildRunnerTest
+--interp
