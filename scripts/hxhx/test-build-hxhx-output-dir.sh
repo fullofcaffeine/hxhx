@@ -201,14 +201,25 @@ cat >"$STUB_BIN/dune" <<'EOF'
 #!/usr/bin/env bash
 set -euo pipefail
 if [ "${1:-}" = "--version" ]; then echo "3.21.0"; exit 0; fi
-target="${2:?missing target}"
+if [ -n "${STUB_DUNE_TRACE:-}" ]; then
+  printf '%s\n' "$*" >>"$STUB_DUNE_TRACE"
+fi
+target="${!#}"
 mkdir -p _build/default
+rm -f "_build/default/${target#./}"
 printf 'stub\n' >"_build/default/${target#./}"
 EOF
 chmod +x "$STUB_BIN/ocamlc" "$STUB_BIN/dune"
 
-first_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_PREFER_NATIVE=1 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+DUNE_TRACE="$TEST_TMP/stub-dune.trace"
+: >"$DUNE_TRACE"
+first_bin="$(PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_DUNE_JOBS=2 DUNE_JOBS=9 HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_PREFER_NATIVE=1 HXHX_BOOTSTRAP_HEARTBEAT=0 HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
 [ "$first_bin" = "$BOOT_WORK/_build/default/out.exe" ]
+grep -Fxq 'build -j 2 ./out.exe' "$DUNE_TRACE" || {
+  echo "HXHX_DUNE_JOBS=2 did not take precedence over DUNE_JOBS=9 and pass -j 2 to bootstrap dune build" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
 touch -t 202401010101 "$BOOT_WORK/Keep.ml" "$BOOT_WORK/Part.ml"
 keep_mtime="$(mtime_of "$BOOT_WORK/Keep.ml")"
 part_mtime="$(mtime_of "$BOOT_WORK/Part.ml")"
@@ -217,8 +228,14 @@ chmod 444 "$BOOT_WORK/Ro.ml"
 printf 'let ro = 2\n' >"$FAKE_BOOT/Ro.ml"
 rm -f "$FAKE_BOOT/Stale.ml"
 
-second_bin="$(PATH="$STUB_BIN:$PATH" HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT/" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK/" HXHX_BOOTSTRAP_PREFER_NATIVE=0 HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
+: >"$DUNE_TRACE"
+second_bin="$(PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_DUNE_JOBS=auto DUNE_JOBS=3 HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT/" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK/" HXHX_BOOTSTRAP_PREFER_NATIVE=0 HXHX_BOOTSTRAP_HEARTBEAT=0 HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
 [ "$second_bin" = "$BOOT_WORK/_build/default/out.bc" ] || { echo "Mode switch returned stale binary: $second_bin" >&2; exit 1; }
+grep -Fxq 'build -j 3 ./out.bc' "$DUNE_TRACE" || {
+  echo "Inherited DUNE_JOBS=3 did not pass -j 3 to bootstrap dune build" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
 [ -f "$BOOT_WORK/_build/boot-sentinel" ] || { echo "Bootstrap incremental rebuild wiped _build/" >&2; exit 1; }
 [ "$(mtime_of "$BOOT_WORK/Keep.ml")" = "$keep_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged Keep.ml mtime" >&2; exit 1; }
 [ "$(mtime_of "$BOOT_WORK/Part.ml")" = "$part_mtime" ] || { echo "Bootstrap incremental rebuild clobbered unchanged hydrated Part.ml mtime" >&2; exit 1; }
@@ -226,13 +243,82 @@ grep -Fq 'let ro = 2' "$BOOT_WORK/Ro.ml" || { echo "Bootstrap incremental rebuil
 [ ! -e "$BOOT_WORK/Stale.ml" ] || { echo "Bootstrap incremental rebuild left deleted Stale.ml behind" >&2; exit 1; }
 [ ! -e "$BOOT_WORK/_build/default/out.exe" ] || { echo "Bytecode rebuild left stale out.exe behind" >&2; exit 1; }
 
-PATH="$STUB_BIN:$PATH" STUB_OCAML_VERSION=5.5.0 HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_HEARTBEAT=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null
+: >"$DUNE_TRACE"
+PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_DUNE_JOBS=auto DUNE_JOBS= STUB_OCAML_VERSION=5.5.0 HXHX_BOOTSTRAP_SNAPSHOT_DIR="$FAKE_BOOT" HXHX_BOOTSTRAP_BUILD_DIR="$BOOT_WORK" HXHX_BOOTSTRAP_HEARTBEAT=0 HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null
 [ ! -e "$BOOT_WORK/_build/boot-sentinel" ] || { echo "Toolchain version change failed to wipe _build/" >&2; exit 1; }
+grep -Fxq 'build ./out.bc' "$DUNE_TRACE" || {
+  echo "HXHX_DUNE_JOBS=auto with empty DUNE_JOBS unexpectedly passed -j" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
+
+# Stage0 target compilation must also honor HXHX_DUNE_JOBS via dune -j.
+STAGE0_JOBS_OUT="$TEST_TMP/stage0-jobs"
+mkdir -p "$STAGE0_JOBS_OUT"
+STAGE0_JOBS_OUT="$(cd "$STAGE0_JOBS_OUT" && pwd -P)"
+: >"$DUNE_TRACE"
+PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_DUNE_JOBS=4 DUNE_JOBS=9 \
+HXHX_FORCE_STAGE0=1 HAXE_BIN="$FAKE_HAXE" FAKE_HAXE_TRACE="$TRACE_FILE" \
+HXHX_STAGE0_OUTPUT_DIR="$STAGE0_JOBS_OUT" HXHX_STAGE0_OCAML_BUILD=byte HXHX_STAGE0_PREFER_NATIVE=0 \
+HXHX_STAGE0_HEARTBEAT=0 HXHX_STAGE0_FAILFAST_SECS=0 HXHX_BOOTSTRAP_HEARTBEAT=0 HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS=0 \
+bash "$ROOT/scripts/hxhx/build-hxhx.sh" >"$TEST_TMP/stage0-dune-jobs.output" 2>&1 || {
+  cat "$TEST_TMP/stage0-dune-jobs.output" >&2
+  exit 1
+}
+grep -Fxq 'build -j 4 ./stage0_jobs.bc' "$DUNE_TRACE" || {
+  echo "Stage0 dune build did not forward -j 4 from HXHX_DUNE_JOBS=4" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
+
+# Macro host bootstrap dune build must also forward -j from HXHX_DUNE_JOBS / DUNE_JOBS.
+FAKE_MACRO_REPO="$TEST_TMP/fake-macro-repo"
+mkdir -p "$FAKE_MACRO_REPO/scripts/hxhx" "$FAKE_MACRO_REPO/packages/hxhx-macro-host/bootstrap_out"
+cp "$ROOT/scripts/hxhx/build-hxhx-macro-host.sh" "$FAKE_MACRO_REPO/scripts/hxhx/build-hxhx-macro-host.sh"
+cp "$ROOT/scripts/hxhx/with-heavy-run-lease.js" "$FAKE_MACRO_REPO/scripts/hxhx/with-heavy-run-lease.js"
+cp "$ROOT/scripts/hxhx/local-heavy-run-lease.js" "$FAKE_MACRO_REPO/scripts/hxhx/local-heavy-run-lease.js"
+: >"$DUNE_TRACE"
+macro_bin="$(PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_HEAVY_RUN_LEASE_FILE="$TEST_TMP/macro-lease.json" HXHX_MACRO_HOST_BUILD_DEPTH=0 HXHX_MACRO_HOST_ENTRYPOINTS= HXHX_MACRO_HOST_EXTRA_CP= HXHX_MACRO_HOST_LEASE_PID= HXHX_DUNE_JOBS=2 DUNE_JOBS=9 HXHX_MACRO_HOST_FORCE_STAGE0=0 bash "$FAKE_MACRO_REPO/scripts/hxhx/build-hxhx-macro-host.sh" | tail -n 1)"
+[ "$macro_bin" = "$FAKE_MACRO_REPO/packages/hxhx-macro-host/bootstrap_out/_build/default/out.exe" ]
+grep -Fxq 'build --display=quiet -j 2 ./out.exe' "$DUNE_TRACE" || {
+  echo "build-hxhx-macro-host.sh did not forward -j 2 from HXHX_DUNE_JOBS=2" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
+: >"$DUNE_TRACE"
+PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_HEAVY_RUN_LEASE_FILE="$TEST_TMP/macro-lease.json" HXHX_MACRO_HOST_BUILD_DEPTH=0 HXHX_MACRO_HOST_ENTRYPOINTS= HXHX_MACRO_HOST_EXTRA_CP= HXHX_MACRO_HOST_LEASE_PID= HXHX_DUNE_JOBS=auto DUNE_JOBS=3 HXHX_MACRO_HOST_FORCE_STAGE0=0 bash "$FAKE_MACRO_REPO/scripts/hxhx/build-hxhx-macro-host.sh" >/dev/null
+grep -Fxq 'build --display=quiet -j 3 ./out.exe' "$DUNE_TRACE" || {
+  echo "build-hxhx-macro-host.sh did not forward -j 3 from inherited DUNE_JOBS=3" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
+: >"$DUNE_TRACE"
+PATH="$STUB_BIN:$PATH" STUB_DUNE_TRACE="$DUNE_TRACE" HXHX_HEAVY_RUN_LEASE_FILE="$TEST_TMP/macro-lease.json" HXHX_MACRO_HOST_BUILD_DEPTH=0 HXHX_MACRO_HOST_ENTRYPOINTS= HXHX_MACRO_HOST_EXTRA_CP= HXHX_MACRO_HOST_LEASE_PID= HXHX_DUNE_JOBS=auto DUNE_JOBS= HXHX_MACRO_HOST_FORCE_STAGE0=0 bash "$FAKE_MACRO_REPO/scripts/hxhx/build-hxhx-macro-host.sh" >/dev/null
+grep -Fxq 'build --display=quiet ./out.exe' "$DUNE_TRACE" || {
+  echo "build-hxhx-macro-host.sh unexpectedly passed -j for auto/empty DUNE_JOBS" >&2
+  cat "$DUNE_TRACE" >&2
+  exit 1
+}
 
 set +e
+PATH=/usr/bin:/bin HXHX_DUNE_JOBS=auto DUNE_JOBS=invalid bash "$ROOT/scripts/hxhx/build-hxhx.sh" >"$TEST_TMP/invalid-dune-jobs.err" 2>&1
+invalid_dune_jobs_code="$?"
+PATH=/usr/bin:/bin HXHX_DUNE_JOBS=auto DUNE_JOBS=0 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >"$TEST_TMP/zero-dune-jobs.err" 2>&1
+zero_dune_jobs_code="$?"
+PATH=/usr/bin:/bin HXHX_DUNE_JOBS=00 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >"$TEST_TMP/zerozero-hxhx-jobs.err" 2>&1
+zerozero_hxhx_jobs_code="$?"
+PATH=/usr/bin:/bin HXHX_DUNE_JOBS=02 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >"$TEST_TMP/leadzero-hxhx-jobs.err" 2>&1
+leadzero_hxhx_jobs_code="$?"
+PATH=/usr/bin:/bin HXHX_MACRO_HOST_BUILD_DEPTH=0 HXHX_MACRO_HOST_LEASE_PID= HXHX_DUNE_JOBS=auto DUNE_JOBS=invalid bash "$FAKE_MACRO_REPO/scripts/hxhx/build-hxhx-macro-host.sh" >"$TEST_TMP/invalid-macro-dune-jobs.err" 2>&1
+invalid_macro_dune_jobs_code="$?"
 HXHX_FORCE_CLEAN_BUILD=2 bash "$ROOT/scripts/hxhx/build-hxhx.sh" >/dev/null 2>&1
 invalid_clean_code="$?"
 set -e
+[ "$invalid_dune_jobs_code" -eq 2 ] && grep -Fq 'Invalid DUNE_JOBS: invalid' "$TEST_TMP/invalid-dune-jobs.err" || { echo "Invalid inherited DUNE_JOBS in build-hxhx.sh must fail closed with exit 2 even without dune on PATH (got $invalid_dune_jobs_code)" >&2; cat "$TEST_TMP/invalid-dune-jobs.err" >&2; exit 1; }
+[ "$zero_dune_jobs_code" -eq 2 ] && grep -Fq 'Invalid DUNE_JOBS: 0' "$TEST_TMP/zero-dune-jobs.err" || { echo "Zero inherited DUNE_JOBS in build-hxhx.sh must exit 2 (got $zero_dune_jobs_code)" >&2; cat "$TEST_TMP/zero-dune-jobs.err" >&2; exit 1; }
+[ "$zerozero_hxhx_jobs_code" -eq 2 ] && grep -Fq 'Invalid HXHX_DUNE_JOBS: 00' "$TEST_TMP/zerozero-hxhx-jobs.err" || { echo "Zero-padded HXHX_DUNE_JOBS=00 in build-hxhx.sh must exit 2 (got $zerozero_hxhx_jobs_code)" >&2; cat "$TEST_TMP/zerozero-hxhx-jobs.err" >&2; exit 1; }
+[ "$leadzero_hxhx_jobs_code" -eq 2 ] && grep -Fq 'Invalid HXHX_DUNE_JOBS: 02' "$TEST_TMP/leadzero-hxhx-jobs.err" || { echo "Leading-zero HXHX_DUNE_JOBS=02 in build-hxhx.sh must exit 2 (got $leadzero_hxhx_jobs_code)" >&2; cat "$TEST_TMP/leadzero-hxhx-jobs.err" >&2; exit 1; }
+[ "$invalid_macro_dune_jobs_code" -eq 2 ] && grep -Fq 'Invalid DUNE_JOBS: invalid' "$TEST_TMP/invalid-macro-dune-jobs.err" || { echo "Invalid inherited DUNE_JOBS in build-hxhx-macro-host.sh must exit 2 (got $invalid_macro_dune_jobs_code)" >&2; cat "$TEST_TMP/invalid-macro-dune-jobs.err" >&2; exit 1; }
 [ "$invalid_clean_code" -eq 2 ] || { echo "Invalid HXHX_FORCE_CLEAN_BUILD must exit 2 (got $invalid_clean_code)" >&2; exit 1; }
 
 echo "BUILD_HXHX_OUTPUT_DIR_SMOKE:PASS"

@@ -77,15 +77,15 @@ case "$MACRO_HOST_BUILD_DEPTH" in
 esac
 export HXHX_MACRO_HOST_BUILD_DEPTH=1
 
+EFFECTIVE_DUNE_JOBS=""
 case "$HXHX_DUNE_JOBS" in
   auto) ;;
-  ''|*[!0-9]*)
+  ''|*[!0-9]*|0*)
     echo "Invalid HXHX_DUNE_JOBS: $HXHX_DUNE_JOBS (expected 'auto' or a positive integer)." >&2
     exit 2
     ;;
-  0)
-    echo "Invalid HXHX_DUNE_JOBS: $HXHX_DUNE_JOBS (expected 'auto' or a positive integer)." >&2
-    exit 2
+  *)
+    EFFECTIVE_DUNE_JOBS="$HXHX_DUNE_JOBS"
     ;;
 esac
 
@@ -93,6 +93,16 @@ if [ "$HXHX_DUNE_JOBS" != "auto" ]; then
   export DUNE_JOBS="$HXHX_DUNE_JOBS"
   echo "== Macro host dune jobs: forced to $HXHX_DUNE_JOBS (HXHX_DUNE_JOBS)" >&2
 elif [ -n "${DUNE_JOBS:-}" ]; then
+  case "$DUNE_JOBS" in
+    auto) ;;
+    ''|*[!0-9]*|0*)
+      echo "Invalid DUNE_JOBS: $DUNE_JOBS (expected 'auto' or a positive integer)." >&2
+      exit 2
+      ;;
+    *)
+      EFFECTIVE_DUNE_JOBS="$DUNE_JOBS"
+      ;;
+  esac
   echo "== Macro host dune jobs: inherited DUNE_JOBS=$DUNE_JOBS (HXHX_DUNE_JOBS=auto)" >&2
 else
   echo "== Macro host dune jobs: auto (HXHX_DUNE_JOBS=auto)" >&2
@@ -114,7 +124,12 @@ if [ -d "$BOOTSTRAP_DIR" ] \
   && [ -z "${HXHX_MACRO_HOST_EXTRA_CP:-}" ]; then
   (
     cd "$BOOTSTRAP_DIR"
-    run_native_build dune build --display=quiet ./out.exe
+    dune_cmd=(dune build --display=quiet)
+    if [ -n "$EFFECTIVE_DUNE_JOBS" ]; then
+      dune_cmd+=(-j "$EFFECTIVE_DUNE_JOBS")
+    fi
+    dune_cmd+=(./out.exe)
+    run_native_build "${dune_cmd[@]}"
   )
   BIN="$BOOTSTRAP_DIR/_build/default/out.exe"
   if [ ! -f "$BIN" ]; then

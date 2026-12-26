@@ -41,6 +41,13 @@ exec /bin/sleep "$@"
 `)
   executable('dune', `#!/usr/bin/env bash
 set -euo pipefail
+if [ "\${1:-}" = "--version" ]; then
+  echo "3.21.0"
+  exit 0
+fi
+if [ -n "\${MONITOR_DUNE_TRACE:-}" ]; then
+  printf '%s\\n' "$*" >> "$MONITOR_DUNE_TRACE"
+fi
 if [ "$MONITOR_CASE" = timeout ]; then
   sleep 60 &
   wait
@@ -48,11 +55,14 @@ if [ "$MONITOR_CASE" = timeout ]; then
 fi
 /bin/sleep 0.2
 if [ "$MONITOR_CASE" = failure ]; then exit 7; fi
+target="\${!#}"
 mkdir -p _build/default
-touch "_build/default/$(basename "$2")"
+touch "_build/default/$(basename "$target")"
 `)
 
+  const duneTrace = path.join(temporary, 'dune.trace')
   for (const name of ['success', 'failure', 'timeout']) {
+    fs.writeFileSync(duneTrace, '')
     const started = Date.now()
     const result = spawnSync('bash', ['-c', 'set -euo pipefail; artifact="$(bash "$1")"; printf "%s\\n" "$artifact"', 'fixture', path.join(fixture, 'scripts/hxhx/build-hxhx.sh')], {
       encoding: 'utf8',
@@ -62,6 +72,9 @@ touch "_build/default/$(basename "$2")"
         PATH: bin + path.delimiter + process.env.PATH,
         MONITOR_CASE: name,
         MONITOR_PIDS: pids,
+        MONITOR_DUNE_TRACE: duneTrace,
+        HXHX_DUNE_JOBS: name === 'success' ? '2' : 'auto',
+        DUNE_JOBS: '',
         HXHX_FORCE_STAGE0: '0',
         HXHX_FORBID_STAGE0: '1',
         HXHX_BOOTSTRAP_BUILD_DIR: path.join(temporary, 'build-' + name),
@@ -77,6 +90,7 @@ touch "_build/default/$(basename "$2")"
     if (name === 'success') {
       assert.equal(result.stdout.trim(), path.join(temporary, 'build-success/_build/default/out.bc'))
       assert.ok(fs.existsSync(result.stdout.trim()))
+      assert.equal(fs.readFileSync(duneTrace, 'utf8').trim(), 'build -j 2 ./out.bc')
     } else {
       assert.equal(result.stdout, '')
     }

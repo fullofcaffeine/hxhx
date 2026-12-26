@@ -398,17 +398,30 @@ case "$HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS" in
     ;;
 esac
 
+EFFECTIVE_DUNE_JOBS=""
 case "$HXHX_DUNE_JOBS" in
   auto) ;;
-  ''|*[!0-9]*)
+  ''|*[!0-9]*|0*)
     echo "Invalid HXHX_DUNE_JOBS: $HXHX_DUNE_JOBS (expected 'auto' or a positive integer)." >&2
     exit 2
     ;;
-  0)
-    echo "Invalid HXHX_DUNE_JOBS: $HXHX_DUNE_JOBS (expected 'auto' or a positive integer)." >&2
-    exit 2
+  *)
+    EFFECTIVE_DUNE_JOBS="$HXHX_DUNE_JOBS"
     ;;
 esac
+
+if [ -z "$EFFECTIVE_DUNE_JOBS" ] && [ -n "${DUNE_JOBS:-}" ]; then
+  case "$DUNE_JOBS" in
+    auto) ;;
+    ''|*[!0-9]*|0*)
+      echo "Invalid DUNE_JOBS: $DUNE_JOBS (expected 'auto' or a positive integer)." >&2
+      exit 2
+      ;;
+    *)
+      EFFECTIVE_DUNE_JOBS="$DUNE_JOBS"
+      ;;
+  esac
+fi
 
 case "$HXHX_STAGE0_HEARTBEAT" in
   ''|*[!0-9]*)
@@ -557,13 +570,18 @@ run_bootstrap_dune_build() {
   local target="$1"
   local heartbeat_sec="$HXHX_BOOTSTRAP_HEARTBEAT"
   local timeout_sec="$HXHX_BOOTSTRAP_BUILD_TIMEOUT_SECS"
+  local dune_cmd=(dune build)
+  if [ -n "$EFFECTIVE_DUNE_JOBS" ]; then
+    dune_cmd+=(-j "$EFFECTIVE_DUNE_JOBS")
+  fi
+  dune_cmd+=("$target")
 
   if [ "$heartbeat_sec" = "0" ] && [ "$timeout_sec" = "0" ]; then
-    dune build "$target"
+    "${dune_cmd[@]}"
     return
   fi
 
-  dune build "$target" &
+  "${dune_cmd[@]}" &
   local pid="$!"
   local heartbeat_pid=""
   local timeout_pid=""
