@@ -407,12 +407,17 @@ class M14JsCatchAndLocalInitTest {
 		final script = output + "/shape.js";
 		new backend.js.JsBackend().emit(program, new backend.BackendContext(output, script, "Main", false, HxDefineMap.fromRawDefines(["js=1", "js-es=5"])));
 		final emitted = File.getContent(script);
-		assertContains(emitted, "__hx_is_nominal(__hx_err, __hx_cls_IBase)", "interface catch must route through __hx_is_nominal");
-		assertContains(emitted, "__hx_is_nominal(__hx_err, __hx_cls_Base)", "class catch must route through __hx_is_nominal");
-		assertContains(emitted, "$hxEnums[__hx_err.__enum__] === __hx_cls_Color", "enum catch must check $hxEnums descriptor identity");
-		assertNotContains(emitted, "__hx_err instanceof __hx_cls_Color", "enum catch must not emit instanceof");
-		assertNotContains(emitted, "__hx_err instanceof __hx_cls_Shape", "enum catch must not emit instanceof");
-		assertNotContains(emitted, "__hx_err instanceof __hx_cls_IBase", "interface catch must not emit raw instanceof");
+		assertContains(emitted, "__hx_cls_haxe_Exception.caught(__hx_err)", "typed catch must convert carrier through haxe.Exception.caught");
+		assertContains(emitted, ".unwrap();", "ordinary catch must unwrap caught exception before matching");
+		if (!~/__hx_is_nominal\(__hx_unwrapped_\d+, __hx_cls_IBase\)/.match(emitted))
+			throw "interface catch must route unwrapped value through __hx_is_nominal";
+		if (!~/__hx_is_nominal\(__hx_unwrapped_\d+, __hx_cls_Base\)/.match(emitted))
+			throw "class catch must route unwrapped value through __hx_is_nominal";
+		if (!~/\$hxEnums\[__hx_unwrapped_\d+\.__enum__\] === __hx_cls_Color/.match(emitted))
+			throw "enum catch must check $hxEnums descriptor identity on unwrapped value";
+		assertNotContains(emitted, "instanceof __hx_cls_Color", "enum catch must not emit instanceof");
+		assertNotContains(emitted, "instanceof __hx_cls_Shape", "enum catch must not emit instanceof");
+		assertNotContains(emitted, "instanceof __hx_cls_IBase", "interface catch must not emit raw instanceof");
 		@:privateAccess JsRuntimeFixture.removeOutput(output);
 	}
 

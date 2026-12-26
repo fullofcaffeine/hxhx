@@ -1202,21 +1202,68 @@ class JsExprEmitter {
 				unsupported("ECall", "__hxhx_try");
 				[];
 		}
+		final uses = new Array<Null<TypedCatchUse>>();
+		var hasTypedUses = false;
+		var needsUnwrapped = false;
+		for (entry in cases) {
+			var clauseUse:Null<TypedCatchUse> = null;
+			switch (entry) {
+				case EArrayDecl([EString(_), EString(_), ELambda([projectedArg], _)]) if (scope != null && scope.localCatalog != null):
+					final exact = scope.localCatalog.findByProjectedName(projectedArg);
+					if (exact != null)
+						clauseUse = scope.localCatalog.findCatchUse(exact.getBinding().getIdentity().getCanonicalKey());
+				case _:
+			}
+			if (clauseUse != null) {
+				hasTypedUses = true;
+				if (clauseUse.view == Carrier || clauseUse.view == OrdinaryValue)
+					needsUnwrapped = true;
+			}
+			uses.push(clauseUse);
+		}
 		final out = new Array<String>();
 		out.push("(function(){");
 		out.push("var __hx_try = " + tryFn + ";");
 		out.push("try { return __hx_try(); } catch (__hx_err) {");
+		if (hasTypedUses) {
+			final exceptionRef = scope == null ? null : scope.resolveClassRef("haxe.Exception");
+			if (exceptionRef == null)
+				throw "JavaScript typed catch requires its resolved haxe.Exception provider";
+			out.push("var __hx_caught = " + exceptionRef + ".caught(__hx_err);");
+			if (needsUnwrapped)
+				out.push("var __hx_unwrapped = __hx_caught.unwrap();");
+		}
 		for (i in 0...cases.length) {
 			switch (cases[i]) {
 				case EArrayDecl([EString(_name), EString(typeHint), catchFnExpr]):
 					final head = i == 0 ? "if" : "else if";
 					final catchFn = emit(catchFnExpr, scope);
-					out.push(head
-						+ " ("
-						+ JsExprTryHelper.emitCatchCondition(typeHint, "__hx_err", scope)
-						+ ") { var __hx_catch = "
-						+ catchFn
-						+ "; return __hx_catch(__hx_err); }");
+					var cond:String;
+					var bound:String;
+					if (hasTypedUses) {
+						final use = uses[i];
+						if (use == null)
+							throw "JavaScript typed catch lost its implicit catch use";
+						final resolvedHint = tryExprTargetHint(use.target, typeHint);
+						switch (use.view) {
+							case BaseException:
+								cond = "true";
+								bound = "__hx_caught";
+							case ExceptionSubtype:
+								cond = JsExprTryHelper.emitCatchCondition(resolvedHint, "__hx_caught", scope);
+								bound = "__hx_caught";
+							case Carrier:
+								cond = "true";
+								bound = "__hx_unwrapped";
+							case OrdinaryValue:
+								cond = JsExprTryHelper.emitCatchCondition(resolvedHint, "__hx_unwrapped", scope);
+								bound = "__hx_unwrapped";
+						}
+					} else {
+						cond = JsExprTryHelper.emitCatchCondition(typeHint, "__hx_err", scope);
+						bound = "__hx_err";
+					}
+					out.push(head + " (" + cond + ") { var __hx_catch = " + catchFn + "; return __hx_catch(" + bound + "); }");
 				case _:
 					unsupported("ECall", "__hxhx_try");
 			}
@@ -1225,6 +1272,22 @@ class JsExprEmitter {
 		out.push("}");
 		out.push("})()");
 		return out.join(" ");
+	}
+
+	static function tryExprTargetHint(target:Null<TypedRuntimeTypeTarget>, fallback:String):String {
+		if (target == null)
+			return fallback;
+		return switch (target.getKind()) {
+			case IntCore: "Int";
+			case FloatCore: "Float";
+			case BoolCore: "Bool";
+			case StringCore: "String";
+			case ArrayCore: "Array";
+			case DynamicCore: "Dynamic";
+			case ClassCore: "Class";
+			case EnumCore: "Enum";
+			case Nominal(identity) | EnumDeclaration(identity): identity.getCanonicalName();
+		};
 	}
 
 	static function hasForExprProbeArg(args:Array<HxExpr>):Bool {
