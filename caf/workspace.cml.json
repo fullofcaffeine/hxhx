@@ -79,6 +79,10 @@
             "value": "gemini-4-neon"
           },
           {
+            "kind": "exact",
+            "value": "gpt-6.3-astra"
+          },
+          {
             "kind": "family-prefix",
             "value": "gpt-5.6"
           },
@@ -105,7 +109,7 @@
             }
           }
         ],
-        "purpose": "Bounded multi-lane compiler TDD and verification run-control profile for hxhx with explicit owner-approval boundaries, realistic turn/token budgets, passive-wait low de-escalation, and low-to-xhigh effort bounds.",
+        "purpose": "Bounded multi-lane compiler TDD and verification run-control profile for hxhx: coordinator + frontend-lane run in Antigravity while up to <= 2 concurrent Codex Astra (gpt-6.3-astra) workers execute reflaxe-lane and tooling-lane in isolated git worktrees with serialized heavy OCaml builds, explicit owner-approval boundaries, passive-wait low de-escalation, and low-to-xhigh effort bounds.",
         "requiredCapabilities": [
           "model-discovery",
           "model-visible-control-request",
@@ -709,12 +713,26 @@
             "coordinationChannelRefs": [
               "caf:coordination:channel:hxhx-local-coordination"
             ],
+            "goals": [
+              "Enforce <= 3 active editing lanes (frontend-lane, reflaxe-lane, tooling-lane) and <= 2 concurrent Codex workers under host headroom.",
+              "Keep <= 2 active Q2 CI PRs draining daily with independent cross-model exact-SHA review before publication and merge.",
+              "Route owner-reserved governance/policy approvals and bounded Caf RSI handoffs cleanly without bypassing refusals."
+            ],
             "harnessRoutingMode": "prefer-native",
             "id": "caf:coordination:agent:hxhx:coordinator",
             "maxConcurrentIncarnations": 1,
             "ownerRef": "caf:owner:hxhx:workspace",
-            "purpose": "Own hxhx multi-lane triage, <= 3 active editing lanes cap enforcement per AGENTS.md (frontend-lane, reflaxe-lane, tooling-lane), Stop List enforcement, mega-file locks, merge queue, and bounded cross-workspace handoffs.",
+            "preferredClientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity"
+            ],
+            "purpose": "Worker+coordinator seat (paired with frontend-lane): own hxhx multi-lane triage, <= 3 active editing lanes cap enforcement per AGENTS.md, <= 2 concurrent Codex Astra worker dispatch, Stop List enforcement, mega-file locks, CI merge queue, and bounded cross-workspace Caf RSI handoffs.",
             "roleRef": "caf:coordination:role:workspace-agent",
+            "strongpoints": [
+              "multi-lane orchestration and merge queue",
+              "cross-model verification synthesis",
+              "host-headroom and CI concurrency discipline"
+            ],
+            "taskFilter": "coordination,governance,merge-queue,caf-rsi",
             "workContextProfileRefs": []
           },
           {
@@ -730,13 +748,26 @@
             ],
             "coordinationChannelRefs": [
               "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "goals": [
+              "Close F2 upstream JS unit suite stage0-free and flip TyperStage to strict-by-default (D5).",
+              "Keep Gate 1 Lite green and burn down remaining parser/typer/JS parity gaps against upstream Haxe 4.3.7."
             ],
             "harnessRoutingMode": "prefer-native",
             "id": "caf:coordination:agent:hxhx:frontend-lane",
             "maxConcurrentIncarnations": 1,
             "ownerRef": "caf:owner:hxhx:workspace",
-            "purpose": "Editing lane 1 of <= 3 active editing lanes per AGENTS.md: own hxhx F1/F2 frontend parity, TyperStage/HxParser fixes, macro plugins, and Gate 1 Lite burn-down.",
+            "preferredClientTargetRefs": [
+              "caf:agent-client:catalog-entry:antigravity"
+            ],
+            "purpose": "Editing lane 1 of <= 3 active editing lanes per AGENTS.md (co-hosted with coordinator when needed): own hxhx F1/F2 frontend parity, TyperStage/HxParser/JS backend fixes, strict typing default, and Gate 1 Lite burn-down.",
             "roleRef": "caf:coordination:role:workspace-agent",
+            "strongpoints": [
+              "HxParser and TyperStage parity",
+              "JS target lowering and exception semantics",
+              "upstream Haxe 4.3.7 differential debugging"
+            ],
+            "taskFilter": "f1,f2,frontend,js,gate1",
             "workContextProfileRefs": []
           },
           {
@@ -752,13 +783,26 @@
             ],
             "coordinationChannelRefs": [
               "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "goals": [
+              "Close reflaxe.ocaml 1.0 fail-closed runtime/build boundaries (haxe_ocaml-0uwin) and eliminate remaining bootstrap crutches.",
+              "Hold the 239/239 representation matrix green, reduce self-compile cost, and prove self-compiled reflaxe.ocaml via stock-Haxe WireHost (haxe_ocaml-qld4p)."
             ],
             "harnessRoutingMode": "prefer-native",
             "id": "caf:coordination:agent:hxhx:reflaxe-lane",
             "maxConcurrentIncarnations": 1,
             "ownerRef": "caf:owner:hxhx:workspace",
-            "purpose": "Editing lane 2 of <= 3 active editing lanes per AGENTS.md: own standalone reflaxe.ocaml 1.0 soundness, representation matrix 239/239, conversion consolidation, and compile-cost budget.",
+            "preferredClientTargetRefs": [
+              "caf:agent-client:catalog-entry:codex"
+            ],
+            "purpose": "Editing lane 2 of <= 3 active editing lanes per AGENTS.md (delegated to Codex Astra in isolated git worktree): own standalone reflaxe.ocaml 1.0 soundness, fail-closed runtime ownership, representation matrix 239/239, compile-cost budget, and Phase 2 WireHost self-compilation proof.",
             "roleRef": "caf:coordination:role:workspace-agent",
+            "strongpoints": [
+              "reflaxe.ocaml lowering and runtime contracts",
+              "OCaml type soundness and representation plans",
+              "isolated worktree TDD with focused fixtures"
+            ],
+            "taskFilter": "reflaxe.ocaml,0uwin,s7jry,qld4p,38gsp",
             "workContextProfileRefs": []
           },
           {
@@ -774,13 +818,26 @@
             ],
             "coordinationChannelRefs": [
               "caf:coordination:channel:hxhx-local-coordination"
+            ],
+            "goals": [
+              "Build the clean-room Generator-Input Oracle (haxe_ocaml-8hpia) and deliver unified IMacroHost + request-scoped TypedProgramGraph with exact Haxe 4.3.7 lifecycle order (haxe_ocaml-kofb4).",
+              "Implement the D8 Tier-2 clean-room pure-Haxe TypedExpr macro interpreter (haxe_ocaml-bkooh), retire mirage promotion markers (haxe_ocaml-pgmff), and accelerate CI/tooling."
             ],
             "harnessRoutingMode": "prefer-native",
             "id": "caf:coordination:agent:hxhx:tooling-lane",
             "maxConcurrentIncarnations": 1,
             "ownerRef": "caf:owner:hxhx:workspace",
-            "purpose": "Editing lane 3 of <= 3 active editing lanes per AGENTS.md: own hxhx build throughput, Stage0 dev profiles, CI artifact/shard acceleration, Gate 1 Lite fast probes, and zero-Haxe Caf workspace declarations.",
+            "preferredClientTargetRefs": [
+              "caf:agent-client:catalog-entry:codex"
+            ],
+            "purpose": "Editing lane 3 of <= 3 active editing lanes per AGENTS.md (delegated to Codex Astra in isolated git worktree): own Generator-Input Oracle, unified IMacroHost/TypedProgramGraph macro-host seam, D8 Tier-2 pure-Haxe TypedExpr interpreter, mirage-marker cleanup, build/CI throughput, and zero-Haxe Caf workspace declarations.",
             "roleRef": "caf:coordination:role:workspace-agent",
+            "strongpoints": [
+              "differential oracles and IMacroHost contracts",
+              "TypedExpr export and pure-Haxe macro interpretation",
+              "CI/tooling hygiene and external compiler harnesses"
+            ],
+            "taskFilter": "8hpia,kofb4,bkooh,pgmff,oracle,macro-host,tooling",
             "workContextProfileRefs": []
           },
           {
@@ -797,12 +854,26 @@
             "coordinationChannelRefs": [
               "caf:coordination:channel:hxhx-local-coordination"
             ],
+            "goals": [
+              "Perform independent cross-model read-only verification on exact commit SHAs before PR publication and merge.",
+              "Enforce strict provenance, zero Dynamic/Any regressions, honest evidence levels, and Stop List compliance."
+            ],
             "harnessRoutingMode": "prefer-native",
             "id": "caf:coordination:agent:hxhx:verifier",
             "maxConcurrentIncarnations": 1,
             "ownerRef": "caf:owner:hxhx:workspace",
-            "purpose": "Read-only verifier seat (outside the <= 3 active editing lanes cap): own independent exact-SHA code review, upstream Haxe 4.3.7 oracle verification, provenance/Float/mega-file audits, and caf-oracle staging.",
+            "preferredClientTargetRefs": [
+              "caf:agent-client:catalog-entry:claude-code",
+              "caf:agent-client:catalog-entry:antigravity"
+            ],
+            "purpose": "Read-only verifier seat (outside the <= 3 active editing lanes cap; cross-model via Claude Code / Antigravity): own independent exact-SHA code review, upstream Haxe 4.3.7 oracle verification, provenance/Float/mega-file audits, and caf-oracle staging.",
             "roleRef": "caf:coordination:role:workspace-agent",
+            "strongpoints": [
+              "adversarial exact-SHA code review",
+              "strict provenance and clean-room verification",
+              "upstream Haxe 4.3.7 behavioral auditing"
+            ],
+            "taskFilter": "review,verify,audit,oracle",
             "workContextProfileRefs": []
           }
         ],
@@ -1130,6 +1201,70 @@
         "summary": "Deterministic native stack, docs, and task-backend summary observed by caf init.",
         "supersedesRefs": [],
         "title": "hxhx bootstrap repository scan"
+      }
+    },
+    {
+      "authority": "authored",
+      "id": "caf:kb:item:hxhx:architecture-amendment-2026-12-26",
+      "ownership": "user",
+      "provenance": [
+        {
+          "digest": null,
+          "role": "caf.provenance.authored-by",
+          "source": {
+            "label": "hxhx 2026-12-26 architecture amendment",
+            "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+          }
+        }
+      ],
+      "relations": [],
+      "schema": {
+        "id": "caf.kb.item",
+        "version": 1
+      },
+      "scope": {
+        "id": "caf:hxhx:project:root",
+        "kind": "caf.scope.project"
+      },
+      "source": {
+        "label": "hxhx 2026-12-26 architecture amendment",
+        "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+      },
+      "value": {
+        "authorityBoundary": "Workspace-scoped knowledge summary of the owner-approved 2026-12-26 architecture amendment; AGENTS.md and docs/00-project/ARCHITECTURE_AMENDMENT_2026_12_26.md hold the full normative text.",
+        "body": "Owner-approved 2026-12-26 strategic amendment (haxe_ocaml-lvysd): organize post-F2 work around compiling macro-based Haxe compilers (reflaxe.ocaml, reflaxe.elixir, genes, future reflaxe.rust) to standalone AOT native executables via reflaxe.ocaml (Mode A; Mode C WireHost is a bisection harness only), then proving the same pure-Haxe frontend + IMacroHost + TypedExpr macro interpreter on JS/Node (Gear 3) before any Rust compiler-host port. Closes D3 (haxe.macro.Type + TypedExpr via IMacroHost/TypedProgramGraph; delete target/), D5 (evolve frontend in place; strict typing default), and D8 (Two-Tier Hybrid: AOT compiler packages under the One-Tier Rule + clean-room pure-Haxe TypedExpr interpreter for user macros). Multi-lane split: coordinator + frontend-lane in Antigravity, reflaxe-lane + tooling-lane delegated to <= 2 concurrent Codex Astra (gpt-6.3-astra) workers in isolated git worktrees, verifier cross-model read-only.",
+        "collectionRefs": [],
+        "evidenceRefs": [],
+        "id": "caf:kb:item:hxhx:architecture-amendment-2026-12-26",
+        "kind": "decision",
+        "nonGoals": [
+          "Does not claim F2, F3, F4, or Full1 completion.",
+          "Does not grant policy acceptance, approval pins, or spawn authority."
+        ],
+        "owner": {
+          "label": "hxhx workspace owner",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+        },
+        "provenance": [
+          {
+            "digest": null,
+            "role": "caf.provenance.authored-by",
+            "source": {
+              "label": "hxhx 2026-12-26 architecture amendment",
+              "uri": "caf://project/caf:hxhx:project:root/source/caf/workspace.cml.json"
+            }
+          }
+        ],
+        "scope": {
+          "id": "caf:hxhx:project:root",
+          "kind": "caf.scope.project"
+        },
+        "sourceRefs": [
+          "caf:kb:source:hxhx:workspace-root"
+        ],
+        "summary": "Owner-approved 2026-12-26 native macro-compiler amendment (D1-D8, Three-Gear Factory, F4, and Antigravity+Astra multi-lane seats).",
+        "supersedesRefs": [],
+        "title": "hxhx 2026-12-26 native macro-compiler amendment and multi-lane split"
       }
     },
     {
