@@ -1009,10 +1009,36 @@ class TyperContext {
 		return out;
 	}
 
-	/** Resolve a bare name introduced by an exact or wildcard static import. **/
+	/**
+		A plain module import exposes its public top-level fields. The parser
+		retains their scope even when a class-shaped holder also contains ordinary
+		static fields. A type alias imports only the renamed type.
+	 */
+	function importedModuleField(directive:TyModuleDirective, name:String):Null<TyFieldInfo> {
+		if (!directive.getKind().match(TypeImport) || !HxModuleDirective.getKind(directive.getSource()).match(ImportNormal))
+			return null;
+		var selected:Null<TyFieldInfo> = null;
+		for (identity in directive.getProviders()) {
+			final provider = index.getByFullName(identity.getCanonicalName());
+			if (provider == null || provider.getModulePath() != HxModuleDirective.getPath(directive.getSource()))
+				continue;
+			final field = provider.fieldInfo(name);
+			if (field == null || !field.getIsModuleLevel() || !field.getIsPublic())
+				continue;
+			if (selected != null)
+				throw "module import selected multiple owners for one top-level field";
+			selected = field;
+		}
+		return selected;
+	}
+
+	/** Resolve a bare name introduced by a module import or exact/wildcard static import. **/
 	public function importedStaticField(name:String):Null<TyFieldInfo> {
 		for (offset in 0...resolvedDirectives.length) {
 			final directive = resolvedDirectives[resolvedDirectives.length - 1 - offset];
+			final moduleField = importedModuleField(directive, name);
+			if (moduleField != null)
+				return moduleField;
 			for (provider in importedEnums(directive)) {
 				final field = provider.fieldInfo(name);
 				if (field != null && field.getIsStatic() && field.getIsPublic())

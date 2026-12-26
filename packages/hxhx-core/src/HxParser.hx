@@ -5639,10 +5639,34 @@ class HxParser {
 				}
 			}
 		}
-		function parseModuleField(isFinal:Bool):Void {
+		function isModuleMemberBoundary():Bool {
+			if (cur.kind.match(TRBrace))
+				return false;
+			if (isClassMemberBoundary())
+				return true;
+			return switch (cur.kind) {
+				case TKeyword(KClass):
+					true;
+				case TIdent(name): name == "interface" || name == "typedef" || name == "enum" || name == "dynamic" || name == "overload";
+				case _:
+					false;
+			};
+		}
+		function parseModuleField(isFinal:Bool, visibility:HxVisibility, metadata:Array<String>):Void {
 			final fieldStart = cur.getPos();
 			bump();
 			final name = readIdent("top-level field name");
+			var propertyGet = "";
+			var propertySet = "";
+			if (cur.kind.match(TLParen)) {
+				if (isFinal)
+					fail("Property accessors are not allowed on final fields");
+				bump();
+				propertyGet = readPropertyAccessorText();
+				expect(TComma, "','");
+				propertySet = readPropertyAccessorText();
+				expect(TRParen, "')'");
+			}
 			var typeHint = "";
 			if (cur.kind.match(TColon)) {
 				bump();
@@ -5653,13 +5677,17 @@ class HxParser {
 			if (acceptOtherChar("=")) {
 				final initStart = currentIndex();
 				init = parseExpr(() -> cur.kind.match(TSemicolon) || cur.kind.match(TEof));
-				initText = sliceSource(initStart, currentIndex());
+				initText = StringTools.trim(sliceSource(initStart, currentIndex()));
 			}
-			if (cur.kind.match(TSemicolon))
+			if (cur.kind.match(TSemicolon)) {
 				bump();
-			else
+			} else if (init != null && (consumedRBrace || isSemicolonlessFieldInitializer(init, initText)) && isModuleMemberBoundary()) {
+				// Like class fields, a top-level initializer ending in `}` needs no trailing `;`.
+			} else {
 				syncToStmtEnd();
-			moduleFields.push(new HxFieldDecl(name, Public, true, typeHint, init, [], fieldStart, cur.getPos(), isFinal, "", "", initText));
+			}
+			moduleFields.push(new HxFieldDecl(name, visibility, true, typeHint, init, metadata, fieldStart, cur.getPos(), isFinal, propertyGet, propertySet,
+				initText, true));
 		}
 		while (!cur.kind.match(TEof)) {
 			if (isOtherChar("@")) {
@@ -5668,7 +5696,7 @@ class HxParser {
 			}
 			var moduleMemberVisibility:HxVisibility = Public;
 			var typeIsExtern = false;
-			final moduleFunctionMetadata = pendingTypeMetadata.copy();
+			final moduleMemberMetadata = pendingTypeMetadata.copy();
 			var keepModuleModifiers = true;
 			while (keepModuleModifiers) {
 				keepModuleModifiers = false;
@@ -5681,7 +5709,7 @@ class HxParser {
 				} else if (acceptKeyword(KStatic)) {
 					keepModuleModifiers = true;
 				} else if (acceptKeyword(KInline)) {
-					moduleFunctionMetadata.push("inline");
+					moduleMemberMetadata.push("inline");
 					keepModuleModifiers = true;
 				} else if (cur.kind.match(TKeyword(KFinal))
 					&& (peekKind().match(TKeyword(KClass))
@@ -5698,18 +5726,24 @@ class HxParser {
 					keepModuleModifiers = true;
 				} else {
 					switch (cur.kind) {
+						case TIdent(name) if (name == "dynamic"):
+							moduleMemberMetadata.push("dynamic");
+							bump();
+							keepModuleModifiers = true;
 						case TIdent(name) if (name == "overload"):
-							moduleFunctionMetadata.push("overload");
+							moduleMemberMetadata.push("overload");
 							bump();
 							keepModuleModifiers = true;
 						case TIdent(name) if (name == "macro" && peekKind().match(TKeyword(KFunction))):
 							// A module-level `macro function` keeps its modifier, as a class member does.
-							moduleFunctionMetadata.push("macro");
+							moduleMemberMetadata.push("macro");
 							bump();
 							keepModuleModifiers = true;
 						case TIdent(name) if (name == "extern" || name == "override"):
-							if (name == "extern")
+							if (name == "extern") {
 								typeIsExtern = true;
+								moduleMemberMetadata.push("extern");
+							}
 							bump();
 							keepModuleModifiers = true;
 						case _:
@@ -5719,11 +5753,11 @@ class HxParser {
 			switch (cur.kind) {
 				case TKeyword(KFinal):
 					pendingTypeMetadata = [];
-					parseModuleField(true);
+					parseModuleField(true, moduleMemberVisibility, moduleMemberMetadata);
 					continue;
 				case TKeyword(KVar):
 					pendingTypeMetadata = [];
-					parseModuleField(false);
+					parseModuleField(false, moduleMemberVisibility, moduleMemberMetadata);
 					continue;
 				case _:
 			}
@@ -5816,7 +5850,7 @@ class HxParser {
 					// Detect module-level `function main(...)` entrypoint.
 					final fnStart = cur.getPos();
 					bump();
-					final parsedFn = parseFunctionDecl(moduleMemberVisibility, true, moduleFunctionMetadata, fnStart);
+					final parsedFn = parseFunctionDecl(moduleMemberVisibility, true, moduleMemberMetadata, fnStart);
 					final fn = new HxFunctionDecl(HxFunctionDecl.getName(parsedFn), HxFunctionDecl.getVisibility(parsedFn),
 						HxFunctionDecl.getIsStatic(parsedFn), HxFunctionDecl.getArgs(parsedFn), HxFunctionDecl.getReturnTypeHint(parsedFn),
 						offsetFunctionBodyColumns(HxFunctionDecl.getBody(parsedFn), 1), HxFunctionDecl.getReturnStringLiteral(parsedFn),

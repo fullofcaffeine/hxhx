@@ -337,13 +337,13 @@ class MacroDefinitionImport {
 				return name == "main";
 			case FVar(type, value):
 				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : typeTextOf(type),
-					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, "", "", ""));
+					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, "", "", "", true));
 				return false;
 			case FProp(get, set, type, value):
 				if (get == null || set == null)
 					throw invalid(label + " is missing a property accessor");
 				fields.push(new HxFieldDecl(name, parsedAccess.visibility, true, type == null ? "" : typeTextOf(type),
-					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, get, set, ""));
+					value == null ? null : exprOf(importer, value), metadata, span.start, span.end, parsedAccess.isFinal, get, set, "", true));
 				return false;
 		}
 	}

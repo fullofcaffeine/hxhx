@@ -33,9 +33,12 @@ class HxFieldDecl {
 	public final propertyGet:String;
 	public final propertySet:String;
 	public final initText:String;
+	public final isModuleLevel:Bool;
 
 	public function new(name:String, visibility:HxVisibility, isStatic:Bool, typeHint:String, init:Null<HxExpr>, ?metadata:Array<String>, ?pos:HxPos,
-			?endPos:HxPos, ?isFinal:Bool, ?propertyGet:String, ?propertySet:String, ?initText:String) {
+			?endPos:HxPos, ?isFinal:Bool, ?propertyGet:String, ?propertySet:String, ?initText:String, isModuleLevel:Bool = false) {
+		if (isModuleLevel && !isStatic)
+			throw "module-level field must be static: " + name;
 		this.name = name;
 		this.visibility = visibility;
 		this.isStatic = isStatic;
@@ -48,6 +51,7 @@ class HxFieldDecl {
 		this.propertyGet = propertyGet == null ? "" : propertyGet;
 		this.propertySet = propertySet == null ? "" : propertySet;
 		this.initText = initText == null ? "" : initText;
+		this.isModuleLevel = isModuleLevel;
 	}
 
 	public static function getName(f:HxFieldDecl):String
@@ -85,4 +89,7 @@ class HxFieldDecl {
 
 	public static function getInitText(f:HxFieldDecl):String
 		return f.initText;
+
+	public static function getIsModuleLevel(f:HxFieldDecl):Bool
+		return f.isModuleLevel;
 }

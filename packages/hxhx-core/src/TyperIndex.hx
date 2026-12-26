@@ -1467,7 +1467,7 @@ class TyperIndex {
 					isInline, HxFieldDecl.getInit(field) != null || StringTools.trim(HxFieldDecl.getInitText(field))
 					.length > 0,
 					hasMetadata(fieldMetadata, "noImportGlobal"), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field), fieldConstant,
-					hasMetadata(fieldMetadata, "isVar"), TyNominalInfo.parseAllowTargets(fieldMetadata)));
+					hasMetadata(fieldMetadata, "isVar"), TyNominalInfo.parseAllowTargets(fieldMetadata), HxFieldDecl.getIsModuleLevel(field)));
 			fieldInitializerTypes.register(fields.get(fieldName), field);
 			if (isEnumValue)
 				enumMembers.push({field: fields.get(fieldName), position: HxFieldDecl.getPos(field)});
