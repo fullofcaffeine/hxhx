@@ -6603,6 +6603,12 @@ class TyperStage {
 									suffix + " is not a valid float suffix");
 							case _: throw new TyperError(ctx.getFilePath(), pos, "float literal suffix is not a string");
 						};
+					case EIdent("__unprotect__") if (sourceCallee.match(EIdent("__unprotect__"))
+						&& args.length == 1
+						&& args[0].match(EString(_))):
+						// Upstream Haxe 4.3.7 treats bare single-string-literal `__unprotect__("...")`
+						// as a built-in String literal expression on non-Flash targets.
+						return TyType.fromHintText("String");
 					case EIdent("__hxhx_optional_lambda") | EIdent("__hxhx_rest_lambda") if (args.length == 2):
 						// These parser wrappers describe argument omission; they return the same callable.
 						final callable = inferExprType(args[0], scope, ctx, pos);

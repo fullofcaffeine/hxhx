@@ -966,6 +966,8 @@ class JsExprEmitter {
 				return unsupported("EEnumValue", "enum call requires its exact checked owner: " + name);
 			case EIdent("__js__") | EField(EField(EIdent("js"), "Syntax"), "code"):
 				return emitInlineJsCode(args, scope);
+			case EIdent("__unprotect__") if (args.length == 1 && args[0].match(EString(_))):
+				return emit(args[0], scope);
 			case EIdent("__hxhx_throw"):
 				final thrown = args.length > 0 ? emit(args[0], scope) : "null";
 				return "(function(){ throw " + thrown + "; })()";

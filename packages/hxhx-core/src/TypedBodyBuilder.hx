@@ -233,6 +233,7 @@ class TypedBodyBuilder {
 			case EParenthesized(inner, _) | EPrivateAccess(inner, _): fallbackType(inner, environment);
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(_), EString(_), inner]): fallbackType(inner, environment);
 			case ECall(EIdent(name), [_, _]) if (name == "__hxhx_float_literal"): TyType.fromHintText("Float");
+			case ECall(EIdent("__unprotect__"), [EString(_)]): TyType.fromHintText("String");
 			case ENull: TyType.fromHintText("Null");
 			case EBool(_): TyType.fromHintText("Bool");
 			case EString(_): TyType.fromHintText("String");
@@ -981,6 +982,8 @@ class TypedBodyBuilder {
 			case ECall(EIdent(name), [EString(raw), EString(suffix)]) if (name == "__hxhx_float_literal" && suffix == "f64"):
 				final cleaned = StringTools.replace(raw, "_", "");
 				TypedExpr.floatLiteral(Std.parseFloat(cleaned), nodeType, position);
+			case ECall(EIdent("__unprotect__"), [EString(raw)]):
+				TypedExpr.stringLiteral(raw, nodeType, position);
 			case ERegexLiteral(_, _):
 				// Only authored-mode parsing (the parse oracle) keeps the literal; ordinary
 				// parsing lowers it to `new EReg(...)` before typing.
