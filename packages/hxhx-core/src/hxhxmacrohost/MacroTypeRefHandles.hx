@@ -1,5 +1,7 @@
 package hxhxmacrohost;
 
+import haxe.ds.IntMap;
+import haxe.ds.ObjectMap;
 import haxe.macro.Type.Ref;
 
 /**
@@ -12,45 +14,45 @@ import haxe.macro.Type.Ref;
 	(`Stage3OcamlClassStorage.usesIdentity`). A `Ref` that the macro built itself is not found here.
 **/
 class MacroTypeRefHandles<T> {
-	var refs:Array<Ref<T>> = [];
-	var handles:Array<Int> = [];
+	final byHandle = new IntMap<Ref<T>>();
+	final byRef = new ObjectMap<Ref<T>, Int>();
 
 	public function new() {}
 
 	/** Drop all cached handle-to-Ref mappings at a macro call boundary. */
 	public function clear():Void {
-		refs = [];
-		handles = [];
+		byHandle.clear();
+		byRef.clear();
 	}
 
 	/** Return the canonical `Ref` already decoded for `handle`, or `null` on a miss. */
 	public function refForHandle(handle:Int):Null<Ref<T>> {
-		for (index in 0...handles.length)
-			if (handles[index] == handle)
-				return refs[index];
-		return null;
+		return byHandle.get(handle);
 	}
 
-	/** Remember `entryRef` with its handle, and return it. */
+	/** Register a freshly decoded ref on a cache miss. */
 	public function remember(entryRef:Ref<T>, handle:Int):Ref<T> {
-		refs.push(entryRef);
-		handles.push(handle);
+		byHandle.set(handle, entryRef);
+		byRef.set(entryRef, handle);
 		return entryRef;
+	}
+
+	/** A copied object can carry the same map key on JS. Only the original ref may use the handle. */
+	function verifiedHandle(entryRef:Ref<T>):Null<Int> {
+		final handle = byRef.get(entryRef);
+		return handle != null && byHandle.get(handle) == entryRef ? handle : null;
 	}
 
 	/** Whether `entryRef` was issued by this wire decoder and carries a compiler handle. */
 	public function hasHandle(entryRef:Ref<T>):Bool {
-		for (index in 0...refs.length)
-			if (refs[index] == entryRef)
-				return true;
-		return false;
+		return verifiedHandle(entryRef) != null;
 	}
 
 	/** The handle of `entryRef`; a ref this store did not remember is `invalid`. */
 	public function handleOf(entryRef:Ref<T>):Int {
-		for (index in 0...refs.length)
-			if (refs[index] == entryRef)
-				return handles[index];
+		final handle = verifiedHandle(entryRef);
+		if (handle != null)
+			return handle;
 		throw "macro context: invalid: this Ref was not given by the compiler, so it cannot be sent back";
 	}
 }
