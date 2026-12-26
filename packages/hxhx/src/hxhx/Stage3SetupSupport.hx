@@ -316,13 +316,13 @@ class Stage3SetupSupport {
 	}
 
 	/**
-		The `target.*` defines that upstream Haxe 4.3.7 sets for the same output, which the 4.3
-		standard library uses to select code (`haxe.Timer`, `sys.thread`, string and Unicode
-		helpers). The values were observed from upstream Haxe 4.3.7 with
-		`haxe.macro.Context.getDefines()`: `--js` for JavaScript, and stock Haxe with `-lib
-		reflaxe.ocaml` for OCaml, so native hxhx and stock Haxe give the OCaml target the same
-		defines. Other backends are frozen until milestone F2 and keep their current defines
-		(`haxe_ocaml-ac5i9.12`).
+		The target platform defines (`target.*` and `utf16`) that upstream Haxe 4.3.7 sets for the
+		same output, which the 4.3 standard library uses to select code (`haxe.Timer`,
+		`sys.thread`, `haxe.io.Path`, `StringTools`, `UnicodeString`, and Unicode iterators). The
+		values were observed from upstream Haxe 4.3.7 with `haxe.macro.Context.getDefines()`:
+		`--js` for JavaScript, and stock Haxe `cross` / `-lib reflaxe.ocaml` for OCaml, so native
+		hxhx and stock Haxe give the OCaml target the same defines. Other backends are frozen until
+		milestone F2 and keep their current defines (`haxe_ocaml-ac5i9.12`).
 	**/
 	static function upstreamTargetDefines(backendTargetDefine:String):Map<String, String> {
 		return switch (backendTargetDefine) {
@@ -330,6 +330,7 @@ class Stage3SetupSupport {
 					"target.name" => "js",
 					"target.unicode" => "1",
 					"target.utf16" => "1",
+					"utf16" => "1",
 					"target.atomics" => "1"
 				];
 			case "ocaml": [
@@ -338,7 +339,8 @@ class Stage3SetupSupport {
 					"target.sys" => "1",
 					"target.threaded" => "1",
 					"target.unicode" => "1",
-					"target.utf16" => "1"
+					"target.utf16" => "1",
+					"utf16" => "1"
 				];
 			case _: [];
 		};
@@ -348,7 +350,7 @@ class Stage3SetupSupport {
 		final definesMap = HxDefineMap.fromRawDefines(allDefines);
 		definesMap.set("sys", "1");
 		definesMap.set(backendTargetDefine, "1");
-		// An explicit -D keeps its value; otherwise the target gets upstream's target.* defines.
+		// An explicit -D keeps its value; otherwise the target gets upstream's platform defines.
 		for (name => value in upstreamTargetDefines(backendTargetDefine))
 			if (!definesMap.exists(name))
 				definesMap.set(name, value);
