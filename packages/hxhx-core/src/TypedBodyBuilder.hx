@@ -1059,7 +1059,7 @@ class TypedBodyBuilder {
 					typedFalse == null ? null : conditionalBranch(typedFalse, nodeType, typeResolver), nodeType, exactPosition(sourcePosition));
 			case EThrow(value, sourcePosition):
 				final typedValue = buildExpr(value, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
-				TypedExpr.throwExpr(typedValue, exactPosition(sourcePosition));
+				TypedExpr.throwExpr(typeResolver == null ? typedValue : typeResolver.convertThrownValue(typedValue), exactPosition(sourcePosition));
 			case ESourceGroup(children, sourcePosition):
 				if (environment != null)
 					environment.enterLexicalScope();
@@ -1320,6 +1320,8 @@ class TypedBodyBuilder {
 					}
 					if (callee.match(EIdent("__hxhx_try")))
 						typedArguments = alignStructuralTryCatchResults(typedArguments, nodeType);
+					if (callee.match(EIdent("__hxhx_throw")) && typedArguments.length == 1 && typeResolver != null)
+						typedArguments = [typeResolver.convertThrownValue(typedArguments[0])];
 					// A method read can retain its declaration even when no call candidate
 					// applies. Its open generic signature is not a function-value binding.
 					if (resolution.getDeclaration() == null && typedCallee.getDeclaration() == null && isFunctionValue) {
@@ -1966,8 +1968,8 @@ class TypedBodyBuilder {
 			case SContinue(_):
 				TypedStmt.continueStmt(storedPosition).withControlTarget(environment == null ? null : environment.requireControlScope().loopTarget());
 			case SThrow(expression, _):
-				TypedStmt.throwStmt(buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
-					storedPosition);
+				final typedValue = buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				TypedStmt.throwStmt(typeResolver == null ? typedValue : typeResolver.convertThrownValue(typedValue), storedPosition);
 			case SReturnVoid(_):
 				TypedStmt.returnVoid(storedPosition);
 			case SReturn(expression, _):

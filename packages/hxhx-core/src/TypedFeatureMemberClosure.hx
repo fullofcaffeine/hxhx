@@ -168,6 +168,19 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 					throw "feature catch conversion has no owned function declaration";
 				retainFunction(fn);
 			}
+			if (use.unwrap != null) {
+				var fn = declarations.get(use.unwrap);
+				if (fn == null && use.unwrap.getImplementation() != use.unwrap) {
+					final provider = nominalClasses.get(use.unwrap.getOwner().getCanonicalName());
+					if (provider != null && provider.getSemanticInfo().getDeclarations().indexOf(use.unwrap) >= 0) {
+						use.unwrap.requireSupportedImplementation();
+						fn = declarations.get(use.unwrap.getImplementation());
+					}
+				}
+				if (fn == null)
+					throw "feature catch unwrap has no owned function declaration";
+				retainFunction(fn);
+			}
 			if (use.payload != null)
 				retainField(use.payload);
 		}
