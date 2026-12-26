@@ -22,6 +22,7 @@ class M14TargetDefinesTest {
 			"target.name" => "js",
 			"target.unicode" => "1",
 			"target.utf16" => "1",
+			"utf16" => "1",
 			"target.atomics" => "1"
 		], ["target.static", "target.threaded"]);
 		expectDefines("ocaml", Stage3SetupSupport.buildDefinesMap([], "ocaml", "ocaml-native"), [
@@ -30,9 +31,13 @@ class M14TargetDefinesTest {
 			"target.sys" => "1",
 			"target.threaded" => "1",
 			"target.unicode" => "1",
-			"target.utf16" => "1"
+			"target.utf16" => "1",
+			"utf16" => "1"
 		], ["target.atomics"]);
-		expectDefines("explicit define wins", Stage3SetupSupport.buildDefinesMap(["target.name=custom"], "js", "js-native"), ["target.name" => "custom"], []);
+		expectDefines("neko", Stage3SetupSupport.buildDefinesMap([], "neko", "neko-native"), ["neko" => "1"], ["target.utf16", "utf16"]);
+		expectDefines("explicit define wins", Stage3SetupSupport.buildDefinesMap(["target.name=custom", "utf16=0"], "js", "js-native"),
+			["target.name" => "custom", "utf16" => "0"], []);
+		expectDefines("explicit ocaml utf16 wins", Stage3SetupSupport.buildDefinesMap(["utf16=0"], "ocaml", "ocaml-native"), ["utf16" => "0"], []);
 		Sys.println("M14_TARGET_DEFINES:PASS");
 	}
 }

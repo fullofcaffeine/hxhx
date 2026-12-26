@@ -219,8 +219,8 @@ class ProjectMacroPluginCache {
 		Why
 		- Upstream Haxe 4.3.7 compiles macro code in a separate macro context that strips the
 		  calling compilation's target-platform defines (`js`, `cpp`, `neko`, `flash*`, `no-traces`,
-		  and `target.*`) so standard-library `#if <target>` branches select the macro runtime's own
-		  platform instead of the user's output target.
+		  `utf16`, and `target.*`) so standard-library `#if <target>` branches select the macro
+		  runtime's own platform instead of the user's output target.
 		- Without this filter, a `--js` build forwards `-D js` into the child OCaml plugin compile,
 		  which makes `haxe.io.BytesData` pick `js.lib.ArrayBuffer` while OCaml's `haxe.io.Bytes`
 		  indexes it as an array.
@@ -256,7 +256,7 @@ class ProjectMacroPluginCache {
 			return true;
 		return switch normalized {
 			case "js" | "js_es" | "js_classic" | "js_unflatten" | "js_enums_as_arrays" | "cpp" | "cppia" | "java" | "jvm" | "cs" | "python" | "php" | "php7" |
-				"lua" | "hl" | "neko" | "flash" | "swf" | "swf_version" | "as3" | "eval" | "interp" | "cross" | "no_traces":
+				"lua" | "hl" | "neko" | "flash" | "swf" | "swf_version" | "as3" | "eval" | "interp" | "cross" | "no_traces" | "utf16":
 				true;
 			case _:
 				false;

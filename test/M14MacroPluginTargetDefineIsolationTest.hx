@@ -54,6 +54,9 @@ class M14MacroPluginTargetDefineIsolationTest {
 			"no_traces",
 			"target.name=js",
 			"target.atomics=1",
+			"target.utf16=1",
+			"utf16",
+			"utf16=1",
 			"foo=bar",
 			"custom_flag",
 			"sys=1",
@@ -92,7 +95,7 @@ class M14MacroPluginTargetDefineIsolationTest {
 				progress: _ -> {}
 			};
 		}
-		final keyJs = ProjectMacroPluginCache.cacheKey(makeRequest(["js", "js-es=6", "target.name=js", "foo=bar"]), "rt-digest");
+		final keyJs = ProjectMacroPluginCache.cacheKey(makeRequest(["js", "js-es=6", "target.name=js", "target.utf16=1", "utf16=1", "foo=bar"]), "rt-digest");
 		final keyPlain = ProjectMacroPluginCache.cacheKey(makeRequest(["foo=bar"]), "rt-digest");
 		final keyOtherUser = ProjectMacroPluginCache.cacheKey(makeRequest(["foo=baz"]), "rt-digest");
 		require(keyJs == keyPlain, "target defines must not change the plugin cache key");
@@ -109,6 +112,10 @@ class M14MacroPluginTargetDefineIsolationTest {
 			"Context.defined(\"js\") must remain true during a --js build");
 		require(MacroContextWire.readOptionalString(MacroContextHostServices.handle(services, MacroContextWire.requestDefinedValue("target.name"))) == "js",
 			"Context.definedValue(\"target.name\") must remain \"js\"");
+		require(MacroContextWire.readBool(MacroContextHostServices.handle(services, MacroContextWire.requestDefined("utf16"))),
+			"Context.defined(\"utf16\") must remain true during a --js build");
+		require(MacroContextWire.readOptionalString(MacroContextHostServices.handle(services, MacroContextWire.requestDefinedValue("utf16"))) == "1",
+			"Context.definedValue(\"utf16\") must remain \"1\"");
 		require(MacroContextWire.readBool(MacroContextHostServices.handle(services, MacroContextWire.requestDefined("foo"))),
 			"Context.defined(\"foo\") must remain true");
 		require(MacroContextWire.readOptionalString(MacroContextHostServices.handle(services, MacroContextWire.requestDefinedValue("foo"))) == "bar",
