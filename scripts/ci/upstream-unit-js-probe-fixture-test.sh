@@ -385,6 +385,9 @@ hxml_file=""
 res_count=0
 saw_special_res=0
 saw_utest_hxml=0
+harness_cp=""
+harness_cp_hits=0
+leaked_case_cp=""
 prev=""
 
 for arg in "$@"; do
@@ -392,6 +395,17 @@ for arg in "$@"; do
     -js|--js) js_out="$arg"; prev=""; continue ;;
     --hxhx-out) stage3_out="$arg"; prev=""; continue ;;
     -main|--main) main_cls="$arg"; prev=""; continue ;;
+    -cp|--class-path|-p)
+      case "$arg" in
+        */cases/*) leaked_case_cp="$arg" ;;
+      esac
+      if [ -f "$arg/ProbeUnitCaseMain.hx" ]; then
+        harness_cp="$arg"
+        harness_cp_hits=$((harness_cp_hits + 1))
+      fi
+      prev=""
+      continue
+      ;;
     --resource|-resource)
       res_count=$((res_count + 1))
       if [ "$arg" = 'res1.txt@fixture/res!%[]("'\'')1.txt' ]; then
@@ -402,7 +416,7 @@ for arg in "$@"; do
       ;;
   esac
   case "$arg" in
-    -js|--js|--hxhx-out|-main|--main|--resource|-resource)
+    -js|--js|--hxhx-out|-main|--main|-cp|--class-path|-p|--resource|-resource)
       prev="$arg"
       ;;
     *.hxml)
@@ -466,15 +480,28 @@ fi
 # Determine which mock test case is being compiled by inspecting the generated ProbeUnitCaseMain.hx
 case_tag="full"
 if [ "$main_cls" = "ProbeUnitCaseMain" ]; then
-  for arg in "$@"; do
-    if [ -f "$arg/ProbeUnitCaseMain.hx" ]; then
-      if grep -Fq "new unit.TestPass()" "$arg/ProbeUnitCaseMain.hx"; then case_tag="pass"; fi
-      if grep -Fq "new unit.TestRuntimeFail()" "$arg/ProbeUnitCaseMain.hx"; then case_tag="runtime"; fi
-      if grep -Fq "new unit.TestSyntaxFail()" "$arg/ProbeUnitCaseMain.hx"; then case_tag="syntax"; fi
-      if grep -Fq "new unit.TestEmitFail()" "$arg/ProbeUnitCaseMain.hx"; then case_tag="emit"; fi
-      if grep -Fq "new unit.TestTypeFail()" "$arg/ProbeUnitCaseMain.hx"; then case_tag="type"; fi
+  if [ -n "${EXPECTED_HARNESS_CP:-}" ]; then
+    if [ -n "$leaked_case_cp" ]; then
+      echo "mock-hxhx: per-case classpath leaked into compile args: '$leaked_case_cp'" >&2
+      exit 83
     fi
-  done
+    if [ "$harness_cp_hits" != "1" ] || [ "$harness_cp" != "$EXPECTED_HARNESS_CP" ]; then
+      echo "mock-hxhx: expected exactly 1 shared harness -cp '$EXPECTED_HARNESS_CP', got hits=$harness_cp_hits cp='$harness_cp'" >&2
+      exit 84
+    fi
+  fi
+  if [ -n "$harness_cp" ] && [ -f "$harness_cp/ProbeUnitCaseMain.hx" ]; then
+    add_case_count="$(grep -Fc "runner.addCase(" "$harness_cp/ProbeUnitCaseMain.hx" || true)"
+    if [ "$add_case_count" != "1" ]; then
+      echo "mock-hxhx: expected exactly 1 runner.addCase in ProbeUnitCaseMain.hx, got $add_case_count" >&2
+      exit 82
+    fi
+    if grep -Fq "new unit.TestPass()" "$harness_cp/ProbeUnitCaseMain.hx"; then case_tag="pass"; fi
+    if grep -Fq "new unit.TestRuntimeFail()" "$harness_cp/ProbeUnitCaseMain.hx"; then case_tag="runtime"; fi
+    if grep -Fq "new unit.TestSyntaxFail()" "$harness_cp/ProbeUnitCaseMain.hx"; then case_tag="syntax"; fi
+    if grep -Fq "new unit.TestEmitFail()" "$harness_cp/ProbeUnitCaseMain.hx"; then case_tag="emit"; fi
+    if grep -Fq "new unit.TestTypeFail()" "$harness_cp/ProbeUnitCaseMain.hx"; then case_tag="type"; fi
+  fi
 fi
 
 mkdir -p "$(dirname "$js_out")" "$stage3_out"
@@ -547,12 +574,13 @@ grep -Fq "probe_resolve_implicit_package_types=0" <<<"$dry_override_out" || fail
 upstream_before="$(cd "$MOCK_UPSTREAM" && find . | LC_ALL=C sort)"
 chmod -R a-w "$MOCK_UPSTREAM"
 
-# 3a. Multi-case --cases covering all 5 buckets + default worktree env exports
+# 3a. Multi-case --cases covering all 5 buckets + default worktree env exports + shared harness -cp cache reuse
 CASES_JSON="$TMP_DIR/cases-summary.json"
 env -u HXHX_REPO_ROOT -u HAXE_STD_PATH -u HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES \
   EXPECTED_HXHX_REPO_ROOT="$ROOT" \
   EXPECTED_HAXE_STD_PATH="$MOCK_UPSTREAM/std" \
   EXPECTED_RESOLVE_IMPLICIT_PACKAGE_TYPES=1 \
+  EXPECTED_HARNESS_CP="$TMP_DIR/out-cases/harness" \
   HAXELIB_BIN="$MOCK_BIN/haxelib" HXHX_BIN="$MOCK_BIN/mock-hxhx" \
   bash "$RUNNER" \
     --upstream-dir "$MOCK_UPSTREAM" \
@@ -560,6 +588,38 @@ env -u HXHX_REPO_ROOT -u HAXE_STD_PATH -u HXHX_RESOLVE_IMPLICIT_PACKAGE_TYPES \
     --cases unit.TestPass,unit.TestRuntimeFail,unit.TestSyntaxFail,unit.TestEmitFail,unit.TestTypeFail \
     --json-out "$CASES_JSON" \
     --no-lease >/dev/null
+
+# Verify all 5 per-case provenance copies match exact single-case contents and match the shared harness
+for expected_case in unit.TestPass unit.TestRuntimeFail unit.TestSyntaxFail unit.TestEmitFail unit.TestTypeFail; do
+  expected_slug="$(printf '%s' "$expected_case" | LC_ALL=C tr '.' '_')"
+  prov_file="$TMP_DIR/out-cases/cases/$expected_slug/src/ProbeUnitCaseMain.hx"
+  [ -f "$prov_file" ] || fail "missing provenance copy for $expected_case: $prov_file"
+  assert_eq "1" "$(grep -Fc 'runner.addCase(' "$prov_file")" "single addCase in provenance copy for $expected_case"
+  grep -Fq "new ${expected_case}()" "$prov_file" || fail "provenance copy for $expected_case missing expected constructor"
+done
+cmp -s "$TMP_DIR/out-cases/harness/ProbeUnitCaseMain.hx" "$TMP_DIR/out-cases/cases/unit_TestTypeFail/src/ProbeUnitCaseMain.hx" \
+  || fail "shared harness ProbeUnitCaseMain.hx must match final case provenance copy byte-for-byte"
+
+# Verify shared harness works cleanly when --out-dir contains spaces
+SPACES_CASES_JSON="$TMP_DIR/cases with spaces/summary.json"
+EXPECTED_HARNESS_CP="$TMP_DIR/cases with spaces/harness" \
+  HAXELIB_BIN="$MOCK_BIN/haxelib" HXHX_BIN="$MOCK_BIN/mock-hxhx" \
+  bash "$RUNNER" \
+    --upstream-dir "$MOCK_UPSTREAM" \
+    --out-dir "$TMP_DIR/cases with spaces" \
+    --cases unit.TestPass \
+    --json-out "$SPACES_CASES_JSON" \
+    --fail-on-error \
+    --no-lease >/dev/null
+node -e '
+  const fs = require("fs");
+  const assert = require("assert");
+  const s = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
+  assert.strictEqual(s.total, 1);
+  assert.strictEqual(s.buckets.pass, 1);
+' "$SPACES_CASES_JSON"
+cmp -s "$TMP_DIR/cases with spaces/harness/ProbeUnitCaseMain.hx" "$TMP_DIR/cases with spaces/cases/unit_TestPass/src/ProbeUnitCaseMain.hx" \
+  || fail "shared harness with spaces in --out-dir must match provenance copy"
 
 node -e '
   const fs = require("fs");
