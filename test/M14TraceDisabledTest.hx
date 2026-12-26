@@ -36,17 +36,24 @@ class M14TraceDisabledTest {
 		final name = "TraceDisabled";
 		final root = "test/fixtures/trace_call_contract";
 		final path = root + "/" + name + ".hx";
-		final resolved = new ResolvedModule(name, path, ParserStage.parse(File.getContent(path), path));
+		final source = File.getContent(path);
+		final resolved = new ResolvedModule(name, path, ParserStage.parse(source, path));
 		for (target in ["js", "neko"]) {
-			final index = TyperIndex.build([resolved]);
-			final defines = new haxe.ds.StringMap<String>();
-			defines.set("no-traces", "1");
-			defines.set(target, "1");
-			final loader = new ModuleLoader([root], defines, index, null, false);
-			final typed = TyperStage.typeResolvedModule(resolved, index, loader);
 			if (target == "js") {
-				JsRuntimeFixture.assertRuntime(typed, name, "");
+				final program = JsSourceProgramFixture.build({
+					sources: [{path: name + ".hx", source: source}],
+					requiredModules: ["haxe.Exception"],
+					defines: ["no-traces=1"],
+					main: name
+				});
+				JsRuntimeFixture.assertProgramRuntime(program, name, "");
 			} else {
+				final index = TyperIndex.build([resolved]);
+				final defines = new haxe.ds.StringMap<String>();
+				defines.set("no-traces", "1");
+				defines.set(target, "1");
+				final loader = new ModuleLoader([root], defines, index, null, false);
+				final typed = TyperStage.typeResolvedModule(resolved, index, loader);
 				assertNeko(typed, name, "", true);
 			}
 			Sys.println("TRACE_DISABLED:PASS " + target);
