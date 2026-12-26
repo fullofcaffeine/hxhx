@@ -257,6 +257,7 @@
     "test:m14:macro-source-positions": "compiler-focused-macro-plugins",
     "test:m14:macro-syntax-wire-native": "compiler-focused-macro-plugins",
     "test:m14:macro-compilation-context": "compiler-focused-macro-plugins",
+    "test:m14:macro-typed-expr-interp": "compiler-focused-macro-plugins",
     "test:m14:project-macro-plugin-cache": "compiler-focused-macro-plugins",
     "test:m14:macro-plugin-runtime-link": "compiler-focused-macro-plugins",
     "test:m14:project-macro-plugin-process": "compiler-focused-macro-plugins",
