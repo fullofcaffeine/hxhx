@@ -2283,6 +2283,14 @@ class JsTargetCore implements ITargetCore {
 	static function emitJsBootInstanceofBody(writer:JsWriter, value:String, cls:String):Void {
 		final bootRef = JsNameMangler.classVarName("js.Boot");
 		writer.writeln("if (" + cls + " == null) return false;");
+		writer.writeln("if (" + cls + " === $hx_int_type()) return $hx_is_int(" + value + ");");
+		writer.writeln("if (" + cls + " === $hx_float_type()) return typeof " + value + " === \"number\";");
+		writer.writeln("if (" + cls + " === $hx_bool_type()) return typeof " + value + " === \"boolean\";");
+		writer.writeln("if (" + cls + " === $hx_string_type()) return typeof " + value + " === \"string\";");
+		writer.writeln("if (" + cls + " === $hx_array_type()) return (" + value + " instanceof " + cls + ");");
+		writer.writeln("if (" + cls + " === $hx_dynamic_type()) return " + value + " != null;");
+		writer.writeln("if (" + cls + " === $hx_class_type()) return $hx_is_class(" + value + ");");
+		writer.writeln("if (" + cls + " === $hx_enum_type()) return $hx_is_enum(" + value + ");");
 		writer.writeln("var __hx_name = null;");
 		writer.writeln("if (typeof " + cls + " === \"string\") __hx_name = " + cls + ";");
 		writer.writeln("else if (" + cls + ".__hx_name != null) __hx_name = String(" + cls + ".__hx_name);");
@@ -2302,6 +2310,7 @@ class JsTargetCore implements ITargetCore {
 		writer.popIndent();
 		writer.writeln("}");
 		writer.writeln("if (" + cls + ".__isInterface__ === true) return " + bootRef + ".__implements(" + value + ", " + cls + ");");
+		writer.writeln("if (" + cls + ".__ename__ != null) return $hx_is_enum_value(" + value + ", " + cls + ");");
 		writer.writeln("if (typeof " + value + " === \"object\") {");
 		writer.pushIndent();
 		writer.writeln("if (" + value + ".__class__ === " + cls + ") return true;");

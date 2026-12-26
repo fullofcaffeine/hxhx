@@ -17,7 +17,16 @@ function emit(expression:HxExpr, scope:JsEmitScope):String {
 		// A String instance test checks the primitive representation. Boxed
 		// strings and replacement constructors do not change this contract.
 		case StringCore: "(typeof (" + operand + ") === \"string\")";
-		case _: "__hx_is_nominal(" + operand + ", " + reference + ")";
+		// Int checks signed 32-bit integer numbers without re-evaluating the operand.
+		case IntCore: "$hx_is_int(" + operand + ")";
+		// Float and Bool check primitive JavaScript typeof representations.
+		case FloatCore: "(typeof (" + operand + ") === \"number\")";
+		case BoolCore: "(typeof (" + operand + ") === \"boolean\")";
+		case DynamicCore: "((" + operand + ") != null)";
+		case ClassCore: "$hx_is_class(" + operand + ")";
+		case EnumCore: "$hx_is_enum(" + operand + ")";
+		case EnumDeclaration(_): "$hx_is_enum_value(" + operand + ", " + reference + ")";
+		case Nominal(_): "__hx_is_nominal(" + operand + ", " + reference + ")";
 	};
 }
 
@@ -35,14 +44,61 @@ function stringReference():String {
 	return "$hx_string_type()";
 }
 
+/** Int uses a dedicated sentinel object distinct from Number, matching upstream Haxe 4.3.7 JS. */
+function intReference():String {
+	return "$hx_int_type()";
+}
+
+/** Float observes the host Number constructor; instance checks use primitive typeof === "number". */
+function floatReference():String {
+	return "$hx_float_type()";
+}
+
+/** Bool observes the host Boolean constructor; instance checks use primitive typeof === "boolean". */
+function boolReference():String {
+	return "$hx_bool_type()";
+}
+
+/** Dynamic uses a dedicated sentinel object matching upstream Haxe 4.3.7 JS. */
+function dynamicReference():String {
+	return "$hx_dynamic_type()";
+}
+
+/** Class uses a dedicated sentinel object matching upstream Haxe 4.3.7 JS. */
+function classReference():String {
+	return "$hx_class_type()";
+}
+
+/** Enum uses a dedicated sentinel object matching upstream Haxe 4.3.7 JS. */
+function enumReference():String {
+	return "$hx_enum_type()";
+}
+
 /**
 	Nominal objects use native prototype identity and the typed interface closure.
 	Class objects and enum values do not gain membership from names or string tags.
 	The evaluated operand is a function argument, so effects occur exactly once.
  */
 function emitDefinition(writer:JsWriter):Void {
+	writer.writeln("var $hx_int = {};");
+	writer.writeln("var $hx_dynamic = {};");
+	writer.writeln("var $hx_class = {};");
+	writer.writeln("var $hx_enum = {};");
+	writer.writeln("var $hx_orig_string = String;");
+	writer.writeln("var $hx_orig_array = Array;");
+	writer.writeln("var $hx_orig_date = Date;");
 	writer.writeln("function $hx_array_type() { return Array; }");
 	writer.writeln("function $hx_string_type() { return String; }");
+	writer.writeln("function $hx_int_type() { return $hx_int; }");
+	writer.writeln("function $hx_float_type() { return Number; }");
+	writer.writeln("function $hx_bool_type() { return Boolean; }");
+	writer.writeln("function $hx_dynamic_type() { return $hx_dynamic; }");
+	writer.writeln("function $hx_class_type() { return $hx_class; }");
+	writer.writeln("function $hx_enum_type() { return $hx_enum; }");
+	writer.writeln("function $hx_is_int(value) { return typeof value === \"number\" && (value | 0) === value; }");
+	writer.writeln("function $hx_is_class(value) { return value != null && (value.__name__ != null || value.__hx_name != null || value === $hx_orig_string || value === $hx_orig_array || value === $hx_orig_date); }");
+	writer.writeln("function $hx_is_enum(value) { return value != null && value.__ename__ != null; }");
+	writer.writeln("function $hx_is_enum_value(value, enumObj) { return enumObj != null && value != null && typeof value === \"object\" && value.__enum__ != null && $hxEnums[value.__enum__] === enumObj; }");
 	writer.writeln("function __hx_is_nominal(value, type) {");
 	writer.pushIndent();
 	writer.writeln("if (value == null || typeof type !== \"function\") return false;");

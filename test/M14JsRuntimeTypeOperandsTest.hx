@@ -99,22 +99,24 @@ class M14JsRuntimeTypeOperandsTest {
 		throw "runtime type boundary accepted invalid input: " + message;
 	}
 
-	/** Unsupported core objects must leave an existing JavaScript artifact untouched. */
+	/** Rejected runtime type targets must leave an existing JavaScript artifact untouched. */
 	static function assertUnsupportedPublication():Void {
 		final directory = ".tmp/js_runtime_type_admission_" + Date.now().getTime();
 		sys.FileSystem.createDirectory(directory);
 		final output = directory + "/existing.js";
 		File.saveContent(output, "previous-output\n");
-		for (primitive in ["Int", "Float", "Bool"]) {
-			final source = "class Main { static function main():Void { var selected = " + primitive + "; } }";
-			final resolved = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
-			final typed = TyperStage.typeResolvedModule(resolved, TyperIndex.build([resolved]));
-			final program = MacroStage.expandProgram([typed], []);
-			final context = new backend.BackendContext(directory, output, "Main", false, new haxe.ds.StringMap<String>());
-			reject(() -> new backend.js.JsTargetCore().emit(program, context), "JavaScript core runtime type operand is unsupported");
-			if (File.getContent(output) != "previous-output\n" || sys.FileSystem.readDirectory(directory).length != 1)
-				throw "JavaScript changed existing output before rejecting " + primitive;
-		}
+		final missingSource = "class MissingTarget { public function new() {} }";
+		final mainSource = "class Main { static function main():Void { var selected = MissingTarget; } }";
+		final missingResolved = new ResolvedModule("MissingTarget", "MissingTarget.hx", ParserStage.parse(missingSource, "MissingTarget.hx"));
+		final mainResolved = new ResolvedModule("Main", "Main.hx", ParserStage.parse(mainSource, "Main.hx"));
+		final index = TyperIndex.build([missingResolved, mainResolved]);
+		final typedMain = TyperStage.typeResolvedModule(mainResolved, index);
+		// Omit MissingTarget from the emitted program so JsRuntimeTypePlan rejects it before writing output.
+		final program = MacroStage.expandProgram([typedMain], []);
+		final context = new backend.BackendContext(directory, output, "Main", false, new haxe.ds.StringMap<String>());
+		reject(() -> new backend.js.JsTargetCore().emit(program, context), "MissingTarget");
+		if (File.getContent(output) != "previous-output\n" || sys.FileSystem.readDirectory(directory).length != 1)
+			throw "JavaScript changed existing output before rejecting MissingTarget";
 		sys.FileSystem.deleteFile(output);
 		sys.FileSystem.deleteDirectory(directory);
 		Sys.println("JS_RUNTIME_TYPE_PUBLICATION:PASS");
