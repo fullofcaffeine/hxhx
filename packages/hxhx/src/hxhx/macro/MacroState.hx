@@ -118,6 +118,28 @@ class MacroState {
 	static var explicitLocalContext:Null<MacroLocalContextSnapshot> = null;
 	static var explicitMainExprText:Null<String> = null;
 	static var nextSyntheticLocalTVarId:Int = 1;
+	static final localTVarIdsByKey:haxe.ds.StringMap<Int> = new haxe.ds.StringMap();
+
+	/** Allocate a fresh request-unique synthetic `TVar.id`. */
+	public static function allocateLocalTVarId():Int
+		return nextSyntheticLocalTVarId++;
+
+	/**
+		Return the stable request-scoped `TVar.id` for `key`, allocating from
+		`nextSyntheticLocalTVarId` on first sight so repeated `ClassField.expr()` exports return
+		identical variable IDs while distinct methods never collide.
+	**/
+	public static function internLocalTVarId(key:String):Int {
+		final existing = localTVarIdsByKey.get(key);
+		final resolved:Int = if (existing != null) {
+			existing;
+		} else {
+			final allocated = nextSyntheticLocalTVarId++;
+			localTVarIdsByKey.set(key, allocated);
+			allocated;
+		};
+		return resolved;
+	}
 
 	static function sortStringsInPlace(arr:Array<String>):Void {
 		// Avoid `Array.sort(fn)` during bring-up.
@@ -306,6 +328,7 @@ class MacroState {
 		explicitLocalContext = null;
 		explicitMainExprText = null;
 		nextSyntheticLocalTVarId = 1;
+		localTVarIdsByKey.clear();
 		clearContextRequests();
 	}
 
@@ -346,6 +369,7 @@ class MacroState {
 			"var:explicitLocalContext",
 			"var:explicitMainExprText",
 			"var:nextSyntheticLocalTVarId",
+			"final:localTVarIdsByKey",
 			"final:definedModules",
 			"final:definedModulePaths",
 			"var:contextUnsupported",
@@ -390,6 +414,7 @@ class MacroState {
 			explicitLocalContext: explicitLocalContext,
 			explicitMainExprText: explicitMainExprText,
 			nextSyntheticLocalTVarId: nextSyntheticLocalTVarId,
+			localTVarIdsByKey: copyMap(localTVarIdsByKey),
 			definedModules: definedModules.copy(),
 			definedModulePaths: [for (path in definedModulePaths.keys()) path],
 			contextUnsupported: contextUnsupported,
@@ -429,6 +454,7 @@ class MacroState {
 		explicitLocalContext = snapshot.explicitLocalContext;
 		explicitMainExprText = snapshot.explicitMainExprText;
 		nextSyntheticLocalTVarId = snapshot.nextSyntheticLocalTVarId;
+		refill(localTVarIdsByKey, snapshot.localTVarIdsByKey);
 		replace(definedModules, snapshot.definedModules);
 		definedModulePaths.clear();
 		for (path in snapshot.definedModulePaths)

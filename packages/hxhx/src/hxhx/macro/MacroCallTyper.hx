@@ -32,4 +32,11 @@ typedef MacroCallTyper = {
 
 	/** Optional active function scope from the use site (so `Context.typeof` inside `ENew` `@:genericBuild` sees local variables). */
 	final ?useScope:TyFunctionEnv;
+
+	/**
+		Whether exported method bodies reflect post-filter generation (`Context.onGenerate`, where
+		capture flags, block-wrapped function bodies, and lifted return-switches apply). Defaults
+		to `false` for expression and build macros.
+	**/
+	final ?generationPhase:Bool;
 }
