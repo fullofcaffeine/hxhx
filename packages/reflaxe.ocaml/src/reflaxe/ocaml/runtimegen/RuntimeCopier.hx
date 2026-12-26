@@ -444,6 +444,15 @@ class RuntimeCopier {
 					entries: RuntimeSourceManifest.resolveClosure(sourceManifest, roots, profile, allowHxHxRuntime)
 				};
 			case Full:
+				// Unlike selective mode, fullRoots filters the catalog before resolution.
+				// Check explicit requests first so a forbidden root cannot disappear.
+				if (manualModules.length > 0) {
+					try {
+						RuntimeSourceManifest.resolveClosure(sourceManifest, manualModules, profile, allowHxHxRuntime);
+					} catch (reason:String) {
+						throw 'Invalid -D ocaml_runtime_modules request: $reason';
+					}
+				}
 				final roots = RuntimeSourceManifest.fullRoots(sourceManifest, profile, allowHxHxRuntime);
 				addRootReasons(inclusionReasonMap, roots, "full_runtime_mode");
 				{
