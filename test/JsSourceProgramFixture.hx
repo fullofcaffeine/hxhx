@@ -14,13 +14,19 @@ function build(input:{
 	sources:Array<{path:String, source:String}>,
 	requiredModules:Array<String>,
 	?mode:String,
-	?defines:Array<String>
+	?defines:Array<String>,
+	?main:String
 }):MacroExpandedProgram {
 	return retain(load(input), input.mode == null ? "no" : input.mode);
 }
 
 /** Load and type once, verifying that required dependencies came from real files rather than fixture overrides. */
-function load(input:{sources:Array<{path:String, source:String}>, requiredModules:Array<String>, ?defines:Array<String>}):LoadedJsSourceProgram {
+function load(input:{
+	sources:Array<{path:String, source:String}>,
+	requiredModules:Array<String>,
+	?defines:Array<String>,
+	?main:String
+}):LoadedJsSourceProgram {
 	final filesystem = new CompilerSourceProvider();
 	final files = new haxe.ds.StringMap<String>();
 	final roots = new Array<String>();
@@ -39,7 +45,8 @@ function load(input:{sources:Array<{path:String, source:String}>, requiredModule
 	},
 		filesystem.parseFilteredSource, filesystem.readDirectory, path -> files.exists(Path.normalize(path)) || filesystem.isFile(path),
 		filesystem.prepareFinish, filesystem.finish, filesystem.report);
-	final args = Stage1Args.parse(["-main", "Main"], true);
+	final mainName = input.main == null ? "Main" : input.main;
+	final args = Stage1Args.parse(["-main", mainName], true);
 	if (args == null)
 		throw "JavaScript fixture arguments did not parse";
 	final paths = Stage3SetupSupport.projectClassPaths({
@@ -82,13 +89,13 @@ function load(input:{sources:Array<{path:String, source:String}>, requiredModule
 	final entries = [
 		for (module in program.getTypedModules())
 			for (owner in module.getTypedClasses())
-				if (owner.getSemanticInfo().getIdentity().getCanonicalName() == "Main")
+				if (owner.getSemanticInfo().getIdentity().getCanonicalName() == mainName)
 					for (fn in owner.getFunctions())
 						if (fn.getDeclaration().getIsStatic() && fn.getDeclaration().getSignature().getName() == "main")
 							fn
 	];
 	if (entries.length != 1)
-		throw "JavaScript fixture requires one exact Main.main entry point";
+		throw "JavaScript fixture requires one exact " + mainName + ".main entry point";
 	final sources = new TypedFeatureSourceCatalog({program: program, classPaths: paths, standardRoot: Stage1Args.getStandardLibraryRoot(args)});
 	return {program: program, sources: sources, entryPoint: entries[0]};
 }
