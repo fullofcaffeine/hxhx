@@ -4,11 +4,15 @@ import backend.js.JsWriter;
 /** A Boolean class marker must not hide the native constructor name used by Boot. */
 class M14JsBootTypeMarkerTest {
 	static function main():Void {
+		final prelude = new JsWriter();
+		prelude.writeln("var $hxEnums = Object.create(null);");
+		backend.js.JsRuntimeTypeSupport.emitDefinition(prelude);
 		final writer = new JsWriter();
 		@:privateAccess JsTargetCore.emitJsBootInstanceofBody(writer, "value", "type");
 		// This is the emitted runtime boundary itself. The provider integration test
 		// separately proves that real Std.string initialization supplies this marker.
-		final script = "function check(value,type) {\n"
+		final script = prelude.toString()
+			+ "\nfunction check(value,type) {\n"
 			+ writer.toString()
 			+ "\n}\n"
 			+ 'for (const marker of [true, false, "String", ["String"]]) {'

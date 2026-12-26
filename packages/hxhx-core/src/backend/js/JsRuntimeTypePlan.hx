@@ -3,8 +3,7 @@ package backend.js;
 /**
 	Admit runtime type operands before output and bind them to their executable owner.
 	A renderer cannot resolve a copied marker, another function's occurrence, or a
-	class selected by its display name. Core representations remain explicit errors
-	until their JavaScript behavior has its own acceptance evidence.
+	class selected by its display name.
  */
 class JsRuntimeTypePlan {
 	final inheritance:JsClassInheritancePlan;
@@ -38,7 +37,12 @@ class JsRuntimeTypePlan {
 			case EnumDeclaration(identity): inheritance.requireRuntimeEnum(identity.getCanonicalName()).reference;
 			case ArrayCore: JsRuntimeTypeSupport.arrayReference();
 			case StringCore: JsRuntimeTypeSupport.stringReference();
-			case _: throw "JavaScript core runtime type operand is unsupported: " + target.getSemanticKey();
+			case IntCore: JsRuntimeTypeSupport.intReference();
+			case FloatCore: JsRuntimeTypeSupport.floatReference();
+			case BoolCore: JsRuntimeTypeSupport.boolReference();
+			case DynamicCore: JsRuntimeTypeSupport.dynamicReference();
+			case ClassCore: JsRuntimeTypeSupport.classReference();
+			case EnumCore: JsRuntimeTypeSupport.enumReference();
 		};
 	}
 
