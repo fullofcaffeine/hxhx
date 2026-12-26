@@ -1,4 +1,4 @@
-# Frontend parse and typed oracles
+# Parse, typed and generator input oracles
 
 This tool measures how closely the `hxhx` parser matches the upstream Haxe 4.3.7 parser.
 It parses the same files with both compilers and compares the parsed body of every field.
@@ -123,3 +123,59 @@ A method is missing when `hxhx` could not type its module; `report.json` lists t
 errors. `match_truncated` counts the matches whose signature contains `...`: they are part of
 `match`, but nothing below the cut was compared. `typed-oracle-baseline.json` holds the matching count for the default corpus, with the
 same raise-on-improvement rule as the parse oracle.
+
+## Generator input oracle
+
+Use this check when changing what a generator can read through the macro API.
+For example, stock Haxe moves the instance initializers into the constructor after
+`onGenerate`. A generator that reads the constructor too early can miss those assignments.
+
+```sh
+npm run oracle:generator-input
+npm run test:oracle:generator-input
+```
+
+Both commands use Haxe 4.3.7 (`HAXE_BIN` or `haxe` on PATH). The runner writes
+`upstream.json`, `hxhx.json`, `report.json` and `mismatches.txt` under
+`.tmp/generator-input-oracle/`. Pass `-- --out DIR` to choose another directory.
+The fixed [fixture](../../test/fixtures/generator_input_oracle/Main.hx) is original to this repository.
+Neither pass builds a native compiler or plugin.
+
+- Stock Haxe runs a macro under `--interp --no-output -dce no` with dead code elimination off.
+  The observer saves the types supplied to `onGenerate` and reads the same references in
+  `onAfterGenerate`. It also records two typing callbacks in invocation order.
+- The second pass parses and types the same module with `hxhx` under `haxe --run`.
+  [GeneratorInputHost](GeneratorInputHost.hx) connects the plugin's native call to an
+  in-process worker. `Stage3HookSupport` dispatches the hooks. The plugin's `Context`
+  supplies the callback arguments. The `hooks.*` records show what those callbacks receive.
+- To isolate export problems, stock Haxe also reads named types during `onGenerate`.
+  The second pass queries `MacroTypeServices` separately with a bound typer through
+  `MacroTypeWire`. Method bodies pass through `MacroTypedExprExport`. These direct queries
+  measure export support even when a hook receives no types. They cannot establish native
+  plugin behavior or verify a native generation step between callbacks.
+
+Each key counts once across both snapshots. The observer sorts type lists, keeps field and
+expression order, and omits positions. Within each expression it numbers variables by first
+appearance. `Main.crossMethodIds` compares the original declaration IDs in `lift` and `lower`
+before reporting collisions by declaration index. A returned `null`, a missing key, and a
+failed request remain distinct.
+
+The initial baseline has **36 matches and 37 gaps** across 73 observations.
+
+| Area | Gaps | What differs from stock Haxe |
+| --- | ---: | --- |
+| Hooks | 9 | Typing callbacks run in registration order. Both type lists are empty. Two type lookups fail and four retained class observations are missing. |
+| Classes | 8 | Both constructors and `init` are null. Class flags and overrides differ. The static `__init__` field and body are extra. |
+| Fields | 12 | Five initializer requests fail. Five metadata lists are empty. Field metadata mutation fails and the instance final has different write access. |
+| Abstracts | 4 | Both implementation classes and both operator entries are absent. |
+| Method bodies and locals | 4 | The switch, closure and entry point have different trees. Two methods reuse variable IDs. |
+
+The test checks [each recorded outcome](generator-input-oracle-baseline.json). A lost match
+fails even if another key improves, and a mismatch that regresses into a missing key or error
+also fails. Because the baseline stores outcome categories per key rather than full serialized
+values, inspect `.tmp/generator-input-oracle/mismatches.txt` when investigating drift within an
+existing mismatch, and tighten improved entries in the same pull request. Note also that 6 of
+the 36 initial matches (`Base.init`, `Base.overrides`, `Base.isFinal`, `Main.isAbstract`,
+`Tint.binops`, `Tint.unops`) currently match via default `null`/`false`/`[]` values on the
+`hxhx` side; each is paired with a failing non-default counterpart in the 37 recorded gaps.
+A baseline pass means the known gaps remain within that limit.

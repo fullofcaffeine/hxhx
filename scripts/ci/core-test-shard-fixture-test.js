@@ -331,7 +331,7 @@ async function main() {
   checkCommandFailureReporting()
   await checkParallelShardExecution()
   const plan = loadPlan(repoRoot)
-  assert(plan.aggregateCommands.length === 368, `expected 368 npm test commands, found ${plan.aggregateCommands.length}`)
+  assert(plan.aggregateCommands.length === 369, `expected 369 npm test commands, found ${plan.aggregateCommands.length}`)
 
   const expectedAggregateJobs = [
     'guards',
@@ -358,7 +358,7 @@ async function main() {
     'compiler-focused-1': 36,
     'compiler-focused-js': 9,
     'compiler-focused-call-arguments': 1,
-    'compiler-focused-2': 70,
+    'compiler-focused-2': 71,
     'compiler-focused-neko-runtime': 2,
     'compiler-focused-neko-locals': 5,
     'compiler-focused-3': 12,
