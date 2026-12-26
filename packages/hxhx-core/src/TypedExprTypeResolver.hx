@@ -44,6 +44,7 @@ typedef TypedExprTypeResolver = {
 
 	final runtimeTypeTarget:(expression:HxExpr, environment:TyFunctionEnv, namespace:TypedRuntimeTypeNamespace) -> Null<TypedRuntimeTypeTarget>;
 	final catchUse:(binding:TyLocalBinding) -> Null<TypedCatchUse>;
+	final convertThrownValue:(value:TypedExpr) -> TypedExpr;
 
 	/** Apply the scrutinee enum's exact generic arguments before declaring payload locals. */
 	final enumPatternArguments:(input:TyType, name:String, arity:Int, position:HxPos, bareWildcardSuffix:Bool) -> Null<Array<TyType>>;

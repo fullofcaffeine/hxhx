@@ -58,6 +58,7 @@ class JsFunctionScope {
 			namedPatterns: projection.findNamedPattern,
 			methodUses: projection.findMethodUse,
 			lambdaUses: projection.findLambda,
+			localCatalog: projection.getLocalCatalog(),
 			iterationStorage: child.iterationStorage,
 			resolveIterationCell: outer.resolveIterationCell,
 			callableExpressions: projection.findCallableExpression,
@@ -201,10 +202,20 @@ class JsFunctionScope {
 
 	/** Return the exact semantic local selected for one projected transport name. **/
 	public function resolveLocalBinding(raw:String):Null<TyLocalBinding> {
-		if (localCatalog == null)
+		final catalog = localCatalog != null ? localCatalog : parentScope == null ? null : parentScope.localCatalog;
+		if (catalog == null)
 			return null;
-		final exact = localCatalog.findByProjectedName(raw);
+		final exact = catalog.findByProjectedName(raw);
 		return exact == null ? null : exact.getBinding();
+	}
+
+	/** Return the exact implicit catch use selected during shared typing, if any. **/
+	public function resolveCatchUse(raw:String):Null<TypedCatchUse> {
+		final catalog = localCatalog != null ? localCatalog : parentScope == null ? null : parentScope.localCatalog;
+		if (catalog == null)
+			return null;
+		final exact = catalog.findByProjectedName(raw);
+		return exact == null ? null : catalog.findCatchUse(exact.getBinding().getIdentity().getCanonicalKey());
 	}
 
 	public function resolveClassRef(raw:String):Null<String> {
@@ -241,6 +252,7 @@ class JsFunctionScope {
 			namedPatterns: controlProjection != null ? controlProjection.findNamedPattern : parentScope == null ? null : parentScope.namedPatterns,
 			methodUses: initializerMethods == null ? methodUses : initializerMethods,
 			lambdaUses: initializerLambdas != null ? initializerLambdas : controlProjection != null ? controlProjection.findLambda : parentScope == null ? null : parentScope.lambdaUses,
+			localCatalog: localCatalog != null ? localCatalog : parentScope == null ? null : parentScope.localCatalog,
 			iterationStorage: iterationStorage,
 			resolveIterationCell: self.resolveIterationCell,
 			callableExpressions: controlProjection != null ? controlProjection.findCallableExpression : parentScope == null ? null : parentScope.callableExpressions,

@@ -15,6 +15,7 @@ typedef JsEmitScope = {
 
 	final ?methodUses:HxExpr->Null<TypedBackendMethodOccurrence>;
 	final ?lambdaUses:HxExpr->Null<TypedBackendLambdaOccurrence>;
+	final ?localCatalog:TypedBackendLocalCatalog;
 	final ?iterationStorage:JsIterationCaptureStorage;
 	final ?resolveIterationCell:String->Null<String>;
 
