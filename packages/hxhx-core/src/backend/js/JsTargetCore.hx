@@ -845,16 +845,32 @@ class JsTargetCore implements ITargetCore {
 		}
 
 		if (fullName == "haxe.io.Bytes" && params.length > 0) {
-			if (params.length >= 2) {
-				writer.writeln("this.length = " + params[0] + " == null ? 0 : (" + params[0] + " | 0);");
-				writer.writeln("this.b = " + params[1] + " == null ? [] : " + params[1] + ";");
-			} else {
-				writer.writeln("if (arguments.length >= 2) { this.length = arguments[0] == null ? 0 : (arguments[0] | 0); this.b = arguments[1] == null ? [] : arguments[1]; }");
-				writer.writeln("else if (" + params[0] + " != null && typeof " + params[0] + ".byteLength === \"number\") { this.length = " + params[0]
-					+ ".byteLength; this.b = new Uint8Array(" + params[0] + "); this.b.bufferValue = " + params[0] + "; " + params[0] + ".hxBytes = this; "
-					+ params[0] + ".bytes = this.b; }");
-				writer.writeln("else { this.b = " + params[0] + " == null ? [] : " + params[0] + "; this.length = this.b.length | 0; }");
-			}
+			final first = params[0];
+			writer.writeln("if (arguments.length >= 2) {");
+			writer.pushIndent();
+			writer.writeln("this.length = arguments[0] == null ? 0 : (arguments[0] | 0);");
+			writer.writeln("this.b = arguments[1] == null ? [] : arguments[1];");
+			writer.popIndent();
+			writer.writeln("} else if ("
+				+ first
+				+ " != null && typeof "
+				+ first
+				+ ".byteLength === \"number\" && "
+				+ first
+				+ ".buffer === undefined) {");
+			writer.pushIndent();
+			writer.writeln("this.length = " + first + ".byteLength;");
+			writer.writeln("this.b = new Uint8Array(" + first + ");");
+			writer.writeln("this.b.bufferValue = " + first + ";");
+			writer.writeln(first + ".hxBytes = this;");
+			writer.writeln(first + ".bytes = this.b;");
+			writer.popIndent();
+			writer.writeln("} else {");
+			writer.pushIndent();
+			writer.writeln("this.b = " + first + " == null ? [] : " + first + ";");
+			writer.writeln("this.length = this.b.length | 0;");
+			writer.popIndent();
+			writer.writeln("}");
 			return true;
 		}
 
@@ -2491,8 +2507,14 @@ class JsTargetCore implements ITargetCore {
 			case "ofData":
 				if (params.length < 1)
 					return false;
-				writer.writeln("var __hx_data = " + params[0] + " == null ? [] : Array.prototype.slice.call(" + params[0] + ");");
-				writer.writeln("return new " + bytesRef + "(__hx_data.length, __hx_data);");
+				writer.writeln("var __hx_raw = " + params[0] + ";");
+				writer.writeln("if (__hx_raw == null) return new " + bytesRef + "(new ArrayBuffer(0));");
+				writer.writeln("if (__hx_raw.hxBytes != null) return __hx_raw.hxBytes;");
+				writer.writeln("if (typeof __hx_raw.byteLength === \"number\" && __hx_raw.buffer === undefined) return new " + bytesRef + "(__hx_raw);");
+				writer.writeln("if (__hx_raw.buffer != null && typeof __hx_raw.byteOffset === \"number\" && typeof __hx_raw.byteLength === \"number\") return new "
+					+ bytesRef
+					+ "(__hx_raw.byteLength, new Uint8Array(__hx_raw.buffer, __hx_raw.byteOffset, __hx_raw.byteLength));");
+				writer.writeln("return new " + bytesRef + "(__hx_raw);");
 				return true;
 			case "ofHex":
 				if (params.length < 1)
@@ -2502,19 +2524,30 @@ class JsTargetCore implements ITargetCore {
 			case "fastGet":
 				if (params.length < 2)
 					return false;
-				writer.writeln("return (" + params[0] + "[" + params[1] + " | 0] | 0) & 255;");
+				writer.writeln("var __hx_src = " + params[0] + ";");
+				writer.writeln("if (__hx_src != null && __hx_src.bytes != null) __hx_src = __hx_src.bytes;");
+				writer.writeln("else if (__hx_src != null && typeof __hx_src.byteLength === \"number\" && __hx_src.buffer === undefined) __hx_src = new Uint8Array(__hx_src);");
+				writer.writeln("return (__hx_src[" + params[1] + " | 0] | 0) & 255;");
 				return true;
 			case _:
 				return false;
 		}
 	}
 
+	static function haxeIoErrorOutsideBoundsExpr():String {
+		final errorRef = JsNameMangler.classVarName("haxe.io.Error");
+		return "(typeof "
+			+ errorRef
+			+ " !== \"undefined\" && "
+			+ errorRef
+			+ ".OutsideBounds != null ? "
+			+ errorRef
+			+ ".OutsideBounds : \"OutsideBounds\")";
+	}
+
 	static function emitHaxeIoBytesAllocBody(writer:JsWriter, bytesRef:String, length:String):Void {
 		writer.writeln("var __hx_len = " + length + " == null ? 0 : (" + length + " | 0);");
-		writer.writeln("if (__hx_len < 0) throw \"OutsideBounds\";");
-		writer.writeln("var __hx_data = new Array(__hx_len);");
-		writer.writeln("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) __hx_data[__hx_i] = 0;");
-		writer.writeln("return new " + bytesRef + "(__hx_len, __hx_data);");
+		writer.writeln("return new " + bytesRef + "(new ArrayBuffer(__hx_len));");
 	}
 
 	static function emitHaxeIoBytesOfStringBody(writer:JsWriter, bytesRef:String, value:String):Void {
@@ -2522,11 +2555,11 @@ class JsTargetCore implements ITargetCore {
 		writer.writeln("var __hx_data;");
 		writer.writeln("if (typeof Buffer !== \"undefined\") {");
 		writer.pushIndent();
-		writer.writeln("__hx_data = Array.prototype.slice.call(Buffer.from(__hx_text, \"utf8\"));");
+		writer.writeln("__hx_data = Buffer.from(__hx_text, \"utf8\");");
 		writer.popIndent();
 		writer.writeln("} else if (typeof TextEncoder !== \"undefined\") {");
 		writer.pushIndent();
-		writer.writeln("__hx_data = Array.prototype.slice.call(new TextEncoder().encode(__hx_text));");
+		writer.writeln("__hx_data = new TextEncoder().encode(__hx_text);");
 		writer.popIndent();
 		writer.writeln("} else {");
 		writer.pushIndent();
@@ -2534,7 +2567,9 @@ class JsTargetCore implements ITargetCore {
 		writer.writeln("for (var __hx_i = 0; __hx_i < __hx_text.length; __hx_i++) __hx_data.push(__hx_text.charCodeAt(__hx_i) & 255);");
 		writer.popIndent();
 		writer.writeln("}");
-		writer.writeln("return new " + bytesRef + "(__hx_data.length, __hx_data);");
+		writer.writeln("var __hx_buf = new ArrayBuffer(__hx_data.length);");
+		writer.writeln("new Uint8Array(__hx_buf).set(__hx_data);");
+		writer.writeln("return new " + bytesRef + "(__hx_buf);");
 	}
 
 	static function emitHaxeIoBytesOfHexBody(writer:JsWriter, bytesRef:String, value:String):Void {
@@ -2568,7 +2603,7 @@ class JsTargetCore implements ITargetCore {
 				writer.writeln("return null;");
 				return true;
 			case "getData":
-				writer.writeln("return this.b;");
+				writer.writeln("return this.b != null && this.b.bufferValue != null ? this.b.bufferValue : this.b;");
 				return true;
 			case "getString" | "readString":
 				if (params.length < 2)
@@ -2613,7 +2648,8 @@ class JsTargetCore implements ITargetCore {
 	static function emitHaxeIoBytesGetStringBody(writer:JsWriter, pos:String, len:String):Void {
 		writer.writeln("var __hx_pos = " + pos + " | 0;");
 		writer.writeln("var __hx_len = " + len + " | 0;");
-		writer.writeln("var __hx_slice = this.b.slice(__hx_pos, __hx_pos + __hx_len);");
+		writer.writeln("if (__hx_pos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length) throw " + haxeIoErrorOutsideBoundsExpr() + ";");
+		writer.writeln("var __hx_slice = this.b instanceof Uint8Array ? Uint8Array.prototype.slice.call(this.b, __hx_pos, __hx_pos + __hx_len) : this.b.slice(__hx_pos, __hx_pos + __hx_len);");
 		writer.writeln("if (typeof Buffer !== \"undefined\") return Buffer.from(__hx_slice).toString(\"utf8\");");
 		writer.writeln("if (typeof TextDecoder !== \"undefined\") return new TextDecoder(\"utf-8\").decode(new Uint8Array(__hx_slice));");
 		writer.writeln("return String.fromCharCode.apply(null, __hx_slice);");
@@ -2622,8 +2658,11 @@ class JsTargetCore implements ITargetCore {
 	static function emitHaxeIoBytesSubBody(writer:JsWriter, pos:String, len:String):Void {
 		writer.writeln("var __hx_pos = " + pos + " | 0;");
 		writer.writeln("var __hx_len = " + len + " | 0;");
-		writer.writeln("if (__hx_pos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length) throw \"OutsideBounds\";");
-		writer.writeln("return new " + JsNameMangler.classVarName("haxe.io.Bytes") + "(__hx_len, this.b.slice(__hx_pos, __hx_pos + __hx_len));");
+		writer.writeln("if (__hx_pos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length) throw " + haxeIoErrorOutsideBoundsExpr() + ";");
+		writer.writeln("var __hx_sub = this.b instanceof Uint8Array ? Uint8Array.prototype.slice.call(this.b, __hx_pos, __hx_pos + __hx_len) : this.b.slice(__hx_pos, __hx_pos + __hx_len);");
+		writer.writeln("return new "
+			+ JsNameMangler.classVarName("haxe.io.Bytes")
+			+ "(__hx_sub != null && __hx_sub.buffer != null ? __hx_sub.buffer : __hx_sub);");
 	}
 
 	static function emitHaxeIoBytesCompareSubBody(writer:JsWriter, pos:String, other:String, otherpos:String, len:String):Void {
@@ -2631,9 +2670,12 @@ class JsTargetCore implements ITargetCore {
 		writer.writeln("var __hx_other = " + other + ";");
 		writer.writeln("var __hx_otherpos = " + otherpos + " | 0;");
 		writer.writeln("var __hx_len = " + len + " | 0;");
-		writer.writeln("var __hx_other_data = __hx_other == null ? null : (typeof __hx_other.getData === \"function\" ? __hx_other.getData() : __hx_other.b);");
-		writer.writeln("if (__hx_other_data == null) throw \"OutsideBounds\";");
-		writer.writeln("if (__hx_pos < 0 || __hx_otherpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_otherpos + __hx_len > __hx_other.length) throw \"OutsideBounds\";");
+		writer.writeln("var __hx_other_data = __hx_other == null ? null : (__hx_other.b != null ? __hx_other.b : (typeof __hx_other.getData === \"function\" ? __hx_other.getData() : null));");
+		writer.writeln("if (__hx_other_data != null && typeof __hx_other_data.byteLength === \"number\" && __hx_other_data.buffer === undefined) __hx_other_data = __hx_other_data.bytes != null ? __hx_other_data.bytes : new Uint8Array(__hx_other_data);");
+		writer.writeln("if (__hx_other_data == null) throw " + haxeIoErrorOutsideBoundsExpr() + ";");
+		writer.writeln("if (__hx_pos < 0 || __hx_otherpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_otherpos + __hx_len > __hx_other.length) throw "
+			+ haxeIoErrorOutsideBoundsExpr()
+			+ ";");
 		writer.writeln("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) {");
 		writer.pushIndent();
 		writer.writeln("if (((this.b[__hx_pos + __hx_i] | 0) & 255) !== ((__hx_other_data[__hx_otherpos + __hx_i] | 0) & 255)) return false;");
@@ -2660,8 +2702,16 @@ class JsTargetCore implements ITargetCore {
 		writer.writeln("var __hx_len = " + len + " | 0;");
 		writer.writeln("if (__hx_pos < 0 || __hx_srcpos < 0 || __hx_len < 0 || __hx_pos + __hx_len > this.length || __hx_srcpos + __hx_len > "
 			+ src
-			+ ".length) throw \"OutsideBounds\";");
-		writer.writeln("var __hx_tmp = " + src + ".b.slice(__hx_srcpos, __hx_srcpos + __hx_len);");
+			+ ".length) throw "
+			+ haxeIoErrorOutsideBoundsExpr()
+			+ ";");
+		writer.writeln("var __hx_tmp = "
+			+ src
+			+ ".b instanceof Uint8Array ? Uint8Array.prototype.slice.call("
+			+ src
+			+ ".b, __hx_srcpos, __hx_srcpos + __hx_len) : "
+			+ src
+			+ ".b.slice(__hx_srcpos, __hx_srcpos + __hx_len);");
 		writer.writeln("for (var __hx_i = 0; __hx_i < __hx_len; __hx_i++) this.set(__hx_pos + __hx_i, __hx_tmp[__hx_i]);");
 		writer.writeln("return null;");
 	}
@@ -2757,7 +2807,7 @@ class JsTargetCore implements ITargetCore {
 			writer.writeln("return null;");
 		});
 		emitHaxeIoBytesPrototypeComplement(writer, jsRef, "getData", [], function() {
-			writer.writeln("return this.b;");
+			writer.writeln("return this.b != null && this.b.bufferValue != null ? this.b.bufferValue : this.b;");
 		});
 		emitHaxeIoBytesPrototypeComplement(writer, jsRef, "getString", ["pos", "len"], function() {
 			emitHaxeIoBytesGetStringBody(writer, "pos", "len");
@@ -3132,19 +3182,36 @@ class JsTargetCore implements ITargetCore {
 			case "getBytes":
 				if (params.length < 1)
 					return false;
-				writer.writeln("var __hx_data = Array.prototype.slice.call(require(\"fs\").readFileSync(" + params[0] + "));");
-				writer.writeln("return new " + bytesRef + "(__hx_data.length, __hx_data);");
+				writer.writeln("var __hx_raw = require(\"fs\").readFileSync(" + params[0] + ");");
+				writer.writeln("var __hx_buf = new ArrayBuffer(__hx_raw.length);");
+				writer.writeln("new Uint8Array(__hx_buf).set(__hx_raw);");
+				writer.writeln("return new " + bytesRef + "(__hx_buf);");
 				return true;
 			case "saveBytes":
 				if (params.length < 2)
 					return false;
-				writer.writeln("var __hx_bytes_data = " + params[1] + " == null ? [] : (typeof " + params[1] + ".getData === \"function\" ? " + params[1]
-					+ ".getData() : " + params[1] + ".b);");
-				writer.writeln("require(\"fs\").writeFileSync("
-					+ params[0]
-					+ ", "
-					+ bufferRef
-					+ ".from(__hx_bytes_data == null ? [] : __hx_bytes_data));");
+				writer.writeln("var __hx_bytes_out;");
+				writer.writeln("if (" + params[1] + " == null) {");
+				writer.pushIndent();
+				writer.writeln("__hx_bytes_out = " + bufferRef + ".from([]);");
+				writer.popIndent();
+				writer.writeln("} else if (" + params[1] + ".b != null && typeof " + params[1] + ".b.subarray === \"function\") {");
+				writer.pushIndent();
+				writer.writeln("__hx_bytes_out = " + bufferRef + ".from(" + params[1] + ".b.subarray(0, " + params[1] + ".length));");
+				writer.popIndent();
+				writer.writeln("} else {");
+				writer.pushIndent();
+				writer.writeln("var __hx_bytes_data = typeof "
+					+ params[1]
+					+ ".getData === \"function\" ? "
+					+ params[1]
+					+ ".getData() : "
+					+ params[1]
+					+ ".b;");
+				writer.writeln("__hx_bytes_out = " + bufferRef + ".from(__hx_bytes_data == null ? [] : __hx_bytes_data);");
+				writer.popIndent();
+				writer.writeln("}");
+				writer.writeln("require(\"fs\").writeFileSync(" + params[0] + ", __hx_bytes_out);");
 				writer.writeln("return null;");
 				return true;
 			case "copy":
