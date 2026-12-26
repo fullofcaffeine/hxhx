@@ -61,6 +61,51 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
+	/** Only a lifecycle service can enumerate the sealed program. Header-only imports stay out. */
+	var hookModules:Null<Array<TypedModule>>;
+
+	var hookPayload:Null<String>;
+
+	public static function forHooks(modules:Array<TypedModule>, index:TyperIndex, loader:ModuleLoader):MacroTypeServices {
+		final context = new TyperContext(index, "<hooks>", "", "", [], "", loader);
+		final services = new MacroTypeServices(context, loader, "<hooks>");
+		services.hookModules = modules;
+		return services;
+	}
+
+	/** Update the bound hook module batch (e.g. newly loaded afterTyping batch or full onGenerate set). */
+	public function setHookModules(modules:Array<TypedModule>):Void {
+		hookModules = modules;
+		hookPayload = null;
+	}
+
+	/** Serialize declaration references once. Ref.get still resolves live facts on every call. */
+	public function hookTypes():String {
+		if (hookModules == null)
+			throw "hook types requested outside generation";
+		if (hookPayload != null)
+			return hookPayload;
+		final declarations = new Array<TyTypeDeclaration>();
+		for (module in hookModules)
+			for (declaration in index.getModuleDeclarations(module.getSourceOrigin().sourceModulePath))
+				declarations.push(declaration);
+		final writer = MacroContextWire.response();
+		writer.count(declarations.length);
+		for (declaration in declarations)
+			switch declaration.getKind() {
+				case Nominal(identity):
+					final info = index.getByFullName(identity.getCanonicalName());
+					if (info == null)
+						throw "missing typed declaration " + identity.getCanonicalName();
+					// Even Dynamic is a module declaration here, distinct from a Dynamic use.
+					writeNominal(writer, info, [for (id in TyNominalApplication.parameterIds(info)) TyType.typeParameter(id)]);
+				case Alias(_):
+					writeType(writer, index.resolveAliasDeclaration(declaration));
+			}
+		hookPayload = writer.toString();
+		return hookPayload;
+	}
+
 	final variables = new MacroTypeVariables();
 	final baseContext:TyperContext;
 	var activeContext:TyperContext;
@@ -933,6 +978,12 @@ class MacroTypeServices {
 
 	// Types to the plugin.
 
+	function writeNominal(writer:MacroSyntaxWireWriter, info:TyNominalInfo, arguments:Array<TyType>):Void {
+		writer.string(Std.isOfType(info, TyAbstractInfo) ? "TAbstract" : info.getIsEnum() ? "TEnum" : "TInst");
+		writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), nominalLabel(info));
+		writeTypes(writer, arguments);
+	}
+
 	function writeType(writer:MacroSyntaxWireWriter, type:TyType):Void {
 		if (type.isNullable()) {
 			writer.string("TAbstract");
@@ -999,9 +1050,7 @@ class MacroTypeServices {
 			}
 			if (info == null)
 				throw new MacroTypeUnsupported("the type `" + type.getDisplay() + "` has no declaration in this compilation");
-			writer.string(Std.isOfType(info, TyAbstractInfo) ? "TAbstract" : info.getIsEnum() ? "TEnum" : "TInst");
-			writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), nominalLabel(info));
-			writeTypes(writer, type.getTypeArguments());
+			writeNominal(writer, info, type.getTypeArguments());
 			return;
 		}
 		if (type.isFunction()) {

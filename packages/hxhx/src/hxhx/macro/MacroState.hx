@@ -2,6 +2,11 @@ package hxhx.macro;
 
 import haxe.io.Bytes;
 
+typedef MacroGenerateHook = {
+	final id:Int;
+	final persistent:Bool;
+}
+
 typedef MacroPositionInfo = {
 	final file:String;
 	final min:Int;
@@ -104,7 +109,7 @@ class MacroState {
 	static final buildFieldsByModule:haxe.ds.StringMap<Array<String>> = new haxe.ds.StringMap();
 	static var buildFieldsPayload:String = "";
 	static final afterTypingHookIds:Array<Int> = [];
-	static final onGenerateHookIds:Array<Int> = [];
+	static final onGenerateHookIds:Array<MacroGenerateHook> = [];
 	static final afterGenerateHookIds:Array<Int> = [];
 	static final onTypeNotFoundHookIds:Array<Int> = [];
 	static final messages:Array<MacroMessageSnapshot> = [];
@@ -1184,20 +1189,20 @@ class MacroState {
 
 		What
 		- Stores hook IDs in registration order.
-		- Two hook kinds exist in the current bring-up rung:
+		- These hook kinds exist in the current bring-up rung:
 		  - `afterTyping`
 		  - `onGenerate`
 		  - `afterGenerate`
 		  - `onTypeNotFound`
 	**/
-	public static function registerHook(kind:String, id:Int):Void {
+	public static function registerHook(kind:String, id:Int, persistent:Bool = true):Void {
 		if (kind == null)
 			return;
 		switch (kind) {
 			case "afterTyping":
 				afterTypingHookIds.push(id);
 			case "onGenerate":
-				onGenerateHookIds.push(id);
+				onGenerateHookIds.push({id: id, persistent: persistent});
 			case "afterGenerate":
 				afterGenerateHookIds.push(id);
 			case "onTypeNotFound":
@@ -1211,8 +1216,11 @@ class MacroState {
 		return afterTypingHookIds.copy();
 	}
 
-	public static function listOnGenerateHookIds():Array<Int> {
-		return onGenerateHookIds.copy();
+	public static function listOnGenerateHookIds(?persistent:Bool):Array<Int> {
+		return [
+			for (hook in onGenerateHookIds)
+				if (persistent == null || hook.persistent == persistent) hook.id
+		];
 	}
 
 	public static function listAfterGenerateHookIds():Array<Int> {

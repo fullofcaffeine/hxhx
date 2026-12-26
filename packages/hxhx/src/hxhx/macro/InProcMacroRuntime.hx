@@ -16,9 +16,14 @@ package hxhx.macro;
 **/
 class InProcMacroRuntime {
 	public static function openSession(?baseClassPaths:Array<String>):MacroRuntimeSession {
-		final impl = new InProcMacroSession(null, baseClassPaths);
+		return wrap(new InProcMacroSession(null, baseClassPaths));
+	}
+
+	/** Adapt the concrete session to the same record for native and interpreter workers. */
+	public static function wrap(impl:InProcMacroSession):MacroRuntimeSession {
 		return {
 			run: impl.run,
+			bindHookProgram: impl.bindHookProgram,
 			runHook: impl.runHook,
 			runTypeNotFoundHook: impl.runTypeNotFoundHook,
 			expandExpr: impl.expandExpr,

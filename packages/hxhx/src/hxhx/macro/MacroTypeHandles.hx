@@ -31,6 +31,18 @@ class MacroTypeHandles {
 	static var nextCall = 0;
 	static var activeDepth = 0;
 
+	/**
+		The hook lifecycle is one outer call, released by reset at request teardown.
+		Any declaration invoked during or between callbacks borrows a nested scope,
+		so returning from it restores the handles captured by earlier callbacks.
+	**/
+	public static function beginHookScope():Void {
+		if (activeDepth != 0)
+			throw "cannot start generation inside a macro call";
+		beginCall();
+		activeDepth = 1;
+	}
+
 	/** A macro call starts: handles given to earlier calls become stale. */
 	public static function beginCall():Void {
 		nextCall++;

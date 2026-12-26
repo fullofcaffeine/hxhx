@@ -17,7 +17,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  use the `MacroSyntaxWire` encoders.
 
 	What
-	- Request: the header line `hxhx-macro-context.v1`, the letter `C`, the message name, and its
+	- Request: the header line `hxhx-macro-context.v2`, the letter `C`, the message name, and its
 	  arguments. Names in this version include `context.currentPos`, `context.getLocalImports`,
 	  `context.getCallArguments`, `context.getLocalType`, `context.getExpectedType`,
 	  `context.getBuildFields`, `context.defined` (name), `context.definedValue` (name),
@@ -39,7 +39,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	Plain functions instead of an enum: plugin code is compiled by the Stage3 emitter, which has
 	no enum payload representation for the opaque macro `Position` (haxe_ocaml-fmiag).
 **/
-/** One compiler diagnostic message (`warning` or `info`) carried across `hxhx-macro-context.v1`. */
+/** One compiler diagnostic message (`warning` or `info`) carried across `hxhx-macro-context.v2`. */
 typedef MacroWireMessage = {
 	final kind:String;
 	final msg:String;
@@ -47,7 +47,7 @@ typedef MacroWireMessage = {
 }
 
 class MacroContextWire {
-	public static inline final VERSION:String = "hxhx-macro-context.v1";
+	public static inline final VERSION:String = "hxhx-macro-context.v2";
 
 	public static inline final CURRENT_POS:String = "context.currentPos";
 	public static inline final GET_LOCAL_IMPORTS:String = "context.getLocalImports";
@@ -61,6 +61,7 @@ class MacroContextWire {
 	public static inline final INFO:String = "context.info";
 	public static inline final GET_MESSAGES:String = "context.getMessages";
 	public static inline final REPLACE_MESSAGES:String = "context.replaceMessages";
+	public static inline final HOOK_TYPES:String = "context.hookTypes";
 	public static inline final REGISTER_HOOK:String = "context.registerHook";
 	public static inline final REGISTER_MODULE_DEPENDENCY:String = "context.registerModuleDependency";
 	public static inline final PARSE:String = "context.parse";
@@ -174,9 +175,11 @@ class MacroContextWire {
 		return writer.toString();
 	}
 
-	public static function requestRegisterHook(kind:String):String {
+	public static function requestRegisterHook(kind:String, persistent:Bool = true):String {
 		final writer = request(REGISTER_HOOK);
 		writer.string(kind == null ? "" : kind);
+		if (kind == "onGenerate")
+			writer.bool(persistent);
 		return writer.toString();
 	}
 

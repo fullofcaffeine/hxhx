@@ -2,6 +2,7 @@ package haxe.macro;
 
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrohost.ContextHost;
 import hxhxmacrohost.MacroContextAbort;
 import hxhxmacrohost.MacroContextMakeExpr;
 import hxhxmacrohost.MacroContextWire;
@@ -157,10 +158,9 @@ class Context {
 
 	/** Register a callback to run before target generation (`context.registerHook`). */
 	public static function onGenerate(callback:Array<Type>->Void, persistent:Bool = true):Void {
-		if (persistent) {}
 		if (callback == null)
 			return;
-		final id = MacroContextWire.readInt(ContextHost.call(MacroContextWire.requestRegisterHook("onGenerate")));
+		final id = MacroContextWire.readInt(ContextHost.call(MacroContextWire.requestRegisterHook("onGenerate", persistent)));
 		onGenerateHooks.push(new OnGenerateHook(id, callback));
 	}
 
@@ -373,16 +373,20 @@ class Context {
 	static final onAfterGenerateHooks:Array<OnAfterGenerateHook> = [];
 	static var callDepth:Int = 0;
 
+	// Each project worker ends with its request. Preserve the reverse mapping too, so a
+	// captured Type can be sent back to the compiler by a later hook.
+	static var runningHooks = false;
+
 	/**
 		Enter one macro-declaration call scope in this plugin worker.
 
-		Only the outermost call (`callDepth == 0`) resets `types`'s compiler-ref cache so
+		Before the hook lifecycle, only the outermost call (`callDepth == 0`) resets `types`'s compiler-ref cache so
 		re-entrant macro calls on the same worker (for example a nested `@:genericBuild` triggered
 		by `Context.typeof` while an outer macro already holds `Ref` values) never wipe the outer
 		call's live `Ref` handles.
 	**/
 	public static function __enterCallScope():Void {
-		if (callDepth == 0)
+		if (callDepth == 0 && !runningHooks)
 			types.resetRefs();
 		callDepth++;
 	}
@@ -390,13 +394,13 @@ class Context {
 	/**
 		Exit one macro-declaration call scope in this plugin worker.
 
-		Clears `types`'s compiler-ref cache once the outermost call finishes (both normal return
-		and exception unwind) so subsequent unrelated calls never collide with recycled host IDs.
+		Ordinary top-level calls release cached refs on return or unwind. Hooks share refs until
+		the request closes the worker, including across declarations invoked during emission.
 	**/
 	public static function __exitCallScope():Void {
 		if (callDepth > 0)
 			callDepth--;
-		if (callDepth == 0)
+		if (callDepth == 0 && !runningHooks)
 			types.resetRefs();
 	}
 
@@ -409,7 +413,7 @@ class Context {
 		(`callDepth > 0`), it is a no-op so nested calls never invalidate enclosing `Ref` handles.
 	**/
 	public static function __resetCallState():Void {
-		if (callDepth == 0)
+		if (callDepth == 0 && !runningHooks)
 			types.resetRefs();
 	}
 
@@ -419,17 +423,17 @@ class Context {
 	**/
 	@:allow(hxhxmacrohost.MacroDeclarationPlugin)
 	public static function __runHook(kind:String, id:Int):Void {
-		__resetCallState();
+		runningHooks = true;
 		if (kind == "onGenerate") {
 			for (entry in onGenerateHooks)
 				if (entry.id == id) {
-					entry.callback([]);
+					entry.callback(types.hookTypes());
 					return;
 				}
 		} else if (kind == "afterTyping") {
 			for (entry in onAfterTypingHooks)
 				if (entry.id == id) {
-					entry.callback([]);
+					entry.callback(types.hookModules());
 					return;
 				}
 		} else if (kind == "afterGenerate") {

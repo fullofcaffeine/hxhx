@@ -30,8 +30,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- `type.refGet` answers one record: `class`, `enum`, `typedef`, `abstract`, `anonymous`,
 	  `mono` (an optional type), or `fields` (class fields). A record of a kind starts with the
 	  base type facts: pack, name, module, position, private, extern, parameters, metadata, doc.
-	- Handles are the compiler's (`hxhx.macro.MacroTypeHandles`): valid for the macro call that
-	  received them. A stale or unknown handle is an `invalid` error.
+	- Handles are the compiler's (`hxhx.macro.MacroTypeHandles`): valid for the macro call or hook lifecycle
+	  that received them. A stale or unknown handle is an `invalid` error.
 
 	How
 	- `typeof`, `typeExpr`, `follow`, `toString`, and each `Ref.get` send one request through `call` (in a plugin,
@@ -85,8 +85,8 @@ class MacroTypeWire {
 
 		Because the compiler invalidates earlier-call handles (`MacroTypeHandles.beginCall`) and
 		may reset handle numbering across request restores (`MacroTypeHandles.reset`), a long-lived
-		plugin worker clears its per-call `Ref` tables before each macro or hook invocation so
-		recycled handle numbers never collide with stale `Ref` entries.
+		plugin worker clears its per-call `Ref` tables before ordinary macro calls. Lifecycle hooks
+		share the same handles and reverse mappings until the worker closes.
 	**/
 	public function resetRefs():Void {
 		classRefs.clear();
@@ -268,6 +268,32 @@ class MacroTypeWire {
 			case _:
 				throw "macro context: invalid: unknown type tag `" + name + "`";
 		};
+	}
+
+	/** Fetch the sealed program through the same decoder and Ref stores as Context.getType. */
+	public function hookTypes():Array<Type> {
+		final reader = response(MacroContextWire.request(MacroContextWire.HOOK_TYPES).toString());
+		final types = readTypes(reader);
+		reader.finish();
+		return types;
+	}
+
+	public function hookModules():Array<ModuleType> {
+		final modules = new Array<ModuleType>();
+		for (type in hookTypes())
+			switch type {
+				case TInst(ref, _):
+					modules.push(TClassDecl(ref));
+				case TEnum(ref, _):
+					modules.push(TEnumDecl(ref));
+				case TType(ref, _):
+					modules.push(TTypeDecl(ref));
+				case TAbstract(ref, _):
+					modules.push(TAbstract(ref));
+				case _:
+					throw "macro context: invalid: expected a module declaration";
+			}
+		return modules;
 	}
 
 	function readTypes(reader:MacroSyntaxWireReader):Array<Type> {

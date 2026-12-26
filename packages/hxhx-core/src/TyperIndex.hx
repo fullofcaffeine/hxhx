@@ -299,6 +299,10 @@ class TyperIndex {
 	public function resolveTypeDeclaration(path:String, context:TyTypeResolutionContext, ?loadHeaders:String->Void):Null<TyTypeDeclaration>
 		return typeDeclarations.resolve(path, context, loadHeaders);
 
+	/** All declarations of a typed module, including private types and aliases in source order. */
+	public function getModuleDeclarations(modulePath:String):Array<TyTypeDeclaration>
+		return typeDeclarations.getByModule(modulePath);
+
 	/** Look up an indexed class, enum, abstract, or typedef header directly by its exact canonical name. */
 	public function getTypeDeclaration(canonicalName:String):Null<TyTypeDeclaration>
 		return canonicalName == null ? null : typeDeclarations.get(canonicalName);

@@ -163,6 +163,18 @@ class InProcMacroSession {
 		}
 	}
 
+	var hookTypes:Null<MacroTypeServices>;
+
+	/** The whole lifecycle shares one handle generation. Nested macros still save and restore it. */
+	public function bindHookProgram(modules:Array<TypedModule>, index:TyperIndex, loader:ModuleLoader):Void {
+		if (hookTypes == null) {
+			MacroTypeHandles.beginHookScope();
+			hookTypes = MacroTypeServices.forHooks(modules, index, loader);
+		} else {
+			hookTypes.setHookModules(modules);
+		}
+	}
+
 	public function runHook(kind:String, id:Int):Void {
 		final normalizedKind = kind == null ? "" : kind;
 		final hookKey = normalizedKind + ":" + id;
@@ -172,18 +184,21 @@ class InProcMacroSession {
 				throw "macro.runHook: plugin worker closed for " + normalizedKind + " hook id: " + id;
 			final payload = MacroSyntaxWire.encodeHookCall(normalizedKind, id);
 			final hookFile = "<hook:" + normalizedKind + ">";
-			final handleScope = MacroTypeHandles.enterCallScope();
+			// Bound hooks already share an outer scope. Direct dispatch has no program binding.
+			final handleScope = hookTypes == null ? MacroTypeHandles.enterCallScope() : null;
 			var scopeExited = false;
 			function releaseScope():Void {
-				if (!scopeExited) {
+				if (hookTypes == null && !scopeExited) {
 					scopeExited = true;
 					MacroTypeHandles.exitCallScope(handleScope);
 				}
 			}
 			try {
+				if (hookTypes != null)
+					hookTypes.setGenerationPhase(normalizedKind == "onGenerate" || normalizedKind == "afterGenerate");
 				final services = MacroContextHostServices.forCall(hookFile, null, null, baseClassPaths, (nestedKind, nestedId) -> {
 					hookWorkers.set(nestedKind + ":" + nestedId, worker);
-				});
+				}, null, hookTypes);
 				final response = worker.runDeclaration(MacroDeclarationPlugin.HOOK_DISPATCH_KEY, payload,
 					contextRequest -> MacroContextHostServices.handle(services, contextRequest));
 				releaseScope();
@@ -689,6 +704,10 @@ class InProcMacroSession {
 	}
 
 	public function close():Void {
+		if (hookTypes != null) {
+			hookTypes = null;
+			MacroTypeHandles.reset();
+		}
 		closePluginClient();
 		closeInitPluginClients();
 		closeBuildPluginClients();

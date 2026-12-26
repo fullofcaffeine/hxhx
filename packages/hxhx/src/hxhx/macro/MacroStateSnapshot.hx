@@ -1,6 +1,7 @@
 package hxhx.macro;
 
 import haxe.io.Bytes;
+import hxhx.macro.MacroState.MacroGenerateHook;
 import hxhx.macro.MacroState.MacroCustomMetadataSnapshot;
 import hxhx.macro.MacroState.MacroGlobalMetadataSnapshot;
 import hxhx.macro.MacroState.MacroLocalContextSnapshot;
@@ -40,7 +41,7 @@ class MacroStateSnapshot {
 	public final buildFieldsByModule:haxe.ds.StringMap<Array<String>>;
 	public final buildFieldsPayload:String;
 	public final afterTypingHookIds:Array<Int>;
-	public final onGenerateHookIds:Array<Int>;
+	public final onGenerateHookIds:Array<MacroGenerateHook>;
 	public final afterGenerateHookIds:Array<Int>;
 	public final onTypeNotFoundHookIds:Array<Int>;
 	public final messages:Array<MacroMessageSnapshot>;
@@ -77,7 +78,7 @@ class MacroStateSnapshot {
 		buildFieldsByModule:haxe.ds.StringMap<Array<String>>,
 		buildFieldsPayload:String,
 		afterTypingHookIds:Array<Int>,
-		onGenerateHookIds:Array<Int>,
+		onGenerateHookIds:Array<MacroGenerateHook>,
 		afterGenerateHookIds:Array<Int>,
 		onTypeNotFoundHookIds:Array<Int>,
 		messages:Array<MacroMessageSnapshot>,

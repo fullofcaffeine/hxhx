@@ -1,0 +1,13 @@
+-cp test/macro_hook_lifecycle
+-main HookSubject
+--macro M14MacroHookLifecycleTest.register()
+--interp
+--next
+-cp packages/hxhx-core/src
+-cp packages/hxhx/src
+-cp packages/reflaxe.ocaml/src
+-cp packages/hxhx-core/macro_plugin_std
+-cp test/macro_hook_lifecycle
+-D reflaxe
+-main M14MacroHookLifecycleTest
+--interp
