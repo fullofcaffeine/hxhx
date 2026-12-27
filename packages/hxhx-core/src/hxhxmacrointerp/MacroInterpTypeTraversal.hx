@@ -56,6 +56,9 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 			final result = child(forced);
 			forced == result ? t : result;
 		case VEnum(owner, "TAnonymous", index, [VRef(r)]):
+			final source = Std.downcast(r, MacroInterpCompilerRef);
+			if (map && source?.mapFields != null)
+				return source.mapFields(child);
 			final original = r.get();
 			final fs = items(member(original, "fields"));
 			if (!map) {
@@ -63,7 +66,8 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 					record(field, "type");
 				return t;
 			}
-			// Haxe maps these fields last-to-first while preserving their slots.
+			// Standalone records have no compiler visitor. Keep their slots
+			// stable while applying the standalone traversal order.
 			vm.spend(fs.length);
 			final mapped = fs.copy();
 			var i = fs.length;
@@ -73,7 +77,11 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 			}
 			final data = fields(original).copy();
 			data.set("fields", VArray(mapped));
-			VEnum(owner, "TAnonymous", index, [VRef({get: () -> VObject(data), toString: () -> r.toString()})]);
+			final ref = if (source == null) {
+				final isolated = MacroInterpSnapshot.snapshotValue(VObject(data));
+				VRef({get: () -> MacroInterpSnapshot.snapshotValue(isolated), toString: () -> r.toString()});
+			} else source.mappedAnonymous(VObject(data));
+			VEnum(owner, "TAnonymous", index, [ref]);
 		default: throw new Unsupported("Malformed type traversal");
 	}
 }

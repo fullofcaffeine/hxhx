@@ -630,6 +630,7 @@ class M14MacroTypedExprInterpTest {
 	static function main() {
 		runtime();
 		M14MacroTypedExprInterpBridgeTest.run();
+		M14MacroTypedExprInterpBridgeStdlibTest.run();
 		M14MacroTypedExprInterpTypeApiTest.run();
 		M14MacroTypedExprInterpReifyTest.run();
 		M14MacroTypedExprInterpSessionTest.run();

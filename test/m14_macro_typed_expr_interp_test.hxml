@@ -7,9 +7,11 @@
 -cp test
 -cp packages/hxhx-core/src
 -main M14MacroTypedExprInterpTest
+--macro M14MacroTypedExprInterpBridgeStdlibTest.init()
 --macro M14MacroTypedExprInterpCorpusMacros.init()
 --interp
 --next
 -cp test
 -cp packages/hxhx-core/src
 -main M14MacroTypedExprInterpObjectsTest
+--macro M14MacroTypedExprInterpBridgeStdlibTest.init()

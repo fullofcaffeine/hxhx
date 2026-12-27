@@ -23,13 +23,15 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			if (!isBuiltin(path))
 				throw new Unsupported('Type.getSuperClass requires a registered class: $path');
 			switch path {
+				case "haxe.ds.EnumValueMap": VClass("haxe.ds.BalancedTree");
 				case "haxe.macro.Error": VClass("haxe.Exception");
 				case "haxe.io.BytesInput": VClass("haxe.io.Input");
 				case "haxe.io.BytesOutput": VClass("haxe.io.Output");
 				default: VNull;
 			}
 		case ["getSuperClass", _]: VNull;
-		case ["getClassName" | "getEnumName", _]: v == VNull ? VNull : VString(typeLabel(v));
+		case ["getClassName" | "getEnumName", _]:
+			v == VNull ? VNull : VString(typeLabel(v));
 		case ["resolveClass", VString(path)]:
 			if (program.find(path) != null || isBuiltin(path)) VClass(path) else if (program.findEnum(path) != null) VEnumType(path) else VNull;
 		case ["resolveEnum", VString(path)]: program.findEnum(path) == null ? VNull : VEnumType(path);
@@ -40,8 +42,7 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			}
 		case ["createEmptyInstance", VClass(path)]:
 			final cls = program.find(path) ?? throw new Unsupported('Missing class $path');
-			cls.initialize(vm);
-			VInstance(cls, new haxe.ds.StringMap());
+			cls.empty(vm);
 		case ["getClassFields" | "getInstanceFields", VClass(path)]:
 			final cls = program.find(path) ?? throw new Unsupported('Missing class $path');
 			final fields = cls.names(name == "getClassFields");
@@ -67,6 +68,8 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 function isBuiltin(path:String):Bool {
 	return switch path {
 		case "haxe.io.Input" | "haxe.io.Output": true;
+		case "haxe.crypto.Base64" | "haxe.ds.GenericStack" | "haxe.ds.GenericCell" | "haxe.ds.BalancedTree" | "haxe.Serializer" | "haxe.Unserializer" |
+			"eval.Vector" | "haxe.ds.Vector" | "haxe.IMap" | "haxe.Constraints.IMap": true;
 		case "Int" | "Bool" | "Float" | "String" | "Array" | "Class" | "Enum" | "Std" | "Type" | "Math" | "StringTools" | "Lambda" | "StringBuf" | "EReg" |
 			"haxe.io.Bytes" | "haxe.io.BytesBuffer" | "haxe.io.BytesInput" | "haxe.io.BytesOutput" | "haxe.io.Eof" | "haxe.ds.List" | "haxe.ds.StringMap" |
 			"haxe.ds.IntMap" | "haxe.ds.ObjectMap" | "haxe.ds.EnumValueMap" | "haxe.macro.Printer" | "haxe.macro.Error": true;

@@ -13,6 +13,12 @@ import hxhxmacrointerp.MacroInterpTypes;
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
+		case "haxe.crypto.Base64.CHARS": VString(haxe.crypto.Base64.CHARS);
+		case "haxe.crypto.Base64.URL_CHARS": VString(haxe.crypto.Base64.URL_CHARS);
+		case "haxe.crypto.Base64.BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));
+		case "haxe.crypto.Base64.URL_BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.URL_CHARS));
+		case "haxe.Serializer.run": VNative(key, (vm, a) -> new MacroInterpSerializer(vm.program).run(vm, a[0]));
+		case "haxe.Unserializer.run": VNative(key, (vm, a) -> MacroInterpUnserializer.create(a).read(vm));
 		case "String.fromCharCode": VBuiltin(key, a -> VString(String.fromCharCode(integer(a[0]))));
 		case "haxe.Exception.caught": VNative(key, (vm, a) -> MacroInterpExceptions.box(vm, a[0]));
 		case "haxe.Exception.thrown": VNative(key, (vm, a) -> MacroInterpExceptions.thrown(vm, a[0]));
@@ -28,7 +34,9 @@ function lookup(owner:String, field:String):Value {
 				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
 					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
-				case "haxe.io.Bytes" | "haxe.crypto.Md5" | "haxe.crypto.Sha256": VNative(key, (vm, a) -> MacroInterpBinary.invoke(vm, key, a));
+				case "eval.Vector" | "haxe.ds.Vector" | "haxe.ds._Vector.Vector_Impl_": VNative(key, (vm, a) -> MacroInterpVector.invoke(vm, field, a));
+				case "haxe.io.Bytes" | "haxe.crypto.Base64" | "haxe.crypto.Md5" | "haxe.crypto.Sha256": VNative(key,
+						(vm, a) -> MacroInterpBinary.invoke(vm, key, a));
 				case "haxe.Json": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, field, a));
 				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
 				case "Math": VBuiltin(key, a -> math(field, a));

@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.io.Bytes;
 import haxe.crypto.Sha256;
+import haxe.crypto.Base64;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
@@ -10,6 +11,24 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 	Eval 4.3.7's string overload hashes different bytes for non-ASCII input. */
 function invoke(vm:VM, key:String, args:Array<Value>):Value {
 	return switch [key, args] {
+		case [
+			"haxe.crypto.Base64.encode" | "haxe.crypto.Base64.urlEncode",
+			[VBytes(b)] | [VBytes(b), _]
+		]:
+			vm.spend(b.length);
+			final url = key == "haxe.crypto.Base64.urlEncode";
+			final pad = padding(args[1], !url);
+			VString(url ? Base64.urlEncode(b, pad) : Base64.encode(b, pad));
+		case [
+			"haxe.crypto.Base64.decode" | "haxe.crypto.Base64.urlDecode",
+			[VString(s)] | [VString(s), _]
+		]:
+			vm.spend(s.length);
+			final url = key == "haxe.crypto.Base64.urlDecode";
+			final pad = padding(args[1], !url);
+			try VBytes(url ? Base64.urlDecode(s, pad) : Base64.decode(s, pad)) catch (message:String) {
+				throw MacroInterpControl.ThrowSignal(VString(message));
+			}
 		case ["haxe.io.Bytes.alloc", [VInt(n)]] if (n >= 0):
 			vm.spend(n);
 			VBytes(Bytes.alloc(n));
@@ -39,6 +58,9 @@ function invoke(vm:VM, key:String, args:Array<Value>):Value {
 		default: throw new Unsupported('Invalid $key call');
 	}
 }
+
+private function padding(v:Null<Value>, fallback:Bool):Bool
+	return v == null || v == VNull ? fallback : MacroInterpOps.boolean(v);
 
 function readByte(b:Bytes, i:Int):Value
 	return i < 0 || i >= b.length ? VNull : VInt(b.get(i));

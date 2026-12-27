@@ -10,6 +10,8 @@ enum MacroInterpAccess {
 	Local(cell:MacroInterpCell);
 	Byte(bytes:haxe.io.Bytes, index:Int);
 	Index(items:Array<Value>, index:Int);
+	VectorIndex(vector:MacroInterpVector, index:Int);
+	MapIndex(map:Value, key:Value);
 	Field(receiver:Value, name:String);
 }
 
@@ -18,6 +20,19 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Local(cell): cell.value;
 		case Byte(b, i): MacroInterpBinary.readByte(b, i);
 		case Index(items, index): items[index] ?? VNull;
+		case VectorIndex(vector, index): vector.get(index);
+		case MapIndex(map, key): MacroInterpCollections.container(vm, map, "get", [key]);
+		case Field(VVector(vector), "length"): VInt(vector.items.length);
+		case Field(receiver = VVector(_), name): VNative(name, (runtime, args) -> MacroInterpVector.invoke(runtime, name, [receiver].concat(args)));
+		case Field(VStack(stack), "head"): stack.head;
+		case Field(VStack(stack), name): VNative(name, (runtime, args) -> stack.invoke(runtime, name, args));
+		case Field(VCell(fields), name): fields.get(name) ?? VNull;
+		case Field(VTree(tree), name): VNative(name, (runtime, args) -> tree.invoke(runtime, name, args));
+		case Field(VStringBuf(buf), "b"): VString(buf.toString());
+		case Field(VSerializer(s), "useCache"): VBool(s.useCache);
+		case Field(VSerializer(s), "useEnumIndex"): VBool(s.useEnumIndex);
+		case Field(VSerializer(s), name): VNative(name, (runtime, args) -> s.invoke(runtime, name, args));
+		case Field(VUnserializer(u), "unserialize"): VNative("unserialize", (runtime, args) -> u.read(runtime));
 		case Field(VClass(cls), name):
 			// A class passed as an argument need not have gone through TTypeExpr.
 			vm.program.find(cls)?.initialize(vm);

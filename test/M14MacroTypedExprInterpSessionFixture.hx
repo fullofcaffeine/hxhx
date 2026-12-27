@@ -74,8 +74,8 @@ class M14MacroTypedExprInterpSessionFixture {
 			case TCall(fn, args): macro Tree.call($e{project(fn)}, [$a{args.map(project)}]);
 			case TField(_, FStatic(owner, f)): macro Tree.staticField(Tree.cls($v{typeName(owner.get())}), $v{f.get().name});
 			// Preserve the field owners used to recognize inlined JS map operations.
-			case TField(base, FInstance(owner, _, f)) if (typeName(owner.get()) == "haxe.ds.ObjectMap"):
-				macro Tree.node(TField($e{project(base)}, FInstance(Tree.cls("haxe.ds.ObjectMap"), [], Tree.ref(Tree.field($v{f.get().name})))));
+			case TField(base, FInstance(owner, _, f)) if (["haxe.ds.ObjectMap", "haxe.ds.IntMap", "haxe.ds.StringMap"].contains(typeName(owner.get()))):
+				macro Tree.node(TField($e{project(base)}, FInstance(Tree.cls($v{typeName(owner.get())}), [], Tree.ref(Tree.field($v{f.get().name})))));
 			case TField(base, FAnon(f)): macro Tree.node(TField($e{project(base)}, FAnon(Tree.ref(Tree.field($v{f.get().name})))));
 			case TField(base, FInstance(_, _, f) | FClosure(_, f)): macro Tree.get($e{project(base)}, $v{f.get().name});
 			case TField(base, FDynamic(name)): macro Tree.get($e{project(base)}, $v{name});
@@ -134,8 +134,13 @@ class M14MacroTypedExprInterpSessionFixture {
 
 	static function declaration(c:ClassType):Expr {
 		final base = c.superClass == null ? null : typeName(c.superClass.t.get());
-		function field(f:ClassField):Expr
-			return macro member($v{f.name}, $e{project(f.expr())}, $v{f.kind.match(FMethod(_))});
+		function field(f:ClassField):Expr {
+			final kind = switch f.kind {
+				case FMethod(method): macro FMethod($v{method});
+				case FVar(read, write): macro FVar($v{read}, $v{write});
+			}
+			return macro M14MacroTypedExprInterpSessionFixture.member($v{f.name}, $e{project(f.expr())}, $kind, $v{f.meta.has(":isVar")});
+		}
 		final interfaces = [
 			for (i in c.interfaces)
 				macro {t: Tree.ref(classes.get($v{typeName(i.t.get())})), params: []}
@@ -223,9 +228,17 @@ class M14MacroTypedExprInterpSessionFixture {
 	#if !macro
 	public static final portableSource = new Map<String, String>();
 
-	static function member(name:String, body:TypedExpr, method:Bool):ClassField {
+	public static function member(name:String, body:TypedExpr, kind:haxe.macro.Type.FieldKind, isVar:Bool):ClassField {
 		final f = Tree.field(name, body);
-		f.kind = method ? FMethod(MethNormal) : FVar(AccNormal, AccNormal);
+		f.kind = kind;
+		if (isVar)
+			f.meta = {
+				has: key -> key == ":isVar",
+				get: () -> [{name: ":isVar", params: [], pos: f.pos}],
+				extract: key -> key == ":isVar" ? f.meta.get() : [],
+				add: (_, _, _) -> throw "read-only fixture",
+				remove: _ -> throw "read-only fixture"
+			};
 		return f;
 	}
 

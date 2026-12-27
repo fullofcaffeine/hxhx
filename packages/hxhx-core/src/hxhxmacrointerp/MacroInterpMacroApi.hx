@@ -23,7 +23,8 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			case ["toType", [VNull]]: VNull;
 			case ["toType", [ct]]:
 				final host = vm.host ?? throw new Unsupported("ComplexTypeTools.toType requires a macro host");
-				MacroInterpTypeApi.invoke(vm, "resolveType", [ct, packPosition(host.currentPos())], false);
+				new MacroInterpExprReader(vm).complexType(ct);
+				MacroInterpTypeCodec.requireType(query(() -> host.complexTypeToType(ct)));
 			default: throw new Unsupported('Unsupported ComplexTypeTools.$name call');
 		}
 	if (owner == "haxe.macro.ExprTools")
@@ -39,10 +40,11 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 	final host = vm.host ?? throw new Unsupported('$owner.$name requires a macro host');
 	if (owner == "haxe.macro.Compiler") {
 		switch [name, args] {
-			case ["define", [VString(flag)] | [VString(flag), VNull]]:
-				host.define(flag);
-			case ["define", [VString(flag), VString(value)]]:
-				host.define(flag, value);
+			case ["define", [VString(flag)] | [VString(flag), VNull | VString(_)]]:
+				query(() -> {
+					host.define(flag, optionalText(args[1]));
+					return VNull;
+				});
 			case ["keep", a] if (a.length <= 3):
 				host.keep(optionalText(a[0]), strings(vm, a[1]), flag(a[2], true));
 			case ["exclude", [VString(pack)] | [VString(pack), _]]:
@@ -70,13 +72,13 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 		return VNull;
 	}
 	return switch [name, args] {
-		case ["defined", [VString(key)]]: VBool(host.defined(key));
-		case ["definedValue", [VString(key)]]: nullable(host.definedValue(key));
+		case ["defined", [VString(key)]]: query(() -> VBool(host.defined(key)));
+		case ["definedValue", [VString(key)]]: query(() -> nullable(host.definedValue(key)));
 		case ["getDefines" | "definedValues", []]:
 			final map = new StringMap<Value>();
-			for (key => value in host.getDefines()) {
+			for (key => value in query(host.getDefines)) {
 				vm.spend(1);
-				map.set(key, VString(value));
+				map.set(key, VString(value ?? "1"));
 			}
 			VStringMap(map);
 		case ["typeExpr" | "storeExpr" | "storeTypedExpr", [expr]]:
@@ -108,8 +110,10 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 		case ["resolvePath", [VString(file)]]: query(() -> VString(host.resolvePath(file)));
 		case ["addResource", [VString(key), VBytes(bytes)]]:
 			vm.spend(bytes.length);
-			host.addResource(key, bytes);
-			VNull;
+			query(() -> {
+				host.addResource(key, bytes);
+				return VNull;
+			});
 		case ["getResources", []]:
 			final result = new StringMap<Value>();
 			for (key => bytes in host.getResources()) {
@@ -132,24 +136,20 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 				case "info": host.info(msg, p);
 				case "error" | "fatalError":
 					final fatal = name == "fatalError";
-					// Hosts may report externally without retaining diagnostics.
-					if (fatal) {
+					if (fatal)
 						vm.reportedFatalError = true;
-						host.fatalError(msg, p);
-					} else {
+					else
 						vm.reportedError = true;
-						host.error(msg, p);
-					}
-					throw new MacroInterpMacroError(msg, p, fatal);
+					throw MacroInterpControl.Diagnostic(new MacroInterpMacroError(msg, p, fatal));
 			}
 			VNull;
 		case ["registerModuleDependency", [VString(path), VString(file)]]:
 			host.registerModuleDependency(path, file);
 			VNull;
-		case ["getLocalModule", []]: VString(host.getLocalModule());
-		case ["getLocalMethod", []]: nullable(host.getLocalMethod());
+		case ["getLocalModule", []]: VString(query(host.getLocalModule));
+		case ["getLocalMethod", []]: nullable(query(host.getLocalMethod));
 		case ["getBuildFields", []]:
-			final fields = host.getBuildFields();
+			final fields = query(host.getBuildFields);
 			if (fields == null)
 				return VNull;
 			vm.spend(fields.length);
@@ -185,7 +185,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 }
 
 /** Only recoverable query failures are visible to a macro catch. */
-private function query(run:() -> Value):Value {
+private function query<T>(run:() -> T):T {
 	try
 		return run()
 	catch (error:MacroInterpMacroError) {

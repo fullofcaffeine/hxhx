@@ -20,7 +20,7 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
 		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
-		case VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
+		case VVector(_) | VStack(_) | VTree(_) | VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
 	final it = factory == null ? source : vm.call(factory, []);
@@ -262,7 +262,7 @@ private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:Strin
 		case "get": m.get(key(a[0])) ?? VNull;
 		case "exists": VBool(m.exists(key(a[0])));
 		case "remove": VBool(m.remove(key(a[0])));
-		case "keys" | "iterator" | "copy" | "clear" | "toString":
+		case "keys" | "iterator" | "keyValueIterator" | "copy" | "clear" | "toString":
 			final keys = [
 				for (k in m.keys()) {
 					vm.spend(1);
@@ -281,6 +281,8 @@ private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:Strin
 			});
 			if (name == "keys")
 				return cursor(keys.iterator(), wrap);
+			if (name == "keyValueIterator")
+				return cursor(keys.iterator(), k -> VObject(["key" => wrap(k), "value" => m.get(k) ?? VNull]));
 			if (name == "iterator")
 				return cursor(keys.iterator(), k -> m.get(k) ?? VNull);
 			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(m.get(k), vm)].join(",") + "]");
