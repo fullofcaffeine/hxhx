@@ -74,8 +74,7 @@ class RuntimeCopier {
 	static inline final RUNTIME_PLAN_REPORT_FILE = "ocaml_runtime_plan_report.json";
 
 	static function tryResolveStdDir():Null<String> {
-		// Only stock Context exposes resolvePath. Packaging rejects an unknown runtime root.
-		#if macro
+		#if (macro || reflaxe_host)
 		try {
 			// `std/` is on the classpath via haxe_libraries/reflaxe.ocaml.hxml.
 			// Resolve a known file inside it so we can locate `std/runtime/`.

@@ -23,8 +23,7 @@ class OcamlTargetImplementationRevision {
 
 	/** An unknown installation root must block exact source reuse. **/
 	public static function current():Null<String> {
-		// Only stock Context exposes resolvePath for the installed compiler source.
-		#if macro
+		#if (macro || reflaxe_host)
 		final anchor = Context.resolvePath("reflaxe/ocaml/reuse/OcamlTargetImplementationRevision.hx");
 		return sourceRevision(Path.normalize(Path.join([Path.directory(anchor), ".."])));
 		#else

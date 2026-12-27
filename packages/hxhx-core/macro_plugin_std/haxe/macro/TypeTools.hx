@@ -60,8 +60,15 @@ class TypeTools {
 	}
 
 	/** Format `t` using the compiler's type printer (`type.toString` host request). */
-	public static function toString(t:Type):String
+	public static function toString(t:Type):String {
+		#if reflaxe_host
+		// A local graph has no native handles to send over the plugin wire.
+		final hooks = ContextHost.hooks;
+		if (hooks != null)
+			return hooks.typeToString(t);
+		#end
 		return Context.types.toString(t);
+	}
 
 	/** Convert `t` into a `ComplexType` via `Context.toComplexType`. */
 	public static function toComplexType(t:Null<Type>):Null<haxe.macro.Expr.ComplexType>

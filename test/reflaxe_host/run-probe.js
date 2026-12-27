@@ -3,6 +3,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const {spawnSync} = require('node:child_process')
+const assert = require('node:assert/strict')
 
 const {loadCommittedReflaxeIdentity, validateReflaxeFramework} = require('../../scripts/ci/run-reflaxe-ocaml-package-install')
 
@@ -10,8 +11,8 @@ const {loadCommittedReflaxeIdentity, validateReflaxeFramework} = require('../../
 // pinned sources without the stock macro registration and recursive package hooks.
 const identity = loadCommittedReflaxeIdentity()
 const os = require('node:os')
-const cache = process.env.HAXE_LIBCACHE
-	|| process.env.HAXESHIM_LIBCACHE
+const cache = process.env.HAXESHIM_LIBCACHE
+	|| process.env.HAXE_LIBCACHE
 	|| (process.env.HAXE_ROOT ? path.join(process.env.HAXE_ROOT, 'haxe_libraries') : path.join(os.homedir(), 'haxe', 'haxe_libraries'))
 const source = path.resolve(identity.classpathTemplate.replaceAll('${HAXE_LIBCACHE}', cache))
 const root = path.dirname(source)
@@ -25,15 +26,63 @@ console.log('HOST_REFLAXE_PIN_OK ' + identity.commit)
 fs.mkdirSync('.tmp', {recursive: true})
 const directory = fs.mkdtempSync(path.resolve('.tmp/reflaxe-host-'))
 const file = path.join(directory, 'request.js')
+// The output basename determines the executable module's name.
+const output = host => path.join(directory, host, 'app')
+const stock = output('stock')
+function run(command, args, destination) {
+	const result = spawnSync(command, args, {
+		stdio: 'inherit', env: {...process.env, HOST_EMIT_OUTPUT: destination}
+	})
+	if (result.error) throw result.error
+	assert.equal(result.status, 0, `${command} failed (${result.signal || result.status})`)
+}
+
+function compare(host, target) {
+	const files = dir => fs.readdirSync(dir, {recursive: true}).sort()
+	const expected = files(stock)
+	const actual = output(host)
+	assert.deepEqual(files(actual), expected, target + ' output tree')
+	// Compare every emitted OCaml source and Dune build descriptor byte-for-byte.
+	// JSON diagnostic reports are excluded because they record host-specific replay and timing metadata.
+	const checked = expected.filter(name => name.endsWith('.ml') || path.basename(name) === 'dune' || path.basename(name) === 'dune-project')
+	const sources = checked.filter(name => name.endsWith('.ml'))
+	assert(sources.some(name => name.startsWith('runtime/')), 'no runtime sources')
+	assert(checked.some(name => path.basename(name) === 'dune'), 'no dune file')
+	assert(checked.some(name => path.basename(name) === 'dune-project'), 'no dune-project file')
+	for (const name of checked) {
+		const bytes = fs.readFileSync(path.join(stock, name))
+		assert(bytes.length > 0, 'empty stock file ' + name)
+		assert(bytes.equals(fs.readFileSync(path.join(actual, name))), target + ' byte mismatch in ' + name)
+	}
+	console.log('HOST_EMIT_OK ' + target + ' ' + sources.length + ' .ml files + dune')
+}
+
 try {
-	const build = spawnSync('haxe', [
-		'-cp', source, '-D', 'reflaxe=' + version, 'test/reflaxe_host/standalone.hxml', '-js', file
-	], {stdio: 'inherit'})
-	if (build.error) throw build.error
-	if (build.status !== 0) throw new Error(`Standalone compilation failed with status ${build.status}`)
+	// Capture only the fixture package. Keep the normal runtime copier and entrypoint.
+	run('haxe', [
+		'-cp', 'test/reflaxe_host/fixture', '-cp', 'test/reflaxe_host', '-main', 'sample.Main',
+		'-lib', 'reflaxe.ocaml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock,
+		'-D', 'reflaxe.only_generate=["sample"]', '-D', 'host_fixture=' + path.join(directory, 'Captured.hx'),
+		'--macro', 'CaptureFixture.register()'
+	], stock)
+	const read = name => fs.readFileSync(path.join(stock, name), 'utf8')
+	const main = read('sample_Main.ml')
+	assert.match(main, /let rows =/)
+	assert.match(main, /let next = fun \(value : int\) -> \(HxInt\.add value 1 : int\)/)
+	assert.match(main, /let label = fun \(text : string\) -> \(HxString\.toStdString text \^ "!" : string\)/)
+	assert.match(main, /let main = fun \(\) ->[\s\S]+Sample_Result\.Ready \(/)
+	assert.match(read('sample_Result.ml'), /type result =\s*\| Empty\s*\| Ready of int \* string/)
+	assert.match(read('app.ml'), /ignore \(Sample_Main\.main \(\)\)/)
+
+	run('haxe', [
+		'-cp', source, '-cp', directory, '-D', 'reflaxe=' + version, 'test/reflaxe_host/standalone.hxml', '-js', file
+	], output('eval'))
 	console.log('HOST_REQUEST_OK --interp')
-	require(file)
+	compare('eval', '--interp')
+	run(process.execPath, [file], output('node'))
 	console.log('HOST_REQUEST_OK -js')
+	compare('node', '-js')
+	console.log('HOST_EMIT_BYTE_IDENTICAL:PASS')
 
 	// Each standalone entry must diagnose a missing runtime before dependency lookup.
 	for (const target of [['--interp'], ['-js', file]]) {

@@ -53,9 +53,8 @@ enum Message {
 class Context {
 	#if reflaxe_host
 	/**
-		Reflaxe's eval helpers reference these Haxe 4.3 services even during
-		construction. The wire cannot answer them yet. In particular an empty
-		classpath or module would let a host guess source ownership.
+		An unbound standalone service cannot safely guess source ownership
+		or return an empty module.
 	**/
 	static function unsupported<T>(method:String):T
 		throw 'macro context: unsupported: Context.$method';
@@ -64,10 +63,10 @@ class Context {
 		throw new MacroContextAbort(msg, pos);
 
 	public static function resolvePath(file:String):String
-		return unsupported("resolvePath");
+		return ContextHost.hooks == null ? unsupported("resolvePath") : ContextHost.hooks.resolvePath(file);
 
 	public static function getClassPath():Array<String>
-		return unsupported("getClassPath");
+		return ContextHost.hooks == null ? unsupported("getClassPath") : ContextHost.hooks.getClassPath();
 
 	public static function containsDisplayPosition(pos:Position):Bool
 		return unsupported("containsDisplayPosition");
@@ -85,13 +84,13 @@ class Context {
 		return unsupported("getLocalTVars");
 
 	public static function getDefines():Map<String, String>
-		return unsupported("getDefines");
+		return ContextHost.hooks == null ? unsupported("getDefines") : ContextHost.hooks.getDefines();
 
 	public static function getModule(name:String):Array<Type>
-		return unsupported("getModule");
+		return ContextHost.hooks == null ? unsupported("getModule") : ContextHost.hooks.getModule(name);
 
 	public static function getMainExpr():Null<TypedExpr>
-		return unsupported("getMainExpr");
+		return ContextHost.hooks == null ? unsupported("getMainExpr") : ContextHost.hooks.getMainExpr();
 
 	public static function signature<T>(value:T):String
 		return unsupported("signature");
@@ -100,7 +99,7 @@ class Context {
 		unsupported("onTypeNotFound");
 
 	public static function getResources():Map<String, haxe.io.Bytes>
-		return unsupported("getResources");
+		return ContextHost.hooks == null ? unsupported("getResources") : ContextHost.hooks.getResources();
 
 	public static function addResource(name:String, data:haxe.io.Bytes):Void
 		unsupported("addResource");
@@ -315,16 +314,26 @@ class Context {
 		return storeTypedExpr(typeExpr(e));
 
 	/** `t` without monomorphs, typedefs, and `Null`; with `once`, one step. */
-	public static function follow(t:Type, ?once:Bool):Type
+	public static function follow(t:Type, ?once:Bool):Type {
+		#if reflaxe_host
+		if (ContextHost.hooks != null)
+			return ContextHost.hooks.follow(t, once == true);
+		#end
 		return types.follow(t, once == true);
+	}
 
 	/**
 		`t` without monomorphs, typedefs, `Null`, and non-`@:coreType` abstracts (including
 		`@:multiType` specialization such as `Map<String, V>` -> `haxe.ds.StringMap<V>`); with
 		`once`, one typedef or abstract step.
 	**/
-	public static function followWithAbstracts(t:Type, ?once:Bool = false):Type
+	public static function followWithAbstracts(t:Type, ?once:Bool = false):Type {
+		#if reflaxe_host
+		if (ContextHost.hooks != null)
+			return ContextHost.hooks.followWithAbstracts(t, once == true);
+		#end
 		return types.followWithAbstracts(t, once == true);
+	}
 
 	/** Resolve syntax-level `t` in the macro call's context, reporting resolution errors at `p`. */
 	public static function resolveType(t:ComplexType, p:Position):Type
@@ -343,8 +352,13 @@ class Context {
 		return types.unify(t1, t2);
 
 	/** Convert `t` into a `ComplexType`, or `null` for `null` or an unbound monomorph. */
-	public static function toComplexType(t:Null<Type>):Null<ComplexType>
+	public static function toComplexType(t:Null<Type>):Null<ComplexType> {
+		#if reflaxe_host
+		if (ContextHost.hooks != null)
+			return ContextHost.hooks.toComplexType(t);
+		#end
 		return types.toComplexType(t);
+	}
 
 	/** One decoder for the plugin, so `follow` and `TypeTools.toString` can send back the refs `typeof` received. */
 	@:allow(haxe.macro.TypeTools)

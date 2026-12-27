@@ -1,5 +1,4 @@
 import haxe.macro.Context;
-import haxe.macro.ContextHost;
 import reflaxe.ocaml.OcamlTargetDefinition;
 import reflaxe.ocaml.macros.StrictModeEnforcer;
 import reflaxe.ocaml.util.OcamlTypeTools;
@@ -7,7 +6,7 @@ import reflaxe.ocaml.util.OcamlTypeTools;
 /** Exercise preparation and repeat it with a different request. */
 class HostPrepare {
 	public static function verify():Void {
-		if (Context.definedValue("target.threaded") != "1" || ContextHost.requests.join(",") != "sys.io.Stdio,haxe.ValueException")
+		if (Context.definedValue("target.threaded") != "1" || HostPeer.requests.join(",") != "sys.io.Stdio,haxe.ValueException")
 			throw "Host preparation did not set threading and load both required types";
 		StrictModeEnforcer.enforceRegisteredTypes([]);
 		if (StrictModeEnforcer.snapshot().strictScope != "global_strict")
@@ -16,8 +15,8 @@ class HostPrepare {
 		if (OcamlTypeTools.follow(TLazy(() -> terminal)) != terminal)
 			throw "Host type following lost the resolved type";
 
-		ContextHost.values.set("target.threaded", "0");
-		ContextHost.values.remove("ocaml_strict");
+		HostPeer.values.set("target.threaded", "0");
+		HostPeer.values.remove("ocaml_strict");
 		OcamlTargetDefinition.prepareHost();
 		StrictModeEnforcer.enforceRegisteredTypes([]);
 		if (Context.definedValue("target.threaded") != "0" || StrictModeEnforcer.snapshot().strictScope != "disabled")
@@ -29,20 +28,20 @@ class HostPrepare {
 				"reflaxe_output_transaction"
 			])
 				if (enabled)
-					ContextHost.values.set(key, "1");
+					HostPeer.values.set(key, "1");
 				else
-					ContextHost.values.remove(key);
+					HostPeer.values.remove(key);
 			HostTarget.verifyTarget(enabled);
 		}
 		trace("HOST_TARGET_OK");
-		ContextHost.unavailable = "haxe.ValueException";
+		HostPeer.unavailable = "haxe.ValueException";
 		final problem = try {
 			OcamlTargetDefinition.prepareHost();
 			"";
 		} catch (error:hxhxmacrohost.MacroContextAbort) {
 			error.message;
 		}
-		ContextHost.unavailable = null;
+		HostPeer.unavailable = null;
 		if (!StringTools.contains(problem, "failed to load haxe.ValueException (required for typed catch lowering)"))
 			throw 'Missing host type was not diagnosed: $problem';
 		trace("HOST_PREPARE_OK");

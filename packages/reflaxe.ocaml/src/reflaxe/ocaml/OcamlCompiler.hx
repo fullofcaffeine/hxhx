@@ -328,10 +328,10 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 	#end
 
-	// Only stock Context exposes getClassPath and resolvePath for source ownership.
-	#if macro
-	static var haxeStdRoots:Null<Array<String>> = null;
-	static var reflaxeOcamlOwnedRoots:Null<Array<String>> = null;
+	// Each compiler owns the roots for its active request.
+	#if (macro || reflaxe_host)
+	var haxeStdRoots:Null<Array<String>> = null;
+	var reflaxeOcamlOwnedRoots:Null<Array<String>> = null;
 
 	static function normalizePath(p:String):String {
 		if (p == null)
@@ -342,7 +342,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		return s;
 	}
 
-	static function detectHaxeStdRoots():Array<String> {
+	function detectHaxeStdRoots():Array<String> {
 		if (haxeStdRoots != null)
 			return haxeStdRoots;
 
@@ -364,7 +364,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		return roots;
 	}
 
-	static function isPosInHaxeStd(pos:haxe.macro.Expr.Position):Bool {
+	function isPosInHaxeStd(pos:haxe.macro.Expr.Position):Bool {
 		final info = haxe.macro.Context.getPosInfos(pos);
 		final file = normalizePath(info.file);
 		for (root in detectHaxeStdRoots()) {
@@ -374,7 +374,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		return false;
 	}
 
-	static function detectReflaxeOcamlOwnedRoots():Array<String> {
+	function detectReflaxeOcamlOwnedRoots():Array<String> {
 		if (reflaxeOcamlOwnedRoots != null)
 			return reflaxeOcamlOwnedRoots;
 		final compilerPath = normalizePath(haxe.macro.Context.resolvePath("reflaxe/ocaml/OcamlCompiler.hx"));
@@ -393,7 +393,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		compiler and target-stdlib classes retain their existing representation
 		until a separate runtime-facing contract admits them.
 	**/
-	static function isPosInReflaxeOcaml(pos:haxe.macro.Expr.Position):Bool {
+	function isPosInReflaxeOcaml(pos:haxe.macro.Expr.Position):Bool {
 		final info = haxe.macro.Context.getPosInfos(pos);
 		var file = info.file;
 		if (!Path.isAbsolute(file))
@@ -416,7 +416,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		exception only lets the planner inspect the declaration instead of asking
 		target syntax to rediscover its generated record type.
 	**/
-	static function isAdmittedMonomorphicClass(classType:ClassType):Bool {
+	function isAdmittedMonomorphicClass(classType:ClassType):Bool {
 		final fullName = (classType.pack ?? []).concat([classType.name]).join(".");
 		return fullName == "haxe.io.Eof" || (!isPosInHaxeStd(classType.pos) && !isPosInReflaxeOcaml(classType.pos));
 	}
@@ -507,15 +507,10 @@ class OcamlCompiler extends DirectToStringCompiler {
 		ctx.beginRuntimeRequirementProgram(revision.id, OcamlProfileContract.toDefineValue(OcamlBuildContext.resolve().profile));
 		#if (macro || reflaxe_host)
 		try {
-			// Without classpath ownership, no application class can be admitted safely.
-			#if macro
 			profileLogLine("reflaxe.ocaml: monomorphic_plan_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 			OcamlMonomorphicClassPlanner.plan(pendingStaticStorageModuleOrder, pendingStaticStorageClassesByModule, ctx, representationRegistry,
 				isAdmittedMonomorphicClass);
 			profileLogLine("reflaxe.ocaml: monomorphic_plan_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
-			#elseif reflaxe_host
-			throw "reflaxe.ocaml: monomorphic class planning requires host Context.getClassPath and Context.resolvePath (haxe_ocaml-qld4p.3)";
-			#end
 			profileLogLine("reflaxe.ocaml: callable_plan_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 			planCallableDeclarations(pendingStaticStorageModuleOrder, pendingStaticStorageClassesByModule, revision.id);
 			profileLogLine("reflaxe.ocaml: callable_plan_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
@@ -762,7 +757,15 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public override function targetReuseNamespace():Null<String> {
+		#if (reflaxe_host && !macro)
+		// Opt out of standalone exact replay until both prerequisites exist:
+		// 1) Reflaxe attests its own implementation identity outside stock Haxe;
+		// 2) Reflaxe replaces its shallow depth-5 Std.string runtime body digest
+		//    with a full structural TypedExpr digest (tracked in haxe_ocaml-qld4p.5).
+		return null;
+		#else
 		return OcamlTargetReuseContract.NAMESPACE;
+		#end
 	}
 
 	public override function targetReuseRevisionComponents(snapshot:FinalProgramFingerprintSnapshot):Array<TargetReuseRevisionComponent> {
@@ -2081,11 +2084,8 @@ class OcamlCompiler extends DirectToStringCompiler {
 		if (ctx.fileIdOverrideByModuleId.exists(classType.module) || ctx.modulePrefix != null) {
 			setOutputFileName(moduleFileId);
 		}
-		// Standard-library ownership requires stock Context.getClassPath.
-		#if macro
+		#if (macro || reflaxe_host)
 		ctx.currentIsHaxeStd = isPosInHaxeStd(classType.pos);
-		#elseif reflaxe_host
-		throw "reflaxe.ocaml: class standard-library ownership requires host Context.getClassPath (haxe_ocaml-qld4p.3)";
 		#end
 
 		final mainModule = getMainModule();
@@ -3326,7 +3326,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public override function onOutputComplete() {
-		#if eval
+		#if (eval || reflaxe_host)
 		if (output == null || output.outputDir == null)
 			return;
 		pendingPublishedOutputBuild = null;
@@ -3557,7 +3557,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				sys.FileSystem.deleteDirectory(absDir);
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		/**
 			Reorder multi-type OCaml compilation units to avoid forward type references.
 
@@ -3913,8 +3913,6 @@ class OcamlCompiler extends DirectToStringCompiler {
 		reorderMlSegmentsByLocalTypeDeps("haxe.macro.Expr");
 		// Stage4 macro-host bring-up also requires compiling `haxe.macro.Type` (many mutually-referencing enums).
 		reorderMlSegmentsByLocalTypeDeps("haxe.macro.Type");
-		#elseif reflaxe_host
-		throw "reflaxe.ocaml: ordering types within a module requires host Context.getModule (haxe_ocaml-qld4p.3)";
 		#end
 
 		final excludedModuleIds:Map<String, Bool> = [];
@@ -4639,6 +4637,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			return;
 		}
 
+		#if eval
 		final exeName = DuneProjectEmitter.defaultExeName(outDir);
 		final mode = buildMode != null ? buildMode : "native";
 		final publicOutDir = output.publicOutputDir;
@@ -4694,6 +4693,9 @@ class OcamlCompiler extends DirectToStringCompiler {
 			profileLogLine(msg);
 		}
 		#end
+		#else
+		throw "reflaxe.ocaml: standalone source generation requires ocaml_no_build or ocaml_emit_only";
+		#end
 		#end
 	}
 
@@ -4723,12 +4725,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		}
 		final fullName = (enumType.pack ?? []).concat([enumType.name]).join(".");
 		#if (macro || reflaxe_host)
-		// Standard-library ownership requires stock Context.getClassPath.
-		#if macro
 		ctx.currentIsHaxeStd = isPosInHaxeStd(enumType.pos);
-		#elseif reflaxe_host
-		throw "reflaxe.ocaml: enum standard-library ownership requires host Context.getClassPath (haxe_ocaml-qld4p.3)";
-		#end
 		final runtimeName = {
 			final n = extractNativeString(enumType.meta);
 			n != null ? n : fullName;
