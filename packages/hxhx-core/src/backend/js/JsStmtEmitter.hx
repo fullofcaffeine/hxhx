@@ -118,14 +118,60 @@ class JsStmtEmitter {
 		if (catches == null || catches.length == 0) {
 			writer.writeln("throw __hx_err;");
 		} else {
+			final uses = [for (c in catches) scope.resolveCatchUse(c.name)];
+			var hasTypedUses = false;
+			var needsUnwrapped = false;
+			for (use in uses) {
+				if (use != null) {
+					hasTypedUses = true;
+					if (use.view == Carrier || use.view == OrdinaryValue)
+						needsUnwrapped = true;
+				}
+			}
+			var caughtVar = "__hx_err";
+			var unwrappedVar = "__hx_err";
+			if (hasTypedUses) {
+				final exceptionRef = scope.resolveClassRef("haxe.Exception");
+				if (exceptionRef == null)
+					throw "JavaScript typed catch requires its resolved haxe.Exception provider";
+				caughtVar = scope.freshTemp("__hx_caught");
+				writer.writeln("var " + caughtVar + " = " + exceptionRef + ".caught(__hx_err);");
+				if (needsUnwrapped) {
+					unwrappedVar = scope.freshTemp("__hx_unwrapped");
+					writer.writeln("var " + unwrappedVar + " = " + caughtVar + ".unwrap();");
+				}
+			}
 			for (i in 0...catches.length) {
 				final c = catches[i];
+				final use = uses[i];
 				final head = i == 0 ? "if" : "else if";
-				final condition = JsCatchCondition.emit(c.name, c.typeHint, "__hx_err", scope);
+				var condition:String;
+				var boundValue:String;
+				if (hasTypedUses) {
+					if (use == null)
+						throw "JavaScript typed catch lost its implicit catch use for: " + c.name;
+					switch (use.view) {
+						case BaseException:
+							condition = "true";
+							boundValue = caughtVar;
+						case ExceptionSubtype:
+							condition = JsCatchCondition.emit(c.name, c.typeHint, caughtVar, scope);
+							boundValue = caughtVar;
+						case Carrier:
+							condition = "true";
+							boundValue = unwrappedVar;
+						case OrdinaryValue:
+							condition = JsCatchCondition.emit(c.name, c.typeHint, unwrappedVar, scope);
+							boundValue = unwrappedVar;
+					}
+				} else {
+					condition = JsCatchCondition.emit(c.name, c.typeHint, "__hx_err", scope);
+					boundValue = "__hx_err";
+				}
 				writer.writeln(head + " (" + condition + ") {");
 				writer.pushIndent();
 				final bind = scope.declareLocal(c.name);
-				writer.writeln("var " + bind + " = " + (scope.isIterationCapture(c.name) ? "{value: __hx_err}" : "__hx_err") + ";");
+				writer.writeln("var " + bind + " = " + (scope.isIterationCapture(c.name) ? "{value: " + boundValue + "}" : boundValue) + ";");
 				emitStmtBlockContent(writer, c.body, scope);
 				writer.popIndent();
 				writer.writeln("}");

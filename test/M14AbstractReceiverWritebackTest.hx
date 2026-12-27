@@ -64,7 +64,11 @@ result=receiver().value.add(argument());Sys.println(events);Sys.println(result);
 			Sys.println("ABSTRACT_RECEIVER_NATIVE:PASS layout=" + layout);
 		}
 		@:privateAccess M14JsRuntimeTypeOperandsTest.assertUpstreamJs(source, expected);
-		JsRuntimeFixture.assertRuntime(lowered[0], "Main", expected);
+		final jsProgram = JsSourceProgramFixture.build({
+			sources: [{path: "Main.hx", source: source}],
+			requiredModules: ["haxe.Exception"]
+		});
+		JsRuntimeFixture.assertProgramRuntime(jsProgram, "Main", expected);
 		Sys.println("ABSTRACT_RECEIVER_NATIVE:PASS target=js");
 	}
 }

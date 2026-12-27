@@ -28,7 +28,9 @@ class JsIterationCaptureStorage {
 			for (binding in fn.getCaptures())
 				captured.set(binding.getCanonicalIdentity(), true);
 		for (fact in plan.getBindings())
-			if (((fact.creation == Declaration && fact.isRepeated) || fact.creation == LoopIteration || fact.creation == PatternMatch)
+			if ((((fact.creation == Declaration || fact.creation == CatchEntry) && fact.isRepeated)
+				|| fact.creation == LoopIteration
+				|| fact.creation == PatternMatch)
 				&& captured.exists(fact.binding.getCanonicalIdentity()))
 				names.set(locals.projectedName(fact.binding), true);
 		prepared = true;

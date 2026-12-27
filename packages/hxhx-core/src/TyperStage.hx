@@ -1432,7 +1432,12 @@ class TyperStage {
 				return TypedRuntimeTypeResolver.resolve(expression, lexicalEnvironment, context, namespace);
 			},
 			catchUse: function(binding) {
-				return context.hasDefine("neko") || context.hasDefine("cpp") ? TypedCatchUse.resolve(binding, context) : null;
+				return context.hasDefine("neko")
+					|| context.hasDefine("cpp")
+					|| context.hasDefine("js") ? TypedCatchUse.resolve(binding, context) : null;
+			},
+			convertThrownValue: function(value) {
+				return context.hasDefine("js") ? TypedCatchUse.wrapJsThrownValue(value, context) : value;
 			},
 			enumPatternArguments: function(input, name, arity, position, suffix) {
 				return TyEnumPatternArguments.resolve(input, name, arity, context, position, suffix);

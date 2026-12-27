@@ -285,6 +285,17 @@ class CompilerDependencyCollector {
 				for (argument in declaration.getSignature().getArgs())
 					collectType(edgeByKey, consumerModule, index, argument, "implicit-catch-conversion-argument", staticInitializer);
 			}
+			if (use.unwrap != null) {
+				final declaration = use.unwrap;
+				final kind = declarationDependencyKind(declaration);
+				final provider = index.getByFullName(declaration.getOwner().getCanonicalName());
+				if (provider == null)
+					throw "implicit catch unwrap lost its provider";
+				addEdge(edgeByKey, consumerModule, provider.getModulePath(), CompilerDependencyPhase.SharedTyping, kind,
+					"implicit-catch-unwrap:" + declaration.getIdentity().getCanonicalKey());
+				addStaticInitializationEdge(edgeByKey, consumerModule, staticInitializer, provider.getModulePath(),
+					"implicit-catch-unwrap:" + declaration.getIdentity().getCanonicalKey());
+			}
 			if (use.payload != null) {
 				collectType(edgeByKey, consumerModule, index, TyType.nominal(use.payload.getOwner(), []),
 					"implicit-catch-payload:" + use.payload.getCanonicalKey(), staticInitializer);
