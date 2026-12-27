@@ -5,3 +5,8 @@
 -D reflaxe
 -main M14MacroTypeToolsApplyTest
 --interp
+
+--next
+-cp test
+-main M14MacroTypeToolsParityTest
+--interp

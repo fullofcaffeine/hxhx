@@ -29,34 +29,90 @@ import haxe.macro.Type;
 	  including forcing `TLazy` thunks with null and cycle protection.
 	- `map(t, f)`: pure-Haxe shallow subtype mapper matching upstream Haxe 4.3.7 across `TMono`,
 	  `TEnum`, `TInst`, `TType`, `TAbstract`, `TFun`, `TDynamic`, `TAnonymous`, and `TLazy`
-	  (forcing `TLazy(ft)` once and passing the resolved type to `f`).
-	- `iter(t, visit)`: pure-Haxe shallow subtype visitor matching upstream Haxe 4.3.7 in
+	  (preserving an unchanged lazy wrapper).
+	- `iter(t, f)`: pure-Haxe shallow subtype visitor matching upstream Haxe 4.3.7 in
 	  declaration order.
+	- `findField(c, name, ?isStatic)` and `toModuleType(t)`: superclass-chain lookup and
+	  module-declaration extraction matching upstream Haxe 4.3.7.
 **/
 class TypeTools {
-	/** Visit immediate child types in declaration order. Reflaxe owns recursion. */
-	public static function iter(t:Type, visit:Type->Void):Void {
-		switch (t) {
-			case TFun(args, result):
+	/**
+		Visit just one level, in parameter, argument or field order. Callers can
+		recurse in the callback. Bare TDynamic passes its null payload too.
+	**/
+	public static function iter(t:Type, f:Type->Void):Void {
+		switch t {
+			case TFun(args, ret):
 				for (arg in args)
-					visit(arg.t);
-				visit(result);
+					f(arg.t);
+				f(ret);
 			case TAnonymous(ref):
 				for (field in ref.get().fields)
-					visit(field.type);
+					f(field.type);
 			case TEnum(_, params) | TInst(_, params) | TType(_, params) | TAbstract(_, params):
 				for (param in params)
-					visit(param);
+					f(param);
 			case TMono(ref):
 				final bound = ref.get();
 				if (bound != null)
-					visit(bound);
-			case TLazy(resolve):
-				visit(resolve());
+					f(bound);
+			case TLazy(ft):
+				f(ft());
 			case TDynamic(inner):
-				if (inner != t)
-					visit(inner);
+				if (!sameTypeRef(inner, t))
+					f(inner);
 		}
+	}
+
+	/** Both lookup modes search the nearest declaration on the superclass chain. */
+	public static function findField(c:ClassType, name:String, isStatic:Bool = false):Null<ClassField> {
+		var owner = c;
+		while (owner != null) {
+			final fields = isStatic ? owner.statics : owner.fields;
+			for (field in fields.get())
+				if (field.name == name)
+					return field;
+			final parent = owner.superClass;
+			if (parent == null)
+				break;
+			owner = parent.t.get();
+		}
+		return null;
+	}
+
+	/**
+		Extract the `ModuleType` declared by `t`, matching Haxe 4.3.7 (`TInst`, `TType`, `TEnum`,
+		`TAbstract`, static-receiver `TAnonymous` statuses, and transparent `TLazy` / bound `TMono`).
+	**/
+	public static function toModuleType(t:Type):ModuleType {
+		switch t {
+			case TInst(c, _):
+				return TClassDecl(c);
+			case TType(d, _):
+				return TTypeDecl(d);
+			case TEnum(e, _):
+				return TEnumDecl(e);
+			case TAbstract(a, _):
+				return ModuleType.TAbstract(a);
+			case TAnonymous(a):
+				switch a.get().status {
+					case AClassStatics(c):
+						return TClassDecl(c);
+					case AEnumStatics(e):
+						return TEnumDecl(e);
+					case AAbstractStatics(ab):
+						return ModuleType.TAbstract(ab);
+					case _:
+				}
+			case TLazy(ft):
+				return toModuleType(ft());
+			case TMono(ref):
+				final bound = ref.get();
+				if (bound != null)
+					return toModuleType(bound);
+			case TFun(_, _) | TDynamic(_):
+		}
+		throw "Type has no module declaration";
 	}
 
 	/** Format `t` using the compiler's type printer (`type.toString` host request). */
@@ -90,7 +146,7 @@ class TypeTools {
 		Follow `t` and return the `ClassType` of a `TInst`, `null` when `t == null`, or throw
 		`"Class instance expected"`.
 	**/
-	public static function getClass(t:Type):ClassType {
+	public static function getClass(t:Type):Null<ClassType> {
 		if (t == null)
 			return null;
 		final followed = Context.follow(t, false);
@@ -104,7 +160,7 @@ class TypeTools {
 		Follow `t` and return the `EnumType` of a `TEnum`, `null` when `t == null`, or throw
 		`"Enum instance expected"`.
 	**/
-	public static function getEnum(t:Type):EnumType {
+	public static function getEnum(t:Type):Null<EnumType> {
 		if (t == null)
 			return null;
 		final followed = Context.follow(t, false);
@@ -137,72 +193,43 @@ class TypeTools {
 	}
 
 	/**
-		Transform the direct subtypes of `t` by applying `f` to each immediate component type.
-
-		Why this lives in `macro_plugin_std`
-		- Macro code passes a plugin-side closure `f:Type->Type` (for example calling `Context.getType`
-		  while rewriting anonymous fields), so mapping must execute inside the plugin rather than
-		  through an interpreter `Context.load("map_anon_ref", 2)` call.
-		- `TLazy(ft)`: forces `ft()` once and applies `f` to the resolved type, matching upstream
-		  Haxe 4.3.7 (`std/haxe/macro/TypeTools.map`).
-
-		Behavior and invariants
-		- Returns `null` when `t == null`.
-		- `TMono`: returns `t` unchanged when unbound; returns `f(bound)` when bound.
-		- `TEnum`, `TInst`, `TType`, `TAbstract`: applies `f` to each type parameter in order; keeps
-		  `t` unchanged when there are no parameters or every mapped parameter is identical (`==`).
-		- `TFun`: applies `f` to each argument type in order and then to the return type, preserving
-		  argument names and optionality; keeps `t` unchanged when nothing changed.
-		- `TDynamic`: returns `t` unchanged when untyped (`TDynamic(null)`) or self-referential;
-		  otherwise maps the inner type and reconstructs `TDynamic(mapped)` if it changed.
-		- `TAnonymous`: builds a fresh `Ref<AnonType>` (`{get: () -> mappedAnon, toString: anonRef.toString}`)
-		  preserving `status` and copying every `ClassField` with `type: f(field.type)` so compiler
-		  refs are never mutated. Acyclic plugin-constructed `TAnonymous` values also round-trip back
-		  over `MacroTypeWire` via inline `TAnonymousInline` encoding.
-		- `TLazy(ft)`: forces `ft()` and returns `f(ft())` (`null` if `ft()` resolves to `null`).
+		Map immediate children inside the plugin so the callback can use local state.
+		Haxe 4.3.7 rebuilds parameterized types, abstracts, functions and dynamics even
+		for an identity callback. A lazy wrapper survives when its value is unchanged.
 	**/
 	public static function map(t:Type, f:Type->Type):Type {
 		if (t == null)
-			return null;
-		final value:Type = t;
-		return switch value {
-			case TMono(monoRef):
-				final bound = monoRef.get();
+			throw "Null Access";
+		return switch t {
+			case TMono(ref):
+				final bound = ref.get();
 				bound == null ? t : f(bound);
-			case TEnum(enumRef, params):
-				final mapped = mapTypeList(params, f);
-				mapped == null ? t : TEnum(enumRef, mapped);
-			case TInst(classRef, params):
-				final mapped = mapTypeList(params, f);
-				mapped == null ? t : TInst(classRef, mapped);
-			case TType(defRef, params):
-				final mapped = mapTypeList(params, f);
-				mapped == null ? t : TType(defRef, mapped);
-			case TAbstract(abstractRef, params):
-				final mapped = mapTypeList(params, f);
-				mapped == null ? t : TAbstract(abstractRef, mapped);
+			case TEnum(ref, params):
+				params.length == 0 ? t : TEnum(ref, mapTypeList(params, f));
+			case TInst(ref, params):
+				params.length == 0 ? t : TInst(ref, mapTypeList(params, f));
+			case TType(ref, params):
+				params.length == 0 ? t : TType(ref, mapTypeList(params, f));
+			case TAbstract(ref, params):
+				TAbstract(ref, mapTypeList(params, f));
 			case TFun(args, ret):
-				var changed = false;
 				final mappedArgs:Array<{name:String, opt:Bool, t:Type}> = [];
 				for (arg in args) {
-					final mappedArgType = f(arg.t);
-					if (mappedArgType != arg.t)
-						changed = true;
-					final mappedArg:{name:String, opt:Bool, t:Type} = {
-						name: arg.name,
-						opt: arg.opt,
-						t: mappedArgType
-					};
+					final mappedArg:{name:String, opt:Bool, t:Type} = {name: arg.name, opt: arg.opt, t: f(arg.t)};
 					mappedArgs.push(mappedArg);
 				}
-				final mappedRet = f(ret);
-				if (mappedRet != ret)
-					changed = true;
-				changed ? TFun(mappedArgs, mappedRet) : t;
+				TFun(mappedArgs, f(ret));
 			case TAnonymous(anonRef):
 				final original = anonRef.get();
-				final mappedFields:Array<ClassField> = [];
-				for (field in original.fields) {
+				final mappedFields = original.fields.copy();
+				final fieldOrder = switch original.status {
+					case AExtend(_):
+						[for (i in 0...original.fields.length) i];
+					case _:
+						AnonFieldOrder.indices(original.fields);
+				};
+				for (index in fieldOrder) {
+					final field = original.fields[index];
 					final mappedField:ClassField = {
 						name: field.name,
 						type: f(field.type),
@@ -218,42 +245,147 @@ class TypeTools {
 						doc: field.doc,
 						overloads: field.overloads
 					};
-					mappedFields.push(mappedField);
+					mappedFields[index] = mappedField;
 				}
 				final mappedAnon:AnonType = {fields: mappedFields, status: original.status};
 				final mappedRef:Ref<AnonType> = {get: () -> mappedAnon, toString: anonRef.toString};
 				TAnonymous(mappedRef);
 			case TDynamic(inner):
-				if (inner == null || inner == t) {
-					t;
-				} else {
-					final mapped = f(inner);
-					mapped == inner ? t : TDynamic(mapped);
-				}
+				sameTypeRef(inner, t) ? t : TDynamic(f(inner));
 			case TLazy(ft):
 				if (ft == null)
 					throw "Invalid null TLazy resolver";
 				final resolved = ft();
-				resolved == null ? null : f(resolved);
+				final mapped = f(resolved);
+				sameTypeRef(mapped, resolved) ? t : mapped;
 		};
 	}
 
 	/**
-		Apply `f` to every element of `params` in order, returning `null` when `params` is empty or
-		every mapped element is identical (`==`) to its input.
+		Physical reference equality for `Type` values.
+
+		Erased generic `==` lowers to `HxRuntime.dynamic_equals` under Stage3 OCaml plugins (which
+		uses OCaml physical `==` for enums) instead of OCaml structural `=` that raises
+		`compare: functional value` on closure-bearing `Type` values such as `TLazy` or `Ref`
+		records.
 	**/
-	static function mapTypeList(params:Array<Type>, f:Type->Type):Null<Array<Type>> {
-		if (params.length == 0)
-			return null;
-		var changed = false;
+	static function sameTypeRef<T>(left:T, right:T):Bool
+		return left == right;
+
+	static function mapTypeList(params:Array<Type>, f:Type->Type):Array<Type> {
 		final out:Array<Type> = [];
-		for (item in params) {
-			final mapped = f(item);
-			if (mapped != item)
-				changed = true;
-			out.push(mapped);
+		for (item in params)
+			out.push(f(item));
+		return out;
+	}
+}
+
+/**
+	Stock anonymous mapping calls the callback in postorder of a height-balanced
+	name tree (height difference at most two). The public array is in field order.
+	For single-file non-extended structures (`status != AExtend`), recover insertion
+	order from distinct declaration offsets so the output array stays in its original
+	order. For `AExtend`, synthetic, or mixed-source fields whose insertion history
+	is not recoverable from `AnonType`, fall back to the supplied array order.
+**/
+private class AnonFieldOrder {
+	final index:Int;
+	final name:String;
+	var left:Null<AnonFieldOrder>;
+	var right:Null<AnonFieldOrder>;
+	var height:Int = 1;
+
+	function new(index:Int, name:String) {
+		this.index = index;
+		this.name = name;
+	}
+
+	public static function indices(fields:Array<ClassField>):Array<Int> {
+		final order:Array<Int> = [];
+		for (i in 0...fields.length)
+			order.push(i);
+		if (fields.length < 2)
+			return order;
+		final offsets:Array<Int> = [];
+		var file = "";
+		for (field in fields) {
+			if (field.pos == null)
+				return order;
+			final pos = Context.getPosInfos(field.pos);
+			if (offsets.length > 0 && file != pos.file)
+				return order;
+			file = pos.file;
+			offsets.push(pos.min);
 		}
-		return changed ? out : null;
+		final source = order.copy();
+		source.sort((a, b) -> offsets[a] - offsets[b]);
+		var root:Null<AnonFieldOrder> = null;
+		for (i in 0...source.length) {
+			final slot = source[i];
+			if (i > 0 && offsets[slot] == offsets[source[i - 1]])
+				return order;
+			root = insert(root, new AnonFieldOrder(slot, fields[slot].name));
+		}
+		final result:Array<Int> = [];
+		root.collect(result);
+		return result;
+	}
+
+	static function depth(node:Null<AnonFieldOrder>):Int
+		return node == null ? 0 : node.height;
+
+	function refresh():Void {
+		final l = depth(left);
+		final r = depth(right);
+		height = 1 + (l > r ? l : r);
+	}
+
+	function rotateLeft():AnonFieldOrder {
+		final next = right;
+		right = next.left;
+		next.left = this;
+		refresh();
+		next.refresh();
+		return next;
+	}
+
+	function rotateRight():AnonFieldOrder {
+		final next = left;
+		left = next.right;
+		next.right = this;
+		refresh();
+		next.refresh();
+		return next;
+	}
+
+	static function insert(node:Null<AnonFieldOrder>, item:AnonFieldOrder):AnonFieldOrder {
+		if (node == null)
+			return item;
+		if (item.name < node.name)
+			node.left = insert(node.left, item);
+		else
+			node.right = insert(node.right, item);
+		node.refresh();
+		final balance = depth(node.left) - depth(node.right);
+		if (balance > 2) {
+			if (depth(node.left.right) > depth(node.left.left))
+				node.left = node.left.rotateLeft();
+			return node.rotateRight();
+		}
+		if (balance < -2) {
+			if (depth(node.right.left) > depth(node.right.right))
+				node.right = node.right.rotateRight();
+			return node.rotateLeft();
+		}
+		return node;
+	}
+
+	function collect(out:Array<Int>):Void {
+		if (left != null)
+			left.collect(out);
+		if (right != null)
+			right.collect(out);
+		out.push(index);
 	}
 }
 
