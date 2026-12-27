@@ -65,6 +65,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		toFields:Bool
 	}> = [];
 	public var parser:Null<(String, MacroInterpPosInfos) -> MacroInterpValue>;
+	public final dependencies:Array<{modulePath:String, externFile:String}> = [];
 	public final definedTypes:Array<{td:TypeDefinition, moduleDependency:Null<String>}> = [];
 	public final definedModules:Array<{
 		modulePath:String,
@@ -221,6 +222,9 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 			usings: usings?.map(reader.typePath)
 		});
 	}
+
+	public function registerModuleDependency(modulePath:String, externFile:String):Void
+		dependencies.push({modulePath: modulePath, externFile: externFile});
 
 	public function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void
 		metadata.push({

@@ -53,6 +53,8 @@ interface MacroInterpHostApi {
 	/** A nonfatal MacroInterpMacroError here is a catchable syntax error. */
 	function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue;
 
+	function registerModuleDependency(modulePath:String, externFile:String):Void;
+
 	function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void;
 
 	function onAfterInitMacros(cb:() -> Void):Void;

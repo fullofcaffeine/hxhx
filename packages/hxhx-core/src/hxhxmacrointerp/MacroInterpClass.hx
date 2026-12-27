@@ -19,17 +19,23 @@ class MacroInterpClass {
 	public final statics = new StringMap<Value>();
 
 	final source:Null<ClassType>;
-	final methods = new StringMap<TFunc>();
+	final interfaces = new StringMap<Bool>();
+	final excludedBase:Bool;
+	final methods = new StringMap<Null<TFunc>>();
 	final fields:Array<ClassField> = [];
 	var state = Uninitialized;
 
-	/** Only the two exception primitives omit a typed declaration. */
+	/** Excluded ancestors contribute their nominal links, but never retain
+		a declaration from which methods or initializers could be loaded. */
 	@:allow(hxhxmacrointerp.MacroInterpProgram)
-	function new(name:String, base:Null<MacroInterpClass>, ?source:ClassType) {
-		this.source = source;
+	function new(name:String, base:Null<MacroInterpClass>, ?source:ClassType, excludedBase:Bool = false) {
+		this.excludedBase = excludedBase;
+		this.source = excludedBase ? null : source;
 		this.name = name;
 		this.base = base;
-		if (source == null) {
+		if (source != null)
+			collectInterfaces(source);
+		if (this.source == null) {
 			state = Ready;
 			return;
 		}
@@ -38,12 +44,52 @@ class MacroInterpClass {
 				case FVar(_, _):
 					fields.push(f);
 				case FMethod(_):
-					switch f.expr()?.expr {
-						case TFunction(fn): methods.set(f.name, fn);
-						default: throw new Unsupported('Missing body for $name.${f.name}');
-					}
+					methods.set(f.name, switch methodBody(f)?.expr {
+						case TFunction(fn): fn;
+						default: null;
+					});
 			}
 		}
+	}
+
+	function collectInterfaces(source:ClassType) {
+		final pending = source.interfaces.copy();
+		while (pending.length > 0) {
+			final iface = pending.pop().t.get();
+			final path = MacroInterpProgram.typeName(iface);
+			if (!interfaces.exists(path)) {
+				interfaces.set(path, true);
+				for (parent in iface.interfaces)
+					pending.push(parent);
+			}
+		}
+	}
+
+	function methodBody(f:ClassField):Null<TypedExpr> {
+		if (source.isExtern || f.isExtern)
+			return null;
+		final body = f.expr();
+		return body != null && body.expr.match(TFunction(_)) ? body : null;
+	}
+
+	/** An extern may be passed around as a method value. Only a call needs its body. */
+	function unavailable(field:String):Value {
+		final reason = 'Missing body for $name.$field';
+		return VNative(field, (_, _) -> throw new Unsupported(reason));
+	}
+
+	public function implementsType(name:String):Bool
+		return interfaces.exists(name);
+
+	/** Reflection includes inherited instance members once, excluding constructors. */
+	public function names(statics:Bool):Array<String> {
+		final result = statics || base == null ? [] : base.names(false);
+		if (source != null) {
+			for (f in (statics ? source.statics : source.fields).get())
+				if (!result.contains(f.name))
+					result.push(f.name);
+		}
+		return result;
 	}
 
 	/** Recursive reads see the current slots. Only a complete initialization
@@ -96,13 +142,15 @@ class MacroInterpClass {
 		for (f in source.statics.get()) {
 			switch f.kind {
 				case FMethod(_):
-					final expr = f.expr();
-					if (expr == null)
-						throw new Unsupported('Missing body for $name.${f.name}');
-					statics.set(f.name, vm.run(expr, env));
+					final expr = methodBody(f);
+					statics.set(f.name, expr == null ? unavailable(f.name) : vm.run(expr, env));
 				case FVar(_, _):
-					statics.set(f.name, VNull);
-					vars.push(f);
+					if (source.isExtern || f.isExtern) {
+						statics.set(f.name, VUnsupportedField('Missing value for $name.${f.name}'));
+					} else {
+						statics.set(f.name, VNull);
+						vars.push(f);
+					}
 			}
 		}
 		for (f in vars) {
@@ -110,6 +158,8 @@ class MacroInterpClass {
 			if (expr != null)
 				statics.set(f.name, vm.run(expr, env));
 		}
+		if (source.isExtern)
+			return;
 		if (source.init != null) {
 			final init = vm.run(source.init, env);
 			if (source.init.expr.match(TFunction(_)))
@@ -119,6 +169,8 @@ class MacroInterpClass {
 	}
 
 	public function bind(receiver:Value, field:String):Null<Value> {
+		if (excludedBase || (methods.exists(field) && methods.get(field) == null))
+			return unavailable(field);
 		if (source == null)
 			return MacroInterpExceptions.member(receiver, field);
 		final fn = methods.get(field);
@@ -131,6 +183,10 @@ class MacroInterpClass {
 		An explicit super() enters the base later, while a missing constructor
 		forwards now. Fields without expressions retain values written before super(). */
 	public function prepareConstructor(vm:MacroTypedExprInterp, receiver:Value):Null<Value> {
+		if (excludedBase
+			|| (methods.exists("new") && methods.get("new") == null)
+			|| (source != null && (source.isExtern || source.isInterface)))
+			throw new Unsupported('Cannot construct $name');
 		if (source == null)
 			return VNative(name, (runtime, args) -> MacroInterpExceptions.initialize(runtime, receiver, name, args));
 		final env = new MacroInterpEnv(null, receiver, this);

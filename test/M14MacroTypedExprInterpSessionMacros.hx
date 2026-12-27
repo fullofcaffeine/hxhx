@@ -105,6 +105,12 @@ class M14MacroTypedExprInterpSessionMacros {
 	#end
 
 	public static function wrappers():String {
+		final direct = try throw(new haxe.Exception("m", null, "nat")) catch (e:haxe.Exception) e.message;
+		final marked = try throw(@:fresh new haxe.Exception("marked", null, "payload")) catch (e:haxe.Exception) e.message;
+		final stored = new SessionNativeErr();
+		final identity = try throw stored catch (e:haxe.Exception) e == stored;
+		if (direct != "m" || marked != "marked" || !identity)
+			return "lost explicit exception";
 		final custom = new SessionCustomErr("inner");
 		try
 			throw custom
@@ -202,6 +208,11 @@ class SessionLeaf extends SessionBase {
 class SessionCustomErr extends haxe.Exception {
 	public function new(message:String)
 		super(message);
+}
+
+class SessionNativeErr extends haxe.Exception {
+	public function new()
+		super("stored", null, "payload");
 }
 
 class SessionStringWrapper extends haxe.ValueException {

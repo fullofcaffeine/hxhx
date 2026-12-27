@@ -606,10 +606,14 @@ class M14MacroTypedExprInterpTest {
 				output
 			];
 			if (mainClass == "M14MacroTypedExprInterpTest") {
+				args.push("--macro");
+				args.push("M14MacroTypedExprInterpCorpusMacros.init()");
 				args.push("-D");
 				args.push("m14_reified_body=" + M14MacroTypedExprInterpReifyTest.portableSource);
-				args.push("-D");
-				args.push("m14_session_body=" + M14MacroTypedExprInterpSessionFixture.portableSource);
+				for (key => source in M14MacroTypedExprInterpSessionFixture.portableSource) {
+					args.push("-D");
+					args.push(key + "=" + source);
+				}
 			}
 			if (Sys.command("haxe", args) != 0)
 				throw "JavaScript compilation failed";
@@ -629,6 +633,7 @@ class M14MacroTypedExprInterpTest {
 		M14MacroTypedExprInterpTypeApiTest.run();
 		M14MacroTypedExprInterpReifyTest.run();
 		M14MacroTypedExprInterpSessionTest.run();
+		M14MacroTypedExprInterpCorpusTest.run();
 		M14MacroTypedExprInterpBoundaryTest.run();
 		differential();
 		#if eval

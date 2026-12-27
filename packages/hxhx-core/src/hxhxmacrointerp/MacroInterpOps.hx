@@ -31,7 +31,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 			'#pos($file:1: $span)';
 		case VClass(name): 'Class<$name>';
 		case VEnumType(name): 'Enum<$name>';
-		case VInstance(cls, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
+		case VInstance(cls, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
 		case VStringBuf(buf): buf.toString();
 		case VBytes(b): MacroInterpBinary.wholeString(b, vm);
 		case VEReg(r): MacroInterpRegex.describe(r);
@@ -109,6 +109,8 @@ function binary(op:Binop, a:Value, b:Value, ?vm:MacroTypedExprInterp):Value {
 		case [OpDiv, _, _]: VFloat(number(a) / number(b));
 		case [OpMod, _, _]: VFloat(number(a) % number(b));
 		case [OpAnd, VInt(x), VInt(y)]: VInt(x & y);
+		// JS lowers integer conversion and the integral-number test to this operation.
+		case [OpOr, VFloat(f), VInt(0)]: VInt(MacroInterpStdlib.word(f));
 		case [OpOr, VInt(x), VInt(y)]: VInt(x | y);
 		case [OpXor, VInt(x), VInt(y)]: VInt(x ^ y);
 		case [OpShl, VInt(x), VInt(y)]: VInt(x << y);

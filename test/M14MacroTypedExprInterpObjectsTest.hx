@@ -476,8 +476,11 @@ class M14MacroTypedExprInterpObjectsTest {
 			overloads: ref([])
 		});
 		program.registerClass(missingBody.get());
+		final method = staticField(missingBody, "f");
+		if (!vm.eval(method).match(VNative(_, _)))
+			throw "missing method should be a deferred callable";
 		try {
-			vm.eval(staticField(missingBody, "f"));
+			vm.eval(call(method, []));
 			throw "missing static body was accepted";
 		} catch (e:MacroInterpUnsupportedError) {
 			if (e.message != "Missing body for MissingStaticBody.f")
@@ -513,7 +516,7 @@ class M14MacroTypedExprInterpObjectsTest {
 		check("method identity", block([let(1, fresh), let(2, bound), node(TBinop(OpEq, local(2), local(2)))]), VBool(true));
 		check("separate closures", block([let(1, fresh), node(TBinop(OpEq, bound, bound))]), VBool(false));
 		check("checked base", method(node(TCast(fresh, TClassDecl(a))), "amount", []), VInt(19));
-		check("failed conversion", node(TTry(node(TCast(str("x"), TClassDecl(c))), [{v: variable(1), expr: local(1)}])), VString("Cannot cast x to C"));
+		check("failed conversion", node(TTry(node(TCast(str("x"), TClassDecl(c))), [{v: variable(1), expr: local(1)}])), VString("Class cast error"));
 		check("subclass initializer ran once", score, VInt(8));
 		check("type value", builtin("Std", "isOfType", [fresh, node(TTypeExpr(TClassDecl(b)))]), VBool(true));
 		final actualClass = builtin("Type", "getClass", [fresh]);

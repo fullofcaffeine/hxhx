@@ -5,25 +5,25 @@ import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
-/** Interfaces and user abstracts have no runtime representation in this registry.
-	Reject them before a failed check can be mistaken for a normal mismatch. */
+/** Interface tests use the nominal links supplied by the typer. */
 function typeValue(m:ModuleType):Value {
 	return switch m {
-		case TClassDecl(c) if (!c.get().isInterface): VClass(typeName(c.get()));
+		case TClassDecl(c): VClass(typeName(c.get()));
 		case TEnumDecl(e): VEnumType(typeName(e.get()));
-		case TAbstract(a) if (["Int", "Float", "Bool"].contains(typeName(a.get()))): VClass(typeName(a.get()));
+		case TAbstract(a) if (["Int", "Float", "Bool", "Class", "Enum", "EnumValue"].contains(typeName(a.get()))): VClass(typeName(a.get()));
 		default: throw new Unsupported("Unsupported runtime type " + m.getName());
 	}
 }
 
 function classOf(v:Value):Value {
 	return switch v {
-		case VInstance(cls, _): VClass(cls.name);
+		case VInstance(cls, _, _): VClass(cls.name);
 		case VMacroError(_): VClass("haxe.macro.Error");
 		case VString(_): VClass("String");
 		case VArray(_): VClass("Array");
 		case VBytes(_): VClass("haxe.io.Bytes");
 		case VEReg(_): VClass("EReg");
+		case VPrinter(_): VClass("haxe.macro.Printer");
 		case VStringBuf(_): VClass("StringBuf");
 		case VIntMap(_): VClass("haxe.ds.IntMap");
 		case VStringMap(_): VClass("haxe.ds.StringMap");
@@ -34,7 +34,7 @@ function classOf(v:Value):Value {
 
 private function inherits(current:Null<MacroInterpClass>, name:String):Bool {
 	while (current != null) {
-		if (name == current.name)
+		if (name == current.name || current.implementsType(name))
 			return true;
 		current = current.base;
 	}
@@ -44,13 +44,29 @@ private function inherits(current:Null<MacroInterpClass>, name:String):Bool {
 function compatible(v:Value, t:Value):Bool {
 	return switch [v, t] {
 		case [VMacroError(_), VClass("haxe.Exception")]: true;
+		// The typer drops the Constraints module from the runtime interface name.
+		case [
+			VStringMap(_) | VIntMap(_) | VKeyMap(_),
+			VClass("haxe.IMap" | "haxe.Constraints.IMap")
+		]: true;
+		case [VEnum(_, _, _, _), VClass("EnumValue")] | [VClass(_), VClass("Class")] | [VEnumType(_), VClass("Enum")]: true;
 		case [VEnum(n, _, _, _), VEnumType(name)]: n == name;
-		case [VInstance(cls, _), VClass(name)]: inherits(cls, name);
+		case [VInstance(cls, _, _), VClass(name)]: inherits(cls, name);
 		case [VInt(_), VClass("Int" | "Float")] | [VFloat(_), VClass("Float")] | [VBool(_), VClass("Bool")]: true;
 		case [VFloat(f), VClass("Int")]: f >= -2147483648. && f <= 2147483647. && f == Std.int(f);
 		case [_, VClass(_)]: MacroInterpOps.equal(classOf(v), t);
 		default: false;
 	}
+}
+
+/** Typed conversions and their JS lowering share eval's catchable error
+	and preserve null even though it fails the runtime type predicate. */
+function checked(value:Value, target:Value):Value {
+	if (value != VNull && !compatible(value, target)) {
+		final action = TCast(null, null).getName().substr(1).toLowerCase();
+		throw MacroInterpControl.ThrowSignal(VString('Class $action error'));
+	}
+	return normalize(value, target);
 }
 
 /** Once an integral float passes the Int check, integer-only operations

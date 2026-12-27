@@ -87,7 +87,7 @@ function snapshot(values:Array<Value>):Array<Value> {
 				bucket.push(result);
 				result;
 			case VObject(m): remember(objects, m, () -> VObject(fields(m)));
-			case VInstance(cls, m): remember(instances, m, () -> VInstance(cls, fields(m)));
+			case VInstance(cls, m, caught): remember(instances, m, () -> VInstance(cls, fields(m), caught));
 			case VStringMap(m): remember(strings, m, () -> VStringMap(fields(m)));
 			case VKeyMap(map): remember(keyed, map, () -> {
 					final target = new MacroInterpKeyMap(map.kind);

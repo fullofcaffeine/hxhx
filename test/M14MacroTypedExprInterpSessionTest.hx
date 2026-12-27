@@ -72,11 +72,12 @@ class M14MacroTypedExprInterpSessionTest {
 	}
 
 	public static function run() {
-		final classes = M14MacroTypedExprInterpSessionFixture.classes();
+		final types = M14MacroTypedExprInterpSessionFixture.types();
+		final loader = new hxhxmacrointerp.MacroInterpLoader(types);
 		final outer = local("Outer");
 		function host()
 			return new MacroInterpMemoryHost({pos: pos, localClass: outer, buildFields: fields("old")});
-		final session = new MacroInterpSession(classes, {makeHost: host});
+		final session = new MacroInterpSession(loader, {makeHost: host});
 		function memory():MacroInterpMemoryHost
 			return Std.downcast(session.host, MacroInterpMemoryHost);
 		function restored() {
@@ -120,7 +121,15 @@ class M14MacroTypedExprInterpSessionTest {
 		final expanded = session.runExprMacro(owner, "expand", [encodeExpr(arg)]);
 		check(expanded.expr.match(EBlock([{expr: EConst(CInt("42", _))}, {expr: EConst(CInt("30", _))}])), "expression splice and static count");
 		session.runAfterInitMacros();
-		final refs = [for (cls in classes.slice(0, 2)) {get: () -> cls, toString: () -> cls.name}];
+		final refs = [
+			for (t in types.slice(0, 2))
+				switch t {
+					case TInst(c, _):
+						c;
+					default:
+						throw "expected a class";
+				}
+		];
 		final modules = [for (ref in refs) encodeModuleType(TClassDecl(ref))];
 		session.runAfterTyping(modules);
 		session.runAfterTyping(modules.slice(1));
@@ -130,7 +139,7 @@ class M14MacroTypedExprInterpSessionTest {
 		session.runAfterGenerate();
 		final expected = "src/x123/1,Job.seed/2,initA/4,nested/5,initB/6,typeB2/7,typeA2/8,typeB1/9,typeA1/10,persistent2/11,ordinary2/12,after/13";
 		check(log(first) == expected, "session events " + log(first));
-		final fresh = new MacroInterpSession(classes, {makeHost: host});
+		final fresh = new MacroInterpSession(loader, {makeHost: host});
 		fresh.runInitMacro(owner, "init", [VString("fresh")]);
 		check(log(Std.downcast(fresh.host, MacroInterpMemoryHost)) == "fresh/x123/1", "independent session");
 		fresh.runAfterInitMacros();
@@ -166,8 +175,8 @@ class M14MacroTypedExprInterpSessionTest {
 		session.runGenerate([]);
 		session.runAfterGenerate();
 		check(log(memory()) == "", "pending callbacks do not cross a reset");
-		limited(() -> new MacroInterpSession(classes, {maxSteps: 10}).runInitMacro(owner, "init", [VString("budget")]));
-		limited(() -> new MacroInterpSession(classes, {maxCallDepth: 4}).runInitMacro(owner, "recurse", []));
+		limited(() -> new MacroInterpSession(loader, {maxSteps: 10}).runInitMacro(owner, "init", [VString("budget")]));
+		limited(() -> new MacroInterpSession(loader, {maxCallDepth: 4}).runInitMacro(owner, "recurse", []));
 		callbackLimits();
 		trace("M14 multi-class macro session passed " + expected);
 	}

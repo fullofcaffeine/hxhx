@@ -1,7 +1,6 @@
 package hxhxmacrointerp;
 
 import haxe.macro.Expr;
-import haxe.macro.Type.ClassType;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
@@ -17,7 +16,7 @@ typedef MacroInterpSessionOptions = {
 	The caller supplies each lifecycle boundary and each newly typed batch.
 	Every invocation sees the same initialized classes and the same host. */
 class MacroInterpSession {
-	final classes:Array<ClassType>;
+	final loader:MacroInterpLoader;
 	final options:MacroInterpSessionOptions;
 
 	public var program(default, null):MacroInterpProgram;
@@ -25,16 +24,14 @@ class MacroInterpSession {
 
 	var vm:MacroTypedExprInterp;
 
-	public function new(classes:Array<ClassType>, ?options:MacroInterpSessionOptions) {
-		this.classes = classes.copy();
+	public function new(loader:MacroInterpLoader, ?options:MacroInterpSessionOptions) {
+		this.loader = loader;
 		this.options = options ?? {};
 		reset();
 	}
 
 	public function reset():Void {
-		final fresh = new MacroInterpProgram();
-		for (source in classes)
-			fresh.registerClass(source);
+		final fresh = loader.load();
 		final next = options.makeHost == null ? new MacroInterpMemoryHost() : options.makeHost();
 		if (next == null || next == host)
 			throw new Unsupported("A macro request requires a fresh host");
