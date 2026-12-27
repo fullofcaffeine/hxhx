@@ -10,7 +10,12 @@ class MacroInterpEnv {
 	final cells = new IntMap<MacroInterpCell>();
 	final parent:Null<MacroInterpEnv>;
 
-	public function new(?parent:MacroInterpEnv) {
+	public final receiver:Null<MacroInterpValue>;
+	public final owner:Null<MacroInterpClass>;
+
+	public function new(?parent:MacroInterpEnv, ?receiver:MacroInterpValue, ?owner:MacroInterpClass) {
+		this.receiver = receiver ?? parent?.receiver;
+		this.owner = owner ?? parent?.owner;
 		this.parent = parent;
 	}
 

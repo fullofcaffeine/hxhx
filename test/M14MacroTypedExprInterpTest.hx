@@ -230,7 +230,7 @@ private class InterpCases {
 
 	public static function unsupported():Void {
 		try {
-			new StringBuf();
+			new haxe.io.BytesBuffer();
 		} catch (_) {}
 	}
 }
@@ -473,14 +473,28 @@ class M14MacroTypedExprInterpTest {
 
 	#if eval
 	/** Run the same runtime assertions under Node in the existing CI shard. */
-	static function runNode() {
+	public static function runNode(mainClass:String) {
+		final created = !FileSystem.exists(".tmp");
 		final output = '.tmp/m14-macro-interp-${Std.random(0x7fffffff)}.js';
 		function clean() {
 			if (FileSystem.exists(output))
 				FileSystem.deleteFile(output);
+			if (created && FileSystem.exists(".tmp") && FileSystem.readDirectory(".tmp").length == 0)
+				FileSystem.deleteDirectory(".tmp");
 		}
 		try {
-			if (Sys.command("haxe", ["test/m14_macro_typed_expr_interp_test.hxml", "--js", output]) != 0)
+			if (created)
+				FileSystem.createDirectory(".tmp");
+			if (Sys.command("haxe", [
+				"-cp",
+				"test",
+				"-cp",
+				"packages/hxhx-core/src",
+				"-main",
+				mainClass,
+				"-js",
+				output
+			]) != 0)
 				throw "JavaScript compilation failed";
 			if (Sys.command("node", [output]) != 0)
 				throw "Node evaluator tests failed";
@@ -497,7 +511,7 @@ class M14MacroTypedExprInterpTest {
 		differential();
 		#if eval
 		trace("M14 eval runtime passed");
-		runNode();
+		runNode("M14MacroTypedExprInterpTest");
 		#elseif js
 		trace("M14 Node runtime passed");
 		#end

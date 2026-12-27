@@ -1,0 +1,210 @@
+package hxhxmacrointerp;
+
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
+import hxhxmacrointerp.MacroInterpOps;
+import hxhxmacrointerp.MacroInterpAccess;
+import hxhxmacrointerp.MacroTypedExprInterp as VM;
+
+/** Iterators are ordinary records, so explicit next calls and loops observe the same cursor. */
+private function cursor<T>(it:Iterator<T>, wrap:T->Value):Value {
+	final fields = new haxe.ds.StringMap<Value>();
+	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(it.hasNext())));
+	fields.set("next", VBuiltin("next", _ -> it.hasNext() ? wrap(it.next()) : VNull));
+	return VObject(fields);
+}
+
+/** All consumers charge per element, even with a host-provided infinite iterator.
+	Resolve iterator() only once and never materialize input before short-circuiting. */
+function iterate(vm:VM, source:Value):Iterator<Value> {
+	final factory = switch source {
+		case VObject(fields): fields.get("iterator");
+		case VInstance(cls, fields): fields.get("iterator") ?? cls.bind(source, "iterator");
+		case VIntMap(_) | VStringMap(_): read(vm, Field(source, "iterator"));
+		default: null;
+	}
+	final it = factory == null ? source : vm.call(factory, []);
+	final input:Iterator<Value> = switch it {
+		case VArray(items): items.iterator();
+		default:
+			final has = read(vm, Field(it, "hasNext"));
+			final next = read(vm, Field(it, "next"));
+			{hasNext: () -> boolean(vm.call(has, [])), next: () -> vm.call(next, [])};
+	}
+	return {
+		hasNext: input.hasNext,
+		next: () -> {
+			vm.spend(1);
+			return input.next();
+		}
+	};
+}
+
+function lambda(vm:VM, name:String, args:Array<Value>):Value {
+	final fn = args[1] ?? VNull;
+	final input = iterate(vm, args[0]);
+	function test(x:Value)
+		return boolean(vm.call(fn, [x]));
+	return switch name {
+		case "map": VArray([for (x in input) vm.call(fn, [x])]);
+		case "filter": VArray([for (x in input) if (test(x)) x]);
+		case "exists" | "foreach" | "has":
+			final all = name == "foreach";
+			for (x in input) {
+				final hit = name == "has" ? equal(x, fn) : test(x);
+				if (hit != all)
+					return VBool(hit);
+			}
+			VBool(all);
+		case "fold":
+			var acc = args[2];
+			for (x in input)
+				acc = vm.call(fn, [x, acc]);
+			acc;
+		case "count":
+			var n = 0;
+			for (x in input)
+				if (fn == VNull || test(x))
+					n++;
+			VInt(n);
+		case "array" | "concat":
+			final result = [for (x in input) x];
+			if (name == "concat")
+				for (x in iterate(vm, fn))
+					result.push(x);
+			VArray(result);
+		default: throw new Unsupported('Unsupported Lambda.$name');
+	}
+}
+
+function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
+	switch name {
+		case "push":
+			return VInt(items.push(a[0]));
+		case "pop":
+			return items.pop() ?? VNull;
+		case "iterator":
+			return cursor(items.iterator(), x -> x);
+		case "map" | "filter":
+			return lambda(vm, name, [VArray(items), a[0]]);
+		case "indexOf" | "lastIndexOf" | "contains" | "remove":
+			final reverse = name == "lastIndexOf";
+			final len = items.length;
+			var i = optionalInt(a[1]) ?? (reverse ? len - 1 : 0);
+			if (i < 0)
+				i += len;
+			if (i < 0)
+				i = 0;
+			if (reverse && i >= len)
+				i = len - 1;
+			while (i >= 0 && i < len) {
+				vm.spend(1);
+				if (equal(items[i], a[0])) {
+					if (name == "remove")
+						items.splice(i, 1);
+					return name == "remove" || name == "contains" ? VBool(true) : VInt(i);
+				}
+				i += reverse ? -1 : 1;
+			}
+			return name == "remove" || name == "contains" ? VBool(false) : VInt(-1);
+		default:
+	}
+	vm.spend(items.length);
+	switch name {
+		case "join":
+			return VString(items.map(v -> render(v, vm)).join(render(a[0])));
+		case "slice":
+			final start = integer(a[0]);
+			final end = optionalInt(a[1]);
+			return VArray(end == null ? items.slice(start) : items.slice(start, end));
+		case "copy":
+			return VArray(items.copy());
+		case "concat":
+			final other = switch a[0] {
+				case VArray(values): values;
+				default: throw new Unsupported("Expected Array");
+			}
+			vm.spend(other.length);
+			return VArray(items.concat(other));
+		case "shift":
+			return items.shift() ?? VNull;
+		case "unshift":
+			items.unshift(a[0]);
+		case "reverse":
+			items.reverse();
+		case "insert":
+			items.insert(integer(a[0]), a[1]);
+		case "splice":
+			return VArray(items.splice(integer(a[0]), integer(a[1])));
+		case "sort":
+			haxe.ds.ArraySort.sort(items, (x, y) -> {
+				vm.spend(1);
+				return integer(vm.call(a[0], [x, y]));
+			});
+		default:
+			throw new Unsupported('Unsupported Array.$name');
+	}
+	return VNull;
+}
+
+function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
+	return switch v {
+		case VStringBuf(b):
+			switch name {
+				case "get_length": return VInt(b.length);
+				case "toString": return VString(b.toString());
+				case "add": b.add(render(a[0], vm));
+				case "addChar": b.addChar(integer(a[0]));
+				case "addSub":
+					final s = render(a[0]);
+					final pos = integer(a[1]);
+					final len = optionalInt(a[2]);
+					if (len == null) b.addSub(s, pos); else b.addSub(s, pos, len);
+				default: throw new Unsupported('Unsupported StringBuf.$name');
+			}
+			VNull;
+		case VStringMap(m): mapCall(vm, m, name, a, v -> render(v), VString, () -> VStringMap(m.copy()));
+		case VIntMap(m): mapCall(vm, m, name, a, integer, VInt, () -> VIntMap(m.copy()));
+		default: throw new Unsupported('Unsupported container $name');
+	}
+}
+
+/** Sort a snapshot of the keys for reproducible iteration and printing.
+	Host map traversal order is unspecified and differs across targets. */
+private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, copy:() -> Value):Value {
+	return switch name {
+		case "set":
+			m.set(key(a[0]), a[1]);
+			VNull;
+		case "get": m.get(key(a[0])) ?? VNull;
+		case "exists": VBool(m.exists(key(a[0])));
+		case "remove": VBool(m.remove(key(a[0])));
+		case "keys" | "iterator" | "copy" | "clear" | "toString":
+			final keys = [
+				for (k in m.keys()) {
+					vm.spend(1);
+					k;
+				}
+			];
+			if (name == "copy")
+				return copy();
+			if (name == "clear") {
+				m.clear();
+				return VNull;
+			}
+			haxe.ds.ArraySort.sort(keys, (x, y) -> {
+				vm.spend(1);
+				return compareKeys(wrap(x), wrap(y));
+			});
+			if (name == "keys")
+				return cursor(keys.iterator(), wrap);
+			if (name == "iterator")
+				return cursor(keys.iterator(), k -> m.get(k) ?? VNull);
+			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(m.get(k), vm)].join(",") + "]");
+		default: throw new Unsupported('Unsupported map method $name');
+	}
+}
+
+private function compareKeys(x:Value, y:Value):Int {
+	return equal(x, y) ? 0 : boolean(binary(OpLt, x, y)) ? -1 : 1;
+}

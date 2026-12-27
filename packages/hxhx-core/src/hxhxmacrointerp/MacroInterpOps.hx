@@ -5,16 +5,34 @@ import haxe.macro.Expr.Binop;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
-/** The host only formats scalar payloads. Never stringify the interpreter's enum wrappers. */
-function render(value:Value):String {
+/** Formatting a collection or running a user-defined toString is interpreted
+	work. Bound recursion as well, since an array can contain itself. */
+function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
+	if (depth >= 32)
+		return "...";
+	function nested(v:Value) {
+		if (vm != null)
+			vm.spend(1);
+		return render(v, vm, depth + 1);
+	}
 	return switch value {
 		case VNull: "null";
 		case VString(s): s;
 		case VBool(b): Std.string(b);
 		case VInt(i): Std.string(i);
-		case VFloat(f): Std.string(f);
-		case VArray(a): "[" + a.map(render).join(",") + "]";
-		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + args.map(render).join(",") + ")";
+		case VFloat(f): MacroInterpFloat.decimal(f, vm);
+		case VClass(name): 'Class<$name>';
+		case VEnumType(name): 'Enum<$name>';
+		case VInstance(cls, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
+		case VStringBuf(buf): buf.toString();
+		case VStringMap(_) | VIntMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
+		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
+		case VArray(a): "[" + a.map(nested).join(",") + "]";
+		case VObject(fields):
+			final names = [for (k in fields.keys()) k];
+			names.sort((a, b) -> a < b ? -1 : a == b ? 0 : 1);
+			"{" + names.map(k -> k + ": " + nested(fields.get(k))).join(", ") + "}";
+		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + args.map(nested).join(",") + ")";
 		default: throw new Unsupported("Cannot format " + value.getName());
 	}
 }
@@ -46,7 +64,7 @@ function number(v:Value):Float {
 function equal(a:Value, b:Value):Bool {
 	return switch [a, b] {
 		case [VInt(_) | VFloat(_), VInt(_) | VFloat(_)]: number(a) == number(b);
-		case [VString(x), VString(y)]: x == y;
+		case [VClass(x), VClass(y)] | [VEnumType(x), VEnumType(y)] | [VString(x), VString(y)]: x == y;
 		case [VBool(x), VBool(y)]: x == y;
 		case [VEnum(t, _, i, []), VEnum(u, _, j, [])]: t == u && i == j;
 		default: a == b;
@@ -66,9 +84,9 @@ function negate(value:Value):Value {
 /** Int32 arithmetic preserves the low bits even for large products on JS.
 	Bitwise operations already produce signed words except for the logical
 	right shift, whose result must be reinterpreted as signed at shift zero. */
-function binary(op:Binop, a:Value, b:Value):Value {
+function binary(op:Binop, a:Value, b:Value, ?vm:MacroTypedExprInterp):Value {
 	return switch [op, a, b] {
-		case [OpAdd, VString(_), _] | [OpAdd, _, VString(_)]: VString(render(a) + render(b));
+		case [OpAdd, VString(_), _] | [OpAdd, _, VString(_)]: VString(render(a, vm) + render(b, vm));
 		case [OpAdd, VNull, _] | [OpAdd, _, VNull]:
 			throw MacroInterpControl.ThrowSignal(VString("Invalid operation: " + render(a) + " + " + render(b)));
 		case [OpAdd, VInt(x), VInt(y)]: VInt((x : Int32) + y);

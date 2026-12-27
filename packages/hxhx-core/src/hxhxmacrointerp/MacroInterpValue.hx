@@ -1,6 +1,8 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
+import haxe.ds.IntMap;
+import haxe.macro.Type.TFunc;
 import haxe.macro.Type.TypedExpr;
 
 /** Values shared by the evaluator and host callbacks. Closures retain their defining scope. */
@@ -11,6 +13,15 @@ enum MacroInterpValue {
 	VFloat(v:Float);
 	VString(v:String);
 	VArray(items:Array<MacroInterpValue>);
+	VClass(name:String);
+	VEnumType(name:String);
+	VInstance(cls:MacroInterpClass, fields:StringMap<MacroInterpValue>);
+	VSuper(receiver:MacroInterpValue, base:MacroInterpClass);
+	VBoundMethod(receiver:MacroInterpValue, owner:MacroInterpClass, fn:TFunc);
+	VNative(name:String, impl:(MacroTypedExprInterp, Array<MacroInterpValue>) -> MacroInterpValue);
+	VStringBuf(buf:StringBuf);
+	VStringMap(map:StringMap<MacroInterpValue>);
+	VIntMap(map:IntMap<MacroInterpValue>);
 	VObject(fields:StringMap<MacroInterpValue>);
 	VEnum(enumName:String, ctorName:String, index:Int, args:Array<MacroInterpValue>);
 	VClosure(params:Array<{id:Int, name:String, defaultValue:Null<TypedExpr>}>, body:TypedExpr, env:MacroInterpEnv);
