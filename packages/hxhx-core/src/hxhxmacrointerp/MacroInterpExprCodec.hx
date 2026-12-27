@@ -87,8 +87,10 @@ function unpackPosition(v:Value):MacroInterpPosInfos {
 	}
 }
 
+/** Standalone quotes store source records in syntax position slots.
+	Keep getPosInfos strict about opaque positions outside syntax decoding. */
 function decodePosition(v:Value):Position
-	return PositionTools.make(unpackPosition(v));
+	return PositionTools.make(unpackPosition(v != null && v.match(VObject(_)) ? MacroInterpMacroApi.makePosition(v) : v));
 
 /** Each conversion owns its recursion limits and optional expression references.
 	The same readers and writers expose the component codecs for standalone use. */

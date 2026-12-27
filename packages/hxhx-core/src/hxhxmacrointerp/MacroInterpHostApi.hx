@@ -29,6 +29,7 @@ interface MacroInterpHostApi {
 	function getModule(name:String):Array<MacroInterpValue>;
 
 	function resolveType(ct:MacroInterpValue, pos:MacroInterpPosInfos):MacroInterpValue;
+	function typeExpr(expr:MacroInterpValue):MacroInterpValue;
 	function typeof(expr:MacroInterpValue):MacroInterpValue;
 	function follow(t:MacroInterpValue, once:Bool):MacroInterpValue;
 	function followWithAbstracts(t:MacroInterpValue, once:Bool):MacroInterpValue;

@@ -8,6 +8,7 @@ import hxhxmacrointerp.MacroInterpOps;
 /** Resolve a write target once, before evaluating the right side of an assignment. */
 enum MacroInterpAccess {
 	Local(cell:MacroInterpCell);
+	Byte(bytes:haxe.io.Bytes, index:Int);
 	Index(items:Array<Value>, index:Int);
 	Field(receiver:Value, name:String);
 }
@@ -15,10 +16,14 @@ enum MacroInterpAccess {
 function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 	return switch target {
 		case Local(cell): cell.value;
+		case Byte(b, i): MacroInterpBinary.readByte(b, i);
 		case Index(items, index): items[index] ?? VNull;
 		case Field(VClass(cls), name): vm.program.lookup(cls, name);
 		case Field(receiver = VInstance(cls, fields), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
 		case Field(VSuper(receiver, base), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
+		case Field(VBytes(b), "length"): VInt(b.length);
+		case Field(VBytes(b), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, b, name, args));
+		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));
 		case Field(VStringBuf(buf), "length"): VInt(buf.length);
 		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));

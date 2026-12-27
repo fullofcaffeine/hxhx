@@ -11,13 +11,18 @@ import hxhxmacrointerp.MacroInterpTypes;
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
+		case "EReg.escape": VNative(key, MacroInterpRegex.escapeString);
+		case "haxe.format.JsonPrinter.print": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, "stringify", a));
 		case "Math.PI": VFloat(Math.PI);
 		case "Math.NaN": VFloat(Math.NaN);
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
-				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools":
+				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
+					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
+				case "haxe.io.Bytes" | "haxe.crypto.Sha256": VNative(key, (vm, a) -> MacroInterpBinary.invoke(vm, key, a));
+				case "haxe.Json": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, field, a));
 				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
 				case "Math": VBuiltin(key, a -> math(field, a));
 				case "StringTools": VNative(key, (vm, a) -> strings(vm, field, a));
