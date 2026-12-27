@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import haxe.macro.Type.ClassField;
 import haxe.macro.Type.ClassType;
@@ -72,7 +72,7 @@ class OcamlStandardArrayCallContract {
 	public static inline final RUNTIME_CAPABILITY = "haxe-array";
 	public static inline final PROOF_CLAIM = "The final typed Haxe call resolves to one admitted standard Array operation on one exact Array element type. The sealed target fixes its arguments, optional mapped result element, value-or-Void result, and matching HxArray operation before OCaml syntax. Its schedule evaluates the receiver once before every source argument. Callback identities exclude local parameter names. This proof does not admit other Array methods or user-defined classes with the same field names.";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Returns whether a class is the root Haxe `Array<T>` declaration. */
 	public static function isArrayClass(classType:ClassType):Bool {
 		return classType.pack != null && classType.pack.length == 0 && classType.module == "Array" && classType.name == "Array";
@@ -464,7 +464,7 @@ class OcamlStandardArrayCallContract {
 		return '($inputSemanticTypeId)->$resultSemanticTypeId';
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function sortComparatorMatches(type:Type, elementSemanticTypeId:String):Bool {
 		return switch (TypeTools.follow(type)) {
 			case TFun(arguments, result):

@@ -221,7 +221,7 @@ class OcamlArrayReadContract {
 
 	/** Returns the plain-value fingerprint used by deterministic tests and reports. */
 	public static function fingerprint(decision:OcamlArrayReadDecision):String {
-		return haxe.Json.stringify(decision);
+		return reflaxe.ocaml.reports.OcamlReportJson.encode(decision);
 	}
 }
 #end

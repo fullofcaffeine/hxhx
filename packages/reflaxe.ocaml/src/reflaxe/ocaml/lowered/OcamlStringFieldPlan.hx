@@ -4,7 +4,7 @@ package reflaxe.ocaml.lowered;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type.ClassType;
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
@@ -163,7 +163,7 @@ class OcamlStringFieldPlan {
 			binding.pipelineRevision,
 			requirementId,
 			EXACT_SYMBOL
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -231,7 +231,7 @@ class OcamlStringFieldPlan {
 		return {file: source.file, min: source.min, max: source.max};
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Finds direct standard `String.length` reads before target syntax starts. */
 class OcamlStringFieldPlanner {
 	final binding:OcamlFunctionPlanBinding;

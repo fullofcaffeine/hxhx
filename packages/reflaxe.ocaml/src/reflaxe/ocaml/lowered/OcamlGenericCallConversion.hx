@@ -1,6 +1,9 @@
 package reflaxe.ocaml.lowered;
 
-#if macro
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import haxe.macro.TypeTools;
 #end
@@ -81,7 +84,7 @@ function runtimeHelpers(conversion:OcamlGenericValueConversion, role:String):Arr
 	representation proof before this boundary can select a conversion.
 **/
 
-#if macro
+#if (macro || reflaxe_host)
 /** Method type parameters use qualified identities, never macro wrapper identity. */
 function parameterId(type:Type):Null<String> {
 	return switch (TypeTools.follow(type)) {

@@ -1,18 +1,13 @@
 import haxe.macro.Context;
+import haxe.macro.ContextHost;
 import reflaxe.ocaml.OcamlTargetDefinition;
 import reflaxe.ocaml.macros.StrictModeEnforcer;
 import reflaxe.ocaml.util.OcamlTypeTools;
 
-/** Exercise real activation on Node and through CompilerInit on eval. */
+/** Exercise preparation and repeat it with a different request. */
 class HostPrepare {
-	static function main():Void {
-		Context.values = ["ocaml_output" => "out", "ocaml_strict" => "1"];
-		OcamlTargetDefinition.prepareHost();
-		verify();
-	}
-
 	public static function verify():Void {
-		if (Context.definedValue("target.threaded") != "1" || Context.requests.join(",") != "sys.io.Stdio,haxe.ValueException")
+		if (Context.definedValue("target.threaded") != "1" || ContextHost.requests.join(",") != "sys.io.Stdio,haxe.ValueException")
 			throw "Host preparation did not set threading and load both required types";
 		StrictModeEnforcer.enforceRegisteredTypes([]);
 		if (StrictModeEnforcer.snapshot().strictScope != "global_strict")
@@ -21,8 +16,8 @@ class HostPrepare {
 		if (OcamlTypeTools.follow(TLazy(() -> terminal)) != terminal)
 			throw "Host type following lost the resolved type";
 
-		Context.values.set("target.threaded", "0");
-		Context.values.remove("ocaml_strict");
+		ContextHost.values.set("target.threaded", "0");
+		ContextHost.values.remove("ocaml_strict");
 		OcamlTargetDefinition.prepareHost();
 		StrictModeEnforcer.enforceRegisteredTypes([]);
 		if (Context.definedValue("target.threaded") != "0" || StrictModeEnforcer.snapshot().strictScope != "disabled")
@@ -34,23 +29,20 @@ class HostPrepare {
 				"reflaxe_output_transaction"
 			])
 				if (enabled)
-					Context.values.set(key, "1");
+					ContextHost.values.set(key, "1");
 				else
-					Context.values.remove(key);
-			final settings = OcamlTargetDefinition.create().options;
-			if (settings.disableExpressionPreprocessors != enabled
-				|| settings.captureLifecycleTrace != enabled
-				|| settings.transactionalFileOutput != enabled)
-				throw "Host target options did not follow request defines";
+					ContextHost.values.remove(key);
+			HostTarget.verifyTarget(enabled);
 		}
-		Context.unavailable = "haxe.ValueException";
+		trace("HOST_TARGET_OK");
+		ContextHost.unavailable = "haxe.ValueException";
 		final problem = try {
 			OcamlTargetDefinition.prepareHost();
 			"";
-		} catch (message:String) {
-			message;
+		} catch (error:hxhxmacrohost.MacroContextAbort) {
+			error.message;
 		}
-		Context.unavailable = null;
+		ContextHost.unavailable = null;
 		if (!StringTools.contains(problem, "failed to load haxe.ValueException (required for typed catch lowering)"))
 			throw 'Missing host type was not diagnosed: $problem';
 		trace("HOST_PREPARE_OK");

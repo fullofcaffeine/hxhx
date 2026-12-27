@@ -2069,7 +2069,7 @@ class ReflaxeOcamlInspection {
 			decision.runtimeRequirementIds.join("\u001e"),
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	/** Validates exact integer unary decisions without reading generated OCaml text. */
@@ -2199,7 +2199,7 @@ class ReflaxeOcamlInspection {
 			decision.runtimeRequirementIds.join("\u001e"),
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	static function inspectCalls(value:Dynamic,
@@ -3743,7 +3743,7 @@ class ReflaxeOcamlInspection {
 	}
 
 	static function hashLengthPrefixed(fields:Array<String>):String {
-		return "sha256:" + Sha256.encode([for (field in fields) field.length + ":" + field].join(""));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join(""));
 	}
 
 	/**

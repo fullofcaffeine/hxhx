@@ -6,7 +6,7 @@ import haxe.ds.ObjectMap;
 import haxe.macro.Expr.Binop;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 #end
@@ -230,7 +230,7 @@ class OcamlStaticStringPlan {
 			requirementId,
 			role,
 			exactSymbol
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -298,7 +298,7 @@ class OcamlStaticStringPlan {
 		return {file: source.file, min: source.min, max: source.max};
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Finds static String conversions before target syntax starts. */
 class OcamlStaticStringPlanner {
 	final binding:OcamlFunctionPlanBinding;

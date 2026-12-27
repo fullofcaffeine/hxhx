@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.lowered.OcamlCallableOriginKind;
 import reflaxe.ocaml.lowered.OcamlCallableViewRepresentation.OcamlCallableViewDescriptor;
 import reflaxe.ocaml.lowered.OcamlCallableViewRepresentation.describe;

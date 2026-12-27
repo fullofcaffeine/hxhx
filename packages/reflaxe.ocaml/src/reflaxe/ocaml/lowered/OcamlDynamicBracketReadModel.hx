@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain;
@@ -123,7 +123,7 @@ class OcamlDynamicBracketReadContract {
 		ordered.sort((left, right) -> Reflect.compare(left.id, right.id));
 		for (decision in ordered)
 			requireDecision(decision);
-		return "sha256:" + Sha256.encode(ordered.map(decision -> haxe.Json.stringify(decision)).join("\n"));
+		return "sha256:" + Sha256.encode(ordered.map(reflaxe.ocaml.reports.OcamlReportJson.encode).join("\n"));
 	}
 }
 #end

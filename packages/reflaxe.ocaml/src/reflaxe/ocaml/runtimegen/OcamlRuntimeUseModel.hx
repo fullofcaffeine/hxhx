@@ -89,6 +89,6 @@ class OcamlRuntimeUseModel {
 			binding.programRevision,
 			binding.bodyRevision,
 			binding.pipelineRevision
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 }

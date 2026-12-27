@@ -135,7 +135,7 @@ class OcamlPlaceAssignmentLowerer {
 	}
 
 	function shouldRecord(source:OcamlLoweredSourceSpan):Bool {
-		#if macro
+		#if (macro || reflaxe_host)
 		final includeStandardLibrary = haxe.macro.Context.defined("ocaml_lowering_report_include_std");
 		#else
 		final includeStandardLibrary = false;

@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 #end
@@ -229,7 +229,7 @@ class OcamlReflectRuntimeUsePlan {
 			binding.bodyRevision,
 			binding.pipelineRevision,
 			requirementId
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -300,7 +300,7 @@ class OcamlReflectRuntimeUsePlan {
 }
 
 /** Finds all supported direct `Reflect` calls before the target builds syntax. */
-#if macro
+#if (macro || reflaxe_host)
 class OcamlReflectRuntimeUsePlanner {
 	final binding:OcamlFunctionPlanBinding;
 

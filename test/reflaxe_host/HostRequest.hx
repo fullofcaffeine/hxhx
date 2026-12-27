@@ -1,49 +1,63 @@
+import haxe.macro.ContextHost;
+import haxe.macro.Context;
+import haxe.macro.Type;
+import haxe.macro.TypeTools;
 import reflaxe.ocaml.CompilationContext;
 import reflaxe.ocaml.CompilerInit;
 import reflaxe.ocaml.artifacts.OcamlArtifactConfigurationRevision as Revision;
 
-/** Type-check the actual plugin API, then run two requests against a local define map. */
+/** Run two requests with the real plugin API and pinned framework on eval and Node. */
 class HostRequest {
+	/** A missing wire operation must never look like an empty classpath or module. */
+	static function requireUnsupported(method:String, call:() -> Void):Void {
+		try {
+			call();
+		} catch (problem:String) {
+			if (problem == 'macro context: unsupported: Context.$method')
+				return;
+			throw problem;
+		}
+		throw 'Context.$method returned unverified host facts';
+	}
+
+	static function checkPluginApi():Void {
+		requireUnsupported("getClassPath", () -> Context.getClassPath());
+		requireUnsupported("resolvePath", () -> Context.resolvePath("Main.hx"));
+		requireUnsupported("getModule", () -> Context.getModule("Main"));
+		final argument = TDynamic(null);
+		final result = TFun([], argument);
+		final children:Array<Type> = [];
+		TypeTools.iter(TFun([{name: "item", opt: false, t: argument}], result), child -> children.push(child));
+		if (children.length != 2 || children[0] != argument || children[1] != result)
+			throw "TypeTools.iter must visit immediate argument and result types in order";
+	}
+
 	static function main():Void {
-		#if eval
-		haxe.macro.Context.values = ["ocaml_output" => "out", "ocaml_module_prefix" => "unit-", "ocaml_strict" => "1"];
-		#end
+		checkPluginApi();
+		ContextHost.values = ["ocaml_output" => "out", "ocaml_module_prefix" => "unit-", "ocaml_strict" => "1"];
+		if (haxe.macro.Compiler.getDefine("ocaml_module_prefix") != "unit-")
+			throw "Compiler.getDefine missed the active request";
 		CompilerInit.Start();
-		#if eval
+		if (!reflaxe.ReflectCompiler.Compilers.contains(reflaxe.ocaml.OcamlCompiler.instance)
+			|| reflaxe.ocaml.OcamlCompiler.instance.options.fileOutputExtension != ".ml")
+			throw "CompilerInit did not register the OCaml compiler and options";
 		HostPrepare.verify();
 		if (reflaxe.ocaml.reuse.OcamlTargetImplementationRevision.current() != null)
 			throw "Exact reuse must be blocked without an installed source root";
-		#end
 		final context = new CompilationContext();
 		if (context.fileIdForModuleId("demo.Main") != "unit_demo_Main")
 			throw "Host ignored module prefix";
 		final expected = Revision.fromValues("pipeline", "demo", ["ocaml_module_prefix" => "unit-"]);
 		if (Revision.fromMacroContext("pipeline", "demo") != expected)
 			throw "Host ignored source settings";
-		#if eval
-		haxe.macro.Context.values.clear();
-		haxe.macro.Context.requests.resize(0);
+		ContextHost.values.clear();
+		ContextHost.requests.resize(0);
 		CompilerInit.Start();
-		if (haxe.macro.Context.requests.length != 0
+		if (ContextHost.requests.length != 0
+			|| haxe.macro.Compiler.getDefine("ocaml_module_prefix") != null
 			|| new CompilationContext().modulePrefix != null || Revision.fromMacroContext("pipeline", "demo") == expected)
 			throw "Host retained settings across requests";
-		for (cls in [
-			"reflaxe.ocaml.CompilerInit",
-			"reflaxe.ocaml.OcamlTargetDefinition",
-			"reflaxe.ocaml.OcamlTargetFactory",
-			"reflaxe.ocaml.OcamlCompiler",
-			"reflaxe.ocaml.CompilationContext",
-			"reflaxe.ocaml.artifacts.OcamlArtifactConfigurationRevision"
-		]) {
-			final proc = new sys.io.Process("haxe", ["-cp", "packages/reflaxe.ocaml/src", "-D", "reflaxe_host", "--no-output", cls]);
-			final err = proc.stderr.readAll().toString();
-			final code = proc.exitCode();
-			proc.close();
-			if (code == 0 || err.indexOf("reflaxe_host requires -D reflaxe_runtime") < 0)
-				throw 'Expected host-only compile error for $cls, got exit=$code stderr=$err';
-		}
-		trace("HOST_NEGATIVE_OK");
 		HostInspection.verifyInspection();
-		#end
+		HostDigest.main();
 	}
 }

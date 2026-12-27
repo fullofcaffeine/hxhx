@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import haxe.macro.Type.ClassField;
 import haxe.macro.Type.ClassType;
@@ -101,7 +101,7 @@ class OcamlStandardIMapCallContract {
 	public static inline final TYPE_RUNTIME_CAPABILITY = "haxe-type-reflection";
 	public static inline final CORE_RUNTIME_CAPABILITY = "haxe-runtime-core";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Returns whether this is the exact upstream `haxe.Constraints.IMap`. */
 	public static function isIMapClass(classType:ClassType):Bool {
 		return classType.pack != null
@@ -144,7 +144,7 @@ class OcamlStandardIMapCallContract {
 		}
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Plans one typed call in the currently admitted standard-Map subset.
 
@@ -327,7 +327,7 @@ class OcamlStandardIMapCallContract {
 		}
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function semanticTypeId(type:Type):String {
 		return TypeTools.toString(type);
 	}
@@ -425,7 +425,7 @@ class OcamlStandardIMapCallContract {
 		return stem + "_" + suffix;
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Selects the value-to-text behavior used by standard `IMap.toString()`. */
 	public static function stringifierFor(type:Type):OcamlStandardIMapStringifier {
 		if (OcamlRepresentationRegistry.isExactString(type))

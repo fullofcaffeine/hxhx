@@ -2,6 +2,18 @@ package haxe.macro;
 
 import hxhxmacrohost.MacroContextWire;
 
+#if reflaxe_host
+/** Metadata declarations carried in compiler options, independent of registration on the host. */
+typedef MetadataDescription = {
+	final metadata:String;
+	final doc:String;
+	final ?params:Array<String>;
+	final ?targets:Array<haxe.display.Display.MetadataTarget>;
+	final ?platforms:Array<haxe.display.Display.Platform>;
+	final ?links:Array<String>;
+}
+#end
+
 /**
 	hxhx's `haxe.macro.Compiler` for project-macro plugins (`haxe_ocaml-9sj5p.7`).
 
@@ -15,6 +27,13 @@ import hxhxmacrohost.MacroContextWire;
 	  falling back to no-ops.
 **/
 class Compiler {
+	#if reflaxe_host
+	/** A standalone compiler must read the active request's define, even on non-eval hosts. */
+	public static function getDefine(key:String):Null<String> {
+		return Context.definedValue(key);
+	}
+	#end
+
 	/** Set compiler define `flag` to `value` (or `"1"` when omitted). */
 	public static function define(flag:String, ?value:String):Void {
 		MacroContextWire.readUnit(Context.callHost(MacroContextWire.requestCompilerDefine(flag, value)));

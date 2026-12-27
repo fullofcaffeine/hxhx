@@ -1,6 +1,9 @@
 package reflaxe.ocaml.lowered;
 
-#if macro
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.lowered.OcamlGenericCallConversion.parameterId as genericValueParameterId;
 import reflaxe.ocaml.lowered.OcamlGenericCallConversion.shape as genericValueShape;
 import haxe.macro.Type;
@@ -50,7 +53,7 @@ final PROOF_ID = "generic-instance-storage-crossing-v3";
 
 final PROOF_CLAIM = "One ordinary generic instance method owns the erased type parameters. Its exact instantiation fixes directional conversions. Registered nominal proofs distinguish class transport from unchanged native enum arguments. The source receiver and supplied arguments are evaluated once in order. Recorded optional slots materialize owned null inputs before invocation. Enum argument proofs do not authorize enum results or callback leaves.";
 
-#if macro
+#if (macro || reflaxe_host)
 /** Creates a decision bound to the final caller, source occurrence, and target facts. */
 function decision(expression:TypedExpr, target:OcamlGenericInstanceCallTarget, binding:OcamlFunctionPlanBinding):OcamlCallDecision {
 	require(target);
@@ -172,7 +175,7 @@ private function parameterCount(target:OcamlGenericInstanceCallTarget):Int {
 	}
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Resolves one final call without inferring storage from generated syntax. */
 function select(expression:TypedExpr, representations:OcamlRepresentationRegistry):Null<OcamlGenericInstanceCallTarget> {
 	final receiverType = switch (expression.expr) {

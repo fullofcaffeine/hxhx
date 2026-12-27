@@ -5,7 +5,7 @@ import reflaxe.ocaml.lowered.OcamlCallableReturnControl;
 import haxe.macro.Expr.Position;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #else
 import haxe.macro.TypeTools;
@@ -285,7 +285,7 @@ class OcamlFunctionPlanSealer {
 
 	static function fail(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:plan-seal]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		haxe.macro.Context.error(diagnostic, position);
 		#end
 		throw diagnostic;

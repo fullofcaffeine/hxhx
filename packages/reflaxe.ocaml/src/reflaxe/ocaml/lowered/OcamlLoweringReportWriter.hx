@@ -2,7 +2,6 @@ package reflaxe.ocaml.lowered;
 
 import reflaxe.ocaml.lowered.OcamlCallableReturnControl;
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
 import reflaxe.ocaml.reports.OcamlReportJson.encode as reportJson;
 import reflaxe.ocaml.reports.OcamlGenericCallReport.callToReport;
 import reflaxe.ocaml.reports.OcamlReportJson.hashUtf8;

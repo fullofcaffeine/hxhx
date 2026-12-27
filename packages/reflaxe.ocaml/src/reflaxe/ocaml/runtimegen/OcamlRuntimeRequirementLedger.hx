@@ -40,9 +40,7 @@ import reflaxe.ocaml.lowered.OcamlStaticStringPlan;
 import reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringDecision;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadContract;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadDecision;
-// The control recorders require OcamlControlPlan and its macro-only call
-// decisions. Keep the rest of the ledger usable until qld4p.3 exposes them.
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.lowered.OcamlCatchRuntimeUseModel.OcamlCatchRuntimeUseContract;
 import reflaxe.ocaml.lowered.OcamlControlPlan;
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchChainDecision;
@@ -946,7 +944,7 @@ class OcamlRuntimeRequirementLedger {
 			record(requirement);
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Returns the runtime reasons selected by one complete Haxe catch chain.
 

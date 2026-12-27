@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Expr;
 import haxe.macro.Expr.MetadataEntry;
 import haxe.macro.Expr.Position;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 #end
 #end
@@ -97,7 +97,7 @@ class OcamlLoweredOrigin {
 	#if (macro || reflaxe_runtime || eval)
 	/** Returns a path-stable source span when the host exposes one. */
 	public static function sourceSpan(position:Position):OcamlLoweredSourceSpan {
-		#if macro
+		#if (macro || reflaxe_host)
 		final info = Context.getPosInfos(position);
 		return {
 			file: normalizeSourcePath(info.file),

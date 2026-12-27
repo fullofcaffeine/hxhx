@@ -2,9 +2,9 @@ package reflaxe.ocaml.lowered;
 
 // The carrier enums, `between`, and `carrierOfRepresentation` are pure, so the call and local
 // planners can use them in the hosted `reflaxe_runtime` build. The functions that read Haxe
-// `Type` values need the macro-only carrier model and stay under `#if macro`.
+// `Type` values require the carrier model from a macro or standalone compiler host.
 #if (macro || reflaxe_runtime)
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
@@ -145,7 +145,7 @@ enum OcamlValueConversionKind {
 	carriers a compile error.
 **/
 class OcamlValueConversion {
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Returns the carrier of a value of `type`. */
 	public static function carrierOf(type:Type):OcamlValueCarrier {
 		final followed = OcamlStaticStringPlanner.followValueAbstracts(type);
@@ -370,7 +370,7 @@ class OcamlValueConversion {
 		}
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function primitiveOf(type:Type):Null<OcamlPrimitiveCarrier> {
 		return switch (OcamlDynamicCarrierModel.followNoAbstracts(type)) {
 			case TAbstract(abstractRef, _):
@@ -433,7 +433,7 @@ class OcamlValueConversion {
 		return !StringTools.startsWith(semanticTypeId, "ocaml.");
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function isCoreNull(abstractType:AbstractType):Bool {
 		return (abstractType.pack ?? []).length == 0 && abstractType.name == "Null";
 	}

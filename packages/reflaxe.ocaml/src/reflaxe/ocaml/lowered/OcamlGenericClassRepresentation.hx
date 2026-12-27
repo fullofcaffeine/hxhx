@@ -1,8 +1,8 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-#if macro
-import haxe.crypto.Sha256;
+#if (macro || reflaxe_host)
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type.ClassType;
 import haxe.macro.TypeTools;
 import reflaxe.ocaml.CompilationContext;
@@ -16,7 +16,7 @@ final BOXING_POLICY = "nullable-nominal-call-carrier";
 final PROOF_ID = "whole-program-generic-class-record-v1";
 final PROOF_CLAIM = "The complete program selects one ordinary non-generic class record with no hierarchy, interfaces, native boundary, or dynamic methods. Generic calls preserve that record's identity and nullable reference carrier without interpreting or optimizing its fields.";
 
-#if macro
+#if (macro || reflaxe_host)
 /**
 	Registers only the named record used by ordinary class emission.
 

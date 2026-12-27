@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
@@ -181,7 +181,7 @@ class OcamlStringEqualityPlan {
 			requirementId,
 			role,
 			"HxString.equals"
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -250,7 +250,7 @@ class OcamlStringEqualityPlan {
 		return {file: source.file, min: source.min, max: source.max};
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Selects String equality expressions before target syntax. */
 class OcamlStringEqualityPlanner {
 	final binding:OcamlFunctionPlanBinding;

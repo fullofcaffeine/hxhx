@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
@@ -213,7 +213,7 @@ class OcamlStringFromCharCodePlan {
 			requirementIds.join("\u001e"),
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -281,7 +281,7 @@ class OcamlStringFromCharCodePlan {
 		return {file: source.file, min: source.min, max: source.max};
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Selects exact encoder calls and method values before target syntax. */
 class OcamlStringFromCharCodePlanner {
 	final binding:OcamlFunctionPlanBinding;

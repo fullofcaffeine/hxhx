@@ -287,9 +287,7 @@ function requireFields(value:Dynamic, expected:Array<String>):Void {
 		throw "Generic call report has missing or unexpected fields.";
 }
 
-// OcamlCallPlan imports macro-only generic call decisions until qld4p.3.
-
-#if macro
+#if (macro || reflaxe_host)
 /** Copies the existing call envelope while projecting only the enum-bearing generic target. */
 function callToReport(call:reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallDecision) {
 	return {

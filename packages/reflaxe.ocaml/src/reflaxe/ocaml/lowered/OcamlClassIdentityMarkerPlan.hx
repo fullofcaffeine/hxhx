@@ -1,7 +1,10 @@
 package reflaxe.ocaml.lowered;
 
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
-#if macro
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
+#if (macro || reflaxe_host)
 import haxe.macro.Type.ClassType;
 #end
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
@@ -54,7 +57,7 @@ class OcamlClassIdentityMarkerPlan {
 	public static inline final PROOF_ID = "typed-class-identity-marker-runtime-use-v2";
 	public static inline final PROOF_CLAIM = "The final typed Haxe class and one exact generated record role authorize one HxType.instance_marker call. Each allocation receives a fresh identity header containing the shared class descriptor. The constructor record and empty-instance record do not share an occurrence identity.";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Seals one class-marker occurrence from an exact typed class declaration. */
 	public static function seal(classType:ClassType, runtimeClassName:String, emissionRole:String, programRevision:String,
 			pipelineRevision:String):OcamlClassIdentityMarkerDecision {
@@ -179,7 +182,7 @@ class OcamlClassIdentityMarkerPlan {
 			Std.string(source.min),
 			Std.string(source.max)
 		];
-		return "class-identity-marker:" + Sha256.encode(fields.map(value -> value.length + ":" + value).join("|")).substr(0, 24);
+		return "class-identity-marker:" + Sha256.encode(fields.map(Sha256.frame).join("|")).substr(0, 24);
 	}
 
 	static function revisionFor(id:String, programRevision:String, pipelineRevision:String, source:OcamlLoweredSourceSpan, sourceDeclarationId:String,
@@ -202,7 +205,7 @@ class OcamlClassIdentityMarkerPlan {
 			PROOF_ID,
 			PROOF_CLAIM
 		];
-		return "sha256:" + Sha256.encode(fields.map(value -> value.length + ":" + value).join("|"));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join("|"));
 	}
 
 	static function requireRole(role:String):String {

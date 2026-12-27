@@ -1,5 +1,13 @@
 import haxe.io.Bytes;
 import reflaxe.ocaml.lifecycle.OcamlSemanticLifecycleTraceWriter;
+import reflaxe.ocaml.lowered.OcamlDynamicStringPlan;
+import reflaxe.ocaml.lowered.OcamlFunctionPlanBinding;
+import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
+import reflaxe.ocaml.lowered.OcamlNativeEnumRepresentation;
+import reflaxe.ocaml.lowered.OcamlNullableEnumCarrier;
+import reflaxe.ocaml.lowered.OcamlRepresentationRegistry;
+import reflaxe.ocaml.lowered.OcamlStringDefaultPlan;
+import reflaxe.ocaml.lowered.OcamlUnrepresentedFieldDefaultPlan;
 import reflaxe.ocaml.reuse.OcamlTargetReuseContract;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementLedger;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementReportWriter;
@@ -57,7 +65,47 @@ class HostDigest {
 			throw 'Wrong requirement report revision ${report.reportRevision}';
 	}
 
+	/** Fixed Node SHA-256 vectors, with field lengths measured in Unicode code points. */
+	static function checkLowering():Void {
+		final label = "café.日本語🚀";
+		final source:OcamlLoweredSourceSpan = {file: label + ".hx", min: 1, max: 9};
+		final descriptor = @:privateAccess OcamlNativeEnumRepresentation.withRevision({
+			semanticTypeId: label,
+			sourceModuleId: "café.Main",
+			sourceTypeName: "日本語🚀",
+			targetModuleName: "Main",
+			targetTypeName: "t",
+			revision: ""
+		});
+		if (descriptor.revision != "sha256:ded45d003d28f441316f6d62fb01e987b172234a47511b820e3a4152e42311dd")
+			throw 'Wrong native enum revision ${descriptor.revision}';
+		final crossing = @:privateAccess OcamlNullableEnumCarrier.crossingFingerprint(descriptor, label, "in", "out", "v", "p");
+		if (crossing != "sha256:417b6ee745b6107e1e4c2af791e9deff4d5180d54b0cefb37989f94dc55ee9c6")
+			throw 'Wrong nullable enum revision $crossing';
+		final binding:OcamlFunctionPlanBinding = {
+			functionId: label,
+			programRevision: "p",
+			bodyRevision: "b",
+			pipelineRevision: "v"
+		};
+		final conversion = OcamlDynamicStringPlan.sealRevision("id", source, source, StdString, DirectCarrier, "T", "Obj.t", 0, binding, "req", "std-string");
+		if (conversion != "sha256:a2398fa03196f85aaba59721bb174a6303533b0b044f7ab2a584548c7f01a1bb")
+			throw 'Wrong dynamic string revision $conversion';
+		final registry = new OcamlRepresentationRegistry();
+		registry.beginProgram("p");
+		final plan = OcamlStringDefaultPlan.seal(registry.selectExactString(InstanceField), label, "v", source);
+		if (plan.revision != "sha256:d993a95ebbc1881459fbf47cef85404e2a944c00d86f5dabbf4dcf9852ae39e8")
+			throw 'Wrong string default revision ${plan.revision}';
+		// The nested requirement must use canonical report JSON before framing.
+		final requirement = OcamlRuntimeRequirementLedger.requirementForCompilerInfrastructure(OcamlRuntimeRequirementLedger.CORE_RUNTIME);
+		final field = @:privateAccess OcamlUnrepresentedFieldDefaultPlan.revisionFor("unrepresented-field-default:" + label, label, "v", source, "T",
+			RuntimeNull, ["metal", "portable"], requirement);
+		if (field != "sha256:a80afba728a7352a4b7add8335650f3d2f33a7e7d9149b9a1ca9ddbc46d34b3a")
+			throw 'Wrong field default revision $field';
+	}
+
 	static function checkAll():Void {
+		checkLowering();
 		// Independent UTF-8 vectors for the target's JSON reuse key and runtime inventory.
 		final candidate = @:privateAccess OcamlTargetReuseContract.revision(OcamlTargetReuseContract.IMPLEMENTATION_MODEL, ["café", "日本語🚀"]);
 		if (candidate != "sha256:3212fdc652c577625e9ad8dc59db7c7d30a5d2b5412891bde6140609ac1c5eaa")
@@ -70,7 +118,7 @@ class HostDigest {
 		if (ledger.revision() != "sha256:4b47aa808c293a988d92380012427eb39c147ef4f33ad62738357bca0006b22d")
 			throw 'Host-dependent runtime requirement revision ${ledger.revision()}';
 		checkRuntimeReports(ledger);
-		// Exercise the exact revision used by OcamlMethodDispatchUseSyntax without loading the lowering graph.
+		// Exercise the exact revision used by OcamlMethodDispatchUseSyntax.
 		final dispatch = OcamlRuntimeUseModel.methodDispatchUseRevision({
 			functionId: "fn",
 			programRevision: "p",
@@ -114,7 +162,7 @@ class HostDigest {
 	#end
 
 	#if !macro
-	static function main():Void {
+	public static function main():Void {
 		#if (!reflaxe_host || !reflaxe_runtime)
 		#error "Expected a standalone Reflaxe host"
 		#end

@@ -2,7 +2,7 @@ package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 import haxe.macro.Type.ClassType;
 import haxe.macro.Type.ClassField;
@@ -48,7 +48,7 @@ typedef OcamlStandardMapCarrierDecision = {
 	final proofClaim:String;
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /**
 	Request-local Haxe types used to build one sealed carrier decision.
 
@@ -83,7 +83,7 @@ class OcamlStandardMapCarrierContract {
 	public static inline final PAIR_PRODUCER_PROOF_ID = "target-native-standard-map-pair-producer-v1";
 	public static inline final PAIR_PRODUCER_PROOF_CLAIM = "The final typed iterator initializer is the exact target-authored NativeHxMapIterator.of_array call around NativeHxMap.pairs_string, pairs_int, or pairs_object. The nested pair helper's Array<{key:K,value:V}> result determines the key and value types before field syntax. A shared native symbol, an arbitrary Iterator of anonymous objects, anonymous shape, or the key/value field names alone do not satisfy this proof.";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Identifies a canonical standard Map family without granting runtime syntax authority. */
 	public static function kindForType(type:Type):Null<OcamlStandardMapCarrierKind> {
 		final selected = select(type);
@@ -166,7 +166,7 @@ class OcamlStandardMapCarrierContract {
 	}
 	#end
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Seals the concrete OCaml storage type for one exact standard Haxe Map type.
 
@@ -323,7 +323,7 @@ class OcamlStandardMapCarrierContract {
 		};
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Recognizes the final target-authored standard Map pair iterator.
 
@@ -448,7 +448,7 @@ class OcamlStandardMapCarrierContract {
 		};
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function select(type:Type):Null<{
 		sourceDeclarationId:String,
 		source:OcamlLoweredSourceSpan,
@@ -580,7 +580,7 @@ class OcamlStandardMapCarrierContract {
 			RUNTIME_ROLE,
 			CARRIER_PROOF_CLAIM
 		];
-		return "sha256:" + Sha256.encode(fields.map(value -> value.length + ":" + value).join("|"));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join("|"));
 	}
 
 	static function required(value:String, label:String):String {

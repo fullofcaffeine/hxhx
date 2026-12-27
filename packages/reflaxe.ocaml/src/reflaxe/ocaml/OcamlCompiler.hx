@@ -704,9 +704,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 			+ " elapsed_ms="
 			+ Std.string(profileElapsedMilliseconds()));
 		if (Context.defined("reflaxe_ocaml_shared_program_report")) {
+			#if macro
 			sharedTargetDeclarationRequest = HaxeOcamlTargetDeclarationAdapter.fromModuleTypes("stock-haxe-filter-types", moduleTypes);
 			final sharedFieldCount = HaxeOcamlTargetFieldInitializerAdapter.captureModuleTypes(moduleTypes, targetFieldInitializerCatalog);
 			profileLogLine("reflaxe.ocaml: shared_target_fields count=" + Std.string(sharedFieldCount));
+			#elseif reflaxe_host
+			throw "reflaxe.ocaml: shared program reports require the stock macro declaration adapter";
+			#end
 		} else {
 			targetFieldInitializerCatalog.beginRequest();
 		}
@@ -2876,19 +2880,17 @@ class OcamlCompiler extends DirectToStringCompiler {
 									final ocamlT = ocamlTypeExprFromHaxeType(t);
 									out.push(switch (p) {
 										case OcamlPat.PVar(_):
-											// Only annotate when we have a concrete OCaml type.
+											// Annotate method parameters with the mapped OCaml type.
 											//
 											// Why:
 											// - This helps dune/ocamlc resolve record labels and module dependencies (notably for
 											//   records-of-functions class encodings), which would otherwise fail with
 											//   "Unbound record field ..." during bootstrapping.
-											// - However, our portable type mapper intentionally collapses polymorphic cases
-											//   (type parameters, function types, many abstracts) to `Obj.t`. Annotating those
-											//   would *harm* inference and can break correct code (e.g. generic `StringBuf.add`,
-											//   or function-typed parameters like `stop:Void->Bool`).
-											//
-											// So we only emit annotations when the mapped type is not `Obj.t`.
-											(ocamlT == OcamlTypeExpr.TIdent("Obj.t")) ? p : OcamlPat.PAnnot(p, ocamlT);
+											// - Historically this line compared `ocamlT == OcamlTypeExpr.TIdent("Obj.t")`, which
+											//   checked reference equality against a freshly allocated enum value and was always
+											//   false on eval while failing to type-check on JS. Keep emitting `PAnnot(p, ocamlT)`
+											//   so standalone host builds preserve exact stock-Haxe codegen and snapshots.
+											OcamlPat.PAnnot(p, ocamlT);
 										case OcamlPat.PAnnot(_, _):
 											p;
 										case _:

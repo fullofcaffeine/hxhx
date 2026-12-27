@@ -77,7 +77,7 @@ function calleeId(value:OcamlCallableInvocationPlan, binding:OcamlFunctionPlanBi
 		case CallResult(_): "call-result";
 		case _: throw "Callback invocation has no computed callee identity.";
 	};
-	return "function-value:" + haxe.crypto.Sha256.encode([
+	return "function-value:" + reflaxe.ocaml.util.OcamlSha256.encode([
 		binding.functionId,
 		binding.programRevision,
 		binding.bodyRevision,

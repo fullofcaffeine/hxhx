@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
@@ -216,7 +216,7 @@ class OcamlStdIsOfTypePlan {
 			requirementIds.join("\u001e"),
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -285,7 +285,7 @@ class OcamlStdIsOfTypePlan {
 }
 
 /** Finds all resolved root `Std.isOfType()` calls before target syntax. */
-#if macro
+#if (macro || reflaxe_host)
 class OcamlStdIsOfTypePlanner {
 	final binding:OcamlFunctionPlanBinding;
 

@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import haxe.macro.Type.ClassField;
 import haxe.macro.Type.TypedExpr;
@@ -50,7 +50,7 @@ class OcamlStructuralIteratorCallContract {
 	public static inline final DIRECT_PROOF_CLAIM = "The final typed Haxe call invokes hasNext or next on a structural Iterator value with no source arguments. The target materializes that receiver once, calls the matching HxIterator operation, and preserves the typed result selected by the existing call boundary. This proof does not cover iterator construction, adaptation, or a method value used without immediate invocation.";
 	public static inline final METHOD_VALUE_PROOF_CLAIM = "The final typed Haxe field occurrence captures hasNext or next from a complete structural Iterator value. The target records the exact HxIterator operation and result used by the separate structural-field plan; it does not authorize direct invocation, Iterator construction, or nominal adaptation.";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Selects one supported direct structural Iterator call. */
 	public static function select(receiver:TypedExpr, field:ClassField, arguments:Array<TypedExpr>, resultType:Type):Null<OcamlStructuralIteratorCallTarget> {
 		if (arguments.length != 0 || !isIteratorType(receiver.t))

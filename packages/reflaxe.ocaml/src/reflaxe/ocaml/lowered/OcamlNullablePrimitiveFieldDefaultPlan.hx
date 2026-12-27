@@ -2,7 +2,7 @@ package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationBoxingPolicy;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationDecision;
@@ -149,7 +149,7 @@ class OcamlNullablePrimitiveFieldDefaultPlan {
 			EXACT_SYMBOL,
 			RUNTIME_ROLE
 		];
-		return "sha256:" + Sha256.encode(fields.map(value -> value.length + ":" + value).join("|"));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join("|"));
 	}
 
 	static function requireOwner(ownerId:String, ownerRevision:String, source:OcamlLoweredSourceSpan):Void {

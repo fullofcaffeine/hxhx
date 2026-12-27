@@ -3,7 +3,7 @@ package reflaxe.ocaml.lowered;
 #if (macro || reflaxe_runtime)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #else
 import haxe.macro.TypeTools;
@@ -102,7 +102,7 @@ function sealClassMethodRegistration(marker:OcamlClassIdentityMarkerPlan.OcamlCl
 			+ entry.implementationOwner.pack.concat([entry.implementationOwner.name]).join(".")
 			+ ":"
 			+ entry.signature.key)
-			.join("|")].map(value -> value.length + ":" + value).join(""));
+			.join("|")].map(Sha256.frame).join(""));
 	return {
 		marker: marker,
 		registryRevision: revision,
