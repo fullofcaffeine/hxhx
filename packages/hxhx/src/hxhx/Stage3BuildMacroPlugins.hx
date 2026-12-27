@@ -7,7 +7,7 @@ import hxhx.macro.ProjectMacroPluginCache.ProjectMacroPluginOutcome;
 import hxhx.macro.ProjectMacroPluginCache.ProjectMacroPluginRequest;
 import hxhxmacrohost.MacroDeclarationPlugin;
 
-/** Outcome of compiling/reusing and loading a native project build-macro plugin into a session. */
+/** Loaded build declarations. Only native loads have a cache outcome and receipt. */
 typedef Stage3BuildMacroPluginLoadResult = {
 	final error:Null<String>;
 	final loaded:Array<String>;
@@ -16,7 +16,8 @@ typedef Stage3BuildMacroPluginLoadResult = {
 }
 
 /**
-	Compiles, caches, and loads native project-macro plugins for `@:build` and `@:autoBuild` macros.
+	Prepares declarations for `@:build`, `@:autoBuild` and `@:genericBuild` macros.
+	The interpreter loads source directly. Native sessions use the plugin cache.
 
 	Why
 	- Real Haxe libraries and tests (such as `utest.utils.TestBuilder.build()` and
@@ -71,8 +72,7 @@ class Stage3BuildMacroPlugins {
 	}
 
 	/**
-		Ensure a validated native build-macro plugin for `declarations` exists in cache and load it
-		additively into `session`.
+		Load `declarations` additively into `session`. Only native loads use `requestBuilder`.
 
 		Callers pass an optional `requestBuilder` only when overriding how the child compiler is
 		launched (for example, interpreter-hosted test suites that invoke the Stage3 compiler
@@ -88,6 +88,22 @@ class Stage3BuildMacroPlugins {
 		final unavailable = unavailableReason(macroRuntimeMode, isServerRequest, isMacroCompilation);
 		if (unavailable != null)
 			return failed("project build macro plugin cannot load: " + unavailable);
+		if (macroRuntimeMode == hxhx.macro.MacroRuntimeMode.INTERP) {
+			if (session == null || session.interp == null)
+				return failed("missing interpreter session for build macros");
+			try {
+				session.interp.configure(() -> Stage3ClassBuildRunner.refreshPluginInputs(inputs), output);
+				session.interp.ensure(sorted, "build");
+				return {
+					error: null,
+					loaded: sorted,
+					outcome: null,
+					receiptPath: null
+				};
+			} catch (error:haxe.Exception) {
+				return failed(error.message);
+			}
+		}
 		if (session == null || session.loadBuildMacroPlugin == null)
 			return failed("macro runtime session does not support project build macro plugins");
 

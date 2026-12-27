@@ -10,7 +10,7 @@ import hxhx.macro.ProjectMacroPluginCache;
 import hxhxmacrohost.MacroDeclarationPlugin;
 
 /**
-	Builds and runs native project-macro plugins for CLI `--macro` and haxelib initialization calls.
+	Runs CLI and library initializers through the selected macro runtime.
 
 	Why
 	- Before `haxe_ocaml-9sj5p.7` (PR 5b), `--macro <expr>` in `inproc` mode matched a hardcoded
@@ -23,6 +23,7 @@ import hxhxmacrohost.MacroDeclarationPlugin;
 
 	What
 	- Parses every active CLI and library `--macro` expression with `InitMacroCallParser`.
+	- Interprets each project call on demand in `interp`, then runs the after-init callbacks.
 	- Keeps built-in CLI forms (`BuiltinMacros.*`, `include(...)`, `nullSafety(...)`, bare
 	  constants such as `--macro 0`) fast and in-session with zero plugin build overhead.
 	- When one or more project init calls exist in a one-shot `inproc` compile, builds or reuses
@@ -46,7 +47,7 @@ class Stage3InitMacroPlugins {
 
 		final unavailable = Stage3ProjectMacroPlugins.unavailableReason(macroRuntimeMode, isServerRequest, isMacroCompilation);
 		if (unavailable != null) {
-			if (macroRuntimeMode == MacroRuntimeMode.INPROC) {
+			if (MacroRuntimeMode.supportsProjectMacros(macroRuntimeMode)) {
 				final rejected = validateUnavailableInprocCalls(activeLibMacros.concat(parsedMacros), unavailable);
 				if (rejected != null)
 					return {session: null, error: rejected};
@@ -66,6 +67,30 @@ class Stage3InitMacroPlugins {
 		} catch (e:String) {
 			return {session: null, error: "macro failed: " + e};
 		};
+
+		if (session.interp != null) {
+			session.interp.configure(() -> Stage3ClassBuildRunner.refreshPluginInputs(inputs), output);
+			// Never look ahead. Even adjacent calls can change the defines
+			// or class paths used to type the next owner.
+			for (entry in orderedCalls) {
+				final failure = runOneInSession(session, entry.rawExpr, null, null, entry.labelPrefix, entry.index, output);
+				if (failure != null) {
+					session.close();
+					return {session: null, error: failure};
+				}
+			}
+			try {
+				session.interp.finishInit();
+			} catch (e:TyperError) {
+				session.close();
+				return {session: null, error: formatMacroTyperError(e)};
+			} catch (e:haxe.Exception) {
+				session.close();
+				return {session: null, error: "afterInitMacros hook failed: " + e.message};
+			}
+			Stage3DiagnosticsSupport.printHxMacroDefines("macro_define", output);
+			return {session: session, error: null};
+		}
 
 		final loadedInitDecls = new haxe.ds.StringMap<Bool>();
 		var idx = 0;

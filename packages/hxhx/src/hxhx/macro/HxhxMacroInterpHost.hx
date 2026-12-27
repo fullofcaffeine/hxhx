@@ -90,6 +90,11 @@ class HxhxMacroInterpHost {
 	final baseClassPaths:Array<String>;
 	final stored:Array<HxhxMacroInterpStoredExpr> = [];
 	final hooks = new Map<String, {site:InterpCallSite, invoke:Array<Type>->Void}>();
+	final afterInit = new Array<() -> Void>();
+	var nextHookId = -1;
+	final missing = new Map<Int, String->Null<TypeDefinition>>();
+	var project:Null<MacroCallTyper>;
+	var projectBatch:Null<HookBatch>;
 	var frame:Null<Frame>;
 	var vm:Null<hxhxmacrointerp.MacroTypedExprInterp>;
 
@@ -107,6 +112,8 @@ class HxhxMacroInterpHost {
 			addClassPath: path -> frame.services.compilerAddClassPath(path),
 			getClassPath: () -> MacroState.listClassPaths().concat(baseClassPaths),
 			include: (pack, rec, ignored, paths, strict) -> unit(Wire.requestCompilerInclude(pack, rec, ignored, paths, strict)),
+			addMetadata: (meta, path, field,
+				_) -> frame.services.compilerAddGlobalMetadata(field == null ? path : path + "." + field, meta, false, field == null, field != null),
 			addGlobalMetadata: (path, meta, rec, types, fields) -> frame.services.compilerAddGlobalMetadata(path, meta, rec, types, fields),
 			registerModuleDependency: (path, file) -> frame.services.registerModuleDependency(path, file),
 			currentPos: () -> frame.services.currentPos(),
@@ -153,8 +160,18 @@ class HxhxMacroInterpHost {
 			storeExpr: e -> store(typeExpr(e)),
 			getTypedExpr: retrieve,
 			typedToExpr: syntax,
-			onAfterInitMacros: _ -> throw "Unsupported Context.onAfterInitMacros",
-			onTypeNotFound: _ -> throw "Unsupported Context.onTypeNotFound",
+			onAfterInitMacros: cb -> {
+				if (frame == null)
+					throw "Unsupported Context.onAfterInitMacros outside a macro call";
+				afterInit.push(cb);
+			},
+			onTypeNotFound: cb -> {
+				if (frame == null)
+					throw "Unsupported Context.onTypeNotFound outside a macro call";
+				final id = MacroState.listOnTypeNotFoundHookIds().length;
+				missing.set(id, cb);
+				MacroState.registerHook("onTypeNotFound", id);
+			},
 			onAfterTyping: cb -> register("afterTyping", batch -> cb([for (t in batch) moduleType(t)])),
 			onGenerate: (cb, persistent) -> register("onGenerate", cb, persistent),
 			onAfterGenerate: cb -> register("afterGenerate", _ -> cb())
@@ -271,6 +288,53 @@ class HxhxMacroInterpHost {
 	public function expandField(field:Field):Field
 		return expansion().field(field);
 
+	public function expandComplex(value:hxhxmacrointerp.MacroInterpValue):Null<ComplexType>
+		return expansion().complex(new hxhxmacrointerp.MacroInterpExprReader(vm).complexType(value));
+
+	/** A rebuilt expression pass owns a new index. Keep hook closures, but
+		resolve every declaration in the final project's live handle scope. */
+	public function bindProject(typer:MacroCallTyper, ?batch:HookBatch):Void {
+		project = typer;
+		projectBatch = batch;
+	}
+
+	/** A declaration in the typed batch can be private to a different
+		module. Export its identity directly instead of resolving its name
+		again through the hook's public import scope. */
+	public function declarationType(t:TyType):Type {
+		final payload = @:privateAccess typing().respond(t);
+		final reader = Wire.value(payload);
+		final result = frame.wire.readType(reader);
+		reader.finish();
+		return result;
+	}
+
+	public function runAfterInitMacros():Void {
+		for (cb in afterInit)
+			invoke({file: "<--macro>", typer: project}, () -> {
+				cb();
+				return true;
+			});
+		afterInit.resize(0);
+	}
+
+	/** Consume only this callback's definitions. The loader needs them in
+		its index before retrying the failed lookup, including side effects
+		from a callback returning null. */
+	public function runTypeNotFoundHook(id:Int, path:String):Bool {
+		final cb = missing.get(id) ?? throw 'Unknown type-not-found hook #$id';
+		final start = MacroState.pendingDefinedModuleCount();
+		return invoke({file: "<onTypeNotFound>", typer: project}, () -> {
+			final td = cb(path);
+			if (td != null)
+				unit(Wire.requestDefineType(expansion().typeDefinition(td), null));
+			final handled = td != null || MacroState.pendingDefinedModuleCount() > start;
+			if (project != null && project.loader != null)
+				project.loader.registerDefinedModules(MacroState.drainDefinedModulesSince(start));
+			return handled;
+		});
+	}
+
 	function typeExpr(e:Expr):TypedExpr
 		return isStored(e) ? retrieve(e) : MacroTypedExprWire.typeExpr(frame.wire, expand(e));
 
@@ -284,7 +348,10 @@ class HxhxMacroInterpHost {
 		}
 
 	function register(kind:String, invoke:Array<Type>->Void, persistent:Bool = true):Void {
-		final id = frame.services.registerHook(kind, persistent);
+		// Builtin hooks index their own arrays from zero, even if registered
+		// later. Keep interpreter IDs disjoint in either registration order.
+		final id = nextHookId--;
+		MacroState.registerHook(kind, id, persistent);
 		// Hooks inherit the module, never the completed macro's arguments,
 		// build fields or function-local scope.
 		final origin = frame.site.typer;
@@ -294,13 +361,19 @@ class HxhxMacroInterpHost {
 
 	public function close():Void {
 		hooks.clear();
+		afterInit.resize(0);
+		missing.clear();
+		project = null;
+		projectBatch = null;
 		stored.resize(0);
 	}
 
 	public function runHook(kind:String, id:Int, ?batch:HookBatch):Void {
 		final hook = hooks.get(kind + ":" + id) ?? throw 'Unknown macro hook $kind #$id';
-		invoke(hook.site, () -> {
-			hook.invoke(batch == null ? [] : batch.resolve(frame.wire));
+		final site:InterpCallSite = project == null ? hook.site : {file: hook.site.file, typer: project};
+		final types = batch ?? projectBatch;
+		invoke(site, () -> {
+			hook.invoke(types == null || kind == "afterGenerate" ? [] : types.resolve(frame.wire));
 			return true;
 		});
 	}

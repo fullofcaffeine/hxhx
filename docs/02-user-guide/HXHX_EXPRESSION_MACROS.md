@@ -5,17 +5,40 @@ compile-time (in the macro context), and the call site is replaced with the expr
 
 What works today, in short:
 
-- A project macro such as `Identity.preserve(function(label:String):String { ... })` runs its real Haxe body when its
-  class is compiled into a project-macro plugin and the compile runs in-process. The macro receives the authored
+- A project macro such as `Identity.preserve(function(label:String):String { ... })` runs through the default
+  native plugin or the opt-in interpreter. The macro receives the authored
   argument as `haxe.macro.Expr`, and the expression it returns replaces the call before typing.
-  See "Project macro plugins" below.
-- hxhx builds and caches that plugin by itself, so a plain `hxhx --hxhx-stage3 -cp src -main Main` runs the macro.
+- By default hxhx builds and caches the plugin, so a plain `hxhx --hxhx-stage3 -cp src -main Main` runs the macro.
   This needs `dune` and the matching OCaml compiler on `PATH`.
 - A macro body may build its result with reification (`macro { ... }`, `$v{}`, `$i{}`, `$e{}`, `$a{}`, `$b{}`,
   `@:pos`, `macro :Type`); see "Reification in macro bodies" below for the exact scope.
-- Macros that need `haxe.macro.Context` or the external macro host are not executed yet.
+- The external macro host cannot dispatch selected project declarations.
   A selected call that cannot run is a compile error at the call, as it would be wrong to compile it as an ordinary
   call (upstream Haxe would have run it).
+
+## Interpreting project macros
+
+To run project macros without building a native plugin, select the experimental
+`interp` macro runtime. For a project with a `src/Main.hx` entry point, run
+
+```sh
+hxhx --hxhx-stage3 --hxhx-macro-runtime=interp --hxhx-no-run --hxhx-no-emit -cp src -main Main
+```
+
+`HXHX_MACRO_RUNTIME_MODE=interp` selects the same runtime. The command-line
+option takes precedence. The default remains `inproc`.
+
+Each request gets a fresh interpreter, including server requests. CLI and
+enabled library initializers run in order. Later calls see added class paths
+and defines. Build, generic build and expression macros share static fields
+and callbacks with the initializers. Stage3 reports `macro_interp_init=loaded`,
+`macro_interp_build=loaded` and `macro_interp_expr=loaded` as it loads new owners.
+An unsupported body fails the compile without falling back to a native plugin.
+
+This option controls macro execution only. A target build can still require
+its own toolchain. With `interp`, each `-lib` dependency needs a scoped
+`haxe_libraries/*.hxml` file because Stage3 skips external package managers.
+Set `HXHX_RUN_HAXELIB_MACROS=1` to enable library initialization macros.
 
 The older, explicit rung of this feature still exists for Gate1 bring-up:
 
@@ -59,10 +82,11 @@ through the request's header index (public, or private from its own class), the 
 structured request (`MacroRuntimeSession.expandSelected`) carrying the selected declaration and the authored argument
 syntax. An allowlisted exact call text always keeps the allowlist route, even if its callee is a macro.
 
-The in-process session runs a selected declaration through the project macro plugin that hxhx builds or reuses for the
-compile (next section). When the call cannot run, the compile fails before typing. The call is reported on stdout, and
+The `inproc` session uses the project macro plugin that hxhx builds or reuses for the compile.
+The `interp` session loads the selected declaration into the request's interpreter.
+When the call cannot run, the compile fails before typing. The call is reported on stdout, and
 the error names the file, the declaration, and the reason. Reasons include an unsupported declaration shape, a plugin
-that cannot be built, the external-host mode (which has no structured dispatch method yet), and the compilation server:
+that cannot be built, the external-host mode (which has no structured dispatch method yet), and server requests in `inproc` mode.
 
 ```
 expr_macros_unexecuted=1
@@ -89,7 +113,7 @@ nothing is selected there. It is a trace line only, because standard-library swi
 
 Important constraints:
 
-- A selected `macro function` declaration runs only through a loaded project-macro plugin in the in-process mode.
+- A selected project `macro function` needs either the loaded plugin in `inproc` or a supported body in `interp`.
   Otherwise the compile fails at the call (except standard-library macros and the bundled-source declaration described above).
 - For the exact-text allowlist route below:
   - we do **not** type-check the returned expression snippet yet; we just parse it into the bootstrap `HxExpr` subset;
@@ -123,7 +147,7 @@ plugin wire format and ABI do not change. Fixtures: `test/fixtures/project-macro
 
 ### Project macro plugins (in-process)
 
-A project macro runs from a *project macro plugin*: an OCaml library that hxhx compiles from the project's macro classes
+In `inproc` mode, a project macro runs from a *project macro plugin*, an OCaml library that hxhx compiles from the project's macro classes
 with its own Stage3 emitter. For each called macro declaration the plugin registers a generated adapter of Haxe type
 `Array<haxe.macro.Expr> -> haxe.macro.Expr` that calls the real macro method.
 

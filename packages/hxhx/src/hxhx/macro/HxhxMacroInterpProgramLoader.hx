@@ -24,13 +24,32 @@ class HxhxMacroInterpProgramLoader {
 	final types:Array<Type> = [];
 	final classes = new Map<String, Ref<ClassType>>();
 	final declaringModules = new Map<String, String>();
+	final loadedModules = new Map<String, Bool>();
+	final references = new Array<String>();
 	var compiler:Null<ClassType>;
 
 	public function new(index:TyperIndex, loader:Null<ModuleLoader>, modules:Array<String>) {
-		for (path in modules) {
+		append(index, loader, modules);
+	}
+
+	/** Follow only executable references discovered while typing bodies. In
+		particular, loading a signature from the standard library never makes
+		its implementation executable in the VM. */
+	function append(index:TyperIndex, loader:Null<ModuleLoader>, modules:Array<String>, ?include:ResolvedModule->Bool):Void {
+		references.resize(0);
+		for (path in modules)
+			references.push(path);
+		var cursor = 0;
+		while (cursor < (include == null ? modules.length : references.length)) {
+			final path = references[cursor++];
+			if (loadedModules.exists(path))
+				continue;
 			final module = index.getRegisteredModule(path) ?? throw 'Unknown macro module $path';
+			if (include != null && !include(module))
+				continue;
+			loadedModules.set(path, true);
 			final owners = index.getDeclaredByModulePath(path);
-			if (owners.length == 0)
+			if (owners.length == 0 && HxModuleDecl.getTypedefs(ResolvedModule.getParsed(module).getDecl()).length == 0)
 				throw 'No typed declarations in macro module $path';
 			for (info in owners)
 				scoped(() -> {
@@ -70,6 +89,19 @@ class HxhxMacroInterpProgramLoader {
 
 	public function session(host:HxhxMacroInterpHost):MacroInterpSession {
 		final session = new MacroInterpSession(new MacroInterpLoader(types, t -> !builtinException(typeName(t))), {makeHost: () -> host.adapter});
+		bindCompiler(session, host);
+		return session;
+	}
+
+	public function extend(index:TyperIndex, loader:ModuleLoader, modules:Array<String>, include:ResolvedModule->Bool, session:MacroInterpSession,
+			host:HxhxMacroInterpHost):Void {
+		final start = types.length;
+		append(index, loader, modules, include);
+		new MacroInterpLoader(types.slice(start), t -> !builtinException(typeName(t))).install(session.program);
+		bindCompiler(session, host);
+	}
+
+	function bindCompiler(session:MacroInterpSession, host:HxhxMacroInterpHost):Void {
 		// This extension belongs to the hxhx compiler, outside the portable VM.
 		if (compiler != null)
 			session.program.register(compiler, "emitOcamlModule", VBuiltin("Compiler.emitOcamlModule", args -> switch args {
@@ -78,7 +110,6 @@ class HxhxMacroInterpProgramLoader {
 					VNull;
 				default: throw "Compiler.emitOcamlModule expects a name and source";
 			}));
-		return session;
 	}
 
 	function load(index:TyperIndex, loader:Null<ModuleLoader>, module:ResolvedModule, info:TyNominalInfo):Void {
@@ -92,9 +123,24 @@ class HxhxMacroInterpProgramLoader {
 		final services = MacroContextHostServices.forCall(file, null, {context: context, loader: loader});
 		final records = new ProgramRecords(owner, services);
 		final wire = records.wire;
-		final t = wire.getType(owner);
+		final sourceType = wire.getType(owner);
+		final t = switch sourceType {
+			case TAbstract(_, _) if (info.getDeclarations().length > 0):
+				// The public abstract record omits its implementation. Ask
+				// the expression exporter for the same owner as FStatic.
+				final writer = MacroContextWire.response();
+				@:privateAccess new MacroTypedExprExport(services.types.typedExprExportHost(), writer).writeClassRef(info);
+				final reader = MacroContextWire.value(writer.toString());
+				final impl = @:privateAccess wire.classRef(reader);
+				reader.finish();
+				TInst(impl, []);
+			default: sourceType;
+		};
 		switch t {
 			case TEnum(ref, _):
+				reserve(ref.get());
+				types.push(t);
+			case TAbstract(ref, _):
 				reserve(ref.get());
 				types.push(t);
 			case TInst(ref, params):
@@ -130,7 +176,8 @@ class HxhxMacroInterpProgramLoader {
 
 	/** Resolve the same nominal links that the VM traverses during registration. */
 	function resolveAncestors(cls:ClassType):Void {
-		cls.superClass?.t.get();
+		if (cls.superClass != null)
+			reference(cls.superClass.t.get());
 		final pending = cls.interfaces.copy();
 		final visited = new Map<String, Bool>();
 		while (pending.length > 0) {
@@ -270,6 +317,11 @@ class HxhxMacroInterpProgramLoader {
 		}
 	}
 
+	function reference(owner:BaseType):Void {
+		if (owner.module.length > 0 && !loadedModules.exists(owner.module) && !references.contains(owner.module))
+			references.push(owner.module);
+	}
+
 	function resolve(e:TypedExpr):Void {
 		switch e.expr {
 			case TFunction(fn):
@@ -278,19 +330,20 @@ class HxhxMacroInterpProgramLoader {
 					if (arg.value != null)
 						resolve(arg.value);
 			case TNew(c, params, _):
-				c.get();
+				reference(c.get());
 				for (param in params)
 					resolveType(param);
 			case TField(_, FInstance(c, _, _) | FStatic(c, _) | FClosure({c: c}, _)):
 				final cls = c.get();
+				reference(cls);
 				if (typeName(cls) == "haxe.macro.Compiler")
 					compiler = cls;
 			case TField(_, FEnum(r, _)):
-				r.get();
+				reference(r.get());
 			case TTypeExpr(m) | TCast(_, m) if (m != null):
 				switch m {
-					case TClassDecl(c): c.get();
-					case TEnumDecl(r): r.get();
+					case TClassDecl(c): reference(c.get());
+					case TEnumDecl(r): reference(r.get());
 					case TTypeDecl(d): d.get();
 					case TAbstract(a): a.get();
 				}

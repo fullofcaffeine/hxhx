@@ -140,7 +140,7 @@ Known limits, recent progress highlights, and experimental or deferred use cases
 | Need | Guide |
 | --- | --- |
 | Choose a workflow or lane | [Start here](docs/01-getting-started/START_HERE.md) · [Choose your lane](docs/01-getting-started/CHOOSE_YOUR_LANE.md) |
-| Check current status, limits, and experimental paths | [What works today](docs/01-getting-started/WHAT_WORKS_TODAY.md) · [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) |
+| Check current status, limits, and experimental paths | [What works today](docs/01-getting-started/WHAT_WORKS_TODAY.md) · [Expression macros](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md) · [Opt-in macro interpreter](docs/02-user-guide/HXHX_EXPRESSION_MACROS.md#interpreting-project-macros) |
 | Use `reflaxe.ocaml` in a standalone project | [Upstream Haxe guide](docs/01-getting-started/REFLAXE_OCAML_WITH_UPSTREAM_HAXE.md) · [Production guide](docs/01-getting-started/REFLAXE_OCAML_PRODUCTION.md) |
 | Look up project terms and CI checks | [Terms you must know](docs/01-getting-started/TERMS_YOU_MUST_KNOW.md) · [Glossary](docs/00-project/GLOSSARY.md) · [CI gates](docs/00-project/CI_GATES.md) |
 | Browse every document | [Documentation map](docs/README.md) |

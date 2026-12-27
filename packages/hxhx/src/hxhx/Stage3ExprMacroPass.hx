@@ -106,7 +106,10 @@ class Stage3ExprMacroPass {
 
 		// Modules a macro defines (`Context.defineModule`, `Context.defineType`) and the type
 		// handles its Context requests receive belong to this pass.
-		MacroState.clearDefinedModules();
+		// Interpreted init and build callbacks can already have queued
+		// definitions. There is no discarded recording round in that mode.
+		if (session.interp == null)
+			MacroState.clearDefinedModules();
 		MacroState.clearContextRequests();
 		var definedCount = 0;
 		var work = modules.copy();

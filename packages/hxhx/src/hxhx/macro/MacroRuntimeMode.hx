@@ -12,11 +12,16 @@ import hxhx.macro.MacroHostClient;
 	Supported modes:
 	- `external-host`: existing out-of-process macro host RPC model.
 	- `inproc`: in-process bring-up runtime (no spawned macro host process).
+	- `interp`: request-local typed expression interpreter for project macros.
 **/
 class MacroRuntimeMode {
 	public static inline var EXTERNAL_HOST:String = "external-host";
 	public static inline var INPROC:String = "inproc";
+	public static inline var INTERP:String = "interp";
 	public static inline var DEFAULT:String = INPROC;
+
+	public static function supportsProjectMacros(mode:String):Bool
+		return mode == INPROC || mode == INTERP;
 
 	public static function resolve(explicitMode:Null<String>):String {
 		final fromFlag = normalize(explicitMode);
@@ -30,9 +35,11 @@ class MacroRuntimeMode {
 		switch (mode) {
 			case INPROC:
 				return InProcMacroRuntime.openSession(baseClassPaths);
+			case INTERP:
+				return HxhxMacroInterpRuntime.openSession(baseClassPaths);
 			case EXTERNAL_HOST:
 				#if hxhx_stage0_no_external_macro_host
-				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc)";
+				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";
 				#else
 				final impl = MacroHostClient.openSession();
 				return {
@@ -51,7 +58,7 @@ class MacroRuntimeMode {
 				};
 				#end
 			case _:
-				throw "invalid macro runtime mode `" + mode + "` (expected inproc|external-host)";
+				throw "invalid macro runtime mode `" + mode + "` (expected inproc|interp|external-host)";
 		}
 	}
 
@@ -96,14 +103,16 @@ class MacroRuntimeMode {
 		return switch (lower) {
 			case INPROC:
 				INPROC;
+			case INTERP:
+				INTERP;
 			case EXTERNAL_HOST:
 				#if hxhx_stage0_no_external_macro_host
-				throw "invalid macro runtime mode `" + raw + "` (external-host disabled in stage0 profiling lane; expected inproc)";
+				throw "invalid macro runtime mode `" + raw + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";
 				#else
 				EXTERNAL_HOST;
 				#end
 			case _:
-				throw "invalid macro runtime mode `" + raw + "` (expected inproc|external-host)";
+				throw "invalid macro runtime mode `" + raw + "` (expected inproc|interp|external-host)";
 		};
 	}
 }

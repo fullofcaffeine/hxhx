@@ -9,25 +9,24 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 	constructor inputs so a snapshot starts with its own empty match state.
 	Matching and backtracking run inside the host engine, outside VM steps.
 	Unicode word classes such as \w can therefore differ on eval and Node. */
-class MacroInterpRegex extends EReg {
+class MacroInterpRegex {
+	/** Some hosts seal EReg. Keep the engine alongside its original inputs. */
+	public final engine:EReg;
+
 	final pattern:String;
 	final options:String;
 
 	public function new(pattern:String, options:String) {
-		super(checkedPattern(pattern), options);
+		engine = new EReg(checkedPattern(pattern), options);
 		this.pattern = pattern;
 		this.options = options;
 	}
 
-	public static function describe(source:EReg):String {
-		final r = Std.downcast(source, MacroInterpRegex);
-		return r == null ? Std.string(source) : "~/" + r.pattern + "/" + r.options;
-	}
+	public static function describe(source:MacroInterpRegex):String
+		return "~/" + source.pattern + "/" + source.options;
 
-	public static function fresh(source:EReg):EReg {
-		final r = Std.downcast(source, MacroInterpRegex) ?? throw new Unsupported("Cannot snapshot a host EReg without its constructor inputs");
-		return new MacroInterpRegex(r.pattern, r.options);
-	}
+	public static function fresh(source:MacroInterpRegex):MacroInterpRegex
+		return new MacroInterpRegex(source.pattern, source.options);
 }
 
 function compile(pattern:String, options:String):Value {
@@ -164,7 +163,8 @@ private function capture(r:EReg, name:String, index:Int):Value {
 	}
 }
 
-function method(vm:VM, receiver:Value, r:EReg, name:String, args:Array<Value>):Value {
+function method(vm:VM, receiver:Value, regex:MacroInterpRegex, name:String, args:Array<Value>):Value {
+	final r = regex.engine;
 	switch (args[0] ?? VNull) {
 		case VString(s):
 			vm.spend(s.length);

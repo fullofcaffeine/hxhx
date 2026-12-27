@@ -50,7 +50,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	final crcs = new ObjectMap<haxe.crypto.Crc32, Value>();
 	final adlers = new ObjectMap<haxe.crypto.Adler32, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
-	final regexes = new ObjectMap<EReg, Value>();
+	final regexes = new ObjectMap<MacroInterpRegex, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
 	final pending:Array<() -> Void> = [];
 	function copy(value:Value):Value {

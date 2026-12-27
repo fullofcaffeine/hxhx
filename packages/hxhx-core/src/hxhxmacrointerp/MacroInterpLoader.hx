@@ -60,12 +60,18 @@ class MacroInterpLoader {
 
 	public function load():MacroInterpProgram {
 		final program = new MacroInterpProgram();
+		install(program);
+		return program;
+	}
+
+	/** Extend one live program. registerClass retains its existing static slots
+		and initialization state when an ancestor is encountered again. */
+	public function install(program:MacroInterpProgram):Void {
 		for (e in enums)
 			program.registerEnum(e);
 		function permitted(t:BaseType)
 			return selected.exists(typeName(t));
 		for (c in classes)
 			program.registerClass(c, permitted);
-		return program;
 	}
 }

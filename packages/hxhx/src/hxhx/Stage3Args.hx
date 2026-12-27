@@ -62,6 +62,11 @@ class Stage3Args {
 						throw "missing value after --hxhx-backend";
 					backendId = args[i + 1];
 					i += 2;
+				case value if (StringTools.startsWith(value, "--hxhx-macro-runtime=")):
+					macroRuntimeMode = value.substr("--hxhx-macro-runtime=".length);
+					if (macroRuntimeMode.length == 0)
+						throw "missing value after --hxhx-macro-runtime";
+					i++;
 				case "--hxhx-macro-runtime":
 					if (i + 1 >= args.length)
 						throw "missing value after --hxhx-macro-runtime";

@@ -16,7 +16,8 @@ import hxhx.macro.HxhxMacroInterpHost.InterpCallSite;
 
 /** One VM and one compiler adapter for a single compilation request. */
 class HxhxMacroInterpRunner {
-	final host:HxhxMacroInterpHost;
+	public final host:HxhxMacroInterpHost;
+
 	final program:HxhxMacroInterpProgramLoader;
 	final session:MacroInterpSession;
 	var closed = false;
@@ -26,6 +27,26 @@ class HxhxMacroInterpRunner {
 		program = new HxhxMacroInterpProgramLoader(index, loader, modules);
 		session = program.session(host);
 		host.attach(session);
+	}
+
+	public function hasDeclaration(key:String):Bool
+		return program.find(key) != null;
+
+	public function extend(index:TyperIndex, loader:ModuleLoader, modules:Array<String>, include:ResolvedModule->Bool):Void {
+		if (closed)
+			throw "Closed macro interpreter request";
+		program.extend(index, loader, modules, include, session, host);
+	}
+
+	/** CLI Compiler calls use exactly the interpreter's compiler API and
+		literal decoder. They need neither a project declaration nor a worker. */
+	public function runCompilerCall(method:String, arguments:Array<ExprDef>):String {
+		return invoke({file: "<--macro>"}, () -> {
+			final vm = @:privateAccess session.vm;
+			final args = [for (arg in arguments) constant(arg)];
+			@:privateAccess vm.entry(() -> hxhxmacrointerp.MacroInterpMacroApi.invoke(vm, "haxe.macro.Compiler", method, args));
+			return "ok";
+		});
 	}
 
 	static function constant(def:ExprDef, ?type:String):Value
@@ -135,6 +156,31 @@ class HxhxMacroInterpRunner {
 		});
 	}
 
+	/** Use the type-use frame (including constructor arguments), not the
+		declaration's build fields. Stored syntax must be opened before exit. */
+	public function runGenericBuildDeclaration(key:String, arguments:Array<HxExpr>, site:BuildMacroCallContext):Null<ComplexType> {
+		return atCall('${site.filePath}: genericBuild macro $key: ', () -> {
+			final decl = program.find(key) ?? throw 'Missing genericBuild macro $key';
+			final source = site.declaration ?? decl.source;
+			final bound = ProjectMacroArguments.bindGenericBuild(key, source, arguments ?? [], site.filePath);
+			final exporter = new MacroSyntaxExport(new MacroSyntaxPositions(site.filePath));
+			return invoke({
+				file: site.filePath,
+				anchor: site.anchor,
+				typer: site.typer,
+				arguments: site.typer.callArguments
+			}, () -> {
+				final pos = host.adapter.currentPos();
+				final args = values(bound, site.filePath, Stage3OcamlMacroPluginEntry.genericBuildParameters(key, source),
+					(e, _) -> exporter.quotation(e, pos));
+				return switch session.runInitMacro(decl.owner, decl.name, args) {
+					case VNull: null;
+					case value: host.expandComplex(value);
+				};
+			});
+		});
+	}
+
 	public function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final selected = request.getDeclaration();
 		final key = selected.getOwner().getCanonicalName() + "." + selected.getSignature().getName();
@@ -168,28 +214,53 @@ class HxhxMacroInterpRunner {
 		host.runHook(kind, id, batch);
 	}
 
+	public function runTypeNotFoundHook(id:Int, typePath:String):Bool {
+		if (closed)
+			throw "Closed macro interpreter request";
+		return host.runTypeNotFoundHook(id, typePath);
+	}
+
+	public function runAfterInitMacros():Void {
+		if (closed)
+			throw "Closed macro interpreter request";
+		host.runAfterInitMacros();
+	}
+
 	/** Accept project init calls and structured macro dispatch. Native
 		artifacts and text-only expressions cannot enter the interpreter. */
-	public function asMacroRuntimeSession():MacroRuntimeSession {
+	public function asMacroRuntimeSession(?runtime:HxhxMacroInterpRuntime):MacroRuntimeSession {
 		function rejectPlugin(path:String, id:String):Array<String>
 			throw "Native plugin loading is unavailable in the interpreter";
 		return {
-			run: expr -> switch InitMacroCallParser.parse(expr) {
+			interp: runtime,
+			run: expr -> runtime != null ? runtime.run(expr) : switch InitMacroCallParser.parse(expr) {
 				case ProjectCall(key, args): runInitDeclaration(key, args);
 				case Unsupported(reason): throw reason;
 				case Builtin(_): throw "Expected a project init macro";
 			},
-			runHook: (kind, id) -> runHook(kind, id),
-			runTypeNotFoundHook: (_, _) -> throw "Unsupported type-not-found hook",
-			expandExpr: _ -> throw "Use selected expression macro dispatch",
+			runHook: (kind, id) -> {
+				if (runtime != null && id >= 0)
+					runtime.builtins.runHook(kind, id);
+				else
+					runHook(kind, id);
+			},
+			runTypeNotFoundHook: runTypeNotFoundHook,
+			expandExpr: expr -> runtime != null ? runtime.builtins.expandExpr(expr) : throw "Use selected expression macro dispatch",
 			expandSelected: expandSelected,
 			loadProjectMacroPlugin: rejectPlugin,
 			loadInitMacroPlugin: rejectPlugin,
-			runInitDeclaration: (key, args) -> runInitDeclaration(key, args),
+			runInitDeclaration: (key, args) -> {
+				if (runtime != null)
+					runtime.ensure([key], "init");
+				return runInitDeclaration(key, args);
+			},
 			runBuildDeclaration: runBuildDeclaration,
+			runGenericBuildDeclaration: runGenericBuildDeclaration,
 			close: () -> {
 				closed = true;
 				host.close();
+				if (runtime != null)
+					runtime.builtins.close();
 			}
 		};
 	}
