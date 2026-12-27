@@ -35,7 +35,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VStringBuf(buf): buf.toString();
 		case VBytes(b): MacroInterpBinary.wholeString(b, vm);
 		case VEReg(r): MacroInterpRegex.describe(r);
-		case VStringMap(_) | VIntMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
+		case VStringMap(_) | VIntMap(_) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
 		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
 		case VArray(a): "[" + a.map(nested).join(",") + "]";
 		case VObject(fields):

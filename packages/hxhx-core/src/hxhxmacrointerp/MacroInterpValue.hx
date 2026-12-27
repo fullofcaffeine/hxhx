@@ -28,6 +28,7 @@ enum MacroInterpValue {
 	VStringBuf(buf:StringBuf);
 	VStringMap(map:StringMap<MacroInterpValue>);
 	VIntMap(map:IntMap<MacroInterpValue>);
+	VKeyMap(map:MacroInterpKeyMap);
 	VObject(fields:StringMap<MacroInterpValue>);
 
 	/** Delay a field-specific failure so unrelated declaration members remain readable. */

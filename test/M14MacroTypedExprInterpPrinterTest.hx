@@ -35,6 +35,11 @@ class M14MacroTypedExprInterpPrinterTest {
 		function literal(t:Type):TypedExpr
 			return {expr: TConst(TNull), pos: Tree.num(1).pos, t: t};
 		check(show(literal(unary(unary(int)))) == "[Const:(Int -> Int) -> Int] null", "nested function type");
+		final fn = unary(int);
+		for (part in [TMono(Tree.ref(fn)), TLazy(() -> fn), TLazy(() -> TMono(Tree.ref(fn)))]) {
+			final nested = TFun([{name: "", opt: false, t: part}], part);
+			check(show(literal(nested)) == "[Const:(Int -> Int) -> (Int -> Int)] null", "resolved function type");
+		}
 		final a = Tree.field("x");
 		a.type = int;
 		a.meta = {

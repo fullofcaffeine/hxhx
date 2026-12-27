@@ -7,7 +7,7 @@ import hxhxmacrointerp.MacroInterpAccess;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
 
 /** Iterators are ordinary records, so explicit next calls and loops observe the same cursor. */
-private function cursor<T>(it:Iterator<T>, wrap:T->Value):Value {
+function cursor<T>(it:Iterator<T>, wrap:T->Value):Value {
 	final fields = new haxe.ds.StringMap<Value>();
 	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(it.hasNext())));
 	fields.set("next", VBuiltin("next", _ -> it.hasNext() ? wrap(it.next()) : VNull));
@@ -20,7 +20,7 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
 		case VInstance(cls, fields): fields.get("iterator") ?? cls.bind(source, "iterator");
-		case VIntMap(_) | VStringMap(_): read(vm, Field(source, "iterator"));
+		case VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
 	final it = factory == null ? source : vm.call(factory, []);
@@ -77,10 +77,27 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 	}
 }
 
+/** Avoid host holes, which would bypass VNull equality and rendering. */
+function resize(vm:VM, items:Array<Value>, length:Int):Void {
+	if (length < 0)
+		throw new Unsupported("Negative array length");
+	if (length < items.length) {
+		vm.spend(items.length - length);
+		items.resize(length);
+	} else {
+		vm.spend(length - items.length);
+		while (items.length < length)
+			items.push(VNull);
+	}
+}
+
 function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 	switch name {
+		case "resize":
+			resize(vm, items, integer(a[0]));
+			return VNull;
 		case "push":
-			return VInt(items.push(a[0]));
+			return VInt(items.push(a[0] ?? VNull));
 		case "pop":
 			return items.pop() ?? VNull;
 		case "iterator":
@@ -111,6 +128,8 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 	}
 	vm.spend(items.length);
 	switch name {
+		case "toString":
+			return VString(render(VArray(items), vm));
 		case "join":
 			return VString(items.map(v -> render(v, vm)).join(render(a[0])));
 		case "slice":
@@ -129,18 +148,24 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 		case "shift":
 			return items.shift() ?? VNull;
 		case "unshift":
-			items.unshift(a[0]);
+			items.unshift(a[0] ?? VNull);
 		case "reverse":
 			items.reverse();
 		case "insert":
-			items.insert(integer(a[0]), a[1]);
+			items.insert(integer(a[0]), a[1] ?? VNull);
 		case "splice":
 			return VArray(items.splice(integer(a[0]), integer(a[1])));
 		case "sort":
-			haxe.ds.ArraySort.sort(items, (x, y) -> {
+			// The comparator can shrink the receiver, even during a comparison.
+			// Isolate the sort and publish dense values through the original array.
+			final sorted = items.copy();
+			haxe.ds.ArraySort.sort(sorted, (x, y) -> {
 				vm.spend(1);
 				return integer(vm.call(a[0], [x, y]));
 			});
+			items.resize(0);
+			for (item in sorted)
+				items.push(item);
 		default:
 			throw new Unsupported('Unsupported Array.$name');
 	}
@@ -165,6 +190,7 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 			VNull;
 		case VStringMap(m): mapCall(vm, m, name, a, v -> render(v), VString, () -> VStringMap(m.copy()));
 		case VIntMap(m): mapCall(vm, m, name, a, integer, VInt, () -> VIntMap(m.copy()));
+		case VKeyMap(m): m.call(vm, name, a);
 		default: throw new Unsupported('Unsupported container $name');
 	}
 }
@@ -174,7 +200,7 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, copy:() -> Value):Value {
 	return switch name {
 		case "set":
-			m.set(key(a[0]), a[1]);
+			m.set(key(a[0]), a[1] ?? VNull);
 			VNull;
 		case "get": m.get(key(a[0])) ?? VNull;
 		case "exists": VBool(m.exists(key(a[0])));

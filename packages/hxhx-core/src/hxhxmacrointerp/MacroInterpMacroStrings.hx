@@ -43,10 +43,13 @@ private function format(vm:VM, s:String, p:MacroInterpPosInfos):Expr {
 	function position(min:Int, max:Int)
 		return PositionTools.make({file: p.file, min: min, max: max});
 	function append(e:Expr) {
-		result = result == null ? e : {
-			expr: EBinop(OpAdd, result, e),
-			pos: position(PositionTools.getInfos(result.pos).min, PositionTools.getInfos(e.pos).max)
-		};
+		if (result == null) {
+			result = e;
+			return;
+		}
+		final left = PositionTools.getInfos(result.pos);
+		final right = PositionTools.getInfos(e.pos);
+		result = {expr: EBinop(OpAdd, result, e), pos: position(left.min, left.max > right.max ? left.max : right.max)};
 	}
 	function literal(text:String) {
 		if (text.length == 0 && result != null)

@@ -1,0 +1,108 @@
+package hxhxmacrointerp;
+
+import hxhxmacrointerp.MacroInterpOps.render;
+import hxhxmacrointerp.MacroInterpTypes.compatible;
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
+import hxhxmacrointerp.MacroTypedExprInterp as VM;
+
+/** Both standard exception classes use ordinary instance storage. A subclass
+	can call super, override methods and retain its identity across handlers.
+	Only interpreted throws pass through this adapter. */
+function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Value {
+	final fields = switch receiver {
+		case VInstance(_, fields): fields;
+		default: throw new Unsupported("Missing exception receiver");
+	}
+	final previous = args[1] ?? VNull;
+	if (previous != VNull && !compatible(previous, VClass("haxe.Exception")))
+		throw new Unsupported("Expected a previous exception");
+	if (args.length == 0 || args.length > 3)
+		throw new Unsupported("Invalid exception arguments");
+	final message = if (owner == "haxe.ValueException") {
+		fields.set("value", args[0]);
+		VString(render(args[0], vm));
+	} else switch args[0] {
+		case VString(_) | VNull: args[0];
+		default: throw new Unsupported("Expected an exception message");
+	}
+	fields.set("message", message);
+	fields.set("previous", previous);
+	final nativeValue = args[2] ?? VNull;
+	fields.set("native", nativeValue == VNull ? receiver : nativeValue);
+	return VNull;
+}
+
+/** A caught raw value remains the native throw target. An explicitly
+	constructed wrapper instead has its own identity until unwrapped. */
+function box(vm:VM, value:Value):Value {
+	if (compatible(value, VClass("haxe.Exception")))
+		return value;
+	return vm.program.construct(vm, "haxe.ValueException", [value, VNull, value]);
+}
+
+function nativeValue(value:Value):Value {
+	return switch value {
+		case VInstance(_, fields) if (compatible(value, VClass("haxe.Exception"))): fields.get("native") ?? value;
+		default: value;
+	}
+}
+
+function thrown(vm:VM, value:Value):Value {
+	return compatible(value, VClass("haxe.Exception")) ? nativeValue(value) : vm.program.construct(vm, "haxe.ValueException", [value]);
+}
+
+private function invoke(vm:VM, value:Value, name:String):Value
+	return vm.call(MacroInterpAccess.read(vm, Field(value, name)), []);
+
+function payload(vm:VM, value:Value):Value {
+	return compatible(value, VClass("haxe.ValueException")) ? invoke(vm, value, "unwrap") : value;
+}
+
+private function message(value:Value):Value {
+	return switch value {
+		case VMacroError(error): VString(error.message);
+		case VInstance(_, fields): fields.get("message") ?? VNull;
+		default: throw new Unsupported("Expected an exception");
+	}
+}
+
+private function previous(value:Value):Value {
+	return switch value {
+		case VInstance(_, fields): fields.get("previous") ?? VNull;
+		default: VNull;
+	}
+}
+
+/** Standalone details use the virtual string representation. A causal
+	chain uses each virtual message, oldest first, without leaking host frames. */
+private function details(vm:VM, value:Value):Value {
+	if (previous(value) == VNull)
+		return VString("Exception: " + render(invoke(vm, value, "toString"), vm));
+	final messages = [];
+	while (value != VNull) {
+		vm.spend(1);
+		messages.push(render(invoke(vm, value, "get_message"), vm));
+		value = previous(value);
+	}
+	messages.reverse();
+	return VString("Exception: " + messages.join("\n\nNext Exception: "));
+}
+
+function member(receiver:Value, field:String):Null<Value> {
+	return switch field {
+		case "message": message(receiver);
+		case "previous": previous(receiver);
+		case "native": nativeValue(receiver);
+		case "get_message": VBuiltin(field, _ -> message(receiver));
+		case "toString": VNative(field, (vm, _) -> invoke(vm, receiver, "get_message"));
+		case "get_previous": VBuiltin(field, _ -> previous(receiver));
+		case "get_native": VBuiltin(field, _ -> nativeValue(receiver));
+		case "details": VNative(field, (vm, _) -> details(vm, receiver));
+		case "unwrap": VBuiltin(field, _ -> switch receiver {
+				case VInstance(_, fields): fields.get("value") ?? receiver;
+				default: receiver;
+			});
+		default: null;
+	}
+}

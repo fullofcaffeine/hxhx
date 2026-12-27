@@ -7,6 +7,7 @@ import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpMemoryHost;
 #if macro
 import haxe.macro.Context;
+import M14MacroTypedExprInterpSessionFixture.project;
 #else
 import M14MacroTypedExprInterpObjectsTest as Tree;
 import M14MacroTypedExprInterpBridgeTest.check;
@@ -34,50 +35,6 @@ class M14MacroTypedExprInterpReifyTest {
 			[$a{items}];
 			$b{items};
 		};
-	#end
-
-	#if macro
-	static function project(e:TypedExpr):Expr {
-		return switch e.expr {
-			case TFunction(fn):
-				final ids = [for (a in fn.args) macro $v{a.v.id}];
-				macro Tree.node(TFunction({
-					args: [for (id in [$a{ids}]) {v: Tree.variable(id), value: null}],
-					t: TDynamic(null),
-					expr: $e{project(fn.expr)}
-				}));
-			case TReturn(x): macro Tree.node(TReturn($e{project(x)}));
-			case TCast(x, null): macro Tree.node(TCast($e{project(x)}, null));
-			case TConst(TNull): macro Tree.node(TConst(TNull));
-			case TConst(TBool(b)): macro Tree.node(TConst(TBool($v{b})));
-			case TIdent(name): macro Tree.node(TIdent($v{name}));
-			case TCall(fn = {expr: TIdent(_)}, args): macro Tree.call($e{project(fn)}, [$a{args.map(project)}]);
-			case TConst(TString(s)): macro Tree.str($v{s});
-			case TConst(TInt(n)): macro Tree.num($v{n});
-			case TLocal(v): macro Tree.local($v{v.id});
-			case TObjectDecl(fields):
-				final fs = [for (f in fields) macro {name: $v{f.name}, expr: $e{project(f.expr)}}];
-				macro Tree.node(TObjectDecl([$a{fs}]));
-			case TArrayDecl(items): macro Tree.node(TArrayDecl([$a{items.map(project)}]));
-			case TCall({expr: TField(_, FStatic(owner, f))}, args):
-				final name = hxhxmacrointerp.MacroInterpProgram.typeName(owner.get());
-				macro Tree.builtin($v{name}, $v{f.get().name}, [$a{args.map(project)}]);
-			case TField(_, FEnum(owner, f)):
-				final kind = owner.get();
-				final ctor = kind.module.split(".").concat([kind.name, f.name]);
-				macro M14MacroTypedExprInterpBridgeTest.constructor($p{ctor}, []);
-			case TCall({expr: TField(_, FEnum(owner, f))}, args):
-				final kind = owner.get();
-				final ctor = kind.module.split(".").concat([kind.name, f.name]);
-				final arity = switch f.type {
-					case TFun(params, _): params.length;
-					default: throw "expected constructor";
-				};
-				final empty = [for (_ in 0...arity) macro null];
-				macro M14MacroTypedExprInterpBridgeTest.constructor($p{ctor}($a{empty}), [$a{args.map(project)}], $v{arity - args.length});
-			default: throw "unexpected reification node " + e.expr.getName();
-		}
-	}
 	#end
 
 	/** Compile ordinary quotes on each target. For the macro-context form,
@@ -394,6 +351,7 @@ class M14MacroTypedExprInterpReifyTest {
 			"a$$b${x+1}",
 			"a$$b${x}z$y",
 			"é$$${x}$$${y}",
+			"$$$$$$${x}!",
 			"$x$y",
 			"$2",
 			"${{a:1}.a}",

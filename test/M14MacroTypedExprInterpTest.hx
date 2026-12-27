@@ -18,8 +18,49 @@ private enum Parcel {
 	Pair(label:String, count:Int);
 }
 
+private abstract TextKey(String) from String {}
+private abstract NumberKey(Int) from Int {}
+private abstract ParcelKey(Parcel) from Parcel to Parcel {}
+private abstract ItemKey({id:Int}) from {id:Int} to {id:Int} {}
+
 /** Each case is both an ordinary Haxe function and the source of its own typed interpreter input. */
 private class InterpCases {
+	public static function valueCatches():String {
+		final text = try throw "box" catch (e:haxe.ValueException) e.message;
+		final number = try throw 123 catch (e:haxe.ValueException) e.message;
+		final tag = try throw Parcel.Empty catch (e:haxe.ValueException) e.message;
+		final caught = @:privateAccess haxe.Exception.caught("raw");
+		final nativeValue = @:privateAccess haxe.Exception.thrown(caught);
+		return [text, number, tag, Std.string(nativeValue)].join("/");
+	}
+
+	public static function abstractKeys():String {
+		final text = new Map<TextKey, Int>();
+		final numbers = new Map<NumberKey, Int>();
+		final parcels = new Map<ParcelKey, Int>();
+		final items = new Map<ItemKey, Int>();
+		final key:ItemKey = {id: 1};
+		text.set("k", 1);
+		numbers.set(2, 2);
+		parcels.set(Parcel.Pair("p", 3), 3);
+		items.set(key, 4);
+		return [
+			text["k"],
+			numbers[2],
+			parcels[Parcel.Pair("p", 3)],
+			items[key],
+			items.exists({id: 1}) ? 1 : 0
+		].join(",");
+	}
+
+	public static function clearMap():String {
+		final key = {id: 1};
+		final map = new haxe.ds.ObjectMap<{id:Int}, Int>();
+		map.set(key, 1);
+		map.clear();
+		return Std.string(!map.exists(key));
+	}
+
 	public static function operators():String {
 		var i = 5;
 		var n = i++ + ++i * 2;
@@ -254,6 +295,9 @@ class M14MacroTypedExprInterpTest {
 		}
 		var checks:Array<Expr> = [];
 		var cases = [
+			"valueCatches",
+			"abstractKeys",
+			"clearMap",
 			"operators",
 			"order",
 			"capture",
@@ -326,9 +370,75 @@ class M14MacroTypedExprInterpTest {
 					misrouted.push(name + " -> " + e.message);
 			}
 		}
-		rejectCatch("haxe.Exception", macro try throw "x" catch (e:haxe.Exception) e.message);
-		rejectCatch("haxe.Exception", macro try throw [7] catch (_) "boxed");
-		rejectCatch("haxe.ValueException", macro try throw "x" catch (e:haxe.ValueException) "boxed" catch (s:String) s);
+		function expect(expr:Expr, expected:MacroInterpValue) {
+			final actual = interp.eval(Context.typeExpr(expr));
+			if (!actual.equals(expected))
+				throw haxe.macro.ExprTools.toString(expr) + ' expected $expected, got $actual';
+		}
+		expect(macro try throw "x" catch (e:haxe.Exception) e.message, VString("x"));
+		expect(macro try throw [7] catch (e) e.message, VString("[7]"));
+		expect(macro try throw "x" catch (e:haxe.ValueException) "boxed" catch (s:String) s, VString("boxed"));
+		expect(macro try throw 42 catch (e:Dynamic) e, VInt(42));
+		expect(macro try throw false catch (s:String) true catch (b:Bool) b, VBool(false));
+		expect(macro try throw 3.5 catch (i:Int) 0.0 catch (f:Float) f, VFloat(3.5));
+		expect(macro try throw 3 catch (f:Float) f, VInt(3));
+		expect(macro {
+			final cause = new haxe.Exception("inner");
+			final outer = new haxe.Exception("outer", cause);
+			try
+				throw outer
+			catch (e:haxe.Exception) {
+				e == outer
+			&& e.previous == cause
+			&& e.toString() == "outer"
+			&& e.details().indexOf("Exception: inner") == 0
+			&& e.details().indexOf("Next Exception: outer") > 0;
+			}
+		}, VBool(true));
+		expect(macro {
+			final e = @:privateAccess haxe.Exception.caught("caught");
+			final nativeValue = @:privateAccess haxe.Exception.thrown(e);
+			final boxed = @:privateAccess haxe.Exception.thrown(42);
+			nativeValue == "caught"
+			&& e.native == nativeValue
+			&& e.message == "caught"
+			&& e.previous == null
+			&& Std.string(boxed) == "42";
+		}, VBool(true));
+		expect(macro try {
+			try
+				throw "again"
+			catch (e:haxe.Exception)
+				throw e;
+		} catch (s:String)
+			s, VString("again"));
+		expect(macro {
+			final m = ["a" => 1, "b" => 2];
+			final im = [1 => "x"];
+			m["a"] + m["b"] + im[1];
+		}, VString("3x"));
+		expect(macro {final key = {item: 7};
+			final objects = new haxe.ds.ObjectMap<{item:Int}, String>();
+			objects.set(key, "object");
+			final enums = new haxe.ds.EnumValueMap<Parcel, String>();
+			enums.set(Pair("a", 1), "enum");
+			objects.get(key)
+			+ "/"
+			+ objects.exists({item: 7})
+			+ "/"
+			+ enums.get(Pair("a", 1))
+			+ "/"
+			+ enums.exists(Pair("b", 1));
+		}, VString("object/false/enum/false"));
+		expect(macro {
+			final a = [2, 6, 1];
+			a.resize(4);
+			a[3] = 3;
+			a.remove(6);
+			a.sort((x, y) -> x - y);
+			final s = "xxzyx";
+			a.join(",") + String.fromCharCode(s.charCodeAt(2)) + s.lastIndexOf("x", 2);
+		}, VString("1,2,3z1"));
 		rejectCatch("Date", macro try throw "x" catch (e:Date) "date" catch (s:String) s);
 		if (misrouted.length > 0)
 			throw "misrouted unsupported catches " + misrouted.join(", ");
@@ -498,6 +608,8 @@ class M14MacroTypedExprInterpTest {
 			if (mainClass == "M14MacroTypedExprInterpTest") {
 				args.push("-D");
 				args.push("m14_reified_body=" + M14MacroTypedExprInterpReifyTest.portableSource);
+				args.push("-D");
+				args.push("m14_session_body=" + M14MacroTypedExprInterpSessionFixture.portableSource);
 			}
 			if (Sys.command("haxe", args) != 0)
 				throw "JavaScript compilation failed";
@@ -516,6 +628,8 @@ class M14MacroTypedExprInterpTest {
 		M14MacroTypedExprInterpBridgeTest.run();
 		M14MacroTypedExprInterpTypeApiTest.run();
 		M14MacroTypedExprInterpReifyTest.run();
+		M14MacroTypedExprInterpSessionTest.run();
+		M14MacroTypedExprInterpBoundaryTest.run();
 		differential();
 		#if eval
 		trace("M14 eval runtime passed");

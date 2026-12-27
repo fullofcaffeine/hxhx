@@ -21,8 +21,10 @@ class MacroTypedExprInterp {
 	final host:Null<MacroInterpHostApi>;
 	final initCompleted:Array<MacroInterpClass> = [];
 	var remaining:Int;
-	var callDepth:Int;
+	var callDepth = 0;
 	var initDepth = 0;
+	var reportedError = false;
+	var reportedFatalError = false;
 
 	/** The default leaves room on eval's stack for blocks, handlers and argument
 		evaluation within each call. Higher limits require more host stack space. */
@@ -44,6 +46,17 @@ class MacroTypedExprInterp {
 				default: throw signal;
 			}
 		}
+	}
+
+	/** Resolve the entry after starting its budget so first-use class
+		initializers and the method body consume the same allowance. */
+	function enterStatic(classPath:String, methodName:String, args:Array<Value>):Value {
+		if (callDepth == 0)
+			remaining = maxSteps;
+		spend(1);
+		final cls = program.find(classPath) ?? throw new Unsupported('Unregistered macro class $classPath');
+		cls.initialize(this);
+		return call(program.lookup(classPath, methodName), args);
 	}
 
 	function spend(steps:Int):Void {
@@ -87,7 +100,7 @@ class MacroTypedExprInterp {
 					final action = e.expr.getName().substr(1).toLowerCase();
 					throw ThrowSignal(VString('Cannot $action ${render(value, this)} to ${typeLabel(t)}'));
 				}
-				value;
+				normalize(value, t);
 			case TTypeExpr(m):
 				final value = typeValue(m);
 				switch value {
@@ -100,6 +113,8 @@ class MacroTypedExprInterp {
 			case TNew(c, _, [{expr: TNew(buffer, _, [length])}]) if (typeName(c.get()) == "haxe.io.Bytes"
 				&& typeName(buffer.get()) == "js.lib.ArrayBuffer"):
 				MacroInterpBinary.invoke(this, "haxe.io.Bytes.alloc", [run(length, env)]);
+			case TNew(c, [key, _], []) if (typeName(c.get()) == "haxe.ds._Map.Map_Impl_"):
+				program.construct(this, MacroInterpKeyMap.storage(key), []);
 			case TNew(c, _, args): program.construct(this, typeName(c.get()), [for (arg in args) run(arg, env)]);
 			case TVar(v, init):
 				final cell = env.bind(v.id, VNull);
@@ -138,6 +153,23 @@ class MacroTypedExprInterp {
 						}
 					default: throw new Unsupported("Invalid enum constructor lookup");
 				}
+			// JS inlines ObjectMap reads through its private id table. Keep
+			// identities inside the VM instead of attaching ids to user objects.
+			case TArray({expr: TField(map, FInstance(owner, _, field))}, {expr: TField(key, FDynamic("__id__"))})
+				if (typeName(owner.get()) == "haxe.ds.ObjectMap" && field.get().name == "h"):
+				MacroInterpCollections.container(this, run(map, env), "get", [run(key, env)]);
+			case TBinop(op = OpNotEq | OpEq, {
+				expr: TArray({expr: TField({expr: TField(map, FInstance(owner, _, field))}, FAnon(keys))}, {expr: TField(key, FDynamic("__id__"))})
+			},
+				{expr: TConst(TNull)}) if (typeName(owner.get()) == "haxe.ds.ObjectMap"
+					&& field.get().name == "h"
+					&& keys.get().name == "__keys__"):
+				final exists = MacroInterpCollections.container(this, run(map, env), "exists", [run(key, env)]);
+				op == OpEq ? VBool(!boolean(exists)) : exists;
+			// Only the inliner's empty table replacement denotes ObjectMap.clear().
+			case TBinop(OpAssign, {expr: TField(map, FInstance(owner, _, field))}, {expr: TObjectDecl([{name: "__keys__", expr: {expr: TObjectDecl([])}}])})
+				if (typeName(owner.get()) == "haxe.ds.ObjectMap" && field.get().name == "h"):
+				MacroInterpCollections.container(this, run(map, env), "clear", []);
 			case TLocal(_) | TArray(_, _) | TField(_, _): read(this, resolve(e, env));
 			case TArrayDecl(items): VArray([for (item in items) run(item, env)]);
 			case TObjectDecl(fields):
@@ -195,6 +227,12 @@ class MacroTypedExprInterp {
 				}
 				VNull;
 			case TFunction(fn): closure(fn, env);
+			// Accept only the linked JS inliner's code-point intrinsic.
+			case TCall({expr: TIdent("__define_feature__")}, [
+				{expr: TConst(TString("String.fromCharCode"))},
+				{expr: TCall({expr: TField(_, FStatic(owner, field))}, [{expr: TConst(TString("String.fromCodePoint({0})"))}, code])}
+			]) if (typeName(owner.get()) == "js.Syntax" && field.get().name == "code"):
+				VString(String.fromCharCode(integer(run(code, env))));
 			// Macro-context reification builds opaque positions with this intrinsic.
 			case TCall({expr: TIdent("$__mk_pos__")}, [file, min, max]):
 				switch [run(file, env), run(min, env), run(max, env)] {
@@ -219,7 +257,11 @@ class MacroTypedExprInterp {
 			case TReturn(x): throw ReturnSignal(x == null ? VNull : run(x, env));
 			case TBreak: throw BreakSignal;
 			case TContinue: throw ContinueSignal;
-			case TThrow(x): throw ThrowSignal(run(x, env));
+			// A freshly constructed exception is thrown as itself, even when
+			// it carries an explicit native value. Rethrows use that value.
+			case TThrow(x):
+				final value = run(x, env);
+				throw ThrowSignal(x.expr.match(TNew(_, _, _)) ? value : MacroInterpExceptions.nativeValue(value));
 			case TTry(body, catches):
 				final value = try {
 					return run(body, env);
@@ -230,10 +272,11 @@ class MacroTypedExprInterp {
 					}
 				}
 				for (handler in catches) {
-					if (!matches(program, handler.v.t, value))
+					final caught = catchValue(this, handler.v.t, value);
+					if (caught == null)
 						continue;
 					final scope = new MacroInterpEnv(env);
-					scope.bind(handler.v.id, value);
+					scope.bind(handler.v.id, caught);
 					return run(handler.expr, scope);
 				}
 				throw ThrowSignal(value);
@@ -314,6 +357,9 @@ class MacroTypedExprInterp {
 						items.push(VNull);
 				}
 				items[i] = value;
+			case Field(VArray(items), "length"):
+				// The JavaScript typer lowers resize to a length assignment.
+				MacroInterpCollections.resize(this, items, integer(value));
 			case Field(VClass(cls), name) if (program.find(cls)?.statics.exists(name)):
 				program.find(cls).statics.set(name, value);
 			case Field(VInstance(_, fields) | VObject(fields), name):

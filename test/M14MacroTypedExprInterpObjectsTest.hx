@@ -643,6 +643,41 @@ class M14MacroTypedExprInterpObjectsTest {
 		]), VString("2,3,4"));
 		check("hex", builtin("Std", "parseInt", [str("  -0xF")]), VInt(-15));
 		check("negative bound", method(nums, "lastIndexOf", [num(4), num(-5)]), VInt(0));
+		check("resize null fill", block([
+			let(1, nums),
+			method(local(1), "resize", [num(2)]),
+			method(local(1), "resize", [num(4)]),
+			method(local(1), "join", [str("/")])
+		]), VString("4/2/null/null"));
+		final text = str("abcabc");
+		check("reverse search", method(text, "lastIndexOf", [str("bc"), num(3)]), VInt(1));
+		check("reverse negative", method(text, "lastIndexOf", [str("a"), num(-1)]), VInt(-1));
+		check("relative forward", method(text, "indexOf", [str("a"), num(-5)]), VInt(3));
+		check("relative length", method(text, "substr", [num(1), num(-1)]), VString("bcab"));
+		check("code point", method(builtin("String", "fromCharCode", [num(128640)]), "charCodeAt", [num(0)]), VInt(128640));
+		check("code point length", get(str("a🚀b"), "length"), VInt(3));
+		check("simple uppercase", method(str("ßıÉé"), "toUpperCase", []), VString("ßIÉÉ"));
+		check("simple lowercase", method(str("ÄÉé"), "toLowerCase", []), VString("äéé"));
+		check("code point search", method(str("a🚀b"), "indexOf", [str("b")]), VInt(2));
+		check("code point slice", method(str("a🚀b"), "substring", [num(1), num(2)]), VString("🚀"));
+		check("split characters", method(method(str("a🚀b"), "split", [str("")]), "join", [str("/")]), VString("a/🚀/b"));
+		final file = str("lib/Entry.hx");
+		function path(name:String, args:Array<TypedExpr>)
+			return builtin("haxe.io.Path", name, args);
+		for (sample in [
+			{name: "directory", expected: "lib"},
+			{name: "withoutDirectory", expected: "Entry.hx"},
+			{name: "withoutExtension", expected: "lib/Entry"},
+			{name: "extension", expected: "hx"},
+			{name: "addTrailingSlash", expected: "lib/Entry.hx/"}
+		])
+			check(sample.name, path(sample.name, [file]), VString(sample.expected));
+		check("extension replace", path("withExtension", [file, str("js")]), VString("lib/Entry.js"));
+		for (name in ["removeTrailingSlash", "removeTrailingSlashes"])
+			check(name, path(name, [str("lib///")]), VString("lib"));
+		check("absolute path", path("isAbsolute", [str("C:\\lib\\Entry.hx")]), VBool(true));
+		check("normalize path", path("normalize", [str("./lib/../src/Entry.hx")]), VString("src/Entry.hx"));
+		check("join paths", path("join", [node(TArrayDecl([str("src"), file]))]), VString("src/lib/Entry.hx"));
 		check("malformed float", builtin("Math", "isNaN", [builtin("Std", "parseFloat", [str("1e")])]), VBool(true));
 		check("float prefix", builtin("Std", "parseFloat", [str(" -1.5e+2px")]), VFloat(-150));
 		check("decimal overflow", builtin("Std", "parseInt", [str("2147483648")]), VNull);
@@ -693,6 +728,22 @@ class M14MacroTypedExprInterpObjectsTest {
 		}
 
 		final env = new hxhxmacrointerp.MacroInterpEnv();
+		final identity = VObject(["n" => VInt(1)]);
+		final tag = VEnum("Token", "Id", 0, [VInt(1)]);
+		for (name in ["ObjectMap", "EnumValueMap"]) {
+			final objectKeys = name == "ObjectMap";
+			env.bind(5, objectKeys ? identity : tag);
+			env.bind(6, objectKeys ? VObject(["n" => VInt(1)]) : VEnum("Token", "Id", 0, [VInt(1)]));
+			final result = vm.eval(block([
+				let(1, node(TNew(cls("haxe.ds." + name), [], []))),
+				method(local(1), "set", [local(5), str("stored")]),
+				let(2, method(local(1), "copy", [])),
+				method(local(1), "clear", []),
+				method(local(2), "get", [local(6)])
+			]), env);
+			if (!result.equals(objectKeys ? VNull : VString("stored")))
+				throw "wrong key equality for " + name;
+		}
 		env.bind(7, VArray([for (i in 0...100) VInt(100 - i)]));
 		function limit(expr:TypedExpr, steps:Int, depth = 64) {
 			try {
@@ -703,6 +754,9 @@ class M14MacroTypedExprInterpObjectsTest {
 		limit(builtin("Lambda", "count", [local(7)]), 20);
 		limit(builtin("Std", "string", [local(7)]), 20);
 		limit(method(local(7), "sort", [cmp]), 120);
+		limit(method(nums, "sort", [cmp]), 100, 1);
+		limit(method(nums, "resize", [num(0x7fffffff)]), 100);
+		limit(method(str("abcdefghijklmnop"), "split", [str("")]), 10);
 		limit(method(nums, "map", [inc]), 100, 1);
 		limit(node(TFor(variable(1), local(7), block([]))), 130);
 	}

@@ -25,7 +25,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VBytes(b), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, b, name, args));
 		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));
 		case Field(VStringBuf(buf), "length"): VInt(buf.length);
-		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_), name):
+		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
 		case Field(VObject(fields), name): switch fields.get(name) {
 				case null: VNull;
@@ -48,13 +48,11 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VMeta(access), name): VNative(name, (runtime, args) -> MacroInterpTypeApi.metadata(runtime, access, name, args));
 		// The JS typer can inline Type.enumIndex into this field read.
 		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
-		case Field(VMacroError(e), "message"): VString(e.message);
-		// The eval typer lowers the inherited message property to a getter.
-		case Field(VMacroError(e), name = "get_message" | "toString"): VBuiltin(name, _ -> VString(e.message));
 		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);
+		case Field(receiver = VMacroError(_), name): MacroInterpExceptions.member(receiver, name) ?? throw new Unsupported('Unknown exception field $name');
 		case Field(VArray(items), "length"): VInt(items.length);
 		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
-		case Field(VString(s), "length"): VInt(s.length);
+		case Field(VString(s), "length"): VInt((s : UnicodeString).length);
 		case Field(VString(s), name): stringMethod(s, name);
 		case Field(_, name): throw new Unsupported('Cannot read field $name');
 	}
@@ -66,34 +64,93 @@ function optionalInt(v:Null<Value>):Null<Int> {
 	return v == null || v == VNull ? null : integer(v);
 }
 
-/** The JavaScript typer can lower the bound method to a static helper. */
-function substr(s:String, start:Value, length:Null<Value>):Value {
+/** Eval indexes strings by code point. Its negative lengths count back
+	from the end, including when the starting index is positive. */
+function substr(s:UnicodeString, start:Value, length:Null<Value>):Value {
 	final pos = integer(start);
 	final len = optionalInt(length);
-	return VString(len == null ? s.substr(pos) : s.substr(pos, len));
+	if (len == null)
+		return VString(s.substr(pos));
+	if (len >= 0)
+		return VString(s.substr(pos, len));
+	final from = pos < 0 ? s.length + pos : pos;
+	final end = s.length + len;
+	return VString(from >= end ? "" : s.substring(from < 0 ? 0 : from, end));
 }
 
-private function stringMethod(s:String, name:String):Value {
+function charCode(s:UnicodeString, index:Value):Value {
+	final code = s.charCodeAt(integer(index));
+	return code == null ? VNull : VInt(code);
+}
+
+/** Each candidate starts a fresh match, including prefixes inside a failed
+	match. Eval counts negative forward offsets from the end, except for an
+	empty needle. Reverse offsets bound the start of the match inclusively. */
+private function search(vm:MacroTypedExprInterp, s:UnicodeString, needle:String, offset:Null<Int>, reverse:Bool):Int {
+	final length = s.length;
+	var start = offset ?? (reverse ? length : 0);
+	if (needle == "")
+		return start < 0 ? 0 : start > length ? length : start;
+	if (!reverse && start < 0) {
+		start += length;
+		if (start < 0)
+			start = 0;
+	}
+	if (start < 0 || (!reverse && start >= length))
+		return -1;
+	vm.spend(length);
+	vm.spend((needle : UnicodeString).length);
+	final pattern = [for (code in new haxe.iterators.StringIteratorUnicode(needle)) code];
+	final last = length - pattern.length;
+	final text = [for (code in new haxe.iterators.StringIteratorUnicode(s)) code];
+	var i = reverse && start > last ? last : start;
+	while (i >= 0 && i <= last) {
+		var j = 0;
+		while (j < pattern.length) {
+			vm.spend(1);
+			if (text[i + j] != pattern[j])
+				break;
+			j++;
+		}
+		if (j == pattern.length)
+			return i;
+		i += reverse ? -1 : 1;
+	}
+	return -1;
+}
+
+private function stringMethod(s:UnicodeString, name:String):Value {
 	return switch name {
+		case "toString": VBuiltin(name, _ -> VString(s));
 		case "charAt": VBuiltin(name, a -> VString(s.charAt(integer(a[0]))));
-		case "charCodeAt": VBuiltin(name, a -> {
-				final code = s.charCodeAt(integer(a[0]));
-				return code == null ? VNull : VInt(code);
-			});
-		case "indexOf": VBuiltin(name, a -> {
-				final needle = render(a[0]);
-				final start = optionalInt(a[1]);
-				return VInt(start == null ? s.indexOf(needle) : s.indexOf(needle, start));
-			});
+		case "charCodeAt": VBuiltin(name, a -> charCode(s, a[0]));
+		case "indexOf" | "lastIndexOf":
+			VNative(name, (vm, a) -> VInt(search(vm, s, render(a[0], vm), optionalInt(a[1]), name == "lastIndexOf")));
 		case "substr": VBuiltin(name, a -> substr(s, a[0], a[1]));
 		case "substring": VBuiltin(name, a -> {
 				final start = integer(a[0]);
 				final end = optionalInt(a[1]);
 				return VString(end == null ? s.substring(start) : s.substring(start, end));
 			});
-		case "toUpperCase": VBuiltin(name, _ -> VString(s.toUpperCase()));
-		case "toLowerCase": VBuiltin(name, _ -> VString(s.toLowerCase()));
-		case "split": VBuiltin(name, a -> VArray(s.split(render(a[0])).map(VString)));
+		case "toUpperCase" | "toLowerCase": VNative(name, (vm, _) -> {
+				// Eval performs simple case conversion without multi-character expansions.
+				vm.spend(s.length);
+				final result = new StringBuf();
+				for (code in new haxe.iterators.StringIteratorUnicode(s)) {
+					final c = String.fromCharCode(code);
+					final mapped = name == "toUpperCase" ? c.toUpperCase() : c.toLowerCase();
+					result.add(mapped.length == c.length ? mapped : c);
+				}
+				return VString(result.toString());
+			});
+		case "split": VNative(name, (vm, a) -> {
+				vm.spend(s.length);
+				final delimiter = render(a[0]);
+				return delimiter == "" ? VArray([
+					for (code in new haxe.iterators.StringIteratorUnicode(s))
+						VString(String.fromCharCode(code))
+				]) : VArray(s.split(delimiter).map(VString));
+			});
 		default: throw new Unsupported('Unsupported String.$name');
 	}
 }

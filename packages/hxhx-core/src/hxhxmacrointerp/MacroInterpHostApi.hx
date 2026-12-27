@@ -47,13 +47,24 @@ interface MacroInterpHostApi {
 	/** Supply an independent syntax tree per call, or null outside a build macro. */
 	function getBuildFields():Null<Array<MacroInterpValue>>;
 
+	/** Install both build inputs together and restore the previous scope on exit. */
+	function withBuildContext(fields:Array<MacroInterpValue>, localClass:MacroInterpValue, invoke:() -> MacroInterpValue):MacroInterpValue;
+
 	/** A nonfatal MacroInterpMacroError here is a catchable syntax error. */
 	function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue;
 
 	function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void;
 
+	function onAfterInitMacros(cb:() -> Void):Void;
+	function onAfterTyping(cb:Array<MacroInterpValue>->Void):Void;
+
 	/** Each callback owns its own mutable copy of the generation data. */
 	function onGenerate(cb:Array<MacroInterpValue>->Void, persistent:Bool):Void;
 
 	function onAfterGenerate(cb:() -> Void):Void;
+
+	function fireAfterInitMacros():Void;
+	function fireAfterTyping(moduleTypes:Array<MacroInterpValue>):Void;
+	function fireGenerate(types:Array<MacroInterpValue>):Void;
+	function fireAfterGenerate():Void;
 }

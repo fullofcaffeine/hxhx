@@ -34,6 +34,7 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
 	final ints = new ObjectMap<IntMap<Value>, Value>();
+	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
 	final regexes = new ObjectMap<EReg, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
@@ -88,6 +89,11 @@ function snapshot(values:Array<Value>):Array<Value> {
 			case VObject(m): remember(objects, m, () -> VObject(fields(m)));
 			case VInstance(cls, m): remember(instances, m, () -> VInstance(cls, fields(m)));
 			case VStringMap(m): remember(strings, m, () -> VStringMap(fields(m)));
+			case VKeyMap(map): remember(keyed, map, () -> {
+					final target = new MacroInterpKeyMap(map.kind);
+					pending.push(() -> map.copyInto(target, copy));
+					return VKeyMap(target);
+				});
 			case VIntMap(map): remember(ints, map, () -> {
 					final target = new IntMap<Value>();
 					pending.push(() -> {

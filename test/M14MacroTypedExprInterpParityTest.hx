@@ -51,6 +51,7 @@ class M14MacroTypedExprInterpParityTest {
 			{pattern: "[](]", yes: "]", no: "a"},
 			{pattern: "[^](]", yes: "a", no: "("},
 			{pattern: "[[:alpha:](]+", yes: "Ab", no: "1"},
+			{pattern: "^[[:alpha:]][[:digit:]][[:xdigit:]]$", yes: "G3f", no: "G3z"},
 			{pattern: "[[:digit:](]+", yes: "3", no: "a"},
 			{pattern: "\\Qa(b\\E", yes: "a(b", no: "ab"},
 			{pattern: "\\Q[.($*\\E", yes: "[.($*", no: "ab"}
@@ -194,6 +195,9 @@ class M14MacroTypedExprInterpParityTest {
 				&& e.pos.max == end
 				&& e.expr.match(EBinop(OpAdd, _, {pos: {min: 19}})), "escaped dollar parse span");
 		}
+		final escaped = format("$$$$$$${x}!");
+		check(escaped.pos.max == 22
+			&& escaped.expr.match(EBinop(OpAdd, {pos: {max: 22}}, {pos: {max: 21}})), "outer span includes both operands");
 		final result = format("it's $x");
 		switch result.expr {
 			case EBinop(OpAdd, left, right):
