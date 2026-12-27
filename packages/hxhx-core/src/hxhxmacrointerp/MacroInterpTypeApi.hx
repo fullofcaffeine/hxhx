@@ -1,7 +1,7 @@
 package hxhxmacrointerp;
 
 import hxhxmacrointerp.MacroInterpAccess;
-import hxhxmacrointerp.MacroInterpControl;
+import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpExprCodec.unpackPosition;
 import hxhxmacrointerp.MacroInterpOps.boolean;
 import hxhxmacrointerp.MacroInterpTypeCodec.requireType;

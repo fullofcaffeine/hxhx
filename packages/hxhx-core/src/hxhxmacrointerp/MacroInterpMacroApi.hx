@@ -194,7 +194,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 						vm.reportedFatalError = true;
 					else
 						vm.reportedError = true;
-					throw MacroInterpControl.Diagnostic(new MacroInterpMacroError(msg, p, fatal));
+					throw new MacroInterpControl(Diagnostic(new MacroInterpMacroError(msg, p, fatal)));
 			}
 			VNull;
 		case ["registerModuleDependency", [VString(path), VString(file)]]:

@@ -326,7 +326,7 @@ class M14MacroTypedExprInterpTest {
 			var typed = Context.typeExpr(call);
 			var threw = false;
 			var result = try interp.eval(typed) catch (signal:MacroInterpControl) {
-				switch signal {
+				switch signal.kind {
 					case ThrowSignal(v):
 						threw = true;
 						v;

@@ -1,0 +1,355 @@
+package hxhx.macro;
+
+import haxe.macro.Type;
+import hxhxmacrohost.MacroContextWire;
+import hxhx.macro.MacroContextHostServices.MacroContextServices;
+import hxhx.macro.HxhxMacroInterpScope.scoped;
+import hxhxmacrohost.MacroTypeWire;
+import hxhxmacrohost.MacroTypedExprWire;
+import hxhxmacrointerp.MacroInterpProgram.typeName;
+import hxhxmacrointerp.MacroInterpLoader;
+import hxhxmacrointerp.MacroInterpSession;
+
+typedef InterpDeclaration = {
+	final owner:String;
+	final name:String;
+	final source:HxFunctionDecl;
+}
+
+/** Only explicitly selected macro modules supply executable code. Their
+	methods go through the same delayed ClassField.expr reader as compiler
+	queries, while the declaring module's macro context is still available. */
+class HxhxMacroInterpProgramLoader {
+	final declarations = new Map<String, InterpDeclaration>();
+	final types:Array<Type> = [];
+	final classes = new Map<String, Ref<ClassType>>();
+	final declaringModules = new Map<String, String>();
+	var compiler:Null<ClassType>;
+
+	public function new(index:TyperIndex, loader:Null<ModuleLoader>, modules:Array<String>) {
+		for (path in modules) {
+			final module = index.getRegisteredModule(path) ?? throw 'Unknown macro module $path';
+			final owners = index.getDeclaredByModulePath(path);
+			if (owners.length == 0)
+				throw 'No typed declarations in macro module $path';
+			for (info in owners)
+				scoped(() -> {
+					load(index, loader, module, info);
+					return true;
+				});
+		}
+		// The loader can visit a superclass before its own module in the batch.
+		for (r in classes) {
+			final cls = r.get();
+			final parent = cls.superClass;
+			if (parent != null) {
+				final name = typeName(parent.t.get());
+				if (!builtinException(name))
+					parent.t = classes.get(name) ?? throw 'Missing macro superclass $name for ${cls.name}';
+			}
+		}
+	}
+
+	public function find(key:String):Null<InterpDeclaration>
+		return declarations.get(key);
+
+	/** These bases already have storage and methods in MacroInterpProgram. */
+	static function builtinException(name:String):Bool
+		return switch name {
+			case "haxe.Exception" | "haxe.ValueException" | "haxe.exceptions.PosException" | "haxe.exceptions.NotImplementedException": true;
+			default: false;
+		}
+
+	/** The VM erases the module segment from secondary type names. */
+	function reserve(t:BaseType):Void {
+		final name = typeName(t);
+		if (declaringModules.exists(name))
+			throw 'Duplicate macro type $name in ${declaringModules.get(name)} and ${t.module}';
+		declaringModules.set(name, t.module);
+	}
+
+	public function session(host:HxhxMacroInterpHost):MacroInterpSession {
+		final session = new MacroInterpSession(new MacroInterpLoader(types, t -> !builtinException(typeName(t))), {makeHost: () -> host.adapter});
+		// This extension belongs to the hxhx compiler, outside the portable VM.
+		if (compiler != null)
+			session.program.register(compiler, "emitOcamlModule", VBuiltin("Compiler.emitOcamlModule", args -> switch args {
+				case [VString(name), VString(source)]:
+					host.emitOcamlModule(name, source);
+					VNull;
+				default: throw "Compiler.emitOcamlModule expects a name and source";
+			}));
+		return session;
+	}
+
+	function load(index:TyperIndex, loader:Null<ModuleLoader>, module:ResolvedModule, info:TyNominalInfo):Void {
+		final file = ResolvedModule.getFilePath(module);
+		final decl = ResolvedModule.getParsed(module).getDecl();
+		final path = info.getModulePath();
+		final pack = HxModuleDecl.getPackagePath(decl);
+		final dirs = HxModuleDecl.getDirectives(decl);
+		final owner = info.getFullName();
+		final context = new TyperContext(index, file, path, pack, dirs, owner, loader, TyperStage.resolveModuleDirectives(dirs, pack, path, index, loader));
+		final services = MacroContextHostServices.forCall(file, null, {context: context, loader: loader});
+		final records = new ProgramRecords(owner, services);
+		final wire = records.wire;
+		final t = wire.getType(owner);
+		switch t {
+			case TEnum(ref, _):
+				reserve(ref.get());
+				types.push(t);
+			case TInst(ref, params):
+				final cls = ref.get();
+				reserve(cls);
+				resolveAncestors(cls);
+				prepareFields(services.types, info, cls, module, wire);
+				final classRef:Ref<ClassType> = {get: () -> cls, toString: ref.toString};
+				classes.set(typeName(cls), classRef);
+				types.push(TInst(classRef, params));
+				for (d in info.getDeclarations()) {
+					if (d.getSignature().getName() == "new") {
+						if (cls.constructor != null)
+							throw 'Ambiguous macro declaration $owner.new';
+						final constructor = member(owner, "new", () -> readConstructor(services, wire, info, d, cls.pos));
+						cls.constructor = {get: () -> constructor, toString: () -> "new"};
+					}
+					if (!d.getIsStatic())
+						continue;
+					final name = d.getSignature().getName();
+					final key = owner + "." + name;
+					if (declarations.exists(key))
+						throw 'Ambiguous macro declaration $key';
+					declarations.set(key, {owner: typeName(cls), name: name, source: d.getSourceDeclaration()});
+				}
+			default:
+				throw 'Unsupported macro declaration $owner';
+		}
+		records.freeze();
+	}
+
+	/** Resolve the same nominal links that the VM traverses during registration. */
+	function resolveAncestors(cls:ClassType):Void {
+		cls.superClass?.t.get();
+		final pending = cls.interfaces.copy();
+		final visited = new Map<String, Bool>();
+		while (pending.length > 0) {
+			final iface = pending.pop().t.get();
+			if (visited.exists(typeName(iface)))
+				continue;
+			visited.set(typeName(iface), true);
+			for (parent in iface.interfaces)
+				pending.push(parent);
+		}
+	}
+
+	/** The field wire has no initializer bodies. Export them in their declaring
+		class, with the same expression typer and codec as a Context query. */
+	function prepareFields(types:MacroTypeServices, info:TyNominalInfo, cls:ClassType, module:ResolvedModule, wire:MacroTypeWire):Void {
+		final index = types.getActiveContext().getIndex();
+		final owner = info.getFullName();
+		final file = ResolvedModule.getFilePath(module);
+		final decl = ResolvedModule.getParsed(module).getDecl();
+		final source = [
+			for (c in HxModuleDecl.getClasses(decl))
+				if (index.getForSourceClass(c) == info) c
+		][0];
+		if (source == null)
+			throw 'Missing source class $owner';
+		final instanceInitializers = new Map<String, HxExpr>();
+		final staticInitializers = new Map<String, HxExpr>();
+		final instanceFields = cls.fields.get();
+		final staticFields = cls.statics.get();
+		for (f in HxClassDecl.getFields(source)) {
+			final indexed = info.fieldInfo(f.name);
+			if (indexed != null && indexed.getIsStatic() != f.isStatic)
+				(f.isStatic ? staticFields : instanceFields).push(shadowedField(types, wire, info, f, cls.pos));
+			if (f.init != null)
+				(f.isStatic ? staticInitializers : instanceInitializers).set(f.name, f.init);
+		}
+		function prepare(field:ClassField, initializers:Map<String, HxExpr>):ClassField {
+			if (field.overloads.get().length != 0)
+				throw "overloaded methods are unsupported";
+			final init = initializers.get(field.name);
+			if (init == null)
+				return materialize(field, field.expr());
+			initializers.remove(field.name);
+			final expr = new MacroSyntaxExport(new MacroSyntaxPositions(file)).quotation(init, field.pos);
+			return materialize(field, MacroTypedExprWire.typeExpr(wire, expr));
+		}
+		function fields(raw:Array<ClassField>, initializers:Map<String, HxExpr>):Ref<Array<ClassField>> {
+			final out = [for (field in raw) member(owner, field.name, () -> prepare(field, initializers))];
+			for (name in initializers.keys())
+				throw '$owner.$name: missing field for initializer';
+			return {get: () -> out, toString: () -> "class fields"};
+		}
+		cls.fields = fields(instanceFields, instanceInitializers);
+		cls.statics = fields(staticFields, staticInitializers);
+	}
+
+	/** TyNominalInfo indexes variables by name alone. When the opposite
+		namespace occupies that slot, recover the other declaration with its
+		own type and access flags through the same field codec. */
+	function shadowedField(types:MacroTypeServices, wire:MacroTypeWire, info:TyNominalInfo, f:HxFieldDecl, pos:haxe.macro.Expr.Position):ClassField {
+		final context = types.getActiveContext();
+		final type = context.getIndex().resolveTypeUse(TyType.fromHintText(f.typeHint), {
+			packagePath: context.getPackagePath(),
+			modulePath: context.getModulePath(),
+			directives: context.getDirectives(),
+			filePath: context.getFilePath(),
+			position: f.pos,
+			parameters: TyNominalApplication.parameterIds(info)
+		}).getType();
+		final isInline = @:privateAccess TyperIndex.hasMetadata(f.metadata, "inline");
+		final field = new TyFieldInfo(info.getIdentity(), info.getModulePath(), f.name, type, f.isStatic, f.visibility == Public, f.isFinal, isInline,
+			f.init != null, false, f.propertyGet, f.propertySet);
+		final writer = MacroContextWire.response();
+		@:privateAccess types.writeVariableField(writer, field, pos);
+		final reader = MacroContextWire.value(writer.toString());
+		final result = @:privateAccess wire.classField(reader);
+		reader.finish();
+		return result;
+	}
+
+	/** Report unsupported members at load time, even for an uncalled method. */
+	function member(owner:String, name:String, read:() -> ClassField):ClassField {
+		final label = owner + "." + name + ": ";
+		try
+			return read()
+		catch (signal:hxhxmacrointerp.MacroInterpControl)
+			throw signal
+		catch (error:MacroTypeUnsupported)
+			throw label + error.message
+		catch (error:TyperError)
+			throw label + error.message
+		catch (error:haxe.Exception)
+			throw label + error.message;
+	}
+
+	/** Class records deliberately omit constructors. Use the existing field
+		codecs on the selected declaration so the constructor follows exactly
+		the same delayed method path, including parameter and position data. */
+	function readConstructor(services:MacroContextServices, wire:MacroTypeWire, info:TyNominalInfo, d:TyDeclarationInfo,
+			at:haxe.macro.Expr.Position):ClassField {
+		final writer = MacroContextWire.response();
+		@:privateAccess services.types.writeMethodField(writer, info, d, [], at);
+		final reader = MacroContextWire.value(writer.toString());
+		final field = @:privateAccess wire.classField(reader);
+		reader.finish();
+		return materialize(field, field.expr());
+	}
+
+	/** Retain the typed body, never a closure over a call-scoped method handle. */
+	function materialize(f:ClassField, body:Null<TypedExpr>):ClassField {
+		if (f.kind.match(FMethod(_)) && (body == null || !body.expr.match(TFunction(_))))
+			throw "missing method body";
+		if (body != null)
+			resolve(body);
+		return {
+			name: f.name,
+			type: f.type,
+			kind: f.kind,
+			isPublic: f.isPublic,
+			isExtern: f.isExtern,
+			isFinal: f.isFinal,
+			isAbstract: f.isAbstract,
+			params: f.params,
+			meta: f.meta,
+			pos: f.pos,
+			doc: f.doc,
+			overloads: f.overloads,
+			expr: () -> body
+		};
+	}
+
+	function resolveType(t:Type, depth:Int = 0):Void {
+		if (depth >= 80)
+			throw "Cyclic or deeply nested runtime type";
+		switch t {
+			case TMono(r):
+				final binding = r.get();
+				if (binding != null)
+					resolveType(binding, depth + 1);
+			case TType(d, _):
+				resolveType(d.get().type, depth + 1);
+			case TInst(c, _):
+				c.get();
+			case TEnum(e, _):
+				e.get();
+			case TAbstract(a, params):
+				if (a.get().name == "Null" && params.length == 1)
+					resolveType(params[0], depth + 1);
+			default:
+		}
+	}
+
+	function resolve(e:TypedExpr):Void {
+		switch e.expr {
+			case TFunction(fn):
+				// TypedExprTools.iter visits only the function body.
+				for (arg in fn.args)
+					if (arg.value != null)
+						resolve(arg.value);
+			case TNew(c, params, _):
+				c.get();
+				for (param in params)
+					resolveType(param);
+			case TField(_, FInstance(c, _, _) | FStatic(c, _) | FClosure({c: c}, _)):
+				final cls = c.get();
+				if (typeName(cls) == "haxe.macro.Compiler")
+					compiler = cls;
+			case TField(_, FEnum(r, _)):
+				r.get();
+			case TTypeExpr(m) | TCast(_, m) if (m != null):
+				switch m {
+					case TClassDecl(c): c.get();
+					case TEnumDecl(r): r.get();
+					case TTypeDecl(d): d.get();
+					case TAbstract(a): a.get();
+				}
+			case TTry(_, catches):
+				for (handler in catches)
+					resolveType(handler.v.t);
+			case TIdent(name):
+				throw 'unresolved identifier $name';
+			default:
+		}
+		haxe.macro.TypedExprTools.iter(e, resolve);
+	}
+}
+
+/** A program outlives the call that typed it. Keep only the immutable
+	declaration records used by the VM, never a live lookup into a later
+	handle epoch. Method bodies and initializers are already materialized. */
+private class ProgramRecords {
+	public final wire:MacroTypeWire;
+
+	final owner:String;
+	final records = new Map<String, String>();
+	var services:Null<MacroContextServices>;
+
+	public function new(owner:String, services:MacroContextServices) {
+		this.owner = owner;
+		this.services = services;
+		wire = new MacroTypeWire(answer, MacroTypedExprWire.method);
+	}
+
+	public function freeze():Void
+		services = null;
+
+	function answer(request:String):String {
+		final known = records.get(request);
+		if (known != null)
+			return known;
+		if (services == null)
+			throw 'Unresolved program reference in $owner';
+		final response = MacroContextHostServices.handle(services, request);
+		final query = MacroContextWire.openRequest(request);
+		if (query.name == MacroContextWire.REF_GET) {
+			switch MacroTypeHandles.get(query.reader.int()) {
+				case MethodExpression(_, _) | Fields(_, _) | Overloads(_, _):
+				default:
+					records.set(request, response);
+			}
+		}
+		return response;
+	}
+}

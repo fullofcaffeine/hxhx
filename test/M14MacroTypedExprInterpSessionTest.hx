@@ -114,7 +114,7 @@ class M14MacroTypedExprInterpSessionTest {
 			session.runBuildMacro(owner, "failBuild", seed, local("Failure"));
 			throw "missing build exception";
 		} catch (signal:MacroInterpControl) {
-			check(signal.match(ThrowSignal(VString("Failure/seed"))), "build exception payload");
+			check(signal.kind.match(ThrowSignal(VString("Failure/seed"))), "build exception payload");
 		}
 		restored();
 		final arg:Expr = {expr: EConst(CInt("42")), pos: pos};
