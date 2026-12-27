@@ -25,11 +25,20 @@ function lookup(owner:String, field:String):Value {
 		case "EReg.escape": VNative(key, MacroInterpRegex.escapeString);
 		case "haxe.format.JsonPrinter.print": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, "stringify", a));
 		case "Math.PI": VFloat(Math.PI);
-		case "Math.NaN": VFloat(Math.NaN);
+		// The eval constant has a low payload bit. Other NaNs retain their own bits.
+		case "Math.NaN": VFloat(haxe.io.FPHelper.i64ToDouble(1, 0x7ff80000));
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
 				case "js.Boot" | "js.Syntax": VNative(key, (vm, a) -> MacroInterpJsIntrinsics.invoke(vm, key, a));
+				case "haxe.Resource": VNative(key, (vm, a) -> MacroInterpBinary.resource(vm, field, a));
+				case "haxe.io.FPHelper": VBuiltin(key, a -> MacroInterpInt64.floating(field, a));
+				case "haxe.Int64" | "haxe.Int64Helper" | "haxe._Int64.Int64_Impl_" | "haxe._Int64.___Int64":
+					VNative(key, (vm, a) -> MacroInterpInt64.invoke(vm, field, a));
+				case "haxe.Int32" | "haxe._Int32.Int32_Impl_": VBuiltin(key, a -> MacroInterpInt64.word(field, a));
+				case "haxe.crypto.Crc32" | "haxe.crypto.Adler32" | "haxe.crypto.Sha1": VNative(key, (vm, a) -> MacroInterpChecksums.invoke(vm, key, a));
+				case "Date" | "DateTools": VNative(key, (vm, a) -> MacroInterpDate.invoke(vm, field, a));
+				case "Xml" | "haxe.xml.Parser" | "haxe.xml.Printer" | "_Xml.XmlType_Impl_": MacroInterpXml.lookup(owner, field);
 				case "haxe.io.Path": VNative(key, (vm, a) -> path(vm, field, a));
 				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
 					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":

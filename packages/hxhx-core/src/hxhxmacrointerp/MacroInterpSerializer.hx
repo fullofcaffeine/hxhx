@@ -119,6 +119,16 @@ class MacroInterpSerializer {
 		function child(item:Value)
 			write(vm, item, depth + 1);
 		switch v {
+			case VDate(t):
+				buffer.add("v" + MacroInterpFloat.decimal(t, vm));
+			case VInt64({high: hi, low: lo}):
+				buffer.add("c");
+				text(vm, "haxe._Int64.___Int64");
+				text(vm, "high");
+				child(VInt(hi));
+				text(vm, "low");
+				child(VInt(lo));
+				buffer.add("g");
 			case VBytes(b):
 				vm.spend(b.length);
 				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
@@ -153,38 +163,14 @@ class MacroInterpSerializer {
 				fields(vm, m, depth);
 			case VStringMap(m):
 				buffer.add("b");
-				final keys = [
-					for (k in m.keys()) {
-						vm.spend(1);
-						k;
-					}
-				];
-				keys.sort((a, b) -> a > b ? -1 : a < b ? 1 : 0);
-				for (key in keys) {
+				for (key in stringKeys(vm, m)) {
 					text(vm, key);
 					child(m.get(key));
 				}
 				buffer.add("h");
 			case VIntMap(m):
 				buffer.add("q");
-				// Eval enumerates hash buckets from high to low, starting at
-				// sixteen buckets. Break ties by key for host-independent output.
-				final keys = [
-					for (k in m.keys()) {
-						vm.spend(1);
-						k;
-					}
-				];
-				var buckets = 16;
-				while (keys.length > 2 * buckets)
-					buckets *= 2;
-				function bucket(k:Int)
-					return finish(mix(0, (k << 1) | 1)) & (buckets - 1);
-				keys.sort((a, b) -> {
-					final diff = bucket(b) - bucket(a);
-					return diff != 0 ? diff : a < b ? -1 : a > b ? 1 : 0;
-				});
-				for (key in keys) {
+				for (key in integerKeys(vm, m)) {
 					buffer.add(":" + key);
 					child(m.get(key));
 				}
@@ -214,18 +200,73 @@ class MacroInterpSerializer {
 	}
 }
 
-/** Eval uses the same enumeration order for serialization and instance signatures. */
-function fieldNames(vm:VM, m:StringMap<Value>):Array<String> {
-	final names = [
-		for (k in m.keys()) {
+/** Map iterators and the wire format both visit strings in descending order. */
+function sortStrings(vm:Null<VM>, keys:Array<String>) {
+	// UTF-8 preserves scalar order across hosts, including supplementary characters.
+	final bytes = new StringMap<Bytes>();
+	for (k in keys) {
+		vm?.spend(1 + k.length);
+		bytes.set(k, Bytes.ofString(k));
+	}
+	haxe.ds.ArraySort.sort(keys, (a, b) -> {
+		vm?.spend(1);
+		return bytes.get(b).compare(bytes.get(a));
+	});
+}
+
+function stringKeys(vm:VM, map:StringMap<Value>):Array<String> {
+	final keys = [
+		for (k in map.keys()) {
 			vm.spend(1);
 			k;
 		}
 	];
+	sortStrings(vm, keys);
+	return keys;
+}
+
+/** Eval enumerates integer hash buckets from high to low, starting at
+	sixteen buckets. Only VM-created maps have insertion history. */
+function integerKeys(vm:VM, map:haxe.Constraints.IMap<Int, Value>):Array<Int> {
+	final keys = [
+		for (k in map.keys()) {
+			vm.spend(1);
+			k;
+		}
+	];
+	final ordered = Std.downcast(map, MacroInterpIntMap);
+	var buckets = ordered?.buckets ?? 16;
+	while (keys.length > 2 * buckets) {
+		vm.spend(1);
+		buckets *= 2;
+	}
+	function bucket(k:Int)
+		return finish(mix(0, (k << 1) | 1)) & (buckets - 1);
+	haxe.ds.ArraySort.sort(keys, (a, b) -> {
+		vm.spend(1);
+		final diff = bucket(b) - bucket(a);
+		if (diff == 0 && ordered != null)
+			return ordered.rank(a) - ordered.rank(b);
+		return diff != 0 ? diff : a < b ? -1 : a > b ? 1 : 0;
+	});
+	return keys;
+}
+
+/** Eval uses the same enumeration order for serialization and instance signatures. */
+function fieldNames(vm:Null<VM>, m:StringMap<Value>):Array<String> {
+	final names = [
+		for (k in m.keys()) {
+			vm?.spend(1);
+			k;
+		}
+	];
 	final ranks = new StringMap<Int>();
-	for (k in names)
+	for (k in names) {
+		vm?.spend(k.length);
 		ranks.set(k, fieldRank(k));
-	names.sort((a, b) -> {
+	}
+	haxe.ds.ArraySort.sort(names, (a, b) -> {
+		vm?.spend(1);
 		final diff = ranks.get(a) - ranks.get(b);
 		return diff != 0 ? diff : a < b ? -1 : a > b ? 1 : 0;
 	});

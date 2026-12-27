@@ -25,6 +25,7 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			switch path {
 				case "haxe.ds.EnumValueMap": VClass("haxe.ds.BalancedTree");
 				case "haxe.macro.Error": VClass("haxe.Exception");
+				case "haxe.io.StringInput": VClass("haxe.io.BytesInput");
 				case "haxe.io.BytesInput": VClass("haxe.io.Input");
 				case "haxe.io.BytesOutput": VClass("haxe.io.Output");
 				default: VNull;
@@ -67,6 +68,8 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 
 function isBuiltin(path:String):Bool {
 	return switch path {
+		case "haxe.xml.XmlParserException" | "Date" | "DateTools" | "Xml" | "haxe._Int64.___Int64" | "haxe.io.StringInput" | "haxe.crypto.Adler32" |
+			"haxe.crypto.Crc32" | "haxe.crypto.Sha1": true;
 		case "haxe.io.Input" | "haxe.io.Output": true;
 		case "haxe.crypto.Base64" | "haxe.ds.GenericStack" | "haxe.ds.GenericCell" | "haxe.ds.BalancedTree" | "haxe.Serializer" | "haxe.Unserializer" |
 			"eval.Vector" | "haxe.ds.Vector" | "haxe.IMap" | "haxe.Constraints.IMap": true;

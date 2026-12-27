@@ -1,6 +1,6 @@
 package hxhxmacrointerp;
 
-import haxe.ds.IntMap;
+import haxe.Constraints.IMap;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -25,15 +25,16 @@ private class IsolatedRef {
 	to this snapshot. Each deferred host read starts a new snapshot without
 	nesting wrappers across repeated host calls. Metadata handles stay live
 	and copy their entries at the API boundary. */
-function snapshot(values:Array<Value>):Array<Value> {
+function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	// The mutable payloads, rather than their enum wrappers, are object keys.
+	final wide = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Value>();
 	final arrays = new ObjectMap<Array<Value>, Value>();
 	final references = new ObjectMap<haxe.macro.Type.Ref<Value>, Value>();
 	final enums = new ObjectMap<Array<Value>, Array<Value>>();
 	final objects = new ObjectMap<StringMap<Value>, Value>();
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
-	final ints = new ObjectMap<IntMap<Value>, Value>();
+	final ints = new ObjectMap<IMap<Int, Value>, Value>();
 	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
 	final lists = new ObjectMap<MacroInterpList, Value>();
 	final stacks = new ObjectMap<MacroInterpStack, Value>();
@@ -44,11 +45,16 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final readers = new ObjectMap<MacroInterpUnserializer, Value>();
 	final inputs = new ObjectMap<MacroInterpStreams.ByteSource, Value>();
 	final outputs = new ObjectMap<MacroInterpStreams.ByteSink, Value>();
+	final xml = new ObjectMap<Xml, Xml>();
+	final nodes = new ObjectMap<Xml, Value>();
+	final crcs = new ObjectMap<haxe.crypto.Crc32, Value>();
+	final adlers = new ObjectMap<haxe.crypto.Adler32, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
 	final regexes = new ObjectMap<EReg, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
 	final pending:Array<() -> Void> = [];
 	function copy(value:Value):Value {
+		vm?.spend(1);
 		if (value == null)
 			throw new MacroInterpUnsupportedError("Missing interpreter value in host snapshot");
 		function items(source:Array<Value>):Array<Value> {
@@ -68,6 +74,7 @@ function snapshot(values:Array<Value>):Array<Value> {
 			return target;
 		}
 		return switch value {
+			case VInt64(c): remember(wide, c, () -> VInt64({high: c.high, low: c.low}));
 			case VArray(a): remember(arrays, a, () -> VArray(items(a)));
 			case VVector(a): remember(vectors, a, () -> {
 					final target = new MacroInterpVector([]);
@@ -112,8 +119,9 @@ function snapshot(values:Array<Value>):Array<Value> {
 					}
 				final args = switch [owner, name, a] {
 					case ["haxe.macro.Type", "TLazy", [VNative(label, fn)]]:
-						if (StringTools.startsWith(label,
-							ISOLATED_LAZY_PREFIX)) [VNative(label, fn)] else [VNative(ISOLATED_LAZY_PREFIX + label, (vm, args) -> snapshotValue(fn(vm, args)))];
+						if (StringTools.startsWith(label, ISOLATED_LAZY_PREFIX)) [VNative(label, fn)] else [
+							VNative(ISOLATED_LAZY_PREFIX + label, (vm, args) -> snapshotValue(fn(vm, args), vm))
+						];
 					case ["haxe.macro.Type", "TLazy", [VBuiltin(label, fn)]]:
 						if (StringTools.startsWith(label,
 							ISOLATED_LAZY_PREFIX)) [VBuiltin(label, fn)] else [VBuiltin(ISOLATED_LAZY_PREFIX + label, args -> snapshotValue(fn(args)))];
@@ -131,7 +139,10 @@ function snapshot(values:Array<Value>):Array<Value> {
 					return VKeyMap(target);
 				});
 			case VIntMap(map): remember(ints, map, () -> {
-					final target = new IntMap<Value>();
+					if (vm != null)
+						for (_ in map.keys())
+							vm.spend(1);
+					final target = map.copy();
 					pending.push(() -> {
 						for (key => child in map)
 							target.set(key, copy(child));
@@ -146,12 +157,18 @@ function snapshot(values:Array<Value>):Array<Value> {
 					});
 					return VList(target);
 				});
+			case VXml(x): remember(nodes, x, () -> VXml(MacroInterpXml.copy(x, xml, vm)));
+			case VCrc32(c): remember(crcs, c, () -> VCrc32(MacroInterpChecksums.copyCrc(c)));
+			case VAdler32(a): remember(adlers, a, () -> VAdler32(MacroInterpChecksums.copyAdler(a)));
 			case VInput(input): remember(inputs, input, () -> switch copy(VBytes(input.bytes)) {
 					case VBytes(b): VInput(input.copy(b));
 					default: throw new MacroInterpUnsupportedError("Invalid input snapshot");
 				});
 			case VOutput(out): remember(outputs, out, () -> VOutput(out.copy()));
-			case VBytes(b): remember(bytes, b, () -> VBytes(b.sub(0, b.length)));
+			case VBytes(b): remember(bytes, b, () -> {
+					vm?.spend(b.length);
+					return VBytes(b.sub(0, b.length));
+				});
 			case VEReg(r): remember(regexes, r, () -> VEReg(MacroInterpRegex.fresh(r)));
 			case VStringBuf(buf): remember(buffers, buf, () -> {
 					final target = new StringBuf();
@@ -167,8 +184,8 @@ function snapshot(values:Array<Value>):Array<Value> {
 	return result;
 }
 
-function snapshotValue(value:Value):Value
-	return snapshot([value])[0];
+function snapshotValue(value:Value, ?vm:MacroTypedExprInterp):Value
+	return snapshot([value], vm)[0];
 
 private inline function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
 	final previous = seen.get(key);

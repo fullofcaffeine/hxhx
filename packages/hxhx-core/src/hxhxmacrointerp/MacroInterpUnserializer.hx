@@ -71,6 +71,19 @@ class MacroInterpUnserializer {
 		return v;
 	}
 
+	/** A short timestamp can be followed by negative integers at both
+		separator offsets. Only a four-digit year starts a calendar value. */
+	function calendarDate():Bool {
+		if (source.charAt(pos + 4) != "-" || source.charAt(pos + 7) != "-")
+			return false;
+		for (i in 0...4) {
+			final digit = source.charCodeAt(pos + i);
+			if (digit < "0".code || digit > "9".code)
+				return false;
+		}
+		return true;
+	}
+
 	public function read(vm:VM, depth:Int = 0):Value {
 		vm.spend(1);
 		if (depth > 80)
@@ -91,13 +104,19 @@ class MacroInterpUnserializer {
 			case "k": VFloat(Math.NaN);
 			case "m": VFloat(Math.NEGATIVE_INFINITY);
 			case "p": VFloat(Math.POSITIVE_INFINITY);
-			case "d":
+			case "v" if (calendarDate()):
+				final date = MacroInterpDate.parse(source.substr(pos, 19));
+				vm.spend(19);
+				pos += 19;
+				remember(date);
+			case "d" | "v":
 				final start = pos;
 				while (pos < source.length && "0123456789.eE+-".indexOf(source.charAt(pos)) >= 0) {
 					vm.spend(1);
 					pos++;
 				}
-				VFloat(MacroInterpStdlib.parseFloat(vm, source.substring(start, pos)));
+				final f = MacroInterpStdlib.parseFloat(vm, source.substring(start, pos));
+				tag == "v" ? remember(MacroInterpDate.fromTime(f)) : VFloat(f);
 			case "y":
 				final encoded = block(vm);
 				final s = try StringTools.urlDecode(encoded) catch (e:haxe.Exception) throw ThrowSignal(VString(e.message));
@@ -165,6 +184,18 @@ class MacroInterpUnserializer {
 				final fields = new StringMap<Value>();
 				final v = if (tag == "c") {
 					final path = text();
+					if (path == "haxe._Int64.___Int64") {
+						final slot = cache.length;
+						remember(VNull);
+						while (!take("g")) {
+							final key = text();
+							fields.set(key, child());
+						}
+						return switch [fields.get("high"), fields.get("low")] {
+							case [VInt(hi), VInt(lo)]: cache[slot] = VInt64({high: hi, low: lo});
+							default: throw ThrowSignal(VString("Invalid Int64"));
+						}
+					}
 					final cls = vm.program.find(path) ?? throw ThrowSignal(VString("Class not found " + path));
 					cls.empty(vm, fields);
 				} else tag == "o" ? VObject(fields) : VStringMap(fields);
@@ -177,7 +208,7 @@ class MacroInterpUnserializer {
 				}
 				v;
 			case "q":
-				final m = new haxe.ds.IntMap<Value>();
+				final m = new MacroInterpIntMap();
 				final result = remember(VIntMap(m));
 				while (take(":")) {
 					final k = integer(vm);

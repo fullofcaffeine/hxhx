@@ -26,13 +26,15 @@ function input(args:Array<Value>):Value {
 	Keep the original byte storage live until a host snapshot copies it. */
 class ByteSource {
 	public final bytes:Bytes;
+	public final stringInput:Bool;
 	public final length:Int;
 	public var position(default, null):Int;
 	public var bigEndian = false;
 
 	var remaining:Int;
 
-	public function new(bytes:Bytes, start:Int, length:Int) {
+	public function new(bytes:Bytes, start:Int, length:Int, stringInput = false) {
+		this.stringInput = stringInput;
 		this.bytes = bytes;
 		this.length = length;
 		position = start;
@@ -40,7 +42,7 @@ class ByteSource {
 	}
 
 	public function copy(storage:Bytes):ByteSource {
-		final result = new ByteSource(storage, position, length);
+		final result = new ByteSource(storage, position, length, stringInput);
 		result.remaining = remaining;
 		result.bigEndian = bigEndian;
 		return result;
@@ -67,12 +69,30 @@ class ByteSource {
 		return start;
 	}
 
+	/** readLine accepts a final unterminated line. readUntil instead
+		consumes the available prefix and raises Eof if the delimiter is absent. */
+	function delimited(vm:VM, end:Int, line:Bool):Value {
+		final start = position;
+		while (remaining > 0) {
+			final i = take(vm, 1);
+			if (bytes.get(i) == end) {
+				final stop = line && i > start && bytes.get(i - 1) == 13 ? i - 1 : i;
+				return VString(MacroInterpBinary.decode(bytes, start, stop - start, false));
+			}
+		}
+		if (!line || position == start)
+			throw ThrowSignal(VEof(new haxe.io.Eof()));
+		return VString(MacroInterpBinary.decode(bytes, start, position - start, false));
+	}
+
 	public function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		return switch [name, args] {
 			case ["get_position", []]: VInt(position);
 			case ["set_position", [VInt(p)]]: VInt(seek(p));
 			case ["get_length", []]: VInt(length);
 			case ["set_bigEndian", [VBool(b)]]: VBool(bigEndian = b);
+			case ["readLine", []]: delimited(vm, 10, true);
+			case ["readUntil", [VInt(end)]]: delimited(vm, end, false);
 			case ["readByte", []]: VInt(bytes.get(take(vm, 1)));
 			case ["readInt32", []]:
 				final reader = new haxe.io.BytesInput(bytes, take(vm, 4), 4);

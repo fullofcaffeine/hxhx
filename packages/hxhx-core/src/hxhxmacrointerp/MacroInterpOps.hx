@@ -20,6 +20,12 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VString(s): s;
 		case VBool(b): Std.string(b);
 		case VInt(i): Std.string(i);
+		case VInt64(c): haxe.Int64.toStr(haxe.Int64.make(c.high, c.low));
+		case VDate(t): MacroInterpDate.local(t).toString();
+		case VXmlError(e): MacroInterpXml.description(e);
+		case VXml(x): MacroInterpXml.print(vm, x, false);
+		case VCrc32(_): "haxe.crypto.Crc32";
+		case VAdler32(a): a.toString();
 		case VFloat(f): MacroInterpFloat.decimal(f, vm);
 		case VMacroError(error): error.message;
 		case VRef(ref): ref.toString();
@@ -48,8 +54,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
 		case VArray(a): "[" + a.map(nested).join(",") + "]";
 		case VObject(fields):
-			final names = [for (k in fields.keys()) k];
-			names.sort((a, b) -> a < b ? -1 : a == b ? 0 : 1);
+			final names = MacroInterpSerializer.fieldNames(vm, fields);
 			"{" + names.map(k -> k + ": " + nested(fields.get(k))).join(", ") + "}";
 		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + args.map(nested).join(",") + ")";
 		default: throw new Unsupported("Cannot format " + value.getName());
@@ -84,6 +89,8 @@ function equal(a:Value, b:Value):Bool {
 	return switch [a, b] {
 		case [VInt(_) | VFloat(_), VInt(_) | VFloat(_)]: number(a) == number(b);
 		case [VClass(x), VClass(y)] | [VEnumType(x), VEnumType(y)] | [VString(x), VString(y)]: x == y;
+		case [VInt64(x), VInt64(y)]: x == y;
+		case [VXml(x), VXml(y)]: x == y;
 		case [VBool(x), VBool(y)]: x == y;
 		case [VEnum(t, _, i, []), VEnum(u, _, j, [])]: t == u && i == j;
 		default: a == b;

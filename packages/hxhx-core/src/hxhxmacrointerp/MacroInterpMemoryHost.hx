@@ -9,6 +9,10 @@ import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 typedef MacroInterpMemoryContext = {
+	final ?configuration:MacroInterpCompilerContext.Configuration;
+	final ?callArguments:Array<Value>;
+	final ?localUsings:Array<String>;
+	final ?typedToExpr:Value->Value;
 	final ?pos:MacroInterpPosInfos;
 	final ?localModule:String;
 	final ?localMethod:String;
@@ -47,8 +51,17 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 	or future phase, but never reopen a completed phase. */
 @:allow(hxhxmacrointerp.MacroInterpHostAdapter)
 class MacroInterpMemoryHost implements MacroInterpHostApi {
+	var arguments:Null<Array<Value>>;
+	var imports:Null<Array<Value>>;
+	var usings:Array<String>;
+
+	public final reuseCalls:Array<{modulePath:String, macroCall:String}> = [];
+	public final allowedPackages:Array<String> = [];
+	public final nullSafetyRules:Array<{path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool}> = [];
+
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
+	final config:Value;
 	var build:Null<{fields:Array<Value>, localClass:Value}>;
 	final missingTypes:Array<String->Value> = [];
 	final stored:Array<Value> = [];
@@ -104,7 +117,23 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 
 	public function new(?context:MacroInterpMemoryContext) {
 		this.context = context ?? {};
+		// A standalone request has no command line or filesystem search path
+		// unless the embedding caller supplies one.
+		config = MacroInterpCompilerContext.configuration(this.context.configuration ?? {
+			version: 4307,
+			args: [],
+			debug: false,
+			verbose: false,
+			foptimize: true,
+			platform: Eval,
+			stdPath: [],
+			mainClass: null,
+			packageRules: []
+		});
 		parser = this.context.parser;
+		arguments = this.context.callArguments == null ? null : snapshot(this.context.callArguments);
+		imports = this.context.localImports;
+		usings = this.context.localUsings?.copy() ?? [];
 		classPath = this.context.classPath?.copy() ?? [];
 		output = this.context.output ?? "";
 		if (this.context.resources != null)
@@ -153,6 +182,93 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	public function fatalError(msg:String, pos:MacroInterpPosInfos):Void
 		error(msg, pos);
 
+	public function getCallArguments(?vm:MacroTypedExprInterp):Null<Array<Value>>
+		return arguments == null ? null : snapshot(arguments, vm);
+
+	public function withCallArguments(args:Null<Array<Value>>, invoke:() -> Value):Value {
+		final previous = arguments;
+		arguments = args == null ? null : snapshot(args);
+		return MacroInterpCompilerContext.scoped(invoke, () -> arguments = previous);
+	}
+
+	static function diagnostic(kind:MacroInterpDiagnosticKind, s:String, p:MacroInterpPosInfos):Value
+		return VEnum("haxe.macro.Message", kind == Info ? "Info" : "Warning", kind == Info ? 0 : 1, [VString(s), packPosition(p)]);
+
+	public function getMessages(?vm:MacroTypedExprInterp):Array<Value> {
+		vm?.spend(diagnostics.length);
+		return [for (d in diagnostics) if (d.kind != Error) diagnostic(d.kind, d.message, d.pos)];
+	}
+
+	/** Decide the whole filter before committing removals. A throwing
+		predicate leaves messages intact, including any emitted by the predicate. */
+	public function filterMessages(predicate:Value->Bool, ?vm:MacroTypedExprInterp):Void {
+		vm?.spend(diagnostics.length);
+		final batch = diagnostics.copy();
+		final keep = [
+			for (d in batch)
+				d.kind == Error || predicate(diagnostic(d.kind, d.message, d.pos))
+		];
+		vm?.spend(diagnostics.length);
+		var out = 0;
+		for (i => d in diagnostics)
+			if (i >= keep.length || keep[i])
+				diagnostics[out++] = d;
+		diagnostics.resize(out);
+	}
+
+	public function getLocalUsings():Array<String>
+		return usings.copy();
+
+	public function withImports(paths:Array<String>, usingPaths:Array<String>, invoke:() -> Value):Value {
+		final previous = imports;
+		final saved = usings;
+		final pos = decodePosition(packPosition(currentPos()));
+		final writer = new MacroInterpExprWriter();
+		final extra = [
+			for (path in paths) {
+				final names = path.split(".");
+				final wildcard = names[names.length - 1] == "*";
+				if (wildcard) names.pop();
+				writer.importExpr({path: [for (n in names) {name: n, pos: pos}], mode: wildcard ? IAll : INormal});
+			}
+		];
+		imports = (previous ?? []).concat(extra);
+		usings = saved.concat(usingPaths);
+		return MacroInterpCompilerContext.scoped(invoke, () -> {
+			imports = previous;
+			usings = saved;
+		});
+	}
+
+	public function getTypedExpr(expr:Value, ?vm:MacroTypedExprInterp):Value {
+		final saved = try storedExpr(expr) catch (e:Unsupported) throw MacroInterpControl.ThrowSignal(VString(e.message));
+		if (saved == null)
+			throw MacroInterpControl.ThrowSignal(VString("Invalid stored expression"));
+		return snapshotValue(saved, vm);
+	}
+
+	public function typedToExpr(typed:Value):Value
+		return snapshotValue(require(context.typedToExpr, "getTypedExpr")(snapshotValue(typed)));
+
+	public function getConfiguration(?vm:MacroTypedExprInterp):Value
+		return snapshotValue(config, vm);
+
+	public function registerModuleReuseCall(path:String, call:String):Void
+		reuseCalls.push({modulePath: path, macroCall: call});
+
+	public function allowPackage(path:String):Void {
+		switch MacroInterpTypedTools.member(config, "packageRules") {
+			case VStringMap(rules):
+				rules.remove(path);
+			default:
+				throw new Unsupported("Missing package rules");
+		}
+		allowedPackages.push(path);
+	}
+
+	public function nullSafety(path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool):Void
+		nullSafetyRules.push({path: path, mode: mode, recursive: recursive});
+
 	public function getLocalModule():String
 		return require(context.localModule, "getLocalModule");
 
@@ -167,18 +283,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
 		final saved = build;
 		build = {fields: fields, localClass: localClass};
-		final result = try invoke() catch (signal:MacroInterpControl) {
-			build = saved;
-			throw signal;
-		} catch (message:String) {
-			build = saved;
-			throw message;
-		} catch (error:haxe.Exception) {
-			build = saved;
-			throw error;
-		}
-		build = saved;
-		return result;
+		return MacroInterpCompilerContext.scoped(invoke, () -> build = saved);
 	}
 
 	public function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue {
@@ -204,8 +309,18 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		resources.set(name, data.sub(0, data.length));
 	}
 
-	public function getResources():StringMap<Bytes>
-		return [for (key => b in resources) key => b.sub(0, b.length)];
+	public function getResource(name:String, ?vm:MacroTypedExprInterp):Null<Bytes>
+		return MacroInterpBinary.copyResource(resources.get(name), vm);
+
+	public function getResources(?vm:MacroTypedExprInterp):StringMap<Bytes>
+		return [
+			for (key => b in resources)
+				key => {
+					vm?.spend(1);
+					vm?.spend(b.length);
+					b.sub(0, b.length);
+				}
+		];
 
 	public function getType(name:String):Value {
 		final t = context.types?.get(name) ?? throw MacroInterpControl.ThrowSignal(VString("Type not found '" + name + "'"));
@@ -232,7 +347,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		return snapshotValue(require(context.expectedType, "getExpectedType"));
 
 	public function getLocalImports():Array<Value>
-		return snapshot(require(context.localImports, "getLocalImports"));
+		return snapshot(require(imports, "getLocalImports"));
 
 	public function getLocalVars():StringMap<Value> {
 		final vars = require(context.localVars, "getLocalVars");
@@ -250,12 +365,12 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 
 	/** Handles use ordinary macro syntax and an index local to this request.
 		Typing a handle never re-evaluates or retypes the original expression. */
-	public function storeTypedExpr(typed:Value):Value {
+	public function storeTypedExpr(typed:Value, ?vm:MacroTypedExprInterp):Value {
 		MacroInterpTypedTools.definition(typed);
 		final pos = decodePosition(MacroInterpTypedTools.member(typed, "pos"));
 		final index:Expr = {expr: EConst(CInt(Std.string(stored.length))), pos: pos};
 		final metadata:MetadataEntry = {name: ":storedTypedExpr", params: [], pos: haxe.macro.PositionTools.make({file: "?", min: -1, max: -1})};
-		stored.push(snapshotValue(typed));
+		stored.push(snapshotValue(typed, vm));
 		return encodeExpr({expr: EMeta(metadata, index), pos: pos});
 	}
 

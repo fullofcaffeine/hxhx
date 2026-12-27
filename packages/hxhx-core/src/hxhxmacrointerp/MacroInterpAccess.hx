@@ -42,6 +42,14 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VList(list), "h"): list.head;
 		case Field(VList(list), "length"): VInt(list.length);
 		case Field(VList(list), name): VNative(name, (runtime, args) -> MacroInterpCollections.listMethod(runtime, list, name, args));
+		case Field(VXmlError(e), name): MacroInterpXml.errorField(e, name);
+		case Field(VXml(x), name): MacroInterpXml.field(vm, x, name);
+		case Field(VDate(t), name): VNative(name, (runtime, args) -> MacroInterpDate.method(t, name, args));
+		case Field(VInt64(c), "high"): VInt(c.high);
+		case Field(VInt64(c), "low"): VInt(c.low);
+		case Field(v = VInt64(_), name): VNative(name, (runtime, args) -> MacroInterpInt64.invoke(runtime, name, [v].concat(args)));
+		case Field(VCrc32(c), "crc"): VInt(@:privateAccess c.crc);
+		case Field(v = VCrc32(_) | VAdler32(_), name): VNative(name, (runtime, args) -> MacroInterpChecksums.method(runtime, v, name, args));
 		case Field(VInput(input), "position" | "pos"): VInt(input.position);
 		case Field(VInput(input), "length" | "totlen"): VInt(input.length);
 		case Field(VInput(input), "bigEndian"): VBool(input.bigEndian);

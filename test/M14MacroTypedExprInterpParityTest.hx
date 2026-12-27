@@ -53,6 +53,7 @@ class M14MacroTypedExprInterpParityTest {
 			{pattern: "[[:alpha:](]+", yes: "Ab", no: "1"},
 			{pattern: "^[[:alpha:]][[:digit:]][[:xdigit:]]$", yes: "G3f", no: "G3z"},
 			{pattern: "[[:digit:](]+", yes: "3", no: "a"},
+			{pattern: "^[[:space:]][[:punct:]][[:word:]]$", yes: "\t!_", no: "a!_"},
 			{pattern: "\\Qa(b\\E", yes: "a(b", no: "ab"},
 			{pattern: "\\Q[.($*\\E", yes: "[.($*", no: "ab"}
 		]) {
@@ -108,6 +109,8 @@ class M14MacroTypedExprInterpParityTest {
 				caught(vm, env, call, VString("Invalid string"), "invalid UTF-8 " + s);
 			check(vm.eval(Tree.method(input, "getString", [Tree.num(0), Tree.num(s.length >> 1)])).match(VString(_)), "lenient slice " + s);
 		}
+		check(vm.eval(Tree.method(hex("61ff0062"), "getString", [Tree.num(0), Tree.num(4)])).match(VString("a\ufffd\x00b")),
+			"lenient slice replacement and embedded zero");
 		final valid = hex("007fc280dfbfe0a080ed9fbfee8080efbfbff0908080f48fbfbf");
 		for (call in [Tree.method(valid, "toString", []), Tree.builtin("Std", "string", [valid])])
 			check(vm.eval(call).match(VString("\x00\x7f\u0080\u07ff\u0800\ud7ff\ue000\uffff\u{10000}\u{10ffff}")), "valid UTF-8 boundaries");

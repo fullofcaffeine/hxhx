@@ -20,7 +20,7 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
 		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
-		case VVector(_) | VStack(_) | VTree(_) | VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
+		case VXml(_) | VVector(_) | VStack(_) | VTree(_) | VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
 	final it = factory == null ? source : vm.call(factory, []);
@@ -245,8 +245,8 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 				default: throw new Unsupported('Unsupported StringBuf.$name');
 			}
 			VNull;
-		case VStringMap(m): mapCall(vm, m, name, a, v -> render(v), VString, () -> VStringMap(m.copy()));
-		case VIntMap(m): mapCall(vm, m, name, a, integer, VInt, () -> VIntMap(m.copy()));
+		case VStringMap(m): mapCall(vm, m, name, a, v -> render(v), VString, () -> MacroInterpSerializer.stringKeys(vm, m), () -> VStringMap(m.copy()));
+		case VIntMap(m): mapCall(vm, m, name, a, integer, VInt, () -> MacroInterpSerializer.integerKeys(vm, m), () -> VIntMap(m.copy()));
 		case VKeyMap(m): m.call(vm, name, a);
 		default: throw new Unsupported('Unsupported container $name');
 	}
@@ -254,7 +254,8 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 
 /** Sort a snapshot of the keys for reproducible iteration and printing.
 	Host map traversal order is unspecified and differs across targets. */
-private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, copy:() -> Value):Value {
+private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, orderedKeys:() -> Array<K>,
+		copy:() -> Value):Value {
 	return switch name {
 		case "set":
 			m.set(key(a[0]), a[1] ?? VNull);
@@ -263,22 +264,15 @@ private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:Strin
 		case "exists": VBool(m.exists(key(a[0])));
 		case "remove": VBool(m.remove(key(a[0])));
 		case "keys" | "iterator" | "keyValueIterator" | "copy" | "clear" | "toString":
-			final keys = [
-				for (k in m.keys()) {
+			if (name == "copy" || name == "clear") {
+				for (_ in m.keys())
 					vm.spend(1);
-					k;
-				}
-			];
-			if (name == "copy")
-				return copy();
-			if (name == "clear") {
+				if (name == "copy")
+					return copy();
 				m.clear();
 				return VNull;
 			}
-			haxe.ds.ArraySort.sort(keys, (x, y) -> {
-				vm.spend(1);
-				return compareKeys(wrap(x), wrap(y));
-			});
+			final keys = orderedKeys();
 			if (name == "keys")
 				return cursor(keys.iterator(), wrap);
 			if (name == "keyValueIterator")
@@ -288,8 +282,4 @@ private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:Strin
 			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(m.get(k), vm)].join(",") + "]");
 		default: throw new Unsupported('Unsupported map method $name');
 	}
-}
-
-private function compareKeys(x:Value, y:Value):Int {
-	return equal(x, y) ? 0 : boolean(binary(OpLt, x, y)) ? -1 : 1;
 }

@@ -271,7 +271,7 @@ private class InterpCases {
 
 	public static function unsupported():Void {
 		try {
-			new haxe.io.StringInput("unsupported");
+			new haxe.io.Path("unsupported");
 		} catch (_) {}
 	}
 }
@@ -439,7 +439,7 @@ class M14MacroTypedExprInterpTest {
 			final s = "xxzyx";
 			a.join(",") + String.fromCharCode(s.charCodeAt(2)) + s.lastIndexOf("x", 2);
 		}, VString("1,2,3z1"));
-		rejectCatch("Date", macro try throw "x" catch (e:Date) "date" catch (s:String) s);
+		rejectCatch("haxe.io.Path", macro try throw "x" catch (e:haxe.io.Path) "path" catch (s:String) s);
 		if (misrouted.length > 0)
 			throw "misrouted unsupported catches " + misrouted.join(", ");
 		checks.push(macro trace($v{cases.length} + " differential cases passed"));
@@ -635,6 +635,7 @@ class M14MacroTypedExprInterpTest {
 		M14MacroTypedExprInterpReifyTest.run();
 		M14MacroTypedExprInterpSessionTest.run();
 		M14MacroTypedExprInterpCorpusTest.run();
+		M14MacroTypedExprInterpCompilerCorpusTest.run();
 		M14MacroTypedExprInterpApisTest.run();
 		M14MacroTypedExprInterpBoundaryTest.run();
 		differential();

@@ -58,11 +58,13 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 	final arrays = new ObjectMap<Array<Value>, Int>();
 	final objects = new ObjectMap<StringMap<Value>, Int>();
 	final lists = new ObjectMap<MacroInterpList, Int>();
-	final ints = new ObjectMap<haxe.ds.IntMap<Value>, Int>();
+	final ints = new ObjectMap<haxe.Constraints.IMap<Int, Value>, Int>();
 	final keyMaps = new ObjectMap<MacroInterpKeyMap, Int>();
 	final refs = new ObjectMap<haxe.macro.Type.Ref<Value>, Int>();
 	final singletons = new StringMap<Int>();
 	final enums = new ObjectMap<Array<Value>, Array<{instance:Value, id:Int}>>();
+	final scalars:Array<{value:Value, id:Int}> = [];
+	final wideSeen = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Int>();
 	final bytesSeen = new ObjectMap<Bytes, Int>();
 	var referenceCount = 0;
 	var next = 0;
@@ -122,6 +124,17 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			finish = () -> entry.id = assigned;
 			return false;
 		}
+		function scalarReference():Bool {
+			for (entry in scalars) {
+				vm.spend(1);
+				if (entry.value == value) {
+					backReference(entry.id);
+					return true;
+				}
+			}
+			scalars.push({value: value, id: referenceCount++});
+			return false;
+		}
 		function child(v:Value)
 			write(v, depth + 1);
 		function entries(fields:StringMap<Value>) {
@@ -152,6 +165,20 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				output.add(Math.isNaN(f) ? "k" : !Math.isFinite(f) ? (f < 0 ? "m" : "p") : "d" + MacroInterpFloat.decimal(f, vm));
 			case VString(s):
 				text(s);
+			case VDate(t):
+				if (scalarReference())
+					return;
+				output.add("v" + MacroInterpDate.local(t).toString());
+			case VInt64(c):
+				if (reference(wideSeen, c))
+					return;
+				output.add("c");
+				text("haxe._Int64.___Int64");
+				text("high");
+				child(VInt(c.high));
+				text("low");
+				child(VInt(c.low));
+				output.add("g");
 			case VBytes(b):
 				if (reference(bytesSeen, b))
 					return;
