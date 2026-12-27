@@ -59,6 +59,15 @@ class MacroInterpSession {
 	public function runExprMacro(classPath:String, methodName:String, exprArgs:Array<Value>):Expr
 		return new MacroInterpExprReader(vm).expr(vm.enterStatic(classPath, methodName, exprArgs));
 
+	/** A null result allows the compiler to continue normal missing-type handling. */
+	public function runTypeNotFound(name:String):Null<TypeDefinition> {
+		// A host can also supply a definition without entering an interpreted callback.
+		if (vm.callDepth == 0)
+			vm.remaining = vm.maxSteps;
+		final result = host.fireTypeNotFound(name);
+		return result == VNull ? null : new MacroInterpExprReader(vm).typeDefinition(result);
+	}
+
 	public function runAfterInitMacros():Void
 		host.fireAfterInitMacros();
 

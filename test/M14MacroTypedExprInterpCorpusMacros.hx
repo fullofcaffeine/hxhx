@@ -18,6 +18,7 @@ class M14MacroTypedExprInterpCorpusMacros {
 	#if (macro || eval)
 	#if macro
 	public static function init() {
+		M14MacroTypedExprInterpApisTest.configure();
 		configure(Compiler);
 		M14MacroTypedExprInterpCorpusTest.observeCompiler();
 	}

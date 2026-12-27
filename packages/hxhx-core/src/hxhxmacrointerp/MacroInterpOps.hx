@@ -33,6 +33,9 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VEnumType(name): 'Enum<$name>';
 		case VInstance(cls, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
 		case VStringBuf(buf): buf.toString();
+		case VEof(_): "Eof";
+		case VInput(_) | VOutput(_): MacroInterpTypes.typeLabel(MacroInterpTypes.classOf(value));
+		case VList(list): "{" + [for (v in list) nested(v)].join(", ") + "}";
 		case VBytes(b): MacroInterpBinary.wholeString(b, vm);
 		case VEReg(r): MacroInterpRegex.describe(r);
 		case VStringMap(_) | VIntMap(_) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));

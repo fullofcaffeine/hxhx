@@ -13,7 +13,10 @@ function invoke(vm:VM, key:String, args:Array<Value>):Value {
 		case ["haxe.io.Bytes.alloc", [VInt(n)]] if (n >= 0):
 			vm.spend(n);
 			VBytes(Bytes.alloc(n));
-		case ["haxe.io.Bytes.ofString", [VString(s)] | [VString(s), VNull]]:
+		case [
+			"haxe.io.Bytes.ofString",
+			[VString(s)] | [VString(s), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [])]
+		]:
 			vm.spend(s.length);
 			VBytes(Bytes.ofString(s));
 		case ["haxe.io.Bytes.ofHex", [VString(s)]]:
@@ -21,6 +24,12 @@ function invoke(vm:VM, key:String, args:Array<Value>):Value {
 			try VBytes(Bytes.ofHex(s)) catch (message:String) {
 				throw MacroInterpControl.ThrowSignal(VString(message));
 			}
+		case ["haxe.crypto.Md5.encode", [VString(s)]]:
+			vm.spend(s.length);
+			VString(haxe.crypto.Md5.make(Bytes.ofString(s)).toHex());
+		case ["haxe.crypto.Md5.make", [VBytes(b)]]:
+			vm.spend(b.length);
+			VBytes(haxe.crypto.Md5.make(b));
 		case ["haxe.crypto.Sha256.encode", [VString(s)]]:
 			vm.spend(s.length);
 			VString(Sha256.make(Bytes.ofString(s)).toHex());
@@ -41,7 +50,7 @@ function writeByte(b:Bytes, i:Int, v:Int):Void {
 
 /** Validate before spending or calling a target API. The difference form
 	also rejects a range whose end would overflow a signed integer. */
-private function range(b:Bytes, pos:Int, len:Int) {
+function range(b:Bytes, pos:Int, len:Int) {
 	if (pos < 0 || len < 0 || pos > b.length - len)
 		throw MacroInterpControl.ThrowSignal(MacroInterpTypeCodec.tag(haxe.io.Error.OutsideBounds, []));
 }
@@ -70,7 +79,7 @@ private function utf8Width(b:Bytes, pos:Int, end:Int):Int {
 /** Whole buffers require valid UTF-8. Eval can preserve malformed bytes
 	in a slice. JS strings cannot, so replace invalid bytes and split around
 	NUL, where the JS host decoder would otherwise stop. */
-private function decode(b:Bytes, pos:Int, len:Int, strict:Bool):String {
+function decode(b:Bytes, pos:Int, len:Int, strict:Bool):String {
 	#if !js
 	if (!strict)
 		return b.getString(pos, len);
@@ -131,7 +140,10 @@ function method(vm:VM, b:Bytes, name:String, args:Array<Value>):Value {
 			vm.spend(Std.int(Math.min(b.length, other.length)));
 			final order = b.compare(other);
 			VInt(order > 0 ? 1 : order < 0 ? -1 : 0);
-		case ["getString", [VInt(pos), VInt(len)] | [VInt(pos), VInt(len), VNull]]:
+		case [
+			"getString",
+			[VInt(pos), VInt(len)] | [VInt(pos), VInt(len), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [])]
+		]:
 			range(b, pos, len);
 			vm.spend(len);
 			VString(decode(b, pos, len, false));

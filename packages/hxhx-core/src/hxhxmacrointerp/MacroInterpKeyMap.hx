@@ -51,6 +51,7 @@ function storage(key:Type):String {
 class MacroInterpKeyMap {
 	public final kind:KeyKind;
 
+	@:allow(hxhxmacrointerp.MacroInterpSignature)
 	final entries:Array<{key:Value, value:Value}> = [];
 
 	public function new(kind:KeyKind)

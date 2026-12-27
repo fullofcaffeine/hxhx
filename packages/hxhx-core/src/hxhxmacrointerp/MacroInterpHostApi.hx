@@ -30,6 +30,9 @@ interface MacroInterpHostApi {
 
 	function resolveType(ct:MacroInterpValue, pos:MacroInterpPosInfos):MacroInterpValue;
 	function typeExpr(expr:MacroInterpValue):MacroInterpValue;
+	function storeExpr(expr:MacroInterpValue):MacroInterpValue;
+	function storeTypedExpr(typed:MacroInterpValue):MacroInterpValue;
+	function makeMonomorph():MacroInterpValue;
 	function typeof(expr:MacroInterpValue):MacroInterpValue;
 	function follow(t:MacroInterpValue, once:Bool):MacroInterpValue;
 	function followWithAbstracts(t:MacroInterpValue, once:Bool):MacroInterpValue;
@@ -53,10 +56,26 @@ interface MacroInterpHostApi {
 	/** A nonfatal MacroInterpMacroError here is a catchable syntax error. */
 	function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue;
 
+	function parseInlineString(expr:String, pos:MacroInterpPosInfos):MacroInterpValue;
+	function getClassPath():Array<String>;
+	function resolvePath(file:String):String;
+	function addResource(name:String, data:haxe.io.Bytes):Void;
+	function getResources():StringMap<haxe.io.Bytes>;
+
+	function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void;
+	function exclude(pack:String, recursive:Bool):Void;
+	function include(pack:String, recursive:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void;
+	function addMetadata(meta:String, className:String, field:Null<String>, isStatic:Bool):Void;
+	function addClassPath(path:String):Void;
+	function getOutput():String;
+	function setOutput(file:String):Void;
+
 	function registerModuleDependency(modulePath:String, externFile:String):Void;
 
 	function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void;
 
+	function onTypeNotFound(cb:String->MacroInterpValue):Void;
+	function fireTypeNotFound(name:String):MacroInterpValue;
 	function onAfterInitMacros(cb:() -> Void):Void;
 	function onAfterTyping(cb:Array<MacroInterpValue>->Void):Void;
 

@@ -1,5 +1,13 @@
 import haxe.macro.Expr;
 import haxe.macro.Printer;
+import haxe.io.Bytes;
+import haxe.io.BytesInput;
+import haxe.io.BytesBuffer;
+import haxe.io.BytesOutput;
+import haxe.io.Encoding;
+import haxe.io.Eof;
+import haxe.io.Input;
+import haxe.io.Output;
 
 var sequence = 0;
 
@@ -94,6 +102,9 @@ class M14MacroTypedExprInterpCorpusModel {
 		final omitted = try Type.enumConstructor(Type.createEnum(CorpusToken, "Word")) catch (s:String) s;
 		final extra = try Type.enumConstructor(Type.createEnum(CorpusToken, "End", [1])) catch (e:haxe.Exception) e.message;
 		return [
+			writerSnapshots(),
+			streamTypes(),
+			streamErrors(),
 			Type.enumConstructor(Type.typeof(1.0)),
 			Std.string(Type.enumParameters(value).length),
 			missing,
@@ -206,7 +217,176 @@ class M14MacroTypedExprInterpCorpusModel {
 		].join(",");
 	}
 
+	/** The macro evaluator keeps writers usable after a read. The JS library
+		can share storage, so compare both interpreters with the eval result. */
+	static function writerSnapshots() {
+		final b = new BytesBuffer();
+		final o = new BytesOutput();
+		b.addByte(10);
+		o.writeByte(10);
+		o.bigEndian = true;
+		b.getBytes().set(0, 99);
+		o.getBytes().set(0, 99);
+		final first = [b.length, o.length, b.getBytes().get(0), o.getBytes().get(0)].join(",");
+		b.addByte(11);
+		o.writeInt32(0x01020304);
+		b.addString("é", UTF8);
+		o.writeString("é", UTF8);
+		final bytes = Bytes.ofString("é", UTF8);
+		return [
+			first,
+			b.getBytes().toHex(),
+			o.getBytes().toHex(),
+			bytes.getString(0, 2, UTF8),
+			new BytesInput(bytes).readString(2, UTF8)
+		].join("/");
+	}
+
+	static function inspect<T>(value:T, expected:Class<T>) {
+		final cls = Type.getClass(value);
+		final name = Type.getClassName(cls);
+		final kind = switch Type.typeof(value) {
+			case TClass(c): Type.getClassName(c);
+			default: "missing class";
+		}
+		return [
+			name,
+			kind,
+			Std.string(cls == expected),
+			Std.string(Std.isOfType(value, expected)),
+			Std.string(Type.resolveClass(name) == expected),
+			Type.getClassName(Type.getSuperClass(cls)),
+			Std.string(value)
+		].join("/");
+	}
+
+	static function streamTypes() {
+		final list = new haxe.ds.List<Int>();
+		list.add(1);
+		list.add(2);
+		final input = new BytesInput(Bytes.alloc(0));
+		final out = new BytesOutput();
+		final buffer = new BytesBuffer();
+		return [
+			list.join(null),
+			inspect(list, haxe.ds.List),
+			inspect(input, BytesInput),
+			inspect(out, BytesOutput),
+			inspect(buffer, BytesBuffer),
+			inspect(new Eof(), Eof),
+			Std.string(Std.isOfType(input, Input)),
+			Std.string(Std.isOfType(out, Output)),
+			Std.string(Std.isOfType(buffer, Output)),
+			Std.string(Type.resolveClass("haxe.io.Input") == Input),
+			Std.string(Type.resolveClass("haxe.io.Output") == Output),
+			Std.string(Type.getSuperClass(Input) == null),
+			Std.string(Type.getSuperClass(Output) == null)
+		].join("|");
+	}
+
+	/** A rejected catch must leave the original enum or Eof for later handlers. */
+	static function streamErrors() {
+		final bytes = Bytes.alloc(0);
+		final error = try {
+			bytes.sub(0, 1);
+			"missing";
+		} catch (_:BytesBuffer) {
+			"buffer";
+		} catch (_:BytesInput) {
+			"input";
+		} catch (_:BytesOutput) {
+			"output";
+		} catch (_:Input) {
+			"base input";
+		} catch (_:Output) {
+			"base output";
+		} catch (_:Bytes) {
+			"bytes";
+		} catch (_:Eof) {
+			"eof";
+		} catch (_:EReg) {
+			"regex";
+		} catch (_:StringBuf) {
+			"string buffer";
+		} catch (_:Printer) {
+			"printer";
+		} catch (e:haxe.io.Error) {
+			Std.string(e);
+		}
+		final eof = try Std.string(new BytesInput(bytes).readByte()) catch (_:BytesInput) "input" catch (e:Eof) Std.string(e);
+		return error + "/" + eof;
+	}
+
+	/** Use ordinary Haxe calls so the compiler supplies the property accesses,
+		closures, iterator and typed catch used by actual macro code. */
+	public static function lists() {
+		final l = new haxe.ds.List<Int>();
+		final empty = l.isEmpty() + "/" + l.pop() + "/" + l.first() + "/" + l.last();
+		l.add(2);
+		l.push(1);
+		l.add(3);
+		l.add(2);
+		final before = l.toString() + "/" + l.length + "/" + l.first() + "/" + l.last();
+		final removed = l.remove(2) + "/" + l.remove(7);
+		final out = l.map(x -> x * 2).filter(x -> x > 2);
+		final it = out.iterator();
+		var order = "";
+		while (it.hasNext())
+			order += it.next();
+		final after = l.pop() + "/" + l.join(",") + "/" + Std.string(out);
+		l.clear();
+		return [empty, before, removed, order, after, l.toString(), Std.string(l.isEmpty())].join("|");
+	}
+
+	public static function buffers() {
+		final b = new haxe.io.BytesBuffer();
+		final part = haxe.io.Bytes.ofString("abc");
+		b.addByte(255);
+		b.add(part);
+		b.addBytes(part, 1, 2);
+		b.addString("é");
+		b.addInt32(0x12345678);
+		b.addFloat(-1.25);
+		b.addDouble(3.5);
+		final len = b.length;
+		return len + "/" + b.getBytes().toHex();
+	}
+
+	public static function streams() {
+		final o = new haxe.io.BytesOutput();
+		o.writeByte(255);
+		o.writeInt32(-7);
+		o.bigEndian = true;
+		o.writeInt32(0x12345678);
+		o.writeString("é");
+		final count = o.writeBytes(haxe.io.Bytes.ofString("pqrstu"), 1, 4);
+		final len = o.length;
+		final b = o.getBytes();
+		final i = new haxe.io.BytesInput(b);
+		final header = i.length + "/" + i.position + "/" + i.readByte() + "/" + i.readInt32();
+		i.bigEndian = true;
+		final word = i.readInt32();
+		final text = i.readString(2);
+		final dest = haxe.io.Bytes.alloc(4);
+		final n = i.readBytes(dest, 1, 2);
+		final tail = i.readAll().toHex();
+		final end = try Std.string(i.readByte()) catch (e:haxe.io.Eof) Std.string(e);
+		i.position = 1;
+		return count + "/" + len + "/" + b.toHex() + "/" + header + "/" + word + "/" + text + "/" + n + "/" + dest.toHex() + "/" + tail + "/" + end + "/"
+			+ i.position + "/" + i.readByte();
+	}
+
+	public static function digest() {
+		final s = "é🎈";
+		return haxe.crypto.Md5.encode(s) + "/" + haxe.crypto.Md5.make(haxe.io.Bytes.ofString(s)).toHex();
+	}
+
 	/** Reflection through a parent must also work when its bodies are filtered out. */
+	public static function emptyFields() {
+		final empty = Type.createEmptyInstance(CorpusRow);
+		return empty.first == null && empty.id == null;
+	}
+
 	public static function hierarchy() {
 		return [
 			Type.getSuperClass(CorpusRow) == CorpusBase,

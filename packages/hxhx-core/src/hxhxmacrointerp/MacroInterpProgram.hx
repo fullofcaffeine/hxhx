@@ -97,6 +97,11 @@ class MacroInterpProgram {
 					default: throw new Unsupported("Expected EReg pattern and options");
 				}
 			case "haxe.macro.Printer": MacroInterpPrinter.create(args);
+			case "haxe.ds.List" if (args.length == 0): VList(new MacroInterpList());
+			case "haxe.ds._List.ListIterator" if (args.length == 1): MacroInterpList.cursor(args[0]);
+			case "haxe.io.BytesBuffer" | "haxe.io.BytesOutput" if (args.length == 0): VOutput(new MacroInterpStreams.ByteSink(name == "haxe.io.BytesBuffer"));
+			case "haxe.io.BytesInput": MacroInterpStreams.input(args);
+			case "haxe.io.Eof" if (args.length == 0): VEof(new haxe.io.Eof());
 			case "StringBuf": VStringBuf(new StringBuf());
 			case "haxe.ds.StringMap": VStringMap(new StringMap());
 			case "haxe.ds.IntMap": VIntMap(new haxe.ds.IntMap());
