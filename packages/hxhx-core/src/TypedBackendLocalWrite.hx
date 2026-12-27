@@ -39,7 +39,7 @@ class TypedBackendLocalWrite {
 	/** Recognize the exact destination/operand pair after source-shaped projection. */
 	public static function matchesExpression(node:HxExpr, name:String, operand:HxExpr):Bool {
 		return switch node {
-			case EBinop(op, EIdent(target), value): target == name && value == operand && ["=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", ">>>="].indexOf(op) >= 0;
+			case EBinop(op, EIdent(target), value): target == name && value == operand && ["=", "+=", "-=", "*=", "/=", "%=", "&=", "|=", "^=", "<<=", ">>=", ">>>=", "??="].indexOf(op) >= 0;
 			case EVariableDeclaration(target, _, value, _, _, _): target == name && value == operand;
 			case _: false;
 		};

@@ -849,6 +849,8 @@ class TypedControlLowering {
 			requireThisDestination();
 		final destination = TypedCompoundDestination.retain(address.value, capture);
 		final previous = capture(destination);
+		if (expression.getTexts()[0] == "??=")
+			return lowerNullCoalesceBranch(steps, previous, right, destination, expression.getType(), expression.getPosition(), children[1].getPosition());
 		for (step in right.steps)
 			steps.push(step);
 		if (!right.completes)
@@ -858,6 +860,42 @@ class TypedControlLowering {
 		// Reuse the typed operation on saved storage; write back only on completion.
 		final updated = expression.withExpressions([previous, right.value]);
 		return {steps: steps, value: TypedExpr.assign(destination, updated, expression.getType(), expression.getPosition()), completes: true};
+	}
+
+	/**
+		Lower short-circuiting `??` and `??=` with control-valued operands in one pass
+		without re-lowering the RHS expression.
+	**/
+	function lowerNullCoalesceBranch(steps:Array<TypedExpr>, previous:TypedExpr, right:ControlValue, destination:Null<TypedExpr>, resultType:TyType,
+			position:Null<HxPos>, rightPosition:Null<HxPos>):ControlValue {
+		didLower = true;
+		final notNull = TypedExpr.binary("!=", previous, TypedExpr.nullValue(TyType.fromHintText("Null"), position), TyType.fromHintText("Bool"), position);
+		final whenTrueSteps = new Array<TypedExpr>();
+		final whenFalseSteps = right.steps.copy();
+		var result:Null<TypedExpr> = null;
+		if (!resultType.isVoid()) {
+			final binding = temporary(resultType);
+			steps.push(declaration(binding, null, position));
+			result = TypedExpr.localRead(binding.getSourceName(), binding.getType(), position, binding);
+			whenTrueSteps.push(TypedExpr.assign(result, previous, binding.getType(), position));
+		}
+		if (right.completes) {
+			if (right.value == null)
+				throw "null-coalescing requires a completing fallback value";
+			if (result != null) {
+				whenFalseSteps.push(TypedExpr.assign(result, right.value, result.getType(), position));
+				if (destination != null)
+					whenFalseSteps.push(TypedExpr.assign(destination, result, destination.getType(), position));
+			} else if (destination != null) {
+				whenFalseSteps.push(TypedExpr.assign(destination, right.value, destination.getType(), position));
+			} else {
+				whenFalseSteps.push(right.value);
+			}
+		}
+		final trueRegion = TypedExpr.controlRegion(whenTrueSteps, TyType.fromHintText("Void"), position);
+		final falseRegion = TypedExpr.controlRegion(whenFalseSteps, right.completes ? TyType.fromHintText("Void") : TyType.noNormalCompletion(), rightPosition);
+		steps.push(TypedExpr.controlBranch(notNull, trueRegion, falseRegion, TyType.fromHintText("Void"), position));
+		return {steps: steps, value: result, completes: true};
 	}
 
 	/**
@@ -943,6 +981,26 @@ class TypedControlLowering {
 				if (operand.value == null)
 					throw "logical negation requires a completing operand value";
 				return {steps: operand.steps, value: expression.withExpressions([operand.value]), completes: true};
+			case Binary if (expression.getTexts()[0] == "??"):
+				final left = value(children[0], target);
+				if (!left.completes)
+					return left;
+				if (left.value == null)
+					throw "null-coalescing requires a completing left operand";
+				final right = value(children[1], target);
+				if (left.steps.length == 0 && right.steps.length == 0 && right.completes && right.value != null)
+					return plain(expression.withExpressions([left.value, right.value]));
+				final steps = left.steps.copy();
+				final previous = if (left.value.getTag() == NullValue) {
+					left.value;
+				} else {
+					if (left.value.getType().isVoid() || left.value.getType().hasUnknownComponent())
+						throw "control-valued null-coalescing requires a complete left operand type";
+					final binding = temporary(left.value.getType());
+					steps.push(declaration(binding, left.value, left.value.getPosition()));
+					TypedExpr.localRead(binding.getSourceName(), binding.getType(), left.value.getPosition(), binding);
+				};
+				return lowerNullCoalesceBranch(steps, previous, right, null, expression.getType(), expression.getPosition(), children[1].getPosition());
 			case Binary if (expression.getTexts()[0] == "&&" || expression.getTexts()[0] == "||"):
 				final and = expression.getTexts()[0] == "&&";
 				final constant = TypedExpr.boolLiteral(!and, TyType.fromHintText("Bool"), expression.getPosition());
@@ -1173,7 +1231,7 @@ class TypedControlLowering {
 							+ " ("
 							+ Std.string(expression.getTag())
 							+ ")";
-					case Binary if (expression.getTexts()[0] == "&&" || expression.getTexts()[0] == "||"):
+					case Binary if (expression.getTexts()[0] == "&&" || expression.getTexts()[0] == "||" || expression.getTexts()[0] == "??"):
 						throw "short-circuit control requires dedicated shared lowering";
 					case _:
 				}

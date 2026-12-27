@@ -29,7 +29,7 @@ class M14JsExprEmitterRangeExprIntegrationTest {
 		assertContains(coalesceJs, "function(__hx_coalesce)", "null coalescing should capture left once");
 		assertContains(coalesceJs, "__hx_coalesce != null", "null coalescing should check the captured left value");
 		assertContains(coalesceJs, ": right();", "null coalescing fallback should emit right expression lazily");
-		assertContains(coalesceJs, ")(left())", "null coalescing should evaluate the left expression as the IIFE argument");
+		assertContains(coalesceJs, ".call(this, left())", "null coalescing should preserve this and evaluate left as the IIFE argument");
 
 		final coalesceAssignJs = JsExprEmitter.emit(HxParser.parseExprText("target ??= fallback"), exprScope);
 		assertContains(coalesceAssignJs, "(target ??= fallback)", "null coalescing assignment should parse and emit as an assignment");

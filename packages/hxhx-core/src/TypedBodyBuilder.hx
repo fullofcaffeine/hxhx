@@ -1567,12 +1567,10 @@ class TypedBodyBuilder {
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				TypedExpr.compoundAssign(op, typedLeft, typedRight, nodeType, position);
-			case EBinop("??", left, right):
+			case EBinop(op, left, right) if (op == "??" || op == "??="):
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final leftType = typedLeft.getType();
-				final fallbackExpected = if (expected != null) {
-					expected;
-				} else if (leftType.isUnknown() || leftType.isNullLiteral()) {
+				final contextualFromLeft = if (leftType.isUnknown() || leftType.isNullLiteral()) {
 					null;
 				} else {
 					final enumExpected = typeResolver != null
@@ -1596,8 +1594,12 @@ class TypedBodyBuilder {
 						}
 					}
 				};
+				// For `??=`, the RHS writes into the LHS place, so left contextual typing
+				// takes precedence over a wider outer expected type (matching TyperStage).
+				final fallbackExpected = op == "??=" ? (contextualFromLeft != null ? contextualFromLeft : expected) : (expected != null ? expected : contextualFromLeft);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, fallbackExpected);
-				TypedExpr.binary("??", typedLeft, typedRight, nodeType, position);
+				op == "??=" ? TypedExpr.compoundAssign("??=", typedLeft, typedRight, nodeType,
+					position) : TypedExpr.binary("??", typedLeft, typedRight, nodeType, position);
 			case EBinop(op, left, right):
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final rightExpected = isComparisonOp(op)

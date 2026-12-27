@@ -7175,6 +7175,70 @@ class TyperStage {
 							&& overloadArgScore(tb, leftContext, [], ctx.getIndex()) < 0)
 							throw new TyperError(ctx.getFilePath(), pos, "value " + tb.getDisplay() + " is not compatible with " + leftContext.getDisplay());
 						inferNullCoalesceType(ta, tb, expectedResult, ctx.getIndex());
+					case "??=":
+						final ta = inferExprType(a, scope, ctx, pos);
+						final leftContext = ta.isUnknown() || ta.isNullLiteral() ? null : ta.unwrapNull();
+						final rightExpected = if (leftContext != null && acceptsNullCoalesceFallbackContext(b, leftContext, ctx)) {
+							leftContext;
+						} else if (expectedResult != null
+							&& (leftContext == null || overloadArgScore(leftContext, expectedResult, [], ctx.getIndex()) >= 0)) {
+							expectedResult;
+						} else {
+							null;
+						};
+						final tb = inferExprType(b, scope, ctx, pos, rightExpected);
+						if (!scope.isUntypedContext()
+							&& !TyFieldAssignment.explicitlyUntyped(b)
+							&& leftContext != null
+							&& !leftContext.isUnknown()
+							&& !leftContext.isDynamic()
+							&& !tb.isUnknown()
+							&& !tb.isDynamic()
+							&& !tb.isNoNormalCompletion()) {
+							if (tb.isNullLiteral()) {
+								if (TyBasicNullArgument.isStaticTarget(ctx)
+									&& TyBasicNullArgument.requiresValue(ta, false, ctx.getIndex()))
+									throw TyBasicNullArgument.staticPlatformError(ta, ctx, pos);
+							} else if (!TyValueCompatibility.accepts(ctx.getIndex(), leftContext, tb, b)
+								&& overloadArgScore(leftContext, tb, [], ctx.getIndex()) < 0) {
+								throw new TyperError(ctx.getFilePath(), pos, "value " + tb.getDisplay() + " is not compatible with " + ta.getDisplay());
+							}
+						}
+						switch (a) {
+							case EIdent(name) if (!tb.isUnknown() && !tb.isNullLiteral() && !tb.isNoNormalCompletion()):
+								final sym = scope.resolveSymbol(name);
+								if (sym != null) {
+									if ((sym.getType().isUnknown() || sym.getType().isNullLiteral())
+										&& scope.getInference().sourceTerm(a, scope) == null) {
+										final retainedTerm = scope.getInference().sourceTerm(b, scope);
+										final assignedTerm = retainedTerm != null ? retainedTerm : scope.getInference().literalTerm(b, tb, scope);
+										if (assignedTerm != null)
+											scope.getInference().recordLocal(sym, assignedTerm);
+									}
+									if (scope.getInference().sourceTerm(a, scope) != null) {
+										final inferred = scope.getInference().expressionType(a, sym.getType(), scope);
+										if (inferred.hasUnknownComponent()) {
+											final constrained = TyAliasExpansion.revealNonNullable(inferred)
+												.isAnonymous() ? scope.getInference()
+												.assignStructuralLocal(a, b, tb, scope,
+													ctx.getIndex()) : (tb.hasUnknownComponent() ? scope.getInference()
+														.linkAssignedTerm(a, b, tb, scope) : scope.getInference().constrain([a], [tb], scope, ctx.getIndex()));
+											if (!constrained)
+												throw new TyperError(ctx.getFilePath(), pos, "assignment conflicts with inferred generic result");
+										}
+									}
+									if (ta.isNullLiteral()) {
+										final updated = assignedLocalType(sym.getType(), tb);
+										if (updated != null) {
+											if (updated.getSemanticKey() != sym.getType().getSemanticKey())
+												scope.getInference().noteLocalBindingChange();
+											sym.setType(updated);
+										}
+									}
+								}
+							case _:
+						}
+						inferNullCoalesceType(ta, tb, expectedResult, ctx.getIndex());
 					case "=":
 						assertWritableLocal(a, scope, ctx, pos);
 						var indexedDestination:Null<TyType> = null;
