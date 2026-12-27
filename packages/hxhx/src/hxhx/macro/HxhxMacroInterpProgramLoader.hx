@@ -3,6 +3,7 @@ package hxhx.macro;
 import haxe.macro.Type;
 import hxhxmacrohost.MacroContextWire;
 import hxhx.macro.MacroContextHostServices.MacroContextServices;
+import hxhx.macro.HxhxMacroInterpScope.protect;
 import hxhx.macro.HxhxMacroInterpScope.scoped;
 import hxhxmacrohost.MacroTypeWire;
 import hxhxmacrohost.MacroTypedExprWire;
@@ -93,12 +94,44 @@ class HxhxMacroInterpProgramLoader {
 		return session;
 	}
 
+	static function restoreMap<T>(target:Map<String, T>, snapshot:Map<String, T>):Void {
+		target.clear();
+		for (k => v in snapshot)
+			target.set(k, v);
+	}
+
 	public function extend(index:TyperIndex, loader:ModuleLoader, modules:Array<String>, include:ResolvedModule->Bool, session:MacroInterpSession,
 			host:HxhxMacroInterpHost):Void {
 		final start = types.length;
-		append(index, loader, modules, include);
-		new MacroInterpLoader(types.slice(start), t -> !builtinException(typeName(t))).install(session.program);
-		bindCompiler(session, host);
+		final prevCompiler = compiler;
+		final prevLoaded = [for (k in loadedModules.keys()) k => true];
+		final prevDeclaring = [for (k => v in declaringModules) k => v];
+		final prevClasses = [for (k => v in classes) k => v];
+		final prevDecls = [for (k => v in declarations) k => v];
+		final prevParents = [for (k => r in classes) k => r.get().superClass?.t];
+		protect(() -> {
+			append(index, loader, modules, include);
+			new MacroInterpLoader(types.slice(start), t -> !builtinException(typeName(t))).install(session.program);
+			bindCompiler(session, host);
+			return true;
+		}, ok -> {
+			if (!ok) {
+				types.resize(start);
+				compiler = prevCompiler;
+				restoreMap(loadedModules, prevLoaded);
+				restoreMap(declaringModules, prevDeclaring);
+				restoreMap(classes, prevClasses);
+				restoreMap(declarations, prevDecls);
+				for (k => r in classes) {
+					final parent = r.get().superClass;
+					if (parent != null && prevParents.exists(k)) {
+						final restored = prevParents.get(k);
+						if (restored != null)
+							parent.t = restored;
+					}
+				}
+			}
+		});
 	}
 
 	function bindCompiler(session:MacroInterpSession, host:HxhxMacroInterpHost):Void {

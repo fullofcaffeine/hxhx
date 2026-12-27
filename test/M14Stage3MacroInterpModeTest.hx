@@ -324,6 +324,35 @@ class M14Stage3MacroInterpModeTest {
 			throw 'Expected a load diagnostic for Broken.run\n${result.log}';
 	}
 
+	/** A failed transitive macro batch must roll back completely so a repeat call
+		surfaces the real error and an unrelated valid macro in the same pass still runs. */
+	static function atomicExtendRollback():Void {
+		File.saveContent(src + "/AtomicMain.hx", 'class AtomicMain {
+			static function main() {
+				var a:Int = Partial.run();
+				var b:Int = Partial.run();
+				var c:Int = GoodMacro.ok();
+			}
+		}');
+		File.saveContent(src + "/BadHelper.hx", 'class BadHelper extends MissingMacroBase {
+			public static function value():Int return 1;
+		}');
+		File.saveContent(src + "/Partial.hx",
+			"class Partial {\n\tpublic static macro function run():haxe.macro.Expr {\n\t\tfinal n = BadHelper.value();\n\t\treturn macro $v{n};\n\t}\n}");
+		File.saveContent(src + "/GoodMacro.hx", 'class GoodMacro {
+			public static macro function ok():haxe.macro.Expr {
+				return haxe.macro.Context.parse("7", haxe.macro.Context.currentPos());
+			}
+		}');
+		final result = request("AtomicMain", ["--hxhx-no-emit"]);
+		if (result.code != 2
+			|| !result.log.contains("expr_macros_expanded=1")
+			|| !result.log.contains("expr_macros_unexecuted=2")
+			|| result.log.contains("Unregistered macro class")
+			|| result.log.contains("Missing interpreted macro declaration Partial.run"))
+			throw 'Expected atomic rollback on failed macro batch\n${result.log}';
+	}
+
 	static function macroInMacro():Void {
 		File.saveContent(src + "/NestedMain.hx", 'class NestedMain { static function main() { var n:Int = Outer.run(); } }');
 		File.saveContent(src + "/Outer.hx", 'class Outer {
@@ -367,6 +396,7 @@ class M14Stage3MacroInterpModeTest {
 		jsTarget();
 		defineOnly();
 		malformedOwner();
+		atomicExtendRollback();
 		macroInMacro();
 		compile(false);
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", "interp");
