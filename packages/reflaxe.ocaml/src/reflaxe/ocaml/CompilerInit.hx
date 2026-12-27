@@ -1,5 +1,8 @@
 package reflaxe.ocaml;
 
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
 #if (macro || reflaxe_runtime)
 import reflaxe.ReflectCompiler;
 
@@ -11,7 +14,7 @@ import reflaxe.ReflectCompiler;
  */
 class CompilerInit {
 	public static function Start():Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		// `haxelib run reflaxe.ocaml` compiles the package's host-side Run class
 		// with this library on the command line. That tooling process must not
 		// register the OCaml target or rewrite its own typed expressions.
@@ -33,7 +36,7 @@ class CompilerInit {
 		}
 		#end
 
-		#if macro
+		#if (macro || reflaxe_host)
 		final isOcamlTarget = haxe.macro.Context.defined("ocaml_output")
 			|| haxe.macro.Context.definedValue("target.name") == "ocaml"
 			|| haxe.macro.Context.definedValue("reflaxe-target") == "ocaml";

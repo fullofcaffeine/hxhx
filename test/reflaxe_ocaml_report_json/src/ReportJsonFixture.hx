@@ -64,7 +64,7 @@ class ReportJsonFixture {
 			"0123456789012345678901234567890123456789012345678901234567890123",
 			"héllo"
 		]) {
-			if (reflaxe.ocaml.util.OcamlSha256.encode(sample) != haxe.crypto.Sha256.encode(sample))
+			if (reflaxe.ocaml.util.OcamlSha256.encode(sample) != haxe.crypto.Sha256.make(haxe.io.Bytes.ofString(sample)).toHex())
 				throw 'OcamlSha256.encode mismatch for sample="$sample"';
 		}
 		Sys.println(Json.stringify(hashes));

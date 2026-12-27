@@ -1,6 +1,9 @@
 package reflaxe.ocaml;
 
-#if macro
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 #end
 import haxe.macro.Type;
@@ -8,9 +11,20 @@ import reflaxe.ocaml.OcamlNameTools;
 import reflaxe.ocaml.lowered.OcamlLoweredPlace.OcamlLoweredPlaceReportEntry;
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
+// These planners still depend on macro-only call decisions. Keep their
+// recorders with them until the lowering migration opens those APIs.
 #if macro
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallDecision;
 import reflaxe.ocaml.lowered.OcamlCallRuntimeUseModel.OcamlCallRuntimeUsePlan;
+import reflaxe.ocaml.lowered.OcamlContainerElementPlan.OcamlContainerElementDecision;
+import reflaxe.ocaml.lowered.OcamlLocalRepresentationPlan.OcamlLocalConversionDecision;
+import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlControlDecision;
+import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlControlLoopTarget;
+import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchChainDecision;
+import reflaxe.ocaml.lowered.OcamlReflectComparePlan.OcamlReflectCompareDecision;
+import reflaxe.ocaml.runtimegen.OcamlCallRuntimeRequirementRecorder;
+import reflaxe.ocaml.runtimegen.OcamlEnumRuntimeRequirementRecorder;
+import reflaxe.ocaml.runtimegen.OcamlReflectCompareRuntimeRequirementRecorder;
 #end
 import reflaxe.ocaml.lowered.OcamlBytesMutationModel.OcamlBytesMutationDecision;
 import reflaxe.ocaml.lowered.OcamlBytesAccessModel.OcamlBytesAccessDecision;
@@ -24,11 +38,6 @@ import reflaxe.ocaml.lowered.OcamlDynamicStringPlan.OcamlDynamicStringDecision;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadDecision;
 import reflaxe.ocaml.lowered.OcamlAnonymousStructureModel.OcamlAnonymousStructureOperationDecision;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldDecision;
-import reflaxe.ocaml.lowered.OcamlContainerElementPlan.OcamlContainerElementDecision;
-import reflaxe.ocaml.lowered.OcamlLocalRepresentationPlan.OcamlLocalConversionDecision;
-import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlControlDecision;
-import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlControlLoopTarget;
-import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchChainDecision;
 import reflaxe.ocaml.lowered.OcamlIMapInterfaceModel.OcamlIMapInterfaceConversionDecision;
 import reflaxe.ocaml.lowered.OcamlIMapInterfaceModel.OcamlIMapStorageAliasDecision;
 import reflaxe.ocaml.lowered.OcamlStandardContainerCarrierModel.OcamlStandardContainerCarrierContract;
@@ -36,8 +45,7 @@ import reflaxe.ocaml.lowered.OcamlStandardContainerCarrierModel.OcamlStandardCon
 import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract;
 import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierDecision;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationDecision;
-#if macro
-import reflaxe.ocaml.lowered.OcamlReflectComparePlan.OcamlReflectCompareDecision;
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.lowered.OcamlReflectRuntimeUsePlan.OcamlReflectRuntimeUseDecision;
 import reflaxe.ocaml.lowered.OcamlStdIsOfTypePlan.OcamlStdIsOfTypeDecision;
 import reflaxe.ocaml.lowered.OcamlTypeOfPlan.OcamlTypeOfDecision;
@@ -52,11 +60,6 @@ import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementLedger;
 import reflaxe.ocaml.runtimegen.OcamlAnonymousStructureRuntimeRequirementRecorder;
 import reflaxe.ocaml.runtimegen.OcamlStructuralFieldRuntimeRequirementRecorder;
 import reflaxe.ocaml.runtimegen.OcamlBytesRuntimeRequirementRecorder;
-import reflaxe.ocaml.runtimegen.OcamlCallRuntimeRequirementRecorder;
-import reflaxe.ocaml.runtimegen.OcamlEnumRuntimeRequirementRecorder;
-#if (macro || reflaxe_runtime)
-import reflaxe.ocaml.runtimegen.OcamlReflectCompareRuntimeRequirementRecorder;
-#end
 import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementModel.OcamlRuntimeRequirement;
 import reflaxe.ocaml.runtimegen.OcamlFinalRuntimeUseAuthority;
 import reflaxe.ocaml.runtimegen.OcamlRuntimeUseAuthority;
@@ -291,7 +294,7 @@ class CompilationContext {
 	}
 
 	static function resolveModulePrefix():Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		final raw = Context.definedValue("ocaml_module_prefix");
 		if (raw == null)
 			return null;
@@ -516,7 +519,7 @@ class CompilationContext {
 
 	/** Records one lowered place node and rejects contradictory duplicate identities. */
 	public function recordLoweredPlaceReport(entry:OcamlLoweredPlaceReportEntry):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!haxe.macro.Context.defined("ocaml_lowering_report"))
 			return;
 		#end
@@ -721,6 +724,25 @@ class CompilationContext {
 		runtimeRequirements.recordStandardIMapCall(call.id, call.source, call.profileEligibility, call.standardIMapTarget);
 	}
 
+	/** Records runtime support selected by one exceptional typed `Reflect.compare`. */
+	public function recordReflectCompareRuntimeRequirements(decision:OcamlReflectCompareDecision):Void {
+		OcamlReflectCompareRuntimeRequirementRecorder.record(runtimeRequirements, decision);
+	}
+
+	/** Records runtime support selected by one direct structural Iterator call. */
+	public function recordStructuralIteratorRuntimeRequirements(call:OcamlCallDecision):Void {
+		if (call.structuralIteratorTarget == null)
+			throw 'Structural Iterator call "${call.id}" has no sealed runtime target.';
+		runtimeRequirements.recordStructuralIteratorCall(call.id, call.source, call.profileEligibility, call.structuralIteratorTarget);
+	}
+
+	/** Records the runtime helper owned by one sealed Boolean call argument. */
+	public function recordCallRuntimeRequirements(call:OcamlCallDecision, plan:OcamlCallRuntimeUsePlan):Void {
+		OcamlCallRuntimeRequirementRecorder.record(runtimeRequirements, call, plan);
+	}
+	#end
+
+	#if (macro || reflaxe_host)
 	/** Records runtime support selected by one concrete-to-`IMap` adapter. */
 	public function recordIMapInterfaceRuntimeRequirements(decision:OcamlIMapInterfaceConversionDecision):Void {
 		runtimeRequirements.recordIMapInterfaceConversion(decision);
@@ -729,11 +751,6 @@ class CompilationContext {
 	/** Records runtime support selected by one nullable standard-Map storage alias. */
 	public function recordIMapStorageAliasRuntimeRequirements(decision:OcamlIMapStorageAliasDecision):Void {
 		runtimeRequirements.recordIMapStorageAlias(decision);
-	}
-
-	/** Records runtime support selected by one exceptional typed `Reflect.compare`. */
-	public function recordReflectCompareRuntimeRequirements(decision:OcamlReflectCompareDecision):Void {
-		OcamlReflectCompareRuntimeRequirementRecorder.record(runtimeRequirements, decision);
 	}
 
 	/** Records the private helper selected by one direct standard Reflect call. */
@@ -779,18 +796,6 @@ class CompilationContext {
 	/** Records the exact private helper selected by one static String conversion. */
 	public function recordStaticStringRuntimeRequirement(decision:OcamlStaticStringDecision):Void {
 		runtimeRequirements.recordStaticString(decision);
-	}
-
-	/** Records runtime support selected by one direct structural Iterator call. */
-	public function recordStructuralIteratorRuntimeRequirements(call:OcamlCallDecision):Void {
-		if (call.structuralIteratorTarget == null)
-			throw 'Structural Iterator call "${call.id}" has no sealed runtime target.';
-		runtimeRequirements.recordStructuralIteratorCall(call.id, call.source, call.profileEligibility, call.structuralIteratorTarget);
-	}
-
-	/** Records the runtime helper owned by one sealed Boolean call argument. */
-	public function recordCallRuntimeRequirements(call:OcamlCallDecision, plan:OcamlCallRuntimeUsePlan):Void {
-		OcamlCallRuntimeRequirementRecorder.record(runtimeRequirements, call, plan);
 	}
 	#end
 
@@ -850,6 +855,7 @@ class CompilationContext {
 		runtimeRequirements.recordDynamicBracketRead(decision);
 	}
 
+	#if macro
 	/**
 		Records why one sealed catch chain needs the private Haxe exception signal.
 
@@ -886,6 +892,7 @@ class CompilationContext {
 	public function recordLoopRuntimeRequirements(target:OcamlControlLoopTarget, decisions:Array<OcamlControlDecision>):Void {
 		runtimeRequirements.recordLoopTarget(target, decisions);
 	}
+	#end
 
 	/**
 		Records why one sealed anonymous-object operation needs `HxAnon`.
@@ -911,6 +918,7 @@ class CompilationContext {
 		OcamlStructuralFieldRuntimeRequirementRecorder.record(runtimeRequirements, decision);
 	}
 
+	#if macro
 	/**
 		Records why one sealed enum-to-`Dynamic` initializer needs `HxEnum`.
 
@@ -943,6 +951,7 @@ class CompilationContext {
 	public function recordEnumThrowRuntimeRequirement(decision:OcamlControlDecision):Void {
 		OcamlEnumRuntimeRequirementRecorder.recordThrow(runtimeRequirements, decision);
 	}
+	#end
 
 	/** Records runtime support selected by one sealed program representation. **/
 	public function recordRepresentationRuntimeRequirements(decision:OcamlRepresentationDecision):Void {

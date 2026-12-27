@@ -15,11 +15,10 @@ import haxe.io.Bytes;
 	  emulate 32-bit addition in interpreted code. Across thousands of lowered
 	  records and full generated OCaml files in large programs such as `hxhx`, that
 	  allocation churn dominates OCaml major GC time.
-	- Under `#if (macro || eval)`, `encode` streams ASCII strings directly through
-	  the reusable 64-byte block buffer (matching `haxe.crypto.Sha256.encode`
-	  bit-for-bit without allocating a per-call word vector or output buffer), and
-	  falls back to `reflaxe.lifecycle.MacroSha256.encode` / `haxe.crypto.Sha256.encode`
-	  for multi-byte UTF-8 inputs.
+	- Every mode (macro, eval, standalone host, and native targets) hashes the
+	  exact UTF-8 bytes of `value` (FIPS 180-4), so stock-Haxe macro builds and
+	  native `-D reflaxe_host` builds always produce byte-identical digests for
+	  both ASCII and non-ASCII inputs.
 	- For raw `Bytes` (`bytes`), `#if neko` uses native `sys.ssl.Digest`,
 	  `#if (macro || eval)` streams one 64-byte block at a time with native 32-bit
 	  evaluator bitwise operations (FIPS 180-4, matching `haxe.crypto.Sha256.make`),
@@ -43,20 +42,9 @@ class OcamlSha256 {
 	static final HEX_OUT:Bytes = Bytes.alloc(64);
 	#end
 
-	/** Returns the lowercase 64-character SHA-256 digest of `value`. **/
+	/** Returns the lowercase 64-character FIPS 180-4 SHA-256 digest of `value`'s UTF-8 bytes. **/
 	public static inline function encode(value:String):String {
-		#if (macro || eval)
-		final inputBytes = Bytes.ofString(value);
-		if (inputBytes.length == value.length)
-			return encodeBytesEval(inputBytes);
-		#if macro
-		return reflaxe.lifecycle.MacroSha256.encode(value);
-		#else
-		return haxe.crypto.Sha256.encode(value);
-		#end
-		#else
-		return haxe.crypto.Sha256.encode(value);
-		#end
+		return bytes(Bytes.ofString(value));
 	}
 
 	/** Returns the lowercase 64-character FIPS 180-4 SHA-256 digest of exact `value` bytes. **/

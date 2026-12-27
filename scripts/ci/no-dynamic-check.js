@@ -69,7 +69,7 @@ function inScope(path) {
  * Spaces preserve source offsets and newlines preserve diagnostic line numbers.
  * This is lexical masking for the policy patterns, not a Haxe type checker.
  */
-function executableText(source) {
+function executableText(source, literalMarker = ' ') {
   const output = source.split('')
   let index = 0
   function hide() {
@@ -77,7 +77,10 @@ function executableText(source) {
     index++
   }
   function literal(quote, regex = false) {
+    // A condition scanner needs to distinguish a literal operand from whitespace.
+    const start = index
     hide()
+    output[start] = literalMarker
     let characterClass = false
     while (index < source.length) {
       const current = source[index]
@@ -187,4 +190,4 @@ function main() {
 }
 
 if (require.main === module) main()
-module.exports = {violationsInText}
+module.exports = {executableText, violationsInText}
