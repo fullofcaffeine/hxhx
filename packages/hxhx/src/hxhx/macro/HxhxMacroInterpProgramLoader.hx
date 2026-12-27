@@ -162,7 +162,7 @@ class HxhxMacroInterpProgramLoader {
 				// The public abstract record omits its implementation. Ask
 				// the expression exporter for the same owner as FStatic.
 				final writer = MacroContextWire.response();
-				@:privateAccess new MacroTypedExprExport(services.types.typedExprExportHost(), writer).writeClassRef(info);
+				@:privateAccess new MacroTypedExprExport(services.types.typedExprExportHost(), writer, false, null).writeClassRef(info);
 				final reader = MacroContextWire.value(writer.toString());
 				final impl = @:privateAccess wire.classRef(reader);
 				reader.finish();
