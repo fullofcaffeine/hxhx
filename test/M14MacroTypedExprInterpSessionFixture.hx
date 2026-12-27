@@ -166,8 +166,7 @@ class M14MacroTypedExprInterpSessionFixture {
 
 	/** Context is available when typing for eval. Reuse that exact executable
 		tree under Node through the existing test runner's compiler defines. */
-	static macro function fixture(corpus:Bool):Expr {
-		final key = corpus ? "m14_corpus_body" : "m14_session_body";
+	static macro function fixture(key:String):Expr {
 		if (Context.defined("js")) {
 			final source = Context.definedValue(key);
 			if (source == null)
@@ -176,12 +175,21 @@ class M14MacroTypedExprInterpSessionFixture {
 		}
 		final owner = "M14MacroTypedExprInterpSessionMacros";
 		final model = "M14MacroTypedExprInterpCorpusModel";
-		final modules = corpus ? [model, "M14MacroTypedExprInterpCorpusMacros"] : [owner];
+		final modules = switch key {
+			case "m14_compiler_body": ["M14MacroTypedExprInterpCompilerModel", "M14MacroTypedExprInterpCompilerRow"];
+			case "m14_corpus_body": [model, "M14MacroTypedExprInterpCorpusMacros"];
+			case "m14_session_body": [owner];
+			default: throw "Unknown typed fixture";
+		}
 		final types = [for (module in modules) for (t in Context.getModule(module)) t];
 		// Execute the original compiler records before any transport.
 		final loader = new hxhxmacrointerp.MacroInterpLoader(types);
 		final vm = new hxhxmacrointerp.MacroInterpSession(loader);
-		if (corpus) {
+		final corpus = key == "m14_corpus_body";
+		if (key == "m14_compiler_body") {
+			if (!vm.runInitMacro(modules[1], "expanded", []).match(VString("run:2026-12-27:4294967299:42")))
+				throw "original compiler expansion";
+		} else if (corpus) {
 			M14MacroTypedExprInterpCorpusTest.checkModel(vm);
 		} else {
 			vm.runInitMacro(owner, "init", [VString("direct")]);
@@ -329,9 +337,12 @@ class M14MacroTypedExprInterpSessionFixture {
 	}
 
 	public static function types():Array<Type>
-		return fixture(false);
+		return fixture("m14_session_body");
+
+	public static function compiler():Array<Type>
+		return fixture("m14_compiler_body");
 
 	public static function corpus():Array<Type>
-		return fixture(true);
+		return fixture("m14_corpus_body");
 	#end
 }

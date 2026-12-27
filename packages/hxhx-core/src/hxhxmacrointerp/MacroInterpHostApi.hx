@@ -5,6 +5,22 @@ import haxe.ds.StringMap;
 /** Capabilities provided by one macro compilation. Syntax and generation inputs
 	stay in the interpreter value domain so a host need not load a compiler. */
 interface MacroInterpHostApi {
+	function getCallArguments(?vm:MacroTypedExprInterp):Null<Array<MacroInterpValue>>;
+	function withCallArguments(args:Null<Array<MacroInterpValue>>, invoke:() -> MacroInterpValue):MacroInterpValue;
+	function getMessages(?vm:MacroTypedExprInterp):Array<MacroInterpValue>;
+	function filterMessages(predicate:MacroInterpValue->Bool, ?vm:MacroTypedExprInterp):Void;
+	function withImports(imports:Array<String>, usings:Array<String>, invoke:() -> MacroInterpValue):MacroInterpValue;
+
+	/** Reopen the request-local handle emitted by storeTypedExpr. */
+	function getTypedExpr(expr:MacroInterpValue, ?vm:MacroTypedExprInterp):MacroInterpValue;
+
+	/** Stock Haxe calls the reverse, potentially lossy conversion getTypedExpr. */
+	function typedToExpr(typed:MacroInterpValue):MacroInterpValue;
+
+	function registerModuleReuseCall(path:String, call:String):Void;
+	function allowPackage(path:String):Void;
+	function nullSafety(path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool):Void;
+	function getConfiguration(?vm:MacroTypedExprInterp):MacroInterpValue;
 	function defined(name:String):Bool;
 	function definedValue(name:String):Null<String>;
 	function getDefines():StringMap<String>;
@@ -32,7 +48,7 @@ interface MacroInterpHostApi {
 	function complexTypeToType(ct:MacroInterpValue):MacroInterpValue;
 	function typeExpr(expr:MacroInterpValue):MacroInterpValue;
 	function storeExpr(expr:MacroInterpValue):MacroInterpValue;
-	function storeTypedExpr(typed:MacroInterpValue):MacroInterpValue;
+	function storeTypedExpr(typed:MacroInterpValue, ?vm:MacroTypedExprInterp):MacroInterpValue;
 	function makeMonomorph():MacroInterpValue;
 	function typeof(expr:MacroInterpValue):MacroInterpValue;
 	function follow(t:MacroInterpValue, once:Bool):MacroInterpValue;
@@ -61,7 +77,12 @@ interface MacroInterpHostApi {
 	function getClassPath():Array<String>;
 	function resolvePath(file:String):String;
 	function addResource(name:String, data:haxe.io.Bytes):Void;
-	function getResources():StringMap<haxe.io.Bytes>;
+
+	/** Copy only the requested entry, leaving unrelated resources untouched. */
+	function getResource(name:String, ?vm:MacroTypedExprInterp):Null<haxe.io.Bytes>;
+
+	/** Return a fresh byte buffer per entry, charged before allocation. */
+	function getResources(?vm:MacroTypedExprInterp):StringMap<haxe.io.Bytes>;
 
 	function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void;
 	function exclude(pack:String, recursive:Bool):Void;

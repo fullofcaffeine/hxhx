@@ -40,6 +40,19 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 	final host = vm.host ?? throw new Unsupported('$owner.$name requires a macro host');
 	if (owner == "haxe.macro.Compiler") {
 		switch [name, args] {
+			case ["allowPackage", [VString(path)]]:
+				host.allowPackage(path);
+			case ["getConfiguration", []]:
+				return query(() -> host.getConfiguration(vm));
+			case ["nullSafety", a] if (a.length >= 1 && a.length <= 3):
+				final mode:haxe.macro.Compiler.NullSafetyMode = switch optionalText(a[1]) {
+					case null | "Loose": Loose;
+					case "Off": Off;
+					case "Strict": Strict;
+					case "StrictThreaded": StrictThreaded;
+					default: throw new Unsupported("Invalid null safety mode");
+				}
+				host.nullSafety(text(a[0]), mode, flag(a[2], true));
 			case ["define", [VString(flag)] | [VString(flag), VNull | VString(_)]]:
 				query(() -> {
 					host.define(flag, optionalText(args[1]));
@@ -72,6 +85,49 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 		return VNull;
 	}
 	return switch [name, args] {
+		case ["getCallArguments", []]:
+			final values = query(() -> host.getCallArguments(vm));
+			if (values == null)
+				return VNull;
+			final reader = new MacroInterpExprReader(vm);
+			for (v in values)
+				reader.expr(v);
+			VArray(values);
+		case ["getMessages", []]:
+			VArray(query(() -> host.getMessages(vm)));
+		case ["filterMessages", [fn]]:
+			requireCallback(fn);
+			host.filterMessages(m -> boolean(vm.callback(fn, [m])), vm);
+			VNull;
+		case ["withImports", [paths = VArray(_), usings = VArray(_), fn]]:
+			requireCallback(fn);
+			final imports = strings(vm, paths);
+			final usingPaths = strings(vm, usings);
+			for (path in imports.concat(usingPaths))
+				vm.spend(path.length);
+			query(() -> host.withImports(imports, usingPaths, () -> vm.callback(fn, [])));
+		case ["getTypedExpr", [expr]]:
+			final reader = new MacroInterpExprReader(vm);
+			final typed = switch expr {
+				case VObject(m): m.get("expr") != null && m.get("expr").match(VEnum("haxe.macro.TypedExprDef", _, _, _));
+				default: false;
+			};
+			if (typed) {
+				MacroInterpTypedTools.definition(expr);
+				final result = query(() -> host.typedToExpr(expr));
+				reader.expr(result);
+				return result;
+			}
+			try
+				reader.expr(expr)
+			catch (_:Unsupported)
+				throw MacroInterpControl.ThrowSignal(VString("Invalid stored expression"));
+			final result = query(() -> host.getTypedExpr(expr, vm));
+			MacroInterpTypedTools.definition(result);
+			result;
+		case ["registerModuleReuseCall", [VString(path), VString(call)]]:
+			host.registerModuleReuseCall(path, call);
+			VNull;
 		case ["defined", [VString(key)]]: query(() -> VBool(host.defined(key)));
 		case ["definedValue", [VString(key)]]: query(() -> nullable(host.definedValue(key)));
 		case ["getDefines" | "definedValues", []]:
@@ -88,7 +144,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			else
 				reader.expr(expr);
 			final result = query(() -> switch name {
-				case "storeTypedExpr": host.storeTypedExpr(expr);
+				case "storeTypedExpr": host.storeTypedExpr(expr, vm);
 				case "storeExpr": host.storeExpr(expr);
 				default: host.typeExpr(expr);
 			});
@@ -116,9 +172,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			});
 		case ["getResources", []]:
 			final result = new StringMap<Value>();
-			for (key => bytes in host.getResources()) {
-				vm.spend(1);
-				vm.spend(bytes.length);
+			for (key => bytes in host.getResources(vm)) {
 				result.set(key, VBytes(bytes));
 			}
 			VStringMap(result);
@@ -306,6 +360,9 @@ function syntaxEnumPath(name:String):String {
 		case "StringLiteralKind" | "Constant" | "Binop" | "Unop" | "ExprDef" | "EFieldKind" | "QuoteStatus" | "FunctionKind" | "DisplayKind" | "ComplexType" |
 			"TypeParam" | "Access" | "FieldType" | "TypeDefKind" | "ImportMode": "haxe.macro.Expr."
 			+ short;
+		case "Message": "haxe.macro.Context.Message";
+		case "PackageRule": "haxe.macro.Compiler.PackageRule";
+		case "CapturePolicy" | "VarScope" | "VarScopingFlags": "haxe.macro.PlatformConfig." + short;
 		case "ModuleType" | "FieldAccess" | "TConstant" | "TypedExprDef" | "AnonStatus" | "ClassKind" | "FieldKind" | "MethodKind" | "VarAccess":
 			"haxe.macro.Type." + short;
 		default: name;
@@ -356,16 +413,18 @@ private function makeExpr(vm:VM, value:Value, pos:Position, depth:Int):Expr {
 			final field = Math.isNaN(f) ? "NaN" : f < 0 ? "NEGATIVE_INFINITY" : "POSITIVE_INFINITY";
 			qualified(["std", "Math", field]).expr;
 		case VArray(items): EArrayDecl(items.map(child));
-		case VStringMap(map): EArrayDecl([for (k => v in map) entry(VString(k), v)]);
-		case VIntMap(map): EArrayDecl([for (k => v in map) entry(VInt(k), v)]);
+		case VStringMap(map): EArrayDecl([
+				for (k in MacroInterpSerializer.stringKeys(vm, map))
+					entry(VString(k), map.get(k))
+			]);
+		case VIntMap(map): EArrayDecl([for (k in MacroInterpSerializer.integerKeys(vm, map)) entry(VInt(k), map.get(k))]);
 		case VEnum(owner, ctor, _, args):
 			final parts = vm.program.enumPath(owner).split(".");
 			parts.push(ctor);
 			final path = qualified(parts);
 			args.length == 0 ? path.expr : ECall(path, args.map(child));
 		case VObject(fields):
-			final names = [for (name in fields.keys()) name];
-			names.sort((a, b) -> a < b ? -1 : a > b ? 1 : 0);
+			final names = MacroInterpSerializer.fieldNames(vm, fields);
 			EObjectDecl([
 				for (key in names)
 					{field: key, quotes: quotes(key), expr: child(fields.get(key))}

@@ -28,7 +28,13 @@ function classOf(v:Value):Value {
 		case VTree(_): VClass("haxe.ds.BalancedTree");
 		case VSerializer(_): VClass("haxe.Serializer");
 		case VUnserializer(_): VClass("haxe.Unserializer");
-		case VInput(_): VClass("haxe.io.BytesInput");
+		case VInput(i): VClass(i.stringInput ? "haxe.io.StringInput" : "haxe.io.BytesInput");
+		case VInt64(_): VClass("haxe._Int64.___Int64");
+		case VDate(_): VClass("Date");
+		case VXmlError(_): VClass("haxe.xml.XmlParserException");
+		case VXml(_): VClass("Xml");
+		case VCrc32(_): VClass("haxe.crypto.Crc32");
+		case VAdler32(_): VClass("haxe.crypto.Adler32");
 		case VOutput(out): VClass(out.buffer ? "haxe.io.BytesBuffer" : "haxe.io.BytesOutput");
 		case VEof(_): VClass("haxe.io.Eof");
 		case VBytes(_): VClass("haxe.io.Bytes");
@@ -54,7 +60,7 @@ private function inherits(current:Null<MacroInterpClass>, name:String):Bool {
 function compatible(v:Value, t:Value):Bool {
 	return switch [v, t] {
 		case [VKeyMap(m), VClass("haxe.ds.BalancedTree")]: m.kind == EnumKeys;
-		case [VInput(_), VClass("haxe.io.Input")]: true;
+		case [VInput(_), VClass("haxe.io.Input" | "haxe.io.BytesInput")]: true;
 		case [VOutput(out), VClass("haxe.io.Output")]: !out.buffer;
 		case [VMacroError(_), VClass("haxe.Exception")]: true;
 		// The typer drops the Constraints module from the runtime interface name.

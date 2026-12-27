@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.io.Bytes;
 import haxe.macro.Type;
+import haxe.macro.Context.Message;
 import haxe.macro.Expr;
 
 /** Compiler-facing capabilities. Every argument and result is a compiler
@@ -9,6 +10,19 @@ import haxe.macro.Expr;
 	An omitted event registration selects session-driven dispatch for that
 	event. A supplied registration delegates scheduling to the compiler. */
 typedef MacroInterpCompilerCallbacks = {
+	final ?getCallArguments:() -> Null<Array<Expr>>;
+	final ?getMessages:() -> Array<Message>;
+	final ?filterMessages:(Message->Bool)->Void;
+
+	/** The adapter keeps the interpreted result and unwinds outside this scope. */
+	final ?withImports:(Array<String>, Array<String>, () -> Void) -> Void;
+
+	final ?getTypedExpr:Expr->TypedExpr;
+	final ?typedToExpr:TypedExpr->Expr;
+	final ?registerModuleReuseCall:(String, String) -> Void;
+	final ?allowPackage:String->Void;
+	final ?nullSafety:(String, haxe.macro.Compiler.NullSafetyMode, Bool) -> Void;
+	final ?getConfiguration:() -> Null<MacroInterpCompilerContext.Configuration>;
 	final ?defined:String->Bool;
 	final ?definedValue:String->Null<String>;
 	final ?getDefines:() -> Map<String, String>;
@@ -52,6 +66,7 @@ typedef MacroInterpCompilerCallbacks = {
 	final ?makeMonomorph:() -> Type;
 
 	final ?addResource:(String, Bytes) -> Void;
+	final ?getResource:String->Null<Bytes>;
 	final ?getResources:() -> Map<String, Bytes>;
 	final ?keep:(Null<String>, Null<Array<String>>, Bool) -> Void;
 	final ?exclude:(String, Bool) -> Void;

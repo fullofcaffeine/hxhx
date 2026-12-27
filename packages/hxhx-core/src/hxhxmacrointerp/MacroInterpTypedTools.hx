@@ -56,7 +56,7 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 	final fn = args[1];
 	MacroInterpMacroApi.requireCallback(fn);
 	final map = name == "map";
-	final root = map ? snapshotValue(args[0]) : args[0];
+	final root = map ? snapshotValue(args[0], vm) : args[0];
 	final d = definition(root);
 	function child(v:Value):Value {
 		vm.spend(1);
@@ -138,5 +138,5 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		default:
 			throw new Unsupported("Malformed " + d.name);
 	}
-	return map ? snapshotValue(root) : VNull;
+	return map ? snapshotValue(root, vm) : VNull;
 }

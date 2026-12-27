@@ -24,6 +24,8 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	final api:MacroInterpCompilerCallbacks;
 	final local = new MacroInterpMemoryHost();
 	var building = false;
+	var calling = false;
+	var importing = false;
 	final locals:Null<CompilerLocals>;
 	final writer:TypeWriter;
 
@@ -52,6 +54,83 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		catch (message:String)
 			throw ThrowSignal(VString(message));
 	}
+
+	public function getCallArguments(?vm:MacroTypedExprInterp):Null<Array<Value>>
+		return calling ? local.getCallArguments(vm) : api.getCallArguments == null ? null : query(api.getCallArguments)?.map(encodeExpr);
+
+	public function withCallArguments(args:Null<Array<Value>>, invoke:() -> Value):Value {
+		final previous = calling;
+		calling = true;
+		return MacroInterpCompilerContext.scoped(() -> local.withCallArguments(args, invoke), () -> calling = previous);
+	}
+
+	public function getMessages(?vm:MacroTypedExprInterp):Array<Value> {
+		final messages = query(need(api.getMessages, "getMessages"));
+		vm?.spend(messages.length);
+		return messages.map(MacroInterpCompilerContext.message);
+	}
+
+	public function filterMessages(predicate:Value->Bool, ?vm:MacroTypedExprInterp):Void
+		need(api.filterMessages, "filterMessages")(m -> {
+			vm?.spend(1);
+			return predicate(MacroInterpCompilerContext.message(m));
+		});
+
+	public function withImports(imports:Array<String>, usings:Array<String>, invoke:() -> Value):Value {
+		if (api.withImports == null) {
+			final previous = importing;
+			importing = true;
+			return MacroInterpCompilerContext.scoped(() -> local.withImports(imports, usings, invoke), () -> importing = previous);
+		}
+		// Let the compiler leave its import scope normally even on a VM unwind.
+		var result:Value = VNull;
+		var resume:Null<() -> Value> = null;
+		query(() -> {
+			api.withImports(imports.copy(), usings.copy(), () -> {
+				try {
+					result = invoke();
+				} catch (signal:MacroInterpControl) {
+					resume = () -> throw signal;
+				} catch (s:String) {
+					resume = () -> throw s;
+				} catch (e:haxe.Exception) {
+					resume = () -> throw e;
+				}
+			});
+			return true;
+		});
+		return resume == null ? result : resume();
+	}
+
+	public function getTypedExpr(expr:Value, ?vm:MacroTypedExprInterp):Value {
+		final handle = try decodeExpr(expr) catch (_:Unsupported) throw ThrowSignal(VString("Invalid stored expression"));
+		return switch handle.expr {
+			case EMeta({name: ":storedTypedExpr", params: null | []}, {expr: EConst(CInt(key, null))}):
+				final id = Std.parseInt(key);
+				if (id == null || key != Std.string(id))
+					throw ThrowSignal(VString("Invalid stored expression"));
+				writer.typed(query(() -> need(api.getTypedExpr, "getTypedExpr")(handle)));
+			default: throw ThrowSignal(VString("Invalid stored expression"));
+		}
+	}
+
+	public function typedToExpr(typed:Value):Value
+		return encodeExpr(query(() -> need(api.typedToExpr, "typedToExpr")(locals == null ? decodeTypedExpr(typed) : locals.read(typed))));
+
+	public function getConfiguration(?vm:MacroTypedExprInterp):Value
+		return MacroInterpCompilerContext.configuration(query(need(api.getConfiguration, "getConfiguration")), vm);
+
+	public function registerModuleReuseCall(path:String, call:String):Void
+		query(() -> {
+			need(api.registerModuleReuseCall, "registerModuleReuseCall")(path, call);
+			return true;
+		});
+
+	public function allowPackage(path:String):Void
+		need(api.allowPackage, "allowPackage")(path);
+
+	public function nullSafety(path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool):Void
+		need(api.nullSafety, "nullSafety")(path, mode, recursive);
 
 	public function defined(name:String):Bool
 		return query(() -> need(api.defined, "defined")(MacroInterpMemoryHost.canonical(name)));
@@ -174,8 +253,12 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	public function getExpectedType():Value
 		return optional(query(need(api.getExpectedType, "getExpectedType")), writer.encodeType);
 
-	public function getLocalImports():Array<Value>
-		return query(need(api.getLocalImports, "getLocalImports")).map(new MacroInterpExprWriter().importExpr);
+	public function getLocalImports():Array<Value> {
+		if (importing && api.getLocalImports == null)
+			return local.getLocalImports();
+		final values = query(need(api.getLocalImports, "getLocalImports")).map(new MacroInterpExprWriter().importExpr);
+		return importing ? values.concat(local.getLocalImports()) : values;
+	}
 
 	public function getLocalVars():StringMap<Value>
 		return [
@@ -189,18 +272,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
 		final previous = building;
 		building = true;
-		final result = try local.withBuildContext(snapshot(fields), snapshotValue(localClass), invoke) catch (signal:MacroInterpControl) {
-			building = previous;
-			throw signal;
-		} catch (msg:String) {
-			building = previous;
-			throw msg;
-		} catch (e:haxe.Exception) {
-			building = previous;
-			throw e;
-		}
-		building = previous;
-		return result;
+		return MacroInterpCompilerContext.scoped(() -> local.withBuildContext(snapshot(fields), snapshotValue(localClass), invoke), () -> building = previous);
 	}
 
 	public function defineType(td:Value, moduleDependency:Null<String>):Void {
@@ -224,7 +296,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	public function parseInlineString(expr:String, pos:MacroInterpPosInfos):Value
 		return encodeExpr(query(() -> need(api.parseInlineString, "parseInlineString")(expr, position(pos))));
 
-	public function storeTypedExpr(typed:Value):Value
+	public function storeTypedExpr(typed:Value, ?vm:MacroTypedExprInterp):Value
 		return encodeExpr(query(() -> need(api.storeTypedExpr, "storeTypedExpr")(locals == null ? decodeTypedExpr(typed) : locals.read(typed))));
 
 	public function storeExpr(expr:Value):Value
@@ -242,8 +314,20 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		});
 	}
 
-	public function getResources():StringMap<Bytes>
-		return [for (k => v in need(api.getResources, "getResources")()) k => v.sub(0, v.length)];
+	public function getResource(name:String, ?vm:MacroTypedExprInterp):Null<Bytes> {
+		final bytes = query(() -> api.getResource != null ? api.getResource(name) : need(api.getResources, "getResources")().get(name));
+		return MacroInterpBinary.copyResource(bytes, vm);
+	}
+
+	public function getResources(?vm:MacroTypedExprInterp):StringMap<Bytes>
+		return [
+			for (k => v in need(api.getResources, "getResources")())
+				k => {
+					vm?.spend(1);
+					vm?.spend(v.length);
+					v.sub(0, v.length);
+				}
+		];
 
 	public function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void
 		need(api.keep, "keep")(path, paths?.copy(), recursive);
@@ -336,6 +420,21 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	/** Bind one live compiler request. Haxe 4.3.7 exposes define on Compiler. */
 	public static function liveMacroContext():MacroInterpHostAdapter {
 		return new MacroInterpHostAdapter({
+			getCallArguments: Context.getCallArguments,
+			getMessages: Context.getMessages,
+			filterMessages: Context.filterMessages,
+			withImports: (imports, usings, invoke) -> Context.withImports(imports, usings, () -> {
+				invoke();
+				return true;
+			}),
+			// Haxe 4.3.7 reopens a stored syntax handle through typeExpr.
+			// Its getTypedExpr API performs the opposite, lossy conversion.
+			getTypedExpr: Context.typeExpr,
+			typedToExpr: Context.getTypedExpr,
+			registerModuleReuseCall: Context.registerModuleReuseCall,
+			allowPackage: Compiler.allowPackage,
+			nullSafety: Compiler.nullSafety,
+			getConfiguration: Compiler.getConfiguration,
 			defined: Context.defined,
 			definedValue: Context.definedValue,
 			getDefines: Context.getDefines,
@@ -381,6 +480,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 			storeExpr: Context.storeExpr,
 			makeMonomorph: Context.makeMonomorph,
 			addResource: Context.addResource,
+			getResource: haxe.Resource.getBytes,
 			getResources: Context.getResources,
 			keep: Compiler.keep,
 			exclude: (p, r) -> Compiler.exclude(p, r),

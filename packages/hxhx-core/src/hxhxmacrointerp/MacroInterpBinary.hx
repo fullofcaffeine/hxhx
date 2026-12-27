@@ -7,6 +7,34 @@ import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
 
+function copyResource(bytes:Null<Bytes>, vm:Null<VM>):Null<Bytes> {
+	if (bytes == null)
+		return null;
+	vm?.spend(bytes.length);
+	return bytes.sub(0, bytes.length);
+}
+
+/** Resources are owned by the requesting compilation. Never hand the
+	macro a mutable view into its resource table. */
+function resource(vm:VM, name:String, args:Array<Value>):Value {
+	final host = vm.host ?? throw new Unsupported("Resource requires a macro host");
+	return switch [name, args] {
+		case ["listNames", []]:
+			final names = [
+				for (k in host.getResources(vm).keys()) {
+					vm.spend(1);
+					k;
+				}
+			];
+			MacroInterpSerializer.sortStrings(vm, names);
+			VArray(names.map(VString));
+		case ["getString" | "getBytes", [VString(key)]]:
+			final b = host.getResource(key, vm);
+			b == null ? VNull : name == "getString" ? VString(wholeString(b, vm)) : VBytes(b);
+		default: throw new Unsupported('Invalid Resource.$name');
+	}
+}
+
 /** Sha256.encode deliberately hashes portable UTF-8 from Bytes.ofString.
 	Eval 4.3.7's string overload hashes different bytes for non-ASCII input. */
 function invoke(vm:VM, key:String, args:Array<Value>):Value {
@@ -29,6 +57,7 @@ function invoke(vm:VM, key:String, args:Array<Value>):Value {
 			try VBytes(url ? Base64.urlDecode(s, pad) : Base64.decode(s, pad)) catch (message:String) {
 				throw MacroInterpControl.ThrowSignal(VString(message));
 			}
+		case ["haxe.io.Bytes.fastGet", [VBytes(b), VInt(i)]]: readByte(b, i);
 		case ["haxe.io.Bytes.alloc", [VInt(n)]] if (n >= 0):
 			vm.spend(n);
 			VBytes(Bytes.alloc(n));
@@ -98,14 +127,9 @@ private function utf8Width(b:Bytes, pos:Int, end:Int):Int {
 	return width;
 }
 
-/** Whole buffers require valid UTF-8. Eval can preserve malformed bytes
-	in a slice. JS strings cannot, so replace invalid bytes and split around
-	NUL, where the JS host decoder would otherwise stop. */
+/** Whole buffers require valid UTF-8. Lenient slices replace malformed
+	bytes and split at embedded NULs so no host decoder truncates the text. */
 function decode(b:Bytes, pos:Int, len:Int, strict:Bool):String {
-	#if !js
-	if (!strict)
-		return b.getString(pos, len);
-	#end
 	final out = new StringBuf();
 	final end = pos + len;
 	var i = pos;
@@ -132,6 +156,7 @@ function wholeString(b:Bytes, ?vm:VM):String {
 
 function method(vm:VM, b:Bytes, name:String, args:Array<Value>):Value {
 	return switch [name, args] {
+		case ["getData", []]: VBytes(b);
 		case ["get", [VInt(i)]]: readByte(b, i);
 		case ["set", [VInt(i), VInt(v)]]:
 			writeByte(b, i, v);

@@ -421,6 +421,16 @@ class MacroTypedExprInterp {
 				s.useCache = boolean(value);
 			case Field(VSerializer(s), "useEnumIndex"):
 				s.useEnumIndex = boolean(value);
+			case Field(VCrc32(c), "crc"):
+				@:privateAccess c.crc = integer(value);
+			case Field(VInt64(c), "high"):
+				c.high = integer(value) | 0;
+				return VInt(c.high);
+			case Field(VInt64(c), "low"):
+				c.low = integer(value) | 0;
+				return VInt(c.low);
+			case Field(VXml(x), name):
+				MacroInterpXml.write(x, name, value);
 			case Field(VInput(input), "position"):
 				input.seek(integer(value));
 			case Field(VInput(input), "bigEndian"):

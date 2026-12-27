@@ -1,15 +1,28 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
-import haxe.ds.IntMap;
+import haxe.Constraints.IMap;
 import haxe.macro.Type.TFunc;
 import haxe.macro.Type.TypedExpr;
+
+/** The backing instance is shared by aliases. Typed arithmetic allocates a
+	fresh pair, while the inlined word assignments mutate the selected pair. */
+typedef MacroInterpInt64Cell = {
+	var high:Int;
+	var low:Int;
+}
 
 /** Values shared by the evaluator and host callbacks. Closures retain their defining scope. */
 enum MacroInterpValue {
 	VNull;
 	VBool(v:Bool);
 	VInt(v:Int);
+	VInt64(cell:MacroInterpInt64Cell);
+	VDate(milliseconds:Float);
+	VXml(xml:Xml);
+	VXmlError(error:MacroInterpXml.ParseError);
+	VCrc32(crc:haxe.crypto.Crc32);
+	VAdler32(adler:haxe.crypto.Adler32);
 	VFloat(v:Float);
 	VString(v:String);
 	VPosition(file:String, min:Int, max:Int);
@@ -41,7 +54,7 @@ enum MacroInterpValue {
 	VStringBuf(buf:StringBuf);
 	VPrinter(tab:String);
 	VStringMap(map:StringMap<MacroInterpValue>);
-	VIntMap(map:IntMap<MacroInterpValue>);
+	VIntMap(map:IMap<Int, MacroInterpValue>);
 	VKeyMap(map:MacroInterpKeyMap);
 	VObject(fields:StringMap<MacroInterpValue>);
 

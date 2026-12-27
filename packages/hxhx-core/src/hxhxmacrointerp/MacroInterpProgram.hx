@@ -25,6 +25,9 @@ class MacroInterpProgram {
 		// User exception classes inherit these VM methods, never target runtime bodies.
 		final exception = new MacroInterpClass("haxe.Exception", null);
 		classes.set(exception.name, exception);
+		final positioned = new MacroInterpClass("haxe.exceptions.PosException", exception);
+		classes.set(positioned.name, positioned);
+		classes.set("haxe.exceptions.NotImplementedException", new MacroInterpClass("haxe.exceptions.NotImplementedException", positioned));
 		classes.set("haxe.ValueException", new MacroInterpClass("haxe.ValueException", exception));
 	}
 
@@ -114,6 +117,11 @@ class MacroInterpProgram {
 			case "haxe.ds.BalancedTree" if (args.length == 0): VTree(new MacroInterpTree());
 			case "haxe.Serializer" if (args.length == 0): VSerializer(new MacroInterpSerializer(this));
 			case "haxe.Unserializer": VUnserializer(MacroInterpUnserializer.create(args));
+			// Xml.iterator inlines the array cursor's field reads and increments.
+			case "haxe.iterators.ArrayIterator": switch args {
+					case [array = VArray(_)]: VObject(["array" => array, "current" => VInt(0)]);
+					default: throw new Unsupported("Expected array iterator source");
+				}
 			case "haxe.iterators.MapKeyValueIterator": switch args {
 					case [VTree(tree)]: tree.invoke(vm, "keyValueIterator", []);
 					case [m = VStringMap(_) | VIntMap(_) | VKeyMap(_)]: MacroInterpCollections.container(vm, m, "keyValueIterator", []);
@@ -122,11 +130,22 @@ class MacroInterpProgram {
 			case "haxe.ds.List" if (args.length == 0): VList(new MacroInterpList());
 			case "haxe.ds._List.ListIterator" if (args.length == 1): MacroInterpList.cursor(args[0]);
 			case "haxe.io.BytesBuffer" | "haxe.io.BytesOutput" if (args.length == 0): VOutput(new MacroInterpStreams.ByteSink(name == "haxe.io.BytesBuffer"));
+			case "Date": MacroInterpDate.invoke(vm, "new", args);
+			case "haxe._Int64.___Int64" | "haxe.Int64": MacroInterpInt64.invoke(vm, "make", args);
+			case "haxe.crypto.Crc32": VCrc32(new haxe.crypto.Crc32());
+			case "haxe.crypto.Adler32": VAdler32(new haxe.crypto.Adler32());
+			case "haxe.io.StringInput": switch args {
+					case [VString(s)]:
+						vm.spend(s.length);
+						final b = haxe.io.Bytes.ofString(s);
+						VInput(new MacroInterpStreams.ByteSource(b, 0, b.length, true));
+					default: throw new Unsupported("Expected StringInput text");
+				}
 			case "haxe.io.BytesInput": MacroInterpStreams.input(args);
 			case "haxe.io.Eof" if (args.length == 0): VEof(new haxe.io.Eof());
 			case "StringBuf": VStringBuf(new StringBuf());
 			case "haxe.ds.StringMap": VStringMap(new StringMap());
-			case "haxe.ds.IntMap": VIntMap(new haxe.ds.IntMap());
+			case "haxe.ds.IntMap": VIntMap(new MacroInterpIntMap());
 			case "haxe.ds.ObjectMap": VKeyMap(new MacroInterpKeyMap(ObjectKeys));
 			case "haxe.ds.EnumValueMap": VKeyMap(new MacroInterpKeyMap(EnumKeys));
 			case "Array": VArray([]);

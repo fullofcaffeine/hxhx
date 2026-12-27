@@ -102,10 +102,8 @@ private function checkedPattern(pattern:String):String {
 	return out.toString();
 }
 
-/** Only eval is known to support POSIX bracket expressions directly.
-	Use explicit ASCII ranges on other hosts. */
+/** Expand the portable POSIX subset to the same ASCII ranges on every host. */
 private function posixClass(name:String):String {
-	#if !eval
 	return switch name {
 		case "alpha": "A-Za-z";
 		case "alnum": "A-Za-z0-9";
@@ -123,9 +121,6 @@ private function posixClass(name:String):String {
 		case "space": "\\x09-\\x0d ";
 		default: throw ThrowSignal(VString("Invalid regular expression"));
 	}
-	#else
-	return "[:" + name + ":]";
-	#end
 }
 
 /** The eval escape set is smaller than the JS library's set. */
