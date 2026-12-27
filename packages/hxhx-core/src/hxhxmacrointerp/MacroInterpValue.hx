@@ -19,13 +19,17 @@ enum MacroInterpValue {
 	VArray(items:Array<MacroInterpValue>);
 	VClass(name:String);
 	VEnumType(name:String);
-	VInstance(cls:MacroInterpClass, fields:StringMap<MacroInterpValue>);
+
+	/** Only a wrapper made by a handler may restore a raw thrown payload. */
+	VInstance(cls:MacroInterpClass, fields:StringMap<MacroInterpValue>, ?caught:Bool);
+
 	VSuper(receiver:MacroInterpValue, base:MacroInterpClass);
 	VBoundMethod(receiver:MacroInterpValue, owner:MacroInterpClass, fn:TFunc);
 	VNative(name:String, impl:(MacroTypedExprInterp, Array<MacroInterpValue>) -> MacroInterpValue);
 	VEReg(regex:EReg);
 	VBytes(bytes:haxe.io.Bytes);
 	VStringBuf(buf:StringBuf);
+	VPrinter(tab:String);
 	VStringMap(map:StringMap<MacroInterpValue>);
 	VIntMap(map:IntMap<MacroInterpValue>);
 	VKeyMap(map:MacroInterpKeyMap);

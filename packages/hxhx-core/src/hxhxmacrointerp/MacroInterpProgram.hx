@@ -13,6 +13,7 @@ function typeName(owner:BaseType):String {
 /** Registration is explicit. Merely mentioning a type cannot authorize execution
 	of its bodies. Static storage belongs to this program across evaluator entries. */
 class MacroInterpProgram {
+	final enums = new StringMap<EnumType>();
 	final enumPaths = new StringMap<String>();
 	final bindings = new StringMap<Value>();
 	final classes = new StringMap<MacroInterpClass>();
@@ -35,14 +36,21 @@ class MacroInterpProgram {
 	public function enumPath(name:String):String
 		return enumPaths.get(name) ?? MacroInterpMacroApi.syntaxEnumPath(name);
 
-	public function registerClass(source:ClassType):MacroInterpClass {
+	public function registerEnum(source:EnumType):Void {
+		enums.set(enumName(source), source);
+	}
+
+	public function findEnum(name:String):Null<EnumType>
+		return enums.get(name);
+
+	public function registerClass(source:ClassType, ?include:BaseType->Bool):MacroInterpClass {
 		final name = typeName(source);
-		if (source.isInterface)
-			throw new Unsupported('Unsupported interface $name');
 		if (classes.exists(name))
 			return classes.get(name);
-		final base = source.superClass == null ? null : registerClass(source.superClass.t.get());
-		final cls = new MacroInterpClass(name, base, source);
+		final parent = source.superClass?.t.get();
+		// Register the full chain once. Selection governs access to bodies only.
+		final base = parent == null ? null : registerClass(parent, include);
+		final cls = new MacroInterpClass(name, base, source, include != null && !include(source));
 		classes.set(name, cls);
 		return cls;
 	}
@@ -57,7 +65,10 @@ class MacroInterpProgram {
 	public function lookup(name:String, field:String):Value {
 		final key = name + "." + field;
 		final value = bindings.get(key) ?? find(name)?.statics.get(field);
-		return value ?? MacroInterpStdlib.lookup(name, field);
+		return switch value {
+			case VUnsupportedField(reason): throw new Unsupported(reason);
+			default: value ?? MacroInterpStdlib.lookup(name, field);
+		}
 	}
 
 	public function construct(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
@@ -85,6 +96,7 @@ class MacroInterpProgram {
 						MacroInterpRegex.compile(pattern, options);
 					default: throw new Unsupported("Expected EReg pattern and options");
 				}
+			case "haxe.macro.Printer": MacroInterpPrinter.create(args);
 			case "StringBuf": VStringBuf(new StringBuf());
 			case "haxe.ds.StringMap": VStringMap(new StringMap());
 			case "haxe.ds.IntMap": VIntMap(new haxe.ds.IntMap());

@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.io.Path;
+import haxe.iterators.StringIteratorUnicode;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
@@ -22,6 +23,7 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
+				case "js.Boot" | "js.Syntax": VNative(key, (vm, a) -> MacroInterpJsIntrinsics.invoke(vm, key, a));
 				case "haxe.io.Path": VNative(key, (vm, a) -> path(vm, field, a));
 				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
 					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":
@@ -31,7 +33,8 @@ function lookup(owner:String, field:String):Value {
 				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
 				case "Math": VBuiltin(key, a -> math(field, a));
 				case "StringTools": VNative(key, (vm, a) -> strings(vm, field, a));
-				case "Std" | "Type" | "HxOverrides": VNative(key, (vm, a) -> standard(vm, key, a));
+				case "Type": VNative(key, (vm, a) -> MacroInterpReflection.invoke(vm, field, a));
+				case "Std" | "HxOverrides": VNative(key, (vm, a) -> standard(vm, key, a));
 				default: throw new Unsupported('Unregistered static $key');
 			}
 	}
@@ -115,7 +118,7 @@ private function parseFloat(s:String):Float {
 	return !valid || take("eE+-.") ? Math.NaN : Std.parseFloat(s.substring(0, i));
 }
 
-private function word(n:Float):Int {
+function word(n:Float):Int {
 	if (!Math.isFinite(n))
 		return n == Math.POSITIVE_INFINITY ? -1 : 0;
 	final truncated = (n < 0 ? Math.fceil(n) : Math.ffloor(n)) % 4294967296.0;
@@ -142,29 +145,9 @@ private function standard(vm:VM, key:String, a:Array<Value>):Value {
 			final s = render(v);
 			vm.spend(s.length);
 			VFloat(parseFloat(StringTools.ltrim(s)));
-		case "Std.isOfType": VBool(compatible(v, a[1]));
-		case "Std.downcast": compatible(v, a[1]) ? v : VNull;
-		case "Type.enumEq": VBool(enumEq(vm, v, a[1]));
-		case "Type.getClass": classOf(v);
-		case "Type.getSuperClass": switch v {
-				case VClass(name):
-					final cls = vm.program.find(name);
-					if (cls == null)
-						throw new Unsupported('Type.getSuperClass requires a registered class: $name');
-					final base = cls.base;
-					base == null ? VNull : VClass(base.name);
-				default: VNull;
-			}
-		case "Type.getClassName" | "Type.getEnumName": v == VNull ? VNull : VString(typeLabel(v));
-		default: switch [key, v] {
-				case ["Type.enumIndex", VEnum(_, _, index, _)]: VInt(index);
-				case ["Type.enumConstructor", VEnum(_, ctor, _, _)]: VString(ctor);
-				case ["Type.enumParameters", VEnum(_, _, _, args)]:
-					vm.spend(args.length);
-					VArray(args.copy());
-				case ["Type.getEnum", VEnum(name, _, _, _)]: VEnumType(name);
-				default: throw new Unsupported('Unsupported $key');
-			}
+		case "Std.is" | "Std.isOfType": VBool(compatible(v, a[1]));
+		case "Std.instance" | "Std.downcast": compatible(v, a[1]) ? v : VNull;
+		default: throw new Unsupported('Unsupported $key');
 	}
 }
 
@@ -189,6 +172,32 @@ function enumEq(vm:VM, x:Value, y:Value, arrayKeys:Bool = false, depth:Int = 0):
 	}
 }
 
+/** Eval repeats whole padding strings, including the final partial width. */
+private function pad(vm:VM, s:UnicodeString, padding:UnicodeString, length:Int, left:Bool):Value {
+	final size = s.length;
+	if (padding == "" || length <= size)
+		return VString(s);
+	final width = padding.length;
+	var missing = length - size;
+	vm.spend(missing);
+	final fill = new StringBuf();
+	while (missing > 0) {
+		fill.add(padding);
+		missing -= width;
+	}
+	final text = fill.toString();
+	return VString(left ? text + s : s + text);
+}
+
+/** An empty delimiter separates code points. Literal nonempty delimiters
+	already split at complete matches on both hosts. Bound expansion before joining. */
+private function replace(vm:VM, s:String, needle:String, sub:String):Value {
+	final parts = needle == "" ? [for (code in new StringIteratorUnicode(s)) String.fromCharCode(code)] : s.split(needle);
+	for (_ in 1...parts.length)
+		vm.spend(sub.length);
+	return VString(parts.join(sub));
+}
+
 private function strings(vm:VM, name:String, a:Array<Value>):Value {
 	if (name == "hex") {
 		final digits = MacroInterpAccess.optionalInt(a[1]);
@@ -196,25 +205,42 @@ private function strings(vm:VM, name:String, a:Array<Value>):Value {
 			vm.spend(digits);
 		return VString(digits == null ? StringTools.hex(integer(a[0])) : StringTools.hex(integer(a[0]), digits));
 	}
+	if (name == "isEof")
+		return VBool(a[0] == VNull || (a[0].match(VFloat(_)) && Math.isNaN(number(a[0]))));
 	final s = render(a[0]);
 	return switch name {
 		case "startsWith": VBool(StringTools.startsWith(s, render(a[1])));
 		case "endsWith": VBool(StringTools.endsWith(s, render(a[1])));
-		case "isSpace": VBool(StringTools.isSpace(s, integer(a[1])));
-		case "fastCodeAt":
-			final code = s.charCodeAt(integer(a[1]));
-			code == null ? VNull : VInt(code);
+		case "isSpace": VBool(switch MacroInterpAccess.charCode(s, a[1]) {
+				case VInt(code): code == 32 || (code >= 9 && code <= 13);
+				default: false;
+			});
+		case "fastCodeAt": MacroInterpAccess.charCode(s, a[1]);
 		default:
 			vm.spend(s.length);
 			switch name {
+				case "htmlEscape": VString(StringTools.htmlEscape(s, a[1] == null || a[1] == VNull ? false : boolean(a[1])));
+				case "htmlUnescape": VString(StringTools.htmlUnescape(s));
+				case "urlEncode": VString(StringTools.urlEncode(s));
+				case "urlDecode": VString(StringTools.urlDecode(s));
+				case "lpad" | "rpad": pad(vm, s, render(a[1]), integer(a[2]), name == "lpad");
 				case "contains": VBool(StringTools.contains(s, render(a[1])));
 				case "trim": VString(StringTools.trim(s));
 				case "ltrim": VString(StringTools.ltrim(s));
 				case "rtrim": VString(StringTools.rtrim(s));
-				case "replace": VString(StringTools.replace(s, render(a[1]), render(a[2])));
+				case "replace": replace(vm, s, render(a[1]), render(a[2]));
 				default: throw new Unsupported('Unsupported StringTools.$name');
 			}
 	}
+}
+
+/** Round ties toward positive infinity and discard the host's negative zero.
+	At 2^52 every representable value is integral and adding 0.5 can change it. */
+private function evalRound(f:Float):Float {
+	if (!Math.isFinite(f) || Math.abs(f) >= 4503599627370496.0)
+		return f;
+	final r = Math.ffloor(f + 0.5);
+	return r == 0 ? 0.0 : r;
 }
 
 private function math(name:String, a:Array<Value>):Value {
@@ -223,9 +249,21 @@ private function math(name:String, a:Array<Value>):Value {
 		case "abs": VFloat(Math.abs(f));
 		case "floor": VInt(word(Math.ffloor(f)));
 		case "ceil": VInt(word(Math.fceil(f)));
-		case "round": VInt(word(Math.fround(f)));
+		case "round": VInt(Math.isFinite(f) ? word(evalRound(f)) : 0);
 		case "min": VFloat(Math.min(f, number(a[1])));
 		case "max": VFloat(Math.max(f, number(a[1])));
+		case "ffloor": VFloat(Math.ffloor(f));
+		case "fceil": VFloat(Math.fceil(f));
+		case "fround": VFloat(evalRound(f));
+		case "sin": VFloat(Math.sin(f));
+		case "cos": VFloat(Math.cos(f));
+		case "tan": VFloat(Math.tan(f));
+		case "asin": VFloat(Math.asin(f));
+		case "acos": VFloat(Math.acos(f));
+		case "atan": VFloat(Math.atan(f));
+		case "atan2": VFloat(Math.atan2(f, number(a[1])));
+		case "log": VFloat(Math.log(f));
+		case "exp": VFloat(Math.exp(f));
 		case "sqrt": VFloat(Math.sqrt(f));
 		case "pow": VFloat(Math.pow(f, number(a[1])));
 		case "isNaN": VBool(Math.isNaN(f));

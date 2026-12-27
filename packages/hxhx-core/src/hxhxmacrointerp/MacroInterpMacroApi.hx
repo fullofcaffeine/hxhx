@@ -94,6 +94,9 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 					throw new MacroInterpMacroError(msg, p, fatal);
 			}
 			VNull;
+		case ["registerModuleDependency", [VString(path), VString(file)]]:
+			host.registerModuleDependency(path, file);
+			VNull;
 		case ["getLocalModule", []]: VString(host.getLocalModule());
 		case ["getLocalMethod", []]: nullable(host.getLocalMethod());
 		case ["getBuildFields", []]:

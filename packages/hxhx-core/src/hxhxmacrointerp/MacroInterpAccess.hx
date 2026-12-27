@@ -18,12 +18,16 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Local(cell): cell.value;
 		case Byte(b, i): MacroInterpBinary.readByte(b, i);
 		case Index(items, index): items[index] ?? VNull;
-		case Field(VClass(cls), name): vm.program.lookup(cls, name);
-		case Field(receiver = VInstance(cls, fields), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
+		case Field(VClass(cls), name):
+			// A class passed as an argument need not have gone through TTypeExpr.
+			vm.program.find(cls)?.initialize(vm);
+			vm.program.lookup(cls, name);
+		case Field(receiver = VInstance(cls, fields, _), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
 		case Field(VSuper(receiver, base), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
 		case Field(VBytes(b), "length"): VInt(b.length);
 		case Field(VBytes(b), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, b, name, args));
 		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));
+		case Field(VPrinter(tab), name): VNative(name, (runtime, args) -> MacroInterpPrinter.print(runtime, tab, name, args));
 		case Field(VStringBuf(buf), "length"): VInt(buf.length);
 		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
@@ -46,6 +50,11 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 			});
 		case Field(VRef(ref), "toString"): VBuiltin("Ref.toString", _ -> VString(ref.toString()));
 		case Field(VMeta(access), name): VNative(name, (runtime, args) -> MacroInterpTypeApi.metadata(runtime, access, name, args));
+		// The JS typer maps over the constructor names for Type.getEnumConstructs.
+		case Field(VEnumType(path), "__constructs__"):
+			final en = vm.program.findEnum(path) ?? throw new Unsupported('Missing enum $path');
+			vm.spend(en.names.length);
+			VArray([for (n in en.names) VObject(["_hx_name" => VString(n)])]);
 		// The JS typer can inline Type.enumIndex into this field read.
 		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
 		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);

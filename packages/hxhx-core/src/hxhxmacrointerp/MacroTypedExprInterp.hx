@@ -93,14 +93,7 @@ class MacroTypedExprInterp {
 				spend(1); // Account for the inner block without entering a child scope.
 				sequence(exprs, env);
 			case TParenthesis(x) | TMeta(_, x) | TCast(x, null): run(x, env);
-			case TCast(x, target):
-				final value = run(x, env);
-				final t = typeValue(target);
-				if (value != VNull && !compatible(value, t)) {
-					final action = e.expr.getName().substr(1).toLowerCase();
-					throw ThrowSignal(VString('Cannot $action ${render(value, this)} to ${typeLabel(t)}'));
-				}
-				normalize(value, t);
+			case TCast(x, target): checked(run(x, env), typeValue(target));
 			case TTypeExpr(m):
 				final value = typeValue(m);
 				switch value {
@@ -233,6 +226,22 @@ class MacroTypedExprInterp {
 				{expr: TCall({expr: TField(_, FStatic(owner, field))}, [{expr: TConst(TString("String.fromCodePoint({0})"))}, code])}
 			]) if (typeName(owner.get()) == "js.Syntax" && field.get().name == "code"):
 				VString(String.fromCharCode(integer(run(code, env))));
+			case TCall({expr: TIdent("__define_feature__")}, [{expr: TConst(TString(feature))}, inner]):
+				MacroInterpJsIntrinsics.feature(this, env, feature, inner);
+			case TCall({expr: TIdent(name = "encodeURIComponent" | "decodeURIComponent")}, [s]):
+				call(MacroInterpStdlib.lookup("StringTools", name == "encodeURIComponent" ? "urlEncode" : "urlDecode"), [run(s, env)]);
+			case TCall({expr: TField(_, FStatic(owner, field))}, [{expr: TField(cls, FAnon(proto))}])
+				if (typeName(owner.get()) == "js.lib.Object" && field.get().name == "create" && proto.get().name == "prototype"):
+				MacroInterpReflection.invoke(this, "createEmptyInstance", [run(cls, env)]);
+			// Inlined fastCodeAt pairs the host's out-of-range marker with a self-inequality test.
+			case TCall({expr: TField({expr: TCast(s, null)}, FAnon(f))}, [i]) if (f.get().name == "charCodeAt"):
+				switch run(s, env) {
+					case VString(text): switch MacroInterpAccess.charCode(text, run(i, env)) {
+							case VNull: VFloat(Math.NaN);
+							case code: code;
+						}
+					default: throw new Unsupported("Expected String");
+				}
 			// Macro-context reification builds opaque positions with this intrinsic.
 			case TCall({expr: TIdent("$__mk_pos__")}, [file, min, max]):
 				switch [run(file, env), run(min, env), run(max, env)] {
@@ -257,11 +266,7 @@ class MacroTypedExprInterp {
 			case TReturn(x): throw ReturnSignal(x == null ? VNull : run(x, env));
 			case TBreak: throw BreakSignal;
 			case TContinue: throw ContinueSignal;
-			// A freshly constructed exception is thrown as itself, even when
-			// it carries an explicit native value. Rethrows use that value.
-			case TThrow(x):
-				final value = run(x, env);
-				throw ThrowSignal(x.expr.match(TNew(_, _, _)) ? value : MacroInterpExceptions.nativeValue(value));
+			case TThrow(x): throw ThrowSignal(MacroInterpExceptions.throwValue(x, run(x, env)));
 			case TTry(body, catches):
 				final value = try {
 					return run(body, env);
@@ -294,7 +299,7 @@ class MacroTypedExprInterp {
 					default: throw new Unsupported("TEnumIndex requires an enum");
 				}
 			case TEnumParameter(x, field, index): switch run(x, env) {
-					case VEnum(_, name, _, args) if (name == field.name && index >= 0 && index < args.length): args[index];
+					case VEnum(_, name, _, args) if (name == field.name && index >= 0): index < args.length ? args[index] : VNull;
 					default: throw new Unsupported("Invalid TEnumParameter for " + field.name);
 				}
 			default: throw new Unsupported("Unsupported typed expression " + e.expr.getName());
@@ -362,7 +367,7 @@ class MacroTypedExprInterp {
 				MacroInterpCollections.resize(this, items, integer(value));
 			case Field(VClass(cls), name) if (program.find(cls)?.statics.exists(name)):
 				program.find(cls).statics.set(name, value);
-			case Field(VInstance(_, fields) | VObject(fields), name):
+			case Field(VInstance(_, fields, _) | VObject(fields), name):
 				fields.set(name, value);
 			default:
 				throw new Unsupported("Invalid write target");

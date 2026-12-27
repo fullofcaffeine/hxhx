@@ -10,7 +10,6 @@ import M14MacroTypedExprInterpObjectsTest as Tree;
 /** Transfer executable typed nodes, never VM results, to both standalone
 	runtimes. Rebuild only the declaration references used during execution. */
 @:access(M14MacroTypedExprInterpObjectsTest)
-@:access(M14MacroTypedExprInterpBridgeTest)
 class M14MacroTypedExprInterpSessionFixture {
 	#if macro
 	public static function expose():Array<Field> {
@@ -54,6 +53,7 @@ class M14MacroTypedExprInterpSessionFixture {
 				}));
 			case TReturn(x): macro Tree.node(TReturn($e{project(x)}));
 			case TCast(x, null): macro Tree.node(TCast($e{project(x)}, null));
+			case TCast(x, TClassDecl(c)): macro Tree.node(TCast($e{project(x)}, TClassDecl(Tree.cls($v{typeName(c.get())}))));
 			case TCast(x, TAbstract(a)):
 				macro Tree.node(TCast($e{project(x)}, M14MacroTypedExprInterpSessionFixture.target($v{typeName(a.get())})));
 			case TConst(TNull): macro Tree.node(TConst(TNull));
@@ -68,18 +68,8 @@ class M14MacroTypedExprInterpSessionFixture {
 				macro Tree.node(TObjectDecl([$a{fs}]));
 			case TArrayDecl(items): macro Tree.node(TArrayDecl([$a{items.map(project)}]));
 			case TField(_, FEnum(owner, f)):
-				final kind = owner.get();
-				final ctor = kind.module.split(".").concat([kind.name, f.name]);
-				macro M14MacroTypedExprInterpBridgeTest.constructor($p{ctor}, []);
-			case TCall({expr: TField(_, FEnum(owner, f))}, args):
-				final kind = owner.get();
-				final ctor = kind.module.split(".").concat([kind.name, f.name]);
-				final arity = switch f.type {
-					case TFun(params, _): params.length;
-					default: throw "expected constructor";
-				};
-				final empty = [for (_ in 0...arity) macro null];
-				macro M14MacroTypedExprInterpBridgeTest.constructor($p{ctor}($a{empty}), [$a{args.map(project)}], $v{arity - args.length});
+				final en = owner.get();
+				macro M14MacroTypedExprInterpSessionFixture.enumMember($v{en.name}, $v{en.pack}, $v{en.module}, $e{constructor(f)});
 			case TCall(fn, args): macro Tree.call($e{project(fn)}, [$a{args.map(project)}]);
 			case TField(_, FStatic(owner, f)): macro Tree.staticField(Tree.cls($v{typeName(owner.get())}), $v{f.get().name});
 			// Preserve the field owners used to recognize inlined JS map operations.
@@ -101,6 +91,22 @@ class M14MacroTypedExprInterpSessionFixture {
 			case TBinop(op, a, b): macro Tree.node(TBinop($e{binary(op)}, $e{project(a)}, $e{project(b)}));
 			case TUnop(op, post, x): macro Tree.node(TUnop($v{op}, $v{post}, $e{project(x)}));
 			case TIf(cond, yes, no): macro Tree.node(TIf($e{project(cond)}, $e{project(yes)}, $e{project(no)}));
+			case TTypeExpr(TClassDecl(c)): macro Tree.node(TTypeExpr(TClassDecl(Tree.cls($v{typeName(c.get())}))));
+			case TTypeExpr(TAbstract(a)): macro Tree.node(TTypeExpr(M14MacroTypedExprInterpSessionFixture.target($v{typeName(a.get())})));
+			case TTypeExpr(TEnumDecl(en)): macro Tree.node(TTypeExpr(TEnumDecl($e{enumRef(en.get())})));
+			case TWhile(cond, body, normal): macro Tree.node(TWhile($e{project(cond)}, $e{project(body)}, $v{normal}));
+			case TFor(v, it, body): macro Tree.node(TFor(Tree.variable($v{v.id}), $e{project(it)}, $e{project(body)}));
+			case TBreak: macro Tree.node(TBreak);
+			case TContinue: macro Tree.node(TContinue);
+			case TEnumIndex(x): macro Tree.node(TEnumIndex($e{project(x)}));
+			case TEnumParameter(x, field, index):
+				macro Tree.node(TEnumParameter($e{project(x)}, $e{constructor(field)}, $v{index}));
+			case TSwitch(x, cases, other):
+				final branches = [
+					for (c in cases)
+						macro {values: [$a{c.values.map(project)}], expr: $e{project(c.expr)}}
+				];
+				macro Tree.node(TSwitch($e{project(x)}, [$a{branches}], $e{project(other)}));
 			case TThrow(x): macro Tree.node(TThrow($e{project(x)}));
 			case TTry(body, catches):
 				final handlers = [
@@ -112,13 +118,36 @@ class M14MacroTypedExprInterpSessionFixture {
 		}
 	}
 
+	static function constructor(f:EnumField):Expr {
+		final opts = switch f.type {
+			case TFun(params, _): [for (p in params) p.opt];
+			default: [];
+		}
+		return macro M14MacroTypedExprInterpSessionFixture.enumField($v{f.name}, $v{f.index}, $v{opts});
+	}
+
+	static function enumRef(en:EnumType):Expr {
+		final fields = [for (name in en.names) constructor(en.constructs[name])];
+		return macro M14MacroTypedExprInterpSessionFixture.enumDeclaration($v{en.name}, $v{en.pack}, $v{en.module}, [$a{fields}]);
+	}
+
 	static function declaration(c:ClassType):Expr {
 		final base = c.superClass == null ? null : typeName(c.superClass.t.get());
 		function field(f:ClassField):Expr
-			return macro Tree.field($v{f.name}, $e{project(f.expr())});
+			return macro member($v{f.name}, $e{project(f.expr())}, $v{f.kind.match(FMethod(_))});
+		final interfaces = [
+			for (i in c.interfaces)
+				macro {t: Tree.ref(classes.get($v{typeName(i.t.get())})), params: []}
+		];
 		final ctor = c.constructor == null ? macro null : field(c.constructor.get());
 		return macro {
 			final cls = classes.get($v{typeName(c)});
+			cls.module = $v{c.module};
+			cls.pack = $v{c.pack};
+			cls.name = $v{c.name};
+			cls.isInterface = $v{c.isInterface};
+			cls.isExtern = $v{c.isExtern};
+			cls.interfaces = [$a{interfaces}];
 			if ($v{base} != null)
 				cls.superClass = {t: Tree.ref(classes.get($v{base}) ?? Tree.cls($v{base}).get()), params: []};
 			cls.fields = Tree.ref([$a{c.fields.get().map(field)}]);
@@ -131,47 +160,127 @@ class M14MacroTypedExprInterpSessionFixture {
 
 	/** Context is available when typing for eval. Reuse that exact executable
 		tree under Node through the existing test runner's compiler defines. */
-	static macro function fixture():Expr {
+	static macro function fixture(corpus:Bool):Expr {
+		final key = corpus ? "m14_corpus_body" : "m14_session_body";
 		if (Context.defined("js")) {
-			final source = Context.definedValue("m14_session_body");
+			final source = Context.definedValue(key);
 			if (source == null)
 				throw "Compile via the M14 eval runner to supply the session program";
-			return Context.parse(StringTools.urlDecode(source), Context.currentPos());
+			return Context.parse(haxe.zip.Uncompress.run(haxe.crypto.Base64.decode(source)).toString(), Context.currentPos());
 		}
-		final owners = [
-			for (t in Context.getModule("M14MacroTypedExprInterpSessionMacros"))
-				switch t {
-					case TInst(c, _):
-						c.get();
-					default:
-						throw "unexpected fixture declaration";
-				}
-		];
-		final names = [for (c in owners) typeName(c)];
-		// Exercise the compiler's declarations directly before rebuilding their
-		// executable references for the two standalone runtimes.
-		final vm = new hxhxmacrointerp.MacroInterpSession(owners);
 		final owner = "M14MacroTypedExprInterpSessionMacros";
-		vm.runInitMacro(owner, "init", [VString("direct")]);
-		vm.runAfterInitMacros();
-		if (!vm.runInitMacro(owner, "exceptions", []).match(VString("boom/custom/40/positioned")))
-			throw "original typed macro declarations";
-		final arg = hxhxmacrointerp.MacroInterpExprCodec.encodeExpr(macro 42);
-		final result = vm.runExprMacro(owner, "expand", [arg]);
-		if (!result.expr.match(EBlock([_, {expr: EConst(CInt("50", _))}])))
-			throw "original typed expression macro";
-		final bodies = owners.map(declaration);
+		final model = "M14MacroTypedExprInterpCorpusModel";
+		final modules = corpus ? [model, "M14MacroTypedExprInterpCorpusMacros"] : [owner];
+		final types = [for (module in modules) for (t in Context.getModule(module)) t];
+		// Execute the original compiler records before any transport.
+		final loader = new hxhxmacrointerp.MacroInterpLoader(types);
+		final vm = new hxhxmacrointerp.MacroInterpSession(loader);
+		if (corpus) {
+			M14MacroTypedExprInterpCorpusTest.checkModel(vm);
+		} else {
+			vm.runInitMacro(owner, "init", [VString("direct")]);
+			vm.runAfterInitMacros();
+			if (!vm.runInitMacro(owner, "exceptions", []).match(VString("boom/custom/40/positioned")))
+				throw "original typed macro declarations";
+			final arg = hxhxmacrointerp.MacroInterpExprCodec.encodeExpr(macro 42);
+			final result = vm.runExprMacro(owner, "expand", [arg]);
+			if (!result.expr.match(EBlock([_, {expr: EConst(CInt("50", _))}])))
+				throw "original typed expression macro";
+		}
+		final owners = new Map<String, ClassType>();
+		final declarations = [];
+		for (t in types)
+			switch t {
+				case TInst(c, _):
+					final name = typeName(c.get());
+					owners.set(name, c.get());
+					declarations.push(macro TInst(Tree.ref(classes.get($v{name})), []));
+				case TEnum(e, _):
+					declarations.push(macro TEnum($e{enumRef(e.get())}, []));
+				case TAbstract(a, _) if (a.get().impl != null):
+					final impl = a.get().impl.get();
+					owners.set(typeName(impl), impl);
+					declarations.push(macro implementation($v{typeName(a.get())}, classes.get($v{typeName(impl)})));
+				default:
+			}
+		final names = [for (n in owners.keys()) n];
+		names.sort((a, b) -> a < b ? -1 : a > b ? 1 : 0);
+		final bodies = [for (n in names) declaration(owners[n])];
+		if (corpus)
+			declarations.push(macro stringType());
 		final program = macro {
 			final classes = [for (name in $v{names}) name => Tree.cls(name).get()];
 			$b{bodies};
-			[for (name in $v{names}) classes.get(name)];
+			([$a{declarations}] : Array<haxe.macro.Type>);
 		};
-		final source = StringTools.urlEncode(haxe.macro.ExprTools.toString(program));
-		return macro {portableSource = $v{source}; $program;};
+		// Keep the replay below the command-line size limit as more modules are linked.
+		final bytes = haxe.io.Bytes.ofString(haxe.macro.ExprTools.toString(program));
+		final source = haxe.crypto.Base64.encode(haxe.zip.Compress.run(bytes, 6));
+		return macro {portableSource.set($v{key}, $v{source}); $program;};
 	}
 
 	#if !macro
-	public static var portableSource:String;
+	public static final portableSource = new Map<String, String>();
+
+	static function member(name:String, body:TypedExpr, method:Bool):ClassField {
+		final f = Tree.field(name, body);
+		f.kind = method ? FMethod(MethNormal) : FVar(AccNormal, AccNormal);
+		return f;
+	}
+
+	/** Preserve the declaration's module and argument flags without constructing
+		an enum in the native application or asking that target to link it. */
+	public static function enumMember(name:String, pack:Array<String>, module:String, field:EnumField):TypedExpr {
+		final owner = enumDeclaration(name, pack, module, [field]);
+		return Tree.node(TField(Tree.node(TTypeExpr(TEnumDecl(owner))), FEnum(owner, field)));
+	}
+
+	public static function enumField(name:String, index:Int, optional:Array<Bool>):EnumField {
+		final result = TDynamic(null);
+		return {
+			name: name,
+			index: index,
+			pos: Tree.num(0).pos,
+			params: [],
+			doc: null,
+			meta: null,
+			type: optional.length == 0 ? result : TFun([
+				for (opt in optional)
+					{
+						name: "arg",
+						opt: opt,
+						t: result
+					}
+			], result)
+		};
+	}
+
+	public static function enumDeclaration(name:String, pack:Array<String>, module:String, fields:Array<EnumField>):Ref<EnumType> {
+		return Tree.ref(({
+			name: name,
+			pack: pack,
+			module: module,
+			params: [],
+			pos: Tree.num(0).pos,
+			meta: null,
+			doc: null,
+			isPrivate: false,
+			isExtern: false,
+			exclude: () -> {},
+			names: fields.map(f -> f.name),
+			constructs: [for (f in fields) f.name => f]
+		} : EnumType));
+	}
+
+	static function implementation(name:String, impl:ClassType):Type {
+		final ref = abstractRef(name);
+		ref.get().impl = Tree.ref(impl);
+		ref.get().module = impl.module;
+		return TAbstract(ref, []);
+	}
+
+	public static function stringType():Type
+		return TInst(Tree.cls("String"), []);
 
 	public static function primitive(name:String, ?params:Array<Type>):Type {
 		return TAbstract(abstractRef(name), params ?? []);
@@ -205,7 +314,10 @@ class M14MacroTypedExprInterpSessionFixture {
 		return Tree.ref(info);
 	}
 
-	public static function classes():Array<ClassType>
-		return fixture();
+	public static function types():Array<Type>
+		return fixture(false);
+
+	public static function corpus():Array<Type>
+		return fixture(true);
 	#end
 }

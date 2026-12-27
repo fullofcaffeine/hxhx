@@ -11,7 +11,7 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 	Only interpreted throws pass through this adapter. */
 function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Value {
 	final fields = switch receiver {
-		case VInstance(_, fields): fields;
+		case VInstance(_, fields, _): fields;
 		default: throw new Unsupported("Missing exception receiver");
 	}
 	final previous = args[1] ?? VNull;
@@ -38,12 +38,32 @@ function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Valu
 function box(vm:VM, value:Value):Value {
 	if (compatible(value, VClass("haxe.Exception")))
 		return value;
-	return vm.program.construct(vm, "haxe.ValueException", [value, VNull, value]);
+	final wrapper = VInstance(vm.program.find("haxe.ValueException"), new haxe.ds.StringMap(), true);
+	initialize(vm, wrapper, "haxe.ValueException", [value, VNull, value]);
+	return wrapper;
+}
+
+/** Transparent syntax around a constructor does not turn it into a rethrow.
+	An explicit native property on an ordinary instance is observable data. */
+function throwValue(expr:haxe.macro.Type.TypedExpr, value:Value):Value {
+	while (true) {
+		switch expr.expr {
+			case TParenthesis(inner) | TMeta(_, inner) | TCast(inner, null):
+				expr = inner;
+			case TNew(_, _, _):
+				return value;
+			default:
+				return switch value {
+					case VInstance(_, fields, true): fields.get("value") == VNull ? VNull : nativeValue(value);
+					default: value;
+				}
+		}
+	}
 }
 
 function nativeValue(value:Value):Value {
 	return switch value {
-		case VInstance(_, fields) if (compatible(value, VClass("haxe.Exception"))): fields.get("native") ?? value;
+		case VInstance(_, fields, _) if (compatible(value, VClass("haxe.Exception"))): fields.get("native") ?? value;
 		default: value;
 	}
 }
@@ -62,14 +82,14 @@ function payload(vm:VM, value:Value):Value {
 private function message(value:Value):Value {
 	return switch value {
 		case VMacroError(error): VString(error.message);
-		case VInstance(_, fields): fields.get("message") ?? VNull;
+		case VInstance(_, fields, _): fields.get("message") ?? VNull;
 		default: throw new Unsupported("Expected an exception");
 	}
 }
 
 private function previous(value:Value):Value {
 	return switch value {
-		case VInstance(_, fields): fields.get("previous") ?? VNull;
+		case VInstance(_, fields, _): fields.get("previous") ?? VNull;
 		default: VNull;
 	}
 }
@@ -100,7 +120,7 @@ function member(receiver:Value, field:String):Null<Value> {
 		case "get_native": VBuiltin(field, _ -> nativeValue(receiver));
 		case "details": VNative(field, (vm, _) -> details(vm, receiver));
 		case "unwrap": VBuiltin(field, _ -> switch receiver {
-				case VInstance(_, fields): fields.get("value") ?? receiver;
+				case VInstance(_, fields, _): fields.exists("value") ? fields.get("value") : nativeValue(receiver);
 				default: receiver;
 			});
 		default: null;

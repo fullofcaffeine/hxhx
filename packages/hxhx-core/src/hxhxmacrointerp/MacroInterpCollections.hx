@@ -19,7 +19,7 @@ function cursor<T>(it:Iterator<T>, wrap:T->Value):Value {
 function iterate(vm:VM, source:Value):Iterator<Value> {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
-		case VInstance(cls, fields): fields.get("iterator") ?? cls.bind(source, "iterator");
+		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
 		case VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
@@ -46,6 +46,22 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 	function test(x:Value)
 		return boolean(vm.call(fn, [x]));
 	return switch name {
+		case "mapi":
+			var index = 0;
+			VArray([for (x in input) vm.call(fn, [VInt(index++), x])]);
+		case "iter":
+			for (x in input)
+				vm.call(fn, [x]);
+			VNull;
+		case "flatten": VArray([for (row in input) for (x in iterate(vm, row)) x]);
+		case "indexOf" | "find" | "findIndex":
+			var index = 0;
+			for (x in input) {
+				if (name == "indexOf" ? equal(x, fn) : test(x))
+					return name == "find" ? x : VInt(index);
+				index++;
+			}
+			name == "find" ? VNull : VInt(-1);
 		case "map": VArray([for (x in input) vm.call(fn, [x])]);
 		case "filter": VArray([for (x in input) if (test(x)) x]);
 		case "exists" | "foreach" | "has":
@@ -56,10 +72,11 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 					return VBool(hit);
 			}
 			VBool(all);
-		case "fold":
-			var acc = args[2];
+		case "fold" | "foldi":
+			var acc = args.length > 2 ? args[2] : VNull;
+			var index = 0;
 			for (x in input)
-				acc = vm.call(fn, [x, acc]);
+				acc = vm.call(fn, name == "fold" ? [x, acc] : [x, acc, VInt(index++)]);
 			acc;
 		case "count":
 			var n = 0;

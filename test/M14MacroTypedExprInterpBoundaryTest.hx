@@ -53,6 +53,75 @@ class M14MacroTypedExprInterpBoundaryTest {
 	}
 
 	#if !macro
+	/** Keep lowered calls under test even when an optimizer specializes them away. */
+	static function reflection(vm:MacroTypedExprInterp) {
+		function cls(name:String)
+			return Tree.node(TTypeExpr(TClassDecl(Tree.cls(name))));
+		final nil = Tree.node(TConst(TNull));
+		final text = Tree.str("ok");
+		final string = cls("String");
+		final error = cls("haxe.macro.Error");
+		final getParent = Tree.call(Tree.node(TIdent("__define_feature__")), [Tree.str("Type.getSuperClass"), Tree.get(error, "__super__")]);
+		check(vm.eval(getParent).match(VClass("haxe.Exception")), "inlined parent");
+		check(vm.eval(Tree.builtin("js.Boot", "getClass", [text])).match(VClass("String")), "inlined class");
+		for (name in ["js.Boot", "Std"]) {
+			final predicate = name == "Std" ? "is" : "__downcastCheck";
+			check(vm.eval(Tree.builtin(name, predicate, [text, string])).match(VBool(true)), predicate + " success");
+			check(vm.eval(Tree.builtin(name, predicate, [nil, string])).match(VBool(false)), predicate + " null");
+			check(vm.eval(Tree.builtin(name, predicate, [text, error])).match(VBool(false)), predicate + " mismatch");
+		}
+		check(vm.eval(Tree.builtin("Std", "instance", [text, string])).match(VString("ok")), "legacy downcast");
+		check(vm.eval(Tree.builtin("Std", "instance", [text, error])) == VNull, "legacy mismatch");
+		check(vm.eval(Tree.builtin("js.Boot", "__cast", [text, string])).match(VString("ok")), "checked string");
+		check(vm.eval(Tree.builtin("js.Boot", "__cast", [nil, string])) == VNull, "checked null");
+		final failed = Tree.builtin("js.Boot", "__cast", [text, error]);
+		final handler = {v: Tree.variable(1, TInst(Tree.cls("String"), [])), expr: Tree.local(1)};
+		check(vm.eval(Tree.node(TTry(failed, [handler]))).match(VString("Class cast error")), "catchable checked failure");
+		for (path in [
+			"String",
+			"Array",
+			"StringBuf",
+			"EReg",
+			"haxe.io.Bytes",
+			"haxe.ds.StringMap",
+			"haxe.ds.IntMap",
+			"haxe.ds.ObjectMap",
+			"haxe.ds.EnumValueMap",
+			"haxe.macro.Printer",
+			"haxe.Exception"
+		])
+			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])) == VNull, "VM root " + path);
+		for (path in ["haxe.ValueException", "haxe.macro.Error"])
+			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])).match(VClass("haxe.Exception")), "exception parent " + path);
+		for (value in [nil, text, Tree.num(3), string, Tree.array([]), Tree.node(TObjectDecl([]))])
+			check(vm.eval(Tree.builtin("Type", "getEnum", [value])) == VNull, "non-enum");
+	}
+
+	static function rounding(vm:MacroTypedExprInterp) {
+		function rounded(f:String)
+			return Tree.builtin("Math", "fround", [Tree.node(TConst(TFloat(f)))]);
+		for (f in ["-0.5", "-0.25", "-0.0"]) {
+			final r = rounded(f);
+			final integer = Tree.builtin("Math", "round", [Tree.node(TConst(TFloat(f)))]);
+			check(vm.eval(integer).match(VInt(0)), "rounded integer " + f);
+			check(vm.eval(Tree.builtin("Std", "string", [r])).match(VString("0")), "rounded text " + f);
+			check(vm.eval(Tree.node(TBinop(OpDiv, Tree.num(1), r))).equals(VFloat(Math.POSITIVE_INFINITY)), "positive zero " + f);
+		}
+		check(vm.eval(typed(Math.round(-1.5))).match(VInt(-1)), "round negative tie");
+		check(vm.eval(rounded("-2.5")).match(VFloat(-2)), "fround negative tie");
+		for (s in ["4503599627370497.0", "-4503599627370497.0", "4294967297.25"])
+			check(vm.eval(rounded(s)).equals(VFloat(Math.ffloor(Std.parseFloat(s)))), "large fround " + s);
+		for (name in ["POSITIVE_INFINITY", "NEGATIVE_INFINITY", "NaN"]) {
+			final value = Tree.staticField(Tree.cls("Math"), name);
+			check(vm.eval(Tree.builtin("Math", "round", [value])).match(VInt(0)), "non-finite round " + name);
+			final result = vm.eval(Tree.builtin("Math", "fround", [value]));
+			check(switch result {
+				case VFloat(f): name == "NaN" ? Math.isNaN(f) : result.equals(vm.eval(value));
+				default: false;
+			}, "non-finite fround " + name);
+		}
+	}
+
 	static function strings(vm:MacroTypedExprInterp) {
 		for (c in searchCases()) {
 			final args = [Tree.str(c.n)];
@@ -67,9 +136,28 @@ class M14MacroTypedExprInterpBoundaryTest {
 		check(vm.eval(typed(haxe.io.Path.join([null, "src", "", "Main.hx"]))).match(VString("src/Main.hx")), "skip empty path segments");
 		check(vm.eval(typed("hello".toString())).match(VString("hello")), "string toString");
 		check(vm.eval(typed([1, 2, 3].toString())).match(VString("[1,2,3]")), "array toString");
+		for (name in ["lpad", "rpad"]) {
+			function pad(padding:String, length:Int)
+				return vm.eval(Tree.builtin("StringTools", name, [Tree.str("🚀"), Tree.str(padding), Tree.num(length)]));
+			check(pad("", 0x7fffffff).match(VString("🚀")), "empty " + name);
+			check(pad("x", 1).match(VString("🚀")) && pad("x", -1).match(VString("🚀")), "short " + name);
+			check(pad("x", 3).equals(VString(name == "lpad" ? "xx🚀" : "🚀xx")), "code point " + name);
+			check(pad("🌵z", 4).equals(VString(name == "lpad" ? "🌵z🌵z🚀" : "🚀🌵z🌵z")), "whole pattern " + name);
+		}
+		check(vm.eval(typed(StringTools.isSpace("🚀 ", 1))).match(VBool(true)), "space after non-BMP character");
+		for (i in -1...10) {
+			final s = Tree.str("\t\n\x0b\x0c\r 🚀 \u00a0");
+			final actual = vm.eval(Tree.builtin("StringTools", "isSpace", [s, Tree.num(i)]));
+			check(actual.equals(VBool((i >= 0 && i < 6) || i == 7)), "space at " + i);
+		}
+		check(vm.eval(typed(StringTools.replace("a🚀b", "", "-"))).match(VString("a-🚀-b")), "code point replacement");
+		check(vm.eval(typed(StringTools.replace("🚀🚀x🚀", "🚀", "a"))).match(VString("aaxa")), "replace non-BMP matches");
+		check(vm.eval(typed(StringTools.replace("", "", "-"))).match(VString("")), "empty input");
 	}
 
 	static function exceptions(vm:MacroTypedExprInterp) {
+		check(vm.eval(typed(@:privateAccess new haxe.Exception("m", null, "nat").unwrap())).match(VString("nat")), "unwrap native");
+		check(vm.eval(typed(@:privateAccess new haxe.ValueException(null, null, "nat").unwrap())) == VNull, "unwrap null payload");
 		// Eval prioritizes a later String handler in this mixed catch. The VM
 		// keeps source order for boxed values, as observed on JS.
 		check(vm.eval(typed(try throw "x" catch (e:haxe.ValueException) "boxed" catch (s:String) s)).match(VString("boxed")), "value handler first");
@@ -119,6 +207,11 @@ class M14MacroTypedExprInterpBoundaryTest {
 	}
 
 	static function collections(vm:MacroTypedExprInterp) {
+		for (name in ["fold", "foldi"]) {
+			final fn = Tree.fn(name == "fold" ? [1, 2] : [1, 2, 3], Tree.local(2));
+			for (items in [[], [1]])
+				check(vm.eval(Tree.builtin("Lambda", name, [Tree.array(items), fn])) == VNull, "omitted seed " + name);
+		}
 		check(vm.eval(typed({
 			final a = [1, 2, 3, 4];
 			a.sort((x, y) -> {
@@ -187,6 +280,9 @@ class M14MacroTypedExprInterpBoundaryTest {
 			check(result.match(VArray([VNull])), "missing value " + method);
 		}
 		for (kind in ["IntMap", "StringMap", "ObjectMap", "EnumValueMap"]) {
+			final map = Tree.node(TNew(Tree.cls("haxe.ds." + kind), [], []));
+			final iface = Tree.node(TTypeExpr(TClassDecl(Tree.cls("haxe.Constraints.IMap"))));
+			check(vm.eval(Tree.builtin("Std", "isOfType", [map, iface])).match(VBool(true)), "IMap " + kind);
 			final key = switch kind {
 				case "IntMap": Tree.num(1);
 				case "StringMap": Tree.str("x");
@@ -225,6 +321,8 @@ class M14MacroTypedExprInterpBoundaryTest {
 
 	public static function run() {
 		final vm = new MacroTypedExprInterp();
+		reflection(vm);
+		rounding(vm);
 		strings(vm);
 		exceptions(vm);
 		collections(vm);
