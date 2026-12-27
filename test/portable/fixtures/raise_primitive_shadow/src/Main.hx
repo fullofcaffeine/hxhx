@@ -1,5 +1,16 @@
-/** A user function named raise must not intercept catch or loop-control primitives. **/
+/** User functions and locals must not intercept OCaml exception or mutable-cell primitives. **/
 class Main {
+	static function ref(value:String):String {
+		return value + "!";
+	}
+
+	static function sum(ref:Array<Int>):Int {
+		var result = 0;
+		for (value in ref)
+			result += value;
+		return result;
+	}
+
 	static function raise(value:String):Void {
 		Sys.println("user=" + value);
 	}
@@ -9,6 +20,8 @@ class Main {
 	}
 
 	static function main():Void {
+		if (ref("ok") != "ok!" || sum([2, 3]) != 5)
+			throw "ref shadowed a mutable cell";
 		raise("ordinary");
 		try {
 			throwValue();

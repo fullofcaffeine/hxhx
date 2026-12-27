@@ -2260,11 +2260,35 @@ class OcamlCallPlanner {
 		};
 	}
 
+	/**
+		Haxe can leave an inferred local or its unchecked return cast unbound.
+		A null check can also wrap that unbound type in core Null. The declared
+		Obj.t result constrains these local reads directly in OCaml. A resolved
+		primitive still needs its own conversion, even inside a nullable type.
+	**/
+	static function isUnresolvedNullableMonomorph(type:Type):Bool {
+		return switch (type) {
+			case TAbstract(wrapper, [inner]) if (isUnresolvedMonomorph(inner)): final decl = wrapper.get(); decl.pack.length == 0 && decl.name == "Null";
+			case _:
+				false;
+		};
+	}
+
+	static function isErasedLocalResult(expression:TypedExpr):Bool {
+		return switch [expression.expr, expression.t] {
+			case [TCast({expr: TLocal(local)}, null), TMono(ref)] if (ref.get() == null): isUnresolvedMonomorph(local.t) || isUnresolvedNullableMonomorph(local.t) || OcamlRepresentationRegistry.isExactDynamic(local.t);
+			case [TLocal(local), TMono(ref)]: ref.get() == null && (isUnresolvedMonomorph(local.t) || isUnresolvedNullableMonomorph(local.t));
+			case [TLocal(local), _] if (isUnresolvedNullableMonomorph(expression.t)): isUnresolvedMonomorph(local.t) || isUnresolvedNullableMonomorph(local.t);
+			case _:
+				false;
+		};
+	}
+
 	/** Selects the closed body-value to callable-carrier crossing, or rejects the pair. */
 	static function definitionResultValue(expression:TypedExpr, boundaryValue:OcamlCallValuePlan,
 			representations:OcamlRepresentationRegistry):Null<OcamlCallValuePlan> {
 		final input = if (boundaryValue.outputSemanticTypeId == "Dynamic"
-			&& OcamlRepresentationRegistry.isExactNullDynamic(expression.t)) {
+			&& (OcamlRepresentationRegistry.isExactNullDynamic(expression.t) || isErasedLocalResult(expression))) {
 			representations.selectExactDynamic(OcamlRepresentationDomain.InternalValue);
 		} else {
 			representationFor(expression.t, representations);
@@ -3335,7 +3359,7 @@ class OcamlCallPlanner {
 				continue;
 			}
 			final input = OcamlCallIntegerArgument.select(arguments[index].t, output.semanticTypeId,
-				representations) ?? representationFor(arguments[index].t, representations);
+				representations) ?? representationFor(arguments[index].t, representations) ?? stringArgument(arguments[index].t, output, representations);
 			if (input == null)
 				return null;
 			final fromCarrier = OcamlValueConversion.carrierOfRepresentation(input);
@@ -3395,6 +3419,24 @@ class OcamlCallPlanner {
 			planned.push(crossingValue(boundary.index, representation, representation, conversion, true));
 		}
 		return planned;
+	}
+
+	/**
+		Haxe retains string-backed abstracts and nested nullable strings on
+		arguments even after accepting a String parameter. Only the existing
+		string classifier can prove that no unboxing or user conversion remains.
+	**/
+	static function stringArgument(type:Type, output:OcamlRepresentationDecision,
+			representations:OcamlRepresentationRegistry):Null<OcamlRepresentationDecision> {
+		#if (macro || reflaxe_host)
+		if (output.semanticTypeId == "String") {
+			return switch (reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringPlanner.semanticTypeId(type)) {
+				case "String" | "Null<String>": representations.selectExactString(OcamlRepresentationDomain.InternalValue);
+				case _: null;
+			};
+		}
+		#end
+		return null;
 	}
 
 	static function omittedArgumentIndices(arguments:Array<OcamlCallValuePlan>):Array<Int> {

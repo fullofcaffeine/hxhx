@@ -333,10 +333,15 @@ class OcamlCompiler extends DirectToStringCompiler {
 	var haxeStdRoots:Null<Array<String>> = null;
 	var reflaxeOcamlOwnedRoots:Null<Array<String>> = null;
 
+	/**
+		Class paths, resolved modules and source positions can use different
+		spellings of the same root. Compare absolute paths with a trailing
+		separator so a sibling with the same prefix stays outside the root.
+	**/
 	static function normalizePath(p:String):String {
-		if (p == null)
+		if (p == null || p.length == 0)
 			return "";
-		var s = p.replace("\\", "/");
+		var s = Path.isAbsolute(p) ? Path.normalize(p) : Path.join([Sys.getCwd(), p]);
 		if (!s.endsWith("/"))
 			s += "/";
 		return s;
@@ -395,10 +400,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	**/
 	function isPosInReflaxeOcaml(pos:haxe.macro.Expr.Position):Bool {
 		final info = haxe.macro.Context.getPosInfos(pos);
-		var file = info.file;
-		if (!Path.isAbsolute(file))
-			file = Path.join([Sys.getCwd(), file]);
-		final normalizedFile = normalizePath(file);
+		final normalizedFile = normalizePath(info.file);
 		for (root in detectReflaxeOcamlOwnedRoots()) {
 			if (StringTools.startsWith(normalizedFile, root))
 				return true;

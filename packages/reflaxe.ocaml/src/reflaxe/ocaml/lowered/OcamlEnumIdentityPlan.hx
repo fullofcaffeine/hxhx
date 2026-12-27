@@ -77,12 +77,14 @@ class OcamlEnumIdentityPlan {
 		}
 		if (lookup != null) {
 			final seen:Map<String, Bool> = [];
+			var occurrences = 0;
 			for (id in lookup) {
 				if (!byId.exists(id) || seen.exists(id))
 					throw "reflaxe.ocaml [enum-equality:lookup]: comparison lookup is not one-to-one";
 				seen.set(id, true);
+				occurrences++;
 			}
-			if (Lambda.count(seen) != ordered.length)
+			if (occurrences != ordered.length)
 				throw "reflaxe.ocaml [enum-equality:lookup]: comparison has no typed occurrence";
 		}
 	}

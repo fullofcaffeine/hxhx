@@ -246,7 +246,8 @@ private function validateCoverage(locals:Array<CallableViewRequiredLocal>, conve
 				throw "Callback conversion refers to storage outside the selected local inventory.";
 		}
 	}
-	if (Lambda.count(seen) != locals.length)
+	// Each parameter and initializer above matched a distinct required local.
+	if (parameters.length + conversions.length != locals.length)
 		throw "A selected callback local is missing its initializer conversion or declared parameter.";
 	final comparisonIds:Map<String, Bool> = [];
 	for (comparison in comparisons) {

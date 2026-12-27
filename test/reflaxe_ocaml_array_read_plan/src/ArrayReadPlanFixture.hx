@@ -82,6 +82,7 @@ class ArrayReadPlanFixture {
 		proveGuardedNullableIndex(fields);
 		proveDefaultedAndNullablePrimitiveCarriers(fields);
 		proveCallableRead(fields);
+		proveSpecializedMapRead();
 		proveDynamicRead(fields);
 
 		expectThrows('reflaxe.ocaml [ocaml-array-read:invalid-decision]: Array read "<null>" has incomplete type, order, runtime, proof, or binding facts',
@@ -124,6 +125,26 @@ class ArrayReadPlanFixture {
 		proveRuntimeAuthority(decision, owner);
 		Sys.println("REFLAXE_OCAML_ARRAY_READ_PLAN_FIXTURE:PASS");
 		return macro null;
+	}
+
+	/** Inlining can specialize the result of a read, but cannot change its key or value type. */
+	static function proveSpecializedMapRead():Void {
+		final receiver = Context.typeExpr(macro(null : Array<Map<Int, Bool>>));
+		final index = Context.typeExpr(macro(null : Null<Int>));
+		function read(result:ComplexType) {
+			return OcamlArrayReadPlan.admittedOccurrence({
+				expr: TArray(receiver, index),
+				t: Context.resolveType(result, receiver.pos),
+				pos: receiver.pos
+			});
+		}
+		final entry = read(macro :haxe.ds.IntMap<Bool>);
+		if (entry == null
+			|| entry.indexCarrier != OcamlArrayReadIndexCarrier.CheckedNullableInt
+			|| entry.resultSemanticTypeId != entry.elementSemanticTypeId)
+			Context.error("Expected a checked, identity-preserving map read.", receiver.pos);
+		if (read(macro :haxe.ds.StringMap<Bool>) != null || read(macro :haxe.ds.IntMap<String>) != null)
+			Context.error("The map specialization changed the key or value type.", receiver.pos);
 	}
 
 	static function proveCallableRead(fields:Map<String, ClassField>):Void {

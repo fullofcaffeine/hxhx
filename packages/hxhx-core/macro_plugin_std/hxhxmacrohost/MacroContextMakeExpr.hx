@@ -1,6 +1,9 @@
 package hxhxmacrohost;
 
 import haxe.macro.Expr;
+#if (ocaml && reflaxe_host && !ocaml_plugin_register_macro)
+import haxe.ds.NativeHxMap as NativeHxMapProbe;
+#end
 
 /**
 	Pure-Haxe value-to-`Expr` converter backing `haxe.macro.Context.makeExpr` in native project-macro
@@ -276,14 +279,10 @@ class MacroContextMakeExpr {
 	}
 }
 
-#if ocaml
+#if (ocaml && !(reflaxe_host && !ocaml_plugin_register_macro))
 /**
-	Bridge to `HxMap`'s identity-tagged runtime readers.
-
-	Uses single-argument `untyped __ocaml__` expressions instead of a `Dynamic`
-	`@:native` extern so `macro_plugin_std` compiles cleanly under both the
-	committed bootstrap `hxhx` binary (pre-`Dynamic` extern ABI) and current
-	Stage3 / Stage0 `reflaxe.ocaml` compilers.
+	The bootstrap Stage3 plugin compiler lacks the erased extern ABI.
+	The Reflaxe target uses the standard library's checked map extern above.
 **/
 private class NativeHxMapProbe {
 	public static function is_string_map(map_obj:Dynamic):Bool {

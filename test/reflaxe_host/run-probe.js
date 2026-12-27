@@ -84,6 +84,39 @@ try {
 	compare('node', '-js')
 	console.log('HOST_EMIT_BYTE_IDENTICAL:PASS')
 
+	// Verify relative/absolute class-path ownership normalization under nullSafety("reflaxe.ocaml").
+	run('haxe', ['test/reflaxe_host/class_paths.hxml'], directory)
+
+	// Verify the three planner modules type cleanly against reflaxe.ocaml's OCaml stdlib (StringMap, etc.).
+	run('haxe', [
+		'-cp', source,
+		'-cp', 'packages/reflaxe.ocaml/std/ocaml/_std',
+		'-cp', 'packages/reflaxe.ocaml/std',
+		'-cp', 'packages/reflaxe.ocaml/src',
+		'-cp', 'packages/hxhx-core/src',
+		'--macro', 'addClassPath("packages/hxhx-core/macro_plugin_std")',
+		'-D', 'reflaxe=' + version,
+		'-D', 'ocaml',
+		'-D', 'reflaxe_host',
+		'-D', 'reflaxe_runtime',
+		'--no-output',
+		'reflaxe.ocaml.lowered.OcamlEnumIdentityPlan',
+		'reflaxe.ocaml.lowered.OcamlStaticStoragePlan',
+		'reflaxe.ocaml.reports.OcamlCallableViewInventory'
+	], directory)
+	console.log('HOST_PLANNER_OCAML_TYPING:PASS')
+
+	// Build and execute HostMapReaders natively via dune to typecheck and run all 9 NativeHxMap readers + MacroContextMakeExpr.
+	const mapDir = path.join(directory, 'host_map_readers')
+	run('haxe', ['test/reflaxe_host/map_readers.hxml', '-D', 'ocaml_output=' + mapDir], mapDir)
+	const mapExe = path.join(mapDir, '_build', 'default', 'host_map_readers.exe')
+	assert(fs.existsSync(mapExe), 'missing native binary ' + mapExe)
+	const mapRun = spawnSync(mapExe, [], {encoding: 'utf8', env: {PATH: ''}})
+	if (mapRun.error) throw mapRun.error
+	assert.equal(mapRun.status, 0, 'host_map_readers.exe failed: ' + mapRun.stderr)
+	assert(mapRun.stdout.includes('HOST_MAP_READERS:PASS'), 'unexpected HostMapReaders output: ' + mapRun.stdout)
+	process.stdout.write(mapRun.stdout)
+
 	// Each standalone entry must diagnose a missing runtime before dependency lookup.
 	for (const target of [['--interp'], ['-js', file]]) {
 		for (const name of [

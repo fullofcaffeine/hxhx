@@ -1,0 +1,9 @@
+-lib reflaxe
+-cp packages/reflaxe.ocaml/src
+-cp packages/reflaxe.ocaml/std
+-cp packages/reflaxe.ocaml/std/ocaml/_std
+-cp test/reflaxe_host
+-cp test/reflaxe_host/fixture
+--macro nullSafety("reflaxe.ocaml")
+--macro HostClassPaths.check()
+--no-output

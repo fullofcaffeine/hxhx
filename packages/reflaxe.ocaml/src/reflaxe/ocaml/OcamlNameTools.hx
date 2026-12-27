@@ -75,7 +75,9 @@ class OcamlNameTools {
 
 		Policy:
 		- Keep original spelling when already valid.
-		- Escape `effect` with an apostrophe, which cannot occur in a Haxe name.
+		- Escape the keyword `effect` and the mutable-cell constructor `ref`
+		  with an apostrophe, which cannot occur in a Haxe name. Otherwise a
+		  user binding can capture the compiler's generated `ref value` calls.
 		- Prefix `hx_` when name is reserved or starts with an invalid value prefix.
 
 		This is intentionally minimal and stable (no lossy lowercasing), so we preserve
@@ -83,8 +85,8 @@ class OcamlNameTools {
 	**/
 	public static function normalizeValueIdentifier(name:String):String {
 		final base = (name == null || name.length == 0) ? "value" : name;
-		if (base == "effect")
-			return "effect'";
+		if (base == "effect" || base == "ref")
+			return base + "'";
 		return (isOcamlReservedValueName(base) || !hasValidOcamlValueStart(base)) ? ("hx_" + base) : base;
 	}
 

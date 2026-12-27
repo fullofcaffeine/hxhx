@@ -291,6 +291,10 @@ class CheckOcamlCallableDeclarationPlan {
 			arguments: boundary.arguments.map(argument -> argument.callableView)
 		});
 		requireParameterCoverage(inventory, owners);
+		final combined = mainInventory.requiredLocals.concat(inventory.requiredLocals);
+		build(combined, locals.callableViewConversions(), inventory.parameters);
+		expectFailure(() -> build(combined, locals.callableViewConversions(), inventory.parameters.slice(1)),
+			"missing its initializer conversion or declared parameter");
 		final encoded = reflaxe.ocaml.reports.OcamlReportJson.encode(inventory);
 		if (reflaxe.ocaml.reports.OcamlReportJson.encode(fromReport(haxe.Json.parse(encoded))) != encoded)
 			throw "callback parameter inventory did not round trip";
