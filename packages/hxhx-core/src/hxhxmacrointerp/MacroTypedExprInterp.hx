@@ -18,6 +18,7 @@ class MacroTypedExprInterp {
 	final program:MacroInterpProgram;
 	final maxSteps:Int;
 	final maxCallDepth:Int;
+	final host:Null<MacroInterpHostApi>;
 	final initCompleted:Array<MacroInterpClass> = [];
 	var remaining:Int;
 	var callDepth:Int;
@@ -25,10 +26,11 @@ class MacroTypedExprInterp {
 
 	/** The default leaves room on eval's stack for blocks, handlers and argument
 		evaluation within each call. Higher limits require more host stack space. */
-	public function new(?program:MacroInterpProgram, maxSteps:Int = 1000000, maxCallDepth:Int = 64) {
+	public function new(?program:MacroInterpProgram, maxSteps:Int = 1000000, maxCallDepth:Int = 64, ?host:MacroInterpHostApi) {
 		this.program = program ?? new MacroInterpProgram();
 		this.maxSteps = maxSteps;
 		this.maxCallDepth = maxCallDepth;
+		this.host = host;
 	}
 
 	/** The entry may be a typed function body. Its return belongs to the caller
@@ -102,12 +104,34 @@ class MacroTypedExprInterp {
 			case TBlock(exprs): sequence(exprs, new MacroInterpEnv(env));
 			case TField(_, FEnum(owner, field)):
 				final name = typeName(owner.get());
-				function construct(args:Array<Value>):Value {
-					return VEnum(name, field.name, field.index, args);
-				}
 				switch field.type {
-					case TFun(_, _): VBuiltin(field.name, construct);
-					default: construct([]);
+					case TFun(params, _):
+						// JS typing can omit trailing optional arguments. Enum patterns
+						// and Type.enumParameters still observe the full payload.
+						VBuiltin(field.name, args -> {
+							if (args.length > params.length)
+								throw new Unsupported("Extra enum argument for " + field.name);
+							while (args.length < params.length) {
+								if (!params[args.length].opt)
+									throw new Unsupported("Missing enum argument for " + field.name);
+								args.push(VNull);
+							}
+							return VEnum(name, field.name, field.index, args);
+						});
+					default: VEnum(name, field.name, field.index, []);
+				}
+			case TField({expr: TArray({expr: TField({expr: TArray({expr: TIdent("$hxEnums")}, tag)}, FAnon(table))}, index)}, FAnon(label))
+				if (table.get().name == "__constructs__" && label.get().name == "_hx_name"):
+				// JS inlines Type.enumConstructor. Resolve only the enum lookup,
+				// never the runtime global or its backing array.
+				switch [tag.expr, index.expr] {
+					case [TField(owner, FDynamic("__enum__")), TField(item, FDynamic("_hx_index"))]:
+						final first = run(owner, env);
+						switch [first, run(item, env)] {
+							case [VEnum(a, _, _, _), VEnum(b, ctor, _, _)] if (a == b): VString(ctor);
+							default: throw new Unsupported("Mismatched enum constructor lookup");
+						}
+					default: throw new Unsupported("Invalid enum constructor lookup");
 				}
 			case TLocal(_) | TArray(_, _) | TField(_, _): read(this, resolve(e, env));
 			case TArrayDecl(items): VArray([for (item in items) run(item, env)]);
@@ -166,20 +190,22 @@ class MacroTypedExprInterp {
 			case TContinue: throw ContinueSignal;
 			case TThrow(x): throw ThrowSignal(run(x, env));
 			case TTry(body, catches):
-				try run(body, env) catch (signal:MacroInterpControl) {
+				final value = try {
+					return run(body, env);
+				} catch (signal:MacroInterpControl) {
 					switch signal {
-						case ThrowSignal(value):
-							for (handler in catches) {
-								if (!matches(program, handler.v.t, value))
-									continue;
-								final scope = new MacroInterpEnv(env);
-								scope.bind(handler.v.id, value);
-								return run(handler.expr, scope);
-							}
-						default:
+						case ThrowSignal(v): v;
+						default: throw signal;
 					}
-					throw signal;
 				}
+				for (handler in catches) {
+					if (!matches(program, handler.v.t, value))
+						continue;
+					final scope = new MacroInterpEnv(env);
+					scope.bind(handler.v.id, value);
+					return run(handler.expr, scope);
+				}
+				throw ThrowSignal(value);
 			case TSwitch(subject, cases, fallback):
 				final value = run(subject, env);
 				for (branch in cases) {
@@ -254,6 +280,15 @@ class MacroTypedExprInterp {
 				throw new Unsupported("Invalid write target");
 		}
 		return value;
+	}
+
+	/** A deferred event is a fresh entry. A host that fires synchronously must
+		share the active call's remaining budget and depth. */
+	function callback(fn:Value, args:Array<Value>):Void {
+		if (callDepth == 0)
+			remaining = maxSteps;
+		spend(1);
+		call(fn, args);
 	}
 
 	/** One interpreted call can consume several host stack frames. Bound nesting

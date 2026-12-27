@@ -12,6 +12,8 @@ enum MacroInterpValue {
 	VInt(v:Int);
 	VFloat(v:Float);
 	VString(v:String);
+	VPosition(file:String, min:Int, max:Int);
+	VMacroError(error:MacroInterpMacroError);
 	VArray(items:Array<MacroInterpValue>);
 	VClass(name:String);
 	VEnumType(name:String);

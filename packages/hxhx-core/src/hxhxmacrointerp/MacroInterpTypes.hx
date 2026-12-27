@@ -19,6 +19,7 @@ function typeValue(m:ModuleType):Value {
 function classOf(v:Value):Value {
 	return switch v {
 		case VInstance(cls, _): VClass(cls.name);
+		case VMacroError(_): VClass("haxe.macro.Error");
 		case VString(_): VClass("String");
 		case VArray(_): VClass("Array");
 		case VStringBuf(_): VClass("StringBuf");
@@ -30,6 +31,7 @@ function classOf(v:Value):Value {
 
 function compatible(v:Value, t:Value):Bool {
 	return switch [v, t] {
+		case [VMacroError(_), VClass("haxe.Exception")]: true;
 		case [VEnum(n, _, _, _), VEnumType(name)]: n == name;
 		case [VInstance(cls, _), VClass(name)]:
 			var current = cls;
@@ -53,9 +55,9 @@ function typeLabel(t:Value):String {
 	}
 }
 
-/** Only supported filters can reject a payload and proceed to the next handler.
-	Exception classes (including unannotated catches) require boxing, so they
-	must fail before binding a raw payload or evaluating the handler. */
+/** Positioned macro errors already carry their exception identity. Other
+	payloads require boxing for exception filters, so those filters must fail
+	before binding a raw value or evaluating the handler. */
 function matches(program:MacroInterpProgram, t:Type, value:Value):Bool {
 	return switch t {
 		case TDynamic(_): true;
@@ -63,6 +65,8 @@ function matches(program:MacroInterpProgram, t:Type, value:Value):Bool {
 		case TEnum(owner, _): compatible(value, VEnumType(typeName(owner.get())));
 		case TInst(c, _):
 			final name = typeName(c.get());
+			if (name == "haxe.macro.Error" || value.match(VMacroError(_)))
+				return compatible(value, VClass(name));
 			if (name != "String" && name != "Array" && program.find(name) == null)
 				throw new Unsupported('Unsupported catch type $name');
 			compatible(value, VClass(name));
