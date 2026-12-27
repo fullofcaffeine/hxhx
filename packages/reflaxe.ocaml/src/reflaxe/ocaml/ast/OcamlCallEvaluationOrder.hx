@@ -1,6 +1,6 @@
 package reflaxe.ocaml.ast;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type.TypedExpr;
 #end
 
@@ -24,7 +24,7 @@ import haxe.macro.Type.TypedExpr;
 	  effectful argument can interact with another non-constant argument.
 **/
 class OcamlCallEvaluationOrder {
-	#if macro
+	#if (macro || reflaxe_host)
 	static function unwrapPureWrappers(e:TypedExpr):TypedExpr {
 		var cur = e;
 		while (cur != null) {

@@ -2,8 +2,9 @@ package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
+import reflaxe.ocaml.reports.OcamlReportJson.encode;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.output.OutputManager;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestBuilder;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestModel.OcamlArtifactKind;
@@ -184,7 +185,7 @@ class RuntimeSelectionShadowReportWriter {
 		return {
 			schemaVersion: payload.schemaVersion,
 			model: payload.model,
-			reportRevision: "sha256:" + Sha256.encode(Json.stringify(payload)),
+			reportRevision: "sha256:" + Sha256.encode(encode(payload)),
 			authorityStatus: payload.authorityStatus,
 			profile: payload.profile,
 			runtimeMode: payload.runtimeMode,
@@ -201,7 +202,7 @@ class RuntimeSelectionShadowReportWriter {
 	}
 
 	/** Writes the comparison as a compiler report that is excluded from source-bundle authority. **/
-	#if macro
+	#if (macro || reflaxe_host)
 	public static function write(output:OutputManager, artifacts:OcamlArtifactManifestBuilder, profile:String, runtimeMode:String, selectionMode:String,
 			requirementRevision:String, allowTooling:Bool, sourceManifest:RuntimeSourceManifestSnapshot, requirements:Array<OcamlRuntimeRequirement>,
 			currentRoots:Array<String>, currentEntries:Array<RuntimeSourceModule>, currentReasons:Array<RuntimeSelectionReason>):RuntimeSelectionShadowReport {
@@ -238,7 +239,7 @@ class RuntimeSelectionShadowReportWriter {
 			closureModules: payload.closureModules,
 			sourceFiles: payload.sourceFiles,
 			inclusionReasons: payload.inclusionReasons,
-			revision: "sha256:" + Sha256.encode(Json.stringify(payload))
+			revision: "sha256:" + Sha256.encode(encode(payload))
 		};
 	}
 

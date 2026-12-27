@@ -1,6 +1,6 @@
 package reflaxe.ocaml.macros;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.io.Path;
 import haxe.macro.Context;
 import haxe.macro.Type;
@@ -49,8 +49,6 @@ class StrictModeEnforcer {
 	static inline final NATIVE_SURFACE_OCAML = 1;
 	static inline final NATIVE_SURFACE_HAXE_ATOMIC = 2;
 
-	static var initialized = false;
-	static var fallbackAllowed = false;
 	static var configuredProjectRoot:Null<String> = null;
 	static var configuredBuildContext:Null<OcamlBuildContext> = null;
 	static var lastSnapshot:StrictModeSnapshot = {
@@ -74,15 +72,8 @@ class StrictModeEnforcer {
 	static var performancePortableNativeSurfaceChecks = 0;
 	static var performanceAtomicSemanticsChecks = 0;
 
+	/** The activation shell already selected OCaml. Refresh the policy for each request. */
 	public static function init(buildContext:OcamlBuildContext):Void {
-		if (initialized)
-			return;
-		initialized = true;
-
-		if (!isOcamlBuild())
-			return;
-
-		fallbackAllowed = buildContext.metalFallbackAllowed;
 		configuredProjectRoot = normalizePath(Sys.getCwd());
 		configuredBuildContext = buildContext;
 	}
@@ -167,7 +158,7 @@ class StrictModeEnforcer {
 					final strictForModule = strictGlobal;
 					if (!strictForModule && !portablePolicyEnabled && !atomicEmulationDiagnosticsEnabled)
 						continue;
-					final strictHardError = strictForModule && !fallbackAllowed;
+					final strictHardError = strictForModule && !buildContext.metalFallbackAllowed;
 					final fields = classType.fields.get().concat(classType.statics.get());
 					if (!strictForModule) {
 						final decodedExprs:Array<Null<TypedExpr>> = [];
@@ -438,11 +429,6 @@ class StrictModeEnforcer {
 
 	static function normalizePath(path:String):String {
 		return Path.normalize(path).split("\\").join("/");
-	}
-
-	static function isOcamlBuild():Bool {
-		final targetName = Context.definedValue("target.name");
-		return targetName == "ocaml" || Context.defined("ocaml_output");
 	}
 }
 #end

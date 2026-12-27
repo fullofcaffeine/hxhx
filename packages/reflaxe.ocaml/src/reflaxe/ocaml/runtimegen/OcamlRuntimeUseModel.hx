@@ -70,6 +70,17 @@ typedef OcamlRuntimeUseReceipt = {
 
 /** Shared deterministic identity rules for runtime-use plans. */
 class OcamlRuntimeUseModel {
+	/** Bind this method use to the compiled body, pipeline and selected signature. */
+	public static function methodDispatchUseRevision(binding:OcamlFunctionPlanBinding, useId:String, signatureKey:String):String {
+		return "sha256:" + Sha256.encode([
+			binding.programRevision,
+			binding.bodyRevision,
+			binding.pipelineRevision,
+			useId,
+			signatureKey
+		].join("|"));
+	}
+
 	/** Binds runtime-use identities to the exact function body and target pipeline. */
 	public static function planRevision(binding:OcamlFunctionPlanBinding):String {
 		return "sha256:" + Sha256.encode([

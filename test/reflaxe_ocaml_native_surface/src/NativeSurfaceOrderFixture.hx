@@ -57,14 +57,12 @@ class NativeSurfaceOrderFixture {
 
 			// Multi-field metal fallback scan must report exact raw injection, reflection, and explicit Dynamic violations.
 			final metalFallbackContext = new OcamlBuildContext(Metal, Emulated, true, false, Allow, Full, [], false, false, false);
-			@:privateAccess StrictModeEnforcer.fallbackAllowed = true;
 			@:privateAccess StrictModeEnforcer.enforce([multiField], Sys.getCwd(), metalFallbackContext);
 			final strictSnap = StrictModeEnforcer.snapshot();
 			check(strictSnap.violations.join(",") == "dynamic_var,raw_ocaml_injection,reflection_call_Reflect.fields,reflection_call_Type.resolveClass",
 				"multi-field strict fallback scan must preserve exact violation IDs: " + strictSnap.violations.join(","));
 			// Inferred Dynamic locals without explicit `:Dynamic` annotations must produce zero `dynamic_var` violations.
 			@:privateAccess StrictModeEnforcer.enforce([inferredDynamicOnly], Sys.getCwd(), metalFallbackContext);
-			@:privateAccess StrictModeEnforcer.fallbackAllowed = false;
 			final inferredSnap = StrictModeEnforcer.snapshot();
 			check(inferredSnap.violationCount == 0, "inferred Dynamic local must not emit dynamic_var: " + inferredSnap.violations.join(","));
 			@:privateAccess StrictModeEnforcer.performanceLogLine = null;

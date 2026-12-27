@@ -20,7 +20,7 @@ The writer does not depend on host object enumeration.
 
 For example, both `{"b":2,"a":1}` and `{"a":1,"b":2}` encode as `{"a":1,"b":2}`.
 Array order and the distinction between an absent member and an explicit null remain significant.
-Readable report files use the same ordering with two-space indentation and one final newline.
+Readable lowering reports use the same ordering with two-space indentation and one final newline.
 Indentation does not enter an aggregate digest.
 
 This contract covers integer-valued report facts. It does not define a general JSON canonicalization or floating-point protocol.
@@ -54,8 +54,17 @@ The named collections keep their existing semantic sorting and validation rules.
 | `runtimeRequirementRevision` | included runtime requirements |
 
 `arrayLiteralProducerRevision` and `staticStorageRevision` retain their explicit, non-JSON fingerprint contracts.
-Individual semantic identities and other report formats retain their existing contracts.
-This change does not establish portability for every compiler or runtime hash.
+
+The lifecycle and runtime writers also use `OcamlReportJson.encode` for deterministic digest inputs.
+The schema versions stay the same. A previously generated digest can change if the host used a different field order.
+
+| Report | Revision field | Digest input |
+| --- | --- | --- |
+| Lifecycle trace (v1) | `traceRevision` | Sorted active events |
+| Runtime requirements (v5) and selection shadow (v1) | `requirementRevision` | Program revision, a newline and the encoded requirements in ID order |
+| Runtime requirements (v5) | `reportRevision` | Report without `reportRevision` and the derived `requirementCount` |
+| Selection shadow (v1) | Each selection's `revision` | Roots, closure modules, source files and inclusion reasons |
+| Selection shadow (v1) | `reportRevision` | Report without `reportRevision`, including both selection revisions |
 
 ## Hard cut and cached output
 
@@ -67,6 +76,8 @@ Changes to this encoder or its callers therefore invalidate reusable target outp
 Function-plan pipeline versions remain unchanged because this migration changes report encoding, not function semantics.
 
 ## Verification
+
+Run `npm run test:m6:bytes` to check fixed non-ASCII digests on the macro host, Eval and Node.js.
 
 Run `npm run test:reflaxe-ocaml:report-json` for fixed byte expectations through Eval and Neko.
 The fixture checks non-ASCII strings and keys, signed integer limits, array order, nested mutations, rendering, and unsupported values.

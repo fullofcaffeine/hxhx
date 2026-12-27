@@ -29,7 +29,7 @@ class OcamlNativeFunctorEmitter {
 	}
 
 	static function maybeLineDirective(fileName:String):Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		return !haxe.macro.Context.defined(LINE_DIRECTIVE_DISABLE_DEFINE) ? ("# 1 \"" + escapeLineDirectivePath(fileName) + "\"") : null;
 		#else
 		return null;

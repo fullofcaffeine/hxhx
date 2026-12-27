@@ -2,6 +2,7 @@ package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime)
 import haxe.Json;
+import reflaxe.ocaml.reports.OcamlReportJson.encode;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.output.OutputManager;
 import reflaxe.ocaml.artifacts.OcamlArtifactManifestBuilder;
@@ -46,6 +47,13 @@ private typedef OcamlRuntimeRequirementReportPayload = {
 	final message:String;
 }
 
+/** The digest covers the payload. The count is derived from its requirements. */
+private typedef OcamlRuntimeRequirementReport = {
+	> OcamlRuntimeRequirementReportPayload,
+	final reportRevision:String;
+	final requirementCount:Int;
+}
+
 /**
 	Writes the compiler-decision-to-runtime explanation chain for migrated families.
 
@@ -59,10 +67,10 @@ class OcamlRuntimeRequirementReportWriter {
 	public static inline final MODEL = "recorded-ocaml-runtime-requirements";
 	public static inline final SCHEMA_VERSION = 5;
 
-	/** Resolves, cross-checks, and writes the current partial requirement ledger. **/
-	public static function write(output:OutputManager, artifacts:OcamlArtifactManifestBuilder, profile:String, allowTooling:Bool,
-			runtimeMode:OcamlRuntimeMode, selectionMode:String, sourceManifest:RuntimeSourceManifestSnapshot, requirements:Array<OcamlRuntimeRequirement>,
-			requirementRevision:String, compilerObservedModules:Array<String>, selectedEntries:Array<RuntimeSourceModule>):Void {
+	/** Resolve and check the current requirements independently of the output directory. */
+	static function build(profile:String, allowTooling:Bool, runtimeMode:OcamlRuntimeMode, selectionMode:String, sourceManifest:RuntimeSourceManifestSnapshot,
+			requirements:Array<OcamlRuntimeRequirement>, requirementRevision:String, compilerObservedModules:Array<String>,
+			selectedEntries:Array<RuntimeSourceModule>):OcamlRuntimeRequirementReport {
 		if (!~/^sha256:[0-9a-f]{64}$/.match(requirementRevision))
 			throw "OCaml runtime requirement report received an invalid requirement revision.";
 		final sortedRequirements = requirements.copy();
@@ -147,10 +155,10 @@ class OcamlRuntimeRequirementReportWriter {
 			runtimeSources: runtimeSources,
 			message: "The semantic capability and source-kind lists are derived from this compilation's sealed runtime requirements. Authority remains partial because compiler observations still contain module names rather than individual use sites, so a recorded root does not prove that every generated use of that module has its own explanation."
 		};
-		final report = {
+		return {
 			schemaVersion: payload.schemaVersion,
 			model: payload.model,
-			reportRevision: "sha256:" + Sha256.encode(Json.stringify(payload)),
+			reportRevision: "sha256:" + Sha256.encode(encode(payload)),
 			authorityStatus: payload.authorityStatus,
 			recordedSemanticCapabilities: payload.recordedSemanticCapabilities,
 			recordedRequirementSourceKinds: payload.recordedRequirementSourceKinds,
@@ -175,6 +183,14 @@ class OcamlRuntimeRequirementReportWriter {
 			runtimeSources: payload.runtimeSources,
 			message: payload.message
 		};
+	}
+
+	/** Write the checked report and register it with the generated project. */
+	public static function write(output:OutputManager, artifacts:OcamlArtifactManifestBuilder, profile:String, allowTooling:Bool,
+			runtimeMode:OcamlRuntimeMode, selectionMode:String, sourceManifest:RuntimeSourceManifestSnapshot, requirements:Array<OcamlRuntimeRequirement>,
+			requirementRevision:String, compilerObservedModules:Array<String>, selectedEntries:Array<RuntimeSourceModule>):Void {
+		final report = build(profile, allowTooling, runtimeMode, selectionMode, sourceManifest, requirements, requirementRevision, compilerObservedModules,
+			selectedEntries);
 		output.saveFile(FILE_NAME, Json.stringify(report, null, "  ") + "\n");
 		artifacts.record({
 			path: FILE_NAME,

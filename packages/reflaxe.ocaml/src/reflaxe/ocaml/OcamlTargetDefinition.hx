@@ -1,26 +1,18 @@
 package reflaxe.ocaml;
 
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
 #if (macro || reflaxe_runtime)
-import reflaxe.BaseCompiler.BaseCompilerOptions;
-import reflaxe.lifecycle.SemanticLifecycleOptions;
-import reflaxe.ocaml.lifecycle.OcamlPlaceLifecycleFamily;
-import reflaxe.ocaml.lifecycle.OcamlTargetFunctionLifecycleFamily;
-import reflaxe.ocaml.lowered.OcamlFunctionPlanRegistry;
+import reflaxe.ocaml.OcamlTargetFactory.createTarget;
 import reflaxe.ocaml.macros.StrictModeEnforcer;
-import reflaxe.ocaml.preprocessor.FinalizePlaceAssignmentsImpl;
-import reflaxe.ocaml.preprocessor.InlineSwitchTempImpl;
-import reflaxe.ocaml.preprocessor.PreservePlaceAssignmentsImpl;
-import reflaxe.preprocessors.ExpressionPreprocessor;
-import reflaxe.preprocessors.ExpressionPreprocessor.ExpressionPreprocessorHelper;
 
 /**
-	One complete standalone OCaml target definition.
+	Prepares the host and reads OCaml target settings for each request.
 
-	The definition owns the real semantic compiler and every option that changes
-	target behavior. Host-specific activation code may register the returned
-	compiler, but it must not reconstruct preprocessing, lifecycle, output, or
-	naming policy. Keeping those decisions together is the first boundary needed
-	for stock Haxe and native `hxhx` to execute one target implementation.
+	`OcamlTargetFactory.createTarget` uses those settings to construct a fresh
+	compiler and configure preprocessing, lifecycle hooks and file output.
+	`CompilerInit.Start` registers the compiler and its options with Reflaxe.
 **/
 class OcamlTargetDefinition {
 	public static inline final TARGET_ID = "reflaxe.ocaml";
@@ -34,53 +26,31 @@ class OcamlTargetDefinition {
 		register the same compiler with different runtime reachability or strictness.
 	**/
 	public static function prepareHost():Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!haxe.macro.Context.defined("target.threaded"))
 			haxe.macro.Compiler.define("target.threaded", "1");
 		StrictModeEnforcer.init(OcamlBuildContext.resolve());
 		requireType("sys.io.Stdio", "Sys stdio lowering");
 		requireType("haxe.ValueException", "typed catch lowering");
-		#elseif reflaxe_host
-		throw "OcamlTargetDefinition.prepareHost is not yet migrated for -D reflaxe_host (tracked in haxe_ocaml-qld4p.2)";
 		#end
 	}
 
 	/** Build a fresh request-local compiler and its matching Reflaxe options. **/
 	public static function create():OcamlTargetDefinitionInstance {
-		var prepasses:Array<ExpressionPreprocessor> = #if macro if (haxe.macro.Context.defined("reflaxe_ocaml_disable_expression_preprocessors"))
-			[]
-		else #end
-		ExpressionPreprocessorHelper.defaults();
+		return createTarget({
+			disableExpressionPreprocessors: enabled("reflaxe_ocaml_disable_expression_preprocessors"),
+			captureLifecycleTrace: enabled("reflaxe_ocaml_semantic_lifecycle_trace"),
+			transactionalFileOutput: enabled("reflaxe_output_transaction"),
+			reservedVarNames: reservedVariableNames()
+		});
+	}
 
-		// Run the presentation-only cleanup first when the generic passes are active.
-		if (prepasses.length > 0)
-			prepasses.unshift(ExpressionPreprocessor.Custom(new InlineSwitchTempImpl()));
-
-		// Place ownership must survive every generic rewrite and be finalized last.
-		final preserveIndex = prepasses.length > 0 ? 1 : 0;
-		prepasses.insert(preserveIndex, ExpressionPreprocessor.Custom(new PreservePlaceAssignmentsImpl()));
-		prepasses.push(ExpressionPreprocessor.Custom(new FinalizePlaceAssignmentsImpl()));
-
-		final compiler = new OcamlCompiler();
-		final captureLifecycleTrace = #if macro haxe.macro.Context.defined("reflaxe_ocaml_semantic_lifecycle_trace") #else false #end;
-		final transactionalFileOutput = #if macro haxe.macro.Context.defined("reflaxe_output_transaction") #else false #end;
-		final options:BaseCompilerOptions = {
-			fileOutputExtension: ".ml",
-			outputDirDefineName: "ocaml_output",
-			fileOutputType: FilePerModule,
-			transactionalFileOutput: transactionalFileOutput,
-			ignoreTypes: [],
-			reservedVarNames: reservedVariableNames(),
-			targetCodeInjectionName: "__ocaml__",
-			ignoreBodilessFunctions: false,
-			ignoreExterns: true,
-			expressionPreprocessors: prepasses,
-			semanticLifecycle: new SemanticLifecycleOptions([
-				new OcamlPlaceLifecycleFamily(compiler.functionPlanRegistry),
-				new OcamlTargetFunctionLifecycleFamily(compiler.targetFunctionCatalog)
-			], OcamlFunctionPlanRegistry.PIPELINE_REVISION, captureLifecycleTrace)
-		};
-		return {compiler: compiler, options: options};
+	static inline function enabled(name:String):Bool {
+		#if (macro || reflaxe_host)
+		return haxe.macro.Context.defined(name);
+		#else
+		return false;
+		#end
 	}
 
 	static function reservedVariableNames():Array<String> {
@@ -144,11 +114,11 @@ class OcamlTargetDefinition {
 		];
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function requireType(typePath:String, reason:String):Void {
 		try {
 			haxe.macro.Context.getType(typePath);
-		} catch (_:Dynamic) {
+		} catch (_:haxe.Exception) {
 			haxe.macro.Context.error('reflaxe.ocaml: failed to load $typePath (required for $reason).', haxe.macro.Context.currentPos());
 		}
 	}
@@ -156,8 +126,13 @@ class OcamlTargetDefinition {
 }
 
 /** A fresh semantic compiler paired with the exact options it requires. **/
-typedef OcamlTargetDefinitionInstance = {
-	final compiler:OcamlCompiler;
-	final options:BaseCompilerOptions;
+typedef OcamlTargetDefinitionInstance = OcamlTargetFactory.OcamlTargetInstance;
+
+/** Request-local inputs for assembling the compiler and its preprocessing pipeline. */
+typedef OcamlTargetSettings = {
+	final disableExpressionPreprocessors:Bool;
+	final captureLifecycleTrace:Bool;
+	final transactionalFileOutput:Bool;
+	final reservedVarNames:Array<String>;
 }
 #end

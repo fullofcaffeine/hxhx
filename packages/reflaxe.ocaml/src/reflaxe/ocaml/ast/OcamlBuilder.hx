@@ -15,7 +15,7 @@ import haxe.macro.Expr.Binop;
 import haxe.macro.Expr;
 import haxe.macro.Expr.Unop;
 import haxe.macro.Expr.Position;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 #end
 import haxe.macro.Type;
@@ -483,7 +483,7 @@ class OcamlBuilder {
 
 	function placeLoweringInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:place-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -491,7 +491,7 @@ class OcamlBuilder {
 
 	function localStorageInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:local-storage-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -499,7 +499,7 @@ class OcamlBuilder {
 
 	function containerElementInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:container-element-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -507,7 +507,7 @@ class OcamlBuilder {
 
 	function enumSwitchInvariant<T>(message:String, position:Position):T {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:enum-switch-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -515,7 +515,7 @@ class OcamlBuilder {
 
 	function arrayLiteralProducerInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-array-literal:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -547,7 +547,7 @@ class OcamlBuilder {
 
 	function callPlanInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-call:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -564,7 +564,7 @@ class OcamlBuilder {
 	**/
 	function anonymousStructureInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-anonymous:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -670,7 +670,7 @@ class OcamlBuilder {
 	**/
 	function structuralFieldInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-structural-field:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -726,7 +726,7 @@ class OcamlBuilder {
 
 	function bytesProducerInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-bytes:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -763,7 +763,7 @@ class OcamlBuilder {
 
 	function bytesMutationInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-bytes:mutation-plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -802,7 +802,7 @@ class OcamlBuilder {
 
 	function bytesAccessInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-bytes:access-plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -839,7 +839,7 @@ class OcamlBuilder {
 
 	function bytesReadInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-bytes:read-plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -847,7 +847,7 @@ class OcamlBuilder {
 
 	function arrayReadInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-array-read:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -984,7 +984,7 @@ class OcamlBuilder {
 
 	function controlPlanInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-control:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -3777,14 +3777,14 @@ class OcamlBuilder {
 	}
 
 	static function rawInjectionFailure(message:String, pos:Position):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error("reflaxe.ocaml: " + message + ".", pos);
 		#else
 		throw "reflaxe.ocaml: " + message + ".";
 		#end
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	inline function guardrailError(msg:String, pos:Position):Void {
 		if (!ctx.currentIsHaxeStd) {
 			haxe.macro.Context.error(msg, pos);
@@ -3831,7 +3831,7 @@ class OcamlBuilder {
 
 	function arrayIteratorInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-array-iterator:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -3909,7 +3909,7 @@ class OcamlBuilder {
 
 	function dynamicEqualityInvariant(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-dynamic-equality:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -3942,7 +3942,7 @@ class OcamlBuilder {
 
 	function dynamicStringInvariant(message:String, position:Position):OcamlExpr {
 		final diagnostic = "reflaxe.ocaml [ocaml-dynamic-string:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -3978,7 +3978,7 @@ class OcamlBuilder {
 
 	function staticStringInvariant(message:String, position:Position):OcamlExpr {
 		final diagnostic = "reflaxe.ocaml [ocaml-static-string:plan-invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;
@@ -5006,7 +5006,7 @@ class OcamlBuilder {
 								// `Type.getClass(Float)` behave as expected in upstream unit tests.
 								OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
 							case _:
-								#if macro
+								#if (macro || reflaxe_host)
 								guardrailError("reflaxe.ocaml (M10): type expressions for this type kind are not supported yet. (bd: haxe.ocaml-eli)", e.pos);
 								#end
 								OcamlExpr.EField(OcamlExpr.EIdent("HxRuntime"), "hx_null");
@@ -5254,7 +5254,7 @@ class OcamlBuilder {
 								if (ea.opt) {
 									builtArgs.push(missingOptionalArgValue(ea.t, "constructor-optional:" + i, e.pos));
 								} else {
-									#if macro
+									#if (macro || reflaxe_host)
 									guardrailError("reflaxe.ocaml: new " + cls.name + " is missing required constructor argument '" + ea.name + "'.", e.pos);
 									#end
 									builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
@@ -5275,7 +5275,7 @@ class OcamlBuilder {
 					final injected:Null<OcamlExpr> = switch (unwrap(fn).expr) {
 						case TIdent("__ocaml__"):
 							if (args.length < 1) {
-								#if macro
+								#if (macro || reflaxe_host)
 								guardrailError("reflaxe.ocaml: __ocaml__ expects at least one string argument.", e.pos);
 								#end
 								OcamlExpr.EConst(OcamlConst.CUnit);
@@ -5300,7 +5300,7 @@ class OcamlBuilder {
 												}
 										}
 									case _:
-										#if macro
+										#if (macro || reflaxe_host)
 										guardrailError("reflaxe.ocaml: __ocaml__ argument must be a constant string.", e.pos);
 										#end
 										OcamlExpr.EConst(OcamlConst.CUnit);
@@ -5326,7 +5326,7 @@ class OcamlBuilder {
 										[OcamlExpr.EConst(OcamlConst.CUnit)]) : OcamlCallEvaluationOrder.apply(buildExpr(fn), args, builtArgs, freshTmp,
 											"super_arg");
 								} else {
-									#if macro
+									#if (macro || reflaxe_host)
 									if (ctx.currentSuperModuleId == null || ctx.currentSuperTypeName == null) {
 										guardrailError("reflaxe.ocaml (M10): encountered super() call, but current super class is unknown.", e.pos);
 										OcamlExpr.EConst(OcamlConst.CUnit);
@@ -5350,7 +5350,7 @@ class OcamlBuilder {
 												for (i in builtArgs.length...expected.length) {
 													final ea = expected[i];
 													if (!ea.opt) {
-														#if macro
+														#if (macro || reflaxe_host)
 														guardrailError("reflaxe.ocaml (M10): super() call is missing required argument '" + ea.name + "'.",
 															e.pos);
 														#end
@@ -5367,7 +5367,7 @@ class OcamlBuilder {
 												callArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
 										}
 										OcamlCallEvaluationOrder.apply(callFn, args, callArgs, freshTmp, "super_arg");
-									#if macro
+									#if (macro || reflaxe_host)
 									}
 									#end
 								}
@@ -5818,7 +5818,7 @@ class OcamlBuilder {
 															}
 															OcamlExpr.ELet(tmp, init, OcamlExpr.ESeq(pushes.concat([OcamlExpr.EIdent(tmp)])), false);
 														case _:
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml (M10): Type.allEnums currently only supports enum type expressions (e.g. Type.allEnums(MyEnum)). (bd: haxe.ocaml-eli)",
 																e.pos);
 															#end
@@ -5826,7 +5826,7 @@ class OcamlBuilder {
 																[OcamlExpr.EConst(OcamlConst.CUnit)]);
 													}
 												case _:
-													#if macro
+													#if (macro || reflaxe_host)
 													guardrailError("reflaxe.ocaml (M10): Type." + cf.name + " is not implemented yet. (bd: haxe.ocaml-eli)",
 														e.pos);
 													#end
@@ -5930,7 +5930,7 @@ class OcamlBuilder {
 														(argument, _) -> toObjValueExpr(argument),
 														(runtimeFunction, values) -> OcamlExpr.EApp(runtimeFunction, values));
 												case _:
-													#if macro
+													#if (macro || reflaxe_host)
 													guardrailError("reflaxe.ocaml (M10): Reflect." + cf.name + " is not implemented yet. (bd: haxe.ocaml-k7o)",
 														e.pos);
 													#end
@@ -5941,7 +5941,7 @@ class OcamlBuilder {
 										} else if (isStdBytesClass(cls)) {
 											switch (cf.name) {
 												case "alloc", "ofString", "ofData", "ofHex":
-													#if macro
+													#if (macro || reflaxe_host)
 													guardrailError("reflaxe.ocaml: supported Bytes producers must use their sealed non-null producer plan; this occurrence was not admitted.",
 														e.pos);
 													#end
@@ -5949,7 +5949,7 @@ class OcamlBuilder {
 												case "fastGet" if (args.length == 2):
 													bytesAccessInvariant("standard Bytes.fastGet bypassed its sealed access plan", e.pos);
 												case _:
-													#if macro
+													#if (macro || reflaxe_host)
 													guardrailError("reflaxe.ocaml (M6): unsupported Bytes static method '" + cf.name
 														+ "'. (bd: haxe.ocaml-28t.7.5)",
 														e.pos);
@@ -6007,7 +6007,7 @@ class OcamlBuilder {
 													for (i in args.length...expectedArgs.length) {
 														final ea = expectedArgs[i];
 														if (!ea.opt) {
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml: call is missing required argument '" + ea.name + "'.", e.pos);
 															#end
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
@@ -6074,7 +6074,7 @@ class OcamlBuilder {
 															OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "toString"),
 																[buildExpr(objExpr), buildArrayJoinStringifier(objExpr, e.pos)]);
 														case _:
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml (M6): unsupported Array method '" + cf.name
 																+ "'. (bd: haxe.ocaml-28t.7.3)",
 																e.pos);
@@ -6085,7 +6085,7 @@ class OcamlBuilder {
 													if (OcamlStringMethodPlanner.operationFor(cf.name) != null) {
 														callPlanInvariant("a direct standard String method bypassed its sealed method plan", e.pos);
 													} else {
-														#if macro
+														#if (macro || reflaxe_host)
 														guardrailError("reflaxe.ocaml (M6): unsupported String method '" + cf.name
 															+ "'. (bd: haxe.ocaml-28t.7.4)", e.pos);
 														#end
@@ -6125,7 +6125,7 @@ class OcamlBuilder {
 														case "getData" if (args.length == 0):
 															bytesAccessInvariant("standard Bytes.getData bypassed its sealed access plan", e.pos);
 														case _:
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml (M6): unsupported Bytes method '" + cf.name
 																+ "'. (bd: haxe.ocaml-28t.7.5)",
 																e.pos);
@@ -6155,7 +6155,7 @@ class OcamlBuilder {
 															for (i in args.length...expectedArgs.length) {
 																final ea = expectedArgs[i];
 																if (!ea.opt) {
-																	#if macro
+																	#if (macro || reflaxe_host)
 																	guardrailError("reflaxe.ocaml: call is missing required argument '" + ea.name + "'.",
 																		e.pos);
 																	#end
@@ -6273,7 +6273,7 @@ class OcamlBuilder {
 														for (i in args.length...expectedArgs.length) {
 															final ea = expectedArgs[i];
 															if (!ea.opt) {
-																#if macro
+																#if (macro || reflaxe_host)
 																guardrailError("reflaxe.ocaml: call is missing required argument '" + ea.name + "'.", e.pos);
 																#end
 																builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
@@ -6323,7 +6323,7 @@ class OcamlBuilder {
 													for (i in args.length...expectedArgs.length) {
 														final ea = expectedArgs[i];
 														if (!ea.opt) {
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml: enum constructor call is missing required argument '"
 																+ ea.name
 																+ "'.", e.pos);
@@ -6385,7 +6385,7 @@ class OcamlBuilder {
 													for (i in args.length...expectedArgs.length) {
 														final ea = expectedArgs[i];
 														if (!ea.opt) {
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml: enum constructor call is missing required argument '"
 																+ ea.name
 																+ "'.", e.pos);
@@ -6437,7 +6437,7 @@ class OcamlBuilder {
 													for (i in args.length...expectedArgs.length) {
 														final ea = expectedArgs[i];
 														if (!ea.opt) {
-															#if macro
+															#if (macro || reflaxe_host)
 															guardrailError("reflaxe.ocaml: call is missing required argument '" + ea.name + "'.", e.pos);
 															#end
 															builtArgs.push(OcamlExpr.EConst(OcamlConst.CUnit));
@@ -6687,7 +6687,7 @@ class OcamlBuilder {
 
 				OcamlExpr.EWhile(condExpr, builtBody);
 			case TSwitch(scrutinee, cases, edef):
-				#if macro
+				#if (macro || reflaxe_host)
 				final log = ctx.profileLogLine;
 				final profClass = Context.definedValue("reflaxe_ocaml_telemetry_class");
 				final profMatch = log != null
@@ -6698,7 +6698,7 @@ class OcamlBuilder {
 				final t0 = profMatch ? haxe.Timer.stamp() : 0.0;
 				#end
 				final out = buildSwitch(scrutinee, cases, edef, e.t);
-				#if macro
+				#if (macro || reflaxe_host)
 				if (profMatch) {
 					var valueCount = 0;
 					for (c in cases)
@@ -6813,7 +6813,7 @@ class OcamlBuilder {
 				OcamlExpr.EConst(OcamlConst.CUnit);
 		};
 
-		#if macro
+		#if (macro || reflaxe_host)
 		if (emitSourceMap && OcamlSourcePositionMapper.shouldWrap(e)) {
 			final dp = OcamlSourcePositionMapper.debugPosition(e.pos);
 			return dp != null ? OcamlExpr.EPos(dp, built) : built;
@@ -7618,7 +7618,7 @@ class OcamlBuilder {
 							case _: false;
 						}
 						if (!isMutableStatic) {
-							#if macro
+							#if (macro || reflaxe_host)
 							guardrailError("reflaxe.ocaml (M6): assignment to immutable static field '" + key + "' is not supported yet.", e1.pos);
 							#end
 							OcamlExpr.EConst(OcamlConst.CUnit);
@@ -7757,7 +7757,7 @@ class OcamlBuilder {
 							case _: false;
 						}
 						if (!isMutableStatic) {
-							#if macro
+							#if (macro || reflaxe_host)
 							guardrailError("reflaxe.ocaml (M6): compound assignment to immutable static field '" + key + "' is not supported yet.", e1.pos);
 							#end
 							OcamlExpr.EConst(OcamlConst.CUnit);
@@ -8971,7 +8971,7 @@ class OcamlBuilder {
 								for (f in anon.fields) {
 									final found = findField(cls0, f.name);
 									if (found == null) {
-										#if macro
+										#if (macro || reflaxe_host)
 										guardrailError("reflaxe.ocaml (M10): structural coercion expected field '"
 											+ f.name
 											+ "' on class '"
@@ -9764,7 +9764,7 @@ class OcamlBuilder {
 				final resultIsTypeParam = isTypeParameterType(resultType);
 
 				if (kind == null || kind == "bool") {
-					#if macro
+					#if (macro || reflaxe_host)
 					guardrailError("reflaxe.ocaml (M10): ++/-- is only supported for Int/Float (and their nullable forms) for now.", e.pos);
 					#end
 					OcamlExpr.EConst(OcamlConst.CUnit);
@@ -9854,7 +9854,7 @@ class OcamlBuilder {
 								case _: false;
 							}
 							if (!isMutableStatic) {
-								#if macro
+								#if (macro || reflaxe_host)
 								guardrailError("reflaxe.ocaml (M10): ++/-- on immutable static field '" + key + "' is not supported yet.", e.pos);
 								#end
 								OcamlExpr.EConst(OcamlConst.CUnit);
@@ -9987,7 +9987,7 @@ class OcamlBuilder {
 								case _: false;
 							}
 							if (!isMutableStatic) {
-								#if macro
+								#if (macro || reflaxe_host)
 								guardrailError("reflaxe.ocaml (M10): ++/-- on immutable static field '" + key + "' is not supported yet.", e.pos);
 								#end
 								OcamlExpr.EConst(OcamlConst.CUnit);
@@ -10254,7 +10254,7 @@ class OcamlBuilder {
 	}
 
 	function buildFunctionBodyBlock(exprs:Array<TypedExpr>):OcamlExpr {
-		#if macro
+		#if (macro || reflaxe_host)
 		final log = ctx.profileLogLine;
 		final profClass = Context.definedValue("reflaxe_ocaml_telemetry_class");
 		final profMatch = log != null
@@ -10265,12 +10265,12 @@ class OcamlBuilder {
 		final t0 = profMatch ? haxe.Timer.stamp() : 0.0;
 		#end
 		final usedIds = collectUsedLocalIdsFromExprs(exprs);
-		#if macro
+		#if (macro || reflaxe_host)
 		final t1 = profMatch ? haxe.Timer.stamp() : 0.0;
 		#end
 		final prevUsed = currentUsedLocalIds;
 		currentUsedLocalIds = usedIds;
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profMatch)
 			log("reflaxe.ocaml: builder_block_used dt_ms="
 				+ Std.string(Std.int((t1 - t0) * 1000))
@@ -10279,7 +10279,7 @@ class OcamlBuilder {
 		final t2 = profMatch ? haxe.Timer.stamp() : 0.0;
 		#end
 		final result = buildBlockFromIndex(exprs, 0, true);
-		#if macro
+		#if (macro || reflaxe_host)
 		final t3 = profMatch ? haxe.Timer.stamp() : 0.0;
 		if (profMatch)
 			log("reflaxe.ocaml: builder_block_build dt_ms="
@@ -10786,7 +10786,7 @@ class OcamlBuilder {
 		final previousGenericTransportFunction = currentGenericTransportFunction;
 		currentGenericTransportFunction = genericTransport;
 		currentGenericTransport = genericTransport == null ? null : genericTransport.declaration;
-		#if macro
+		#if (macro || reflaxe_host)
 		final log = ctx.profileLogLine;
 		final profClass = Context.definedValue("reflaxe_ocaml_telemetry_class");
 		final profMatch = log != null
@@ -10867,7 +10867,7 @@ class OcamlBuilder {
 		currentDynamicStringPlan = functionPlan.dynamicString;
 		currentStaticStringPlan = functionPlan.staticString;
 		currentLoopTargetIds = [];
-		#if macro
+		#if (macro || reflaxe_host)
 		final t1 = profMatch ? haxe.Timer.stamp() : 0.0;
 		if (profMatch)
 			log("reflaxe.ocaml: builder_fn_plan_bind dt_ms=" + Std.string(Std.int((t1 - t0) * 1000)));
@@ -10932,11 +10932,11 @@ class OcamlBuilder {
 			}
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		final t2 = profMatch ? haxe.Timer.stamp() : 0.0;
 		#end
 		final needsReturnCatch = functionPlan.controls.hasReturnTransfers();
-		#if macro
+		#if (macro || reflaxe_host)
 		final t3 = profMatch ? haxe.Timer.stamp() : 0.0;
 		if (profMatch)
 			log("reflaxe.ocaml: builder_fn_return_scan dt_ms=" + Std.string(Std.int((t3 - t2) * 1000)));
@@ -10956,7 +10956,7 @@ class OcamlBuilder {
 				buildExpr(bodyExpr);
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		final t5 = profMatch ? haxe.Timer.stamp() : 0.0;
 		if (profMatch)
 			log("reflaxe.ocaml: builder_fn_body dt_ms=" + Std.string(Std.int((t5 - t4) * 1000)));
@@ -11094,7 +11094,7 @@ class OcamlBuilder {
 		currentDynamicStringPlan = previousDynamicStringPlan;
 		currentStaticStringPlan = previousStaticStringPlan;
 		currentLoopTargetIds = previousLoopTargetIds;
-		#if macro
+		#if (macro || reflaxe_host)
 		final t6 = profMatch ? haxe.Timer.stamp() : 0.0;
 		if (profMatch)
 			log("reflaxe.ocaml: builder_fn_total dt_ms=" + Std.string(Std.int((t6 - t0) * 1000)));
@@ -11920,7 +11920,7 @@ class OcamlBuilder {
 				if (isStdStringClass(cls) && cf.name == "fromCharCode") {
 					return callPlanInvariant("the String.fromCharCode function value bypassed its sealed runtime-use plan", pos);
 				}
-				#if macro
+				#if (macro || reflaxe_host)
 				if (!ctx.currentIsHaxeStd && cls.pack != null && cls.pack.length == 0 && cls.name == "Type") {
 					guardrailError("reflaxe.ocaml (M5): Haxe reflection is not supported yet (Type."
 						+ cfRef.get().name
@@ -12047,7 +12047,7 @@ class OcamlBuilder {
 							OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxAnon"), "get"), [asObj, OcamlExpr.EConst(OcamlConst.CString(cf.name))])
 						]);
 					} else {
-						#if macro
+						#if (macro || reflaxe_host)
 						guardrailError("reflaxe.ocaml (M10): unsupported method-closure without owner class metadata ('" + cf.name + "').", pos);
 						#end
 						OcamlExpr.EConst(OcamlConst.CUnit);

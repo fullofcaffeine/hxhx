@@ -278,7 +278,7 @@ class DuneProjectEmitter {
 			} else {
 				"let () = ()\n";
 			}
-			#if macro
+			#if (macro || reflaxe_host)
 			final useLineDirectives = !haxe.macro.Context.defined(LINE_DIRECTIVE_DISABLE_DEFINE);
 			#else
 			final useLineDirectives = false;
@@ -314,7 +314,7 @@ class DuneProjectEmitter {
 		}
 
 		inline function emitPluginRegistrationEntry(name:String, pluginId:String, providerType:String, marker:Null<String>):Void {
-			#if macro
+			#if (macro || reflaxe_host)
 			final useLineDirectives = !haxe.macro.Context.defined(LINE_DIRECTIVE_DISABLE_DEFINE);
 			#else
 			final useLineDirectives = false;
