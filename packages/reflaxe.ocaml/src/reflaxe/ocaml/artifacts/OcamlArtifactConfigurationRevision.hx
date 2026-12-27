@@ -1,5 +1,8 @@
 package reflaxe.ocaml.artifacts;
 
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
@@ -48,9 +51,9 @@ class OcamlArtifactConfigurationRevision {
 		"reflaxe_ocaml_full_type_registry"
 	];
 
-	/** Captures the reviewed define set from the active Haxe macro request. **/
+	/** Read settings from each request, including when the host was compiled ahead of time. **/
 	public static function fromMacroContext(targetPipelineRevision:String, outputProjectName:String):String {
-		#if macro
+		#if (macro || reflaxe_host)
 		final values:Map<String, String> = [];
 		for (name in SOURCE_DEFINE_NAMES) {
 			if (!haxe.macro.Context.defined(name))

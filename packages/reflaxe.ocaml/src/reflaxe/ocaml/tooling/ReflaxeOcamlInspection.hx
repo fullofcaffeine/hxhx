@@ -7,7 +7,7 @@ import reflaxe.ocaml.reports.OcamlGenericCallReport.targetFromReport;
 import reflaxe.ocaml.reports.OcamlGenericCallReport.targetToReport;
 import reflaxe.ocaml.reports.OcamlGenericCallReport.GenericCallReportTarget;
 import haxe.Json;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.reports.OcamlReportJson.encode as reportJson;
 import reflaxe.ocaml.reports.OcamlReportJson.hashUtf8;
 import haxe.io.Path;

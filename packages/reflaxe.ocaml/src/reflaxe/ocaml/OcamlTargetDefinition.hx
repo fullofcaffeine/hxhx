@@ -40,6 +40,8 @@ class OcamlTargetDefinition {
 		StrictModeEnforcer.init(OcamlBuildContext.resolve());
 		requireType("sys.io.Stdio", "Sys stdio lowering");
 		requireType("haxe.ValueException", "typed catch lowering");
+		#elseif reflaxe_host
+		throw "OcamlTargetDefinition.prepareHost is not yet migrated for -D reflaxe_host (tracked in haxe_ocaml-qld4p.2)";
 		#end
 	}
 

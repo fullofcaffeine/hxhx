@@ -3,3 +3,47 @@
 
 -main M6BytesIntegrationTest
 --interp
+
+--next
+# Type-check request reads against the plugin API without invoking the native host.
+-cp packages/reflaxe.ocaml/src
+-cp packages/hxhx-core/src
+-cp packages/hxhx-core/macro_plugin_std
+-cp test/reflaxe_host
+-D reflaxe_host
+-D reflaxe_runtime
+-main HostRequest
+--no-output
+
+--next
+-cp packages/reflaxe.ocaml/src
+-cp packages/hxhx-core/macro_plugin_std
+-cp test/reflaxe_host
+-cp test/reflaxe_host/request
+-D reflaxe_host
+-D reflaxe_runtime
+-main HostRequest
+--interp
+
+--next
+-cp packages/reflaxe.ocaml/src
+-cp test/reflaxe_host
+--macro HostDigest.verifyMacro()
+--no-output
+
+--next
+-cp packages/reflaxe.ocaml/src
+-cp test/reflaxe_host
+-D reflaxe_host
+-D reflaxe_runtime
+-main HostDigest
+--interp
+
+--next
+-cp packages/reflaxe.ocaml/src
+-cp test/reflaxe_host
+-D reflaxe_host
+-D reflaxe_runtime
+-main HostDigest
+-js .tmp/reflaxe-host-digest.js
+--cmd node .tmp/reflaxe-host-digest.js

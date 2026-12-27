@@ -6,7 +6,7 @@ import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.fingerprint as gen
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.require as genericCallRequire;
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.nominalProofs as genericCallNominalProofs;
 import reflaxe.ocaml.lowered.OcamlGenericInstanceCallContract.OcamlGenericNominalKind;
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.tooling.InspectionReport.InspectionCall;
 import reflaxe.ocaml.tooling.InspectionReport.InspectionRepresentationDecision;
 import reflaxe.ocaml.lowered.OcamlGenericCallConversion.OcamlGenericValueShape;
