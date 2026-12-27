@@ -1,0 +1,267 @@
+import haxe.macro.Expr;
+import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpValue;
+import hxhxmacrointerp.MacroTypedExprInterp;
+import hxhxmacrointerp.MacroInterpEnv;
+import hxhxmacrointerp.MacroInterpExprCodec;
+import hxhxmacrointerp.MacroInterpMemoryHost;
+import hxhxmacrointerp.MacroInterpTypedExprCodec;
+import hxhxmacrointerp.MacroInterpTypeCodec.tag;
+import M14MacroTypedExprInterpObjectsTest as Tree;
+import M14MacroTypedExprInterpBridgeTest.check;
+import M14MacroTypedExprInterpBridgeTest.rejects;
+
+/** Runtime checks use the same typed calls and catch filters on eval and Node.
+	Expected values come from independent Haxe 4.3.7 eval probes. */
+@:access(M14MacroTypedExprInterpObjectsTest)
+@:access(M14MacroTypedExprInterpBridgeTest)
+class M14MacroTypedExprInterpParityTest {
+	static function caught(vm:MacroTypedExprInterp, env:MacroInterpEnv, call:TypedExpr, expected:MacroInterpValue, label:String) {
+		final filter = switch expected {
+			case VString(_): TInst(Tree.cls("String"), []);
+			default: switch M14MacroTypedExprInterpBridgeTest.constructor(haxe.io.Error.OutsideBounds, []).expr {
+					case TField(_, FEnum(owner, _)): TEnum(owner, []);
+					default: throw "expected enum filter";
+				}
+		}
+		final handler = {v: Tree.variable(99, filter), expr: Tree.local(99)};
+		final guarded = Tree.node(TTry(Tree.block([call, Tree.str("no throw")]), [handler]));
+		final actual = vm.eval(guarded, env);
+		check(hxhxmacrointerp.MacroInterpOps.equal(actual, expected), label + " caught " + actual);
+	}
+
+	static function errors() {
+		final vm = new MacroTypedExprInterp();
+		final env = new MacroInterpEnv();
+		function regex(pattern:String)
+			return Tree.node(TNew(Tree.cls("EReg"), [], [Tree.str(pattern), Tree.str("")]));
+		final r = Tree.local(1);
+		env.bind(1, vm.eval(regex("(a)(b)?")));
+		for (name in ["matched", "matchedLeft", "matchedRight", "matchedPos"])
+			caught(vm, env, Tree.method(r, name, name == "matched" ? [Tree.num(0)] : []), VString("Invalid regex operation because no match was made"), name);
+		vm.eval(Tree.method(r, "match", [Tree.str("a")]), env);
+		for (i in [-1, 3])
+			caught(vm, env, Tree.method(r, "matched", [Tree.num(i)]), VString("Invalid group"), "group " + i);
+		check(vm.eval(Tree.method(r, "matched", [Tree.num(2)]), env) == VNull, "optional capture");
+		vm.eval(Tree.method(r, "match", [Tree.str("!")]), env);
+		caught(vm, env, Tree.method(r, "matched", [Tree.num(0)]), VString("Invalid regex operation because no match was made"), "failed match");
+		for (pattern in ["(", "[", "*", "[]", "[^]", "[[:alpha:]", "\\Q(\\E("])
+			caught(vm, env, regex(pattern), VString("Invalid regular expression"), "malformed pattern");
+		for (sample in [
+			{pattern: "[](]", yes: "]", no: "a"},
+			{pattern: "[^](]", yes: "a", no: "("},
+			{pattern: "[[:alpha:](]+", yes: "Ab", no: "1"},
+			{pattern: "[[:digit:](]+", yes: "3", no: "a"},
+			{pattern: "\\Qa(b\\E", yes: "a(b", no: "ab"},
+			{pattern: "\\Q[.($*\\E", yes: "[.($*", no: "ab"}
+		]) {
+			final re = regex(sample.pattern);
+			for (input in [sample.yes, sample.no])
+				check(vm.eval(Tree.method(re, "match", [Tree.str(input)])).equals(VBool(input == sample.yes)), "regex delimiters " + sample.pattern);
+			check(vm.eval(Tree.builtin("Std", "string", [re])).equals(VString("~/" + sample.pattern + "/")), "regex source " + sample.pattern);
+		}
+		final flags = Tree.node(TNew(Tree.cls("EReg"), [], [Tree.str("a/b"), Tree.str("gi")]));
+		check(vm.eval(Tree.builtin("Std", "string", [flags])).match(VString("~/a/b/gi")), "regex options");
+		caught(vm, env, Tree.node(TNew(Tree.cls("EReg"), [], [Tree.str("x"), Tree.str("z")])), VString("Unsupported regexp option 'z'"), "bad regex flag");
+		final escape = Tree.builtin("EReg", "escape", [Tree.str("a+b./-[]^|{}()$\\?*")]);
+		check(vm.eval(escape).match(VString("a\\+b\\./-\\[\\]\\^|{}()\\$\\\\\\?\\*")), "eval escape set");
+		for (pattern in ["^\\w+$", "^(a|ab)+c$"]) {
+			final input = pattern == "^\\w+$" ? "é" : "ababc";
+			final result = vm.eval(Tree.method(regex(pattern), "match", [Tree.str(input)]));
+			check(result.equals(VBool(new EReg(pattern, "").match(input))), "host regex and backtracking " + pattern);
+		}
+	}
+
+	static function bytes() {
+		final vm = new MacroTypedExprInterp();
+		final env = new MacroInterpEnv();
+		final b = Tree.local(1);
+		function hex(s:String)
+			return Tree.builtin("haxe.io.Bytes", "ofHex", [Tree.str(s)]);
+		env.bind(1, vm.eval(hex("610062")));
+		function method(name:String, args:Array<Int>)
+			return Tree.method(b, name, args.map(Tree.num));
+		// Eval also accepts surrogate and out-of-range encodings. The portable
+		// whole-buffer contract requires Unicode scalar values on both hosts.
+		for (s in [
+			"ff",
+			"80",
+			"c080",
+			"c1bf",
+			"c2",
+			"c27f",
+			"e08080",
+			"e18020",
+			"e280",
+			"eda080",
+			"edbfbf",
+			"f0808080",
+			"f09080",
+			"f1908020",
+			"f4908080",
+			"f5808080",
+			"61ff62"
+		]) {
+			final input = hex(s);
+			for (call in [Tree.method(input, "toString", []), Tree.builtin("Std", "string", [input])])
+				caught(vm, env, call, VString("Invalid string"), "invalid UTF-8 " + s);
+			check(vm.eval(Tree.method(input, "getString", [Tree.num(0), Tree.num(s.length >> 1)])).match(VString(_)), "lenient slice " + s);
+		}
+		final valid = hex("007fc280dfbfe0a080ed9fbfee8080efbfbff0908080f48fbfbf");
+		for (call in [Tree.method(valid, "toString", []), Tree.builtin("Std", "string", [valid])])
+			check(vm.eval(call).match(VString("\x00\x7f\u0080\u07ff\u0800\ud7ff\ue000\uffff\u{10000}\u{10ffff}")), "valid UTF-8 boundaries");
+		caught(vm, env, hex("a"), VString("Not a hex string (odd number of digits)"), "odd hex");
+		caught(vm, env, hex("xyz"), VString("Not a hex string (odd number of digits)"), "invalid hex");
+		check(vm.eval(Tree.method(hex("zz"), "toHex", [])).match(VString("33")), "eval even-length non-hex pair");
+		final bounds = tag(haxe.io.Error.OutsideBounds, []);
+		for (i in [-1, 5]) {
+			check(vm.eval(method("get", [i]), env) == VNull, "out of range read");
+			check(vm.eval(method("set", [i, 1]), env) == VNull, "out of range write");
+			for (name in ["sub", "getString"]) {
+				caught(vm, env, method(name, [i, 1]), bounds, name);
+				caught(vm, env, method(name, [0, -1]), bounds, name + " negative length");
+			}
+			for (a in [[i, 0], [0, i]])
+				caught(vm, env, Tree.method(b, "blit", [Tree.num(a[0]), b, Tree.num(a[1]), Tree.num(1)]), bounds, "blit");
+		}
+		for (call in [method("toString", []), method("getString", [0, 3])]) {
+			check(vm.eval(call, env).match(VString("a\x00b")), "embedded zero");
+			check(vm.eval(Tree.get(call, "length"), env).match(VInt(3)), "zero does not end text");
+		}
+		env.bind(2, vm.eval(hex("ffc3a900f09f9a80ff")));
+		check(vm.eval(Tree.method(Tree.local(2), "getString", [Tree.num(1), Tree.num(7)]), env).match(VString("é\x00🚀")), "UTF-8 byte slice");
+		for (call in [method("getInt32", [0]), method("setInt32", [0, 1]), method("fill", [2, 2, 1])])
+			caught(vm, env, call, bounds, "byte range");
+		final data = Tree.local(3);
+		env.bind(3, vm.eval(Tree.builtin("haxe.io.Bytes", "alloc", [Tree.num(6)])));
+		vm.eval(Tree.method(data, "fill", [Tree.num(0), Tree.num(6), Tree.num(0xaa)]), env);
+		vm.eval(Tree.method(data, "setInt32", [Tree.num(1), Tree.num(0x81020304)]), env);
+		check(vm.eval(Tree.method(data, "toHex", []), env).match(VString("aa04030281aa")), "little endian bytes");
+		check(vm.eval(Tree.method(data, "getInt32", [Tree.num(1)]), env).match(VInt(-2130574588)), "signed read");
+		final s = "é🚀";
+		check(vm.eval(Tree.builtin("haxe.crypto.Sha256", "encode", [Tree.str(s)])).equals(VString(haxe.crypto.Sha256.make(haxe.io.Bytes.ofString(s)).toHex())),
+			"portable UTF-8 digest");
+	}
+
+	static function json() {
+		final vm = new MacroTypedExprInterp();
+		final env = new MacroInterpEnv();
+		function parse(s:String)
+			return Tree.builtin("haxe.Json", "parse", [Tree.str(s)]);
+		caught(vm, env, parse("0e5"), VString("Invalid number at position 0: 0e"), "zero exponent");
+		check(vm.eval(parse("0.1e2")).match(VFloat(10)), "nonzero mantissa");
+		check(vm.eval(parse('"\\ud800\\u0041"')).match(VString("�")), "consumed invalid surrogate pair");
+		final sub = OpSub;
+		env.bind(1, tag(sub, []));
+		env.bind(2, VObject([
+			"k" => tag(sub, []),
+			"fn" => VNative("ignored", (_, _) -> VNull),
+			"method" => VBuiltin("ignored", _ -> VNull)
+		]));
+		function stringify(x:TypedExpr)
+			return vm.eval(Tree.builtin("haxe.Json", "stringify", [x]), env);
+		check(stringify(Tree.local(1)).equals(VString(Std.string(sub.getIndex()))), "enum index");
+		check(stringify(Tree.local(2)).equals(VString('{"k":' + sub.getIndex() + '}')), "omit callable members");
+		check(stringify(Tree.node(TObjectDecl([{name: "f", expr: Tree.fn([], Tree.num(2))}]))).match(VString("{}")), "omit closure");
+		final fn = Tree.fn([], Tree.num(1));
+		check(stringify(fn).match(VString('"<fun>"')), "top-level function");
+		check(stringify(Tree.node(TArrayDecl([fn, Tree.get(Tree.local(2), "fn")]))).match(VString('["<fun>","<fun>"]')), "callable array elements");
+	}
+
+	static function syntax() {
+		final env = new MacroInterpEnv();
+		final parsed = [];
+		final vm = new MacroTypedExprInterp(null, 10000, 32, new MacroInterpMemoryHost({
+			parser: (source, p) -> {
+				parsed.push('$source@${p.min}-${p.max}');
+				return encodeExpr({expr: EConst(CIdent("parsed")), pos: p});
+			}
+		}));
+		check(new MacroTypedExprInterp().eval(Tree.builtin("haxe.macro.ComplexTypeTools", "toType", [Tree.node(TConst(TNull))])) == VNull, "null complex type");
+		final intrinsic = Tree.node(TIdent("$__mk_pos__"));
+		check(vm.eval(Tree.call(intrinsic, [Tree.str("fmt"), Tree.num(12), Tree.num(90)])).match(VPosition("fmt", 12, 90)), "opaque position");
+		rejects(() -> vm.eval(Tree.call(intrinsic, [Tree.str("fmt"), Tree.str("12"), Tree.num(90)])));
+		final p = VPosition("fmt", 12, 90);
+		env.bind(1, p);
+		function format(s:String)
+			return decodeExpr(vm.eval(Tree.builtin("haxe.macro.MacroStringTools", "formatString", [Tree.str(s), Tree.local(1)]), env));
+		check(format("${~/\"/.match(x)}").expr.match(EBinop(OpAdd, _, {expr: EConst(CIdent("parsed"))})), "quote inside regex");
+		check(parsed.pop() == '~/"/.match(x)@15-28', "regex parse span");
+		for (source in ["x", "x+1"]) {
+			final e = format("a$$b${" + source + "}");
+			final end = 19 + source.length;
+			check(parsed.pop() == '$source@19-$end'
+				&& e.pos.max == end
+				&& e.expr.match(EBinop(OpAdd, _, {pos: {min: 19}})), "escaped dollar parse span");
+		}
+		final result = format("it's $x");
+		switch result.expr {
+			case EBinop(OpAdd, left, right):
+				check(result.pos.min == 14 && result.pos.max == 21 && left.pos.min == 14 && left.pos.max == 19 && right.pos.min == 20 && right.pos.max == 21,
+					"apostrophe spans");
+			default:
+				throw "expected interpolation";
+		}
+		var id = 1;
+		function splice(v:MacroInterpValue) {
+			env.bind(++id, v);
+			return decodeExpr(vm.eval(Tree.builtin("haxe.macro.Context", "makeExpr", [Tree.local(id), Tree.local(1)]), env));
+		}
+		for (sample in [
+			{value: Math.NaN, name: "NaN"},
+			{value: Math.POSITIVE_INFINITY, name: "POSITIVE_INFINITY"},
+			{value: Math.NEGATIVE_INFINITY, name: "NEGATIVE_INFINITY"}
+		])
+			switch splice(VFloat(sample.value)).expr {
+				case EField({expr: EField({expr: EConst(CIdent("std")), pos: root}, "Math", Normal), pos: owner}, field, Normal):
+					check(field == sample.name && root.min == 12 && owner.max == 90, "non-finite splice " + sample.name);
+				default:
+					throw "expected qualified Math field";
+			}
+		final plus = tag(OpAdd, []);
+		final path = splice(plus);
+		check(path.expr.match(EField({expr: EField(_, "Binop", Normal)}, "OpAdd", Normal)) && path.pos.min == 12 && path.pos.max == 90,
+			"qualified fields and position");
+		check(haxe.macro.ExprTools.toString(splice(plus)) == "haxe.macro.Expr.Binop.OpAdd", "enum path");
+		check(haxe.macro.ExprTools.toString(splice(tag(OpAssignOp(OpAdd), [plus]))) == "haxe.macro.Expr.Binop.OpAssignOp(haxe.macro.Expr.Binop.OpAdd)",
+			"enum payload");
+		final constructed = vm.eval(M14MacroTypedExprInterpBridgeTest.constructor(CIdent("x"), [Tree.str("x")]));
+		check(haxe.macro.ExprTools.toString(splice(constructed)) == 'haxe.macro.Expr.Constant.CIdent("x")', "declaring module for typed enum");
+		check(haxe.macro.ExprTools.toString(splice(VStringMap(["one" => VInt(1)]))) == '["one" => 1]', "string map");
+		check(haxe.macro.ExprTools.toString(splice(VIntMap([2 => VString("x")]))) == '[2 => "x"]', "int map");
+		for (key in ["a-b", "if", "3", "ok", "super", "as", "macro", "untyped", "cast", "Int"])
+			switch splice(VObject([key => VInt(1)])).expr {
+				case EObjectDecl([f]):
+					check(f.field == key
+						&& f.quotes == (["ok", "super", "as", "Int"].contains(key) ? Unquoted : Quoted), "object key " + key);
+				default:
+					throw "object splice";
+			}
+		rejects(() -> decodePosition(VObject(["min" => VInt(1), "max" => VInt(2), "file" => VBool(false)])));
+	}
+
+	static function inlined() {
+		final vm = new MacroTypedExprInterp();
+		final bytes = Tree.node(TNew(Tree.cls("haxe.io.Bytes"), [], [Tree.node(TNew(Tree.cls("js.lib.ArrayBuffer"), [], [Tree.num(3)]))]));
+		check(vm.eval(Tree.get(bytes, "length")).match(VInt(3)), "inlined allocation");
+		final c = Tree.cls("EReg");
+		final r = Tree.node(TNew(c, [], [Tree.str("a"), Tree.str("g")]));
+		final pattern = Tree.node(TField(r, FInstance(c, [], Tree.ref(Tree.field("r")))));
+		final replace = Tree.node(TField(Tree.str("aba"), FAnon(Tree.ref(Tree.field("replace")))));
+		check(vm.eval(Tree.call(replace, [pattern, Tree.str("x")])).match(VString("xbx")), "inlined replace");
+		final storage = Tree.node(TField(bytes, FInstance(Tree.cls("haxe.io.Bytes"), [], Tree.ref(Tree.field("b")))));
+		final cell = Tree.node(TArray(storage, Tree.num(5)));
+		vm.eval(Tree.node(TBinop(OpAssign, cell, Tree.num(1))));
+		check(vm.eval(cell) == VNull, "inlined bounds");
+	}
+
+	public static function run() {
+		errors();
+		bytes();
+		json();
+		syntax();
+		inlined();
+		M14MacroTypedExprInterpPrinterTest.run();
+		trace("M14 quote, printer and stdlib regressions passed");
+	}
+}

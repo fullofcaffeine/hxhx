@@ -95,6 +95,11 @@ class MacroTypedExprInterp {
 					default:
 				}
 				value;
+			// The JS typer inlines allocation through a private bytes constructor.
+			// Only the paired constructors denote a VM buffer.
+			case TNew(c, _, [{expr: TNew(buffer, _, [length])}]) if (typeName(c.get()) == "haxe.io.Bytes"
+				&& typeName(buffer.get()) == "js.lib.ArrayBuffer"):
+				MacroInterpBinary.invoke(this, "haxe.io.Bytes.alloc", [run(length, env)]);
 			case TNew(c, _, args): program.construct(this, typeName(c.get()), [for (arg in args) run(arg, env)]);
 			case TVar(v, init):
 				final cell = env.bind(v.id, VNull);
@@ -103,7 +108,7 @@ class MacroTypedExprInterp {
 				VNull;
 			case TBlock(exprs): sequence(exprs, new MacroInterpEnv(env));
 			case TField(_, FEnum(owner, field)):
-				final name = typeName(owner.get());
+				final name = program.enumName(owner.get());
 				switch field.type {
 					case TFun(params, _):
 						// JS typing can omit trailing optional arguments. Enum patterns
@@ -139,6 +144,14 @@ class MacroTypedExprInterp {
 				final values = new StringMap<Value>();
 				for (field in fields)
 					values.set(field.name, run(field.expr, env));
+				// Reified Expr literals on standalone targets carry a source
+				// record where macro code expects an opaque Position.
+				if (values.exists("expr") && values.exists("pos"))
+					switch [values.get("expr"), values.get("pos")] {
+						case [VEnum("haxe.macro.ExprDef", _, _, _), pos = VObject(p)] if (p.exists("min") && p.exists("max") && p.exists("file")):
+							values.set("pos", MacroInterpMacroApi.makePosition(pos));
+						default:
+					}
 				VObject(values);
 			case TUnop(op, post, x): switch op {
 					case OpIncrement | OpDecrement:
@@ -182,6 +195,24 @@ class MacroTypedExprInterp {
 				}
 				VNull;
 			case TFunction(fn): closure(fn, env);
+			// Macro-context reification builds opaque positions with this intrinsic.
+			case TCall({expr: TIdent("$__mk_pos__")}, [file, min, max]):
+				switch [run(file, env), run(min, env), run(max, env)] {
+					case [VString(path), VInt(start), VInt(end)]: VPosition(path, start, end);
+					default: throw new Unsupported("Invalid position arguments");
+				}
+			// JS lowers regex replacement to a string call on the input. Keep the
+			// engine and its internal fields out of general member lookup.
+			case TCall({expr: TField(input, FAnon(method))}, [{expr: TField(rx, FInstance(owner, _, field))}, by])
+				if (method.get().name == "replace" && typeName(owner.get()) == "EReg" && field.get().name == "r"):
+				final subject = run(input, env);
+				switch run(rx, env) {
+					case value = VEReg(r): MacroInterpRegex.method(this, value, r, "replace", [subject, run(by, env)]);
+					default: throw new Unsupported("Expected EReg");
+				}
+			case TCall({expr: TField(input, FAnon(method))}, [{expr: TField(_, FStatic(owner, field))}, {expr: TConst(TString("\\$&"))}])
+				if (method.get().name == "replace" && typeName(owner.get()) == "EReg" && field.get().name == "escapeRe"):
+				MacroInterpRegex.escapeString(this, [run(input, env)]);
 			case TCall(fn, args):
 				final callee = run(fn, env);
 				call(callee, [for (arg in args) run(arg, env)]);
@@ -245,6 +276,15 @@ class MacroTypedExprInterp {
 		return switch e.expr {
 			case TLocal(v): Local(env.lookup(v.id));
 			case TParenthesis(x) | TMeta(_, x) | TCast(x, null): resolve(x, env);
+			// The JS typer inlines Bytes.get and set as indexing the
+			// backing storage. Bind the byte once for compound updates.
+			case TArray({expr: TField(base, FInstance(owner, _, field))}, index) if (typeName(owner.get()) == "haxe.io.Bytes"
+				&& field.get().name == "b"):
+				switch run(base, env) {
+					case VBytes(b):
+						Byte(b, integer(run(index, env)));
+					default: throw new Unsupported("Expected Bytes");
+				}
 			case TArray(base, index): switch run(base, env) {
 					case VArray(items): Index(items, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");
@@ -265,6 +305,8 @@ class MacroTypedExprInterp {
 		switch target {
 			case Local(cell):
 				cell.value = value;
+			case Byte(b, i):
+				MacroInterpBinary.writeByte(b, i, integer(value));
 			case Index(items, i) if (i >= 0):
 				if (i > items.length) {
 					spend(i - items.length);

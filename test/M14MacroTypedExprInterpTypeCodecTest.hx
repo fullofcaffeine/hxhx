@@ -158,7 +158,7 @@ class M14MacroTypedExprInterpTypeCodecTest {
 	}
 
 	/** Inspect the linked ModuleType tags and their lazy declaration payloads.
-		Typed expressions must fail at the member read, leaving other fields usable. */
+		Each initializer and method body must be a fresh typed tree. */
 	static function declarations(choice:Ref<EnumType>, alias:Ref<DefType>, abs:Ref<AbstractType>) {
 		final box = Tree.cls("Box");
 		box.get().fields.get().push(Tree.field("empty"));
@@ -207,19 +207,23 @@ class M14MacroTypedExprInterpTypeCodecTest {
 		final fields = Tree.method(Tree.get(cls, "fields"), "get", []);
 		function expr(i:Int)
 			return Tree.method(Tree.node(TArray(fields, Tree.num(i))), "expr", []);
-		function unsupported(value:TypedExpr, key:String) {
-			try {
-				vm.eval(value, env);
-				throw "missing error for " + key;
-			} catch (e:hxhxmacrointerp.MacroInterpUnsupportedError) {
-				check(e.message == 'TypedExpr encoding for $key is not yet supported', key);
-			}
-		}
 		check(vm.eval(init, env) == VNull && vm.eval(expr(0), env) == VNull, "absent expressions");
 		box.get().init = Tree.num(1);
 		check(vm.eval(memberName(cls), env).match(VString("Box")), "class with an initializer");
-		unsupported(init, "ClassType.init");
-		unsupported(expr(1), "ClassField.expr()");
+		for (item in [{read: init, number: 1}, {read: expr(1), number: 42}]) {
+			for (_ in 0...2)
+				switch vm.eval(item.read, env) {
+					case VObject(fields):
+						switch fields.get("expr") {
+							case VEnum("haxe.macro.TypedExprDef", "TConst", _, [VEnum("haxe.macro.TConstant", "TInt", _, [VInt(n)])]):
+								check(n == item.number, "declaration expression value");
+							default: throw "expected typed integer";
+						}
+						fields.clear();
+					default:
+						throw "missing typed expression";
+				}
+		}
 	}
 
 	static function lazySnapshots() {

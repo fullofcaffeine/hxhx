@@ -485,7 +485,7 @@ class M14MacroTypedExprInterpTest {
 		try {
 			if (created)
 				FileSystem.createDirectory(".tmp");
-			if (Sys.command("haxe", [
+			final args = [
 				"-cp",
 				"test",
 				"-cp",
@@ -494,7 +494,12 @@ class M14MacroTypedExprInterpTest {
 				mainClass,
 				"-js",
 				output
-			]) != 0)
+			];
+			if (mainClass == "M14MacroTypedExprInterpTest") {
+				args.push("-D");
+				args.push("m14_reified_body=" + M14MacroTypedExprInterpReifyTest.portableSource);
+			}
+			if (Sys.command("haxe", args) != 0)
 				throw "JavaScript compilation failed";
 			if (Sys.command("node", [output]) != 0)
 				throw "Node evaluator tests failed";
@@ -510,6 +515,7 @@ class M14MacroTypedExprInterpTest {
 		runtime();
 		M14MacroTypedExprInterpBridgeTest.run();
 		M14MacroTypedExprInterpTypeApiTest.run();
+		M14MacroTypedExprInterpReifyTest.run();
 		differential();
 		#if eval
 		trace("M14 eval runtime passed");

@@ -22,6 +22,8 @@ function classOf(v:Value):Value {
 		case VMacroError(_): VClass("haxe.macro.Error");
 		case VString(_): VClass("String");
 		case VArray(_): VClass("Array");
+		case VBytes(_): VClass("haxe.io.Bytes");
+		case VEReg(_): VClass("EReg");
 		case VStringBuf(_): VClass("StringBuf");
 		case VIntMap(_): VClass("haxe.ds.IntMap");
 		case VStringMap(_): VClass("haxe.ds.StringMap");

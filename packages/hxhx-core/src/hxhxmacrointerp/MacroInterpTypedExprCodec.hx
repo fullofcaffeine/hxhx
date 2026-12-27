@@ -1,0 +1,122 @@
+package hxhxmacrointerp;
+
+import haxe.ds.ObjectMap;
+import haxe.ds.StringMap;
+import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpExprCodec;
+import hxhxmacrointerp.MacroInterpTypeCodec;
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
+
+/** One projection per read. Declaration references stay lazy, so a class
+	initializer can mention its own class without expanding it again. */
+function encodeTypedExpr(e:TypedExpr):Value
+	return new TypedWriter().expr(e);
+
+private class TypedWriter {
+	final syntax = new MacroInterpExprWriter();
+	final traversal = new SyntaxTraversal();
+	final variables = new ObjectMap<TVar, Value>();
+
+	public function new() {}
+
+	/** Queue children before descending. This bounds the path even when
+		the caller supplies a recursive expression outside a compiler. */
+	public function expr(e:TypedExpr):Value {
+		if (e == null || e.expr == null)
+			throw new Unsupported("Missing typed expression");
+		final fields:StringMap<Value> = ["pos" => encodePosition(e.pos), "t" => encodeType(e.t)];
+		traversal.schedule(() -> fields.set("expr", definition(e.expr)));
+		return VObject(fields);
+	}
+
+	function variable(v:TVar):Value {
+		final known = variables.get(v);
+		if (known != null)
+			return known;
+		final fields:StringMap<Value> = [
+			"id" => VInt(v.id),
+			"name" => VString(v.name),
+			"t" => encodeType(v.t),
+			"capture" => VBool(v.capture),
+			"meta" => encodeMeta(v.meta),
+			"isStatic" => VBool(v.isStatic)
+		];
+		final result = VObject(fields);
+		variables.set(v, result);
+		fields.set("extra", optional(v.extra, x -> VObject(["params" => parameters(x.params), "expr" => optional(x.expr, expr)])));
+		return result;
+	}
+
+	function func(f:TFunc):Value
+		return VObject([
+			"args" => VArray([
+				for (a in f.args)
+					VObject(["v" => variable(a.v), "value" => optional(a.value, expr)])
+			]),
+			"t" => encodeType(f.t),
+			"expr" => expr(f.expr)
+		]);
+
+	function constant(c:TConstant):Value
+		return tag(c, switch c {
+			case TInt(i): [VInt(i)];
+			case TFloat(s) | TString(s): [VString(s)];
+			case TBool(b): [VBool(b)];
+			case TThis | TSuper | TNull: [];
+		});
+
+	function access(a:FieldAccess):Value
+		return tag(a, switch a {
+			case FInstance(c, params, f): [encodeClassRef(c), types(params), fieldRef(f)];
+			case FStatic(c, f): [encodeClassRef(c), fieldRef(f)];
+			case FAnon(f): [fieldRef(f)];
+			case FDynamic(name): [VString(name)];
+			case FClosure(c, f): [
+					optional(c, x -> VObject(["c" => encodeClassRef(x.c), "params" => types(x.params)])),
+					fieldRef(f)
+				];
+			case FEnum(e, f): [reference(e, encodeEnum), encodeEnumField(f)];
+		});
+
+	function list(es:Array<TypedExpr>):Value
+		return VArray(es.map(expr));
+
+	function definition(d:TypedExprDef):Value
+		return tag(d, switch d {
+			case TConst(c): [constant(c)];
+			case TLocal(v): [variable(v)];
+			case TArray(a, b): [expr(a), expr(b)];
+			case TBinop(op, a, b): [syntax.binop(op), expr(a), expr(b)];
+			case TField(e, a): [expr(e), access(a)];
+			case TTypeExpr(m): [encodeModuleType(m)];
+			case TParenthesis(e) | TThrow(e) | TEnumIndex(e): [expr(e)];
+			case TObjectDecl(fs): [
+					VArray([for (f in fs) VObject(["name" => VString(f.name), "expr" => expr(f.expr)])])
+				];
+			case TArrayDecl(es) | TBlock(es): [list(es)];
+			case TCall(e, args): [expr(e), list(args)];
+			case TNew(c, params, args): [encodeClassRef(c), types(params), list(args)];
+			case TUnop(op, post, e): [syntax.unop(op), VBool(post), expr(e)];
+			case TFunction(f): [func(f)];
+			case TVar(v, e): [variable(v), optional(e, expr)];
+			case TFor(v, it, body): [variable(v), expr(it), expr(body)];
+			case TIf(test, yes, no): [expr(test), expr(yes), optional(no, expr)];
+			case TWhile(test, body, normal): [expr(test), expr(body), VBool(normal)];
+			case TSwitch(e, cases, other): [
+					expr(e),
+					VArray([for (c in cases) VObject(["values" => list(c.values), "expr" => expr(c.expr)])]),
+					optional(other, expr)
+				];
+			case TTry(e, catches): [
+					expr(e),
+					VArray([for (c in catches) VObject(["v" => variable(c.v), "expr" => expr(c.expr)])])
+				];
+			case TReturn(e): [optional(e, expr)];
+			case TBreak | TContinue: [];
+			case TCast(e, m): [expr(e), optional(m, encodeModuleType)];
+			case TMeta(m, e): [syntax.metadataEntry(m), expr(e)];
+			case TEnumParameter(e, f, i): [expr(e), encodeEnumField(f), VInt(i)];
+			case TIdent(name): [VString(name)];
+		});
+}

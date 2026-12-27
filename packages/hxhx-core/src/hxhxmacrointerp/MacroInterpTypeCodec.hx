@@ -9,26 +9,33 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 /** Project the linked type vocabulary into VM data. Ref edges stay lazy so
 	recursive classes do not expand their entire dependency graph at lookup.
 	Constructor names and indices always come from the linked Haxe enums. */
-function encodeType(t:Type):Value {
+function encodeType(t:Type):Value
+	return project(t, 0);
+
+private function project(t:Type, depth:Int):Value {
+	if (depth > 80)
+		throw new Unsupported("Cyclic or deeply nested macro type");
+	function child(t:Type):Value
+		return project(t, depth + 1);
 	if (t == null)
 		throw new Unsupported("Missing macro type");
 	return tag(t, switch t {
 		case TMono(r): [reference(r, v -> optional(v, encodeType))];
-		case TEnum(r, params): [reference(r, encodeEnum), types(params)];
-		case TInst(r, params): [encodeClassRef(r), types(params)];
-		case TType(r, params): [reference(r, definition), types(params)];
+		case TEnum(r, params): [reference(r, encodeEnum), VArray(params.map(child))];
+		case TInst(r, params): [encodeClassRef(r), VArray(params.map(child))];
+		case TType(r, params): [reference(r, definition), VArray(params.map(child))];
 		case TFun(args, ret):
 			[
 				VArray([
 					for (a in args)
-						VObject(["name" => VString(a.name), "opt" => VBool(a.opt), "t" => encodeType(a.t)])
+						VObject(["name" => VString(a.name), "opt" => VBool(a.opt), "t" => child(a.t)])
 				]),
-				encodeType(ret)
+				child(ret)
 			];
 		case TAnonymous(r): [reference(r, anonymous)];
-		case TDynamic(inner): [optional(inner, encodeType)];
+		case TDynamic(inner): [optional(inner, child)];
 		case TLazy(f): [VBuiltin("TLazy", _ -> encodeType(f()))];
-		case TAbstract(r, params): [reference(r, abstractType), types(params)];
+		case TAbstract(r, params): [reference(r, abstractType), VArray(params.map(child))];
 	});
 }
 
@@ -49,22 +56,22 @@ function encodeModuleType(mt:ModuleType):Value {
 function encodeClassRef(r:Ref<ClassType>):Value
 	return reference(r, encodeClass);
 
-private function reference<T>(r:Ref<T>, write:T->Value):Value {
+function reference<T>(r:Ref<T>, write:T->Value):Value {
 	if (r == null)
 		throw new Unsupported("Missing type reference");
 	return VRef({get: () -> write(r.get()), toString: () -> r.toString()});
 }
 
-private function tag(e:EnumValue, args:Array<Value>):Value
+function tag(e:EnumValue, args:Array<Value>):Value
 	return VEnum(Type.getEnumName(Type.getEnum(e)), e.getName(), e.getIndex(), args);
 
-private function optional<T>(x:Null<T>, write:T->Value):Value
+function optional<T>(x:Null<T>, write:T->Value):Value
 	return x == null ? VNull : write(x);
 
-private function types(ts:Array<Type>):Value
+function types(ts:Array<Type>):Value
 	return VArray(ts.map(encodeType));
 
-private function parameters(params:Array<TypeParameter>):Value
+function parameters(params:Array<TypeParameter>):Value
 	return VArray([
 		for (p in params)
 			VObject([
@@ -133,7 +140,7 @@ private function abstractType(t:AbstractType):Value {
 /** Haxe 4.3.7 types `resolve` and `resolveWrite` as `Null<ClassField>`, but
 	eval's macro runtime supplies a `Ref<ClassField>` object there whose
 	`name` is absent and whose `Std.string` yields the static method name.
-	Resolve that name against `t.impl.get().statics.get()` without casts. */
+	Resolve that name against `t.impl.get().statics.get()` using the declared field type. */
 private function abstractResolver(t:AbstractType, field:Null<ClassField>, label:String):Value {
 	if (field == null)
 		return VNull;
@@ -159,19 +166,22 @@ private function anonymous(t:AnonType):Value {
 	return VObject(["fields" => fields(t.fields), "status" => status]);
 }
 
+function encodeEnumField(f:EnumField):Value
+	return VObject([
+		"name" => VString(f.name),
+		"index" => VInt(f.index),
+		"type" => encodeType(f.type),
+		"params" => parameters(f.params),
+		"doc" => optional(f.doc, VString),
+		"pos" => encodePosition(f.pos),
+		"meta" => encodeMeta(f.meta)
+	]);
+
 function encodeEnum(t:EnumType):Value {
 	final data = base(t);
 	final constructs = new StringMap<Value>();
 	for (name => f in t.constructs)
-		constructs.set(name, VObject([
-			"name" => VString(f.name),
-			"index" => VInt(f.index),
-			"type" => encodeType(f.type),
-			"params" => parameters(f.params),
-			"doc" => optional(f.doc, VString),
-			"pos" => encodePosition(f.pos),
-			"meta" => encodeMeta(f.meta)
-		]));
+		constructs.set(name, encodeEnumField(f));
 	data.set("names", VArray(t.names.map(VString)));
 	data.set("constructs", VStringMap(constructs));
 	return VObject(data);
@@ -183,7 +193,7 @@ private function parent(link:{t:Ref<ClassType>, params:Array<Type>}):Value
 private function fields(fs:Array<ClassField>):Value
 	return VArray(fs.map(encodeClassField));
 
-private function fieldRef(r:Ref<ClassField>):Value
+function fieldRef(r:Ref<ClassField>):Value
 	return reference(r, encodeClassField);
 
 function encodeClass(t:ClassType):Value {
@@ -204,7 +214,7 @@ function encodeClass(t:ClassType):Value {
 	data.set("fields", reference(t.fields, fields));
 	data.set("statics", reference(t.statics, fields));
 	data.set("constructor", optional(t.constructor, fieldRef));
-	data.set("init", t.init == null ? VNull : VUnsupportedField("TypedExpr encoding for ClassType.init is not yet supported"));
+	data.set("init", optional(t.init, MacroInterpTypedExprCodec.encodeTypedExpr));
 	data.set("overrides", VArray(t.overrides.map(fieldRef)));
 	return VObject(data);
 }
@@ -235,9 +245,7 @@ function encodeClassField(f:ClassField):Value {
 		"expr" => VNative("ClassField.expr", (_, args) -> {
 			if (args.length != 0)
 				throw new Unsupported("ClassField.expr takes no arguments");
-			if (f.expr() != null)
-				throw new Unsupported("TypedExpr encoding for ClassField.expr() is not yet supported");
-			return VNull;
+			return optional(f.expr(), MacroInterpTypedExprCodec.encodeTypedExpr);
 		}),
 		"overloads" => reference(f.overloads, fields)
 	]);

@@ -20,6 +20,7 @@ typedef MacroInterpMemoryContext = {
 	final ?localImports:Array<Value>;
 	final ?localVars:StringMap<Value>;
 	final ?resolveType:(Value, MacroInterpPosInfos) -> Value;
+	final ?typeExpr:Value->Value;
 	final ?typeof:Value->Value;
 	final ?follow:(Value, Bool) -> Value;
 	final ?followWithAbstracts:(Value, Bool) -> Value;
@@ -156,6 +157,9 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 
 	public function resolveType(ct:Value, pos:MacroInterpPosInfos):Value
 		return snapshotValue(require(context.resolveType, "resolveType")(ct, pos));
+
+	public function typeExpr(expr:Value):Value
+		return snapshotValue(require(context.typeExpr, "typeExpr")(snapshotValue(expr)));
 
 	public function typeof(expr:Value):Value
 		return snapshotValue(require(context.typeof, "typeof")(expr));

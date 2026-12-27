@@ -23,6 +23,8 @@ enum MacroInterpValue {
 	VSuper(receiver:MacroInterpValue, base:MacroInterpClass);
 	VBoundMethod(receiver:MacroInterpValue, owner:MacroInterpClass, fn:TFunc);
 	VNative(name:String, impl:(MacroTypedExprInterp, Array<MacroInterpValue>) -> MacroInterpValue);
+	VEReg(regex:EReg);
+	VBytes(bytes:haxe.io.Bytes);
 	VStringBuf(buf:StringBuf);
 	VStringMap(map:StringMap<MacroInterpValue>);
 	VIntMap(map:IntMap<MacroInterpValue>);

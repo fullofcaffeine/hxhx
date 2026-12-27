@@ -34,6 +34,8 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
 	final ints = new ObjectMap<IntMap<Value>, Value>();
+	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
+	final regexes = new ObjectMap<EReg, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
 	final pending:Array<() -> Void> = [];
 	function copy(value:Value):Value {
@@ -94,6 +96,8 @@ function snapshot(values:Array<Value>):Array<Value> {
 					});
 					return VIntMap(target);
 				});
+			case VBytes(b): remember(bytes, b, () -> VBytes(b.sub(0, b.length)));
+			case VEReg(r): remember(regexes, r, () -> VEReg(MacroInterpRegex.fresh(r)));
 			case VStringBuf(buf): remember(buffers, buf, () -> {
 					final target = new StringBuf();
 					target.add(buf.toString());
