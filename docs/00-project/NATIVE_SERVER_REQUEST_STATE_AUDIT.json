@@ -215,6 +215,7 @@
         "var:explicitLocalContext",
         "var:explicitMainExprText",
         "var:nextSyntheticLocalTVarId",
+        "final:localTVarIdsByKey",
         "final:definedModules",
         "final:definedModulePaths",
         "var:contextUnsupported",

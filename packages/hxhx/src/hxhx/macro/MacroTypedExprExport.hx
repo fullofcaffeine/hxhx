@@ -59,25 +59,54 @@ class MacroTypedExprExport {
 	final host:MacroTypedExprExportHost;
 	final writer:MacroSyntaxWireWriter;
 	final varIdsByKey:haxe.ds.StringMap<Int>;
+	final generationPhase:Bool;
+	final scopeKey:Null<String>;
 	// Only the root method owns this metadata. Nested functions have their own arguments.
-	var methodParameters:Array<Metadata> = [];
-	var nextVarId:Int = 1;
+	var methodParameters:Null<Array<Metadata>>;
+	final captured = new haxe.ds.StringMap<Bool>();
+	final enumSwitch = new MacroEnumSwitch();
+	var untypedDepth:Int = 0;
 	var nextCompId:Int = 0;
 
-	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter) {
+	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, generationPhase:Bool, scopeKey:Null<String>) {
 		this.host = host;
 		this.writer = writer;
 		this.varIdsByKey = new haxe.ds.StringMap<Int>();
+		this.generationPhase = generationPhase;
+		this.scopeKey = scopeKey;
 	}
 
 	/** Serialize `root` onto `writer`, using `rootPos` and `rootType` as authoritative root facts. */
 	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position,
-			?parameters:Array<Metadata>):Void {
-		final exporter = new MacroTypedExprExport(host, writer);
-		if (parameters != null)
-			exporter.methodParameters = parameters;
+			?parameters:Array<Metadata>, generationPhase:Bool = false, ?scopeKey:String):Void {
+		final exporter = new MacroTypedExprExport(host, writer, generationPhase, scopeKey);
+		exporter.methodParameters = parameters;
+		if (generationPhase)
+			exporter.collectCaptures(root, 0, new haxe.ds.StringMap<Int>());
 		final effectiveRootType = rootType != null && !rootType.isUnknown() ? rootType : root.getType();
 		exporter.writeNode(root, rootPos, true, effectiveRootType);
+	}
+
+	/**
+		The reader interns the first TVar it receives, before seeing a nested closure.
+		Collect outer reads first using the typer's identities, so shadowing is harmless.
+		A named local function belongs to the surrounding scope, its arguments to the inner one.
+	**/
+	function collectCaptures(node:TypedExpr, depth:Int, owners:haxe.ds.StringMap<Int>):Void {
+		final tag = node.getTag();
+		final inner = tag == SourceFunction || tag == Lambda ? depth + 1 : depth;
+		for (binding in node.getLocalBindings()) {
+			final key = binding.getIdentity().getCanonicalKey();
+			if (tag == LocalRead) {
+				final owner = owners.get(key);
+				if (owner != null && owner < depth)
+					captured.set(key, true);
+			} else {
+				owners.set(key, binding.getKind() == NamedFunction ? depth : inner);
+			}
+		}
+		for (child in node.getExpressions())
+			collectCaptures(child, inner, owners);
 	}
 
 	function writeNode(node:TypedExpr, fallbackPos:Position, isRoot:Bool, ?overrideType:TyType):Void {
@@ -146,7 +175,7 @@ class MacroTypedExprExport {
 			case NewValue:
 				writeNewValue(node, pos, nodeType);
 			case Binary:
-				final op = parseBinop(texts.length > 0 ? texts[0] : "+");
+				final op = parseBinop(texts.length > 0 ? texts[0] : "");
 				writer.string("TBinop");
 				writer.binop(op);
 				writeNode(exprs[0], pos, false);
@@ -159,7 +188,7 @@ class MacroTypedExprExport {
 				writeNode(exprs[1], pos, false);
 				writeTrailer(pos, nodeType);
 			case CompoundAssign:
-				final op = parseCompoundBinop(texts.length > 0 ? texts[0] : "+=");
+				final op = parseCompoundBinop(texts.length > 0 ? texts[0] : "");
 				writer.string("TBinop");
 				writer.binop(op);
 				writeNode(exprs[0], pos, false);
@@ -192,9 +221,10 @@ class MacroTypedExprExport {
 				}
 			case Anonymous:
 				writer.string("TObjectDecl");
-				final total = texts.length < exprs.length ? texts.length : exprs.length;
-				writer.count(total);
-				for (slot in 0...total) {
+				if (texts.length != exprs.length)
+					throw new MacroTypeUnsupported("inconsistent object fields and values in typed expression");
+				writer.count(texts.length);
+				for (slot in 0...texts.length) {
 					writer.string(texts[slot]);
 					writeNode(exprs[slot], pos, false);
 				}
@@ -209,13 +239,20 @@ class MacroTypedExprExport {
 				writeNode(exprs[0], pos, false);
 				writeTrailer(pos, nodeType);
 			case Untyped:
-				if (exprs.length > 0)
+				if (exprs.length != 1)
+					throw new MacroTypeUnsupported("expected a single operand for Untyped");
+				untypedDepth++;
+				try {
 					writeNode(exprs[0], pos, isRoot, nodeType);
-				else {
-					writer.string("TBlock");
-					writer.count(0);
-					writeTrailer(pos, nodeType);
+				} catch (error:MacroTypeUnsupported) {
+					untypedDepth--;
+					throw error;
 				}
+				untypedDepth--;
+			case TargetScope | FeatureDefinition:
+				if (exprs.length != 1)
+					throw new MacroTypeUnsupported("expected a single operand for " + Std.string(node.getTag()));
+				writeNode(exprs[0], pos, isRoot, nodeType);
 			case Block | SourceGroup | ControlRegion:
 				writeBlock(exprs, pos, nodeType);
 			case VariableDeclaration | Temporary:
@@ -256,6 +293,10 @@ class MacroTypedExprExport {
 			case SourceTry | ControlTry:
 				writeTry(node, pos, nodeType);
 			case ReturnExpr:
+				if (returnedEnumSwitch(node) != null) {
+					writeBlock([node], pos, nodeType);
+					return;
+				}
 				writer.string("TReturn");
 				if (exprs.length > 0)
 					writeNode(exprs[0], pos, false);
@@ -276,22 +317,6 @@ class MacroTypedExprExport {
 				writeCast(node, pos, nodeType);
 			case Metadata:
 				writeMetadata(node, pos, nodeType);
-			case TargetScope | FeatureDefinition:
-				if (exprs.length > 0)
-					writeNode(exprs[0], pos, isRoot, nodeType);
-				else {
-					writer.string("TBlock");
-					writer.count(0);
-					writeTrailer(pos, nodeType);
-				}
-			case FeatureSelection:
-				if (exprs.length > 0)
-					writeNode(exprs[0], pos, isRoot, nodeType);
-				else {
-					writer.string("TConst");
-					writer.string("TNull");
-					writeTrailer(pos, nodeType);
-				}
 			case ArrayComprehension:
 				writeArrayComprehension(node, pos, nodeType);
 			case ArrayAppend:
@@ -312,24 +337,46 @@ class MacroTypedExprExport {
 				writeTrailer(pos, TyType.unknown());
 				writeNodeList([exprs[1], exprs[2]], pos);
 				writeTrailer(pos, nodeType);
-			case MacroExpr | MacroType | Opaque | IteratorProtocol | ControlPatternAttempts:
+			case MacroExpr | MacroType | Opaque | IteratorProtocol | ControlPatternAttempts | FeatureSelection:
 				throw new MacroTypeUnsupported("TypedExpr node `" + Std.string(node.getTag()) + "` cannot be exported to a macro yet");
 		}
 	}
 
-	function writeBlock(children:Array<TypedExpr>, pos:Position, nodeType:TyType):Void {
+	function normalizeBlockChildren(children:Array<TypedExpr>):Array<TypedExpr> {
 		final flattened = new Array<TypedExpr>();
 		for (child in children) {
 			if (child.getTag() == VariableDeclarations) {
 				for (decl in child.getExpressions())
 					flattened.push(decl);
 			} else {
-				flattened.push(child);
+				final result = returnedEnumSwitch(child);
+				final item = result == null ? child : MacroEnumSwitch.returning(result);
+				if (result != null || enumOwner(item) != null) {
+					// A generated statement switch is Void when every arm exits or when it has an empty default branch.
+					final voidSwitch = generationPhase && (item.getType().isNoNormalCompletion() || hasEmptySwitchDefault(item));
+					enumSwitch.append(voidSwitch ? item.withType(TyType.fromHintText("Void")) : item, flattened);
+				} else {
+					flattened.push(item);
+				}
+			}
+		}
+		return flattened;
+	}
+
+	function writeBlock(children:Array<TypedExpr>, pos:Position, nodeType:TyType):Void {
+		final flattened = normalizeBlockChildren(children);
+		if (generationPhase && flattened.length == 1) {
+			final singleOwner = enumOwner(flattened[0]);
+			if (singleOwner != null
+				&& MacroEnumSwitch.subject(flattened[0]).getTag() == LocalRead
+				&& isSingleConstructorEnum(singleOwner)) {
+				writeEnumSwitch(flattened[0], singleOwner, pos, nodeType, true);
+				return;
 			}
 		}
 		writer.string("TBlock");
 		writeNodeList(flattened, pos);
-		writeTrailer(pos, nodeType);
+		writeTrailer(pos, flattened.length == 1 && enumOwner(flattened[0]) != null ? flattened[0].getType() : nodeType);
 	}
 
 	function writeNodeList(items:Array<TypedExpr>, pos:Position):Void {
@@ -402,16 +449,18 @@ class MacroTypedExprExport {
 				}
 			}
 		}
-		writer.string("TIdent");
-		writer.string(name);
-		writeTrailer(pos, nodeType);
+		if (untypedDepth > 0) {
+			writeSyntheticIdent(name, nodeType, pos);
+			return;
+		}
+		throw new MacroTypeUnsupported("unresolved name `" + name + "` in typed expression");
 	}
 
-	function writeEnumValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+	function writeEnumValue(node:TypedExpr, pos:Position, nodeType:TyType, ?constructor:TyDeclarationInfo):Void {
 		final texts = node.getTexts();
-		final name = texts.length > 0 ? texts[0] : "";
-		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
-		final identity = revealed.getNominalIdentity();
+		final name = constructor == null ? texts[0] : constructor.getSignature().getName();
+		// A bare constructor callee has a function type. Its declaration owns the enum.
+		final identity = constructor == null ? TyAliasExpansion.revealNonNullable(nodeType).getNominalIdentity() : constructor.getOwner();
 		final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
 		if (owner != null && owner.getIsEnum()) {
 			final ctorIndex = findEnumConstructorIndex(owner, name);
@@ -423,19 +472,17 @@ class MacroTypedExprExport {
 				return;
 			}
 		}
-		writer.string("TIdent");
-		writer.string(name);
-		writeTrailer(pos, nodeType);
+		if (untypedDepth > 0 && constructor == null) {
+			writeSyntheticIdent(name, nodeType, pos);
+			return;
+		}
+		throw new MacroTypeUnsupported("unresolved enum constructor `" + name + "` in typed expression");
 	}
 
 	function writeRuntimeTypeValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
 		final target = node.getRuntimeTypeTarget();
-		if (target == null) {
-			writer.string("TIdent");
-			writer.string(nodeType.getDisplay());
-			writeTrailer(pos, nodeType);
-			return;
-		}
+		if (target == null)
+			throw new MacroTypeUnsupported("missing runtime type target in typed expression");
 		writer.string("TTypeExpr");
 		writeRuntimeTargetModuleType(target);
 		writeTrailer(pos, nodeType);
@@ -824,7 +871,9 @@ class MacroTypedExprExport {
 			}
 		}
 		writer.string("TCall");
-		if (callee.getTag() == FieldRead || callee.getTag() == NullSafeFieldRead)
+		if (decl != null && decl.getIsEnumConstructor() && (callee.getTag() == EnumValue || callee.getTag() == NameRead))
+			writeEnumValue(callee, nodePosition(callee, pos), callee.getType(), decl);
+		else if (callee.getTag() == FieldRead || callee.getTag() == NullSafeFieldRead)
 			writeFieldRead(callee, nodePosition(callee, pos), callee.getType(), true, decl);
 		else
 			writeNode(callee, pos, false);
@@ -942,8 +991,8 @@ class MacroTypedExprExport {
 			for (index in 0...argNames.length) {
 				final binding = index < paramBindings.length ? paramBindings[index] : null;
 				final paramType = binding != null ? binding.getType() : (index < paramTypes.length ? paramTypes[index] : TyType.unknown());
-				writeTVar(argNames[index], paramType, binding, false, isRoot
-					&& index < methodParameters.length ? methodParameters[index] : null);
+				writeTVar(argNames[index], paramType, binding,
+					false, isRoot && methodParameters != null && index < methodParameters.length ? methodParameters[index] : null);
 				final defaultSlot = defaultIndexes.indexOf(index);
 				if (defaultSlot >= 0 && defaultSlot < defaults.length) {
 					writeNode(defaults[defaultSlot], pos, false);
@@ -956,10 +1005,7 @@ class MacroTypedExprExport {
 				}
 			}
 			host.writeType(writer, retType);
-			if (isArrow)
-				writeArrowBodyNode(body, retType, pos);
-			else
-				writeNode(body, pos, false);
+			writeFunctionBody(body, retType, pos, isArrow);
 			writeTrailer(pos, nodeType);
 		}
 
@@ -990,19 +1036,20 @@ class MacroTypedExprExport {
 			writer.absent();
 		}
 		host.writeType(writer, retType);
-		writeArrowBodyNode(body, retType, pos);
+		writeFunctionBody(body, retType, pos, true);
 		writeTrailer(pos, nodeType);
 	}
 
-	/** Ensure an arrow-lambda expression body carries `TReturn` when the function returns a value. */
-	function writeArrowBodyNode(body:TypedExpr, retType:TyType, pos:Position):Void {
-		if (!isAlreadyStatementOrReturnBody(body) && !retType.isVoid() && !retType.isNoNormalCompletion()) {
-			writer.string("TReturn");
-			writeNode(body, pos, false);
-			writeTrailer(nodePosition(body, pos), TyType.fromHintText("Dynamic"));
-		} else {
-			writeNode(body, pos, false);
-		}
+	/** Generated functions have a block even for one expression. Pre-generation macros still see the original body. */
+	function writeFunctionBody(body:TypedExpr, retType:TyType, pos:Position, arrow:Bool):Void {
+		final value = arrow
+			&& !isAlreadyStatementOrReturnBody(body)
+			&& !retType.isVoid()
+			&& !retType.isNoNormalCompletion() ? TypedExpr.returnExpr(body, TyType.noNormalCompletion(), body.getPosition()) : body;
+		if (generationPhase && !value.getTag().match(Block | SourceGroup | ControlRegion))
+			writeBlock([value], nodePosition(body, pos), value.getType());
+		else
+			writeNode(value, pos, false);
 	}
 
 	/** Unwrap metadata/untyped wrappers when checking whether a body already ends in a block or return. */
@@ -1038,14 +1085,38 @@ class MacroTypedExprExport {
 		writeTrailer(pos, nodeType);
 	}
 
+	function returnedEnumSwitch(node:TypedExpr):Null<TypedExpr> {
+		if (!generationPhase || node.getTag() != ReturnExpr)
+			return null;
+		final children = node.getExpressions();
+		return children.length == 1 && enumOwner(children[0]) != null ? children[0] : null;
+	}
+
+	function enumOwner(node:TypedExpr):Null<TyNominalInfo> {
+		if (!node.getTag().match(SwitchExpr | ControlSwitch))
+			return null;
+		final identity = TyAliasExpansion.revealNonNullable(node.getExpressions()[0].getType()).getNominalIdentity();
+		final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
+		return owner != null && owner.getIsEnum() ? owner : null;
+	}
+
 	function writeSwitch(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+		final owner = enumOwner(node);
+		if (owner != null) {
+			if (MacroEnumSwitch.subject(node).getTag() == LocalRead)
+				writeEnumSwitch(node, owner, pos, nodeType);
+			else
+				writeBlock([node], pos, nodeType);
+			return;
+		}
 		final scrutinee = node.getExpressions()[0];
 		final patterns = node.getPatterns();
 		final branches = node.getSwitchBranches();
 		final cases = new Array<{patterns:Array<HxSwitchPattern>, body:TypedExpr}>();
 		var defaultBranch:Null<TypedExpr> = null;
-		final total = patterns.length < branches.length ? patterns.length : branches.length;
-		for (index in 0...total) {
+		if (patterns.length != branches.length)
+			throw new MacroTypeUnsupported("inconsistent switch patterns and branches");
+		for (index in 0...patterns.length) {
 			final pat = patterns[index];
 			final body = branches[index];
 			if (isDefaultSwitchPattern(pat) && defaultBranch == null) {
@@ -1068,6 +1139,126 @@ class MacroTypedExprExport {
 		else
 			writer.absent();
 		writeTrailer(pos, nodeType);
+	}
+
+	static function isSingleConstructorEnum(owner:TyNominalInfo):Bool {
+		final enumDecl = owner.getEnumDeclaration();
+		return enumDecl != null && enumDecl.getConstructors().length == 1;
+	}
+
+	/** Integer discriminants and payload projections refer to the same local and selected constructor. */
+	function writeEnumSwitch(node:TypedExpr, owner:TyNominalInfo, pos:Position, nodeType:TyType, flattenSingleCtorBlock:Bool = false):Void {
+		final input = MacroEnumSwitch.subject(node);
+		final arms = enumSwitch.arms(node, owner);
+		final intType = TyType.fromHintText("Int");
+		final enumDecl = owner.getEnumDeclaration();
+		final totalConstructors = enumDecl == null ? 0 : enumDecl.getConstructors().length;
+		final allCovered = totalConstructors > 0 && arms.cases.length == totalConstructors;
+		final otherwise = allCovered ? null : arms.otherwise;
+		if (totalConstructors == 1 && arms.cases.length == 1) {
+			final arm = arms.cases[0];
+			if (flattenSingleCtorBlock && arm.payload.length == 0) {
+				writer.string("TBlock");
+				writer.count(1);
+				writeArmBody(arm.body, pos);
+				writeTrailer(pos, nodeType);
+			} else {
+				writeEnumArmBody(arm, input, owner, pos, flattenSingleCtorBlock ? nodeType : null);
+			}
+			return;
+		}
+		if (arms.cases.length == 1) {
+			final arm = arms.cases[0];
+			final boolType = TyType.fromHintText("Bool");
+			final omitOtherwise = otherwise == null || (generationPhase && isEmptyBlock(otherwise));
+			writer.string("TIf");
+			writer.string("TParenthesis");
+			writer.string("TBinop");
+			writer.binop(OpEq);
+			writer.string("TEnumIndex");
+			writeNode(input, pos, false);
+			writeTrailer(pos, intType);
+			writeNode(TypedExpr.intLiteral(arm.index, intType, node.getPosition()), pos, false);
+			writeTrailer(pos, boolType);
+			writeTrailer(pos, boolType);
+			writeEnumArmBody(arm, input, owner, pos);
+			if (omitOtherwise)
+				writer.absent();
+			else
+				writeArmBody(otherwise, pos);
+			writeTrailer(pos, omitOtherwise ? TyType.fromHintText("Void") : nodeType);
+			return;
+		}
+		final exhaustive = otherwise == null && (allCovered || node.getSwitchHasExhaustiveCoverage());
+		writer.string("TSwitch");
+		writer.string("TParenthesis");
+		if (exhaustive) {
+			writer.string("TMeta");
+			writer.metadataEntry({name: ":exhaustive", params: [], pos: pos});
+		}
+		writer.string("TEnumIndex");
+		writeNode(input, pos, false);
+		writeTrailer(pos, intType);
+		if (exhaustive)
+			writeTrailer(pos, intType);
+		writeTrailer(pos, intType);
+		writer.count(arms.cases.length);
+		for (arm in arms.cases) {
+			writer.count(1);
+			writeNode(TypedExpr.intLiteral(arm.index, intType, node.getPosition()), pos, false);
+			writeEnumArmBody(arm, input, owner, pos);
+		}
+		if (otherwise == null)
+			writer.absent();
+		else
+			writeArmBody(otherwise, pos);
+		writeTrailer(pos, nodeType);
+	}
+
+	function writeEnumArmBody(arm:{final index:Int; final payload:Array<{slot:Int, binding:TyLocalBinding}>; final body:TypedExpr;}, input:TypedExpr,
+			owner:TyNominalInfo, pos:Position, ?overrideBlockType:TyType):Void {
+		if (arm.payload.length == 0) {
+			writeArmBody(arm.body, pos);
+			return;
+		}
+		final rawBody = arm.body.getTag() == SourceGroup ? arm.body.getExpressions() : [arm.body];
+		final body = normalizeBlockChildren(rawBody);
+		final at = nodePosition(arm.body, pos);
+		writer.string("TBlock");
+		writer.count(arm.payload.length + body.length);
+		for (item in arm.payload) {
+			final binding = item.binding;
+			writer.string("TVar");
+			writeTVar(binding.getSourceName(), binding.getType(), binding, false);
+			writer.string("TEnumParameter");
+			writeNode(input, at, false);
+			host.writeEnumConstructorField(writer, owner, arm.index);
+			writer.int(item.slot);
+			writeTrailer(at, binding.getType());
+			writeTrailer(at, TyType.fromHintText("Void"));
+		}
+		for (child in body)
+			writeNode(child, at, false);
+		writeTrailer(at, overrideBlockType != null ? overrideBlockType : arm.body.getType());
+	}
+
+	static function isEmptyBlock(node:TypedExpr):Bool
+		return node.getTag().match(Block | SourceGroup) && node.getExpressions().length == 0;
+
+	static function hasEmptySwitchDefault(node:TypedExpr):Bool {
+		if (!node.getTag().match(SwitchExpr | ControlSwitch))
+			return false;
+		final patterns = node.getPatterns();
+		final branches = node.getSwitchBranches();
+		if (patterns.length == 0 || patterns.length != branches.length)
+			return false;
+		final last = patterns.length - 1;
+		return isDefaultSwitchPattern(patterns[last]) && isEmptyBlock(branches[last]);
+	}
+
+	function writeArmBody(body:TypedExpr, pos:Position):Void {
+		final children = body.getExpressions();
+		writeNode(body.getTag() == SourceGroup && children.length == 1 ? children[0] : body, pos, false);
 	}
 
 	function writeTry(node:TypedExpr, pos:Position, nodeType:TyType):Void {
@@ -1240,25 +1431,8 @@ class MacroTypedExprExport {
 				writer.string("TString");
 				writer.string(value);
 				writeTrailer(pos, TyType.fromHintText("String"));
-			case PEnumValue(name, _):
-				final revealed = TyAliasExpansion.revealNonNullable(scrutineeType);
-				final identity = revealed.getNominalIdentity();
-				final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
-				if (owner != null && owner.getIsEnum()) {
-					final ctorIndex = findEnumConstructorIndex(owner, name);
-					if (ctorIndex >= 0) {
-						writer.string("TField");
-						writeNominalTypeExpr(owner, pos);
-						writeEnumFieldAccess(owner, ctorIndex);
-						writeTrailer(pos, scrutineeType);
-						return;
-					}
-				}
-				writeSyntheticIdent(name, scrutineeType, pos);
-			case PBind(name):
-				writeSyntheticIdent(name, scrutineeType, pos);
 			case _:
-				writeSyntheticIdent("_", scrutineeType, pos);
+				throw new MacroTypeUnsupported("unsupported switch pattern " + Type.enumConstructor(pat));
 		}
 	}
 
@@ -1283,9 +1457,12 @@ class MacroTypedExprExport {
 
 	function writeNominalTypeExpr(info:TyNominalInfo, pos:Position):Void {
 		writer.string("TTypeExpr");
+		final nominal = host.nominalTypeOf(info);
 		if (Std.isOfType(info, TyAbstractInfo)) {
 			writer.string("TAbstract");
 			writeAbstractRef(info);
+			writeTrailer(pos, nominal);
+			return;
 		} else if (info.getIsEnum()) {
 			writer.string("TEnumDecl");
 			writeEnumRef(info);
@@ -1293,7 +1470,8 @@ class MacroTypedExprExport {
 			writer.string("TClassDecl");
 			writeClassRef(info);
 		}
-		writeTrailer(pos, host.nominalTypeOf(info));
+		// The receiver is the class or enum object, just as for a qualified RuntimeTypeValue.
+		writeTrailer(pos, TyType.nominal(new TyNominalTypeId(info.getIsEnum() ? "Enum" : "Class"), [nominal]));
 	}
 
 	function writeRuntimeTargetModuleType(target:TypedRuntimeTypeTarget):Void {
@@ -1443,18 +1621,20 @@ class MacroTypedExprExport {
 	}
 
 	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool, ?metadata:Metadata):Void {
-		final key = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
-		final id = if (varIdsByKey.exists(key)) {
-			varIdsByKey.get(key);
+		final localKey = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
+		final id = if (scopeKey != null) {
+			MacroState.internLocalTVarId(scopeKey + "::" + localKey);
+		} else if (varIdsByKey.exists(localKey)) {
+			varIdsByKey.get(localKey);
 		} else {
-			final allocated = nextVarId++;
-			varIdsByKey.set(key, allocated);
+			final allocated = MacroState.allocateLocalTVarId();
+			varIdsByKey.set(localKey, allocated);
 			allocated;
 		};
 		writer.int(id);
 		writer.string(name == null ? "" : name);
 		host.writeType(writer, type);
-		writer.bool(false);
+		writer.bool(binding != null && captured.exists(binding.getIdentity().getCanonicalKey()));
 		writer.bool(isStatic);
 		writer.optionalMetadata(metadata);
 	}

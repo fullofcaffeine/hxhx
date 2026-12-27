@@ -50,6 +50,7 @@ class M14MacroStateRequestSnapshotTest {
 		MacroState.defineModule(module("spec.TestRound"));
 		MacroState.noteContextUnsupported();
 		MacroState.noteTypedExprBodyPlaceholder();
+		final discardedId = MacroState.internLocalTVarId("method:Discarded#local:0");
 
 		MacroState.restoreRequest(snapshot);
 		require(MacroState.defined("before") && !MacroState.defined("added"), "defines were not restored");
@@ -60,6 +61,9 @@ class M14MacroStateRequestSnapshotTest {
 		require(MacroState.drainDefinedModules().length == 0, "defined modules were not restored");
 		require(MacroState.getContextUnsupported() == 0, "the unsupported-answer count was not restored");
 		require(MacroState.getTypedExprBodyPlaceholders() == 0, "the typed-expr placeholder count was not restored");
+		// Intern a fresh key first so a stale `localTVarIdsByKey` map entry cannot falsely return `discardedId`.
+		require(MacroState.internLocalTVarId("method:FreshAfterRestore#local:0") == discardedId, "local TVar ID counter was not restored");
+		require(MacroState.internLocalTVarId("method:Discarded#local:0") == discardedId + 1, "interned local TVar ID map was not restored");
 		// The rerun defines the same module again; it must not be a duplicate.
 		MacroState.defineModule(module("spec.TestRound"));
 		require(MacroState.drainDefinedModules().length == 1, "the rerun could not define the module again");

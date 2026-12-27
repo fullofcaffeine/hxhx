@@ -73,12 +73,13 @@ class MacroTypeServices {
 	final metadataOverlay:MacroTypeMetadataOverlay;
 	final callSite:Null<TyMacroCallSiteScope>;
 	final useScope:Null<TyFunctionEnv>;
+	var generationPhase:Bool;
 	var cachedCallSiteScope:Null<TyFunctionEnv> = null;
 	var callSiteScopeBuilt:Bool = false;
 	var cachedCallSiteScopeError:Null<TyperError> = null;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
-			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv) {
+			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv, generationPhase:Bool = false) {
 		this.baseContext = context;
 		this.activeContext = context;
 		this.importScopeStack = [];
@@ -90,6 +91,7 @@ class MacroTypeServices {
 		this.metadataOverlay = metadataOverlay == null ? new MacroTypeMetadataOverlay() : metadataOverlay;
 		this.callSite = callSite;
 		this.useScope = useScope;
+		this.generationPhase = generationPhase;
 	}
 
 	/**
@@ -118,6 +120,10 @@ class MacroTypeServices {
 	/** Return the active `TyperContext` (including any active `Context.withImports` overlays). */
 	public function getActiveContext():TyperContext
 		return activeContext;
+
+	/** Update whether exported method bodies reflect post-filter generation (`Context.onGenerate`). */
+	public function setGenerationPhase(active:Bool):Void
+		generationPhase = active;
 
 	/**
 		Push temporary `imports` and `usings` onto the active typing context (`Context.withImports`).
@@ -1241,7 +1247,7 @@ class MacroTypeServices {
 			case MethodExpression(info, declaration):
 				writer.string("method");
 				final at = exportPosition(info, declaration.getPosition(), declarationPosition(info));
-				MacroMethodExpression.write(typedExprExportHost(), writer, declaration, loader, at);
+				MacroMethodExpression.write(typedExprExportHost(), writer, declaration, loader, at, generationPhase);
 			case Overloads(info, declarations):
 				writer.string("fields");
 				final position = declarationPosition(info);

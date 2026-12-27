@@ -54,6 +54,7 @@ class MacroStateSnapshot {
 	public final explicitLocalContext:Null<MacroLocalContextSnapshot>;
 	public final explicitMainExprText:Null<String>;
 	public final nextSyntheticLocalTVarId:Int;
+	public final localTVarIdsByKey:haxe.ds.StringMap<Int>;
 	public final definedModules:Array<ResolvedModule>;
 	public final definedModulePaths:Array<String>;
 	public final contextUnsupported:Int;
@@ -90,6 +91,7 @@ class MacroStateSnapshot {
 		explicitLocalContext:Null<MacroLocalContextSnapshot>,
 		explicitMainExprText:Null<String>,
 		nextSyntheticLocalTVarId:Int,
+		localTVarIdsByKey:haxe.ds.StringMap<Int>,
 		definedModules:Array<ResolvedModule>,
 		definedModulePaths:Array<String>,
 		contextUnsupported:Int,
@@ -125,6 +127,7 @@ class MacroStateSnapshot {
 		explicitLocalContext = fields.explicitLocalContext;
 		explicitMainExprText = fields.explicitMainExprText;
 		nextSyntheticLocalTVarId = fields.nextSyntheticLocalTVarId;
+		localTVarIdsByKey = fields.localTVarIdsByKey;
 		definedModules = fields.definedModules;
 		definedModulePaths = fields.definedModulePaths;
 		contextUnsupported = fields.contextUnsupported;
