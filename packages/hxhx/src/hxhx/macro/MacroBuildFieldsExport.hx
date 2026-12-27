@@ -104,6 +104,10 @@ class MacroBuildFieldsExport {
 		var order = 0;
 
 		for (field in HxClassDecl.getFields(source)) {
+			// Module-level fields live on `<Module>_Fields_` in Haxe 4.3.7 and never belong to
+			// the primary class's `Context.getBuildFields()` view.
+			if (HxFieldDecl.getIsModuleLevel(field))
+				continue;
 			final startPos = HxFieldDecl.getPos(field);
 			final hasPos = MacroSyntaxPositions.isKnown(startPos);
 			entries.push({

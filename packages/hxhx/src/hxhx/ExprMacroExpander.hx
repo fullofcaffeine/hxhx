@@ -346,7 +346,7 @@ class ExprMacroExpander {
 						fields.push(new HxFieldDecl(HxFieldDecl.getName(field), HxFieldDecl.getVisibility(field), HxFieldDecl.getIsStatic(field),
 							HxFieldDecl.getTypeHint(field), value, HxFieldDecl.getMetadata(field), HxFieldDecl.getPos(field), HxFieldDecl.getEndPos(field),
 							HxFieldDecl.getIsFinal(field), HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field),
-							HxFieldDecl.getInitText(field)));
+							HxFieldDecl.getInitText(field), HxFieldDecl.getIsModuleLevel(field)));
 					}
 				}
 				final functions = new Array<HxFunctionDecl>();

@@ -264,6 +264,7 @@ class CompilerTypedModuleRevision {
 			out.push("public-field");
 			out.push(HxFieldDecl.getName(field));
 			out.push(HxFieldDecl.getIsStatic(field) ? "static" : "instance");
+			out.push(HxFieldDecl.getIsModuleLevel(field) ? "module-field" : "class-member");
 			final resolvedFieldType = semanticInfo == null ? null : semanticInfo.fieldType(HxFieldDecl.getName(field));
 			out.push(resolvedFieldType == null ? "unresolved:" + HxFieldDecl.getTypeHint(field) : resolvedFieldType.getSemanticKey());
 			out.push(HxFieldDecl.getIsFinal(field) ? "final" : "mutable");

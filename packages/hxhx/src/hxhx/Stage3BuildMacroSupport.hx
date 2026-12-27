@@ -155,7 +155,19 @@ class Stage3BuildMacroSupport {
 			} else {
 				HxClassDecl.getFunctions(cls);
 			};
-			final nextFields = replacement.fields != null ? replacement.fields : HxClassDecl.getFields(cls);
+			final replacementFields:Null<Array<HxFieldDecl>> = replacement.fields;
+			final nextFields = if (replacementFields != null) {
+				final merged = new Array<HxFieldDecl>();
+				for (field in HxClassDecl.getFields(cls))
+					if (HxFieldDecl.getIsModuleLevel(field))
+						merged.push(field);
+				final added:Array<HxFieldDecl> = replacementFields;
+				for (field in added)
+					merged.push(field);
+				merged;
+			} else {
+				HxClassDecl.getFields(cls);
+			};
 			final nextMetadata = replacement.metadata != null ? replacement.metadata : HxClassDecl.getMetadata(cls);
 			final nextHasStaticMain = replacement.functions != null ? hasStaticMainMethod(nextFunctions) : HxClassDecl.getHasStaticMain(cls);
 			if (replacement.functions != null || replacement.fields != null)

@@ -204,7 +204,7 @@ class ParserStage {
 					overlayChanged = true;
 				patchedFields.push(new HxFieldDecl(HxFieldDecl.getName(field), HxFieldDecl.getVisibility(field), isStatic, typeHint,
 					HxFieldDecl.getInit(field), metadata, HxFieldDecl.getPos(field), HxFieldDecl.getEndPos(field), HxFieldDecl.getIsFinal(field),
-					HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field), HxFieldDecl.getInitText(field)));
+					HxFieldDecl.getPropertyGet(field), HxFieldDecl.getPropertySet(field), HxFieldDecl.getInitText(field), HxFieldDecl.getIsModuleLevel(field)));
 				final name = HxFieldDecl.getName(field);
 				if (name != null && name.length > 0)
 					existingFields.set(name, true);

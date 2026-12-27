@@ -64,6 +64,7 @@ class ParsedModuleIntegrity {
 			add(out, HxFieldDecl.getName(field));
 			add(out, visibilityName(HxFieldDecl.getVisibility(field)));
 			add(out, HxFieldDecl.getIsStatic(field) ? "static" : "instance");
+			add(out, HxFieldDecl.getIsModuleLevel(field) ? "module-field" : "class-member");
 			add(out, HxFieldDecl.getTypeHint(field));
 			add(out, HxFieldDecl.getIsFinal(field) ? "final" : "mutable");
 			add(out, HxFieldDecl.getPropertyGet(field));

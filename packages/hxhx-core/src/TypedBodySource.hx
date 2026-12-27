@@ -998,7 +998,8 @@ class TypedBodySource {
 		final projectedInitializer = initializer == null ? HxFieldDecl.getInit(source) : initializer;
 		return new HxFieldDecl(HxFieldDecl.getName(source), HxFieldDecl.getVisibility(source), HxFieldDecl.getIsStatic(source), typeHint,
 			projectedInitializer, HxFieldDecl.getMetadata(source), HxFieldDecl.getPos(source), HxFieldDecl.getEndPos(source), HxFieldDecl.getIsFinal(source),
-			HxFieldDecl.getPropertyGet(source), HxFieldDecl.getPropertySet(source), initializer == null ? HxFieldDecl.getInitText(source) : "");
+			HxFieldDecl.getPropertyGet(source), HxFieldDecl.getPropertySet(source), initializer == null ? HxFieldDecl.getInitText(source) : "",
+			HxFieldDecl.getIsModuleLevel(source));
 	}
 
 	static function fieldInitializerProjection(source:HxFieldDecl, semanticInfo:Null<TyNominalInfo>,
