@@ -24,6 +24,19 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 			vm.program.lookup(cls, name);
 		case Field(receiver = VInstance(cls, fields, _), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
 		case Field(VSuper(receiver, base), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
+		case Field(VList(list), "h"): list.head;
+		case Field(VList(list), "length"): VInt(list.length);
+		case Field(VList(list), name): VNative(name, (runtime, args) -> MacroInterpCollections.listMethod(runtime, list, name, args));
+		case Field(VInput(input), "position" | "pos"): VInt(input.position);
+		case Field(VInput(input), "length" | "totlen"): VInt(input.length);
+		case Field(VInput(input), "bigEndian"): VBool(input.bigEndian);
+		case Field(VInput(input), name): VNative(name, (runtime, args) -> input.invoke(runtime, name, args));
+		// BytesOutput.length can be lowered to a read on its buffer.
+		case Field(receiver = VOutput(out), "b") if (!out.buffer): receiver;
+		case Field(VOutput(out), "length" | "pos"): VInt(out.data.length);
+		case Field(VOutput(out), "bigEndian") if (!out.buffer): VBool(out.data.bigEndian);
+		case Field(VOutput(out), name): VNative(name, (runtime, args) -> out.invoke(runtime, name, args));
+		case Field(VEof(_), "toString"): VBuiltin("toString", _ -> VString("Eof"));
 		case Field(VBytes(b), "length"): VInt(b.length);
 		case Field(VBytes(b), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, b, name, args));
 		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));

@@ -21,6 +21,10 @@ function classOf(v:Value):Value {
 		case VMacroError(_): VClass("haxe.macro.Error");
 		case VString(_): VClass("String");
 		case VArray(_): VClass("Array");
+		case VList(_): VClass("haxe.ds.List");
+		case VInput(_): VClass("haxe.io.BytesInput");
+		case VOutput(out): VClass(out.buffer ? "haxe.io.BytesBuffer" : "haxe.io.BytesOutput");
+		case VEof(_): VClass("haxe.io.Eof");
 		case VBytes(_): VClass("haxe.io.Bytes");
 		case VEReg(_): VClass("EReg");
 		case VPrinter(_): VClass("haxe.macro.Printer");
@@ -43,6 +47,8 @@ private function inherits(current:Null<MacroInterpClass>, name:String):Bool {
 
 function compatible(v:Value, t:Value):Bool {
 	return switch [v, t] {
+		case [VInput(_), VClass("haxe.io.Input")]: true;
+		case [VOutput(out), VClass("haxe.io.Output")]: !out.buffer;
 		case [VMacroError(_), VClass("haxe.Exception")]: true;
 		// The typer drops the Constraints module from the runtime interface name.
 		case [
@@ -116,7 +122,7 @@ function catchValue(vm:MacroTypedExprInterp, t:Type, thrown:Value):Null<Value> {
 			final cls = vm.program.find(name);
 			if (name == "haxe.macro.Error" || inherits(cls, "haxe.Exception"))
 				return null;
-			if (name != "String" && name != "Array" && cls == null)
+			if (cls == null && !MacroInterpReflection.isBuiltin(name))
 				throw new Unsupported('Unsupported catch type $name');
 		default:
 	}

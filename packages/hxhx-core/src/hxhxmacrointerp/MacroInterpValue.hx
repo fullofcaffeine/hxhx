@@ -28,6 +28,10 @@ enum MacroInterpValue {
 	VNative(name:String, impl:(MacroTypedExprInterp, Array<MacroInterpValue>) -> MacroInterpValue);
 	VEReg(regex:EReg);
 	VBytes(bytes:haxe.io.Bytes);
+	VList(list:MacroInterpList);
+	VInput(input:MacroInterpStreams.ByteSource);
+	VOutput(output:MacroInterpStreams.ByteSink);
+	VEof(error:haxe.io.Eof);
 	VStringBuf(buf:StringBuf);
 	VPrinter(tab:String);
 	VStringMap(map:StringMap<MacroInterpValue>);

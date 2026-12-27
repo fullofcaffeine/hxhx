@@ -30,6 +30,7 @@ class M14MacroTypedExprInterpCorpusTest {
 			if (!result.equals(VString(expected)))
 				throw method + " expected " + expected + " got " + result;
 		}
+		M14MacroTypedExprInterpApisTest.checkLibrary(session);
 		compare("language", Model.language());
 		compare("classChecks", Model.classChecks());
 		compare("failedConversion", "Class cast error");
@@ -130,6 +131,10 @@ class M14MacroTypedExprInterpCorpusTest {
 			&& base.base == root
 			&& filtered.program.find("CorpusRow").base == base, "registered parent chain");
 		check(filtered.runInitMacro(model, "hierarchy", []).equals(VString("true,true,true,true")), "filtered hierarchy and inherited interface");
+		check(Model.emptyFields()
+			&& filtered.runInitMacro(model, "emptyFields", []).match(VBool(true)), "empty fields through excluded ancestors");
+		check(base.bind(VNull, "label").match(VNative(_, _))
+			&& base.bind(VNull, "id") == null, "only excluded methods have missing bodies");
 		check(!root.statics.exists("marker") && base.names(false).length == 0, "filtered declarations have no executable fields");
 		try {
 			filtered.runInitMacro(model, "language", []);

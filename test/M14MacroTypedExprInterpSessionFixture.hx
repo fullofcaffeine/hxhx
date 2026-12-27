@@ -22,6 +22,7 @@ class M14MacroTypedExprInterpSessionFixture {
 	static function runtimeType(t:Type):Expr {
 		return switch Context.follow(t) {
 			case TInst(c, _): macro TInst(Tree.cls($v{typeName(c.get())}), []);
+			case TEnum(e, _): macro TEnum($e{enumRef(e.get())}, []);
 			case TAbstract(a, [inner]) if (typeName(a.get()) == "Null"):
 				macro M14MacroTypedExprInterpSessionFixture.primitive("Null", [$e{runtimeType(inner)}]);
 			case TAbstract(a, _): macro M14MacroTypedExprInterpSessionFixture.primitive($v{typeName(a.get())});

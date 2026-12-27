@@ -22,7 +22,12 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 				return cls.base == null ? VNull : VClass(cls.base.name);
 			if (!isBuiltin(path))
 				throw new Unsupported('Type.getSuperClass requires a registered class: $path');
-			path == "haxe.macro.Error" ? VClass("haxe.Exception") : VNull;
+			switch path {
+				case "haxe.macro.Error": VClass("haxe.Exception");
+				case "haxe.io.BytesInput": VClass("haxe.io.Input");
+				case "haxe.io.BytesOutput": VClass("haxe.io.Output");
+				default: VNull;
+			}
 		case ["getSuperClass", _]: VNull;
 		case ["getClassName" | "getEnumName", _]: v == VNull ? VNull : VString(typeLabel(v));
 		case ["resolveClass", VString(path)]:
@@ -59,10 +64,12 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 	}
 }
 
-private function isBuiltin(path:String):Bool {
+function isBuiltin(path:String):Bool {
 	return switch path {
+		case "haxe.io.Input" | "haxe.io.Output": true;
 		case "Int" | "Bool" | "Float" | "String" | "Array" | "Class" | "Enum" | "Std" | "Type" | "Math" | "StringTools" | "Lambda" | "StringBuf" | "EReg" |
-			"haxe.io.Bytes" | "haxe.ds.StringMap" | "haxe.ds.IntMap" | "haxe.ds.ObjectMap" | "haxe.ds.EnumValueMap" | "haxe.macro.Printer" | "haxe.macro.Error": true;
+			"haxe.io.Bytes" | "haxe.io.BytesBuffer" | "haxe.io.BytesInput" | "haxe.io.BytesOutput" | "haxe.io.Eof" | "haxe.ds.List" | "haxe.ds.StringMap" |
+			"haxe.ds.IntMap" | "haxe.ds.ObjectMap" | "haxe.ds.EnumValueMap" | "haxe.macro.Printer" | "haxe.macro.Error": true;
 		default: false;
 	}
 }

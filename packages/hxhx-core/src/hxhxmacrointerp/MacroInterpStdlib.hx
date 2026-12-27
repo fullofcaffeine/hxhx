@@ -28,7 +28,7 @@ function lookup(owner:String, field:String):Value {
 				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
 					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
-				case "haxe.io.Bytes" | "haxe.crypto.Sha256": VNative(key, (vm, a) -> MacroInterpBinary.invoke(vm, key, a));
+				case "haxe.io.Bytes" | "haxe.crypto.Md5" | "haxe.crypto.Sha256": VNative(key, (vm, a) -> MacroInterpBinary.invoke(vm, key, a));
 				case "haxe.Json": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, field, a));
 				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
 				case "Math": VBuiltin(key, a -> math(field, a));
@@ -69,7 +69,7 @@ private function path(vm:VM, field:String, args:Array<Value>):Value {
 
 /** Decimal input is signed, while hexadecimal input can supply all 32 bits.
 	Stop at the first non-digit and reject a sign or prefix without a digit. */
-private function parseInt(vm:VM, s:String):Value {
+function parseInt(vm:VM, s:String):Value {
 	vm.spend(s.length);
 	final text = StringTools.ltrim(s);
 	final negative = text.charAt(0) == "-";
@@ -94,7 +94,9 @@ private function parseInt(vm:VM, s:String):Value {
 
 /** Eval rejects malformed numeric prefixes such as 1e even when the host
 	would accept their leading digits. Validate the prefix before conversion. */
-private function parseFloat(s:String):Float {
+function parseFloat(vm:VM, input:String):Float {
+	vm.spend(input.length);
+	final s = StringTools.ltrim(input);
 	var i = 0;
 	function take(chars:String):Bool {
 		if (i == s.length || chars.indexOf(s.charAt(i)) < 0)
@@ -141,10 +143,7 @@ private function standard(vm:VM, key:String, a:Array<Value>):Value {
 		case "Std.string": VString(render(v, vm));
 		case "Std.int": VInt(word(number(v)));
 		case "Std.parseInt": v == VNull ? VNull : parseInt(vm, render(v));
-		case "Std.parseFloat":
-			final s = render(v);
-			vm.spend(s.length);
-			VFloat(parseFloat(StringTools.ltrim(s)));
+		case "Std.parseFloat": VFloat(parseFloat(vm, render(v)));
 		case "Std.is" | "Std.isOfType": VBool(compatible(v, a[1]));
 		case "Std.instance" | "Std.downcast": compatible(v, a[1]) ? v : VNull;
 		default: throw new Unsupported('Unsupported $key');

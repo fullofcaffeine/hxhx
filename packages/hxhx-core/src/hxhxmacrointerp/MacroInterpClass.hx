@@ -35,6 +35,10 @@ class MacroInterpClass {
 		this.base = base;
 		if (source != null)
 			collectInterfaces(source);
+		if (excludedBase && source != null)
+			for (field in source.fields.get())
+				if (field.kind.match(FMethod(_)))
+					methods.set(field.name, null);
 		if (this.source == null) {
 			state = Ready;
 			return;
@@ -169,8 +173,10 @@ class MacroInterpClass {
 	}
 
 	public function bind(receiver:Value, field:String):Null<Value> {
-		if (excludedBase || (methods.exists(field) && methods.get(field) == null))
+		if (methods.exists(field) && methods.get(field) == null)
 			return unavailable(field);
+		if (excludedBase)
+			return base?.bind(receiver, field);
 		if (source == null)
 			return MacroInterpExceptions.member(receiver, field);
 		final fn = methods.get(field);

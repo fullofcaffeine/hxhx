@@ -271,7 +271,7 @@ private class InterpCases {
 
 	public static function unsupported():Void {
 		try {
-			new haxe.io.BytesBuffer();
+			new haxe.io.StringInput("unsupported");
 		} catch (_) {}
 	}
 }
@@ -634,6 +634,7 @@ class M14MacroTypedExprInterpTest {
 		M14MacroTypedExprInterpReifyTest.run();
 		M14MacroTypedExprInterpSessionTest.run();
 		M14MacroTypedExprInterpCorpusTest.run();
+		M14MacroTypedExprInterpApisTest.run();
 		M14MacroTypedExprInterpBoundaryTest.run();
 		differential();
 		#if eval

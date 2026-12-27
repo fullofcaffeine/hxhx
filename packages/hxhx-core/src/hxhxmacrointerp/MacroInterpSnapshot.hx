@@ -35,6 +35,9 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final strings = new ObjectMap<StringMap<Value>, Value>();
 	final ints = new ObjectMap<IntMap<Value>, Value>();
 	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
+	final lists = new ObjectMap<MacroInterpList, Value>();
+	final inputs = new ObjectMap<MacroInterpStreams.ByteSource, Value>();
+	final outputs = new ObjectMap<MacroInterpStreams.ByteSink, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
 	final regexes = new ObjectMap<EReg, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
@@ -102,6 +105,19 @@ function snapshot(values:Array<Value>):Array<Value> {
 					});
 					return VIntMap(target);
 				});
+			case VList(list): remember(lists, list, () -> {
+					final target = new MacroInterpList();
+					pending.push(() -> {
+						for (item in list)
+							target.add(copy(item));
+					});
+					return VList(target);
+				});
+			case VInput(input): remember(inputs, input, () -> switch copy(VBytes(input.bytes)) {
+					case VBytes(b): VInput(input.copy(b));
+					default: throw new MacroInterpUnsupportedError("Invalid input snapshot");
+				});
+			case VOutput(out): remember(outputs, out, () -> VOutput(out.copy()));
 			case VBytes(b): remember(bytes, b, () -> VBytes(b.sub(0, b.length)));
 			case VEReg(r): remember(regexes, r, () -> VEReg(MacroInterpRegex.fresh(r)));
 			case VStringBuf(buf): remember(buffers, buf, () -> {

@@ -20,7 +20,7 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
 		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
-		case VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
+		case VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
 	final it = factory == null ? source : vm.call(factory, []);
@@ -38,6 +38,46 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 			return input.next();
 		}
 	};
+}
+
+/** Keep linked-list cursors live across mutations. Membership uses
+	VM equality so two separately boxed copies of an integer still match. */
+function listMethod(vm:VM, list:MacroInterpList, name:String, args:Array<Value>):Value {
+	return switch [name, args] {
+		case ["add", [x]]:
+			list.add(x);
+			VNull;
+		case ["push", [x]]:
+			list.push(x);
+			VNull;
+		case ["first", []]: list.first() ?? VNull;
+		case ["last", []]: list.last() ?? VNull;
+		case ["pop", []]: list.pop() ?? VNull;
+		case ["clear", []]:
+			list.clear();
+			VNull;
+		case ["isEmpty", []]: VBool(list.length == 0);
+		case ["remove", [x]]:
+			VBool(list.remove(vm, x));
+		case ["iterator", []]: MacroInterpList.cursor(list.head);
+		case ["toString", []]: VString(render(VList(list), vm));
+		case ["join", [VString(_) | VNull]]:
+			vm.spend(list.length);
+			VString([for (item in list) render(item, vm)].join(render(args[0], vm)));
+		case ["filter" | "map", [fn]]:
+			MacroInterpMacroApi.requireCallback(fn);
+			final result = new MacroInterpList();
+			for (item in list) {
+				vm.spend(1);
+				final value = vm.call(fn, [item]);
+				if (name == "map")
+					result.add(value);
+				else if (boolean(value))
+					result.add(item);
+			}
+			VList(result);
+		default: throw new Unsupported('Invalid List.$name call');
+	}
 }
 
 function lambda(vm:VM, name:String, args:Array<Value>):Value {

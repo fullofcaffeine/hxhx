@@ -13,6 +13,10 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 function invoke(vm:VM, name:String, args:Array<Value>, tools:Bool):Value {
 	if (tools)
 		switch [name, args] {
+			case ["iter" | "map", [t, fn]]:
+				return MacroInterpTypeTraversal.visit(vm, t, fn, name == "map");
+			case ["applyTypeParameters", [t, VArray(params), VArray(types)]]:
+				return MacroInterpTypeTraversal.apply(vm, t, params, types);
 			case ["getClass" | "getEnum", [VNull]]:
 				return VNull;
 			case ["findField", [cls, VString(key)] | [cls, VString(key), _]]:

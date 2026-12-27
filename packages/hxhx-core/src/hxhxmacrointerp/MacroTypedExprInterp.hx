@@ -362,6 +362,12 @@ class MacroTypedExprInterp {
 						items.push(VNull);
 				}
 				items[i] = value;
+			case Field(VInput(input), "position"):
+				input.seek(integer(value));
+			case Field(VInput(input), "bigEndian"):
+				input.bigEndian = boolean(value);
+			case Field(VOutput(output), "bigEndian") if (!output.buffer):
+				output.data.bigEndian = boolean(value);
 			case Field(VArray(items), "length"):
 				// The JavaScript typer lowers resize to a length assignment.
 				MacroInterpCollections.resize(this, items, integer(value));
@@ -377,11 +383,11 @@ class MacroTypedExprInterp {
 
 	/** A deferred event is a fresh entry. A host that fires synchronously must
 		share the active call's remaining budget and depth. */
-	function callback(fn:Value, args:Array<Value>):Void {
+	function callback(fn:Value, args:Array<Value>):Value {
 		if (callDepth == 0)
 			remaining = maxSteps;
 		spend(1);
-		call(fn, args);
+		return call(fn, args);
 	}
 
 	/** One interpreted call can consume several host stack frames. Bound nesting
