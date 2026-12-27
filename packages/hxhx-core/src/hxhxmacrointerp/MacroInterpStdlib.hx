@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import haxe.io.Path;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
@@ -11,6 +12,9 @@ import hxhxmacrointerp.MacroInterpTypes;
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
+		case "String.fromCharCode": VBuiltin(key, a -> VString(String.fromCharCode(integer(a[0]))));
+		case "haxe.Exception.caught": VNative(key, (vm, a) -> MacroInterpExceptions.box(vm, a[0]));
+		case "haxe.Exception.thrown": VNative(key, (vm, a) -> MacroInterpExceptions.thrown(vm, a[0]));
 		case "EReg.escape": VNative(key, MacroInterpRegex.escapeString);
 		case "haxe.format.JsonPrinter.print": VNative(key, (vm, a) -> MacroInterpJson.invoke(vm, "stringify", a));
 		case "Math.PI": VFloat(Math.PI);
@@ -18,6 +22,7 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
+				case "haxe.io.Path": VNative(key, (vm, a) -> path(vm, field, a));
 				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools" |
 					"haxe.macro.TypedExprTools" | "haxe.macro.MacroStringTools" | "haxe.macro.ComplexTypeTools":
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
@@ -29,6 +34,33 @@ function lookup(owner:String, field:String):Value {
 				case "Std" | "Type" | "HxOverrides": VNative(key, (vm, a) -> standard(vm, key, a));
 				default: throw new Unsupported('Unregistered static $key');
 			}
+	}
+}
+
+/** These paths are compiler inputs, never filesystem operations. */
+private function path(vm:VM, field:String, args:Array<Value>):Value {
+	function text(v:Value):String {
+		return switch v {
+			case VString(s):
+				vm.spend(s.length);
+				s;
+			default: throw new Unsupported("Expected a path string");
+		}
+	}
+	return switch [field, args] {
+		case ["join", [VArray(parts)]]:
+			vm.spend(parts.length);
+			VString(Path.join([for (part in parts) if (!part.match(VNull | VString(""))) text(part)]));
+		case ["directory", [p]]: VString(Path.directory(text(p)));
+		case ["withoutDirectory", [p]]: VString(Path.withoutDirectory(text(p)));
+		case ["withoutExtension", [p]]: VString(Path.withoutExtension(text(p)));
+		case ["extension", [p]]: VString(Path.extension(text(p)));
+		case ["withExtension", [p, ext]]: VString(Path.withExtension(text(p), text(ext)));
+		case ["addTrailingSlash", [p]]: VString(Path.addTrailingSlash(text(p)));
+		case ["removeTrailingSlash" | "removeTrailingSlashes", [p]]: VString(Path.removeTrailingSlashes(text(p)));
+		case ["normalize", [p]]: VString(Path.normalize(text(p)));
+		case ["isAbsolute", [p]]: VBool(Path.isAbsolute(text(p)));
+		default: throw new Unsupported('Unsupported Path.$field call');
 	}
 }
 
@@ -98,6 +130,11 @@ private function standard(vm:VM, key:String, a:Array<Value>):Value {
 	final v = a[0];
 	return switch key {
 		case "HxOverrides.substr": MacroInterpAccess.substr(render(v), a[1], a[2]);
+		case "HxOverrides.cca": MacroInterpAccess.charCode(render(v), a[1]);
+		case "HxOverrides.remove": switch v {
+				case VArray(items): MacroInterpCollections.array(vm, items, "remove", [a[1]]);
+				default: throw new Unsupported("Expected Array");
+			}
 		case "Std.string": VString(render(v, vm));
 		case "Std.int": VInt(word(number(v)));
 		case "Std.parseInt": v == VNull ? VNull : parseInt(vm, render(v));
@@ -131,14 +168,23 @@ private function standard(vm:VM, key:String, a:Array<Value>):Value {
 	}
 }
 
-private function enumEq(vm:VM, x:Value, y:Value):Bool {
+/** Enum maps descend into array arguments. Type.enumEq keeps array identity.
+	Bound both traversals independently of the remaining instruction budget. */
+function enumEq(vm:VM, x:Value, y:Value, arrayKeys:Bool = false, depth:Int = 0):Bool {
+	if (depth >= 80)
+		throw new MacroInterpStepLimitError("Exceeded enum comparison depth");
 	vm.spend(1);
+	function sameItems(a:Array<Value>, b:Array<Value>):Bool {
+		if (a.length != b.length)
+			return false;
+		for (k in 0...a.length)
+			if (!enumEq(vm, a[k], b[k], arrayKeys, depth + 1))
+				return false;
+		return true;
+	}
 	return switch [x, y] {
-		case [VEnum(t, _, i, a), VEnum(u, _, j, b)] if (t == u && i == j && a.length == b.length):
-			for (k in 0...a.length)
-				if (!enumEq(vm, a[k], b[k]))
-					return false;
-			true;
+		case [VEnum(t, _, i, a), VEnum(u, _, j, b)]: t == u && i == j && sameItems(a, b);
+		case [VArray(a), VArray(b)] if (arrayKeys): sameItems(a, b);
 		default: equal(x, y);
 	}
 }

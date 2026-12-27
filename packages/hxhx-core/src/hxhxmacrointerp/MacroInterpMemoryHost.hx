@@ -41,10 +41,20 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 class MacroInterpMemoryHost implements MacroInterpHostApi {
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
+	var build:Null<{fields:Array<Value>, localClass:Value}>;
+	final afterInit:Array<() -> Void> = [];
+	final afterTyping:Array<Array<Value>->Void> = [];
+	var initDone = false;
+	var typingStarted = false;
 	final persistentGenerators:Array<Array<MacroInterpValue>->Void> = [];
 	final generators:Array<Array<MacroInterpValue>->Void> = [];
 	final after:Array<() -> Void> = [];
 	var generationFailed = false;
+
+	static inline final callbackLimit = 4096;
+
+	var registrations = 0;
+	var invocations = 0;
 
 	public final diagnostics:Array<{kind:MacroInterpDiagnosticKind, message:String, pos:MacroInterpPosInfos}> = [];
 	public final metadata:Array<{
@@ -111,8 +121,24 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	public function getLocalMethod():Null<String>
 		return context.localMethod;
 
-	public function getBuildFields():Null<Array<MacroInterpValue>>
-		return context.buildFields == null ? null : snapshot(context.buildFields);
+	public function getBuildFields():Null<Array<MacroInterpValue>> {
+		final fields = build?.fields ?? context.buildFields;
+		return fields == null ? null : snapshot(fields);
+	}
+
+	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
+		final saved = build;
+		build = {fields: fields, localClass: localClass};
+		final result = try invoke() catch (signal:MacroInterpControl) {
+			build = saved;
+			throw signal;
+		} catch (error:haxe.Exception) {
+			build = saved;
+			throw error;
+		}
+		build = saved;
+		return result;
+	}
 
 	public function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue {
 		if (parser == null)
@@ -136,7 +162,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		return value ?? throw new Unsupported('Missing macro host capability: $name');
 
 	public function getLocalClass():Value
-		return snapshotValue(require(context.localClass, "getLocalClass"));
+		return snapshotValue(build?.localClass ?? require(context.localClass, "getLocalClass"));
 
 	public function getLocalType():Value
 		return snapshotValue(require(context.localType, "getLocalType"));
@@ -205,11 +231,61 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 			toFields: toFields
 		});
 
-	public function onGenerate(cb:Array<MacroInterpValue>->Void, persistent:Bool):Void
-		(persistent ? persistentGenerators : generators).push(cb);
+	/** Bound retained closures and work separately. Typing can invoke a
+		single registration in many different batches of the same request. */
+	function register():Void {
+		if (registrations >= callbackLimit)
+			throw new MacroInterpStepLimitError("Exceeded macro callback registration limit");
+		registrations++;
+	}
 
-	public function onAfterGenerate(cb:() -> Void):Void
+	function beginCallback():Void {
+		if (invocations >= callbackLimit)
+			throw new MacroInterpStepLimitError("Exceeded macro callback limit");
+		invocations++;
+	}
+
+	/** Once init has finished the compiler executes new registrations inline,
+		including registrations made by an after-init callback itself. */
+	public function onAfterInitMacros(cb:() -> Void):Void {
+		register();
+		if (initDone) {
+			beginCallback();
+			cb();
+		} else
+			afterInit.push(cb);
+	}
+
+	public function fireAfterInitMacros():Void {
+		initDone = true;
+		dispatch(afterInit, cb -> cb());
+	}
+
+	/** Haxe visits the same handlers newest-first for each new typing batch.
+		Registrations during a batch do not join the active typing pass. */
+	public function onAfterTyping(cb:Array<Value>->Void):Void {
+		if (!typingStarted) {
+			register();
+			afterTyping.push(cb);
+		}
+	}
+
+	public function fireAfterTyping(moduleTypes:Array<Value>):Void {
+		typingStarted = true;
+		final batch = afterTyping.copy();
+		batch.reverse();
+		dispatch(batch, cb -> cb(snapshot(moduleTypes)));
+	}
+
+	public function onGenerate(cb:Array<MacroInterpValue>->Void, persistent:Bool):Void {
+		register();
+		(persistent ? persistentGenerators : generators).push(cb);
+	}
+
+	public function onAfterGenerate(cb:() -> Void):Void {
+		register();
 		after.push(cb);
+	}
 
 	public function fireGenerate(types:Array<MacroInterpValue>):Void {
 		for (phase in [persistentGenerators, generators])
@@ -227,8 +303,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	function dispatch<T>(phase:Array<T>, run:T->Void):Void {
 		var i = 0;
 		while (i < phase.length) {
-			if (i >= 4096)
-				throw new MacroInterpStepLimitError("Exceeded generation callback limit");
+			beginCallback();
 			try {
 				run(phase[i++]);
 			} catch (e:MacroInterpMacroError) {

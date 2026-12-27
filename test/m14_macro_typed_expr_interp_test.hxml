@@ -1,4 +1,10 @@
 -cp test
+-D m14_native_macros
+-main M14MacroTypedExprInterpSessionTest
+--macro M14MacroTypedExprInterpSessionMacros.init("src")
+--interp
+--next
+-cp test
 -cp packages/hxhx-core/src
 -main M14MacroTypedExprInterpTest
 --interp

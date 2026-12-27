@@ -73,11 +73,16 @@ class MacroInterpTypedPrinter {
 	}
 
 	function functionPart(t:Value, argument = false):String {
-		final s = type(t);
-		return t.match(VEnum(_, "TFun", _, _)) || (argument && s == "Void") ? "(" + s + ")" : s;
+		final s = printType(t, true);
+		return argument && s == "Void" ? "(Void)" : s;
 	}
 
-	function type(t:Value):String {
+	function type(t:Value):String
+		return printType(t, false);
+
+	/** Carry the nesting context through deferred types so a lazy function
+		is forced just once and gets the same parentheses as a direct one. */
+	function printType(t:Value, nested:Bool):String {
 		vm.spend(1);
 		if (++typeDepth > 80)
 			throw new Unsupported("Cyclic or deeply nested printed type");
@@ -92,14 +97,15 @@ class MacroInterpTypedPrinter {
 					}
 				];
 				final input = args.length == 1 && name(args[0]) == "" ? parts[0] : "(" + parts.join(", ") + ")";
-				input + " -> " + functionPart(ret);
+				final signature = input + " -> " + functionPart(ret);
+				nested ? "(" + signature + ")" : signature;
 			case VEnum(_, "TMono", _, [VRef(r)]):
 				final resolved = r.get();
 				if (resolved == VNull) {
 					if (!monos.exists(r))
 						monos.set(r, nextMono++);
 					"Unknown<" + monos.get(r) + ">";
-				} else type(resolved);
+				} else printType(resolved, nested);
 			case VEnum(_, "TAnonymous", _, [ref]):
 				final a = deref(ref);
 				switch member(a, "status") {
@@ -120,7 +126,7 @@ class MacroInterpTypedPrinter {
 						];
 						parts.length == 0 ? "{ }" : "{ " + parts.join(", ") + " }";
 				}
-			case VEnum(_, "TLazy", _, [fn]): type(vm.call(fn, []));
+			case VEnum(_, "TLazy", _, [fn]): printType(vm.call(fn, []), nested);
 			case VEnum(_, tag, _, [inner]): tag.substr(1) + (inner == VNull ? "" : "<" + type(inner) + ">");
 			default: throw new Unsupported("Invalid printed type");
 		}

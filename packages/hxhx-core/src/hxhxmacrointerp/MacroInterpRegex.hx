@@ -102,10 +102,10 @@ private function checkedPattern(pattern:String):String {
 	return out.toString();
 }
 
-/** JavaScript has no POSIX bracket expressions. Use the ASCII ranges
-	for the named sets while leaving eval's character rules intact. */
+/** Only eval is known to support POSIX bracket expressions directly.
+	Use explicit ASCII ranges on other hosts. */
 private function posixClass(name:String):String {
-	#if js
+	#if !eval
 	return switch name {
 		case "alpha": "A-Za-z";
 		case "alnum": "A-Za-z0-9";

@@ -83,10 +83,14 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 				case "info": host.info(msg, p);
 				case "error" | "fatalError":
 					final fatal = name == "fatalError";
-					if (fatal)
+					// Hosts may report externally without retaining diagnostics.
+					if (fatal) {
+						vm.reportedFatalError = true;
 						host.fatalError(msg, p);
-					else
+					} else {
+						vm.reportedError = true;
 						host.error(msg, p);
+					}
 					throw new MacroInterpMacroError(msg, p, fatal);
 			}
 			VNull;
@@ -109,6 +113,14 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			}
 			new MacroInterpExprReader(vm).expr(value);
 			value;
+		case ["onAfterInitMacros", [fn]]:
+			requireCallback(fn);
+			host.onAfterInitMacros(() -> vm.callback(fn, []));
+			VNull;
+		case ["onAfterTyping", [fn]]:
+			requireCallback(fn);
+			host.onAfterTyping(modules -> vm.callback(fn, [VArray(modules)]));
+			VNull;
 		case ["onGenerate", [fn] | [fn, _]]:
 			requireCallback(fn);
 			host.onGenerate(types -> vm.callback(fn, [VArray(types)]), flag(args[1], true));

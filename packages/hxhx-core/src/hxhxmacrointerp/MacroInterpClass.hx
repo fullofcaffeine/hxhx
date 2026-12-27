@@ -2,7 +2,6 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.macro.Type;
-import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
@@ -19,15 +18,21 @@ class MacroInterpClass {
 	public final base:Null<MacroInterpClass>;
 	public final statics = new StringMap<Value>();
 
-	final source:ClassType;
+	final source:Null<ClassType>;
 	final methods = new StringMap<TFunc>();
 	final fields:Array<ClassField> = [];
 	var state = Uninitialized;
 
-	public function new(source:ClassType, base:Null<MacroInterpClass>) {
+	/** Only the two exception primitives omit a typed declaration. */
+	@:allow(hxhxmacrointerp.MacroInterpProgram)
+	function new(name:String, base:Null<MacroInterpClass>, ?source:ClassType) {
 		this.source = source;
-		this.name = typeName(source);
+		this.name = name;
 		this.base = base;
+		if (source == null) {
+			state = Ready;
+			return;
+		}
 		for (f in source.fields.get().concat(source.constructor == null ? [] : [source.constructor.get()])) {
 			switch f.kind {
 				case FVar(_, _):
@@ -114,6 +119,8 @@ class MacroInterpClass {
 	}
 
 	public function bind(receiver:Value, field:String):Null<Value> {
+		if (source == null)
+			return MacroInterpExceptions.member(receiver, field);
 		final fn = methods.get(field);
 		return fn != null ? VBoundMethod(receiver, this, fn) : base?.bind(receiver, field);
 	}
@@ -124,6 +131,8 @@ class MacroInterpClass {
 		An explicit super() enters the base later, while a missing constructor
 		forwards now. Fields without expressions retain values written before super(). */
 	public function prepareConstructor(vm:MacroTypedExprInterp, receiver:Value):Null<Value> {
+		if (source == null)
+			return VNative(name, (runtime, args) -> MacroInterpExceptions.initialize(runtime, receiver, name, args));
 		final env = new MacroInterpEnv(null, receiver, this);
 		var index = fields.length;
 		while (index > 0) {
