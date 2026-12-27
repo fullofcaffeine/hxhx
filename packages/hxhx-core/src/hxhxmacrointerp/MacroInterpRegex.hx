@@ -1,6 +1,6 @@
 package hxhxmacrointerp;
 
-import hxhxmacrointerp.MacroInterpControl;
+import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
@@ -34,7 +34,9 @@ function compile(pattern:String, options:String):Value {
 	for (i in 0...options.length)
 		if ("gimsu".indexOf(options.charAt(i)) < 0)
 			throw ThrowSignal(VString("Unsupported regexp option '" + options.charAt(i) + "'"));
-	return try VEReg(new MacroInterpRegex(pattern, options)) catch (e:haxe.Exception) {
+	return try VEReg(new MacroInterpRegex(pattern, options)) catch (signal:MacroInterpControl) {
+		throw signal;
+	} catch (e:haxe.Exception) {
 		throw ThrowSignal(VString("Invalid regular expression"));
 	}
 }
@@ -143,7 +145,9 @@ function escapeString(vm:VM, args:Array<Value>):Value {
 /** JS reports an invalid group and a missing match with the same error.
 	Check match state independently, including inside EReg.map callbacks. */
 private function capture(r:EReg, name:String, index:Int):Value {
-	final p = try r.matchedPos() catch (e:haxe.Exception) {
+	final p = try r.matchedPos() catch (signal:MacroInterpControl) {
+		throw signal;
+	} catch (e:haxe.Exception) {
 		throw ThrowSignal(VString("Invalid regex operation because no match was made"));
 	}
 	return switch name {
@@ -151,7 +155,9 @@ private function capture(r:EReg, name:String, index:Int):Value {
 		case "matchedRight": VString(r.matchedRight());
 		case "matchedPos": VObject(["pos" => VInt(p.pos), "len" => VInt(p.len)]);
 		default:
-			final group = try r.matched(index) catch (e:haxe.Exception) {
+			final group = try r.matched(index) catch (signal:MacroInterpControl) {
+				throw signal;
+			} catch (e:haxe.Exception) {
 				throw ThrowSignal(VString("Invalid group"));
 			}
 			group == null ? VNull : VString(group);

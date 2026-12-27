@@ -1,7 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
-import hxhxmacrointerp.MacroInterpControl;
+import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;

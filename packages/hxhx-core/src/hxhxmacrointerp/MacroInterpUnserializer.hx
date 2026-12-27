@@ -119,7 +119,10 @@ class MacroInterpUnserializer {
 				tag == "v" ? remember(MacroInterpDate.fromTime(f)) : VFloat(f);
 			case "y":
 				final encoded = block(vm);
-				final s = try StringTools.urlDecode(encoded) catch (e:haxe.Exception) throw ThrowSignal(VString(e.message));
+				final s = try StringTools.urlDecode(encoded) catch (signal:MacroInterpControl) {
+					throw signal;
+				} catch (e:haxe.Exception)
+					throw ThrowSignal(VString(e.message));
 				strings.push(s);
 				VString(s);
 			case "A":

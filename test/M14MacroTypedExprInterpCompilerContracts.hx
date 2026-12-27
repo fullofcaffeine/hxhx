@@ -118,13 +118,13 @@ class M14MacroTypedExprInterpCompilerContracts {
 			call(vm, context, "filterMessages", [
 				VBuiltin("interrupt", _ -> {
 					if (++n == 2)
-						throw ThrowSignal(VString("break"));
+						throw MacroInterpControl.ThrowSignal(VString("break"));
 					return VBool(false);
 				})
 			]);
 			throw "filter swallowed exception";
 		} catch (signal:MacroInterpControl)
-			check(signal.match(ThrowSignal(VString("break"))), "filter throw");
+			check(signal.kind.match(ThrowSignal(VString("break"))), "filter throw");
 		check(host.getMessages().length == 2, "partial filter");
 		limited(() -> call(new VM(null, 1, 32, host), context, "filterMessages", [VBuiltin("keep", _ -> VBool(true))]));
 		check(host.getMessages().length == 2, "filter step limit");
@@ -234,7 +234,7 @@ class M14MacroTypedExprInterpCompilerContracts {
 		try
 			f()
 		catch (signal:MacroInterpControl) {
-			check(signal.equals(ThrowSignal(VString(expected))), expected + " got " + signal);
+			check(signal.kind.equals(ThrowSignal(VString(expected))), expected + " got " + signal);
 			return;
 		}
 		throw "Missing VM throw " + expected;

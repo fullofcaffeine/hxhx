@@ -262,7 +262,7 @@ class M14MacroTypedExprInterpApisTest {
 		try
 			f()
 		catch (signal:hxhxmacrointerp.MacroInterpControl) {
-			switch signal {
+			switch signal.kind {
 				case ThrowSignal(VString(s)):
 					return s;
 				default:

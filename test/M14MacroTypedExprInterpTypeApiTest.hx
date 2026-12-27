@@ -358,7 +358,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 				} catch (e:MacroInterpMacroError) {
 					outcome = e.fatal ? "fatalError" : "error";
 				} catch (signal:MacroInterpControl) {
-					if (!signal.match(ThrowSignal(VString("raised"))))
+					if (!signal.kind.match(ThrowSignal(VString("raised"))))
 						throw signal;
 					outcome = "throw";
 				}

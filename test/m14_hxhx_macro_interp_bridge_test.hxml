@@ -1,0 +1,16 @@
+-cp test
+-cp packages/hxhx-core/src
+-cp packages/hxhx/src
+-cp packages/reflaxe.ocaml/src
+-main M14HxhxMacroInterpBridgeTest
+--each
+--interp
+--next
+-lib hxnodejs
+-cp test/fixtures/m14_hxhx_macro_interp_node
+# JS reserves the private helper name in MacroTypeQuotation.hx:385.
+--macro addMetadata('@:native("makeConstructor")', 'MacroTypeQuotation', 'constructor', false)
+-dce full
+-js .tmp/m14_hxhx_macro_interp_bridge.js
+# The Node permission model denies subprocesses and workers by default.
+--cmd node --experimental-permission --allow-fs-read=* .tmp/m14_hxhx_macro_interp_bridge.js

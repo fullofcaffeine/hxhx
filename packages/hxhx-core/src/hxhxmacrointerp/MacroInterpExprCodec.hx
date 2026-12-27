@@ -53,6 +53,10 @@ class SyntaxTraversal {
 				depth = item.depth;
 				item.fill();
 			}
+		} catch (signal:MacroInterpControl) {
+			pending = null;
+			depth = parent;
+			throw signal;
 		} catch (e:haxe.Exception) {
 			pending = null;
 			depth = parent;

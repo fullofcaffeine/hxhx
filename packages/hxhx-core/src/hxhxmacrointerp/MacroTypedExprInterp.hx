@@ -46,7 +46,7 @@ class MacroTypedExprInterp {
 		inEntry = true;
 		final result = try execute() catch (signal:MacroInterpControl) {
 			inEntry = false;
-			switch signal {
+			switch signal.kind {
 				case Diagnostic(error):
 					if (error.fatal)
 						host.fatalError(error.message, error.pos);
@@ -70,7 +70,7 @@ class MacroTypedExprInterp {
 		of eval, while an uncaught user throw must still propagate. */
 	public function eval(expr:TypedExpr, ?env:MacroInterpEnv):Value {
 		return try entry(() -> run(expr, env ?? new MacroInterpEnv())) catch (signal:MacroInterpControl) {
-			switch signal {
+			switch signal.kind {
 				case ReturnSignal(value): value;
 				default: throw signal;
 			}
@@ -299,15 +299,15 @@ class MacroTypedExprInterp {
 			case TCall(fn, args):
 				final callee = run(fn, env);
 				call(callee, [for (arg in args) run(arg, env)]);
-			case TReturn(x): throw ReturnSignal(x == null ? VNull : run(x, env));
-			case TBreak: throw BreakSignal;
-			case TContinue: throw ContinueSignal;
-			case TThrow(x): throw ThrowSignal(MacroInterpExceptions.throwValue(x, run(x, env)));
+			case TReturn(x): throw new MacroInterpControl(ReturnSignal(x == null ? VNull : run(x, env)));
+			case TBreak: throw new MacroInterpControl(BreakSignal);
+			case TContinue: throw new MacroInterpControl(ContinueSignal);
+			case TThrow(x): throw MacroInterpControl.ThrowSignal(MacroInterpExceptions.throwValue(x, run(x, env)));
 			case TTry(body, catches):
 				final value = try {
 					return run(body, env);
 				} catch (signal:MacroInterpControl) {
-					switch signal {
+					switch signal.kind {
 						case ThrowSignal(v): v;
 						default: throw signal;
 					}
@@ -320,7 +320,7 @@ class MacroTypedExprInterp {
 					scope.bind(handler.v.id, caught);
 					return run(handler.expr, scope);
 				}
-				throw ThrowSignal(value);
+				throw MacroInterpControl.ThrowSignal(value);
 			case TSwitch(subject, cases, fallback):
 				final value = run(subject, env);
 				for (branch in cases) {
@@ -347,7 +347,7 @@ class MacroTypedExprInterp {
 			run(body, env);
 			return true;
 		} catch (signal:MacroInterpControl) {
-			return switch signal {
+			return switch signal.kind {
 				case BreakSignal: false;
 				case ContinueSignal: true;
 				default: throw signal;
@@ -398,7 +398,7 @@ class MacroTypedExprInterp {
 				MacroInterpBinary.writeByte(b, i, integer(value));
 			case Index(items, i):
 				if (i < 0)
-					throw ThrowSignal(VString('Negative array index: $i'));
+					throw MacroInterpControl.ThrowSignal(VString('Negative array index: $i'));
 				if (i > items.length) {
 					spend(i - items.length);
 					while (items.length < i)
@@ -500,7 +500,7 @@ class MacroTypedExprInterp {
 					run(body, frame);
 					VNull;
 				} catch (signal:MacroInterpControl) {
-					switch signal {
+					switch signal.kind {
 						case ReturnSignal(value): value;
 						default: throw signal;
 					}

@@ -18,7 +18,10 @@ private function validate(t:Float):Float {
 	fields. Keep fractional milliseconds out of the host's calendar conversion. */
 function local(t:Float):Date {
 	validate(t);
-	return try Date.fromTime((t < 0 ? Math.fceil(t / 1000) : Math.ffloor(t / 1000)) * 1000) catch (_:haxe.Exception) throw ThrowSignal(VString("Invalid date"));
+	return try Date.fromTime((t < 0 ? Math.fceil(t / 1000) : Math.ffloor(t / 1000)) * 1000) catch (signal:MacroInterpControl) {
+		throw signal;
+	} catch (_:haxe.Exception)
+		throw ThrowSignal(VString("Invalid date"));
 }
 
 function fromTime(t:Float):Value
@@ -34,6 +37,8 @@ private function calendar(y:Int, m:Int, d:Int, h:Int, i:Int, s:Int):Value {
 	final timestamp = try {
 		final parts = Date.fromTime(wall);
 		new Date(parts.getUTCFullYear(), parts.getUTCMonth(), parts.getUTCDate(), parts.getUTCHours(), parts.getUTCMinutes(), parts.getUTCSeconds()).getTime();
+	} catch (signal:MacroInterpControl) {
+		throw signal;
 	} catch (_:haxe.Exception) {
 		throw ThrowSignal(VString("Invalid date"));
 	}

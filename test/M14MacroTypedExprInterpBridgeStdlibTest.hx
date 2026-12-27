@@ -483,7 +483,7 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		try
 			run()
 		catch (e:hxhxmacrointerp.MacroInterpControl) {
-			check(switch e {
+			check(switch e.kind {
 				case ThrowSignal(VString(s)): s == expected;
 				default: false;
 			}, 'expected "$expected" got $e');
