@@ -106,7 +106,7 @@ class OcamlCheckedGeneratedText {
 	public static function revision(ownerId:String, inputs:Array<String>):String {
 		final owner = requiredLogicalId(ownerId, "generated-text owner");
 		final values = ["ocaml-checked-generated-text-v1", owner].concat(inputs == null ? [] : inputs.map(value -> value == null ? "" : value));
-		return "sha256:" + Sha256.encode(values.map(value -> value.length + ":" + value).join("|"));
+		return "sha256:" + Sha256.encode(values.map(Sha256.frame).join("|"));
 	}
 
 	/** Adds ordinary generated OCaml text. Private runtime names are checked at seal time. */

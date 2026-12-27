@@ -11,9 +11,7 @@ import reflaxe.ocaml.OcamlNameTools;
 import reflaxe.ocaml.lowered.OcamlLoweredPlace.OcamlLoweredPlaceReportEntry;
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
-// These three recorder groups require OcamlCallPlan, which imports the
-// macro-only generic call decision API until the qld4p.3 lowering migration.
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallDecision;
 import reflaxe.ocaml.lowered.OcamlCallRuntimeUseModel.OcamlCallRuntimeUsePlan;
 import reflaxe.ocaml.lowered.OcamlContainerElementPlan.OcamlContainerElementDecision;
@@ -716,7 +714,7 @@ class CompilationContext {
 		activateStandardContainerCarrierRuntimeUse(reference);
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Records runtime support selected by one sealed standard `IMap` call. */
 	public function recordStandardIMapRuntimeRequirements(call:OcamlCallDecision):Void {
 		if (call.standardIMapTarget == null)
@@ -855,7 +853,7 @@ class CompilationContext {
 		runtimeRequirements.recordDynamicBracketRead(decision);
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Records why one sealed catch chain needs the private Haxe exception signal.
 
@@ -918,7 +916,7 @@ class CompilationContext {
 		OcamlStructuralFieldRuntimeRequirementRecorder.record(runtimeRequirements, decision);
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Records why one sealed enum-to-`Dynamic` initializer needs `HxEnum`.
 

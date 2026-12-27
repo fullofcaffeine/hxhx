@@ -1,12 +1,12 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Expr.Binop;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
@@ -63,7 +63,7 @@ typedef OcamlDynamicStringDecision = {
 	class's own `toString` method. Thus, the model cannot grant a private runtime
 	name merely because a value appears near a string operation.
 **/
-#if macro
+#if (macro || reflaxe_host)
 class OcamlDynamicStringModel {
 	public static function select(expression:TypedExpr):Null<OcamlDynamicStringStrategy> {
 		final unwrapped = unwrap(expression);
@@ -516,7 +516,7 @@ class OcamlDynamicStringPlan {
 			requirementId,
 			role,
 			"HxDynamic.toStdString"
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	static function copySource(source:OcamlLoweredSourceSpan):OcamlLoweredSourceSpan {
@@ -525,7 +525,7 @@ class OcamlDynamicStringPlan {
 }
 
 /** Builds the complete Dynamic string inventory before target syntax. */
-#if macro
+#if (macro || reflaxe_host)
 class OcamlDynamicStringPlanner {
 	final binding:OcamlFunctionPlanBinding;
 

@@ -5,7 +5,7 @@ import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 import haxe.macro.TypeTools;
 import haxe.macro.TypedExprTools;
@@ -306,7 +306,7 @@ class OcamlStringMethodPlan {
 			requirementId,
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	static function hasValidShape(decision:OcamlStringMethodDecision):Bool {
@@ -413,7 +413,7 @@ class OcamlStringMethodPlan {
 		return {file: source.file, min: source.min, max: source.max};
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Selects direct standard String calls before target syntax starts. */
 class OcamlStringMethodPlanner {
 	final binding:OcamlFunctionPlanBinding;

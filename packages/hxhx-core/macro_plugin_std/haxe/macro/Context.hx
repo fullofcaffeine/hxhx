@@ -51,6 +51,64 @@ enum Message {
 	  service this class does not declare fails its plugin build with a missing-field error.
 **/
 class Context {
+	#if reflaxe_host
+	/**
+		Reflaxe's eval helpers reference these Haxe 4.3 services even during
+		construction. The wire cannot answer them yet. In particular an empty
+		classpath or module would let a host guess source ownership.
+	**/
+	static function unsupported<T>(method:String):T
+		throw 'macro context: unsupported: Context.$method';
+
+	public static function fatalError<T>(msg:String, pos:Position, ?depth:Int = 0):T
+		throw new MacroContextAbort(msg, pos);
+
+	public static function resolvePath(file:String):String
+		return unsupported("resolvePath");
+
+	public static function getClassPath():Array<String>
+		return unsupported("getClassPath");
+
+	public static function containsDisplayPosition(pos:Position):Bool
+		return unsupported("containsDisplayPosition");
+
+	public static function getLocalModule():String
+		return unsupported("getLocalModule");
+
+	public static function getLocalMethod():Null<String>
+		return unsupported("getLocalMethod");
+
+	public static function getLocalUsing():Array<Ref<ClassType>>
+		return unsupported("getLocalUsing");
+
+	public static function getLocalTVars():Map<String, TVar>
+		return unsupported("getLocalTVars");
+
+	public static function getDefines():Map<String, String>
+		return unsupported("getDefines");
+
+	public static function getModule(name:String):Array<Type>
+		return unsupported("getModule");
+
+	public static function getMainExpr():Null<TypedExpr>
+		return unsupported("getMainExpr");
+
+	public static function signature<T>(value:T):String
+		return unsupported("signature");
+
+	public static function onTypeNotFound(callback:String->TypeDefinition):Void
+		unsupported("onTypeNotFound");
+
+	public static function getResources():Map<String, haxe.io.Bytes>
+		return unsupported("getResources");
+
+	public static function addResource(name:String, data:haxe.io.Bytes):Void
+		unsupported("addResource");
+
+	public static function timer(id:String):() -> Void
+		return unsupported("timer");
+	#end
+
 	/** Report `msg` at `pos` and stop the macro, as upstream does. */
 	public static function error(msg:String, pos:Position, ?depth:Int = 0):Dynamic {
 		throw new MacroContextAbort(msg, pos);
@@ -399,11 +457,4 @@ private class OnAfterGenerateHook {
 		this.id = id;
 		this.callback = callback;
 	}
-}
-
-/** The native host call; `HxHxMacroModuleHost.call_host` passes the strings through unread. */
-@:native("HxHxMacroModuleHost")
-private extern class ContextHost {
-	@:native("call_host")
-	public static function call(request:String):String;
 }

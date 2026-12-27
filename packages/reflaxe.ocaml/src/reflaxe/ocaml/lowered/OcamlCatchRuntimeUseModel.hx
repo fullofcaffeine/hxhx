@@ -1,6 +1,9 @@
 package reflaxe.ocaml.lowered;
 
-#if macro
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchChainDecision;
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchClauseDecision;
 import reflaxe.ocaml.lowered.OcamlControlPlan.OcamlCatchMatchPolicy;

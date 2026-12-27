@@ -2,7 +2,7 @@ package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import haxe.macro.Type.ClassField;
@@ -556,7 +556,7 @@ class OcamlStructuralFieldContract {
 	}
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** How an escaping `next()` call on a raw Map tuple iterator materializes its pair. */
 enum OcamlTuplePairMaterializationMode {
 	/** Iterator also feeds tuple projections, so OCaml unifies the concrete tuple type. */

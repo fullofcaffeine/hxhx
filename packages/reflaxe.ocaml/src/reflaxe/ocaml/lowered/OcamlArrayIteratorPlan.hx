@@ -50,7 +50,7 @@ class OcamlArrayIteratorContract {
 	public static inline final PROOF_CLAIM = "The final typed occurrence is Array<T>.iterator(), the same method captured as a value, an Array<T> value crossing an exact Iterable<T> boundary, or a structural Iterator<T> object literal. The sealed source kind and element type select exactly one HxIterator expression or carrier type before target syntax. An Array value alone, a field name alone, or an anonymous shape alone does not authorize another private runtime reference.";
 	public static inline final RUNTIME_CAPABILITY = "haxe-iterator";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Creates a checked plain-value decision from one admitted typed occurrence. */
 	public static function seal(expression:TypedExpr, binding:OcamlFunctionPlanBinding, ordinal:Int):Null<OcamlArrayIteratorDecision> {
 		final selected = select(expression);
@@ -199,7 +199,7 @@ class OcamlArrayIteratorContract {
 		return kind == OcamlArrayIteratorUseKind.StructuralAdapter || kind == OcamlArrayIteratorUseKind.StructuralCarrier;
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function select(expression:TypedExpr):Null<{
 		kind:OcamlArrayIteratorUseKind,
 		receiverSemanticTypeId:String,
@@ -320,7 +320,7 @@ class OcamlArrayIteratorContract {
 			domain,
 			role,
 			requirementId
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	static function copySource(source:OcamlLoweredSourceSpan):OcamlLoweredSourceSpan {
@@ -430,7 +430,7 @@ class OcamlArrayIteratorPlan {
 
 /** Builds the complete Array-iterator runtime-use inventory before syntax. */
 class OcamlArrayIteratorPlanner {
-	#if macro
+	#if (macro || reflaxe_host)
 	final binding:OcamlFunctionPlanBinding;
 
 	public function new(binding:OcamlFunctionPlanBinding) {

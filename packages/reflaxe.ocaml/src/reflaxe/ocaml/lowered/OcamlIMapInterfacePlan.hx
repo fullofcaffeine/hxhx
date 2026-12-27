@@ -781,7 +781,7 @@ class OcamlIMapInterfacePlanner {
 
 	/** Stops with a user-facing error at the Haxe source position of the unsupported shape. */
 	static function reportUnsupportedNullableIMap(message:String, position:haxe.macro.Expr.Position):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		haxe.macro.Context.error(message, position);
 		#end
 		throw message;

@@ -2,7 +2,7 @@ package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import haxe.macro.TypeTools;
 #end
@@ -36,7 +36,7 @@ typedef OcamlStandardContainerCarrierDecision = {
 	final proofClaim:String;
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /**
 	Keeps the Array element type inside the active compiler request.
 
@@ -63,7 +63,7 @@ class OcamlStandardContainerCarrierContract {
 	public static inline final BYTES_RUNTIME_CAPABILITY = "haxe-bytes-carrier";
 	public static inline final RUNTIME_ROLE = "standard-container-carrier-type";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Seals one private carrier choice from an exact typed Haxe container.
 
@@ -244,7 +244,7 @@ class OcamlStandardContainerCarrierContract {
 		};
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function select(type:Type):Null<{
 		sourceDeclarationId:String,
 		source:OcamlLoweredSourceSpan,
@@ -316,7 +316,7 @@ class OcamlStandardContainerCarrierContract {
 			RUNTIME_ROLE,
 			CARRIER_PROOF_CLAIM
 		];
-		return "sha256:" + Sha256.encode(fields.map(value -> value.length + ":" + value).join("|"));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join("|"));
 	}
 
 	static function required(value:String, label:String):String {

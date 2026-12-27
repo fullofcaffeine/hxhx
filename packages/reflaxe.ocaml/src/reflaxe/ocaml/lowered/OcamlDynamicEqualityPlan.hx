@@ -6,7 +6,7 @@ import haxe.ds.ObjectMap;
 import haxe.macro.Expr.Binop;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #end
@@ -42,7 +42,7 @@ typedef OcamlDynamicEqualityDecision = {
 	final pipelineRevision:String;
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /**
 	Classifies Haxe values stored in the target's general-purpose OCaml container.
 
@@ -404,7 +404,7 @@ class OcamlDynamicEqualityPlan {
 			requirementId,
 			role,
 			"HxRuntime.dynamic_equals"
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	static function copySource(source:OcamlLoweredSourceSpan):OcamlLoweredSourceSpan {
@@ -413,7 +413,7 @@ class OcamlDynamicEqualityPlan {
 }
 
 /** Builds the complete Dynamic equality inventory before target syntax. */
-#if macro
+#if (macro || reflaxe_host)
 class OcamlDynamicEqualityPlanner {
 	final binding:OcamlFunctionPlanBinding;
 

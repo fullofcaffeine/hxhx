@@ -30,8 +30,35 @@ import haxe.macro.Type;
 	- `map(t, f)`: pure-Haxe shallow subtype mapper matching upstream Haxe 4.3.7 across `TMono`,
 	  `TEnum`, `TInst`, `TType`, `TAbstract`, `TFun`, `TDynamic`, `TAnonymous`, and `TLazy`
 	  (forcing `TLazy(ft)` once and passing the resolved type to `f`).
+	- `iter(t, visit)`: pure-Haxe shallow subtype visitor matching upstream Haxe 4.3.7 in
+	  declaration order.
 **/
 class TypeTools {
+	/** Visit immediate child types in declaration order. Reflaxe owns recursion. */
+	public static function iter(t:Type, visit:Type->Void):Void {
+		switch (t) {
+			case TFun(args, result):
+				for (arg in args)
+					visit(arg.t);
+				visit(result);
+			case TAnonymous(ref):
+				for (field in ref.get().fields)
+					visit(field.type);
+			case TEnum(_, params) | TInst(_, params) | TType(_, params) | TAbstract(_, params):
+				for (param in params)
+					visit(param);
+			case TMono(ref):
+				final bound = ref.get();
+				if (bound != null)
+					visit(bound);
+			case TLazy(resolve):
+				visit(resolve());
+			case TDynamic(inner):
+				if (inner != t)
+					visit(inner);
+		}
+	}
+
 	/** Format `t` using the compiler's type printer (`type.toString` host request). */
 	public static function toString(t:Type):String
 		return Context.types.toString(t);

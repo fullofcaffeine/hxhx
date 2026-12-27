@@ -4,7 +4,7 @@ package reflaxe.ocaml.lowered;
 import haxe.macro.Expr;
 import haxe.macro.Expr.Position;
 import haxe.macro.Type.MetaAccess;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 #end
 
@@ -49,7 +49,7 @@ class OcamlTypedDeclarationIdentity {
 
 	static function fail(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [typed-declaration-identity]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;

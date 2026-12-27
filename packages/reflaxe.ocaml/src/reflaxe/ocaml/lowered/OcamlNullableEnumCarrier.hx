@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.CompilationContext;
 import reflaxe.ocaml.lowered.OcamlNativeEnumRepresentation.OcamlNativeEnumDescriptor;
 import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationAliasingPolicy;
@@ -198,7 +198,7 @@ class OcamlNullableEnumCarrier {
 	}
 
 	static function hash(fields:Array<String>):String {
-		return "sha256:" + Sha256.encode([for (field in fields) field.length + ":" + field].join(""));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join(""));
 	}
 
 	static function copyDescriptor(descriptor:OcamlNativeEnumDescriptor):OcamlNativeEnumDescriptor {

@@ -4633,7 +4633,7 @@ class OcamlBuilder {
 				return OcamlExpr.EFun([OcamlPat.PVar(v)], OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [boxed]));
 			}
 			if (OcamlStaticStringPlanner.semanticTypeId(rawElemType) == "Null<Bool>"
-				|| OcamlValueConversion.carrierOf(rawElemType) == NullablePrimitive(BoolCarrier)) {
+				|| OcamlValueConversion.carrierOf(rawElemType).match(NullablePrimitive(BoolCarrier))) {
 				final v = renameVar("x");
 				return OcamlExpr.EFun([OcamlPat.PVar(v)],
 					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Std"), "string"), [applyValueConversion(TagNullableBool, OcamlExpr.EIdent(v))]));

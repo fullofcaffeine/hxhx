@@ -6,7 +6,7 @@ import haxe.ds.ObjectMap;
 import haxe.macro.Expr.Unop;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 #end
@@ -203,7 +203,7 @@ class OcamlIntUnaryPlan {
 			requirementIds.join("\u001e"),
 			symbols.join("\u001e"),
 			roles.join("\u001e")
-		].map(value -> value.length + ":" + value).join("|"));
+		].map(Sha256.frame).join("|"));
 	}
 
 	function requireLookupCompleteness():Void {
@@ -272,7 +272,7 @@ class OcamlIntUnaryPlan {
 }
 
 /** Finds exact and nullable integer unary expressions before target syntax. */
-#if macro
+#if (macro || reflaxe_host)
 class OcamlIntUnaryPlanner {
 	final binding:OcamlFunctionPlanBinding;
 

@@ -4,7 +4,7 @@ package reflaxe.ocaml.lowered;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.ds.ObjectMap;
 import haxe.macro.Type;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.TypeTools;
 import haxe.macro.TypedExprTools;
 #end
@@ -292,7 +292,7 @@ class OcamlEnumIdentityPlan {
 	}
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Selects ordinary enum comparisons and payload constructions before syntax generation. */
 class OcamlEnumIdentityPlanner {
 	final binding:OcamlFunctionPlanBinding;

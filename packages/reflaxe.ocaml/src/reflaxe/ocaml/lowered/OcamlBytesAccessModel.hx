@@ -387,7 +387,8 @@ class OcamlBytesAccessContract {
 		]) : [for (index in 0...expectedArgumentCount) index];
 		final hasReceiver = expectedInvocation == OcamlBytesAccessInvocationKind.Instance;
 		final expectedCalleeId = "haxe.io.Bytes|haxe.io.Bytes::" + expectedField;
-		if (decision.id != idFor(decision)
+		// Group related checks to bound Haxe 4.3.7 null-safety traversal of long Boolean chains.
+		if ((decision.id != idFor(decision)
 			|| !isOccurrenceId(decision.occurrenceId)
 			|| decision.source.file.length == 0
 			|| decision.source.min < 0
@@ -396,33 +397,33 @@ class OcamlBytesAccessContract {
 			|| decision.sourceModuleId != "haxe.io.Bytes"
 			|| decision.sourceTypeName != "Bytes"
 			|| decision.sourceFieldName != expectedField
-			|| decision.calleeId != expectedCalleeId
-			|| decision.argumentCount != expectedArgumentCount
-			|| decision.evaluationOrder.join(",") != expectedOrder.join(",")
-			|| decision.argumentInputSemanticTypeIds.length != expectedArgumentCount
-			|| decision.argumentInputCarrierTypeIds.length != expectedArgumentCount
-			|| decision.argumentInputRepresentationIds.length != expectedArgumentCount
-			|| decision.argumentInputRepresentationRevisions.length != expectedArgumentCount
-			|| decision.argumentSemanticTypeIds.length != expectedArgumentCount
-			|| decision.argumentCarrierTypeIds.length != expectedArgumentCount
-			|| decision.argumentRepresentationIds.length != expectedArgumentCount
-			|| decision.argumentRepresentationRevisions.length != expectedArgumentCount
-			|| decision.argumentConversions.length != expectedArgumentCount
-			|| decision.boundsPolicy != boundsPolicy(decision.kind)
-			|| decision.accessWidthBytes != accessWidthBytes(decision.kind)
-			|| decision.byteOrderPolicy != byteOrderPolicy(decision.kind)
-			|| decision.valuePolicy != valuePolicy(decision.kind)
-			|| decision.mutationPolicy != mutationPolicy(decision.kind)
-			|| decision.aliasPolicy != aliasPolicy(decision.kind)
-			|| decision.resultKind != resultKind(decision.kind)
-			|| decision.runtimeOperation != expectedField
-			|| decision.runtimeRequirementIds.join(",") != runtimeRequirementIdsFor(decision).join(",")
-			|| decision.proofId != PROOF_ID
-			|| decision.proofClaim != PROOF_CLAIM
-			|| decision.functionId.length == 0
-			|| decision.programRevision.length == 0
-			|| decision.bodyRevision.length == 0
-			|| decision.pipelineRevision.length == 0) {
+			|| decision.calleeId != expectedCalleeId)
+			|| (decision.argumentCount != expectedArgumentCount
+				|| decision.evaluationOrder.join(",") != expectedOrder.join(",")
+				|| decision.argumentInputSemanticTypeIds.length != expectedArgumentCount
+				|| decision.argumentInputCarrierTypeIds.length != expectedArgumentCount
+				|| decision.argumentInputRepresentationIds.length != expectedArgumentCount
+				|| decision.argumentInputRepresentationRevisions.length != expectedArgumentCount
+				|| decision.argumentSemanticTypeIds.length != expectedArgumentCount
+				|| decision.argumentCarrierTypeIds.length != expectedArgumentCount
+				|| decision.argumentRepresentationIds.length != expectedArgumentCount
+				|| decision.argumentRepresentationRevisions.length != expectedArgumentCount
+				|| decision.argumentConversions.length != expectedArgumentCount)
+			|| (decision.boundsPolicy != boundsPolicy(decision.kind)
+				|| decision.accessWidthBytes != accessWidthBytes(decision.kind)
+				|| decision.byteOrderPolicy != byteOrderPolicy(decision.kind)
+				|| decision.valuePolicy != valuePolicy(decision.kind)
+				|| decision.mutationPolicy != mutationPolicy(decision.kind)
+				|| decision.aliasPolicy != aliasPolicy(decision.kind)
+				|| decision.resultKind != resultKind(decision.kind)
+				|| decision.runtimeOperation != expectedField)
+			|| (decision.runtimeRequirementIds.join(",") != runtimeRequirementIdsFor(decision).join(",")
+				|| decision.proofId != PROOF_ID
+				|| decision.proofClaim != PROOF_CLAIM
+				|| decision.functionId.length == 0
+				|| decision.programRevision.length == 0
+				|| decision.bodyRevision.length == 0
+				|| decision.pipelineRevision.length == 0)) {
 			throw 'reflaxe.ocaml [ocaml-bytes:invalid-access]: access "${decision.id}" does not match the sealed Bytes access contract';
 		}
 		requireReceiver(decision, hasReceiver);

@@ -373,11 +373,11 @@ class OcamlAnonymousStructurePlan {
 	}
 
 	static function structureFingerprint(structure:OcamlAnonymousStructureDecision):String {
-		return haxe.Json.stringify(structure);
+		return reflaxe.ocaml.reports.OcamlReportJson.encode(structure);
 	}
 
 	static function operationFingerprint(operation:OcamlAnonymousStructureOperationDecision):String {
-		return haxe.Json.stringify(operation);
+		return reflaxe.ocaml.reports.OcamlReportJson.encode(operation);
 	}
 
 	static function expectedOperation(expression:TypedExpr):Null<{

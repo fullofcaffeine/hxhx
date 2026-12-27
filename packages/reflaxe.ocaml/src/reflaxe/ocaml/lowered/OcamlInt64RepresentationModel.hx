@@ -1,6 +1,6 @@
 package reflaxe.ocaml.lowered;
 
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 
 /**
 	Defines the exact target record used for one non-null `haxe.Int64` value.

@@ -47,6 +47,24 @@ class OcamlSha256 {
 		return bytes(Bytes.ofString(value));
 	}
 
+	/**
+		Keep the macro evaluator's length-prefixed digest fields on every host.
+		Eval counts Unicode code points. Other hosts may count UTF-16 units or
+		bytes, so count the leading bytes of UTF-8 sequences there.
+	**/
+	public static function frame(value:String):String {
+		#if (macro || eval)
+		final length = value.length;
+		#else
+		final data = Bytes.ofString(value);
+		var length = 0;
+		for (index in 0...data.length)
+			if ((data.get(index) & 0xc0) != 0x80)
+				length++;
+		#end
+		return length + ":" + value;
+	}
+
 	/** Returns the lowercase 64-character FIPS 180-4 SHA-256 digest of exact `value` bytes. **/
 	public static inline function bytes(value:Bytes):String {
 		#if neko

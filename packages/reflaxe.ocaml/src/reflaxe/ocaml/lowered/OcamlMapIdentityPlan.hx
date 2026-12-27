@@ -6,7 +6,7 @@ import haxe.ds.ObjectMap;
 import haxe.macro.Type;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
 import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierKind;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 import haxe.macro.TypedExprTools;
 import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract;
@@ -134,7 +134,7 @@ class OcamlMapIdentityPlan {
 	}
 }
 
-#if macro
+#if (macro || reflaxe_host)
 /** Selects only exact standard-map pairs; Dynamic and unrelated abstracts retain their existing owners. */
 class OcamlMapIdentityPlanner {
 	final binding:OcamlFunctionPlanBinding;

@@ -1,6 +1,6 @@
 package reflaxe.ocaml.lowered;
 
-import haxe.crypto.Sha256;
+import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 #if (macro || reflaxe_runtime)
 import haxe.macro.Type;
 import reflaxe.ocaml.CompilationContext;
@@ -171,6 +171,6 @@ class OcamlNativeEnumRepresentation {
 			descriptor.targetModuleName,
 			descriptor.targetTypeName
 		];
-		return "sha256:" + Sha256.encode([for (field in fields) field.length + ":" + field].join(""));
+		return "sha256:" + Sha256.encode(fields.map(Sha256.frame).join(""));
 	}
 }

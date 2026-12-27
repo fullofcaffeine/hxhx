@@ -6,7 +6,7 @@ import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #else
 import haxe.macro.TypeTools;

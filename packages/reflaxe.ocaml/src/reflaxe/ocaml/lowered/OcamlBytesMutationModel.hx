@@ -244,7 +244,8 @@ class OcamlBytesMutationContract {
 		final expectedArgumentCount = expectedArgumentCount(decision.kind);
 		final expectedOrder = [-1].concat([for (index in 0...expectedArgumentCount) index]);
 		final expectedCalleeId = "haxe.io.Bytes|haxe.io.Bytes::" + expectedField;
-		if (decision.id != idFor(decision)
+		// Group related checks to bound Haxe 4.3.7 null-safety traversal of long Boolean chains.
+		if ((decision.id != idFor(decision)
 			|| decision.source.file.length == 0
 			|| decision.source.min < 0
 			|| decision.source.max < decision.source.min
@@ -255,32 +256,32 @@ class OcamlBytesMutationContract {
 			|| decision.receiverSemanticTypeId != OcamlBytesRepresentationContract.DIRECT_SEMANTIC_TYPE_ID
 			|| decision.receiverCarrierTypeId != OcamlBytesRepresentationContract.CARRIER_TYPE_ID
 			|| decision.receiverRepresentationId != OcamlBytesRepresentationContract.DIRECT_INTERNAL_REPRESENTATION_ID
-			|| !StringTools.startsWith(decision.receiverRepresentationRevision, "sha256:")
-			|| decision.argumentCount != expectedArgumentCount
-			|| decision.evaluationOrder.join(",") != expectedOrder.join(",")
-			|| decision.argumentInputSemanticTypeIds.length != expectedArgumentCount
-			|| decision.argumentInputCarrierTypeIds.length != expectedArgumentCount
-			|| decision.argumentInputRepresentationIds.length != expectedArgumentCount
-			|| decision.argumentInputRepresentationRevisions.length != expectedArgumentCount
-			|| decision.argumentSemanticTypeIds.length != expectedArgumentCount
-			|| decision.argumentCarrierTypeIds.length != expectedArgumentCount
-			|| decision.argumentRepresentationIds.length != expectedArgumentCount
-			|| decision.argumentRepresentationRevisions.length != expectedArgumentCount
-			|| decision.argumentConversions.length != expectedArgumentCount
-			|| decision.destinationPolicy != DESTINATION_POLICY
-			|| decision.sourcePolicy != sourcePolicy(decision.kind)
-			|| decision.overlapPolicy != overlapPolicy(decision.kind)
-			|| decision.boundsPolicy != BOUNDS_POLICY
-			|| decision.valuePolicy != valuePolicy(decision.kind)
-			|| decision.resultKind != OcamlBytesMutationResultKind.EffectOnlyVoid
-			|| decision.resultSemanticTypeId != VOID_SEMANTIC_TYPE_ID
-			|| decision.runtimeRequirementIds.join(",") != runtimeRequirementIdsFor(decision).join(",")
-			|| decision.proofId != PROOF_ID
-			|| decision.proofClaim != PROOF_CLAIM
-			|| decision.functionId.length == 0
-			|| decision.programRevision.length == 0
-			|| decision.bodyRevision.length == 0
-			|| decision.pipelineRevision.length == 0) {
+			|| !StringTools.startsWith(decision.receiverRepresentationRevision, "sha256:"))
+			|| (decision.argumentCount != expectedArgumentCount
+				|| decision.evaluationOrder.join(",") != expectedOrder.join(",")
+				|| decision.argumentInputSemanticTypeIds.length != expectedArgumentCount
+				|| decision.argumentInputCarrierTypeIds.length != expectedArgumentCount
+				|| decision.argumentInputRepresentationIds.length != expectedArgumentCount
+				|| decision.argumentInputRepresentationRevisions.length != expectedArgumentCount
+				|| decision.argumentSemanticTypeIds.length != expectedArgumentCount
+				|| decision.argumentCarrierTypeIds.length != expectedArgumentCount
+				|| decision.argumentRepresentationIds.length != expectedArgumentCount
+				|| decision.argumentRepresentationRevisions.length != expectedArgumentCount
+				|| decision.argumentConversions.length != expectedArgumentCount)
+			|| (decision.destinationPolicy != DESTINATION_POLICY
+				|| decision.sourcePolicy != sourcePolicy(decision.kind)
+				|| decision.overlapPolicy != overlapPolicy(decision.kind)
+				|| decision.boundsPolicy != BOUNDS_POLICY
+				|| decision.valuePolicy != valuePolicy(decision.kind)
+				|| decision.resultKind != OcamlBytesMutationResultKind.EffectOnlyVoid
+				|| decision.resultSemanticTypeId != VOID_SEMANTIC_TYPE_ID)
+			|| (decision.runtimeRequirementIds.join(",") != runtimeRequirementIdsFor(decision).join(",")
+				|| decision.proofId != PROOF_ID
+				|| decision.proofClaim != PROOF_CLAIM
+				|| decision.functionId.length == 0
+				|| decision.programRevision.length == 0
+				|| decision.bodyRevision.length == 0
+				|| decision.pipelineRevision.length == 0)) {
 			throw 'reflaxe.ocaml [ocaml-bytes:invalid-mutation]: mutation "${decision.id}" does not match the sealed Bytes mutation contract';
 		}
 		requireArguments(decision);

@@ -1,7 +1,7 @@
 package reflaxe.ocaml.lowered;
 
 #if (macro || reflaxe_runtime)
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type;
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
@@ -24,7 +24,7 @@ class OcamlAnonymousThrowCarrier {
 	public static inline final PROOF_ID = "opaque-anonymous-container-throw-v1";
 	public static inline final PREFIX = "anonymous-container:";
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Selects only a real structural type whose existing carrier is Obj.t. */
 	public static function semanticTypeId(type:Type):Null<String> {
 		return switch (TypeTools.follow(type)) {
