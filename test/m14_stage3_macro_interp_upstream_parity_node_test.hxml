@@ -1,0 +1,16 @@
+-cp test
+-cp packages/hxhx-core/src
+-cp packages/hxhx/src
+-cp packages/reflaxe.ocaml/src
+-D reflaxe
+-main M14Stage3MacroInterpUpstreamParityTest
+-lib hxnodejs
+-cp test/fixtures/m14_hxhx_macro_interp_node
+# JS reserves the private helper name in MacroTypeQuotation.hx:385.
+--macro addMetadata('@:native("makeConstructor")', 'MacroTypeQuotation', 'constructor', false)
+--macro addMetadata('@:native("resolveConstructor")', 'backend.cpp.CppManagedLocalAccess', 'constructor', false)
+--macro addMetadata('@:native("resolveConstructor")', 'backend.cpp.CppManagedRootedExpression', 'constructor', false)
+--macro addMetadata('@:native("lowerConstructor")', 'backend.js.JsSwitchPatternLowering', 'constructor', true)
+-dce full
+-js .tmp/m14_stage3_macro_interp_upstream_parity.js
+--cmd node --experimental-permission --allow-fs-read=* --allow-fs-write=.tmp/ .tmp/m14_stage3_macro_interp_upstream_parity.js

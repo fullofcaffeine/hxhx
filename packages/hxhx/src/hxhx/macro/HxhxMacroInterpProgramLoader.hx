@@ -413,7 +413,7 @@ private class ProgramRecords {
 	public function new(owner:String, services:MacroContextServices) {
 		this.owner = owner;
 		this.services = services;
-		wire = new MacroTypeWire(answer, MacroTypedExprWire.method);
+		wire = new MacroTypeWire(answer, HxhxMacroInterpPatterns.method);
 	}
 
 	public function freeze():Void
@@ -425,15 +425,18 @@ private class ProgramRecords {
 			return known;
 		if (services == null)
 			throw 'Unresolved program reference in $owner';
-		final response = MacroContextHostServices.handle(services, request);
 		final query = MacroContextWire.openRequest(request);
-		if (query.name == MacroContextWire.REF_GET) {
-			switch MacroTypeHandles.get(query.reader.int()) {
-				case MethodExpression(_, _) | Fields(_, _) | Overloads(_, _):
-				default:
-					records.set(request, response);
-			}
+		if (query.name != MacroContextWire.REF_GET)
+			return MacroContextHostServices.handle(services, request);
+		switch MacroTypeHandles.get(query.reader.int()) {
+			case MethodExpression(_, declaration):
+				return HxhxMacroInterpMethod.quotedMethod(services.types, declaration) ?? MacroContextHostServices.handle(services, request);
+			case Fields(_, _) | Overloads(_, _):
+				return MacroContextHostServices.handle(services, request);
+			default:
 		}
+		final response = MacroContextHostServices.handle(services, request);
+		records.set(request, response);
 		return response;
 	}
 }
