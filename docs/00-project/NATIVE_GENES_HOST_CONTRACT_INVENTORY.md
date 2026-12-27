@@ -50,9 +50,9 @@ before target emission, as current `Stage3HookSupport` does.
 | 1 | Install `Generator.use()` | Macro host | Validate profile, define activation, include `genes.Register`, and isolate compiler output |
 | 2 | Install pre-DCE collectors | Macro host | Reset and register `ModuleDirectivePlan`, `PublicSurface`, and `SignatureCache` when their profiles require them |
 | 3 | Type the program | Compiler host | Produce public typed facts and typed expressions |
-| 4 | Run `onAfterTyping` | Compiler host | Capture module directives, public API surfaces, and source-level TypeScript signatures |
-| 5 | Run DCE and finalize the generation set | Compiler host | Select the exact types and expressions visible to the target |
-| 6 | Run `onGenerate` | Compiler host | Stamp the final types once for request-local reachability |
+| 4 | Run `onAfterTyping` | Compiler host | Capture module directives, public API surfaces, and source-level TypeScript signatures (reverse registration order, matching upstream Haxe 4.3.7) |
+| 5 | Run pre-save filters and `onGenerate` | Compiler host | Run `onGenerate(persistent=true)`, save class state, then `onGenerate(persistent=false)` before DCE (matching upstream Haxe 4.3.7; nested registration supported) |
+| 6 | Run DCE and post-DCE filters | Compiler host | Eliminate unreachable members and finalize the exact `JSGenApi.types` generation set visible to the JS custom generator (keeping the typer live through generation) |
 | 7 | Freeze the native request | Compiler host | Encode immutable facts and negotiated services; revoke mutable compiler access |
 | 8 | Plan and emit | Native Genes core | Build Genes-owned plans and write only to a private candidate root |
 | 9 | Validate and seal | Native Genes core | Return a candidate manifest and opaque request token |

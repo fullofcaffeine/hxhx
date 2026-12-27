@@ -4,8 +4,9 @@ This is the short core of the repository rules. Read all of it before you act. T
 policies are in [`docs/00-project/AGENT_POLICIES.md`](docs/00-project/AGENT_POLICIES.md). They
 still apply: read the sections that match the files and the task you touch.
 
-When rules differ, this order decides: first the owner decisions (section 9) and the stop list
-(section 6) of
+When rules differ, this order decides: first
+[`docs/00-project/ARCHITECTURE_AMENDMENT_2026_12_26.md`](docs/00-project/ARCHITECTURE_AMENDMENT_2026_12_26.md),
+then the unamended owner decisions (section 9) and stop list (section 6) of
 [`docs/00-project/ARCHITECTURE_REVIEW_2026_11_16.md`](docs/00-project/ARCHITECTURE_REVIEW_2026_11_16.md),
 then this file, then the detailed policies.
 
@@ -21,44 +22,57 @@ bd export -o .beads/issues.jsonl  # Refresh tracked bead data before committing
 
 ## What we build, in order
 
-The owner accepted these priorities on 2026-11-16 (review decisions D1, D2 and D4).
+The owner accepted the 2026-11-16 priorities (D1, D2, D4) and ratified the 2026-12-26 native
+macro-compiler amendment (`docs/00-project/ARCHITECTURE_AMENDMENT_2026_12_26.md`, closing D3, D5,
+and D8 and adding F4).
 
-1. **`reflaxe.ocaml` 1.0 on upstream Haxe 4.3.7, for a declared scope, is the first product.**
-   `reflaxe.ocaml` is the Haxe-to-OCaml target.
+1. **`reflaxe.ocaml` 1.0 on upstream Haxe 4.3.7, for a declared scope, is the first product**
+   and the Gear-2 native compiler engine.
 2. **`hxhx` milestones, in order:**
    - **F1, frontend parity:** the `hxhx` parser and typer match upstream Haxe 4.3.7, measured by
-     the parse and typed oracles in `scripts/oracle/` (beads `haxe_ocaml-7cxgt` and
-     `haxe_ocaml-rten2`).
+     the parse, typed, and generator-input oracles in `scripts/oracle/` (beads
+     `haxe_ocaml-7cxgt`, `haxe_ocaml-rten2`, and `haxe_ocaml-8hpia`).
    - **F2, the upstream unit suite on JavaScript:** `hxhx` compiles and passes the upstream
      unit suite for the JavaScript target.
-   - **F3, self-hosting:** two native `hxhx` generations build each other, with stage0
-     (the installed upstream `haxe`) forbidden.
+   - **F3, self-hosting (Proof #1):** `hxhx` drives the standalone `reflaxe.ocaml` lowering over
+     unified `IMacroHost`/`TypedProgramGraph`, two native `hxhx` generations build each other
+     with stage0 forbidden, and the pure-Haxe `TypedExpr` macro interpreter (D8 Tier 2) clears
+     F2 + Gate 1 Lite so Stage3 OCaml and `target/` are deleted.
+   - **F4, native macro-compiler promotion & portable host (Proofs #2–#3):** standalone AOT
+     native executables for external macro-based compilers (`reflaxe.elixir` -> `genes`),
+     followed by proving the exact same pure-Haxe `hxhx` + `IMacroHost` + `TypedExpr` macro
+     interpreter on JS/Node before any Rust/WASM host port.
 3. **Full1** (a complete Haxe 4.3.7-equivalent compiler) stays the long-term contract. Do not
    claim it before its evidence exists.
 
 ## Stop list
 
-These rules from the review are in force now. Do not start:
+These rules from the 2026-12-26 amendment are in force now. Do not start:
 
 1. New semantics in the Stage3 OCaml emitter (`packages/hxhx-core/src/EmitterStage.hx` and
-   `packages/hxhx-core/src/backend/ocaml/Stage3Ocaml*.hx`), except what keeps the existing
-   macro-plugin path and the bootstrap working. The emitter is deleted after the move to one
-   OCaml lowering.
-2. New node kinds under `packages/reflaxe.ocaml/src/reflaxe/ocaml/target/`.
-3. New feature work on non-JavaScript `hxhx` backends (C++, Cppia, HashLink, Neko, PHP, Lua,
-   Python, Java, C#). Fix regressions only.
-4. The M22 native-compiler pilot, the broad plugin SDK, compiler customization, Haxe-family
-   compiler variations, and the Bend2-inspired dialect (P3 research).
-5. New evidence machinery: receipts, collectors, ledgers, policy guards, and proof or digest
-   records on individual lowering decisions.
-6. Claiming a bead when it is created, or leaving landed work "in progress".
-7. Large consolidation merges, unless the owner asks for one.
-8. Closing a bead whose title promises more than its closing note delivers. Rename it to the
-   delivered scope first.
-9. Further whole-project reviews before the parse and typed oracle numbers exist.
+   `packages/hxhx-core/src/backend/ocaml/Stage3Ocaml*.hx`), except minimal fixes that keep F2, the
+   temporary macro-plugin path, and bootstrap working. Delete Stage3 after F3 + Tier-2 parity.
+2. New node kinds under `packages/reflaxe.ocaml/src/reflaxe/ocaml/target/`. Delete `target/`
+   during `haxe_ocaml-38gsp.1`.
+3. New feature work on non-JavaScript `hxhx` builtin application backends (C++, Cppia, HashLink,
+   Neko, PHP, Lua, Python, Java, C#) until F4 closes. Fix regressions only.
+4. Broad `.cmxs` cross-host plugin SDK / manifest v2 / `eval.vm.Context.loadPlugin` ABI,
+   universal IR, compiler customization, Haxe-family compiler variations (`haxe_ocaml-h5jta`),
+   and the Bend2-inspired dialect (P3 research).
+5. Rust, WASM, or C++ compiler-host ports of `hxhx` before JS/Node Proof #3 (`haxe_ocaml-c0z0x`)
+   passes; or a second external compiler promotion pilot before the preceding proof exits
+   (`reflaxe.ocaml` -> `reflaxe.elixir` -> `genes`).
+6. New evidence machinery: receipts, collectors, ledgers, policy guards, and proof or digest
+   records on individual lowering decisions (extend differential oracles and phase-separated
+   benchmarks only).
+7. Claiming a bead when it is created, leaving landed work "in progress", or closing a bead whose
+   title promises more than its closing note delivers (rename it to the delivered scope first).
+8. Large consolidation merges unless the owner asks, or promotion/release claims backed by
+   wrapper scripts, matrix percentages alone, or emit-only runs.
+9. Further whole-project reviews before **F3** closes.
 
-Items 3 and 4 hold until F2. No more than three implementation fronts are active at once
-(`docs/00-project/NORTH_STAR_GOALS.md`).
+No more than three implementation fronts / editing lanes are active at once
+(`docs/00-project/NORTH_STAR_GOALS.md`, coordinated via `caf/workspace.cml.json`).
 
 ## Hard rules
 

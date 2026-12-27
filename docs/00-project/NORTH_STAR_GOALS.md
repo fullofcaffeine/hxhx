@@ -93,34 +93,40 @@ single owner, that checks passed without compiling the generated compiler, and
 that the Beads plan no longer showed active work. The owner accepted its main
 decisions on 2026-11-16. See `docs/00-project/ARCHITECTURE_REVIEW_2026_11_16.md`.
 
-The convergence priorities are:
+The 2026-12-26 architecture amendment (`docs/00-project/ARCHITECTURE_AMENDMENT_2026_12_26.md`)
+ratifies the closures of decisions D3, D5, and D8 and organizes post-F2 delivery around compiling
+macro-based Haxe compilers to standalone native executables via `reflaxe.ocaml` (Mode A), followed
+by proving the same pure-Haxe compiler core and macro engine on JS/Node (Gear 3) before any Rust
+compiler-host port:
 
-1. **`reflaxe.ocaml` 1.0 on upstream Haxe 4.3.7, for a declared scope.** This is
-   the first product, and it is also the compiler that builds `hxhx`. It needs
-   one typed owner for value conversions (`haxe_ocaml-9cqxj`), a compile-cost
-   budget, and checks that build and run what ships (`haxe_ocaml-s7jry`).
-2. **F1, `hxhx` frontend parity, measured.** The parse oracle (`scripts/oracle`)
-   and the typed oracle compare `hxhx` with upstream on the standard library and
-   `tests/unit`. Strict checking becomes the default, and `hxhx` type-checks its
-   own sources.
-3. **F2, the upstream unit suite on JavaScript,** with macros that `hxhx`
-   executes through the real typer (`haxe_ocaml-9sj5p.6` to `.8`).
-4. **One OCaml lowering.** Native `hxhx` feeds the standalone `reflaxe.ocaml`
-   lowering. The Stage3 OCaml emitter and the `target/` fact schema are frozen for
-   new semantics now and are deleted after the migration. The interface between
-   the hosts and that lowering is decision D3 of the review, taken from the oracle
-   numbers.
-5. **F3, two native generations with stage0 forbidden** (`haxe_ocaml-38gsp.2`).
-6. **Full1** stays the unchanged long-term contract. Further targets join it one
-   at a time after F2, each with its upstream target suite.
+1. **`reflaxe.ocaml` 1.0 on upstream Haxe 4.3.7, for a declared scope** (`haxe_ocaml-s7jry`,
+   `haxe_ocaml-0uwin`), serving as the first product and Gear-2 native compiler engine.
+2. **F1, `hxhx` frontend parity, measured.** Parse (`scripts/oracle`), typed signature, and
+   Generator-Input (`haxe_ocaml-8hpia`) oracles compare `hxhx` with upstream 4.3.7; D5 closes as
+   evolve-in-place with strict typing as the default.
+3. **F2, the upstream unit suite on JavaScript,** stage0-free with real macros (`haxe_ocaml-9sj5p.8`).
+4. **F3 / Proof #1, one OCaml lowering, self-hosting, and Tier-2 macro interpreter.** D3 closes on
+   `haxe.macro.Type` + `TypedExpr` over unified `IMacroHost`/`TypedProgramGraph`
+   (`haxe_ocaml-kofb4`), deleting `packages/reflaxe.ocaml/src/reflaxe/ocaml/target/`. Self-compiled
+   `reflaxe.ocaml` is proved via stock-Haxe `WireHost` first (`haxe_ocaml-qld4p`), then driven
+   in-memory by `hxhx` (`haxe_ocaml-38gsp.1`) across two stage0-free native generations
+   (`haxe_ocaml-38gsp.2`). D8 closes as Two-Tier Hybrid: AOT-linked native compiler packages
+   (One-Tier Rule) plus a clean-room pure-Haxe `TypedExpr` interpreter (`haxe_ocaml-bkooh`) for
+   arbitrary user macros, allowing Stage3 OCaml deletion.
+5. **F4 / Proofs #2–#3, external native macro compilers and portable JS/Node host.** Sequentially
+   promote external `reflaxe.elixir` (`haxe_ocaml-h88vg`) and `genes` (`haxe_ocaml-0xhvr`) to
+   standalone AOT native binaries, then compile the same pure-Haxe `hxhx` + `IMacroHost` +
+   `TypedExpr` interpreter to JS/Node (`haxe_ocaml-c0z0x`) before any Rust/WASM host port.
+6. **Full1** stays the unchanged long-term contract. Further non-JS builtin `hxhx` targets join
+   one at a time after F4, each with its upstream target suite.
 
-Deferred until F2: the M22 pilot, the plugin SDK, customization and Haxe-family
-variations (including the hxb dialect), and new feature work on the
-non-JavaScript `hxhx` backends. Those backends get regression fixes only. Their
-beads are deferred in the tracker.
+Kept frozen: non-JS `hxhx` builtin application backends (regressions only until F4), broad `.cmxs`
+cross-host plugin SDK / manifest v2 / `loadPlugin` ABI, compiler customization / Haxe-family
+dialects (`haxe_ocaml-h5jta`), Bend2 research, and Rust/WASM host ports of `hxhx` prior to JS/Node
+Proof #3.
 
-No more than three implementation fronts are active at once: `reflaxe.ocaml`
-soundness, frontend parity, and integration (bootstrap and the current gate).
+No more than three implementation fronts / editing lanes are active at once (`frontend-lane`,
+`reflaxe-lane`, `tooling-lane` in `caf/workspace.cml.json`).
 The frozen Stage3 emitter keeps only fixes that keep the bootstrap and the
 macro-plugin path working; such a repair cannot earn readiness. An unsafe OCaml
 boundary is not forbidden merely because it uses `Obj.magic`; it must have an
