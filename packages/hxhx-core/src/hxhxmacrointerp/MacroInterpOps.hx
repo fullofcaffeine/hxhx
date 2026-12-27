@@ -21,6 +21,13 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VBool(b): Std.string(b);
 		case VInt(i): Std.string(i);
 		case VFloat(f): MacroInterpFloat.decimal(f, vm);
+		case VMacroError(error): error.message;
+		case VPosition(_, -1, _): "#pos((unknown))";
+		case VPosition(file, min, max):
+			// The portable host has offsets but no source line table. Use the
+			// compiler's single-line display for a position without source text.
+			final span = min == max ? 'character ${min + 1}' : 'characters ${min + 1}-${max + 1}';
+			'#pos($file:1: $span)';
 		case VClass(name): 'Class<$name>';
 		case VEnumType(name): 'Enum<$name>';
 		case VInstance(cls, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));

@@ -23,6 +23,12 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
 		case Field(VObject(fields), name): fields.get(name) ?? VNull;
+		// The JS typer can inline Type.enumIndex into this field read.
+		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
+		case Field(VMacroError(e), "message"): VString(e.message);
+		// The eval typer lowers the inherited message property to a getter.
+		case Field(VMacroError(e), "get_message"): VBuiltin("get_message", _ -> VString(e.message));
+		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);
 		case Field(VArray(items), "length"): VInt(items.length);
 		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
 		case Field(VString(s), "length"): VInt(s.length);

@@ -45,6 +45,11 @@ class MacroInterpProgram {
 
 	public function construct(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
 		return switch name {
+			case "haxe.macro.Error": switch args {
+					case [VString(message), pos] | [VString(message), pos, VNull]:
+						VMacroError(new MacroInterpMacroError(message, MacroInterpExprCodec.unpackPosition(pos), false));
+					default: throw new Unsupported("Expected a macro error message and position");
+				}
 			case "StringBuf": VStringBuf(new StringBuf());
 			case "haxe.ds.StringMap": VStringMap(new StringMap());
 			case "haxe.ds.IntMap": VIntMap(new haxe.ds.IntMap());
