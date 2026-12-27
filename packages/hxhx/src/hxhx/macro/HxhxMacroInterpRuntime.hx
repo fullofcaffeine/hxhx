@@ -52,9 +52,9 @@ class HxhxMacroInterpRuntime {
 		if (missing.length == 0)
 			return;
 		final current = sources();
-		if (frontend == null || !frontend.matches(current))
-			frontend = new MacroFrontend(current);
-		frontend.refreshDefines(current.defines);
+		final defines = MacroFrontend.macroDefines(current.defines);
+		if (frontend == null || !frontend.matches(current, defines))
+			frontend = new MacroFrontend(current, defines);
 		final roots = new Array<String>();
 		for (key in missing) {
 			final owner = InitMacroCallParser.ownerTypePath(key);
@@ -74,13 +74,20 @@ class HxhxMacroInterpRuntime {
 	/** Compiler methods can also be written without their class prefix in
 		CLI expressions. The existing parser validates every constant argument. */
 	public function run(expr:String):String {
-		final text = StringTools.trim(expr);
+		final text = StringTools.trim(expr ?? "");
 		final name = StringTools.trim(text.substring(0, text.indexOf("(")));
-		final normalized = switch name {
-			case "addMetadata" | "addGlobalMetadata" | "define" | "addClassPath": "Compiler." + text;
-			default: text;
+		final call = switch name {
+			case "addMetadata" | "addGlobalMetadata" | "define" | "addClassPath": InitMacroCallParser.parse("Compiler." + text);
+			case "include":
+				// Keep include("Module") on the builtin path. Let the parser
+				// distinguish multiple arguments from commas inside a string.
+				switch InitMacroCallParser.parse("Compiler." + text) {
+					case parsed = ProjectCall(_, args) if (args.length > 1): parsed;
+					default: InitMacroCallParser.parse(text);
+				}
+			default: InitMacroCallParser.parse(text);
 		};
-		return switch InitMacroCallParser.parse(normalized) {
+		return switch call {
 			case Builtin(raw): builtins.run(raw);
 			case Unsupported(reason): throw reason;
 			case ProjectCall(key, args):
@@ -127,24 +134,27 @@ class HxhxMacroInterpRuntime {
 	}
 }
 
-/** Keep the macro type graph while its search paths are stable. The loader
-	reads this map on each new parse. Changing paths starts a fresh lookup
-	context without replacing the runner or any initialized classes. */
+/** A header can be visited before its class is materialized. Start a fresh
+	index and loader when either search paths or conditional compilation
+	change. The runner retains the classes it already initialized. */
 private class MacroFrontend {
 	public final index = new TyperIndex();
 	public final loader:ModuleLoader;
 
-	final defines = new haxe.ds.StringMap<String>();
+	final defines:haxe.ds.StringMap<String>;
 	final paths:InterpSources;
 	final context:MacroCompilationContext;
 
-	public function new(paths:InterpSources) {
+	public function new(paths:InterpSources, defines:haxe.ds.StringMap<String>) {
 		this.paths = paths;
-		context = MacroCompilationContext.forMacroClassPaths(paths.macroClassPaths, paths.classPaths);
-		loader = new ModuleLoader(paths.classPaths, defines, index, null, false, null, null, context);
+		this.defines = defines;
+		// Target overlays implement the output platform's runtime, not the interpreter's.
+		final lookup = paths.standardRoot.length == 0 ? paths.classPaths : paths.macroClassPaths.concat([paths.standardRoot]);
+		context = MacroCompilationContext.forMacroClassPaths(paths.macroClassPaths, lookup);
+		loader = new ModuleLoader(lookup, defines, index, null, false, null, null, context);
 	}
 
-	public function matches(current:InterpSources):Bool {
+	public function matches(current:InterpSources, next:haxe.ds.StringMap<String>):Bool {
 		function same(a:Array<String>, b:Array<String>):Bool {
 			if (a.length != b.length)
 				return false;
@@ -153,17 +163,28 @@ private class MacroFrontend {
 					return false;
 			return true;
 		}
+		for (name => value in next)
+			if (defines.get(name) != value)
+				return false;
+		for (name in defines.keys())
+			if (!next.exists(name))
+				return false;
 		return paths.standardRoot == current.standardRoot
 			&& same(paths.classPaths, current.classPaths)
 			&& same(paths.macroClassPaths, current.macroClassPaths);
 	}
 
-	public function refreshDefines(raw:Array<String>):Void {
-		defines.clear();
-		for (name => value in HxDefineMap.fromRawDefines(raw))
-			defines.set(name, value);
-		for (name => value in MacroState.contextDefines())
-			defines.set(name, value);
+	/** Context.defined queries the target through the host. Source filtering
+		uses only user defines and the interpreter's own platform. */
+	public static function macroDefines(raw:Array<String>):haxe.ds.StringMap<String> {
+		final entries = [for (pair in MacroState.listDefinesPairsSorted()) pair[0] + "=" + pair[1]];
+		final filtered = ProjectMacroPluginCache.pluginDefines(raw.concat(entries));
+		final defines = HxDefineMap.fromRawDefines(filtered);
+		for (name in ["ocaml", "ocaml_output", "ocaml_profile", "ocaml-output", "ocaml-profile"])
+			defines.remove(name);
+		for (name in ["macro", "eval", "sys"])
+			defines.set(name, "1");
+		return defines;
 	}
 
 	public function includes(module:ResolvedModule):Bool {

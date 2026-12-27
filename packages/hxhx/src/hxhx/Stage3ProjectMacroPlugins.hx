@@ -552,7 +552,13 @@ private class ProjectMacroCallDispatch {
 		// Eager, generated and lazily discovered calls share this dispatch.
 		// Interpreted calls execute once, without recording or replaying a pass.
 		if (target.interp != null) {
-			target.interp.ensure([key], "expr");
+			try {
+				target.interp.ensure([key], "expr");
+			} catch (error:String) {
+				return Unavailable(error);
+			} catch (error:haxe.Exception) {
+				return Unavailable(error.message);
+			}
 			return target.expandSelected(request);
 		}
 		if (recording) {

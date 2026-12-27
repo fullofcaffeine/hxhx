@@ -156,8 +156,9 @@ class HxhxMacroInterpRunner {
 		});
 	}
 
-	/** Use the type-use frame (including constructor arguments), not the
-		declaration's build fields. Stored syntax must be opened before exit. */
+	/** The type-use frame supplies constructor arguments and live fields
+		through buildTargetClass. Enter directly so session.runBuildMacro's
+		field snapshot cannot shadow that frame. Expand stored syntax before exit. */
 	public function runGenericBuildDeclaration(key:String, arguments:Array<HxExpr>, site:BuildMacroCallContext):Null<ComplexType> {
 		return atCall('${site.filePath}: genericBuild macro $key: ', () -> {
 			final decl = program.find(key) ?? throw 'Missing genericBuild macro $key';
@@ -168,7 +169,7 @@ class HxhxMacroInterpRunner {
 				file: site.filePath,
 				anchor: site.anchor,
 				typer: site.typer,
-				arguments: site.typer.callArguments
+				arguments: site.typer?.callArguments
 			}, () -> {
 				final pos = host.adapter.currentPos();
 				final args = values(bound, site.filePath, Stage3OcamlMacroPluginEntry.genericBuildParameters(key, source),

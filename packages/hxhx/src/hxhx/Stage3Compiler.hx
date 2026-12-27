@@ -702,6 +702,9 @@ class Stage3Compiler {
 		} catch (e:String) {
 			closeMacroSession();
 			return error("expression macro expansion failed: " + e);
+		} catch (e:haxe.Exception) {
+			closeMacroSession();
+			return error("expression macro expansion failed: " + formatDynamicException(e));
 		}
 		#end
 		resolvedForTyping = macroPass.modules;

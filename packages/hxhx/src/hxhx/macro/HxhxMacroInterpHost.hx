@@ -168,7 +168,7 @@ class HxhxMacroInterpHost {
 			onTypeNotFound: cb -> {
 				if (frame == null)
 					throw "Unsupported Context.onTypeNotFound outside a macro call";
-				final id = MacroState.listOnTypeNotFoundHookIds().length;
+				final id = nextHookId--;
 				missing.set(id, cb);
 				MacroState.registerHook("onTypeNotFound", id);
 			},
@@ -328,10 +328,12 @@ class HxhxMacroInterpHost {
 			final td = cb(path);
 			if (td != null)
 				unit(Wire.requestDefineType(expansion().typeDefinition(td), null));
-			final handled = td != null || MacroState.pendingDefinedModuleCount() > start;
-			if (project != null && project.loader != null)
-				project.loader.registerDefinedModules(MacroState.drainDefinedModulesSince(start));
-			return handled;
+			final defined = MacroState.drainDefinedModulesSince(start);
+			if (project == null)
+				return td != null || defined.length > 0;
+			project.loader?.registerDefinedModules(defined);
+			final index = project.context.getIndex();
+			return td != null || index.getTypeDeclaration(path) != null || index.getRegisteredModule(path) != null;
 		});
 	}
 
@@ -368,9 +370,30 @@ class HxhxMacroInterpHost {
 		stored.resize(0);
 	}
 
+	/** Preserve the registering module's scope across an expression pass
+		rebuild. Resolve its imports and current class in the live index. */
+	function hookTyper(origin:Null<MacroCallTyper>):Null<MacroCallTyper> {
+		if (project == null)
+			return origin;
+		if (origin == null)
+			return project;
+		final context = origin.context;
+		final index = project.context.getIndex();
+		final loader = project.loader;
+		final directives = context.getDirectives();
+		final module = context.getModulePath();
+		final pack = context.getPackagePath();
+		final resolved = TyperStage.resolveModuleDirectives(directives, pack, module, index, loader);
+		return {
+			context: new TyperContext(index, context.getFilePath(), module, pack, directives, context.getClassFullName(), loader, resolved),
+			loader: loader,
+			metadataOverlay: origin.metadataOverlay
+		};
+	}
+
 	public function runHook(kind:String, id:Int, ?batch:HookBatch):Void {
 		final hook = hooks.get(kind + ":" + id) ?? throw 'Unknown macro hook $kind #$id';
-		final site:InterpCallSite = project == null ? hook.site : {file: hook.site.file, typer: project};
+		final site:InterpCallSite = {file: hook.site.file, typer: hookTyper(hook.site.typer)};
 		final types = batch ?? projectBatch;
 		invoke(site, () -> {
 			hook.invoke(types == null || kind == "afterGenerate" ? [] : types.resolve(frame.wire));

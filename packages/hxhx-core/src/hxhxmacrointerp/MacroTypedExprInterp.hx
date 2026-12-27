@@ -84,7 +84,7 @@ class MacroTypedExprInterp {
 			spend(1);
 			final cls = program.find(classPath) ?? throw new Unsupported('Unregistered macro class $classPath');
 			cls.initialize(this);
-			return call(program.lookup(classPath, methodName), args);
+			return call(cls.macroEntries.get(methodName) ?? program.lookup(classPath, methodName), args);
 		});
 	}
 

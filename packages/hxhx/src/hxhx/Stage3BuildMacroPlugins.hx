@@ -100,6 +100,8 @@ class Stage3BuildMacroPlugins {
 					outcome: null,
 					receiptPath: null
 				};
+			} catch (error:String) {
+				return failed(error);
 			} catch (error:haxe.Exception) {
 				return failed(error.message);
 			}

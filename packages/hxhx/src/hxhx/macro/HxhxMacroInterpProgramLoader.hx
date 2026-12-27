@@ -232,6 +232,15 @@ class HxhxMacroInterpProgramLoader {
 		}
 		cls.fields = fields(instanceFields, instanceInitializers);
 		cls.statics = fields(staticFields, staticInitializers);
+		// The field wire exposes ordinary methods. Restore the macro modifier
+		// on our materialized copies so only the compiler can enter them.
+		final macros = [
+			for (d in info.getDeclarations())
+				if (d.getIsStatic() && TyMacroCallSignature.isMacro(d)) d.getSignature().getName()
+		];
+		for (field in cls.statics.get())
+			if (macros.contains(field.name))
+				field.kind = FMethod(MethMacro);
 	}
 
 	/** TyNominalInfo indexes variables by name alone. When the opposite

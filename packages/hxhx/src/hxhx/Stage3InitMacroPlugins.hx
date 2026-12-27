@@ -84,6 +84,9 @@ class Stage3InitMacroPlugins {
 			} catch (e:TyperError) {
 				session.close();
 				return {session: null, error: formatMacroTyperError(e)};
+			} catch (e:String) {
+				session.close();
+				return {session: null, error: "afterInitMacros hook failed: " + e};
 			} catch (e:haxe.Exception) {
 				session.close();
 				return {session: null, error: "afterInitMacros hook failed: " + e.message};

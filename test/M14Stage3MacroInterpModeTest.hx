@@ -14,6 +14,8 @@ class M14Stage3MacroInterpModeTest {
 
 	static function writeFixtures():Void {
 		FileSystem.createDirectory(src + "/lazy");
+		FileSystem.createDirectory(src + "/extras");
+		File.saveContent(src + "/extras/Manual.hx", "package extras; class Manual {}");
 		FileSystem.createDirectory(extra);
 		FileSystem.createDirectory(root + "/haxe_libraries");
 		File.saveContent(root + "/haxe_libraries/probe.hxml", "--macro Setup.library()\n");
@@ -43,6 +45,11 @@ class M14Stage3MacroInterpModeTest {
 						if (name != "Missing") return null;
 						var pos = Context.currentPos();
 						Context.defineType({pack:[], name:"Companion", pos:pos, kind:TypeDefKind.TDClass(), fields:[]});
+						return null;
+					});
+					Context.onTypeNotFound(function(name) {
+						if (name != "Missing") return null;
+						var pos = Context.currentPos();
 						return {pack:[], name:"Missing", pos:pos, kind:TypeDefKind.TDClass(), fields:[]};
 					});
 					Context.onAfterTyping(function(types) {
@@ -62,7 +69,7 @@ class M14Stage3MacroInterpModeTest {
 						var names:Array<String> = [];
 						for (t in types) names.push(haxe.macro.TypeTools.toString(t));
 						if (!Context.defined("typed")) throw "hook order";
-						for (expected in ["Main", "Included", "Missing", "Companion", "Chosen", "Generated", "lazy.Lazy"])
+						for (expected in ["Main", "Included", "extras.Manual", "Missing", "Companion", "Chosen", "Generated", "lazy.Lazy"])
 							if (names.indexOf(expected) < 0) throw "missing " + expected;
 						Compiler.define("generated");
 					});
@@ -120,7 +127,15 @@ class M14Stage3MacroInterpModeTest {
 		File.saveContent(src + "/First.hx", 'import haxe.macro.Context;
 			import haxe.macro.Expr;
 			class First {
+				static function checkScope() {
+					if (Context.getLocalModule() != "Main") throw "lost hook module";
+					var imports = Context.getLocalImports();
+					if (imports.length != 1 || imports[0].path[0].name != "lazy") throw "lost hook imports";
+					if (Context.getLocalClass().get().name != "Main") throw "lost hook class";
+				}
 				public static macro function run():Expr {
+					Context.onAfterTyping(function(types) { checkScope(); });
+					Context.onGenerate(function(types) { checkScope(); });
 					var p = Context.currentPos();
 					Context.defineModule("Generated", [{pack:[], name:"Generated", pos:p, kind:TypeDefKind.TDClass(),
 						fields:[{name:"answer", pos:p, access:[Access.APublic,Access.AStatic],
@@ -187,6 +202,8 @@ class M14Stage3MacroInterpModeTest {
 			"--macro",
 			'include("Included")',
 			"--macro",
+			'include("extras", false)',
+			"--macro",
 			'nullSafety("probe")',
 			"--macro",
 			'addGlobalMetadata("Included", "@:keep")',
@@ -213,9 +230,9 @@ class M14Stage3MacroInterpModeTest {
 			"macro_interp_build=loaded",
 			"macro_interp_expr=loaded",
 			"expr_macros_expanded=2",
-			"hook_onTypeNotFound[0]=Missing",
-			"hook_afterTyping[1]=ok",
-			"hook_onGenerate[1]=ok",
+			"hook_onTypeNotFound[1]=Missing",
+			"hook_afterTyping[2]=ok",
+			"hook_onGenerate[2]=ok",
 			"hook_afterGenerate[0]=ok",
 			"stage3=no_emit_ok"
 		])
@@ -223,6 +240,102 @@ class M14Stage3MacroInterpModeTest {
 				throw 'Missing $marker\n$log';
 		if (log.lastIndexOf("macro_interp_expr=loaded") < log.indexOf("expr_macros_expanded=2"))
 			throw 'Late.run was not discovered during typing\n$log';
+	}
+
+	static function request(main:String, options:Array<String>):{code:Int, log:String} {
+		final ctx = new CompilationRequestContext(0, true, false);
+		final args = [
+			"--hxhx-macro-runtime=interp",
+			"--cwd",
+			root,
+			"--hxhx-no-run",
+			"-cp",
+			"src",
+			"-main",
+			main
+		];
+		final code = Stage3Compiler.runRequest(args.concat(options), ctx);
+		final log = [for (event in ctx.output.events()) event.text].join("");
+		if (!ctx.close(code == 0))
+			throw 'Request cleanup failed for $main\n$log';
+		return {code: code, log: log};
+	}
+
+	/** The macro uses the common standard library even when the target has a JS overlay. */
+	static function jsTarget():Void {
+		File.saveContent(src + "/JsMain.hx", 'class JsMain { static function main() trace(Probe.read()); }');
+		File.saveContent(src + "/Probe.hx", '#if macro
+			import haxe.macro.Context;
+			#end
+			class Probe {
+				public static macro function read():haxe.macro.Expr {
+					var mode = #if js "bad" #else "macro-only" #end;
+					#if (!macro || !eval || !sys || utf16 || ocaml || ocaml_output || ocaml_profile)
+					throw "wrong macro platform";
+					#end
+					if (mode != "macro-only" || !Context.defined("js")) throw "target isolation";
+					var regex = new EReg("^macro", "");
+					if (!regex.match(mode) || StringTools.fastCodeAt(mode, 0) != 109) throw "macro stdlib";
+					return Context.parse("314159", Context.currentPos());
+				}
+			}');
+		final result = request("JsMain", ["--hxhx-backend", "js-native", "-js", "probe.js"]);
+		if (result.code != 0
+			|| !result.log.contains("expr_macros_expanded=1")
+			|| !result.log.contains("stage3=ok")
+			|| !File.getContent(root + "/probe.js").contains("314159"))
+			throw 'Expected the macro result in the emitted JavaScript\n${result.log}';
+	}
+
+	/** A signature loads Later's header before its body is needed. Changing only
+		the defines must cause that header to be parsed again. */
+	static function defineOnly():Void {
+		File.saveContent(src + "/Seed.hx", 'import haxe.macro.Compiler;
+			class Seed {
+				static function preload(value:Later):Void {}
+				public static function start():Void { Compiler.define("FOO"); }
+			}');
+		File.saveContent(src + "/Later.hx", 'class Later {
+			public static function read():String return #if FOO "fresh" #else "stale" #end;
+		}');
+		File.saveContent(src + "/Empty.hx", "class Empty { static function main() {} }");
+		final result = request("Empty", ["--hxhx-no-emit", "--macro", "Seed.start()", "--macro", "Later.read()"]);
+		if (result.code != 0 || !result.log.contains("macro_run[1]=fresh"))
+			throw 'Expected a fresh header after Compiler.define\n${result.log}';
+	}
+
+	/** Loading can fail before dispatch. The target must still see a valid
+		declaration so it selects the call and reports the failed expansion. */
+	static function malformedOwner():Void {
+		File.saveContent(src + "/BrokenMain.hx", 'class BrokenMain { static function main() { var n:Int = Broken.run(); } }');
+		File.saveContent(src + "/Broken.hx", 'class Broken {
+				public static macro function run():haxe.macro.Expr {
+					#if macro
+					return (;
+					#else
+					return null;
+					#end
+				}
+			}');
+		final result = request("BrokenMain", ["--hxhx-no-emit"]);
+		if (result.code != 2
+			|| !result.log.contains("expr_macros_unexecuted=1")
+			|| !result.log.contains("expression macro Broken.run was not executed: parse_failed"))
+			throw 'Expected a load diagnostic for Broken.run\n${result.log}';
+	}
+
+	static function macroInMacro():Void {
+		File.saveContent(src + "/NestedMain.hx", 'class NestedMain { static function main() { var n:Int = Outer.run(); } }');
+		File.saveContent(src + "/Outer.hx", 'class Outer {
+			public static macro function run():haxe.macro.Expr return Inner.run();
+		}');
+		File.saveContent(src + "/Inner.hx", 'import haxe.macro.Context;
+			class Inner {
+				public static macro function run():haxe.macro.Expr return Context.parse("1", Context.currentPos());
+			}');
+		final result = request("NestedMain", ["--hxhx-no-emit"]);
+		if (result.code != 2 || !result.log.contains("macro-in-macro: macro code cannot call Inner.run"))
+			throw 'Expected a nested macro diagnostic\n${result.log}';
 	}
 
 	/** Even a transitive library lookup must stay inside the request. */
@@ -251,6 +364,10 @@ class M14Stage3MacroInterpModeTest {
 		Sys.putEnv("PATH", "");
 		Sys.putEnv("HXHX_RUN_HAXELIB_MACROS", "1");
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", "external-host");
+		jsTarget();
+		defineOnly();
+		malformedOwner();
+		macroInMacro();
 		compile(false);
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", "interp");
 		compile(true);
