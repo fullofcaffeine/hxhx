@@ -106,7 +106,7 @@ try {
 	], directory)
 	console.log('HOST_PLANNER_OCAML_TYPING:PASS')
 
-	// Build and execute HostMapReaders natively via dune to typecheck and run all 9 NativeHxMap readers + MacroContextMakeExpr.
+	// Build and execute HostMapReaders natively via dune to typecheck and run all 9 NativeHxMapDyn readers + MacroContextMakeExpr.
 	const mapDir = path.join(directory, 'host_map_readers')
 	run('haxe', ['test/reflaxe_host/map_readers.hxml', '-D', 'ocaml_output=' + mapDir], mapDir)
 	const mapExe = path.join(mapDir, '_build', 'default', 'host_map_readers.exe')

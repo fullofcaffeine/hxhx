@@ -2,7 +2,7 @@ package hxhxmacrohost;
 
 import haxe.macro.Expr;
 #if (ocaml && reflaxe_host && !ocaml_plugin_register_macro)
-import haxe.ds.NativeHxMap as NativeHxMapProbe;
+import ocaml.NativeHxMapDyn as NativeHxMapProbe;
 #end
 
 /**

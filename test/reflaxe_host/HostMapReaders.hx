@@ -1,4 +1,4 @@
-import haxe.ds.NativeHxMap as Maps;
+import ocaml.NativeHxMapDyn as Maps;
 import hxhxmacrohost.MacroContextMakeExpr;
 
 /** Exercise the checked, erased map inputs used by Context.makeExpr on OCaml. */

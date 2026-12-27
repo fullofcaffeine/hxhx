@@ -50,22 +50,4 @@ extern class NativeHxMap {
 	static function pairs_string<V>(map:StringMap<V>):Array<{key:String, value:V}>;
 	static function pairs_int<V>(map:IntMap<V>):Array<{key:Int, value:V}>;
 	static function pairs_object<K:{}, V>(map:ObjectMap<K, V>):Array<{key:K, value:V}>;
-
-	/**
-		Reflection has no static key or value type. These OCaml readers check
-		the family marker on the erased input before accessing storage. A
-		mismatch yields no keys and a null value, never a typed map cast.
-	**/
-	static function is_string_map(value:Dynamic):Bool;
-
-	static function is_int_map(value:Dynamic):Bool;
-	static function is_object_map(value:Dynamic):Bool;
-
-	static function keys_string_dyn(value:Dynamic):Array<String>;
-	static function keys_int_dyn(value:Dynamic):Array<Int>;
-	static function keys_object_dyn(value:Dynamic):Array<Dynamic>;
-
-	static function get_string_dyn(value:Dynamic, key:String):Dynamic;
-	static function get_int_dyn(value:Dynamic, key:Int):Dynamic;
-	static function get_object_dyn(value:Dynamic, key:Dynamic):Dynamic;
 }
