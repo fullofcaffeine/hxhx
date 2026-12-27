@@ -16,7 +16,7 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
-				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools":
+				case "haxe.macro.Context" | "haxe.macro.Compiler" | "haxe.macro.PositionTools" | "haxe.macro.ExprTools" | "haxe.macro.TypeTools":
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
 				case "Lambda": VNative(key, (vm, a) -> MacroInterpCollections.lambda(vm, field, a));
 				case "Math": VBuiltin(key, a -> math(field, a));

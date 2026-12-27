@@ -22,12 +22,30 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VStringBuf(buf), "length"): VInt(buf.length);
 		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
-		case Field(VObject(fields), name): fields.get(name) ?? VNull;
+		case Field(VObject(fields), name): switch fields.get(name) {
+				case null: VNull;
+				case VUnsupportedField(reason): throw new Unsupported(reason);
+				case value: value;
+			}
+		case Field(VRef(ref), "get"):
+			VNative("Ref.get", (runtime, args) -> {
+				if (args.length != 0)
+					throw new Unsupported("Ref.get takes no arguments");
+				runtime.spend(1);
+				final value = ref.get();
+				switch value {
+					case VArray(items): runtime.spend(items.length);
+					default:
+				}
+				return value;
+			});
+		case Field(VRef(ref), "toString"): VBuiltin("Ref.toString", _ -> VString(ref.toString()));
+		case Field(VMeta(access), name): VNative(name, (runtime, args) -> MacroInterpTypeApi.metadata(runtime, access, name, args));
 		// The JS typer can inline Type.enumIndex into this field read.
 		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
 		case Field(VMacroError(e), "message"): VString(e.message);
 		// The eval typer lowers the inherited message property to a getter.
-		case Field(VMacroError(e), "get_message"): VBuiltin("get_message", _ -> VString(e.message));
+		case Field(VMacroError(e), name = "get_message" | "toString"): VBuiltin(name, _ -> VString(e.message));
 		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);
 		case Field(VArray(items), "length"): VInt(items.length);
 		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));

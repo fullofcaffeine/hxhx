@@ -1,7 +1,7 @@
 package hxhxmacrointerp;
 
-/** A positioned host failure. The VM only exposes a recoverable parser
-	failure to macro code. Both reporting calls abort regardless of severity. */
+/** Recoverable syntax and type query failures become catchable macro values.
+	Both diagnostic reporting calls abort the current macro invocation. */
 class MacroInterpMacroError extends haxe.Exception {
 	public final pos:MacroInterpPosInfos;
 	public final fatal:Bool;
