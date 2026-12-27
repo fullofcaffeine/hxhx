@@ -45,6 +45,7 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 /** Standalone host for one compilation. Haxe 4.3.7 drains persistent, ordinary
 	and after-generation callbacks in order. New registrations join a current
 	or future phase, but never reopen a completed phase. */
+@:allow(hxhxmacrointerp.MacroInterpHostAdapter)
 class MacroInterpMemoryHost implements MacroInterpHostApi {
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
@@ -123,6 +124,10 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	/** Lookups accept mixed separators. Enumeration exposes only the two
 		uniform spellings, derived from the same current value. */
 	public function getDefines():StringMap<String> {
+		return aliases(flags);
+	}
+
+	static function aliases(flags:StringMap<String>):StringMap<String> {
 		final result = flags.copy();
 		for (key => value in flags)
 			if (key.indexOf("_") >= 0)
@@ -165,6 +170,9 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		final result = try invoke() catch (signal:MacroInterpControl) {
 			build = saved;
 			throw signal;
+		} catch (message:String) {
+			build = saved;
+			throw message;
 		} catch (error:haxe.Exception) {
 			build = saved;
 			throw error;
@@ -236,6 +244,9 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 
 	public function resolveType(ct:Value, pos:MacroInterpPosInfos):Value
 		return snapshotValue(require(context.resolveType, "resolveType")(ct, pos));
+
+	public function complexTypeToType(ct:Value):Value
+		return resolveType(ct, currentPos());
 
 	/** Handles use ordinary macro syntax and an index local to this request.
 		Typing a handle never re-evaluates or retypes the original expression. */
@@ -432,8 +443,14 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 			dispatch(phase, cb -> cb(snapshot(types)));
 	}
 
+	function markFailed():Void
+		generationFailed = true;
+
+	function canGenerate():Bool
+		return !generationFailed && !Lambda.exists(diagnostics, d -> d.kind == Error);
+
 	public function fireAfterGenerate():Void {
-		if (!generationFailed && !Lambda.exists(diagnostics, d -> d.kind == Error))
+		if (canGenerate())
 			dispatch(after, cb -> cb());
 	}
 
@@ -449,7 +466,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 			} catch (e:MacroInterpMacroError) {
 				if (e.fatal)
 					throw e;
-				generationFailed = true;
+				markFailed();
 			}
 		}
 		phase.resize(0);

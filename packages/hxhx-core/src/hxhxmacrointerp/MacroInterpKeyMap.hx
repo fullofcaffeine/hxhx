@@ -52,6 +52,7 @@ class MacroInterpKeyMap {
 	public final kind:KeyKind;
 
 	@:allow(hxhxmacrointerp.MacroInterpSignature)
+	@:allow(hxhxmacrointerp.MacroInterpSerializer)
 	final entries:Array<{key:Value, value:Value}> = [];
 
 	public function new(kind:KeyKind)
@@ -103,6 +104,7 @@ class MacroInterpKeyMap {
 				entries.resize(0);
 				VNull;
 			case "keys": cursor(entries.copy().iterator(), e -> e.key);
+			case "keyValueIterator": cursor(entries.copy().iterator(), e -> VObject(["key" => e.key, "value" => e.value]));
 			case "iterator": cursor(entries.copy().iterator(), e -> e.value);
 			case "toString": VString("[" + [for (e in entries) render(e.key, vm) + " => " + render(e.value, vm)].join(", ") + "]");
 			default: throw new Unsupported('Unsupported map method $name');

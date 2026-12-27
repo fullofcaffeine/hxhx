@@ -29,6 +29,7 @@ interface MacroInterpHostApi {
 	function getModule(name:String):Array<MacroInterpValue>;
 
 	function resolveType(ct:MacroInterpValue, pos:MacroInterpPosInfos):MacroInterpValue;
+	function complexTypeToType(ct:MacroInterpValue):MacroInterpValue;
 	function typeExpr(expr:MacroInterpValue):MacroInterpValue;
 	function storeExpr(expr:MacroInterpValue):MacroInterpValue;
 	function storeTypedExpr(typed:MacroInterpValue):MacroInterpValue;

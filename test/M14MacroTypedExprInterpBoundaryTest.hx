@@ -86,11 +86,12 @@ class M14MacroTypedExprInterpBoundaryTest {
 			"haxe.ds.StringMap",
 			"haxe.ds.IntMap",
 			"haxe.ds.ObjectMap",
-			"haxe.ds.EnumValueMap",
+			"haxe.ds.BalancedTree",
 			"haxe.macro.Printer",
 			"haxe.Exception"
 		])
 			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])) == VNull, "VM root " + path);
+		check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls("haxe.ds.EnumValueMap")])).match(VClass("haxe.ds.BalancedTree")), "enum map parent");
 		for (path in ["haxe.ValueException", "haxe.macro.Error"])
 			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])).match(VClass("haxe.Exception")), "exception parent " + path);
 		for (value in [nil, text, Tree.num(3), string, Tree.array([]), Tree.node(TObjectDecl([]))])

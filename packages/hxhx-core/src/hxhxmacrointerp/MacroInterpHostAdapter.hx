@@ -1,0 +1,399 @@
+package hxhxmacrointerp;
+
+import haxe.ds.StringMap;
+import haxe.io.Bytes;
+import haxe.macro.Expr;
+import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpExprCodec;
+import hxhxmacrointerp.MacroInterpTypeCodec;
+import hxhxmacrointerp.MacroInterpTypeReader.decodeType;
+import hxhxmacrointerp.MacroInterpTypedExprCodec;
+import hxhxmacrointerp.MacroInterpSnapshot;
+import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
+#if macro
+import haxe.macro.Context;
+import haxe.macro.Compiler;
+#end
+
+/** One adapter per request. Compiler objects cross through projections,
+	including in delayed callbacks. The local host owns only build scopes
+	and phases for which the embedding compiler supplies no scheduler. */
+class MacroInterpHostAdapter implements MacroInterpHostApi {
+	final api:MacroInterpCompilerCallbacks;
+	final local = new MacroInterpMemoryHost();
+	var building = false;
+	final locals:Null<CompilerLocals>;
+	final writer:TypeWriter;
+
+	public function new(callbacks:MacroInterpCompilerCallbacks, ?locals:CompilerLocals) {
+		this.api = callbacks;
+		this.locals = locals;
+		writer = locals?.writer ?? new TypeWriter();
+	}
+
+	static function need<T>(fn:Null<T>, name:String):T
+		return fn ?? throw new Unsupported("Missing compiler callback " + name);
+
+	static function position(p:MacroInterpPosInfos):Position
+		return decodePosition(packPosition(p));
+
+	static function offsets(p:Position):MacroInterpPosInfos
+		return unpackPosition(encodePosition(p));
+
+	/** Query failures are catchable in the interpreted program. Diagnostics
+		bypass this conversion and abort the current interpreted entry. */
+	static function query<T>(run:() -> T):T {
+		try
+			return run()
+		catch (e:haxe.macro.Error)
+			throw new MacroInterpMacroError(e.message, offsets(e.pos), false)
+		catch (message:String)
+			throw ThrowSignal(VString(message));
+	}
+
+	public function defined(name:String):Bool
+		return query(() -> need(api.defined, "defined")(MacroInterpMemoryHost.canonical(name)));
+
+	public function definedValue(name:String):Null<String>
+		return query(() -> need(api.definedValue, "definedValue")(MacroInterpMemoryHost.canonical(name)));
+
+	public function getDefines():StringMap<String>
+		return MacroInterpMemoryHost.aliases([
+			for (k => v in query(need(api.getDefines, "getDefines")))
+				MacroInterpMemoryHost.canonical(k) => v ?? "1"
+		]);
+
+	public function define(flag:String, ?value:String):Void
+		query(() -> {
+			need(api.define, "define")(MacroInterpMemoryHost.canonical(flag), value ?? "1");
+			return true;
+		});
+
+	public function currentPos():MacroInterpPosInfos
+		return offsets(need(api.currentPos, "currentPos")());
+
+	public function warning(msg:String, pos:MacroInterpPosInfos):Void
+		need(api.warning, "warning")(msg, position(pos));
+
+	public function info(msg:String, pos:MacroInterpPosInfos):Void
+		need(api.info, "info")(msg, position(pos));
+
+	public function error(msg:String, pos:MacroInterpPosInfos):Void {
+		local.markFailed();
+		need(api.error, "error")(msg, position(pos));
+		throw new MacroInterpMacroError(msg, pos, false);
+	}
+
+	public function fatalError(msg:String, pos:MacroInterpPosInfos):Void {
+		local.markFailed();
+		need(api.fatalError, "fatalError")(msg, position(pos));
+		throw new MacroInterpMacroError(msg, pos, true);
+	}
+
+	public function getClassPath():Array<String>
+		return need(api.getClassPath, "getClassPath")().copy();
+
+	public function resolvePath(file:String):String
+		return query(() -> need(api.resolvePath, "resolvePath")(file));
+
+	public function addClassPath(path:String):Void
+		need(api.addClassPath, "addClassPath")(path);
+
+	public function getOutput():String
+		return need(api.getOutput, "getOutput")();
+
+	public function setOutput(file:String):Void
+		need(api.setOutput, "setOutput")(file);
+
+	public function getType(name:String):Value {
+		final t = query(() -> need(api.getType, "getType")(name));
+		if (t == null)
+			throw ThrowSignal(VString("Type not found '" + name + "'"));
+		return writer.encodeType(t);
+	}
+
+	public function getModule(name:String):Array<Value> {
+		final ts = try {
+			need(api.getModule, "getModule")(name);
+		} catch (e:haxe.macro.Error) {
+			throw new MacroInterpMacroError(e.message, offsets(e.pos), false);
+		} catch (message:String) {
+			throw new MacroInterpMacroError(message, currentPos(), false);
+		}
+		if (ts == null)
+			throw new MacroInterpMacroError("Type not found : " + name, currentPos(), false);
+		return ts.map(writer.encodeType);
+	}
+
+	public function resolveType(ct:Value, pos:MacroInterpPosInfos):Value
+		return writer.encodeType(query(() -> need(api.resolveType, "resolveType")(new MacroInterpExprReader().complexType(ct), position(pos))));
+
+	public function complexTypeToType(ct:Value):Value {
+		if (api.complexTypeToType == null)
+			return resolveType(ct, currentPos());
+		return writer.encodeType(query(() -> api.complexTypeToType(new MacroInterpExprReader().complexType(ct))));
+	}
+
+	public function typeof(expr:Value):Value
+		return writer.encodeType(query(() -> need(api.typeof, "typeof")(decodeExpr(expr))));
+
+	public function typeExpr(expr:Value):Value {
+		final typed = query(() -> need(api.typeExpr, "typeExpr")(decodeExpr(expr)));
+		return writer.typed(typed);
+	}
+
+	public function follow(t:Value, once:Bool):Value
+		return writer.encodeType(query(() -> need(api.follow, "follow")(decodeType(t), once)));
+
+	public function followWithAbstracts(t:Value, once:Bool):Value
+		return writer.encodeType(query(() -> need(api.followWithAbstracts, "followWithAbstracts")(decodeType(t), once)));
+
+	public function unify(t1:Value, t2:Value):Bool
+		return query(() -> need(api.unify, "unify")(decodeType(t1), decodeType(t2)));
+
+	public function toComplexType(t:Value):Value
+		return optional(query(() -> need(api.toComplexType, "toComplexType")(decodeType(t))), new MacroInterpExprWriter().complexType);
+
+	public function typeToString(t:Value):String
+		return query(() -> need(api.typeToString, "typeToString")(decodeType(t)));
+
+	public function getLocalModule():String
+		return query(need(api.getLocalModule, "getLocalModule"));
+
+	public function getLocalMethod():Null<String>
+		return query(need(api.getLocalMethod, "getLocalMethod"));
+
+	public function getLocalClass():Value
+		return building ? local.getLocalClass() : optional(query(need(api.getLocalClass, "getLocalClass")), writer.encodeClassRef);
+
+	public function getLocalType():Value
+		return optional(query(need(api.getLocalType, "getLocalType")), writer.encodeType);
+
+	public function getExpectedType():Value
+		return optional(query(need(api.getExpectedType, "getExpectedType")), writer.encodeType);
+
+	public function getLocalImports():Array<Value>
+		return query(need(api.getLocalImports, "getLocalImports")).map(new MacroInterpExprWriter().importExpr);
+
+	public function getLocalVars():StringMap<Value>
+		return [
+			for (k => v in query(need(api.getLocalVars, "getLocalVars")))
+				k => writer.encodeType(v)
+		];
+
+	public function getBuildFields():Null<Array<Value>>
+		return building ? local.getBuildFields() : query(need(api.getBuildFields, "getBuildFields"))?.map(encodeField);
+
+	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
+		final previous = building;
+		building = true;
+		final result = try local.withBuildContext(snapshot(fields), snapshotValue(localClass), invoke) catch (signal:MacroInterpControl) {
+			building = previous;
+			throw signal;
+		} catch (msg:String) {
+			building = previous;
+			throw msg;
+		} catch (e:haxe.Exception) {
+			building = previous;
+			throw e;
+		}
+		building = previous;
+		return result;
+	}
+
+	public function defineType(td:Value, moduleDependency:Null<String>):Void {
+		query(() -> {
+			need(api.defineType, "defineType")(decodeTypeDefinition(td), moduleDependency);
+			return true;
+		});
+	}
+
+	public function defineModule(modulePath:String, types:Array<Value>, imports:Null<Array<Value>>, usings:Null<Array<Value>>):Void {
+		final reader = new MacroInterpExprReader();
+		query(() -> {
+			need(api.defineModule, "defineModule")(modulePath, types.map(reader.typeDefinition), imports?.map(reader.importExpr), usings?.map(reader.typePath));
+			return true;
+		});
+	}
+
+	public function parse(expr:String, pos:MacroInterpPosInfos):Value
+		return encodeExpr(query(() -> need(api.parse, "parse")(expr, position(pos))));
+
+	public function parseInlineString(expr:String, pos:MacroInterpPosInfos):Value
+		return encodeExpr(query(() -> need(api.parseInlineString, "parseInlineString")(expr, position(pos))));
+
+	public function storeTypedExpr(typed:Value):Value
+		return encodeExpr(query(() -> need(api.storeTypedExpr, "storeTypedExpr")(locals == null ? decodeTypedExpr(typed) : locals.read(typed))));
+
+	public function storeExpr(expr:Value):Value
+		return encodeExpr(query(() -> need(api.storeExpr, "storeExpr")(decodeExpr(expr))));
+
+	public function makeMonomorph():Value
+		return writer.encodeType(need(api.makeMonomorph, "makeMonomorph")());
+
+	public function addResource(name:String, data:Bytes):Void {
+		if (name == "")
+			throw ThrowSignal(VString("Empty resource name"));
+		query(() -> {
+			need(api.addResource, "addResource")(name, data.sub(0, data.length));
+			return true;
+		});
+	}
+
+	public function getResources():StringMap<Bytes>
+		return [for (k => v in need(api.getResources, "getResources")()) k => v.sub(0, v.length)];
+
+	public function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void
+		need(api.keep, "keep")(path, paths?.copy(), recursive);
+
+	public function exclude(pack:String, recursive:Bool):Void
+		need(api.exclude, "exclude")(pack, recursive);
+
+	public function include(pack:String, recursive:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void
+		need(api.include, "include")(pack, recursive, ignore?.copy(), classPaths?.copy(), strict);
+
+	public function addMetadata(meta:String, className:String, field:Null<String>, isStatic:Bool):Void
+		need(api.addMetadata, "addMetadata")(meta, className, field, isStatic);
+
+	public function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void
+		need(api.addGlobalMetadata, "addGlobalMetadata")(pathFilter, meta, recursive, toTypes, toFields);
+
+	public function registerModuleDependency(modulePath:String, externFile:String):Void
+		need(api.registerModuleDependency, "registerModuleDependency")(modulePath, externFile);
+
+	/** The scheduler can be different for each phase. Charge both paths
+		against the local host's request-wide counters before doing any work. */
+	public function onAfterInitMacros(cb:() -> Void):Void {
+		if (api.onAfterInitMacros == null)
+			return local.onAfterInitMacros(cb);
+		local.register();
+		api.onAfterInitMacros(() -> {
+			local.beginCallback();
+			cb();
+		});
+	}
+
+	public function onAfterTyping(cb:Array<Value>->Void):Void {
+		if (api.onAfterTyping == null)
+			return local.onAfterTyping(cb);
+		local.register();
+		api.onAfterTyping(batch -> {
+			local.beginCallback();
+			cb(batch.map(writer.encodeModuleType));
+		});
+	}
+
+	public function onGenerate(cb:Array<Value>->Void, persistent:Bool):Void {
+		if (api.onGenerate == null)
+			return local.onGenerate(cb, persistent);
+		local.register();
+		api.onGenerate((batch) -> {
+			local.beginCallback();
+			cb(batch.map(writer.encodeType));
+		}, persistent);
+	}
+
+	public function onAfterGenerate(cb:() -> Void):Void {
+		if (api.onAfterGenerate == null)
+			return local.onAfterGenerate(cb);
+		local.register();
+		api.onAfterGenerate(() -> {
+			local.beginCallback();
+			if (local.canGenerate())
+				cb();
+		});
+	}
+
+	public function onTypeNotFound(cb:String->Value):Void {
+		if (api.onTypeNotFound == null)
+			return local.onTypeNotFound(cb);
+		local.register();
+		api.onTypeNotFound(name -> {
+			local.beginCallback();
+			final v = cb(name);
+			return v == VNull ? null : decodeTypeDefinition(v);
+		});
+	}
+
+	public function fireAfterInitMacros():Void
+		local.fireAfterInitMacros();
+
+	public function fireAfterTyping(moduleTypes:Array<Value>):Void
+		local.fireAfterTyping(moduleTypes);
+
+	public function fireGenerate(types:Array<Value>):Void
+		local.fireGenerate(types);
+
+	public function fireAfterGenerate():Void
+		local.fireAfterGenerate();
+
+	public function fireTypeNotFound(name:String):Value
+		return local.fireTypeNotFound(name);
+
+	#if macro
+	/** Bind one live compiler request. Haxe 4.3.7 exposes define on Compiler. */
+	public static function liveMacroContext():MacroInterpHostAdapter {
+		return new MacroInterpHostAdapter({
+			defined: Context.defined,
+			definedValue: Context.definedValue,
+			getDefines: Context.getDefines,
+			define: Compiler.define,
+			currentPos: Context.currentPos,
+			warning: (m, p) -> Context.warning(m, p),
+			info: (m, p) -> Context.info(m, p),
+			error: (msg, p) -> {
+				Context.error(msg, p);
+			},
+			fatalError: (msg, p) -> {
+				Context.fatalError(msg, p);
+			},
+			getClassPath: Context.getClassPath,
+			resolvePath: Context.resolvePath,
+			addClassPath: Compiler.addClassPath,
+			getOutput: Compiler.getOutput,
+			setOutput: Compiler.setOutput,
+			getType: Context.getType,
+			getModule: Context.getModule,
+			resolveType: Context.resolveType,
+			complexTypeToType: haxe.macro.ComplexTypeTools.toType,
+			typeof: Context.typeof,
+			typeExpr: Context.typeExpr,
+			follow: Context.follow,
+			followWithAbstracts: Context.followWithAbstracts,
+			unify: Context.unify,
+			toComplexType: Context.toComplexType,
+			typeToString: haxe.macro.TypeTools.toString,
+			getLocalClass: Context.getLocalClass,
+			getLocalType: Context.getLocalType,
+			getExpectedType: Context.getExpectedType,
+			getLocalMethod: Context.getLocalMethod,
+			getLocalModule: Context.getLocalModule,
+			getLocalImports: Context.getLocalImports,
+			getLocalVars: () -> Context.getLocalVars(),
+			getBuildFields: Context.getBuildFields,
+			defineType: Context.defineType,
+			defineModule: Context.defineModule,
+			parse: Context.parse,
+			parseInlineString: Context.parseInlineString,
+			storeTypedExpr: Context.storeTypedExpr,
+			storeExpr: Context.storeExpr,
+			makeMonomorph: Context.makeMonomorph,
+			addResource: Context.addResource,
+			getResources: Context.getResources,
+			keep: Compiler.keep,
+			exclude: (p, r) -> Compiler.exclude(p, r),
+			include: Compiler.include,
+			addMetadata: (m, c, f, s) -> Compiler.addMetadata(m, c, f, s),
+			addGlobalMetadata: Compiler.addGlobalMetadata,
+			registerModuleDependency: Context.registerModuleDependency,
+			onAfterInitMacros: Context.onAfterInitMacros,
+			onAfterTyping: Context.onAfterTyping,
+			onGenerate: Context.onGenerate,
+			onAfterGenerate: Context.onAfterGenerate,
+			onTypeNotFound: Context.onTypeNotFound
+		}, new CompilerLocals(haxe.macro.TypeTools.map));
+	}
+	#end
+}

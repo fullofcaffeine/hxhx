@@ -22,6 +22,12 @@ function classOf(v:Value):Value {
 		case VString(_): VClass("String");
 		case VArray(_): VClass("Array");
 		case VList(_): VClass("haxe.ds.List");
+		case VVector(_): VClass("eval.Vector");
+		case VStack(_): VClass("haxe.ds.GenericStack");
+		case VCell(_): VClass("haxe.ds.GenericCell");
+		case VTree(_): VClass("haxe.ds.BalancedTree");
+		case VSerializer(_): VClass("haxe.Serializer");
+		case VUnserializer(_): VClass("haxe.Unserializer");
 		case VInput(_): VClass("haxe.io.BytesInput");
 		case VOutput(out): VClass(out.buffer ? "haxe.io.BytesBuffer" : "haxe.io.BytesOutput");
 		case VEof(_): VClass("haxe.io.Eof");
@@ -47,12 +53,13 @@ private function inherits(current:Null<MacroInterpClass>, name:String):Bool {
 
 function compatible(v:Value, t:Value):Bool {
 	return switch [v, t] {
+		case [VKeyMap(m), VClass("haxe.ds.BalancedTree")]: m.kind == EnumKeys;
 		case [VInput(_), VClass("haxe.io.Input")]: true;
 		case [VOutput(out), VClass("haxe.io.Output")]: !out.buffer;
 		case [VMacroError(_), VClass("haxe.Exception")]: true;
 		// The typer drops the Constraints module from the runtime interface name.
 		case [
-			VStringMap(_) | VIntMap(_) | VKeyMap(_),
+			VStringMap(_) | VIntMap(_) | VKeyMap(_) | VTree(_),
 			VClass("haxe.IMap" | "haxe.Constraints.IMap")
 		]: true;
 		case [VEnum(_, _, _, _), VClass("EnumValue")] | [VClass(_), VClass("Class")] | [VEnumType(_), VClass("Enum")]: true;

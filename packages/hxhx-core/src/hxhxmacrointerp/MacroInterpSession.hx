@@ -46,7 +46,7 @@ class MacroInterpSession {
 	/** A null result leaves the compiler's original fields intact. Decode the
 		result after leaving the scope so invalid syntax cannot leak build state. */
 	public function runBuildMacro(classPath:String, methodName:String, buildFields:Array<Value>, localClass:Value, ?args:Array<Value>):Null<Array<Field>> {
-		final result = host.withBuildContext(buildFields, localClass, () -> vm.enterStatic(classPath, methodName, args ?? []));
+		final result = vm.entry(() -> host.withBuildContext(buildFields, localClass, () -> vm.enterStatic(classPath, methodName, args ?? [])));
 		return switch result {
 			case VNull: null;
 			case VArray(fields):

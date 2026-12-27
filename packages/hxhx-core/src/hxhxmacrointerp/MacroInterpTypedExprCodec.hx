@@ -13,19 +13,46 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 function encodeTypedExpr(e:TypedExpr):Value
 	return new TypedWriter().expr(e);
 
+/** A live compiler attaches private identity to a local declaration. Only
+	the adapter for the originating request may give that declaration back
+	to storeTypedExpr. The standalone reader always rebuilds ordinary records. */
+class CompilerLocals {
+	final originals = new haxe.ds.IntMap<TVar>();
+
+	public final writer:TypeWriter;
+
+	public function new(?map:(Type, Type->Type) -> Type)
+		writer = new TypeWriter(this, map);
+
+	public function remember(v:TVar)
+		originals.set(v.id, v);
+
+	public function project(e:TypedExpr):Value
+		return new TypedWriter(this).expr(e);
+
+	public function read(v:Value):TypedExpr
+		return new MacroInterpTypedExprReader(originals).expr(v);
+}
+
 private class TypedWriter {
 	final syntax = new MacroInterpExprWriter();
 	final traversal = new SyntaxTraversal();
 	final variables = new ObjectMap<TVar, Value>();
 
-	public function new() {}
+	final locals:Null<CompilerLocals>;
+	final writer:TypeWriter;
+
+	public function new(?locals:CompilerLocals) {
+		this.locals = locals;
+		writer = locals?.writer ?? new TypeWriter();
+	}
 
 	/** Queue children before descending. This bounds the path even when
 		the caller supplies a recursive expression outside a compiler. */
 	public function expr(e:TypedExpr):Value {
 		if (e == null || e.expr == null)
 			throw new Unsupported("Missing typed expression");
-		final fields:StringMap<Value> = ["pos" => encodePosition(e.pos), "t" => encodeType(e.t)];
+		final fields:StringMap<Value> = ["pos" => encodePosition(e.pos), "t" => writer.encodeType(e.t)];
 		traversal.schedule(() -> fields.set("expr", definition(e.expr)));
 		return VObject(fields);
 	}
@@ -37,14 +64,15 @@ private class TypedWriter {
 		final fields:StringMap<Value> = [
 			"id" => VInt(v.id),
 			"name" => VString(v.name),
-			"t" => encodeType(v.t),
+			"t" => writer.encodeType(v.t),
 			"capture" => VBool(v.capture),
 			"meta" => encodeMeta(v.meta),
 			"isStatic" => VBool(v.isStatic)
 		];
 		final result = VObject(fields);
 		variables.set(v, result);
-		fields.set("extra", optional(v.extra, x -> VObject(["params" => parameters(x.params), "expr" => optional(x.expr, expr)])));
+		locals?.remember(v);
+		fields.set("extra", optional(v.extra, x -> VObject(["params" => writer.parameters(x.params), "expr" => optional(x.expr, expr)])));
 		return result;
 	}
 
@@ -54,7 +82,7 @@ private class TypedWriter {
 				for (a in f.args)
 					VObject(["v" => variable(a.v), "value" => optional(a.value, expr)])
 			]),
-			"t" => encodeType(f.t),
+			"t" => writer.encodeType(f.t),
 			"expr" => expr(f.expr)
 		]);
 
@@ -68,15 +96,15 @@ private class TypedWriter {
 
 	function access(a:FieldAccess):Value
 		return tag(a, switch a {
-			case FInstance(c, params, f): [encodeClassRef(c), types(params), fieldRef(f)];
-			case FStatic(c, f): [encodeClassRef(c), fieldRef(f)];
-			case FAnon(f): [fieldRef(f)];
+			case FInstance(c, params, f): [writer.encodeClassRef(c), writer.types(params), writer.fieldRef(f)];
+			case FStatic(c, f): [writer.encodeClassRef(c), writer.fieldRef(f)];
+			case FAnon(f): [writer.fieldRef(f)];
 			case FDynamic(name): [VString(name)];
 			case FClosure(c, f): [
-					optional(c, x -> VObject(["c" => encodeClassRef(x.c), "params" => types(x.params)])),
-					fieldRef(f)
+					optional(c, x -> VObject(["c" => writer.encodeClassRef(x.c), "params" => writer.types(x.params)])),
+					writer.fieldRef(f)
 				];
-			case FEnum(e, f): [reference(e, encodeEnum), encodeEnumField(f)];
+			case FEnum(e, f): [reference(e, writer.encodeEnum, EnumRef(e)), writer.encodeEnumField(f)];
 		});
 
 	function list(es:Array<TypedExpr>):Value
@@ -89,14 +117,14 @@ private class TypedWriter {
 			case TArray(a, b): [expr(a), expr(b)];
 			case TBinop(op, a, b): [syntax.binop(op), expr(a), expr(b)];
 			case TField(e, a): [expr(e), access(a)];
-			case TTypeExpr(m): [encodeModuleType(m)];
+			case TTypeExpr(m): [writer.encodeModuleType(m)];
 			case TParenthesis(e) | TThrow(e) | TEnumIndex(e): [expr(e)];
 			case TObjectDecl(fs): [
 					VArray([for (f in fs) VObject(["name" => VString(f.name), "expr" => expr(f.expr)])])
 				];
 			case TArrayDecl(es) | TBlock(es): [list(es)];
 			case TCall(e, args): [expr(e), list(args)];
-			case TNew(c, params, args): [encodeClassRef(c), types(params), list(args)];
+			case TNew(c, params, args): [writer.encodeClassRef(c), writer.types(params), list(args)];
 			case TUnop(op, post, e): [syntax.unop(op), VBool(post), expr(e)];
 			case TFunction(f): [func(f)];
 			case TVar(v, e): [variable(v), optional(e, expr)];
@@ -114,9 +142,13 @@ private class TypedWriter {
 				];
 			case TReturn(e): [optional(e, expr)];
 			case TBreak | TContinue: [];
-			case TCast(e, m): [expr(e), optional(m, encodeModuleType)];
+			case TCast(e, m): [expr(e), optional(m, writer.encodeModuleType)];
 			case TMeta(m, e): [syntax.metadataEntry(m), expr(e)];
-			case TEnumParameter(e, f, i): [expr(e), encodeEnumField(f), VInt(i)];
+			case TEnumParameter(e, f, i): [expr(e), writer.encodeEnumField(f), VInt(i)];
 			case TIdent(name): [VString(name)];
 		});
 }
+
+/** Return a fresh compiler tree even if the VM has edited its projection. */
+function decodeTypedExpr(value:Value):TypedExpr
+	return new MacroInterpTypedExprReader().expr(value);

@@ -7,4 +7,5 @@ enum MacroInterpControl {
 	BreakSignal;
 	ContinueSignal;
 	ThrowSignal(value:MacroInterpValue);
+	Diagnostic(error:MacroInterpMacroError);
 }

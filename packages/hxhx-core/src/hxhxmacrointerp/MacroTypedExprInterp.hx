@@ -21,6 +21,7 @@ class MacroTypedExprInterp {
 	final host:Null<MacroInterpHostApi>;
 	final initCompleted:Array<MacroInterpClass> = [];
 	var remaining:Int;
+	var inEntry = false;
 	var callDepth = 0;
 	var initDepth = 0;
 	var reportedError = false;
@@ -35,12 +36,40 @@ class MacroTypedExprInterp {
 		this.host = host;
 	}
 
+	/** Live compiler diagnostics can exit without running Haxe handlers.
+		The outer entry owns the budget and reports only after all nested
+		calls, class initializers and temporary build contexts have unwound. */
+	function entry(execute:() -> Value):Value {
+		if (inEntry || callDepth > 0 || initDepth > 0)
+			return execute();
+		remaining = maxSteps;
+		inEntry = true;
+		final result = try execute() catch (signal:MacroInterpControl) {
+			inEntry = false;
+			switch signal {
+				case Diagnostic(error):
+					if (error.fatal)
+						host.fatalError(error.message, error.pos);
+					else
+						host.error(error.message, error.pos);
+					throw error;
+				default: throw signal;
+			}
+		} catch (message:String) {
+			inEntry = false;
+			throw message;
+		} catch (error:haxe.Exception) {
+			inEntry = false;
+			throw error;
+		}
+		inEntry = false;
+		return result;
+	}
+
 	/** The entry may be a typed function body. Its return belongs to the caller
 		of eval, while an uncaught user throw must still propagate. */
 	public function eval(expr:TypedExpr, ?env:MacroInterpEnv):Value {
-		remaining = maxSteps;
-		callDepth = 0;
-		return try run(expr, env ?? new MacroInterpEnv()) catch (signal:MacroInterpControl) {
+		return try entry(() -> run(expr, env ?? new MacroInterpEnv())) catch (signal:MacroInterpControl) {
 			switch signal {
 				case ReturnSignal(value): value;
 				default: throw signal;
@@ -51,12 +80,12 @@ class MacroTypedExprInterp {
 	/** Resolve the entry after starting its budget so first-use class
 		initializers and the method body consume the same allowance. */
 	function enterStatic(classPath:String, methodName:String, args:Array<Value>):Value {
-		if (callDepth == 0)
-			remaining = maxSteps;
-		spend(1);
-		final cls = program.find(classPath) ?? throw new Unsupported('Unregistered macro class $classPath');
-		cls.initialize(this);
-		return call(program.lookup(classPath, methodName), args);
+		return entry(() -> {
+			spend(1);
+			final cls = program.find(classPath) ?? throw new Unsupported('Unregistered macro class $classPath');
+			cls.initialize(this);
+			return call(program.lookup(classPath, methodName), args);
+		});
 	}
 
 	function spend(steps:Int):Void {
@@ -196,8 +225,15 @@ class MacroTypedExprInterp {
 				write(target, run(b, env));
 			case TBinop(OpAssignOp(op), a, b):
 				final target = resolve(a, env);
-				final old = read(this, target);
-				write(target, binary(op, old, run(b, env), this));
+				switch target {
+					case Field(VStringBuf(buf), "b") if (op == OpAdd):
+						// JavaScript inlines StringBuf.add in vector joins.
+						buf.add(render(run(b, env), this));
+						VNull;
+					default:
+						final old = read(this, target);
+						write(target, binary(op, old, run(b, env), this));
+				}
 			case TBinop(op, a, b):
 				final left = run(a, env);
 				binary(op, left, run(b, env), this);
@@ -333,8 +369,13 @@ class MacroTypedExprInterp {
 						Byte(b, integer(run(index, env)));
 					default: throw new Unsupported("Expected Bytes");
 				}
+			// JS inlines both reads and writes through the map storage.
+			case TArray({expr: TField(base, FInstance(owner, _, field))}, index)
+				if (field.get().name == "h" && ["haxe.ds.StringMap", "haxe.ds.IntMap"].contains(typeName(owner.get()))):
+				MapIndex(run(base, env), run(index, env));
 			case TArray(base, index): switch run(base, env) {
 					case VArray(items): Index(items, integer(run(index, env)));
+					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");
 				}
 			case TField(_, FStatic(owner, f)):
@@ -355,13 +396,31 @@ class MacroTypedExprInterp {
 				cell.value = value;
 			case Byte(b, i):
 				MacroInterpBinary.writeByte(b, i, integer(value));
-			case Index(items, i) if (i >= 0):
+			case Index(items, i):
+				if (i < 0)
+					throw ThrowSignal(VString('Negative array index: $i'));
 				if (i > items.length) {
 					spend(i - items.length);
 					while (items.length < i)
 						items.push(VNull);
 				}
 				items[i] = value;
+			case VectorIndex(vector, i):
+				vector.set(i, value);
+			case MapIndex(map, key):
+				MacroInterpCollections.container(this, map, "set", [key, value]);
+			case Field(VStack(stack), "head"):
+				stack.head = value;
+			case Field(VCell(fields), name):
+				fields.set(name, value);
+			case Field(VClass("haxe.Serializer"), "USE_CACHE"):
+				program.serializerCache = boolean(value);
+			case Field(VClass("haxe.Serializer"), "USE_ENUM_INDEX"):
+				program.serializerEnumIndex = boolean(value);
+			case Field(VSerializer(s), "useCache"):
+				s.useCache = boolean(value);
+			case Field(VSerializer(s), "useEnumIndex"):
+				s.useEnumIndex = boolean(value);
 			case Field(VInput(input), "position"):
 				input.seek(integer(value));
 			case Field(VInput(input), "bigEndian"):
@@ -384,10 +443,10 @@ class MacroTypedExprInterp {
 	/** A deferred event is a fresh entry. A host that fires synchronously must
 		share the active call's remaining budget and depth. */
 	function callback(fn:Value, args:Array<Value>):Value {
-		if (callDepth == 0)
-			remaining = maxSteps;
-		spend(1);
-		return call(fn, args);
+		return entry(() -> {
+			spend(1);
+			return call(fn, args);
+		});
 	}
 
 	/** One interpreted call can consume several host stack frames. Bound nesting

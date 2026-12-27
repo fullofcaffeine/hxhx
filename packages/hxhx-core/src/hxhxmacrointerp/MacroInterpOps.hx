@@ -33,6 +33,12 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VEnumType(name): 'Enum<$name>';
 		case VInstance(cls, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
 		case VStringBuf(buf): buf.toString();
+		case VVector(vector): "[" + vector.items.map(nested).join(",") + "]";
+		case VStack(s): s.format(nested);
+		case VCell(_): "haxe.ds.GenericCell";
+		case VTree(t): t.format(nested, vm);
+		case VSerializer(s): s.toString();
+		case VUnserializer(_): "haxe.Unserializer";
 		case VEof(_): "Eof";
 		case VInput(_) | VOutput(_): MacroInterpTypes.typeLabel(MacroInterpTypes.classOf(value));
 		case VList(list): "{" + [for (v in list) nested(v)].join(", ") + "}";

@@ -77,20 +77,9 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			output.add("R" + index);
 			return;
 		}
-		vm.spend(s.length);
 		strings.set(s, next++);
-		// JS and eval disagree on the punctuation left by URL encoding.
-		final bytes = Bytes.ofString(s);
-		final encoded = new StringBuf();
-		for (i in 0...bytes.length) {
-			final b = bytes.get(i);
-			if ((b >= 65 && b <= 90) || (b >= 97 && b <= 122) || (b >= 48 && b <= 57) || b == 45 || b == 46 || b == 95)
-				encoded.addChar(b);
-			else
-				encoded.add("%" + StringTools.hex(b, 2));
-		}
-		output.add("y" + encoded.length + ":");
-		output.add(encoded.toString());
+		vm.spend(s.length);
+		output.add(MacroInterpSerializer.encodedString(s));
 	}
 	function write(value:Value, depth:Int) {
 		vm.spend(1);
@@ -274,7 +263,10 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					return;
 				output.add("c");
 				text(cls.name);
-				entries(fields);
+				for (key in MacroInterpSerializer.fieldNames(vm, fields)) {
+					text(key);
+					child(fields.get(key));
+				}
 				output.add("g");
 			case VPosition(_, _, _):
 				referenceCount++;

@@ -13,6 +13,9 @@ function typeName(owner:BaseType):String {
 /** Registration is explicit. Merely mentioning a type cannot authorize execution
 	of its bodies. Static storage belongs to this program across evaluator entries. */
 class MacroInterpProgram {
+	public var serializerCache = false;
+	public var serializerEnumIndex = false;
+
 	final enums = new StringMap<EnumType>();
 	final enumPaths = new StringMap<String>();
 	final bindings = new StringMap<Value>();
@@ -63,6 +66,14 @@ class MacroInterpProgram {
 	}
 
 	public function lookup(name:String, field:String):Value {
+		if (name == "haxe.Serializer")
+			switch field {
+				case "USE_CACHE":
+					return VBool(serializerCache);
+				case "USE_ENUM_INDEX":
+					return VBool(serializerEnumIndex);
+				default:
+			}
 		final key = name + "." + field;
 		final value = bindings.get(key) ?? find(name)?.statics.get(field);
 		return switch value {
@@ -97,6 +108,17 @@ class MacroInterpProgram {
 					default: throw new Unsupported("Expected EReg pattern and options");
 				}
 			case "haxe.macro.Printer": MacroInterpPrinter.create(args);
+			case "eval.Vector" | "haxe.ds.Vector" | "haxe.ds._Vector.Vector_Impl_": MacroInterpVector.invoke(vm, "_new", args);
+			case "haxe.ds.GenericStack" if (args.length == 0): VStack(new MacroInterpStack());
+			case "haxe.ds.GenericCell" if (args.length == 2): MacroInterpStack.cell(args[0], args[1]);
+			case "haxe.ds.BalancedTree" if (args.length == 0): VTree(new MacroInterpTree());
+			case "haxe.Serializer" if (args.length == 0): VSerializer(new MacroInterpSerializer(this));
+			case "haxe.Unserializer": VUnserializer(MacroInterpUnserializer.create(args));
+			case "haxe.iterators.MapKeyValueIterator": switch args {
+					case [VTree(tree)]: tree.invoke(vm, "keyValueIterator", []);
+					case [m = VStringMap(_) | VIntMap(_) | VKeyMap(_)]: MacroInterpCollections.container(vm, m, "keyValueIterator", []);
+					default: throw new Unsupported("Expected map");
+				}
 			case "haxe.ds.List" if (args.length == 0): VList(new MacroInterpList());
 			case "haxe.ds._List.ListIterator" if (args.length == 1): MacroInterpList.cursor(args[0]);
 			case "haxe.io.BytesBuffer" | "haxe.io.BytesOutput" if (args.length == 0): VOutput(new MacroInterpStreams.ByteSink(name == "haxe.io.BytesBuffer"));

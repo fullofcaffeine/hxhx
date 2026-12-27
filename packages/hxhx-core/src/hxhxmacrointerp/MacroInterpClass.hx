@@ -46,13 +46,25 @@ class MacroInterpClass {
 		for (f in source.fields.get().concat(source.constructor == null ? [] : [source.constructor.get()])) {
 			switch f.kind {
 				case FVar(_, _):
-					fields.push(f);
+					if (physical(f, false))
+						fields.push(f);
 				case FMethod(_):
 					methods.set(f.name, switch methodBody(f)?.expr {
 						case TFunction(fn): fn;
 						default: null;
 					});
 			}
+		}
+	}
+
+	/** Computed accessors have methods but no storage. Eval also exposes
+		static inline constants through class reflection. */
+	static function physical(f:ClassField, statics:Bool):Bool {
+		return switch f.kind {
+			case FMethod(_): true;
+			case FVar(AccNormal | AccNo | AccCtor, _) | FVar(_, AccNormal | AccNo | AccCtor): true;
+			case FVar(AccInline, _): statics;
+			case FVar(_, _): f.meta != null && f.meta.has(":isVar");
 		}
 	}
 
@@ -90,7 +102,7 @@ class MacroInterpClass {
 		final result = statics || base == null ? [] : base.names(false);
 		if (source != null) {
 			for (f in (statics ? source.statics : source.fields).get())
-				if (!result.contains(f.name))
+				if (physical(f, statics) && !result.contains(f.name))
 					result.push(f.name);
 		}
 		return result;
@@ -149,6 +161,8 @@ class MacroInterpClass {
 					final expr = methodBody(f);
 					statics.set(f.name, expr == null ? unavailable(f.name) : vm.run(expr, env));
 				case FVar(_, _):
+					if (!physical(f, true))
+						continue;
 					if (source.isExtern || f.isExtern) {
 						statics.set(f.name, VUnsupportedField('Missing value for $name.${f.name}'));
 					} else {
@@ -189,9 +203,7 @@ class MacroInterpClass {
 		An explicit super() enters the base later, while a missing constructor
 		forwards now. Fields without expressions retain values written before super(). */
 	public function prepareConstructor(vm:MacroTypedExprInterp, receiver:Value):Null<Value> {
-		if (excludedBase
-			|| (methods.exists("new") && methods.get("new") == null)
-			|| (source != null && (source.isExtern || source.isInterface)))
+		if (!instantiable(true) || (methods.exists("new") && methods.get("new") == null))
 			throw new Unsupported('Cannot construct $name');
 		if (source == null)
 			return VNative(name, (runtime, args) -> MacroInterpExceptions.initialize(runtime, receiver, name, args));
@@ -207,9 +219,31 @@ class MacroInterpClass {
 		return ctor == null ? base?.prepareConstructor(vm, receiver) : VBoundMethod(receiver, this, ctor);
 	}
 
-	public function create(vm:MacroTypedExprInterp, args:Array<Value>):Value {
+	function instantiable(asBase:Bool = false):Bool
+		return !excludedBase && (source == null || (!source.isExtern && !source.isInterface && (asBase || !source.isAbstract)));
+
+	function slots(vm:MacroTypedExprInterp, values:StringMap<Value>) {
+		base?.slots(vm, values);
+		vm.spend(fields.length);
+		for (field in fields)
+			values.set(field.name, VNull);
+	}
+
+	/** Allocate the whole instance before running any constructor. A later
+		super call must not clear a slot already written by the descendant. */
+	public function empty(vm:MacroTypedExprInterp, ?storage:StringMap<Value>):Value {
+		if (!instantiable())
+			throw MacroInterpControl.ThrowSignal(VString('Cannot construct $name'));
 		initialize(vm);
-		final receiver = VInstance(this, new StringMap());
+		final values = storage ?? new StringMap<Value>();
+		slots(vm, values);
+		return VInstance(this, values);
+	}
+
+	public function create(vm:MacroTypedExprInterp, args:Array<Value>):Value {
+		if (!instantiable())
+			throw new Unsupported('Cannot construct $name');
+		final receiver = empty(vm);
 		final ctor = prepareConstructor(vm, receiver);
 		if (ctor != null)
 			vm.call(ctor, args);

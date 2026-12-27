@@ -36,6 +36,12 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final ints = new ObjectMap<IntMap<Value>, Value>();
 	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
 	final lists = new ObjectMap<MacroInterpList, Value>();
+	final stacks = new ObjectMap<MacroInterpStack, Value>();
+	final cells = new ObjectMap<StringMap<Value>, Value>();
+	final trees = new ObjectMap<MacroInterpTree, Value>();
+	final vectors = new ObjectMap<MacroInterpVector, Value>();
+	final writers = new ObjectMap<MacroInterpSerializer, Value>();
+	final readers = new ObjectMap<MacroInterpUnserializer, Value>();
 	final inputs = new ObjectMap<MacroInterpStreams.ByteSource, Value>();
 	final outputs = new ObjectMap<MacroInterpStreams.ByteSink, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
@@ -63,8 +69,35 @@ function snapshot(values:Array<Value>):Array<Value> {
 		}
 		return switch value {
 			case VArray(a): remember(arrays, a, () -> VArray(items(a)));
+			case VVector(a): remember(vectors, a, () -> {
+					final target = new MacroInterpVector([]);
+					pending.push(() -> a.copyInto(target, copy));
+					return VVector(target);
+				});
+			case VCell(m): remember(cells, m, () -> VCell(fields(m)));
+			case VStack(s): remember(stacks, s, () -> {
+					final target = new MacroInterpStack();
+					pending.push(() -> target.head = copy(s.head));
+					return VStack(target);
+				});
+			case VTree(t): remember(trees, t, () -> {
+					final target = new MacroInterpTree();
+					pending.push(() -> t.copyInto(target, copy));
+					return VTree(target);
+				});
+			case VSerializer(s): remember(writers, s, () -> {
+					final target = new MacroInterpSerializer();
+					pending.push(() -> s.copyInto(target, copy));
+					return VSerializer(target);
+				});
+			case VUnserializer(u): remember(readers, u, () -> {
+					final target = new MacroInterpUnserializer(u.source);
+					pending.push(() -> u.copyInto(target, copy));
+					return VUnserializer(target);
+				});
 			case VRef(ref):
-				if (Std.isOfType(ref, IsolatedRef)) value else remember(references, ref, () -> VRef(new IsolatedRef(ref)));
+				if (Std.isOfType(ref, IsolatedRef)
+					|| Std.isOfType(ref, MacroInterpCompilerRef)) value else remember(references, ref, () -> VRef(new IsolatedRef(ref)));
 			case VEnum(owner, name, index, a):
 				// Several constructors can share an argument array, especially [].
 				var bucket = enums.get(a);

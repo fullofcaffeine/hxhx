@@ -29,6 +29,12 @@ enum MacroInterpValue {
 	VEReg(regex:EReg);
 	VBytes(bytes:haxe.io.Bytes);
 	VList(list:MacroInterpList);
+	VVector(vector:MacroInterpVector);
+	VStack(stack:MacroInterpStack);
+	VCell(fields:StringMap<MacroInterpValue>);
+	VTree(tree:MacroInterpTree);
+	VSerializer(writer:MacroInterpSerializer);
+	VUnserializer(reader:MacroInterpUnserializer);
 	VInput(input:MacroInterpStreams.ByteSource);
 	VOutput(output:MacroInterpStreams.ByteSink);
 	VEof(error:haxe.io.Eof);
