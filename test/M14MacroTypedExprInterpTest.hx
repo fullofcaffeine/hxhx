@@ -509,6 +509,7 @@ class M14MacroTypedExprInterpTest {
 	static function main() {
 		runtime();
 		M14MacroTypedExprInterpBridgeTest.run();
+		M14MacroTypedExprInterpTypeApiTest.run();
 		differential();
 		#if eval
 		trace("M14 eval runtime passed");

@@ -17,6 +17,32 @@ interface MacroInterpHostApi {
 	function getLocalModule():String;
 	function getLocalMethod():Null<String>;
 
+	/** Type queries return independent snapshots with live metadata handles.
+		A missing top-level type raises ThrowSignal(VString(...)) for catch
+		(e:String); a missing type inside an existing module raises a nonfatal
+		MacroInterpMacroError (haxe.macro.Error). Missing host capabilities
+		must fail closed. */
+	function getType(name:String):MacroInterpValue;
+
+	/** A missing module raises a nonfatal MacroInterpMacroError, exposed to
+		macro code as a positioned haxe.macro.Error. */
+	function getModule(name:String):Array<MacroInterpValue>;
+
+	function resolveType(ct:MacroInterpValue, pos:MacroInterpPosInfos):MacroInterpValue;
+	function typeof(expr:MacroInterpValue):MacroInterpValue;
+	function follow(t:MacroInterpValue, once:Bool):MacroInterpValue;
+	function followWithAbstracts(t:MacroInterpValue, once:Bool):MacroInterpValue;
+	function unify(t1:MacroInterpValue, t2:MacroInterpValue):Bool;
+	function toComplexType(t:MacroInterpValue):MacroInterpValue;
+	function typeToString(t:MacroInterpValue):String;
+	function getLocalClass():MacroInterpValue;
+	function getLocalType():MacroInterpValue;
+	function getExpectedType():MacroInterpValue;
+	function getLocalImports():Array<MacroInterpValue>;
+	function getLocalVars():StringMap<MacroInterpValue>;
+	function defineType(td:MacroInterpValue, moduleDependency:Null<String>):Void;
+	function defineModule(modulePath:String, types:Array<MacroInterpValue>, imports:Null<Array<MacroInterpValue>>, usings:Null<Array<MacroInterpValue>>):Void;
+
 	/** Supply an independent syntax tree per call, or null outside a build macro. */
 	function getBuildFields():Null<Array<MacroInterpValue>>;
 

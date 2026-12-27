@@ -5,13 +5,31 @@ import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import hxhxmacrointerp.MacroInterpValue as Value;
 
+private inline final ISOLATED_LAZY_PREFIX = "isolated-lazy:";
+
+private class IsolatedRef {
+	final source:haxe.macro.Type.Ref<Value>;
+
+	public function new(source:haxe.macro.Type.Ref<Value>)
+		this.source = source;
+
+	public function get():Value
+		return snapshotValue(source.get());
+
+	public function toString():String
+		return source.toString();
+}
+
 /** Copy mutable host data once per consumer. Remember each container before
 	copying its children so shared or recursive type references remain local
-	to this snapshot. Scalar values and callable handles retain their identity. */
+	to this snapshot. Each deferred host read starts a new snapshot without
+	nesting wrappers across repeated host calls. Metadata handles stay live
+	and copy their entries at the API boundary. */
 function snapshot(values:Array<Value>):Array<Value> {
 	// The mutable payloads, rather than their enum wrappers, are object keys.
 	final arrays = new ObjectMap<Array<Value>, Value>();
-	final enums = new ObjectMap<Array<Value>, Value>();
+	final references = new ObjectMap<haxe.macro.Type.Ref<Value>, Value>();
+	final enums = new ObjectMap<Array<Value>, Array<Value>>();
 	final objects = new ObjectMap<StringMap<Value>, Value>();
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
@@ -19,6 +37,8 @@ function snapshot(values:Array<Value>):Array<Value> {
 	final buffers = new ObjectMap<StringBuf, Value>();
 	final pending:Array<() -> Void> = [];
 	function copy(value:Value):Value {
+		if (value == null)
+			throw new MacroInterpUnsupportedError("Missing interpreter value in host snapshot");
 		function items(source:Array<Value>):Array<Value> {
 			final target:Array<Value> = [];
 			pending.push(() -> {
@@ -37,7 +57,32 @@ function snapshot(values:Array<Value>):Array<Value> {
 		}
 		return switch value {
 			case VArray(a): remember(arrays, a, () -> VArray(items(a)));
-			case VEnum(owner, name, index, a): remember(enums, a, () -> VEnum(owner, name, index, items(a)));
+			case VRef(ref):
+				if (Std.isOfType(ref, IsolatedRef)) value else remember(references, ref, () -> VRef(new IsolatedRef(ref)));
+			case VEnum(owner, name, index, a):
+				// Several constructors can share an argument array, especially [].
+				var bucket = enums.get(a);
+				if (bucket == null) {
+					bucket = [];
+					enums.set(a, bucket);
+				}
+				for (known in bucket)
+					switch known {
+						case VEnum(o, n, i, _) if (o == owner && n == name && i == index): return known;
+						default:
+					}
+				final args = switch [owner, name, a] {
+					case ["haxe.macro.Type", "TLazy", [VNative(label, fn)]]:
+						if (StringTools.startsWith(label,
+							ISOLATED_LAZY_PREFIX)) [VNative(label, fn)] else [VNative(ISOLATED_LAZY_PREFIX + label, (vm, args) -> snapshotValue(fn(vm, args)))];
+					case ["haxe.macro.Type", "TLazy", [VBuiltin(label, fn)]]:
+						if (StringTools.startsWith(label,
+							ISOLATED_LAZY_PREFIX)) [VBuiltin(label, fn)] else [VBuiltin(ISOLATED_LAZY_PREFIX + label, args -> snapshotValue(fn(args)))];
+					default: items(a);
+				}
+				final result = VEnum(owner, name, index, args);
+				bucket.push(result);
+				result;
 			case VObject(m): remember(objects, m, () -> VObject(fields(m)));
 			case VInstance(cls, m): remember(instances, m, () -> VInstance(cls, fields(m)));
 			case VStringMap(m): remember(strings, m, () -> VStringMap(fields(m)));
@@ -62,6 +107,9 @@ function snapshot(values:Array<Value>):Array<Value> {
 		pending.pop()();
 	return result;
 }
+
+function snapshotValue(value:Value):Value
+	return snapshot([value])[0];
 
 private inline function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
 	final previous = seen.get(key);

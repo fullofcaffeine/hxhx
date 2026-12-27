@@ -14,6 +14,8 @@ enum MacroInterpValue {
 	VString(v:String);
 	VPosition(file:String, min:Int, max:Int);
 	VMacroError(error:MacroInterpMacroError);
+	VRef(ref:haxe.macro.Type.Ref<MacroInterpValue>);
+	VMeta(access:haxe.macro.Type.MetaAccess);
 	VArray(items:Array<MacroInterpValue>);
 	VClass(name:String);
 	VEnumType(name:String);
@@ -25,6 +27,10 @@ enum MacroInterpValue {
 	VStringMap(map:StringMap<MacroInterpValue>);
 	VIntMap(map:IntMap<MacroInterpValue>);
 	VObject(fields:StringMap<MacroInterpValue>);
+
+	/** Delay a field-specific failure so unrelated declaration members remain readable. */
+	VUnsupportedField(reason:String);
+
 	VEnum(enumName:String, ctorName:String, index:Int, args:Array<MacroInterpValue>);
 	VClosure(params:Array<{id:Int, name:String, defaultValue:Null<TypedExpr>}>, body:TypedExpr, env:MacroInterpEnv);
 	VBuiltin(name:String, fn:(Array<MacroInterpValue>) -> MacroInterpValue);

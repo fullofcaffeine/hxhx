@@ -22,6 +22,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VInt(i): Std.string(i);
 		case VFloat(f): MacroInterpFloat.decimal(f, vm);
 		case VMacroError(error): error.message;
+		case VRef(ref): ref.toString();
 		case VPosition(_, -1, _): "#pos((unknown))";
 		case VPosition(file, min, max):
 			// The portable host has offsets but no source line table. Use the

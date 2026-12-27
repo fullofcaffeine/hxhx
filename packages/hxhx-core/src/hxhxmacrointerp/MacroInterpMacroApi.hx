@@ -15,6 +15,8 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 	if (owner == "haxe.macro.ExprTools")
 		return expression(vm, name, args);
+	if (owner == "haxe.macro.TypeTools")
+		return MacroInterpTypeApi.invoke(vm, name, args, true);
 	if (owner == "haxe.macro.PositionTools")
 		return switch [name, args] {
 			case ["make", [v]]: make(v);
@@ -92,7 +94,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			callback(fn);
 			host.onAfterGenerate(() -> vm.callback(fn, []));
 			VNull;
-		default: throw new Unsupported('Unsupported Context.$name call');
+		default: MacroInterpTypeApi.invoke(vm, name, args, false);
 	}
 }
 

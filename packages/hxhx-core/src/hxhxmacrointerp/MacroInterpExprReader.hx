@@ -86,8 +86,8 @@ class MacroInterpExprReader {
 	/** Recognize the empty default marker only in its dedicated enum slot. */
 	function switchDefault(v:Value):Expr {
 		final r = record(v, ["expr", "pos"]);
-		if (r.get("expr") == VNull && r.get("pos") == VNull)
-			return {expr: null, pos: null};
+		if (r.get("expr") == VNull)
+			return {expr: null, pos: optional(r.get("pos"), decodePosition)};
 		return expr(v);
 	}
 
@@ -270,6 +270,67 @@ class MacroInterpExprReader {
 		return m;
 	}
 
+	public function importExpr(v:Value):ImportExpr {
+		final r = record(v, ["path", "mode"]);
+		final mode = r.get("mode");
+		final t = tag(mode, ImportMode);
+		return {
+			path: list(r.get("path"), item -> {
+				final part = record(item, ["name", "pos"]);
+				return {name: text(part.get("name")), pos: decodePosition(part.get("pos"))};
+			}),
+			mode: switch [t.name, t.args] {
+				case ["IAsName", [alias]]: IAsName(text(alias));
+				default: atom(mode, ImportMode);
+			}
+		};
+	}
+
+	/** Decode the complete declaration before the host can register it. */
+	public function typeDefinition(v:Value):TypeDefinition {
+		final r = record(v, ["pack", "name", "doc", "pos", "meta", "params", "isExtern", "kind", "fields"]);
+		final td:TypeDefinition = {
+			pack: list(r.get("pack"), text),
+			name: text(r.get("name")),
+			pos: decodePosition(r.get("pos")),
+			kind: definitionKind(r.get("kind")),
+			fields: list(r.get("fields"), field)
+		};
+		if (r.exists("doc"))
+			td.doc = optional(r.get("doc"), text);
+		if (r.exists("meta"))
+			td.meta = metadata(r.get("meta"));
+		if (r.exists("params"))
+			td.params = optional(r.get("params"), x -> list(x, declaration));
+		if (r.exists("isExtern"))
+			td.isExtern = optional(r.get("isExtern"), boolean);
+		return td;
+	}
+
+	function definitionKind(v:Value):TypeDefKind {
+		final t = tag(v, TypeDefKind);
+		return switch [t.name, t.args] {
+			case ["TDClass", [base, interfaces, iface, fin, abs]]:
+				TDClass(optional(base, typePath), optional(interfaces, x -> list(x, typePath)), optional(iface, boolean), optional(fin, boolean),
+					optional(abs, boolean));
+			case ["TDAlias", [ct]]: TDAlias(complexType(ct));
+			case ["TDAbstract", [ct, flags, from, to]]:
+				TDAbstract(optional(ct, complexType), optional(flags, x -> list(x, abstractFlag)), optional(from, x -> list(x, complexType)),
+					optional(to, x -> list(x, complexType)));
+			case ["TDField", [kind, modifiers]]: TDField(fieldType(kind), optional(modifiers, x -> list(x, access)));
+			default: atom(v, TypeDefKind);
+		}
+	}
+
+	function abstractFlag(v:Value):AbstractFlag {
+		final t = tag(v, AbstractFlag);
+		return switch [t.name, t.args] {
+			case ["AbFrom", [ct]]: AbFrom(complexType(ct));
+			case ["AbTo", [ct]]: AbTo(complexType(ct));
+			default: atom(v, AbstractFlag);
+		}
+	}
+
 	public function field(v:Value):Field {
 		final r = record(v, ["name", "doc", "access", "kind", "pos", "meta"]);
 		final f:Field = {name: text(r.get("name")), pos: decodePosition(r.get("pos")), kind: fieldType(r.get("kind"))};
@@ -332,9 +393,9 @@ private function tag<T:EnumValue>(v:Value, kind:Enum<T>):{name:String, args:Arra
 			&& name != null
 			&& Type.getEnumConstructs(kind)[index] == name
 			&& args != null):
-			// FProp has the widest payload in the syntax vocabulary. Bound the
+			// TDClass has the widest payload in the syntax vocabulary. Bound the
 			// raw-null scan before matching the exact arity of each constructor.
-			if (args.length > 4 || args.contains(null))
+			if (args.length > 5 || args.contains(null))
 				throw new Unsupported("Invalid payload for " + name);
 			{name: name, args: args};
 		default: throw new Unsupported("Invalid constructor for " + expected);

@@ -1,7 +1,10 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
-import hxhxmacrointerp.MacroInterpSnapshot.snapshot;
+import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpSnapshot;
+import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 typedef MacroInterpMemoryContext = {
 	final ?pos:MacroInterpPosInfos;
@@ -9,6 +12,20 @@ typedef MacroInterpMemoryContext = {
 	final ?localMethod:String;
 	final ?buildFields:Array<MacroInterpValue>;
 	final ?parser:(String, MacroInterpPosInfos) -> MacroInterpValue;
+	final ?types:StringMap<Value>;
+	final ?modules:StringMap<Array<Value>>;
+	final ?localClass:Value;
+	final ?localType:Value;
+	final ?expectedType:Value;
+	final ?localImports:Array<Value>;
+	final ?localVars:StringMap<Value>;
+	final ?resolveType:(Value, MacroInterpPosInfos) -> Value;
+	final ?typeof:Value->Value;
+	final ?follow:(Value, Bool) -> Value;
+	final ?followWithAbstracts:(Value, Bool) -> Value;
+	final ?unify:(Value, Value) -> Bool;
+	final ?toComplexType:Value->Value;
+	final ?typeToString:Value->String;
 }
 
 enum abstract MacroInterpDiagnosticKind(String) to String {
@@ -17,15 +34,16 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 	var Error = "error";
 }
 
-/** Standalone host for one compilation. Generation events take snapshots so
-	registrations during a callback cannot extend the current dispatch loop.
-	Persistent generation callbacks run first. Registration order is preserved
-	within each group and each callback receives its own generation data. */
+/** Standalone host for one compilation. Haxe 4.3.7 drains persistent, ordinary
+	and after-generation callbacks in order. New registrations join a current
+	or future phase, but never reopen a completed phase. */
 class MacroInterpMemoryHost implements MacroInterpHostApi {
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
-	final generators:Array<{cb:Array<MacroInterpValue>->Void, persistent:Bool}> = [];
+	final persistentGenerators:Array<Array<MacroInterpValue>->Void> = [];
+	final generators:Array<Array<MacroInterpValue>->Void> = [];
 	final after:Array<() -> Void> = [];
+	var generationFailed = false;
 
 	public final diagnostics:Array<{kind:MacroInterpDiagnosticKind, message:String, pos:MacroInterpPosInfos}> = [];
 	public final metadata:Array<{
@@ -36,6 +54,13 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		toFields:Bool
 	}> = [];
 	public var parser:Null<(String, MacroInterpPosInfos) -> MacroInterpValue>;
+	public final definedTypes:Array<{td:TypeDefinition, moduleDependency:Null<String>}> = [];
+	public final definedModules:Array<{
+		modulePath:String,
+		types:Array<TypeDefinition>,
+		imports:Null<Array<ImportExpr>>,
+		usings:Null<Array<TypePath>>
+	}> = [];
 
 	public function new(?context:MacroInterpMemoryContext) {
 		this.context = context ?? {};
@@ -65,7 +90,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		flags.set(canonical(flag), value ?? "1");
 
 	public function currentPos():MacroInterpPosInfos
-		return context.pos ?? {file: "", min: 0, max: 0};
+		return context.pos == null ? {file: "", min: 0, max: 0} : {file: context.pos.file, min: context.pos.min, max: context.pos.max};
 
 	public function warning(msg:String, pos:MacroInterpPosInfos):Void
 		diagnostics.push({kind: Warning, message: msg, pos: pos});
@@ -91,7 +116,80 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	public function parse(expr:String, pos:MacroInterpPosInfos):MacroInterpValue {
 		if (parser == null)
 			throw new MacroInterpUnsupportedError("Context.parse requires a host parser");
-		return parser(expr, pos);
+		return snapshotValue(parser(expr, pos));
+	}
+
+	public function getType(name:String):Value {
+		final t = context.types?.get(name) ?? throw MacroInterpControl.ThrowSignal(VString("Type not found '" + name + "'"));
+		return snapshotValue(t);
+	}
+
+	public function getModule(name:String):Array<Value> {
+		final types = context.modules?.get(name) ?? throw new MacroInterpMacroError("Type not found : " + name, currentPos(), false);
+		return snapshot(types);
+	}
+
+	/** An explicit VNull represents a valid absent local. An omitted capability
+		must not silently invent typing information or a successful unification. */
+	static function require<T>(value:Null<T>, name:String):T
+		return value ?? throw new Unsupported('Missing macro host capability: $name');
+
+	public function getLocalClass():Value
+		return snapshotValue(require(context.localClass, "getLocalClass"));
+
+	public function getLocalType():Value
+		return snapshotValue(require(context.localType, "getLocalType"));
+
+	public function getExpectedType():Value
+		return snapshotValue(require(context.expectedType, "getExpectedType"));
+
+	public function getLocalImports():Array<Value>
+		return snapshot(require(context.localImports, "getLocalImports"));
+
+	public function getLocalVars():StringMap<Value> {
+		final vars = require(context.localVars, "getLocalVars");
+		return switch snapshotValue(VStringMap(vars)) {
+			case VStringMap(copy): copy;
+			default: throw new Unsupported("Invalid local variable snapshot");
+		}
+	}
+
+	public function resolveType(ct:Value, pos:MacroInterpPosInfos):Value
+		return snapshotValue(require(context.resolveType, "resolveType")(ct, pos));
+
+	public function typeof(expr:Value):Value
+		return snapshotValue(require(context.typeof, "typeof")(expr));
+
+	public function follow(t:Value, once:Bool):Value
+		return snapshotValue(require(context.follow, "follow")(t, once));
+
+	public function followWithAbstracts(t:Value, once:Bool):Value
+		return snapshotValue(require(context.followWithAbstracts, "followWithAbstracts")(t, once));
+
+	public function unify(t1:Value, t2:Value):Bool
+		return require(context.unify, "unify")(t1, t2);
+
+	public function toComplexType(t:Value):Value
+		return snapshotValue(require(context.toComplexType, "toComplexType")(t));
+
+	public function typeToString(t:Value):String
+		return require(context.typeToString, "typeToString")(t);
+
+	/** Record independent syntax for inspection. Adding a getType entry would
+		require a typer to resolve the declaration and its dependencies. */
+	public function defineType(td:Value, moduleDependency:Null<String>):Void
+		definedTypes.push({td: MacroInterpExprCodec.decodeTypeDefinition(td), moduleDependency: moduleDependency});
+
+	/** Record the module's syntax only. A full typer must populate the typed
+		getModule and getType tables separately. */
+	public function defineModule(modulePath:String, types:Array<Value>, imports:Null<Array<Value>>, usings:Null<Array<Value>>):Void {
+		final reader = new MacroInterpExprReader();
+		definedModules.push({
+			modulePath: modulePath,
+			types: types.map(reader.typeDefinition),
+			imports: imports?.map(reader.importExpr),
+			usings: usings?.map(reader.typePath)
+		});
 	}
 
 	public function addGlobalMetadata(pathFilter:String, meta:String, recursive:Bool, toTypes:Bool, toFields:Bool):Void
@@ -104,21 +202,37 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		});
 
 	public function onGenerate(cb:Array<MacroInterpValue>->Void, persistent:Bool):Void
-		generators.push({cb: cb, persistent: persistent});
+		(persistent ? persistentGenerators : generators).push(cb);
 
 	public function onAfterGenerate(cb:() -> Void):Void
 		after.push(cb);
 
 	public function fireGenerate(types:Array<MacroInterpValue>):Void {
-		final pending = generators.copy();
-		for (persistent in [true, false])
-			for (entry in pending)
-				if (entry.persistent == persistent)
-					entry.cb(snapshot(types));
+		for (phase in [persistentGenerators, generators])
+			dispatch(phase, cb -> cb(snapshot(types)));
 	}
 
 	public function fireAfterGenerate():Void {
-		for (cb in after.copy())
-			cb();
+		if (!generationFailed && !Lambda.exists(diagnostics, d -> d.kind == Error))
+			dispatch(after, cb -> cb());
+	}
+
+	/** Context.error aborts one callback and prevents output generation.
+		An uncaught macro throw, fatal error or VM limit aborts immediately.
+		Each deferred callback gets a new VM budget, so bound the queue too. */
+	function dispatch<T>(phase:Array<T>, run:T->Void):Void {
+		var i = 0;
+		while (i < phase.length) {
+			if (i >= 4096)
+				throw new MacroInterpStepLimitError("Exceeded generation callback limit");
+			try {
+				run(phase[i++]);
+			} catch (e:MacroInterpMacroError) {
+				if (e.fatal)
+					throw e;
+				generationFailed = true;
+			}
+		}
+		phase.resize(0);
 	}
 }

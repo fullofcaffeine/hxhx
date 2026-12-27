@@ -18,15 +18,25 @@ function checkSyntaxDepth(depth:Int):Void {
 	Each pending child retains its path depth, including enclosing types. */
 class SyntaxTraversal {
 	var depth = 0;
+	var recursive = 0;
 	var pending:Null<Array<{depth:Int, fill:() -> Void}>>;
 
 	public function new() {}
 
-	public function enter():Void
+	/** Unlike queued expressions, each nested type can hold several live
+		frames for fields, parameters and list readers on the eval stack.
+		Keep recursive type nesting bounded at 80 frames (deep interpreted
+		control-flow frames still share the host eval stack). */
+	public function enter():Void {
+		if (++recursive > 80)
+			throw new Unsupported("Cyclic or deeply nested macro syntax");
 		checkSyntaxDepth(++depth);
+	}
 
-	public function leave():Void
+	public function leave():Void {
+		recursive--;
 		depth--;
+	}
 
 	public function schedule(fill:() -> Void):Void {
 		checkSyntaxDepth(depth + 1);
@@ -93,3 +103,9 @@ function encodeField(field:Field):Value
 
 function decodeField(value:Value):Field
 	return new MacroInterpExprReader().field(value);
+
+function encodeTypeDefinition(td:TypeDefinition):Value
+	return new MacroInterpExprWriter().typeDefinition(td);
+
+function decodeTypeDefinition(value:Value):TypeDefinition
+	return new MacroInterpExprReader().typeDefinition(value);

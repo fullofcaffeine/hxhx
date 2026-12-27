@@ -64,10 +64,10 @@ class MacroInterpExprWriter {
 		});
 	}
 
-	/** Only a switch default may have two explicitly null members. A missing
-		default is a separate null enum argument, handled by optional. */
+	/** An empty default can retain its source span. A missing default is a
+		separate null enum argument, handled by optional. */
 	function switchDefault(e:Expr):Value
-		return e.expr == null && e.pos == null ? VObject(["expr" => VNull, "pos" => VNull]) : expr(e);
+		return e.expr == null ? VObject(["expr" => VNull, "pos" => optional(e.pos, encodePosition)]) : expr(e);
 
 	public function constant(c:Constant):Value {
 		return tag(c, switch required(c) {
@@ -211,6 +211,61 @@ class MacroInterpExprWriter {
 			"params" => optionalList(m.params, expr),
 			"pos" => encodePosition(m.pos)
 		]);
+
+	public function importExpr(i:ImportExpr):Value {
+		return record([
+			"path" => list(required(i).path, part -> record(["name" => text(part.name), "pos" => encodePosition(part.pos)])),
+			"mode" => switch required(i.mode) {
+				case IAsName(alias): tag(i.mode, [text(alias)]);
+				case INormal | IAll: atom(i.mode);
+			}
+		]);
+	}
+
+	public function typeDefinition(td:TypeDefinition):Value {
+		required(td);
+		return record([
+			"pack" => list(td.pack, text),
+			"name" => text(td.name),
+			"pos" => encodePosition(td.pos),
+			"doc" => optional(td.doc, text),
+			"meta" => metadata(td.meta),
+			"isExtern" => optional(td.isExtern, VBool),
+			"params" => optionalList(td.params, declaration),
+			"kind" => definitionKind(td.kind),
+			"fields" => list(td.fields, field)
+		]);
+	}
+
+	function definitionKind(k:TypeDefKind):Value {
+		return tag(k, switch required(k) {
+			case TDEnum | TDStructure: [];
+			case TDClass(base, interfaces, iface, fin, abs):
+				[
+					optional(base, typePath),
+					optionalList(interfaces, typePath),
+					optional(iface, VBool),
+					optional(fin, VBool),
+					optional(abs, VBool)
+				];
+			case TDAlias(ct): [complexType(ct)];
+			case TDAbstract(ct, flags, from, to):
+				[
+					optional(ct, complexType),
+					optionalList(flags, abstractFlag),
+					optionalList(from, complexType),
+					optionalList(to, complexType)
+				];
+			case TDField(kind, modifiers): [fieldType(kind), optionalList(modifiers, access)];
+		});
+	}
+
+	function abstractFlag(f:AbstractFlag):Value {
+		return switch f {
+			case AbEnum: atom(f);
+			case AbFrom(ct) | AbTo(ct): tag(f, [complexType(ct)]);
+		}
+	}
 
 	public function field(f:Field):Value {
 		required(f);
