@@ -16,9 +16,9 @@ extern class NativeHxMapDyn {
 	static function is_int_map(value:Dynamic):Bool;
 	static function is_object_map(value:Dynamic):Bool;
 
-	static function keys_string_dyn(value:Dynamic):Array<String>;
-	static function keys_int_dyn(value:Dynamic):Array<Int>;
-	static function keys_object_dyn(value:Dynamic):Array<Dynamic>;
+	static function keys_string_dyn(value:Dynamic):std.Array<String>;
+	static function keys_int_dyn(value:Dynamic):std.Array<Int>;
+	static function keys_object_dyn(value:Dynamic):std.Array<Dynamic>;
 
 	static function get_string_dyn(value:Dynamic, key:String):Dynamic;
 	static function get_int_dyn(value:Dynamic, key:Int):Dynamic;
