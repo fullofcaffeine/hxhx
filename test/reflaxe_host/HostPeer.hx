@@ -1,9 +1,7 @@
-package haxe.macro;
-
 import hxhxmacrohost.MacroContextWire as Wire;
 
 /** In-memory peer for the native call. All request encoding and decoding uses plugin std. */
-class ContextHost {
+class HostPeer {
 	public static var values:Map<String, String> = [];
 	public static final requests:Array<String> = [];
 	public static var unavailable:Null<String>;
@@ -23,7 +21,7 @@ class ContextHost {
 			case Wire.GET_TYPE:
 				final name = reader.string();
 				requests.push(name);
-				if (name == unavailable) {
+				if (name == unavailable || (name != "sys.io.Stdio" && name != "haxe.ValueException")) {
 					Wire.respondError(Wire.ERROR, "Type not found");
 				} else {
 					// Preparation only requires successful lookup. No declaration facts are available.

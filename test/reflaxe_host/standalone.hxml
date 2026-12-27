@@ -7,7 +7,7 @@
 -D reflaxe_runtime
 --each
 
-# Type-check the native transport without invoking it.
+# Type-check compiler services without a bound request.
 reflaxe.ocaml.CompilerInit
 reflaxe.ocaml.runtimegen.RuntimeCopier
 reflaxe.ocaml.ast.OcamlSourcePositionMapper
@@ -18,13 +18,11 @@ reflaxe.ocaml.util.OcamlTypeTools
 --no-output
 
 --next
-# Only replace the native transport with a request-local wire peer.
---macro addClassPath("test/reflaxe_host/request")
+# Bind a request-local wire peer through the standalone host.
 -main HostRequest
 --interp
 
 --next
 --macro allowPackage("sys")
---macro addClassPath("test/reflaxe_host/request")
 --macro addClassPath("test/reflaxe_host/node")
 -main HostRequest

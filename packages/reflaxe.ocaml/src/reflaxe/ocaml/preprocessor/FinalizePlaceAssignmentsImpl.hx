@@ -39,7 +39,11 @@ class FinalizePlaceAssignmentsImpl extends BasePreprocessor {
 		ordinal = 0;
 		currentModuleId = data.classType.module;
 		currentTypeName = data.classType.name;
-		data.setExpr(finalizeProtection(data.expr, ocamlCompiler.functionPlanRegistry, ocamlCompiler.staticStoragePlan));
+		final body = finalizeProtection(data.expr, ocamlCompiler.functionPlanRegistry, ocamlCompiler.staticStoragePlan);
+		#if (reflaxe_host && !eval)
+		OcamlFunctionPlanRegistry.indexExpressions(body);
+		#end
+		data.setExpr(body);
 		ocamlCompiler.sealFunctionPlans(data);
 	}
 

@@ -953,8 +953,31 @@ class OcamlFunctionPlanRegistry {
 		not own `ClassFuncData`, but they still need the same exact program,
 		expression-body, and target-pipeline revisions before syntax is built.
 	**/
+
+	#if (reflaxe_host && !eval)
+	/**
+		Haxe 4.3.7 JS adds an enumerable `__id__` field to an `ObjectMap` key on its
+		first `set` (lookups do not mutate it). Reflaxe's standalone runtime body
+		revision observes that field through `Std.string`, so pre-index all nodes in
+		an expression tree before sealing its first digest.
+	**/
+	public static function indexExpressions(root:TypedExpr):Void {
+		final seen = new ObjectMap<TypedExpr, Bool>();
+		function visit(e:TypedExpr):Void {
+			if (seen.exists(e))
+				return;
+			seen.set(e, true);
+			haxe.macro.TypedExprTools.iter(e, visit);
+		}
+		visit(root);
+	}
+	#end
+
 	public function sealStandaloneExpression(ownerId:String, expression:TypedExpr,
 			representations:OcamlRepresentationRegistry):OcamlSealedStandaloneExpressionPlan {
+		#if (reflaxe_host && !eval)
+		indexExpressions(expression);
+		#end
 		final binding = standaloneBinding("standalone:" + requiredStandaloneOwner(ownerId), expression);
 		final containerElements = OcamlContainerElementPlanner.planExpression(expression, binding);
 		final anonymousStructures = new OcamlAnonymousStructurePlanner(binding, representations).plan(expression);
