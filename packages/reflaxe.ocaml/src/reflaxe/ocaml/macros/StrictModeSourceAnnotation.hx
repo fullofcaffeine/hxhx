@@ -1,6 +1,6 @@
 package reflaxe.ocaml.macros;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.io.Bytes;
 import haxe.io.Path;
 import haxe.macro.Context;

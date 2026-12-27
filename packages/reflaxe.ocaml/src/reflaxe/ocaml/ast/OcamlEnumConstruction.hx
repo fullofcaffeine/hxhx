@@ -1,6 +1,6 @@
 package reflaxe.ocaml.ast;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type.TypedExpr;
 import reflaxe.ocaml.lowered.OcamlEnumIdentityPlan;
 import reflaxe.ocaml.lowered.OcamlFunctionPlanBinding;

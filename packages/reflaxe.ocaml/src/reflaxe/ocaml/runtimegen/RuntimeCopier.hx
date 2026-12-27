@@ -19,7 +19,7 @@ import reflaxe.ocaml.runtimegen.OcamlRuntimeRequirementModel.OcamlRuntimeRequire
 import reflaxe.ocaml.runtimegen.RuntimeSelectionShadowReportWriter.RuntimeSelectionReason;
 import reflaxe.ocaml.runtimegen.RuntimeSourceManifestModel.RuntimeSourceManifestSnapshot;
 import reflaxe.ocaml.runtimegen.RuntimeSourceManifestModel.RuntimeSourceModule;
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.macros.StrictModeEnforcer;
 #end
 
@@ -74,6 +74,7 @@ class RuntimeCopier {
 	static inline final RUNTIME_PLAN_REPORT_FILE = "ocaml_runtime_plan_report.json";
 
 	static function tryResolveStdDir():Null<String> {
+		// Only stock Context exposes resolvePath. Packaging rejects an unknown runtime root.
 		#if macro
 		try {
 			// `std/` is on the classpath via haxe_libraries/reflaxe.ocaml.hxml.
@@ -112,7 +113,7 @@ class RuntimeCopier {
 	}
 
 	static function requestedProfile():Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		return haxe.macro.Context.definedValue("ocaml_profile");
 		#else
 		return null;
@@ -166,7 +167,7 @@ class RuntimeCopier {
 		return path == null ? "" : StringTools.replace(path, "\\", "/");
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function enabledDefine(name:String):Bool {
 		final raw = haxe.macro.Context.definedValue(name);
 		if (raw != null)
@@ -299,7 +300,7 @@ class RuntimeCopier {
 	}
 
 	static function writeProfileReport(output:OutputManager, artifacts:OcamlArtifactManifestBuilder, requested:Null<String>, context:OcamlBuildContext):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		final strictSnapshot = StrictModeEnforcer.snapshot();
 		#else
 		final strictSnapshot:ProfileReportVerifier = {
@@ -380,7 +381,7 @@ class RuntimeCopier {
 		if (!sys.FileSystem.exists(runtimeDir) || !sys.FileSystem.isDirectory(runtimeDir))
 			throw 'The reflaxe.ocaml runtime source directory "$runtimeDir" is missing.';
 
-		#if macro
+		#if (macro || reflaxe_host)
 		final allowHxHxRuntime = enabledDefine("hxhx")
 			|| enabledDefine("hxhx_backend_plugin_host_runtime")
 			|| enabledDefine("hxhx_macro_host");

@@ -3,7 +3,7 @@ package reflaxe.ocaml.runtimegen;
 #if (macro || reflaxe_runtime)
 import haxe.macro.Expr;
 import haxe.macro.Expr.Position;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 #end
 import haxe.macro.Type;
@@ -84,7 +84,7 @@ class OcamlNativeRuntimeBoundary {
 
 	static function fail(message:String, position:Position):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-runtime:native-boundary]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, position);
 		#end
 		throw diagnostic;

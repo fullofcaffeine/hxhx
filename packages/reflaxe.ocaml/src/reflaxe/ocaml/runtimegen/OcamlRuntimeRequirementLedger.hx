@@ -2,6 +2,7 @@ package reflaxe.ocaml.runtimegen;
 
 #if (macro || reflaxe_runtime || eval)
 import haxe.Json;
+import reflaxe.ocaml.reports.OcamlReportJson.encode;
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin;
@@ -39,6 +40,8 @@ import reflaxe.ocaml.lowered.OcamlStaticStringPlan;
 import reflaxe.ocaml.lowered.OcamlStaticStringPlan.OcamlStaticStringDecision;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadContract;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadDecision;
+// The control recorders require OcamlControlPlan and its macro-only call
+// decisions. Keep the rest of the ledger usable until qld4p.3 exposes them.
 #if macro
 import reflaxe.ocaml.lowered.OcamlCatchRuntimeUseModel.OcamlCatchRuntimeUseContract;
 import reflaxe.ocaml.lowered.OcamlControlPlan;
@@ -1326,7 +1329,8 @@ class OcamlRuntimeRequirementLedger {
 	public function revision():String {
 		if (currentProgramRevision == null)
 			throw "OCaml runtime requirement revision is unavailable before the program revision begins.";
-		return "sha256:" + Sha256.encode(currentProgramRevision + "\n" + Json.stringify(requirementsSorted()));
+		// Requirements contain nested records. Host JSON field order is not stable.
+		return "sha256:" + Sha256.encode(currentProgramRevision + "\n" + encode(requirementsSorted()));
 	}
 
 	static function placeImplementation(capability:String):{feature:String, module:String, explanation:String} {

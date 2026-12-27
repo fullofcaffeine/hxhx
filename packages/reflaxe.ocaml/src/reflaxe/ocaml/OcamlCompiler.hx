@@ -1,10 +1,14 @@
 package reflaxe.ocaml;
 
+#if (reflaxe_host && !reflaxe_runtime)
+#error "reflaxe_host requires -D reflaxe_runtime"
+#end
 #if (macro || reflaxe_runtime)
+import reflaxe.ocaml.util.OcamlSha256;
 import haxe.io.Bytes;
 import haxe.io.Path;
 import haxe.ds.ObjectMap;
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Context;
 import haxe.macro.Expr;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
@@ -215,7 +219,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	var nextStandardMapCarrierOrdinal:Int = 0;
 	var nextStandardContainerCarrierOrdinal:Int = 0;
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Opt-in progress/profiling logs for large stage0 builds.
 
@@ -324,6 +328,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 	#end
 
+	// Only stock Context exposes getClassPath and resolvePath for source ownership.
 	#if macro
 	static var haxeStdRoots:Null<Array<String>> = null;
 	static var reflaxeOcamlOwnedRoots:Null<Array<String>> = null;
@@ -421,7 +426,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		super();
 		instance = this;
 
-		#if macro
+		#if (macro || reflaxe_host)
 		profileEnabled = Context.defined("reflaxe_ocaml_progress") || Context.defined("reflaxe_ocaml_telemetry");
 		profileVerbose = Context.defined("reflaxe_ocaml_telemetry");
 		profileClassFilter = Context.definedValue("reflaxe_ocaml_telemetry_class");
@@ -436,7 +441,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		#end
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Returns the source-level type name used by module-preparation telemetry. */
 	static function profileModuleTypeName(moduleType:ModuleType):String {
 		return switch (moduleType) {
@@ -465,7 +470,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		and preprocessing.
 	**/
 	override public function setupModule(moduleType:Null<ModuleType>):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileVerbose && moduleType != null) {
 			profileModulePrepareStartS = profileNowS();
 			profileModulePrepareName = profileModuleTypeName(moduleType);
@@ -476,7 +481,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		}
 		#end
 		super.setupModule(moduleType);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileVerbose && moduleType != null) {
 			final dtMs = Std.int((profileNowS() - profileModulePrepareStartS) * 1000);
 			profileLogLine("reflaxe.ocaml: module_setup_end name=" + profileModulePrepareName + " dt_ms=" + Std.string(dtMs));
@@ -486,7 +491,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 
 	/** Starts a fresh, revision-keyed target-plan registry for this request. */
 	override public function beginProgramRevision(revision:ProgramRevision):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: program_revision_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		super.beginProgramRevision(revision);
@@ -500,12 +505,17 @@ class OcamlCompiler extends DirectToStringCompiler {
 		representationRegistry.beginProgram(revision.id);
 		staticStoragePlan.beginProgram(revision.id);
 		ctx.beginRuntimeRequirementProgram(revision.id, OcamlProfileContract.toDefineValue(OcamlBuildContext.resolve().profile));
-		#if macro
+		#if (macro || reflaxe_host)
 		try {
+			// Without classpath ownership, no application class can be admitted safely.
+			#if macro
 			profileLogLine("reflaxe.ocaml: monomorphic_plan_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 			OcamlMonomorphicClassPlanner.plan(pendingStaticStorageModuleOrder, pendingStaticStorageClassesByModule, ctx, representationRegistry,
 				isAdmittedMonomorphicClass);
 			profileLogLine("reflaxe.ocaml: monomorphic_plan_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
+			#elseif reflaxe_host
+			throw "reflaxe.ocaml: monomorphic class planning requires host Context.getClassPath and Context.resolvePath (haxe_ocaml-qld4p.3)";
+			#end
 			profileLogLine("reflaxe.ocaml: callable_plan_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 			planCallableDeclarations(pendingStaticStorageModuleOrder, pendingStaticStorageClassesByModule, revision.id);
 			profileLogLine("reflaxe.ocaml: callable_plan_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
@@ -532,25 +542,25 @@ class OcamlCompiler extends DirectToStringCompiler {
 				for (owner in moduleToClasses.get(moduleId) ?? [])
 					owner
 		];
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: generic_transport_selection_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		functionPlanRegistry.genericTransports.select(classes);
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: generic_transport_selection_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		profileLogLine("reflaxe.ocaml: method_view_selection_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		functionPlanRegistry.methodDispatch.select(classes);
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: method_view_selection_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: callable_selection_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
-		final callbacks = reflaxe.ocaml.lowered.OcamlCallableProgramSelection.select(classes, #if macro profileEnabled && Context.defined("reflaxe_ocaml_telemetry_detail") ? (message:String) ->
+		final callbacks = reflaxe.ocaml.lowered.OcamlCallableProgramSelection.select(classes, #if (macro || reflaxe_host) profileEnabled && Context.defined("reflaxe_ocaml_telemetry_detail") ? (message:String) ->
 			profileLogLine("reflaxe.ocaml: callable_selection_"
 			+ message + " elapsed_ms=" + Std.string(profileElapsedMilliseconds())) : null #else null #end);
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: callable_selection_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		final callbacksById = [for (selected in callbacks) selected.calleeId => selected];
@@ -576,7 +586,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				return;
 			functionPlanRegistry.registerCallableDeclaration(declaration);
 		}
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: callable_enum_observation_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		final observedEnumCallees:Map<String, Bool> = [];
@@ -602,7 +612,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			}
 		}
 		functionPlanRegistry.finishNativeEnumResults();
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: callable_enum_observation_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		profileLogLine("reflaxe.ocaml: callable_registration_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
@@ -623,7 +633,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 					registerMethod(classType, field, false);
 			}
 		}
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: callable_registration_end elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 	}
@@ -645,7 +655,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		}
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	/**
 		Performs request hygiene and validation before Reflaxe fingerprints the program.
 
@@ -716,7 +726,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		or ineligible request runs it normally.
 	**/
 	public override function prepareFinalProgram(moduleTypes:Array<ModuleType>, snapshot:FinalProgramFingerprintSnapshot):Void {
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: prepare_final_program_begin moduleTypes="
 			+ Std.string(moduleTypes.length)
 			+ " elapsed_ms="
@@ -725,7 +735,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final probe = targetReuseProbe;
 		if (probe == null)
 			throw "reflaxe.ocaml: miss preparation started before the target reuse probe";
-		#if macro
+		#if (macro || reflaxe_host)
 		OcamlTargetReuseTestHooks.failIfExpectedHitReachedMiss();
 		if (Context.defined("reflaxe_ocaml_target_reuse_test_require_hit") && probe.requestRevision != null) {
 			final unexpectedLease = TargetReuseCatalog.shared().lookup(OcamlTargetReuseContract.NAMESPACE, probe.requestRevision);
@@ -741,7 +751,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final started = haxe.Timer.stamp();
 		precomputeWholeProgramContext(moduleTypes);
 		targetMissPreparationMilliseconds = elapsedMilliseconds(started);
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: prepare_final_program_end dt_ms=" + Std.string(targetMissPreparationMilliseconds) + " elapsed_ms="
 			+ Std.string(profileElapsedMilliseconds()));
 		#end
@@ -752,11 +762,11 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public override function targetReuseRevisionComponents(snapshot:FinalProgramFingerprintSnapshot):Array<TargetReuseRevisionComponent> {
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: target_reuse_revision_components_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		final components = OcamlTargetReuseContract.revisionComponents(requireTargetReuseObservation());
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: target_reuse_revision_components_end count="
 			+ Std.string(components.length)
 			+ " elapsed_ms="
@@ -766,11 +776,11 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public override function targetReuseBlockers(snapshot:FinalProgramFingerprintSnapshot):Array<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: target_reuse_blockers_begin elapsed_ms=" + Std.string(profileElapsedMilliseconds()));
 		#end
 		final blockers = OcamlTargetReuseContract.blockers(requireTargetReuseObservation());
-		#if macro
+		#if (macro || reflaxe_host)
 		profileLogLine("reflaxe.ocaml: target_reuse_blockers_end count=" + Std.string(blockers.length) + " elapsed_ms="
 			+ Std.string(profileElapsedMilliseconds()));
 		#end
@@ -934,13 +944,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final outputDirectory = output == null ? null : output.outputDir;
 		final outputConfigured = outputDirectory != null && outputDirectory.length > 0;
 		final outputProjectName = outputConfigured ? DuneProjectEmitter.defaultProjectName(outputDirectory) : "unconfigured";
-		#if macro
+		#if (macro || reflaxe_host)
 		final packageVersion = Context.definedValue("reflaxe.ocaml") ?? "unversioned";
 		final reuseEnabled = Context.defined("reflaxe_ocaml_target_reuse");
 		final sourceConfigurationRevision = OcamlArtifactConfigurationRevision.fromMacroContext(OcamlFunctionPlanRegistry.PIPELINE_REVISION, outputProjectName);
 		targetReuseRuntimeSourceManifest = Context.defined("ocaml_no_runtime") ? null : RuntimeCopier.loadCheckedSourceManifest();
 		final runtimeInputRevision = targetReuseRuntimeSourceManifest == null ? "sha256:" +
-			haxe.crypto.Sha256.encode("runtime-source-input:disabled") : targetReuseRuntimeSourceManifest.revision;
+			OcamlSha256.encode("runtime-source-input:disabled") : targetReuseRuntimeSourceManifest.revision;
 		return {
 			packageVersion: packageVersion,
 			pipelineRevision: OcamlFunctionPlanRegistry.PIPELINE_REVISION,
@@ -965,7 +975,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			pipelineRevision: OcamlFunctionPlanRegistry.PIPELINE_REVISION,
 			sourceConfigurationRevision: OcamlArtifactConfigurationRevision.fromValues(OcamlFunctionPlanRegistry.PIPELINE_REVISION, outputProjectName, []),
 			outputSchemaRevision: '${OcamlArtifactManifestSchema.MODEL}:v${OcamlArtifactManifestSchema.SCHEMA_VERSION}:framework-receipt-v1',
-			runtimeInputRevision: "sha256:" + haxe.crypto.Sha256.encode("runtime-source-input:runtime-unavailable"),
+			runtimeInputRevision: "sha256:" + OcamlSha256.encode("runtime-source-input:runtime-unavailable"),
 			nativeSourceInputRevision: OcamlSourceBundleAuthority.nativeInputRevision(OcamlArtifactConfigurationRevision.fromValues(OcamlFunctionPlanRegistry.PIPELINE_REVISION,
 				outputProjectName, [])),
 			targetImplementationRevision: null,
@@ -1366,7 +1376,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 
 		final all:CompiledCollection<String> = enums.concat(typedefs).concat(abstracts).concat(sortedClasses);
 
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!checkedOutputCollisions) {
 			checkedOutputCollisions = true;
 			assertNoModuleNameCollisions(all);
@@ -1383,7 +1393,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		//
 		// This keeps line numbers stable and makes errors actionable without hunting
 		// through dune artifacts. Disable with `-D ocaml_no_line_directives`.
-		final useLineDirectives = #if macro !Context.defined("ocaml_no_line_directives") #else false #end;
+		final useLineDirectives = #if (macro || reflaxe_host) !Context.defined("ocaml_no_line_directives") #else false #end;
 		final ext = options.fileOutputExtension != null ? options.fileOutputExtension : "";
 
 		final buckets:Map<String, {
@@ -1465,7 +1475,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		};
 	}
 
-	#if macro
+	#if (macro || reflaxe_host)
 	static function isValidOcamlModuleName(name:String):Bool {
 		if (name == null || name.length == 0)
 			return false;
@@ -1634,7 +1644,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				return staticMainCandidateFileIdByModule.get(moduleId);
 			}
 		}
-		#if macro
+		#if (macro || reflaxe_host)
 		skippedTargetGenerationWarnings += 1;
 		Context.warning("reflaxe.ocaml: unable to infer a unique entrypoint module from static main candidates; set"
 			+ " -D ocaml_dune_exes=<exe>:<module> to disambiguate.",
@@ -1663,7 +1673,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 
 	function staticStorageInvariant(message:String):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-static-storage:invariant]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		Context.error(diagnostic, Context.currentPos());
 		#end
 		throw diagnostic;
@@ -2002,7 +2012,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final localIdentities = LexicalLocalIdentityPlan.build("standalone:" + ownerId, expression);
 		final plan = sealStandaloneExpression(ownerId, expression);
 		final built = builder.buildStandaloneExpr(expression, localIdentities, OcamlLocalStoragePlanner.planExpression(expression, localIdentities), plan);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!Context.defined("ocaml_lowering_report"))
 			functionPlanRegistry.releaseConsumedStandalonePlan(plan.binding.functionId);
 		#end
@@ -2020,7 +2030,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final sharedExpression = HaxeOcamlTargetExpressionAdapter.fromSourceBeforePreprocessing("standalone:" + ownerId, expression);
 		if (sharedExpression != null && sharedExpression.semanticTypeDisplay == TypeTools.toString(fieldType))
 			return ctx.lowerSharedTargetExpression(sharedExpression, "standalone:" + ownerId);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (Context.definedValue("reflaxe_ocaml_target_expression_test_require_shared") == ownerId)
 			Context.error("reflaxe.ocaml: required field initializer did not enter the shared target expression route", expression.pos);
 		#end
@@ -2028,7 +2038,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final plan = sealStandaloneExpression(ownerId, expression);
 		final built = builder.buildStandaloneExprForAssignment(fieldType, expression, localIdentities,
 			OcamlLocalStoragePlanner.planExpression(expression, localIdentities), plan);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!Context.defined("ocaml_lowering_report"))
 			functionPlanRegistry.releaseConsumedStandalonePlan(plan.binding.functionId);
 		#end
@@ -2036,7 +2046,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public function compileClassImpl(classType:ClassType, varFields:Array<ClassVarData>, funcFields:Array<ClassFuncData>):Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		final profClassStartS = profileEnabled ? profileNowS() : 0.0;
 		final profClassName = (classType.pack ?? []).concat([classType.name]).join(".");
 		final profClassOrdinal = profClassCount + 1;
@@ -2067,8 +2077,11 @@ class OcamlCompiler extends DirectToStringCompiler {
 		if (ctx.fileIdOverrideByModuleId.exists(classType.module) || ctx.modulePrefix != null) {
 			setOutputFileName(moduleFileId);
 		}
+		// Standard-library ownership requires stock Context.getClassPath.
 		#if macro
 		ctx.currentIsHaxeStd = isPosInHaxeStd(classType.pos);
+		#elseif reflaxe_host
+		throw "reflaxe.ocaml: class standard-library ownership requires host Context.getClassPath (haxe_ocaml-qld4p.3)";
 		#end
 
 		final mainModule = getMainModule();
@@ -2094,7 +2107,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		};
 		ctx.currentTypeFullName = fullName;
 		ctx.classTagsByFullName.set(fullName, classTagsForClassType(classType));
-		#if macro
+		#if (macro || reflaxe_host)
 		// Seed reflection metadata for `Type.createInstance` (M10).
 		//
 		// We capture the constructor signature and defining module id so that the
@@ -2137,7 +2150,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		//
 		// We record direct field names here, then compute inherited instance fields when
 		// generating `HxTypeRegistry.ml` at the end of compilation (after DCE/filtering).
-		#if macro
+		#if (macro || reflaxe_host)
 		{
 			final inst:Array<String> = [];
 			final stat:Array<String> = [];
@@ -2159,7 +2172,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			ctx.directStaticFieldsByFullName.set(fullName, stat);
 		}
 		#end
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!ctx.currentIsHaxeStd || haxe.macro.Context.defined("reflaxe_ocaml_full_type_registry")) {
 			ctx.nonStdTypeRegistryClasses.set(fullName, true);
 		}
@@ -2170,7 +2183,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			ctx.currentSuperModuleId = sup.module;
 			ctx.currentSuperTypeName = sup.name;
 			ctx.currentSuperCtorArgs = null;
-			#if macro
+			#if (macro || reflaxe_host)
 			ctx.superByFullName.set(fullName, ctx.currentSuperFullName);
 			#end
 			if (sup.constructor != null) {
@@ -2186,13 +2199,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 			ctx.currentSuperModuleId = null;
 			ctx.currentSuperTypeName = null;
 			ctx.currentSuperCtorArgs = null;
-			#if macro
+			#if (macro || reflaxe_host)
 			ctx.superByFullName.remove(fullName);
 			#end
 		}
 
 		// Guardrails (M5+): fail fast for features we haven't implemented.
-		#if macro
+		#if (macro || reflaxe_host)
 		if (!ctx.currentIsHaxeStd) {
 			final problems:Array<String> = [];
 
@@ -2208,7 +2221,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		#end
 
 		final items:Array<OcamlModuleItem> = [];
-		#if macro
+		#if (macro || reflaxe_host)
 		final sourceMapValue = haxe.macro.Context.definedValue("ocaml_sourcemap");
 		final emitSourceMap = haxe.macro.Context.defined("ocaml_sourcemap")
 			&& (sourceMapValue == null || sourceMapValue.length == 0 || sourceMapValue == "1" || sourceMapValue == "directives");
@@ -2236,7 +2249,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final instanceMethods:Array<ClassFuncData> = [];
 		for (f in funcFields) {
 			if (f.expr == null) {
-				#if macro
+				#if (macro || reflaxe_host)
 				if (!Context.defined("ocaml_lowering_report"))
 					functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
 				#end
@@ -2603,7 +2616,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 						ctorBody = body;
 					case _:
 				}
-				#if macro
+				#if (macro || reflaxe_host)
 				if (!Context.defined("ocaml_lowering_report"))
 					functionPlanRegistry.releaseConsumedFunctionPlan(ctorFunc.id);
 				#end
@@ -2789,7 +2802,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			}
 
 			for (f in instanceMethods) {
-				#if macro
+				#if (macro || reflaxe_host)
 				if (profileVerbose && profClassMatch && profileDetail) {
 					if (profileFieldFilter == null || profileFieldFilter.length == 0 || profileFieldFilter == f.field.name) {
 						profileLogLine("reflaxe.ocaml: field_begin class=" + profClassName + " kind=instance_method name=" + f.field.name);
@@ -2820,7 +2833,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 					final syntaxInput = functionPlanRegistry.functionSyntaxInputFor(f,
 						functionPreparationTelemetry == null ? null : functionPreparationTelemetry.syntaxProgressFor(f));
 					final sharedMethod = targetFunctionCatalog.find(f.id);
-					#if macro
+					#if (macro || reflaxe_host)
 					if (Context.definedValue("reflaxe_ocaml_target_function_test_require_shared") == classType.module
 						+ "|"
 						+ classType.name
@@ -2836,7 +2849,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 							throw 'reflaxe.ocaml: shared instance method "${f.id}" lost its role or preprocessor envelope';
 						ctx.lowerSharedTargetFunction(sharedMethod);
 					};
-					#if macro
+					#if (macro || reflaxe_host)
 					if (!Context.defined("ocaml_lowering_report"))
 						functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
 					#end
@@ -2924,7 +2937,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			if (!f.isStatic)
 				continue;
 
-			#if macro
+			#if (macro || reflaxe_host)
 			if (profileVerbose && profClassMatch && profileDetail) {
 				if (profileFieldFilter == null || profileFieldFilter.length == 0 || profileFieldFilter == f.field.name) {
 					profileLogLine("reflaxe.ocaml: field_begin class=" + profClassName + " kind=static_method name=" + f.field.name);
@@ -2944,7 +2957,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				t: a.type,
 				value: a.expr
 			}));
-			#if macro
+			#if (macro || reflaxe_host)
 			final profFieldStartS = (profileVerbose && profClassMatch && profileDetail) ? profileNowS() : 0.0;
 			#end
 			final staticReturnType:Type = switch (TypeTools.follow(f.field.type)) {
@@ -2954,7 +2967,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			final syntaxInput = functionPlanRegistry.functionSyntaxInputFor(f,
 				functionPreparationTelemetry == null ? null : functionPreparationTelemetry.syntaxProgressFor(f));
 			final sharedFunction = targetFunctionCatalog.find(f.id);
-			#if macro
+			#if (macro || reflaxe_host)
 			final requiredSharedFunction = Context.definedValue("reflaxe_ocaml_target_function_test_require_shared");
 			final sharedFunctionSelector = classType.module + "|" + classType.name + "::" + f.field.name;
 			if (requiredSharedFunction == sharedFunctionSelector && sharedFunction == null)
@@ -2968,11 +2981,11 @@ class OcamlCompiler extends DirectToStringCompiler {
 					throw 'reflaxe.ocaml: shared target function "${f.id}" lost its preprocessor envelope';
 				ctx.lowerSharedTargetFunction(sharedFunction);
 			};
-			#if macro
+			#if (macro || reflaxe_host)
 			if (!Context.defined("ocaml_lowering_report"))
 				functionPlanRegistry.releaseConsumedFunctionPlan(f.id);
 			#end
-			#if macro
+			#if (macro || reflaxe_host)
 			if (profileVerbose && profClassMatch && profileDetail) {
 				if (profileFieldFilter == null || profileFieldFilter.length == 0 || profileFieldFilter == f.field.name) {
 					final dtMs = Std.int((profileNowS() - profFieldStartS) * 1000);
@@ -3029,7 +3042,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		for (v in varFields) {
 			if (!v.isStatic)
 				continue;
-			#if macro
+			#if (macro || reflaxe_host)
 			if (profileVerbose && profClassMatch && profileDetail) {
 				if (profileFieldFilter == null || profileFieldFilter.length == 0 || profileFieldFilter == v.field.name) {
 					profileLogLine("reflaxe.ocaml: field_begin class=" + profClassName + " kind=static_var name=" + v.field.name);
@@ -3133,38 +3146,38 @@ class OcamlCompiler extends DirectToStringCompiler {
 		}
 
 		if (lets.length > 0) {
-			#if macro
+			#if (macro || reflaxe_host)
 			if (profileVerbose && profClassMatch)
 				profileLogLine("reflaxe.ocaml: class_binding_order_begin class=" + profClassName + " bindings=" + Std.string(lets.length));
 			#end
 			for (g in orderLetBindingsForOcaml(lets)) {
 				items.push(OcamlModuleItem.ILet(g.bindings, g.isRec));
 			}
-			#if macro
+			#if (macro || reflaxe_host)
 			if (profileVerbose && profClassMatch)
 				profileLogLine("reflaxe.ocaml: class_binding_order_end class=" + profClassName);
 			#end
 		}
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileVerbose && profClassMatch)
 			profileLogLine("reflaxe.ocaml: class_runtime_scan_begin class=" + profClassName + " items=" + Std.string(items.length));
 		#end
 		RuntimeUsageCollector.collectFromModuleItems(items, (moduleName) -> ctx.markRuntimeModule(moduleName));
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileVerbose && profClassMatch)
 			profileLogLine("reflaxe.ocaml: class_runtime_scan_end class=" + profClassName);
 		#end
 
 		var out = "(* Generated by reflaxe.ocaml (WIP) *)\n(* Haxe type: " + fullName + " *)\n\n";
-		final printStartS = #if macro (profileVerbose && profClassMatch) ? profileNowS() : 0.0 #else 0.0 #end;
-		#if macro
+		final printStartS = #if (macro || reflaxe_host) (profileVerbose && profClassMatch) ? profileNowS() : 0.0 #else 0.0 #end;
+		#if (macro || reflaxe_host)
 		if (profileVerbose && profClassMatch)
 			profileLogLine("reflaxe.ocaml: class_syntax_record_begin class=" + profClassName);
 		#end
 		ctx.finalRuntimeUses.observeModuleItems(items, "class:" + fullName, ctx.activateStagedTypeRuntimeUse);
 		moduleChunks.record(classType.module, classType.name, items, out);
-		final printEndS = #if macro (profileVerbose && profClassMatch) ? profileNowS() : 0.0 #else 0.0 #end;
-		#if macro
+		final printEndS = #if (macro || reflaxe_host) (profileVerbose && profClassMatch) ? profileNowS() : 0.0 #else 0.0 #end;
+		#if (macro || reflaxe_host)
 		if (profileVerbose && profClassMatch) {
 			final dtMs = Std.int((printEndS - printStartS) * 1000);
 			profileLogLine("reflaxe.ocaml: class_syntax_record class="
@@ -3211,7 +3224,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		pendingPublishedOutputBuild = null;
 		semanticRuntimeAuthority = null;
 		nativeSourceDeclarationAuthority = null;
-		#if macro
+		#if (macro || reflaxe_host)
 		if (Context.defined("reflaxe_output_transaction") && Context.defined("ocaml_mli")) {
 			Context.error("ocaml_mli cannot run after transactional source publication yet. Disable reflaxe_output_transaction or generate checked interfaces through a separate source-owned step.",
 				Context.currentPos());
@@ -3315,7 +3328,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		if (output == null || output.outputDir == null)
 			return;
 		pendingPublishedOutputBuild = null;
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileEnabled) {
 			profileInit();
 			final msg = "reflaxe.ocaml: onOutputComplete begin";
@@ -3337,7 +3350,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			DuneProjectEmitter.defaultProjectName(outDir));
 		final artifactProfile = OcamlProfileContract.toDefineValue(OcamlProfileContract.fromDefineValue(haxe.macro.Context.definedValue("ocaml_profile")));
 		final artifacts = new OcamlArtifactManifestBuilder(outDir, revision.id, artifactConfigurationRevision, artifactProfile);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (Context.defined("reflaxe_ocaml_shared_program_report")) {
 			OcamlTargetProgramCore.requireProfile(artifactProfile);
 			final declarations = sharedTargetDeclarationRequest;
@@ -3373,7 +3386,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		// A timing report is tied to one generated-file receipt. Clear the prior
 		// revision even when this build will not run Dune or request new timing.
 		OcamlBuildTimingReportWriter.clear(outDir);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (Context.defined("ocaml_lowering_report")) {
 			OcamlLoweringReportWriter.write(outDir, ctx.loweredPlaceReportsSorted(), ctx.runtimeRequirementsSorted(), representationDecisions,
 				representationRegistry.representedArrays(), functionPlanRegistry.arrayLiteralProducerDecisions(),
@@ -3394,7 +3407,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				Context.definedValue("reflaxe_ocaml_semantic_lifecycle_trace_function"));
 		}
 		#end
-		final useLineDirectives = #if macro !Context.defined("ocaml_no_line_directives") #else false #end;
+		final useLineDirectives = #if (macro || reflaxe_host) !Context.defined("ocaml_no_line_directives") #else false #end;
 		final pluginModeValue = haxe.macro.Context.definedValue("ocaml_plugin_mode");
 		final pluginModeEnabled = haxe.macro.Context.defined("ocaml_plugin_mode")
 			&& (pluginModeValue == null || StringTools.trim(pluginModeValue) != "0");
@@ -3542,6 +3555,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				sys.FileSystem.deleteDirectory(absDir);
 		}
 
+		#if macro
 		/**
 			Reorder multi-type OCaml compilation units to avoid forward type references.
 
@@ -3897,6 +3911,9 @@ class OcamlCompiler extends DirectToStringCompiler {
 		reorderMlSegmentsByLocalTypeDeps("haxe.macro.Expr");
 		// Stage4 macro-host bring-up also requires compiling `haxe.macro.Type` (many mutually-referencing enums).
 		reorderMlSegmentsByLocalTypeDeps("haxe.macro.Type");
+		#elseif reflaxe_host
+		throw "reflaxe.ocaml: ordering types within a module requires host Context.getModule (haxe_ocaml-qld4p.3)";
+		#end
 
 		final excludedModuleIds:Map<String, Bool> = [];
 		final excludedFrameworkPaths:Map<String, Bool> = [];
@@ -3914,7 +3931,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				sys.FileSystem.deleteFile(modulePath);
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileEnabled) {
 			final now = profileNowS();
 			final msg = "reflaxe.ocaml: onOutputComplete after reorder dt=" + Std.string(Math.round(now - profileStartS)) + "s";
@@ -4416,7 +4433,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			});
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileEnabled) {
 			final now = profileNowS();
 			final msg = "reflaxe.ocaml: onOutputComplete after type registry dt=" + Std.string(Math.round(now - profileStartS)) + "s";
@@ -4557,7 +4574,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 			pruneEmptyDirectoriesRecursive(outDir);
 		}
 
-		#if macro
+		#if (macro || reflaxe_host)
 		final snapshot = finalProgramFingerprint;
 		final probe = targetReuseProbe;
 		if (probe != null && probe.eligible) {
@@ -4667,7 +4684,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				haxe.macro.Context.error(msg, haxe.macro.Context.currentPos());
 		}
 		sealArtifactManifest(artifacts);
-		#if macro
+		#if (macro || reflaxe_host)
 		if (profileEnabled) {
 			final now = profileNowS();
 			final msg = "reflaxe.ocaml: onOutputComplete end dt=" + Std.string(Math.round(now - profileStartS)) + "s";
@@ -4679,7 +4696,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public function compileEnumImpl(enumType:EnumType, options:Array<EnumOptionData>):Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		profEnumCount++;
 		final profEnumName = (enumType.pack ?? []).concat([enumType.name]).join(".");
 		profileWarnEvery("enum", profEnumCount, profEnumName, enumType.pos, 50);
@@ -4703,8 +4720,13 @@ class OcamlCompiler extends DirectToStringCompiler {
 			setOutputFileName(moduleFileId);
 		}
 		final fullName = (enumType.pack ?? []).concat([enumType.name]).join(".");
+		#if (macro || reflaxe_host)
+		// Standard-library ownership requires stock Context.getClassPath.
 		#if macro
 		ctx.currentIsHaxeStd = isPosInHaxeStd(enumType.pos);
+		#elseif reflaxe_host
+		throw "reflaxe.ocaml: enum standard-library ownership requires host Context.getClassPath (haxe_ocaml-qld4p.3)";
+		#end
 		final runtimeName = {
 			final n = extractNativeString(enumType.meta);
 			n != null ? n : fullName;
@@ -4752,7 +4774,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 
 		final typeName = ocamlTypeName(enumType.name);
 		final typeParams = enumType.params.map(p -> ocamlTypeParam(p.name));
-		#if macro
+		#if (macro || reflaxe_host)
 		ctx.enumOcamlTypeByFullName.set(runtimeName, {name: typeName, params: typeParams.length});
 		#end
 
@@ -4798,7 +4820,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	public function compileExpressionImpl(expr:TypedExpr, topLevel:Bool):Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		final sourceMapValue = haxe.macro.Context.definedValue("ocaml_sourcemap");
 		final emitSourceMap = haxe.macro.Context.defined("ocaml_sourcemap")
 			&& (sourceMapValue == null || sourceMapValue.length == 0 || sourceMapValue == "1" || sourceMapValue == "directives");
@@ -4862,7 +4884,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 	}
 
 	static function extractNativeString(meta:Null<MetaAccess>):Null<String> {
-		#if macro
+		#if (macro || reflaxe_host)
 		if (meta == null)
 			return null;
 		for (m in meta.get()) {
@@ -4958,7 +4980,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 					}) {
 					return OcamlTypeExpr.TIdent("string");
 					}
-				#if macro
+				#if (macro || reflaxe_host)
 				// Enum abstracts (`@:enum abstract X(Int)`) should keep their underlying primitive
 				// representation in OCaml. Falling back to `Obj.t` breaks comparisons and pattern
 				// matches in modules like `Xml` / `haxe.xml.Parser` / `haxe.xml.Printer`.

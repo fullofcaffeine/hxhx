@@ -1,6 +1,6 @@
 package reflaxe.ocaml.macros;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Type;
 import reflaxe.ocaml.macros.OcamlNativeSurfaceQuery.NativeSurfaceCapture;
 

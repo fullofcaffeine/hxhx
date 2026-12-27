@@ -1,7 +1,6 @@
 package reflaxe.ocaml.ast;
 
 #if (macro || reflaxe_runtime)
-import haxe.crypto.Sha256;
 import haxe.macro.Type;
 import haxe.macro.TypeTools;
 import reflaxe.ocaml.CompilationContext;
@@ -43,13 +42,7 @@ function buildMethodDispatchUse(use:OcamlMethodDispatchUse, context:CompilationC
 		throw "reflaxe.ocaml [ocaml-method-dispatch:wrong-arity]: method call arguments differ from its declaration";
 	if (use.contract != null)
 		program.recordUse(use.contract, signature);
-	final revision = "sha256:" + Sha256.encode([
-		use.binding.programRevision,
-		use.binding.bodyRevision,
-		use.binding.pipelineRevision,
-		use.id,
-		signature.key
-	].join("|"));
+	final revision = OcamlRuntimeUseModel.methodDispatchUseRevision(use.binding, use.id, signature.key);
 	final requirement:OcamlRuntimeRequirement = {
 		id: use.id + ":runtime",
 		sourceKind: OcamlRuntimeRequirementSourceKind.RepresentationDecision,

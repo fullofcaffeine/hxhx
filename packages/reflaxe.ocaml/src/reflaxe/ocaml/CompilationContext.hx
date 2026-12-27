@@ -11,8 +11,8 @@ import reflaxe.ocaml.OcamlNameTools;
 import reflaxe.ocaml.lowered.OcamlLoweredPlace.OcamlLoweredPlaceReportEntry;
 #if (macro || reflaxe_runtime || eval)
 import reflaxe.ocaml.lowered.OcamlLoweredOrigin.OcamlLoweredSourceSpan;
-// These planners still depend on macro-only call decisions. Keep their
-// recorders with them until the lowering migration opens those APIs.
+// These three recorder groups require OcamlCallPlan, which imports the
+// macro-only generic call decision API until the qld4p.3 lowering migration.
 #if macro
 import reflaxe.ocaml.lowered.OcamlCallPlan.OcamlCallDecision;
 import reflaxe.ocaml.lowered.OcamlCallRuntimeUseModel.OcamlCallRuntimeUsePlan;

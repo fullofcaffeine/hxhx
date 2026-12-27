@@ -73,7 +73,7 @@ class FinalizePlaceAssignmentsImpl extends BasePreprocessor {
 
 	static function fail(message:String, expression:TypedExpr):Dynamic {
 		final diagnostic = "reflaxe.ocaml [ocaml-lowering:place-finalization]: " + message;
-		#if macro
+		#if (macro || reflaxe_host)
 		haxe.macro.Context.error(diagnostic, expression.pos);
 		#end
 		throw diagnostic;

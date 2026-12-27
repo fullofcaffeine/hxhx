@@ -1,6 +1,6 @@
 package reflaxe.ocaml.reuse;
 
-#if macro
+#if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlSha256;
 import haxe.io.BytesOutput;
 import haxe.io.Path;
@@ -21,10 +21,18 @@ import sys.io.File;
 class OcamlTargetImplementationRevision {
 	public static inline final MODEL = "reflaxe-ocaml-target-source-tree-v1";
 
-	/** Returns the exact lowercase SHA-256 revision of the installed target sources. **/
-	public static function current():String {
+	/** An unknown installation root must block exact source reuse. **/
+	public static function current():Null<String> {
+		// Only stock Context exposes resolvePath for the installed compiler source.
+		#if macro
 		final anchor = Context.resolvePath("reflaxe/ocaml/reuse/OcamlTargetImplementationRevision.hx");
-		final root = Path.normalize(Path.join([Path.directory(anchor), ".."]));
+		return sourceRevision(Path.normalize(Path.join([Path.directory(anchor), ".."])));
+		#else
+		return null;
+		#end
+	}
+
+	static function sourceRevision(root:String):String {
 		final paths = new Array<String>();
 		collectSourcePaths(root, "", paths);
 		paths.sort(Reflect.compare);

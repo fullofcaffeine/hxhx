@@ -1,7 +1,6 @@
 package reflaxe.ocaml.tooling;
 
 import haxe.Json;
-import haxe.crypto.Sha256;
 import reflaxe.ocaml.reports.OcamlReportJson.encode as reportJson;
 import reflaxe.ocaml.reports.OcamlReportJson.hashUtf8;
 import reflaxe.ocaml.lowered.OcamlIMapInterfaceModel.OcamlIMapInterfaceCallDecision;

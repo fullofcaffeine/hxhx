@@ -15,7 +15,7 @@ import reflaxe.ocaml.ast.OcamlDebugPos;
 	the same path.
 **/
 class OcamlSourcePositionMapper {
-	#if macro
+	#if (macro || reflaxe_host)
 	static var sourceContentByFile:Map<String, String> = [];
 	static var lineStartsByFile:Map<String, Array<Int>> = [];
 	static var normalizedFileByFile:Map<String, String> = [];
@@ -80,7 +80,7 @@ class OcamlSourcePositionMapper {
 			return null;
 
 		final starts = ensureLineStarts(info.file);
-		final min = info.min;
+		final min:Null<Int> = info.min;
 		if (min == null || min < 0)
 			return null;
 

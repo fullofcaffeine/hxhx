@@ -150,7 +150,7 @@ class PackageAliasEmitter {
 				continue;
 
 			final lines:Array<String> = [];
-			#if macro
+			#if (macro || reflaxe_host)
 			final useLineDirectives = !haxe.macro.Context.defined(LINE_DIRECTIVE_DISABLE_DEFINE);
 			#else
 			final useLineDirectives = false;

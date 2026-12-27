@@ -1,6 +1,6 @@
 package reflaxe.ocaml.util;
 
-#if macro
+#if (macro || reflaxe_host)
 import haxe.macro.Expr.ComplexType;
 import haxe.macro.Type;
 import haxe.macro.Type.TypeParameter;
@@ -27,7 +27,7 @@ import haxe.macro.Type.TypeParameter;
 	  in compiled OCaml and semantics remain bit-for-bit identical to Haxe 4.3.7.
 **/
 class OcamlTypeTools {
-	#if macro
+	#if (macro || reflaxe_host)
 	/** Follows `TLazy`, bound `TMono`, `Null<T>`, and `TType` aliases identically to `haxe.macro.TypeTools.follow`. */
 	public static function follow(t:Type, ?once:Bool):Type {
 		if (t == null)
