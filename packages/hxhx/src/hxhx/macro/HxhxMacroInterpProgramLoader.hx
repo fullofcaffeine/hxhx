@@ -16,6 +16,11 @@ typedef InterpDeclaration = {
 	final source:HxFunctionDecl;
 }
 
+private typedef FieldInitializer = {
+	final expression:HxExpr;
+	final expected:Null<TyType>;
+}
+
 /** Only explicitly selected macro modules supply executable code. Their
 	methods go through the same delayed ClassField.expr reader as compiler
 	queries, while the declaring module's macro context is still available. */
@@ -241,27 +246,32 @@ class HxhxMacroInterpProgramLoader {
 		][0];
 		if (source == null)
 			throw 'Missing source class $owner';
-		final instanceInitializers = new Map<String, HxExpr>();
-		final staticInitializers = new Map<String, HxExpr>();
+		final instanceInitializers = new Map<String, FieldInitializer>();
+		final staticInitializers = new Map<String, FieldInitializer>();
+		final fieldTypes = index.getFieldInitializerTypes();
 		final instanceFields = cls.fields.get();
 		final staticFields = cls.statics.get();
 		for (f in HxClassDecl.getFields(source)) {
 			final indexed = info.fieldInfo(f.name);
 			if (indexed != null && indexed.getIsStatic() != f.isStatic)
 				(f.isStatic ? staticFields : instanceFields).push(shadowedField(types, wire, info, f, cls.pos));
-			if (f.init != null)
-				(f.isStatic ? staticInitializers : instanceInitializers).set(f.name, f.init);
+			if (f.init != null) {
+				// The index has only one slot per name. Never borrow a shadowing field's type.
+				final expected = indexed != null
+					&& indexed.getIsStatic() == f.isStatic ? TypedFieldInitialization.expectedType(indexed, fieldTypes.initializerExpectedType(indexed)) : null;
+						(f.isStatic ? staticInitializers : instanceInitializers).set(f.name, {expression: f.init, expected: expected});
+			}
 		}
-		function prepare(field:ClassField, initializers:Map<String, HxExpr>):ClassField {
+		function prepare(field:ClassField, initializers:Map<String, FieldInitializer>):ClassField {
 			if (field.overloads.get().length != 0)
 				throw "overloaded methods are unsupported";
 			final init = initializers.get(field.name);
 			if (init == null)
 				return materialize(field, field.expr());
 			initializers.remove(field.name);
-			return materialize(field, HxhxMacroInterpMethod.initializer(types, wire, module, init, field.pos));
+			return materialize(field, HxhxMacroInterpMethod.initializer(types, wire, module, init.expression, field.pos, init.expected));
 		}
-		function fields(raw:Array<ClassField>, initializers:Map<String, HxExpr>):Ref<Array<ClassField>> {
+		function fields(raw:Array<ClassField>, initializers:Map<String, FieldInitializer>):Ref<Array<ClassField>> {
 			final out = [for (field in raw) member(owner, field.name, () -> prepare(field, initializers))];
 			for (name in initializers.keys())
 				throw '$owner.$name: missing field for initializer';

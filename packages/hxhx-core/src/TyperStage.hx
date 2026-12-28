@@ -1370,9 +1370,10 @@ class TyperStage {
 		Used by `MacroTypeServices.typeExpr` so `Context.typeExpr` returns real typed AST nodes.
 		Accepts an optional pre-seeded `baseScope` so call-site local scopes can thread cleanly into
 		expression typing without duplicating inference or typed-body construction.
+		A field initializer supplies its expected type for both inference and replay.
 	**/
 	public static function typeAndBuildStandaloneExpression(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, position:HxPos,
-			?baseScope:TyFunctionEnv):{
+			?baseScope:TyFunctionEnv, ?expected:TyType):{
 		typed:TypedExpr,
 		type:TyType
 	} {
@@ -1380,28 +1381,40 @@ class TyperStage {
 		final key = "<macro-typeExpr>";
 		final scope = baseScope != null ? baseScope.copyForStandaloneReplay(expression) : new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(),
 			key, null, false, 0, true, new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
-		return buildScopedExpression(expression, context, position, scope);
+		return buildScopedExpression(expression, context, position, scope, expected);
 	}
 
-	/** Delayed macro bodies are built one at a time. As in class typing,
-		collect sibling result shapes before an open container's first write.
-		Keep incomplete shapes local to the declaring context. They can inform
-		inference without publishing a checked method result in the index. */
+	/** A method with a written result can still constrain a field. Infer all
+		bodies in the declaring context before the loader freezes any of them.
+		An incomplete anonymous result can inform a sibling's write locally
+		without becoming a checked method result in the shared index. */
 	public static function prepareMacroFieldInference(context:TyperContext, loader:Null<ModuleLoader>):Void {
 		final owner = context.currentClass();
 		if (owner == null)
 			return;
 		configureLazyInference(context, loader);
-		final fields = context.getIndex().getFieldInitializerTypes();
+		final index = context.getIndex();
+		final fields = index.getFieldInitializerTypes();
 		if (!Lambda.exists(owner.getFieldInfos(), fields.isOpenNominal))
 			return;
-		for (declaration in owner.getDeclarations()) {
-			if (!declaration.getHasBody() || !declaration.getSignature().getReturnType().isUnknown())
-				continue;
-			final result = inferDeclaredMethodResult(declaration, context.getIndex(), loader);
-			if (!result.complete && result.type.isAnonymous())
-				context.recordInferredReturnType(declaration, result.type);
-		}
+		final declarations = owner.getDeclarations();
+		var revision:Int;
+		var learnedShape:Bool;
+		do {
+			revision = index.getInferenceRevision();
+			learnedShape = false;
+			for (declaration in declarations) {
+				if (!declaration.getHasBody())
+					continue;
+				typeFunction(declaration.getSourceDeclaration(), context, declaration.getIdentity().getCanonicalKey(), declaration, result -> {
+					if (declaration.getSignature().getReturnType().isUnknown()
+						&& !result.complete
+						&& result.type.isAnonymous()
+						&& context.recordInferredReturnType(declaration, result.type))
+						learnedShape = true;
+				});
+			}
+		} while (learnedShape || revision != index.getInferenceRevision());
 	}
 
 	/** An executable wrapper owns its declaration's inference in the macro index.
@@ -1416,12 +1429,14 @@ class TyperStage {
 		return buildScopedExpression(expression, context, declaration.getPosition(), scope);
 	}
 
-	static function buildScopedExpression(expression:HxExpr, context:TyperContext, position:HxPos, scope:TyFunctionEnv):{typed:TypedExpr, type:TyType} {
-		final result = inferExprType(expression, scope, context, position);
+	static function buildScopedExpression(expression:HxExpr, context:TyperContext, position:HxPos, scope:TyFunctionEnv,
+			?expected:TyType):{typed:TypedExpr, type:TyType} {
+		final result = inferExprType(expression, scope, context, position, expected);
 		scope.sealInference();
 		final replay = scope.createBodyReplay(true);
 		final resolvers = buildTypedBodyResolvers(context);
-		final typed = TypedBodyBuilder.buildExpression(expression, position, replay, resolvers.typeResolver, resolvers.callResolver, resolvers.memberResolver);
+		final typed = TypedBodyBuilder.buildExpression(expression, position, replay, resolvers.typeResolver, resolvers.callResolver, resolvers.memberResolver,
+			expected);
 		replay.assertReplayComplete();
 		return {typed: typed, type: result};
 	}
