@@ -489,6 +489,40 @@ class M14HxhxMacroInterpBridgeTest {
 			]);
 			check(runner.runInitDeclaration("Defaults.run", []) == "Start", "wrong enum");
 		});
+		// Class and method parameters can have the same spelling. The
+		// function body's argument and result must use the method's ref.
+		probe("method parameter identity", () -> {
+			final runner = load([
+				module("Pocket", "class Pocket<T> { public function keep<T>(input:T):T return input; }")
+			]);
+			final cls = @:privateAccess runner.program.classes.get("Pocket").get();
+			final method = cls.fields.get()[0];
+			switch [cls.params[0].t, method.params[0].t, method.expr().expr] {
+				case [
+					TInst(outer, []),
+					TInst(inner, []),
+					TFunction({args: [{v: {t: TInst(arg, [])}}], t: TInst(result, [])})
+				]:
+					check(inner != outer && inner == arg && inner == result, "lost method type parameter");
+				default: throw "expected a generic method";
+			}
+		});
+		probe("empty map alias", () -> {
+			final runner = load([
+				module("Tints", 'typedef Rack<T> = Map<String,T>;
+				class Tints {
+					public static function run():String {
+						var slots:Rack<Int> = [];
+						var written = slots["quartz"] = 11;
+						return written + "/" + slots["quartz"];
+					}
+				}')
+			]);
+			check(runner.runInitDeclaration("Tints.run", []) == "11/11", "lost map key type");
+		});
+		probe("duplicate literal map key", () -> fails(() -> load([
+			module("Repeats", 'class Repeats { static function dormant() return [7 => "sky", 7 => "sea"]; }')
+		]), "Duplicate key"));
 		probe("field namespaces", () -> {
 			final runner = load([
 				module("Slots", 'class Slots {

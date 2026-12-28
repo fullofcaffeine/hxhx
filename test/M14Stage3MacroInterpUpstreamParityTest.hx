@@ -774,10 +774,102 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("ClassSplice.run()", ["macro_run[0]=hit/miss"]);
 	}
 
+	/** A stray arrow must fail before either operand can run, including
+		when an ordinary array contains the malformed expression. */
+	static function misplacedArrow():Void {
+		function node(expr:haxe.macro.Type.TypedExprDef):haxe.macro.Type.TypedExpr
+			return {expr: expr, t: TMono({get: () -> null, toString: () -> "unknown"}), pos: {file: "arrow", min: 0, max: 1}};
+		final invalid = node(TConst(TThis));
+		final arrow = node(TBinop(OpArrow, invalid, invalid));
+		for (expression in [arrow, node(TArrayDecl([arrow]))]) {
+			try {
+				new MacroTypedExprInterp().eval(expression);
+			} catch (error:MacroInterpUnsupportedError) {
+				if (error.message.contains("OpArrow outside a map literal"))
+					continue;
+				throw error;
+			}
+			throw "Unexpected standalone arrow";
+		}
+	}
+
+	/** Computed keys may repeat. Preserve every effect, identity for object
+		keys and structural equality for enum keys. Only some maps splice. */
+	static function maps():Void {
+		File.saveContent(root + "/Catalog.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			enum Swatch { Tint(n:Int); Bare; }
+			class Catalog {
+				static var trail = "";
+				static function note(n:Int):Int { trail += n; return n; }
+				public static function sample():String {
+					var m = [note(5) => note(2), note(7) => note(4), note(5) => note(9)];
+					var k = {tone: 8};
+					var p = [k => "reef", {tone: 8} => "cloud"];
+					var s = ["reef" => 7, "clay" => 8];
+					var q = [Swatch.Tint(6) => 3, Swatch.Bare => 5];
+					var empty:Map<Int, String> = [];
+					empty.set(11, "orchid");
+					return trail + "/" + m[5] + "/" + s["clay"] + "/" + p[k] + "/" + p.exists({tone: 8})
+						+ "/" + q[Swatch.Tint(6)] + "/" + empty[11];
+				}
+				public static function syntax():String {
+					var pos = Context.currentPos();
+					var paper = Context.makeExpr([{foil: [12 => ["salt" => 3]]} => "sea"], pos);
+					return haxe.macro.ExprTools.toString(paper);
+				}
+				public static function invalid():String {
+					var data = [Swatch.Bare => 8];
+					try Context.makeExpr(data, Context.currentPos()) catch (message:String) return message;
+					return "unexpected success";
+				}
+			}');
+		success("Catalog.sample()", ["macro_run[0]=527459/9/8/reef/false/3/orchid"]);
+		success("Catalog.syntax()", ['[{ foil : [12 => ["salt" => 3]] } => "sea"]']);
+		success("Catalog.invalid()", ["macro_run[0]=Cannot convert [Bare => 8] to expr"]);
+	}
+
+	/** Method binders belong to their declaration, even in a base class.
+		An invalid body must still fail when the entry never calls it. */
+	static function helpers():Void {
+		File.saveContent(root + "/Prism.hx", 'class Prism {
+				public function new() {}
+				public function relay<T>(x:T):T { var stored:T = x; return stored; }
+				public static function pass<T>(x:T):T return x;
+				public static function check():String return pass("pearl");
+			}');
+		success("Prism.check()", ["macro_run[0]=pearl"]);
+		File.saveContent(root + "/Spectrum.hx", 'class Spectrum extends Prism {
+				public function new() { super(); }
+				function say():String return relay("mint") + relay(6);
+				public static function sample():String return new Spectrum().say() + Prism.pass("!");
+			}');
+		success("Spectrum.sample()", ["macro_run[0]=mint6!"]);
+		File.saveContent(root + "/Defect.hx", 'class Defect {
+			static function dormant<T>(item:T):T return missing(item);
+			public static function sample():String return "entered";
+		}');
+		final invalid = compile("Defect.sample()");
+		if (invalid.code != 2 || !invalid.log.contains("Defect.dormant") || !invalid.log.contains("missing"))
+			throw invalid.log;
+		File.saveContent(root + "/Anonymous.hx", 'class Anonymous {
+			public static function sample():String {
+				var duplicate = function<T>(x:T):T return x;
+				return duplicate("plain");
+			}
+		}');
+		final local = compile("Anonymous.sample()");
+		if (local.code != 2 || !local.log.contains("unnamed local functions"))
+			throw local.log;
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		misplacedArrow();
+		maps();
+		helpers();
 		forbiddenFiles();
 		memoryFiles();
 		fileProvider();

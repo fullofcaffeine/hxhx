@@ -40,6 +40,16 @@ receives the value at that point in the pattern. Cases that test the same
 extractor on the same input share its result, even after a guard fails.
 The next execution of the switch starts fresh.
 
+Interpreted helpers keep their method type parameters and can call inherited
+instance methods without writing `this`. The loader checks every method body,
+including helpers the current call never reaches.
+
+Map literals evaluate each key and then its value, from left to right.
+Integer and string keys compare by value, object keys by identity, and enum
+keys by constructor and arguments. `Context.makeExpr` can turn integer,
+string and object maps into syntax when their contents can be converted.
+As in Haxe 4.3.7 eval, converting an enum map throws a catchable string.
+
 Interpreted project and library macros can read the compiler process's
 environment through `Sys.getEnv` and `Sys.environment`. The first read takes
 a snapshot for that request. Each map is a separate copy. If the host denies

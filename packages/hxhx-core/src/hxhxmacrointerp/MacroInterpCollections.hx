@@ -254,6 +254,12 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 }
 
 function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
+	// The abstract index setter returns the assigned value. Its backing
+	// map's set method is void, and both operands have already run.
+	if (name == "arrayWrite" && a.length == 2 && v.match(VStringMap(_) | VIntMap(_) | VKeyMap(_))) {
+		container(vm, v, "set", a);
+		return a[1];
+	}
 	return switch v {
 		case VStringBuf(b):
 			switch name {

@@ -12,6 +12,16 @@ enum abstract KeyKind(String) to String {
 	var EnumKeys = "haxe.ds.EnumValueMap";
 }
 
+/** The macro frontend retains array syntax for maps. Ask the declared
+	key type for storage, including when there is no first entry to inspect.
+	The loader also calls this while the compiler's type handles are live. */
+function literalStorage(type:Type):Null<String> {
+	return switch type {
+		case TAbstract(owner, [key, _]) if (typeName(owner.get()) == "haxe.ds.Map"): storage(key);
+		default: null;
+	}
+}
+
 /** Before specialization, the typer represents a map literal as a generic
 	constructor followed by ordinary set calls. Even empty maps need a kind. */
 function storage(key:Type):String {
@@ -53,6 +63,7 @@ class MacroInterpKeyMap {
 
 	@:allow(hxhxmacrointerp.MacroInterpSignature)
 	@:allow(hxhxmacrointerp.MacroInterpSerializer)
+	@:allow(hxhxmacrointerp.MacroInterpMacroApi)
 	final entries:Array<{key:Value, value:Value}> = [];
 
 	public function new(kind:KeyKind)
