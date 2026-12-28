@@ -25,6 +25,10 @@ typedef MacroInterpCompilerCallbacks = {
 	final ?getConfiguration:() -> Null<MacroInterpCompilerContext.Configuration>;
 	final ?defined:String->Bool;
 	final ?definedValue:String->Null<String>;
+
+	/** Omission grants no environment access. Called at most once per request. */
+	final ?envSnapshot:() -> haxe.ds.StringMap<String>;
+
 	final ?getDefines:() -> Map<String, String>;
 	final ?define:(String, Null<String>) -> Void;
 	final ?currentPos:() -> Position;

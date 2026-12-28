@@ -102,9 +102,10 @@ class HxhxMacroInterpHost {
 	public function attach(session:hxhxmacrointerp.MacroInterpSession):Void
 		vm = @:privateAccess session.vm;
 
-	public function new(classPaths:Array<String>) {
+	public function new(classPaths:Array<String>, ?envSnapshot:() -> haxe.ds.StringMap<String>) {
 		baseClassPaths = classPaths.copy();
 		final callbacks:MacroInterpCompilerCallbacks = {
+			envSnapshot: envSnapshot,
 			defined: name -> frame.services.defined(name),
 			definedValue: name -> frame.services.definedValue(name),
 			getDefines: () -> MacroState.contextDefines(),

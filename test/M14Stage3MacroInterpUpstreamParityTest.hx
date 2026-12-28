@@ -135,34 +135,133 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			throw 'Expected a missing enum diagnostic\n${missing.log}';
 	}
 
-	/** No unresolved pattern may silently acquire wildcard behavior. */
-	static function rejected():Void {
+	/** Inference of an unannotated helper runs while loading an inherited builder.
+		Both the inferred body and the invoked method must use the VM splice path. */
+	static function inherited():Void {
+		File.saveContent(root + "/Base.hx", '@:autoBuild(Weaver.attach()) class Base {}');
+		File.saveContent(root + "/Beacon.hx", "class Beacon extends Base { static function main() {} }");
+		File.saveContent(root + "/Weaver.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			class Weaver {
+				static function colors(names:Array<String>) return macro $$v{names};
+				public static macro function attach():Array<Field> {
+					final node:Expr = colors(["ink", "ash"]);
+					if (Type.enumConstructor(node.expr) != "EArrayDecl") throw "missing shades";
+					Context.onGenerate(function(_) {
+						if (Type.enumParameters(node.expr)[0].length != 2) throw "wrong shade count";
+					});
+					return Context.getBuildFields();
+				}
+			}');
+		success('define("shades")', ["macro_interp_build=loaded", "hook_onGenerate[0]=ok"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	static function environment():Void {
+		final input = new haxe.ds.StringMap<String>();
+		input.set("tone", "rose");
+		final isolated = new hxhxmacrointerp.MacroInterpMemoryHost({environment: input});
+		input.clear();
+		isolated.environment().clear();
+		if (isolated.getEnv("tone") != "rose" || new hxhxmacrointerp.MacroInterpMemoryHost().environment().keys().hasNext())
+			throw "memory environment escaped";
+		var reads = 0;
+		final denied = new hxhxmacrointerp.MacroInterpHostAdapter({
+			envSnapshot: () -> {
+				reads++;
+				throw new haxe.Exception("denied");
+			}
+		});
+		if (denied.getEnv("tone") != null || denied.environment().keys().hasNext() || reads != 1)
+			throw "restricted environment escaped";
+
+		Sys.putEnv("HXHX_PARITY_COLOR", "indigo");
+		File.saveContent(root + "/Palette.hx", 'class Palette {
+			public static function read():String {
+				var copy = Sys.environment();
+				if (copy.get("HXHX_PARITY_COLOR") != "indigo") throw "missing color";
+				copy.set("HXHX_PARITY_COLOR", "lime");
+				if (Sys.getEnv("HXHX_PARITY_MISSING") != null) throw "missing key";
+				return Sys.getEnv("HXHX_PARITY_COLOR") + "/" + Sys.environment().get("HXHX_PARITY_COLOR");
+			}
+		}');
+		success("Palette.read()", ["macro_run[0]=indigo/indigo"]);
+	}
+
+	/** The guard sees the case locals. A failed guard falls through, a
+		missed constructor skips it and each call subject runs only once. */
+	static function bindings():Void {
+		File.saveContent(root + "/BoundPayload.hx", 'class BoundPayload {
+			static var calls:Int = 0;
+			static var checks:Int = 0;
+			static function read(item:Packet):Packet { calls++; return item; }
+			static function above(x:Int, y:Int):Bool { checks++; return x > y; }
+			static function sum(item:Packet):Int {
+				var x = 30;
+				var result = switch (read(item)) {
+					case Point(x, y) if (above(x, y)): x - y;
+					case Point(x, y): x + y;
+					case Stamp(tag, _) if (tag == "rain"): 5;
+					default: 0;
+				};
+				return result + x;
+			}
+			public static function run():String {
+				return [sum(Packet.Point(3, 4)), sum(Packet.Point(8, 1)), sum(Packet.Stamp("rain", false)), sum(Packet.Clear), calls, checks].join("/");
+			}
+		}');
+		success("BoundPayload.run()", ["macro_run[0]=37/37/35/30/4/2"]);
+		File.saveContent(root + "/Labels.hx", 'import haxe.macro.Expr;
+			class Labels {
+				static inline var LABEL = "wave";
+				static function name(e:Expr):String {
+					return switch e {
+						case {expr: EConst(CIdent(key))}: key;
+						default: "none";
+					};
+				}
+				static function dotted(e:Expr):String {
+					return switch e.expr {
+						case EField(base, part) if (name(base) == LABEL): part;
+						default: "none";
+					};
+				}
+				static function bucket(data:Null<Array<String>>):String {
+					return switch data {
+						case null | []: "empty";
+						case entries: switch entries[0] {
+							case Labels.LABEL: "known";
+							default: "unknown";
+						}
+					};
+				}
+				public static function run():String {
+					var pos = haxe.macro.Context.currentPos();
+					var item:Expr = {pos: pos, expr: EConst(CIdent("wave"))};
+					final byKey = new Map<String,Expr>();
+					byKey.set("tag", item);
+					if (!byKey.exists("tag")) throw "lost entry";
+					if (dotted({pos: pos, expr: EField(item, "foam")}) != "foam") throw "missing field";
+					return [name(byKey.get("tag")), bucket([name(item)]), bucket([]), bucket(null), bucket(["ring"])].join("/");
+				}
+			}');
+		success("Labels.run()", ["macro_run[0]=wave/known/empty/empty/unknown"]);
 		File.saveContent(root + "/Guarded.hx", 'import haxe.macro.Context;
 			class Guarded {
 				public static function install() {
+					Context.warning("sky", Context.currentPos());
 					Context.filterMessages(line -> switch line {
-						case Info(_, _) if (Context.defined("no_log")): false;
+						case Warning(msg, _) if (msg == "sky"): false;
 						default: true;
 					});
+					if (Context.getMessages().length != 0) throw "guard did not run";
 				}
 			}');
-		final result = compile("Guarded.install()");
-		if (result.code != 2 || !result.log.contains("Unsupported guarded macro pattern"))
-			throw 'Expected a guarded case diagnostic\n${result.log}';
+		success("Guarded.install()", ["macro_run[0]=ok"]);
+	}
 
-		File.saveContent(root + "/BoundPayload.hx", 'class BoundPayload {
-			static function sum(item:Packet):Int {
-				return switch (item) {
-					case Point(x, y): x + y;
-					default: 0;
-				}
-			}
-			public static function run():Int return sum(Packet.Point(3, 4));
-		}');
-		final bound = compile("BoundPayload.run()");
-		if (bound.code != 2 || !bound.log.contains("Unsupported macro payload pattern"))
-			throw 'Expected a payload binding diagnostic\n${bound.log}';
-
+	/** No unresolved pattern may silently acquire wildcard behavior. */
+	static function rejected():Void {
 		File.saveContent(root + "/AmbiguousSubject.hx", 'class AmbiguousSubject {
 			static function inspect(item:Packet):String {
 				final first = switch untyped item {
@@ -180,7 +279,9 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		final ambiguous = compile("AmbiguousSubject.run()");
 		if (ambiguous.code != 2 || !ambiguous.log.contains("Ambiguous macro switch subject item"))
 			throw 'Expected an ambiguous subject diagnostic\n${ambiguous.log}';
+	}
 
+	static function repeatedSubject():Void {
 		File.saveContent(root + "/AmbiguousClassSplice.hx", 'import haxe.macro.Expr;
 			class AmbiguousClassSplice {
 				static function inspect(item:Packet):String {
@@ -194,13 +295,14 @@ class M14Stage3MacroInterpUpstreamParityTest {
 						case Point(9, 9): "C";
 						default: "D";
 					};
-					return td.name + tail;
+					final init:Expr = Type.enumParameters(td.fields[0].kind)[1];
+					final text:Constant = Type.enumParameters(init.expr)[0];
+					return Type.enumParameters(text)[0] + tail;
 				}
 				public static function run():String return inspect(Packet.Point(1, 1));
 			}');
-		final ambiguousClass = compile("AmbiguousClassSplice.run()");
-		if (ambiguousClass.code != 2 || !ambiguousClass.log.contains("Ambiguous macro switch subject item"))
-			throw 'Expected an ambiguous class-splice subject diagnostic\n${ambiguousClass.log}';
+		// The two typed cases now carry distinct identities across the splice.
+		success("AmbiguousClassSplice.run()", ["macro_run[0]=AD"]);
 	}
 
 	/** A nested quotation needs actual constructor references and opaque
@@ -264,9 +366,13 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		inherited();
+		environment();
 		diagnostics();
 		packets();
+		bindings();
 		quotations();
+		repeatedSubject();
 		rejected();
 		Sys.println("M14Stage3MacroInterpUpstreamParityTest OK");
 	}

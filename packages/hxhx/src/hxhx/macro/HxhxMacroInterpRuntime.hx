@@ -20,8 +20,8 @@ class HxhxMacroInterpRuntime {
 	var sources:() -> InterpSources;
 	var output:Null<CompilationRequestOutput>;
 
-	public static function openSession(?baseClassPaths:Array<String>):MacroRuntimeSession {
-		final runtime = new HxhxMacroInterpRuntime(baseClassPaths ?? []);
+	public static function openSession(?baseClassPaths:Array<String>, ?envSnapshot:() -> haxe.ds.StringMap<String>):MacroRuntimeSession {
+		final runtime = new HxhxMacroInterpRuntime(baseClassPaths ?? [], envSnapshot);
 		return wrap(runtime.runner, runtime);
 	}
 
@@ -76,9 +76,9 @@ class HxhxMacroInterpRuntime {
 		};
 	}
 
-	function new(paths:Array<String>) {
+	function new(paths:Array<String>, envSnapshot:Null<() -> haxe.ds.StringMap<String>>) {
 		builtins = new InProcMacroSession(null, paths);
-		runner = new HxhxMacroInterpRunner(new TyperIndex(), null, [], paths);
+		runner = new HxhxMacroInterpRunner(new TyperIndex(), null, [], paths, envSnapshot);
 		sources = () -> {
 			final all = MacroState.listClassPaths().concat(paths);
 			return {
@@ -206,7 +206,7 @@ private class MacroFrontend {
 		// Target overlays implement the output platform's runtime, not the interpreter's.
 		final lookup = paths.standardRoot.length == 0 ? paths.classPaths : paths.macroClassPaths.concat([paths.standardRoot]);
 		context = MacroCompilationContext.forMacroClassPaths(paths.macroClassPaths, lookup);
-		loader = new ModuleLoader(lookup, defines, index, null, false, null, null, context);
+		loader = new InterpreterLoader(lookup, defines, index, null, false, null, null, context);
 	}
 
 	public function matches(current:InterpSources, next:haxe.ds.StringMap<String>):Bool {
@@ -248,4 +248,11 @@ private class MacroFrontend {
 			&& !CompilerBundledSources.owns(file)
 			&& (paths.standardRoot.length == 0 || !StringTools.startsWith(file, haxe.io.Path.addTrailingSlash(paths.standardRoot)));
 	}
+}
+
+/** Only the macro frontend executes splices in the VM. Target loaders and
+	plugin compilations retain their own quotation rules. */
+private class InterpreterLoader extends ModuleLoader {
+	override public function usesRuntimeReification():Bool
+		return true;
 }

@@ -35,6 +35,12 @@ and callbacks with the initializers. Stage3 reports `macro_interp_init=loaded`,
 `macro_interp_build=loaded` and `macro_interp_expr=loaded` as it loads new owners.
 An unsupported body fails the compile without falling back to a native plugin.
 
+Interpreted project and library macros can read the compiler process's
+environment through `Sys.getEnv` and `Sys.environment`. The first read takes
+a snapshot for that request. Each map is a separate copy. If the host denies
+access, the map is empty and lookups return `null`. Run trusted macros only
+and keep secrets out of the compiler environment.
+
 This option controls macro execution only. A target build can still require
 its own toolchain. With `interp`, each `-lib` dependency needs a scoped
 `haxe_libraries/*.hxml` file because Stage3 skips external package managers.

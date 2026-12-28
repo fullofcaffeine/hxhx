@@ -1,6 +1,7 @@
 package hxhx.macro;
 
 import haxe.macro.Expr;
+import MacroReificationLowering.RuntimeQuotation;
 import hxhxmacrohost.MacroContextWire;
 
 /**
@@ -8,18 +9,11 @@ import hxhxmacrohost.MacroContextWire;
 	as a method loses the macro context's position type and constructor owners.
 	Give the ordinary typer executable quotation syntax in the declaring scope.
 **/
-function quotedMethod(types:MacroTypeServices, declaration:TyDeclarationInfo):Null<String> {
+function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo, patterns:Map<String, TypedGuardedPatternPlan>):String {
 	final source = declaration.getSourceDeclaration();
-	var quoted = false;
-	TypedBackendSourceWalk.functionDeclaration(source, e -> {
-		if (e.match(EMacroExpr(_, _)))
-			quoted = true;
-	}, _ -> {});
-	if (!quoted)
-		return null;
 	final context = types.getActiveContext();
 	if (context.getClassFullName() != declaration.getOwner().getCanonicalName())
-		throw "Macro quotation outside its declaring class";
+		throw "Macro method outside its declaring class";
 	final file = context.getFilePath();
 	final positions = new MacroSyntaxPositions(file);
 	final exporter = new QuotationExport(positions);
@@ -39,17 +33,7 @@ function quotedMethod(types:MacroTypeServices, declaration:TyDeclarationInfo):Nu
 	final writer = MacroContextWire.response();
 	writer.string("method");
 	final host = @:privateAccess types.typedExprExportHost();
-	MacroTypedExprExport.write(host, writer, built.typed, built.type, field.pos, metadata, false, null, true);
-	return writer.toString();
-}
-
-function rawMethod(types:MacroTypeServices, info:TyNominalInfo, declaration:TyDeclarationInfo):String {
-	final writer = MacroContextWire.response();
-	writer.string("method");
-	final at = @:privateAccess types.exportPosition(info, declaration.getPosition(), types.declarationPosition(info));
-	final host = @:privateAccess types.typedExprExportHost();
-	final loader = @:privateAccess types.loader;
-	MacroMethodExpression.write(host, writer, declaration, loader, at, false, true);
+	MacroTypedExprExport.write(host, writer, prepare(built.typed, patterns), built.type, field.pos, metadata, false, null, true);
 	return writer.toString();
 }
 
@@ -85,21 +69,67 @@ private class QuotationImport extends MacroSyntaxImport {
 	}
 }
 
-/** Use the compiler's rooted constructors and opaque positions. The VM
-	already implements value reification, including nullable and array values,
-	so a splice needs no native plugin module on the user's classpath. */
-private class RuntimeQuotation extends MacroReificationLowering {
-	public function new(positions:MacroSyntaxPositions, at:Position) {
-		super(positions, at, _ -> TyType.unknown(), true, true, false);
+/** The public wire drops pattern operands. Keep the typer's decision plan
+	under a private key that cannot be a source identifier. Send locals,
+	guards and bodies in one tree to preserve their shared variable IDs. */
+private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatternPlan>):TypedExpr {
+	// The wire looks up an enum owner by its nominal result. The constructor
+	// field itself retains its full function signature.
+	if (node.getTag() == EnumValue && node.getType().isFunction())
+		return node.withType(node.getType().getFunctionReturn());
+	final children = node.getExpressions();
+	if (children.length == 0)
+		return node;
+	var changed = false;
+	final prepared = [
+		for (child in children) {
+			final next = prepare(child, patterns);
+			if (next != child) changed = true;
+			next;
+		}
+	];
+	final mapped = changed ? node.withExpressions(prepared) : node;
+	if (mapped.getTag() != SwitchExpr)
+		return mapped;
+	final cases = mapped.getPatterns();
+	final bindings = mapped.getLocalBindings();
+	final guards = mapped.getSwitchGuards();
+	if (mapped.getSwitchExtractors().length > 0)
+		throw "Unsupported macro extractor";
+	final facts = mapped.getSwitchPatterns();
+	final selections = facts?.getSelections() ?? [];
+	final subject = mapped.getExpressions()[0];
+	// An unchecked input has no reliable enum identity. Never match it by tag alone.
+	var input = subject;
+	while (input.getTag().match(Parenthesized | Metadata | PrivateAccess | CheckType))
+		input = input.getExpressions()[0];
+	if (input.getTag() == Untyped || selections.contains(null)) {
+		final source = input.getTag() == Untyped ? input.getExpressions()[0] : input;
+		throw "Ambiguous macro switch subject " + source.getTexts().join(".");
 	}
-
-	public function lower(quoted:HxExpr, wrappers:Null<Array<String>>):HxExpr {
-		if (wrappers != null && wrappers.contains("class"))
-			return ECheckType(classConstruction(quoted, wrappers.contains("authored")), "haxe.macro.Expr.TypeDefinition");
-		return ECheckType(construction(quoted, wrappers), "haxe.macro.Expr");
+	final branches = mapped.getSwitchBranches();
+	final rows = [];
+	var cursor = 0;
+	for (i => pattern in cases) {
+		final body = branches[i];
+		final pos = body.getPosition();
+		final parts = [];
+		for (_ in 0...TySwitchPatternBindings.occurrenceCount(pattern)) {
+			final binding = bindings[cursor++] ?? throw "Missing typed macro pattern binding";
+			parts.push(TypedExpr.localRead(binding.getSourceName(), binding.getType(), pos, binding));
+		}
+		if (pattern.match(PGuard(_, _)))
+			parts.push(guards[i]);
+		parts.push(body);
+		rows.push(TypedExpr.block(parts, body.getType(), pos));
 	}
-
-	override function value(payload:HxExpr, at:HxExpr, positionOverridden:Bool):HxExpr {
-		return writtenConstant(payload, at) ?? ECall(HxRootedPath.expression("haxe.macro.Context.makeExpr"), [payload, at]);
-	}
+	if (cursor != bindings.length)
+		throw "Unexpected typed macro pattern bindings";
+	final projected = (facts == null ? cases : facts.projectPayloads(cases)).map(TypedSwitchGuards.pattern);
+	final plan = TypedGuardedPatternPlan.fromSelected(projected, selections, !mapped.getType().isNoNormalCompletion(),
+		mapped.getSwitchHasExhaustiveCoverage(), [for (body in branches) !body.getType().isNoNormalCompletion()]);
+	final key = ":switch" + Lambda.count(patterns);
+	patterns.set(key, plan);
+	final payload = TypedExpr.block(rows, mapped.getType(), mapped.getPosition());
+	return TypedExpr.switchExpr(subject, [PBind(key)], [payload], mapped.getType(), mapped.getPosition());
 }

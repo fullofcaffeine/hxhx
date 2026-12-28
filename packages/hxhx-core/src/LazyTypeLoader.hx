@@ -21,6 +21,10 @@
 class LazyTypeLoader {
 	public function new() {}
 
+	/** An interpreter frontend can reify values directly in its macro VM. */
+	public function usesRuntimeReification():Bool
+		return false;
+
 	/** Query the request's conditional-compilation policy without exposing its mutable define map. */
 	public function hasDefine(_name:String):Bool
 		return false;
