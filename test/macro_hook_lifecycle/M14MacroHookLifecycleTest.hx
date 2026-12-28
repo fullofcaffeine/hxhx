@@ -5,7 +5,7 @@ import hxhx.Stage3HookSupport;
 import hxhx.macro.InProcMacroSession;
 import hxhx.macro.InProcMacroRuntime;
 import hxhx.macro.MacroState;
-import hxhxmacrohost.ContextHost;
+import haxe.macro.ContextHost;
 import hxhxmacrohost.MacroDeclarationPlugin;
 import hxhxmacrohost.MacroSyntaxWire;
 #end

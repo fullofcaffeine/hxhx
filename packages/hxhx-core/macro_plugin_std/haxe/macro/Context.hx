@@ -2,7 +2,6 @@ package haxe.macro;
 
 import haxe.macro.Expr;
 import haxe.macro.Type;
-import hxhxmacrohost.ContextHost;
 import hxhxmacrohost.MacroContextAbort;
 import hxhxmacrohost.MacroContextMakeExpr;
 import hxhxmacrohost.MacroContextWire;
