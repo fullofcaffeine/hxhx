@@ -13,124 +13,133 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "hxhx.ma
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.MacroTypeHandles" } : t)
 
-let entries = ref (Obj.magic (let __arr_42 = HxArray.create () in __arr_42) : Hxhx_macro_MacroTypeEntry.macrotypeentry HxArray.t)
+let entries = ref (Obj.magic (let __arr_43 = HxArray.create () in __arr_43) : Hxhx_macro_MacroTypeEntry.macrotypeentry HxArray.t)
 
-let issuedIn = ref (Obj.magic (let __arr_43 = HxArray.create () in __arr_43) : int HxArray.t)
+let issuedIn = ref (Obj.magic (let __arr_44 = HxArray.create () in __arr_44) : int HxArray.t)
 
 let interned = ref (Obj.magic (HxMap.create_string ()) : int HxMap.string_map)
 
 let call = ref (0 : int)
 
 let issue = fun key entry -> (try let tempShortCircuit = ref (false : bool) in (
-  ignore (if key != Obj.magic (HxRuntime.hx_null) then let _this = Obj.magic (!interned) in let __assign_20 = HxMap.exists_string (Obj.magic _this) (key : string) in (
-    tempShortCircuit := __assign_20;
-    __assign_20
-  ) else let __assign_21 = false in (
+  ignore (if key != Obj.magic (HxRuntime.hx_null) then let _this = Obj.magic (!interned) in let __assign_21 = HxMap.exists_string (Obj.magic _this) (key : string) in (
     tempShortCircuit := __assign_21;
     __assign_21
+  ) else let __assign_22 = false in (
+    tempShortCircuit := __assign_22;
+    __assign_22
   ));
   ignore (if !tempShortCircuit then let _this = Obj.magic (!interned) in let tempMaybeNumber = HxMap.get_string (Obj.magic _this) (key : string) in let handle = tempMaybeNumber in (
-    ignore (let __assign_22 = Obj.magic entry in (
-      ignore (HxArray.set (Obj.magic (!entries)) handle (Obj.magic (HxEnum.box_if_needed "hxhx.macro.MacroTypeEntry" (Obj.repr __assign_22))));
-      __assign_22
+    ignore (let __assign_23 = Obj.magic entry in (
+      ignore (HxArray.set (Obj.magic (!entries)) handle (Obj.magic (HxEnum.box_if_needed "hxhx.macro.MacroTypeEntry" (Obj.repr __assign_23))));
+      __assign_23
     ));
-    ignore (let __assign_23 = !call in HxArray.set (Obj.magic (!issuedIn)) handle __assign_23);
-    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_24 = handle in if __nullable_int_24 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_24)))
+    ignore (let __assign_24 = !call in HxArray.set (Obj.magic (!issuedIn)) handle __assign_24);
+    Stdlib.raise (HxRuntime.Hx_return (Obj.repr (let __nullable_int_25 = handle in if __nullable_int_25 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_25)))
   ) else ());
   let handle = HxArray.length (!entries) in (
-    ignore (let __array_receiver_25 = Obj.magic (!entries) in let __array_arg_0_26 = Obj.magic (HxEnum.box_if_needed "hxhx.macro.MacroTypeEntry" (Obj.repr (Obj.magic entry))) in HxArray.push __array_receiver_25 __array_arg_0_26);
-    ignore (let __array_receiver_27 = Obj.magic (!issuedIn) in let __array_arg_0_28 = !call in HxArray.push __array_receiver_27 __array_arg_0_28);
+    ignore (let __array_receiver_26 = Obj.magic (!entries) in let __array_arg_0_27 = Obj.magic (HxEnum.box_if_needed "hxhx.macro.MacroTypeEntry" (Obj.repr (Obj.magic entry))) in HxArray.push __array_receiver_26 __array_arg_0_27);
+    ignore (let __array_receiver_28 = Obj.magic (!issuedIn) in let __array_arg_0_29 = !call in HxArray.push __array_receiver_28 __array_arg_0_29);
     ignore (if key != Obj.magic (HxRuntime.hx_null) then ignore (let _this = Obj.magic (!interned) in HxMap.set_string (Obj.magic _this) (key : string) handle) else ());
     handle
   )
 ) with
-  | HxRuntime.Hx_return __ret_29 -> (Obj.obj __ret_29 : int) : int)
+  | HxRuntime.Hx_return __ret_30 -> (Obj.obj __ret_30 : int) : int)
 
 let get = fun handle -> (
   ignore (if handle < 0 || handle >= HxArray.length (!entries) then HxType.hx_throw_typed_rtti (Obj.repr ("unknown type handle " ^ string_of_int handle)) ["Dynamic"] else ());
-  ignore (if (let __array_read_receiver_30 = !issuedIn in let __array_read_index_31 = handle in HxArray.get_int (Obj.magic __array_read_receiver_30) __array_read_index_31) <> !call then HxType.hx_throw_typed_rtti (Obj.repr (("type handle " ^ string_of_int handle) ^ " is stale: an earlier macro call received it")) ["Dynamic"] else ());
-  let __array_read_receiver_32 = !entries in let __array_read_index_33 = handle in Obj.obj (HxEnum.unbox_or_obj "hxhx.macro.MacroTypeEntry" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_32) __array_read_index_33)))
+  ignore (if (let __array_read_receiver_31 = !issuedIn in let __array_read_index_32 = handle in HxArray.get_int (Obj.magic __array_read_receiver_31) __array_read_index_32) <> !call then HxType.hx_throw_typed_rtti (Obj.repr (("type handle " ^ string_of_int handle) ^ " is stale: an earlier macro call received it")) ["Dynamic"] else ());
+  let __array_read_receiver_33 = !entries in let __array_read_index_34 = handle in Obj.obj (HxEnum.unbox_or_obj "hxhx.macro.MacroTypeEntry" (Obj.repr (HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34)))
 )
 
 let nextCall = ref (0 : int)
 
 let beginCall = fun () -> ignore ((
-  ignore (let __place_old_1 = !nextCall in let __place_new_2 = HxInt.add __place_old_1 1 in (
-    nextCall := __place_new_2;
-    __place_old_1
+  ignore (let __place_old_2 = !nextCall in let __place_new_3 = HxInt.add __place_old_2 1 in (
+    nextCall := __place_new_3;
+    __place_old_2
   ));
-  let __place_rhs_3 = !nextCall in (
-    call := __place_rhs_3;
-    __place_rhs_3
+  let __place_rhs_4 = !nextCall in (
+    call := __place_rhs_4;
+    __place_rhs_4
   )
 ))
 
 let activeDepth = ref (0 : int)
 
+let beginHookScope = fun () -> ignore ((
+  ignore (if !activeDepth <> 0 then HxType.hx_throw_typed_rtti (Obj.repr "cannot start generation inside a macro call") ["Dynamic"] else ());
+  ignore (beginCall ());
+  let __place_rhs_1 = 1 in (
+    activeDepth := __place_rhs_1;
+    __place_rhs_1
+  )
+))
+
 let enterCallScope = fun () -> let tempMaybeMacroTypeHandleScope = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if !activeDepth > 0 then let __assign_4 = Obj.magic (let __anon_5 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_5 "call" (Obj.repr (!call)));
-    ignore (HxAnon.set __anon_5 "issuedIn" (Obj.repr (let __array_receiver_6 = Obj.magic (!issuedIn) in HxArray.copy __array_receiver_6)));
-    __anon_5
+  ignore (if !activeDepth > 0 then let __assign_5 = Obj.magic (let __anon_6 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_6 "call" (Obj.repr (!call)));
+    ignore (HxAnon.set __anon_6 "issuedIn" (Obj.repr (let __array_receiver_7 = Obj.magic (!issuedIn) in HxArray.copy __array_receiver_7)));
+    __anon_6
   )) in (
-    tempMaybeMacroTypeHandleScope := __assign_4;
-    __assign_4
-  ) else let __assign_7 = Obj.magic (HxRuntime.hx_null) in (
-    tempMaybeMacroTypeHandleScope := __assign_7;
-    __assign_7
+    tempMaybeMacroTypeHandleScope := __assign_5;
+    __assign_5
+  ) else let __assign_8 = Obj.magic (HxRuntime.hx_null) in (
+    tempMaybeMacroTypeHandleScope := __assign_8;
+    __assign_8
   ));
   let saved = Obj.magic (!tempMaybeMacroTypeHandleScope) in (
-    ignore (let __place_old_8 = !activeDepth in let __place_new_9 = HxInt.add __place_old_8 1 in (
-      activeDepth := __place_new_9;
-      __place_old_8
+    ignore (let __place_old_9 = !activeDepth in let __place_new_10 = HxInt.add __place_old_9 1 in (
+      activeDepth := __place_new_10;
+      __place_old_9
     ));
     saved
   )
 )
 
 let exitCallScope = fun saved -> ignore ((
-  ignore (if !activeDepth > 0 then ignore (let __place_old_10 = !activeDepth in let __place_new_11 = HxInt.add __place_old_10 (-1) in (
-    activeDepth := __place_new_11;
-    __place_old_10
+  ignore (if !activeDepth > 0 then ignore (let __place_old_11 = !activeDepth in let __place_new_12 = HxInt.add __place_old_11 (-1) in (
+    activeDepth := __place_new_12;
+    __place_old_11
   )) else ());
   if saved != Obj.magic (HxRuntime.hx_null) then ignore ((
-    ignore (let __place_rhs_12 = Obj.obj (HxAnon.get saved "call") in (
-      call := __place_rhs_12;
-      __place_rhs_12
+    ignore (let __place_rhs_13 = Obj.obj (HxAnon.get saved "call") in (
+      call := __place_rhs_13;
+      __place_rhs_13
     ));
-    let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get saved "issuedIn")) in while !_g < _g1 do ignore (let index = let __old_13 = !_g in let __new_14 = HxInt.add __old_13 1 in (
-      ignore (_g := __new_14);
-      __old_13
-    ) in if (let __array_read_receiver_15 = Obj.obj (HxAnon.get saved "issuedIn") in let __array_read_index_16 = index in HxArray.get_int (Obj.magic __array_read_receiver_15) __array_read_index_16) = Obj.obj (HxAnon.get saved "call") then ignore (let __place_array_17 = !issuedIn in let __place_index_18 = index in let __place_rhs_19 = Obj.obj (HxAnon.get saved "call") in (
-      ignore (HxArray.set (__place_array_17 : int HxArray.t) (__place_index_18 : int) __place_rhs_19);
-      __place_rhs_19
+    let _g = ref 0 in let _g1 = HxArray.length (Obj.obj (HxAnon.get saved "issuedIn")) in while !_g < _g1 do ignore (let index = let __old_14 = !_g in let __new_15 = HxInt.add __old_14 1 in (
+      ignore (_g := __new_15);
+      __old_14
+    ) in if (let __array_read_receiver_16 = Obj.obj (HxAnon.get saved "issuedIn") in let __array_read_index_17 = index in HxArray.get_int (Obj.magic __array_read_receiver_16) __array_read_index_17) = Obj.obj (HxAnon.get saved "call") then ignore (let __place_array_18 = !issuedIn in let __place_index_19 = index in let __place_rhs_20 = Obj.obj (HxAnon.get saved "call") in (
+      ignore (HxArray.set (__place_array_18 : int HxArray.t) (__place_index_19 : int) __place_rhs_20);
+      __place_rhs_20
     )) else ()) done
   )) else ()
 ))
 
 let reset = fun () -> ignore ((
-  ignore (let __assign_34 = Obj.magic (let __arr_35 = HxArray.create () in __arr_35) in (
-    entries := __assign_34;
-    __assign_34
+  ignore (let __assign_35 = Obj.magic (let __arr_36 = HxArray.create () in __arr_36) in (
+    entries := __assign_35;
+    __assign_35
   ));
-  ignore (let __assign_36 = Obj.magic (let __represented_array_37 = HxArray.create () in __represented_array_37) in (
-    issuedIn := __assign_36;
-    __assign_36
+  ignore (let __assign_37 = Obj.magic (let __represented_array_38 = HxArray.create () in __represented_array_38) in (
+    issuedIn := __assign_37;
+    __assign_37
   ));
-  ignore (let __assign_38 = Obj.magic (HxMap.create_string ()) in (
-    interned := __assign_38;
-    __assign_38
-  ));
-  ignore (let __place_rhs_39 = 0 in (
-    call := __place_rhs_39;
-    __place_rhs_39
+  ignore (let __assign_39 = Obj.magic (HxMap.create_string ()) in (
+    interned := __assign_39;
+    __assign_39
   ));
   ignore (let __place_rhs_40 = 0 in (
-    nextCall := __place_rhs_40;
+    call := __place_rhs_40;
     __place_rhs_40
   ));
-  let __place_rhs_41 = 0 in (
-    activeDepth := __place_rhs_41;
+  ignore (let __place_rhs_41 = 0 in (
+    nextCall := __place_rhs_41;
     __place_rhs_41
+  ));
+  let __place_rhs_42 = 0 in (
+    activeDepth := __place_rhs_42;
+    __place_rhs_42
   )
 ))

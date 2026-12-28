@@ -78,47 +78,47 @@ let requireProgramRevision = fun self () -> (
   (Obj.magic self : t).currentProgramRevision
 )
 
-let validateRepresentedArrayDescriptor = fun descriptor elementRepresentation expectedProgramRevision -> ignore (let profiles = Obj.magic (let __array_receiver_674 = Obj.magic (Obj.obj (HxAnon.get elementRepresentation "profileEligibility")) in HxArray.copy __array_receiver_674) in (
-  ignore (let __array_receiver_675 = Obj.magic profiles in let __array_arg_0_676 = fun (__reflect_left_677 : string) (__reflect_right_678 : string) -> let __reflect_left_null_679 = HxString.isNull __reflect_left_677 in let __reflect_right_null_680 = HxString.isNull __reflect_right_678 in if __reflect_left_null_679 && __reflect_right_null_680 then 0 else if __reflect_left_null_679 || __reflect_right_null_680 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_677 < __reflect_right_678 then -1 else if __reflect_left_677 > __reflect_right_678 then 1 else 0 in HxArray.sort __array_receiver_675 __array_arg_0_676);
-  let expectedArraySemanticTypeId = let __string_part_681 = "Array<" in let __string_part_682 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "elementSemanticTypeId")) in let __string_part_683 = ">" in (__string_part_681 ^ __string_part_682) ^ __string_part_683 in let expectedCarrier = let __string_part_684 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_685 = " HxArray.t" in __string_part_684 ^ __string_part_685 in let expectedReason = let __string_part_686 = "The direct closed flat " in let __string_part_687 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_688 = " shape uses " in let __string_part_689 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "id")) in let __string_part_690 = "@" in let __string_part_691 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "revision")) in let __string_part_692 = " for element storage and composes its " in let __string_part_693 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_694 = " carrier with HxArray.t." in (((((((__string_part_686 ^ __string_part_687) ^ __string_part_688) ^ __string_part_689) ^ __string_part_690) ^ __string_part_691) ^ __string_part_692) ^ __string_part_693) ^ __string_part_694 in let expectedProofId = "direct-flat-array-element-binding-v1" in let expectedProofClaim = "The element decision is registered in the ArrayElement domain for the same program, so one HxArray container can store that exact carrier. This descriptor proves only shape and element binding; domain-specific representation decisions still own outer nullability, identity, aliases, replacement, and boxing." in let fingerprint = (HxArray.join (let __represented_array_695 = HxArray.create () in let __represented_array_element_0_696 = "ocaml-represented-array-v1" in (
-    ignore (HxArray.push __represented_array_695 __represented_array_element_0_696);
-    let __represented_array_element_1_697 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in (
-      ignore (HxArray.push __represented_array_695 __represented_array_element_1_697);
-      let __represented_array_element_2_698 = Obj.obj (HxAnon.get descriptor "sourceForm") in (
-        ignore (HxArray.push __represented_array_695 __represented_array_element_2_698);
-        let __represented_array_element_3_699 = Obj.obj (HxAnon.get descriptor "closureKind") in (
-          ignore (HxArray.push __represented_array_695 __represented_array_element_3_699);
-          let __represented_array_element_4_700 = Obj.obj (HxAnon.get descriptor "outerWrapperKind") in (
-            ignore (HxArray.push __represented_array_695 __represented_array_element_4_700);
-            let __represented_array_element_5_701 = Obj.obj (HxAnon.get descriptor "elementSemanticTypeId") in (
-              ignore (HxArray.push __represented_array_695 __represented_array_element_5_701);
-              let __represented_array_element_6_702 = Obj.obj (HxAnon.get elementRepresentation "id") in (
-                ignore (HxArray.push __represented_array_695 __represented_array_element_6_702);
-                let __represented_array_element_7_703 = Obj.obj (HxAnon.get elementRepresentation "revision") in (
-                  ignore (HxArray.push __represented_array_695 __represented_array_element_7_703);
-                  let __represented_array_element_8_704 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in (
-                    ignore (HxArray.push __represented_array_695 __represented_array_element_8_704);
-                    let __represented_array_element_9_705 = "array-element" in (
-                      ignore (HxArray.push __represented_array_695 __represented_array_element_9_705);
-                      let __represented_array_element_10_706 = "HxArray" in (
-                        ignore (HxArray.push __represented_array_695 __represented_array_element_10_706);
-                        let __represented_array_element_11_707 = expectedCarrier in (
-                          ignore (HxArray.push __represented_array_695 __represented_array_element_11_707);
-                          let __represented_array_element_12_708 = "haxe-array" in (
-                            ignore (HxArray.push __represented_array_695 __represented_array_element_12_708);
-                            let __represented_array_element_13_709 = "Array" in (
-                              ignore (HxArray.push __represented_array_695 __represented_array_element_13_709);
-                              let __represented_array_element_14_710 = Obj.obj (HxAnon.get descriptor "nestingKind") in (
-                                ignore (HxArray.push __represented_array_695 __represented_array_element_14_710);
-                                let __represented_array_element_15_711 = expectedReason in (
-                                  ignore (HxArray.push __represented_array_695 __represented_array_element_15_711);
-                                  let __represented_array_element_16_712 = expectedProofId in (
-                                    ignore (HxArray.push __represented_array_695 __represented_array_element_16_712);
-                                    let __represented_array_element_17_713 = expectedProofClaim in (
-                                      ignore (HxArray.push __represented_array_695 __represented_array_element_17_713);
-                                      let __represented_array_element_18_714 = HxArray.join profiles "," (HxString.toStdString) in (
-                                        ignore (HxArray.push __represented_array_695 __represented_array_element_18_714);
-                                        __represented_array_695
+let validateRepresentedArrayDescriptor = fun descriptor elementRepresentation expectedProgramRevision -> ignore (let profiles = Obj.magic (let __array_receiver_673 = Obj.magic (Obj.obj (HxAnon.get elementRepresentation "profileEligibility")) in HxArray.copy __array_receiver_673) in (
+  ignore (let __array_receiver_674 = Obj.magic profiles in let __array_arg_0_675 = fun (__reflect_left_676 : string) (__reflect_right_677 : string) -> let __reflect_left_null_678 = HxString.isNull __reflect_left_676 in let __reflect_right_null_679 = HxString.isNull __reflect_right_677 in if __reflect_left_null_678 && __reflect_right_null_679 then 0 else if __reflect_left_null_678 || __reflect_right_null_679 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_676 < __reflect_right_677 then -1 else if __reflect_left_676 > __reflect_right_677 then 1 else 0 in HxArray.sort __array_receiver_674 __array_arg_0_675);
+  let expectedArraySemanticTypeId = let __string_part_680 = "Array<" in let __string_part_681 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "elementSemanticTypeId")) in let __string_part_682 = ">" in (__string_part_680 ^ __string_part_681) ^ __string_part_682 in let expectedCarrier = let __string_part_683 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_684 = " HxArray.t" in __string_part_683 ^ __string_part_684 in let expectedReason = let __string_part_685 = "The direct closed flat " in let __string_part_686 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_687 = " shape uses " in let __string_part_688 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "id")) in let __string_part_689 = "@" in let __string_part_690 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "revision")) in let __string_part_691 = " for element storage and composes its " in let __string_part_692 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_693 = " carrier with HxArray.t." in (((((((__string_part_685 ^ __string_part_686) ^ __string_part_687) ^ __string_part_688) ^ __string_part_689) ^ __string_part_690) ^ __string_part_691) ^ __string_part_692) ^ __string_part_693 in let expectedProofId = "direct-flat-array-element-binding-v1" in let expectedProofClaim = "The element decision is registered in the ArrayElement domain for the same program, so one HxArray container can store that exact carrier. This descriptor proves only shape and element binding; domain-specific representation decisions still own outer nullability, identity, aliases, replacement, and boxing." in let fingerprint = (HxArray.join (let __represented_array_694 = HxArray.create () in let __represented_array_element_0_695 = "ocaml-represented-array-v1" in (
+    ignore (HxArray.push __represented_array_694 __represented_array_element_0_695);
+    let __represented_array_element_1_696 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in (
+      ignore (HxArray.push __represented_array_694 __represented_array_element_1_696);
+      let __represented_array_element_2_697 = Obj.obj (HxAnon.get descriptor "sourceForm") in (
+        ignore (HxArray.push __represented_array_694 __represented_array_element_2_697);
+        let __represented_array_element_3_698 = Obj.obj (HxAnon.get descriptor "closureKind") in (
+          ignore (HxArray.push __represented_array_694 __represented_array_element_3_698);
+          let __represented_array_element_4_699 = Obj.obj (HxAnon.get descriptor "outerWrapperKind") in (
+            ignore (HxArray.push __represented_array_694 __represented_array_element_4_699);
+            let __represented_array_element_5_700 = Obj.obj (HxAnon.get descriptor "elementSemanticTypeId") in (
+              ignore (HxArray.push __represented_array_694 __represented_array_element_5_700);
+              let __represented_array_element_6_701 = Obj.obj (HxAnon.get elementRepresentation "id") in (
+                ignore (HxArray.push __represented_array_694 __represented_array_element_6_701);
+                let __represented_array_element_7_702 = Obj.obj (HxAnon.get elementRepresentation "revision") in (
+                  ignore (HxArray.push __represented_array_694 __represented_array_element_7_702);
+                  let __represented_array_element_8_703 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in (
+                    ignore (HxArray.push __represented_array_694 __represented_array_element_8_703);
+                    let __represented_array_element_9_704 = "array-element" in (
+                      ignore (HxArray.push __represented_array_694 __represented_array_element_9_704);
+                      let __represented_array_element_10_705 = "HxArray" in (
+                        ignore (HxArray.push __represented_array_694 __represented_array_element_10_705);
+                        let __represented_array_element_11_706 = expectedCarrier in (
+                          ignore (HxArray.push __represented_array_694 __represented_array_element_11_706);
+                          let __represented_array_element_12_707 = "haxe-array" in (
+                            ignore (HxArray.push __represented_array_694 __represented_array_element_12_707);
+                            let __represented_array_element_13_708 = "Array" in (
+                              ignore (HxArray.push __represented_array_694 __represented_array_element_13_708);
+                              let __represented_array_element_14_709 = Obj.obj (HxAnon.get descriptor "nestingKind") in (
+                                ignore (HxArray.push __represented_array_694 __represented_array_element_14_709);
+                                let __represented_array_element_15_710 = expectedReason in (
+                                  ignore (HxArray.push __represented_array_694 __represented_array_element_15_710);
+                                  let __represented_array_element_16_711 = expectedProofId in (
+                                    ignore (HxArray.push __represented_array_694 __represented_array_element_16_711);
+                                    let __represented_array_element_17_712 = expectedProofClaim in (
+                                      ignore (HxArray.push __represented_array_694 __represented_array_element_17_712);
+                                      let __represented_array_element_18_713 = HxArray.join profiles "," (HxString.toStdString) in (
+                                        ignore (HxArray.push __represented_array_694 __represented_array_element_18_713);
+                                        __represented_array_694
                                       )
                                     )
                                   )
@@ -137,37 +137,37 @@ let validateRepresentedArrayDescriptor = fun descriptor elementRepresentation ex
         )
       )
     )
-  )) "\n" (HxString.toStdString) : string) in let expectedRevision = let __string_part_716 = "sha256:" in let __string_part_717 = HxString.toStdString (let __call_arg_0_715 = fingerprint in Haxe_crypto_Sha256.encode __call_arg_0_715) in __string_part_716 ^ __string_part_717 in if (let __string_eq_left_718 = Obj.obj (HxAnon.get descriptor "id") in let __string_eq_right_719 = let __string_part_720 = "represented-array:" in let __string_part_721 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in __string_part_720 ^ __string_part_721 in not (HxString.equals __string_eq_left_718 __string_eq_right_719)) || (let __string_eq_left_722 = let __structural_receiver_724 = descriptor in Obj.obj (HxAnon.get __structural_receiver_724 "key") in let __string_eq_right_723 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in not (HxString.equals __string_eq_left_722 __string_eq_right_723)) || (let __string_eq_left_725 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in let __string_eq_right_726 = expectedArraySemanticTypeId in not (HxString.equals __string_eq_left_725 __string_eq_right_726)) || (let __string_eq_left_727 = Obj.obj (HxAnon.get descriptor "programRevision") in let __string_eq_right_728 = expectedProgramRevision in not (HxString.equals __string_eq_left_727 __string_eq_right_728)) || (let __string_eq_left_729 = Obj.obj (HxAnon.get descriptor "modelRevision") in let __string_eq_right_730 = "ocaml-represented-array-v1" in not (HxString.equals __string_eq_left_729 __string_eq_right_730)) || (let __string_eq_left_731 = Obj.obj (HxAnon.get descriptor "revision") in let __string_eq_right_732 = expectedRevision in not (HxString.equals __string_eq_left_731 __string_eq_right_732)) || (let __string_eq_left_733 = Obj.obj (HxAnon.get descriptor "sourceForm") in let __string_eq_right_734 = "direct-builtin-array" in not (HxString.equals __string_eq_left_733 __string_eq_right_734)) || (let __string_eq_left_735 = Obj.obj (HxAnon.get descriptor "closureKind") in let __string_eq_right_736 = "closed-monomorphic" in not (HxString.equals __string_eq_left_735 __string_eq_right_736)) || (let __string_eq_left_737 = Obj.obj (HxAnon.get descriptor "outerWrapperKind") in let __string_eq_right_738 = "none" in not (HxString.equals __string_eq_left_737 __string_eq_right_738)) || (let __string_eq_left_739 = Obj.obj (HxAnon.get descriptor "elementRepresentationId") in let __string_eq_right_740 = Obj.obj (HxAnon.get elementRepresentation "id") in not (HxString.equals __string_eq_left_739 __string_eq_right_740)) || (let __string_eq_left_741 = Obj.obj (HxAnon.get descriptor "elementRepresentationRevision") in let __string_eq_right_742 = Obj.obj (HxAnon.get elementRepresentation "revision") in not (HxString.equals __string_eq_left_741 __string_eq_right_742)) || (let __string_eq_left_743 = Obj.obj (HxAnon.get descriptor "elementSemanticTypeId") in let __string_eq_right_744 = Obj.obj (HxAnon.get elementRepresentation "semanticTypeId") in not (HxString.equals __string_eq_left_743 __string_eq_right_744)) || (let __string_eq_left_745 = Obj.obj (HxAnon.get descriptor "elementCarrierTypeId") in let __string_eq_right_746 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in not (HxString.equals __string_eq_left_745 __string_eq_right_746)) || (let __string_eq_left_747 = Obj.obj (HxAnon.get descriptor "elementDomain") in let __string_eq_right_748 = "array-element" in not (HxString.equals __string_eq_left_747 __string_eq_right_748)) || (let __string_eq_left_749 = Obj.obj (HxAnon.get elementRepresentation "domain") in let __string_eq_right_750 = "array-element" in not (HxString.equals __string_eq_left_749 __string_eq_right_750)) || (let __string_eq_left_751 = Obj.obj (HxAnon.get descriptor "carrierFamilyId") in let __string_eq_right_752 = "HxArray" in not (HxString.equals __string_eq_left_751 __string_eq_right_752)) || (let __string_eq_left_753 = Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId") in let __string_eq_right_754 = expectedCarrier in not (HxString.equals __string_eq_left_753 __string_eq_right_754)) || (let __string_eq_left_755 = Obj.obj (HxAnon.get descriptor "runtimeCarrierCapabilityId") in let __string_eq_right_756 = "haxe-array" in not (HxString.equals __string_eq_left_755 __string_eq_right_756)) || (let __string_eq_left_757 = Obj.obj (HxAnon.get descriptor "runtimeKindTagId") in let __string_eq_right_758 = "Array" in not (HxString.equals __string_eq_left_757 __string_eq_right_758)) || (let __string_eq_left_759 = Obj.obj (HxAnon.get descriptor "nestingKind") in let __string_eq_right_760 = "flat" in not (HxString.equals __string_eq_left_759 __string_eq_right_760)) || (let __string_eq_left_761 = Obj.obj (HxAnon.get descriptor "reason") in let __string_eq_right_762 = expectedReason in not (HxString.equals __string_eq_left_761 __string_eq_right_762)) || (let __string_eq_left_763 = Obj.obj (HxAnon.get descriptor "proofId") in let __string_eq_right_764 = expectedProofId in not (HxString.equals __string_eq_left_763 __string_eq_right_764)) || (let __string_eq_left_765 = Obj.obj (HxAnon.get descriptor "proofClaim") in let __string_eq_right_766 = expectedProofClaim in not (HxString.equals __string_eq_left_765 __string_eq_right_766)) || (let __string_eq_left_767 = HxArray.join (Obj.obj (HxAnon.get descriptor "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_768 = HxArray.join profiles "," (HxString.toStdString) in not (HxString.equals __string_eq_left_767 __string_eq_right_768)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_769 = "reflaxe.ocaml [ocaml-representation:stale-array-descriptor-leaf]: " in let __string_part_770 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_771 = "@" in let __string_part_772 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in let __string_part_773 = " does not match its exact ArrayElement representation and derived carrier facts" in (((__string_part_769 ^ __string_part_770) ^ __string_part_771) ^ __string_part_772) ^ __string_part_773)) ["Dynamic"] else ()
+  )) "\n" (HxString.toStdString) : string) in let value = Obj.magic (let __bytes_producer_arg_0_714 = fingerprint in HxBytes.ofString __bytes_producer_arg_0_714 ()) in let tempRight = (let __bytes_receiver_715 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_715 () : string) in let expectedRevision = "sha256:" ^ HxString.toStdString tempRight in if (let __string_eq_left_716 = Obj.obj (HxAnon.get descriptor "id") in let __string_eq_right_717 = let __string_part_718 = "represented-array:" in let __string_part_719 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in __string_part_718 ^ __string_part_719 in not (HxString.equals __string_eq_left_716 __string_eq_right_717)) || (let __string_eq_left_720 = let __structural_receiver_722 = descriptor in Obj.obj (HxAnon.get __structural_receiver_722 "key") in let __string_eq_right_721 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in not (HxString.equals __string_eq_left_720 __string_eq_right_721)) || (let __string_eq_left_723 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in let __string_eq_right_724 = expectedArraySemanticTypeId in not (HxString.equals __string_eq_left_723 __string_eq_right_724)) || (let __string_eq_left_725 = Obj.obj (HxAnon.get descriptor "programRevision") in let __string_eq_right_726 = expectedProgramRevision in not (HxString.equals __string_eq_left_725 __string_eq_right_726)) || (let __string_eq_left_727 = Obj.obj (HxAnon.get descriptor "modelRevision") in let __string_eq_right_728 = "ocaml-represented-array-v1" in not (HxString.equals __string_eq_left_727 __string_eq_right_728)) || (let __string_eq_left_729 = Obj.obj (HxAnon.get descriptor "revision") in let __string_eq_right_730 = expectedRevision in not (HxString.equals __string_eq_left_729 __string_eq_right_730)) || (let __string_eq_left_731 = Obj.obj (HxAnon.get descriptor "sourceForm") in let __string_eq_right_732 = "direct-builtin-array" in not (HxString.equals __string_eq_left_731 __string_eq_right_732)) || (let __string_eq_left_733 = Obj.obj (HxAnon.get descriptor "closureKind") in let __string_eq_right_734 = "closed-monomorphic" in not (HxString.equals __string_eq_left_733 __string_eq_right_734)) || (let __string_eq_left_735 = Obj.obj (HxAnon.get descriptor "outerWrapperKind") in let __string_eq_right_736 = "none" in not (HxString.equals __string_eq_left_735 __string_eq_right_736)) || (let __string_eq_left_737 = Obj.obj (HxAnon.get descriptor "elementRepresentationId") in let __string_eq_right_738 = Obj.obj (HxAnon.get elementRepresentation "id") in not (HxString.equals __string_eq_left_737 __string_eq_right_738)) || (let __string_eq_left_739 = Obj.obj (HxAnon.get descriptor "elementRepresentationRevision") in let __string_eq_right_740 = Obj.obj (HxAnon.get elementRepresentation "revision") in not (HxString.equals __string_eq_left_739 __string_eq_right_740)) || (let __string_eq_left_741 = Obj.obj (HxAnon.get descriptor "elementSemanticTypeId") in let __string_eq_right_742 = Obj.obj (HxAnon.get elementRepresentation "semanticTypeId") in not (HxString.equals __string_eq_left_741 __string_eq_right_742)) || (let __string_eq_left_743 = Obj.obj (HxAnon.get descriptor "elementCarrierTypeId") in let __string_eq_right_744 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in not (HxString.equals __string_eq_left_743 __string_eq_right_744)) || (let __string_eq_left_745 = Obj.obj (HxAnon.get descriptor "elementDomain") in let __string_eq_right_746 = "array-element" in not (HxString.equals __string_eq_left_745 __string_eq_right_746)) || (let __string_eq_left_747 = Obj.obj (HxAnon.get elementRepresentation "domain") in let __string_eq_right_748 = "array-element" in not (HxString.equals __string_eq_left_747 __string_eq_right_748)) || (let __string_eq_left_749 = Obj.obj (HxAnon.get descriptor "carrierFamilyId") in let __string_eq_right_750 = "HxArray" in not (HxString.equals __string_eq_left_749 __string_eq_right_750)) || (let __string_eq_left_751 = Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId") in let __string_eq_right_752 = expectedCarrier in not (HxString.equals __string_eq_left_751 __string_eq_right_752)) || (let __string_eq_left_753 = Obj.obj (HxAnon.get descriptor "runtimeCarrierCapabilityId") in let __string_eq_right_754 = "haxe-array" in not (HxString.equals __string_eq_left_753 __string_eq_right_754)) || (let __string_eq_left_755 = Obj.obj (HxAnon.get descriptor "runtimeKindTagId") in let __string_eq_right_756 = "Array" in not (HxString.equals __string_eq_left_755 __string_eq_right_756)) || (let __string_eq_left_757 = Obj.obj (HxAnon.get descriptor "nestingKind") in let __string_eq_right_758 = "flat" in not (HxString.equals __string_eq_left_757 __string_eq_right_758)) || (let __string_eq_left_759 = Obj.obj (HxAnon.get descriptor "reason") in let __string_eq_right_760 = expectedReason in not (HxString.equals __string_eq_left_759 __string_eq_right_760)) || (let __string_eq_left_761 = Obj.obj (HxAnon.get descriptor "proofId") in let __string_eq_right_762 = expectedProofId in not (HxString.equals __string_eq_left_761 __string_eq_right_762)) || (let __string_eq_left_763 = Obj.obj (HxAnon.get descriptor "proofClaim") in let __string_eq_right_764 = expectedProofClaim in not (HxString.equals __string_eq_left_763 __string_eq_right_764)) || (let __string_eq_left_765 = HxArray.join (Obj.obj (HxAnon.get descriptor "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_766 = HxArray.join profiles "," (HxString.toStdString) in not (HxString.equals __string_eq_left_765 __string_eq_right_766)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_767 = "reflaxe.ocaml [ocaml-representation:stale-array-descriptor-leaf]: " in let __string_part_768 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_769 = "@" in let __string_part_770 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in let __string_part_771 = " does not match its exact ArrayElement representation and derived carrier facts" in (((__string_part_767 ^ __string_part_768) ^ __string_part_769) ^ __string_part_770) ^ __string_part_771)) ["Dynamic"] else ()
 ))
 
-let decisionKey = fun semanticTypeId domain -> let __string_part_774 = HxString.toStdString semanticTypeId in let __string_part_775 = "|" in let __string_part_776 = HxString.toStdString domain in (__string_part_774 ^ __string_part_775) ^ __string_part_776
+let decisionKey = fun semanticTypeId domain -> let __string_part_772 = HxString.toStdString semanticTypeId in let __string_part_773 = "|" in let __string_part_774 = HxString.toStdString domain in (__string_part_772 ^ __string_part_773) ^ __string_part_774
 
 let exactIntReason = fun domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
-    | "array-element" -> let __assign_777 = "An exact, non-null Haxe Int uses OCaml int directly; the enclosing Haxe array owns element mutation." in (
+    | "array-element" -> let __assign_775 = "An exact, non-null Haxe Int uses OCaml int directly; the enclosing Haxe array owns element mutation." in (
+      tempResult := __assign_775;
+      __assign_775
+    )
+    | "captured-local-storage" -> let __assign_776 = "An exact, non-null Haxe Int uses OCaml int directly inside the one local cell shared with nested functions." in (
+      tempResult := __assign_776;
+      __assign_776
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-int-domain]: generic class transport has no Int storage reason") ["Dynamic"]
+    | "instance-field" -> let __assign_777 = "An exact, non-null Haxe Int uses OCaml int directly; the enclosing instance field owns mutation." in (
       tempResult := __assign_777;
       __assign_777
     )
-    | "captured-local-storage" -> let __assign_778 = "An exact, non-null Haxe Int uses OCaml int directly inside the one local cell shared with nested functions." in (
+    | "internal-value" -> let __assign_778 = "An exact, non-null Haxe Int uses OCaml int directly; a later value is represented by a newer immutable binding." in (
       tempResult := __assign_778;
       __assign_778
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-int-domain]: generic class transport has no Int storage reason") ["Dynamic"]
-    | "instance-field" -> let __assign_779 = "An exact, non-null Haxe Int uses OCaml int directly; the enclosing instance field owns mutation." in (
+    | "mutable-local-storage" -> let __assign_779 = "An exact, non-null Haxe Int uses OCaml int directly inside the mutable local cell selected by the function plan." in (
       tempResult := __assign_779;
       __assign_779
     )
-    | "internal-value" -> let __assign_780 = "An exact, non-null Haxe Int uses OCaml int directly; a later value is represented by a newer immutable binding." in (
+    | "static-field" -> let __assign_780 = "An exact, non-null Haxe Int uses OCaml int directly inside the static field's OCaml ref cell." in (
       tempResult := __assign_780;
       __assign_780
-    )
-    | "mutable-local-storage" -> let __assign_781 = "An exact, non-null Haxe Int uses OCaml int directly inside the mutable local cell selected by the function plan." in (
-      tempResult := __assign_781;
-      __assign_781
-    )
-    | "static-field" -> let __assign_782 = "An exact, non-null Haxe Int uses OCaml int directly inside the static field's OCaml ref cell." in (
-      tempResult := __assign_782;
-      __assign_782
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
@@ -176,26 +176,26 @@ let exactIntReason = fun domain -> let tempResult = ref (HxString.hx_null_string
 let exactBoolReason = fun domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
     | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: no exact Bool storage reason exists for " ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" -> let __assign_783 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the one local cell shared with nested functions." in (
+    | "captured-local-storage" -> let __assign_781 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the one local cell shared with nested functions." in (
+      tempResult := __assign_781;
+      __assign_781
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: generic class transport has no Bool storage reason") ["Dynamic"]
+    | "instance-field" -> let __assign_782 = "An exact, non-null Haxe Bool uses OCaml bool directly; the enclosing instance field owns mutation." in (
+      tempResult := __assign_782;
+      __assign_782
+    )
+    | "internal-value" -> let __assign_783 = "An exact, non-null Haxe Bool local uses OCaml bool directly; a later value is represented by a newer immutable binding." in (
       tempResult := __assign_783;
       __assign_783
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: generic class transport has no Bool storage reason") ["Dynamic"]
-    | "instance-field" -> let __assign_784 = "An exact, non-null Haxe Bool uses OCaml bool directly; the enclosing instance field owns mutation." in (
+    | "mutable-local-storage" -> let __assign_784 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the mutable local cell selected by the function plan." in (
       tempResult := __assign_784;
       __assign_784
     )
-    | "internal-value" -> let __assign_785 = "An exact, non-null Haxe Bool local uses OCaml bool directly; a later value is represented by a newer immutable binding." in (
+    | "static-field" -> let __assign_785 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the static field's OCaml ref cell." in (
       tempResult := __assign_785;
       __assign_785
-    )
-    | "mutable-local-storage" -> let __assign_786 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the mutable local cell selected by the function plan." in (
-      tempResult := __assign_786;
-      __assign_786
-    )
-    | "static-field" -> let __assign_787 = "An exact, non-null Haxe Bool uses OCaml bool directly inside the static field's OCaml ref cell." in (
-      tempResult := __assign_787;
-      __assign_787
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
@@ -203,19 +203,19 @@ let exactBoolReason = fun domain -> let tempResult = ref (HxString.hx_null_strin
 
 let representedArrayReason = fun descriptor domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
-    | "array-element" | "instance-field" | "static-field" -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_788 = "reflaxe.ocaml [ocaml-representation:unsupported-array-domain]: no represented " in let __string_part_789 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_790 = " local reason exists for " in let __string_part_791 = HxString.toStdString domain in ((__string_part_788 ^ __string_part_789) ^ __string_part_790) ^ __string_part_791)) ["Dynamic"]
-    | "captured-local-storage" -> let __assign_792 = let __string_part_793 = "An exact " in let __string_part_794 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_795 = " captured local stores the descriptor-owned " in let __string_part_796 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_797 = " container in the ref cell shared with nested functions; the cell owns replacement and each HxArray owns shared element mutation." in (((__string_part_793 ^ __string_part_794) ^ __string_part_795) ^ __string_part_796) ^ __string_part_797 in (
-      tempResult := __assign_792;
-      __assign_792
+    | "array-element" | "instance-field" | "static-field" -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_786 = "reflaxe.ocaml [ocaml-representation:unsupported-array-domain]: no represented " in let __string_part_787 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_788 = " local reason exists for " in let __string_part_789 = HxString.toStdString domain in ((__string_part_786 ^ __string_part_787) ^ __string_part_788) ^ __string_part_789)) ["Dynamic"]
+    | "captured-local-storage" -> let __assign_790 = let __string_part_791 = "An exact " in let __string_part_792 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_793 = " captured local stores the descriptor-owned " in let __string_part_794 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_795 = " container in the ref cell shared with nested functions; the cell owns replacement and each HxArray owns shared element mutation." in (((__string_part_791 ^ __string_part_792) ^ __string_part_793) ^ __string_part_794) ^ __string_part_795 in (
+      tempResult := __assign_790;
+      __assign_790
     )
     | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-array-domain]: generic class transport has no Array storage reason") ["Dynamic"]
-    | "internal-value" -> let __assign_798 = let __string_part_799 = "An exact " in let __string_part_800 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_801 = " immutable binding stores the descriptor-owned " in let __string_part_802 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_803 = " container; aliases share its element mutations while a later source assignment creates a newer binding." in (((__string_part_799 ^ __string_part_800) ^ __string_part_801) ^ __string_part_802) ^ __string_part_803 in (
-      tempResult := __assign_798;
-      __assign_798
+    | "internal-value" -> let __assign_796 = let __string_part_797 = "An exact " in let __string_part_798 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_799 = " immutable binding stores the descriptor-owned " in let __string_part_800 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_801 = " container; aliases share its element mutations while a later source assignment creates a newer binding." in (((__string_part_797 ^ __string_part_798) ^ __string_part_799) ^ __string_part_800) ^ __string_part_801 in (
+      tempResult := __assign_796;
+      __assign_796
     )
-    | "mutable-local-storage" -> let __assign_804 = let __string_part_805 = "An exact " in let __string_part_806 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_807 = " mutable local stores the descriptor-owned " in let __string_part_808 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_809 = " container in one ref cell; the cell owns whole-array replacement and each HxArray owns shared element mutation." in (((__string_part_805 ^ __string_part_806) ^ __string_part_807) ^ __string_part_808) ^ __string_part_809 in (
-      tempResult := __assign_804;
-      __assign_804
+    | "mutable-local-storage" -> let __assign_802 = let __string_part_803 = "An exact " in let __string_part_804 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId")) in let __string_part_805 = " mutable local stores the descriptor-owned " in let __string_part_806 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId")) in let __string_part_807 = " container in one ref cell; the cell owns whole-array replacement and each HxArray owns shared element mutation." in (((__string_part_803 ^ __string_part_804) ^ __string_part_805) ^ __string_part_806) ^ __string_part_807 in (
+      tempResult := __assign_802;
+      __assign_802
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
@@ -224,26 +224,26 @@ let representedArrayReason = fun descriptor domain -> let tempResult = ref (HxSt
 let exactNullIntReason = fun domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
     | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-null-int-domain]: no exact Null<Int> storage reason exists for " ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" -> let __assign_810 = "An exact Null<Int> captured local stores its Obj.t carrier in the ref cell shared with nested functions; occurrence plans own every carrier crossing." in (
+    | "captured-local-storage" -> let __assign_808 = "An exact Null<Int> captured local stores its Obj.t carrier in the ref cell shared with nested functions; occurrence plans own every carrier crossing." in (
+      tempResult := __assign_808;
+      __assign_808
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-null-int-domain]: generic class transport has no nullable Int storage reason") ["Dynamic"]
+    | "instance-field" -> let __assign_809 = "An exact Null<Int> instance field stores Haxe null or a boxed Int in Obj.t; the field owns replacement and its omitted default is HxRuntime.hx_null." in (
+      tempResult := __assign_809;
+      __assign_809
+    )
+    | "internal-value" -> let __assign_810 = "An exact Null<Int> immutable binding uses Obj.t so one carrier can preserve Haxe null and boxed Int values across source rebindings." in (
       tempResult := __assign_810;
       __assign_810
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-null-int-domain]: generic class transport has no nullable Int storage reason") ["Dynamic"]
-    | "instance-field" -> let __assign_811 = "An exact Null<Int> instance field stores Haxe null or a boxed Int in Obj.t; the field owns replacement and its omitted default is HxRuntime.hx_null." in (
+    | "mutable-local-storage" -> let __assign_811 = "An exact Null<Int> mutable local stores its Obj.t carrier in one ref cell; the cell owns replacement while occurrence plans own boxing and checked reads." in (
       tempResult := __assign_811;
       __assign_811
     )
-    | "internal-value" -> let __assign_812 = "An exact Null<Int> immutable binding uses Obj.t so one carrier can preserve Haxe null and boxed Int values across source rebindings." in (
+    | "static-field" -> let __assign_812 = "An exact Null<Int> static field stores Haxe null or a boxed Int in one Obj.t ref cell; the cell owns replacement and its omitted default is HxRuntime.hx_null." in (
       tempResult := __assign_812;
       __assign_812
-    )
-    | "mutable-local-storage" -> let __assign_813 = "An exact Null<Int> mutable local stores its Obj.t carrier in one ref cell; the cell owns replacement while occurrence plans own boxing and checked reads." in (
-      tempResult := __assign_813;
-      __assign_813
-    )
-    | "static-field" -> let __assign_814 = "An exact Null<Int> static field stores Haxe null or a boxed Int in one Obj.t ref cell; the cell owns replacement and its omitted default is HxRuntime.hx_null." in (
-      tempResult := __assign_814;
-      __assign_814
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
@@ -252,26 +252,26 @@ let exactNullIntReason = fun domain -> let tempResult = ref (HxString.hx_null_st
 let exactNullBoolReason = fun domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
     | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-null-bool-domain]: no exact Null<Bool> storage reason exists for " ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" -> let __assign_815 = "An exact Null<Bool> captured local stores its Obj.t carrier in the ref cell shared with nested functions; occurrence plans preserve all three stored states and own truthiness reads." in (
+    | "captured-local-storage" -> let __assign_813 = "An exact Null<Bool> captured local stores its Obj.t carrier in the ref cell shared with nested functions; occurrence plans preserve all three stored states and own truthiness reads." in (
+      tempResult := __assign_813;
+      __assign_813
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-null-bool-domain]: generic class transport has no nullable Bool storage reason") ["Dynamic"]
+    | "instance-field" -> let __assign_814 = "An exact Null<Bool> instance field stores Haxe null, boxed false, or boxed true in Obj.t; the field owns replacement and its omitted default is HxRuntime.hx_null." in (
+      tempResult := __assign_814;
+      __assign_814
+    )
+    | "internal-value" -> let __assign_815 = "An exact Null<Bool> immutable binding uses Obj.t so stored null remains distinct from boxed false and boxed true." in (
       tempResult := __assign_815;
       __assign_815
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-null-bool-domain]: generic class transport has no nullable Bool storage reason") ["Dynamic"]
-    | "instance-field" -> let __assign_816 = "An exact Null<Bool> instance field stores Haxe null, boxed false, or boxed true in Obj.t; the field owns replacement and its omitted default is HxRuntime.hx_null." in (
+    | "mutable-local-storage" -> let __assign_816 = "An exact Null<Bool> mutable local stores its Obj.t carrier in one ref cell; the cell owns replacement while occurrence plans own boxing and condition truthiness." in (
       tempResult := __assign_816;
       __assign_816
     )
-    | "internal-value" -> let __assign_817 = "An exact Null<Bool> immutable binding uses Obj.t so stored null remains distinct from boxed false and boxed true." in (
+    | "static-field" -> let __assign_817 = "An exact Null<Bool> static field stores Haxe null, boxed false, or boxed true in one Obj.t ref cell; the cell owns replacement and its omitted default is HxRuntime.hx_null." in (
       tempResult := __assign_817;
       __assign_817
-    )
-    | "mutable-local-storage" -> let __assign_818 = "An exact Null<Bool> mutable local stores its Obj.t carrier in one ref cell; the cell owns replacement while occurrence plans own boxing and condition truthiness." in (
-      tempResult := __assign_818;
-      __assign_818
-    )
-    | "static-field" -> let __assign_819 = "An exact Null<Bool> static field stores Haxe null, boxed false, or boxed true in one Obj.t ref cell; the cell owns replacement and its omitted default is HxRuntime.hx_null." in (
-      tempResult := __assign_819;
-      __assign_819
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
@@ -279,36 +279,36 @@ let exactNullBoolReason = fun domain -> let tempResult = ref (HxString.hx_null_s
 
 let exactStringReason = fun domain -> let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (match domain with
-    | "array-element" -> let __assign_820 = "An exact Haxe String array slot uses the nullable string carrier; HxArray owns slot replacement, null holes, bounds behavior, and private storage-mode changes." in (
+    | "array-element" -> let __assign_818 = "An exact Haxe String array slot uses the nullable string carrier; HxArray owns slot replacement, null holes, bounds behavior, and private storage-mode changes." in (
+      tempResult := __assign_818;
+      __assign_818
+    )
+    | "captured-local-storage" -> let __assign_819 = "An exact Haxe String captured local stores the nullable string carrier in the ref cell shared with nested functions; the sealed representation owns its implicit null default." in (
+      tempResult := __assign_819;
+      __assign_819
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-string-domain]: generic class transport has no String storage reason") ["Dynamic"]
+    | "instance-field" -> let __assign_820 = "An exact Haxe String instance field uses the nullable string carrier and starts at the canonical Haxe null sentinel when no initializer is present." in (
       tempResult := __assign_820;
       __assign_820
     )
-    | "captured-local-storage" -> let __assign_821 = "An exact Haxe String captured local stores the nullable string carrier in the ref cell shared with nested functions; the sealed representation owns its implicit null default." in (
+    | "internal-value" -> let __assign_821 = "An exact Haxe String internal value uses the nullable OCaml string carrier; non-null values are direct and the canonical null sentinel is materialized only through the sealed proof." in (
       tempResult := __assign_821;
       __assign_821
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-string-domain]: generic class transport has no String storage reason") ["Dynamic"]
-    | "instance-field" -> let __assign_822 = "An exact Haxe String instance field uses the nullable string carrier and starts at the canonical Haxe null sentinel when no initializer is present." in (
+    | "mutable-local-storage" -> let __assign_822 = "An exact Haxe String mutable local stores the nullable string carrier in one ref cell; the cell owns replacement and the sealed representation owns its implicit null default." in (
       tempResult := __assign_822;
       __assign_822
     )
-    | "internal-value" -> let __assign_823 = "An exact Haxe String internal value uses the nullable OCaml string carrier; non-null values are direct and the canonical null sentinel is materialized only through the sealed proof." in (
+    | "static-field" -> let __assign_823 = "An exact Haxe String static field uses the nullable string carrier in one ref cell and starts at the canonical Haxe null sentinel when no initializer is present." in (
       tempResult := __assign_823;
       __assign_823
-    )
-    | "mutable-local-storage" -> let __assign_824 = "An exact Haxe String mutable local stores the nullable string carrier in one ref cell; the cell owns replacement and the sealed representation owns its implicit null default." in (
-      tempResult := __assign_824;
-      __assign_824
-    )
-    | "static-field" -> let __assign_825 = "An exact Haxe String static field uses the nullable string carrier in one ref cell and starts at the canonical Haxe null sentinel when no initializer is present." in (
-      tempResult := __assign_825;
-      __assign_825
     )
     | _ -> failwith "Non-exhaustive switch");
   !tempResult
 )
 
-let requireBytesInternalDomain = fun domain semanticTypeId -> ignore (if let __string_eq_left_826 = domain in let __string_eq_right_827 = "internal-value" in not (HxString.equals __string_eq_left_826 __string_eq_right_827) then HxType.hx_throw_typed_rtti (Obj.repr ((("reflaxe.ocaml [ocaml-representation:unsupported-bytes-domain]: exact " ^ HxString.toStdString semanticTypeId) ^ " is admitted only as an internal value, not ") ^ HxString.toStdString domain)) ["Dynamic"] else ())
+let requireBytesInternalDomain = fun domain semanticTypeId -> ignore (if let __string_eq_left_824 = domain in let __string_eq_right_825 = "internal-value" in not (HxString.equals __string_eq_left_824 __string_eq_right_825) then HxType.hx_throw_typed_rtti (Obj.repr ((("reflaxe.ocaml [ocaml-representation:unsupported-bytes-domain]: exact " ^ HxString.toStdString semanticTypeId) ^ " is admitted only as an internal value, not ") ^ HxString.toStdString domain)) ["Dynamic"] else ())
 
 let requireNullablePrimitiveDomain = fun domain semanticTypeId -> ignore (match domain with
   | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ((("reflaxe.ocaml [ocaml-representation:unsupported-nullable-primitive-domain]: exact " ^ HxString.toStdString semanticTypeId) ^ " is admitted only for internal, local, instance-field, or static-field storage, not ") ^ HxString.toStdString domain)) ["Dynamic"]
@@ -317,141 +317,141 @@ let requireNullablePrimitiveDomain = fun domain semanticTypeId -> ignore (match 
   | _ -> ignore ())
 
 let validateSelection = fun selection -> ignore ((
-  ignore (if selection == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "semanticTypeId") == HxString.hx_null_string || Obj.obj (HxAnon.get selection "carrierTypeId") == HxString.hx_null_string || Obj.obj (HxAnon.get selection "reason") == HxString.hx_null_string || (let __string_receiver_828 = Obj.obj (HxAnon.get selection "semanticTypeId") in HxString.length __string_receiver_828) = 0 || (let __string_receiver_829 = Obj.obj (HxAnon.get selection "carrierTypeId") in HxString.length __string_receiver_829) = 0 || (let __string_receiver_830 = Obj.obj (HxAnon.get selection "reason") in HxString.length __string_receiver_830) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: semantic type, carrier, and reason must be non-empty") ["Dynamic"] else ());
+  ignore (if selection == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "semanticTypeId") == HxString.hx_null_string || Obj.obj (HxAnon.get selection "carrierTypeId") == HxString.hx_null_string || Obj.obj (HxAnon.get selection "reason") == HxString.hx_null_string || (let __string_receiver_826 = Obj.obj (HxAnon.get selection "semanticTypeId") in HxString.length __string_receiver_826) = 0 || (let __string_receiver_827 = Obj.obj (HxAnon.get selection "carrierTypeId") in HxString.length __string_receiver_827) = 0 || (let __string_receiver_828 = Obj.obj (HxAnon.get selection "reason") in HxString.length __string_receiver_828) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: semantic type, carrier, and reason must be non-empty") ["Dynamic"] else ());
   ignore (if Obj.obj (HxAnon.get selection "domain") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "nullPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "identityPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "aliasingPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "storageMutationPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "valueMutationPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "boxingPolicy") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get selection "implicitDefaultPolicy") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: every decision needs complete domain, null, identity, aliasing, mutation, boxing, and default policies") ["Dynamic"] else ());
-  ignore (if Obj.obj (HxAnon.get selection "proof") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") == HxString.hx_null_string || Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") == HxString.hx_null_string || (let __string_receiver_831 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in HxString.length __string_receiver_831) = 0 || (let __string_receiver_832 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in HxString.length __string_receiver_832) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: every decision needs a named proof and claim") ["Dynamic"] else ());
+  ignore (if Obj.obj (HxAnon.get selection "proof") == Obj.magic (HxRuntime.hx_null) || Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") == HxString.hx_null_string || Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") == HxString.hx_null_string || (let __string_receiver_829 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in HxString.length __string_receiver_829) = 0 || (let __string_receiver_830 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in HxString.length __string_receiver_830) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: every decision needs a named proof and claim") ["Dynamic"] else ());
   ignore (if Obj.obj (HxAnon.get selection "profileEligibility") == Obj.magic (HxRuntime.hx_null) || HxArray.length (Obj.obj (HxAnon.get selection "profileEligibility")) = 0 then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: every decision needs at least one eligible profile") ["Dynamic"] else ());
   let nominalModule = (Obj.obj (HxAnon.get selection "nominalTargetModuleName") : string) in let nominalType = (Obj.obj (HxAnon.get selection "nominalTargetTypeName") : string) in let nominalLayoutRevision = (Obj.obj (HxAnon.get selection "nominalLayoutRevision") : string) in (
     ignore (if nominalModule != Obj.magic (HxRuntime.hx_null) || nominalType != Obj.magic (HxRuntime.hx_null) || nominalLayoutRevision != Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (if nominalModule == Obj.magic (HxRuntime.hx_null) || nominalType == Obj.magic (HxRuntime.hx_null) || nominalLayoutRevision == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: nominal module, type, and layout revision must be supplied together") ["Dynamic"] else ());
-      if (let __string_receiver_833 = nominalModule in HxString.length __string_receiver_833) = 0 || (let __string_receiver_834 = nominalType in HxString.length __string_receiver_834) = 0 || not (let __call_arg_0_835 = nominalLayoutRevision in let __call_arg_1_836 = "sha256:" in StringTools.startsWith __call_arg_0_835 __call_arg_1_836) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: nominal carrier metadata is incomplete or has an invalid layout revision") ["Dynamic"] else ()
+      if (let __string_receiver_831 = nominalModule in HxString.length __string_receiver_831) = 0 || (let __string_receiver_832 = nominalType in HxString.length __string_receiver_832) = 0 || not (let __call_arg_0_833 = nominalLayoutRevision in let __call_arg_1_834 = "sha256:" in StringTools.startsWith __call_arg_0_833 __call_arg_1_834) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: nominal carrier metadata is incomplete or has an invalid layout revision") ["Dynamic"] else ()
     )) else ());
     let arrayDescriptorId = (Obj.obj (HxAnon.get selection "arrayDescriptorId") : string) in let arrayDescriptorRevision = (Obj.obj (HxAnon.get selection "arrayDescriptorRevision") : string) in if arrayDescriptorId != Obj.magic (HxRuntime.hx_null) || arrayDescriptorRevision != Obj.magic (HxRuntime.hx_null) then ignore ((
       ignore (if arrayDescriptorId == Obj.magic (HxRuntime.hx_null) || arrayDescriptorRevision == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: array descriptor identity and revision must be supplied together") ["Dynamic"] else ());
-      if (let __string_receiver_837 = arrayDescriptorId in HxString.length __string_receiver_837) = 0 || not (let __call_arg_0_838 = arrayDescriptorRevision in let __call_arg_1_839 = "sha256:" in StringTools.startsWith __call_arg_0_838 __call_arg_1_839) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: array descriptor metadata is incomplete or has an invalid revision") ["Dynamic"] else ()
+      if (let __string_receiver_835 = arrayDescriptorId in HxString.length __string_receiver_835) = 0 || not (let __call_arg_0_836 = arrayDescriptorRevision in let __call_arg_1_837 = "sha256:" in StringTools.startsWith __call_arg_0_836 __call_arg_1_837) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: array descriptor metadata is incomplete or has an invalid revision") ["Dynamic"] else ()
     )) else ()
   )
 ))
 
-let canonicalSelection = fun selection -> let profiles = Obj.magic (let __array_receiver_840 = Obj.magic (Obj.obj (HxAnon.get selection "profileEligibility")) in HxArray.copy __array_receiver_840) in (
-  ignore (let __array_receiver_841 = Obj.magic profiles in let __array_arg_0_842 = fun (__reflect_left_843 : string) (__reflect_right_844 : string) -> let __reflect_left_null_845 = HxString.isNull __reflect_left_843 in let __reflect_right_null_846 = HxString.isNull __reflect_right_844 in if __reflect_left_null_845 && __reflect_right_null_846 then 0 else if __reflect_left_null_845 || __reflect_right_null_846 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_843 < __reflect_right_844 then -1 else if __reflect_left_843 > __reflect_right_844 then 1 else 0 in HxArray.sort __array_receiver_841 __array_arg_0_842);
-  let uniqueProfiles = Obj.magic (let __represented_array_847 = HxArray.create () in __represented_array_847) in let _g = ref 0 in (
-    ignore (while !_g < HxArray.length profiles do ignore (let profile = (let __array_read_receiver_848 = profiles in let __array_read_index_849 = !_g in HxArray.get (Obj.magic __array_read_receiver_848) __array_read_index_849 : string) in (
-      ignore (let __old_850 = !_g in let __new_851 = HxInt.add __old_850 1 in (
-        ignore (_g := __new_851);
-        __new_851
+let canonicalSelection = fun selection -> let profiles = Obj.magic (let __array_receiver_838 = Obj.magic (Obj.obj (HxAnon.get selection "profileEligibility")) in HxArray.copy __array_receiver_838) in (
+  ignore (let __array_receiver_839 = Obj.magic profiles in let __array_arg_0_840 = fun (__reflect_left_841 : string) (__reflect_right_842 : string) -> let __reflect_left_null_843 = HxString.isNull __reflect_left_841 in let __reflect_right_null_844 = HxString.isNull __reflect_right_842 in if __reflect_left_null_843 && __reflect_right_null_844 then 0 else if __reflect_left_null_843 || __reflect_right_null_844 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_841 < __reflect_right_842 then -1 else if __reflect_left_841 > __reflect_right_842 then 1 else 0 in HxArray.sort __array_receiver_839 __array_arg_0_840);
+  let uniqueProfiles = Obj.magic (let __represented_array_845 = HxArray.create () in __represented_array_845) in let _g = ref 0 in (
+    ignore (while !_g < HxArray.length profiles do ignore (let profile = (let __array_read_receiver_846 = profiles in let __array_read_index_847 = !_g in HxArray.get (Obj.magic __array_read_receiver_846) __array_read_index_847 : string) in (
+      ignore (let __old_848 = !_g in let __new_849 = HxInt.add __old_848 1 in (
+        ignore (_g := __new_849);
+        __new_849
       ));
-      if HxArray.length uniqueProfiles = 0 || (let __string_eq_left_852 = let __array_read_receiver_854 = uniqueProfiles in let __array_read_index_855 = HxInt.sub (HxArray.length uniqueProfiles) 1 in HxArray.get (Obj.magic __array_read_receiver_854) __array_read_index_855 in let __string_eq_right_853 = profile in not (HxString.equals __string_eq_left_852 __string_eq_right_853)) then ignore (let __array_receiver_856 = Obj.magic uniqueProfiles in let __array_arg_0_857 = (profile : string) in HxArray.push __array_receiver_856 __array_arg_0_857) else ()
+      if HxArray.length uniqueProfiles = 0 || (let __string_eq_left_850 = let __array_read_receiver_852 = uniqueProfiles in let __array_read_index_853 = HxInt.sub (HxArray.length uniqueProfiles) 1 in HxArray.get (Obj.magic __array_read_receiver_852) __array_read_index_853 in let __string_eq_right_851 = profile in not (HxString.equals __string_eq_left_850 __string_eq_right_851)) then ignore (let __array_receiver_854 = Obj.magic uniqueProfiles in let __array_arg_0_855 = (profile : string) in HxArray.push __array_receiver_854 __array_arg_0_855) else ()
     )) done);
-    let __anon_858 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_858 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
-      ignore (HxAnon.set __anon_858 "domain" (Obj.repr (Obj.obj (HxAnon.get selection "domain"))));
-      ignore (HxAnon.set __anon_858 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "carrierTypeId"))));
-      ignore (HxAnon.set __anon_858 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "nullPolicy"))));
-      ignore (HxAnon.set __anon_858 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "identityPolicy"))));
-      ignore (HxAnon.set __anon_858 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "aliasingPolicy"))));
-      ignore (HxAnon.set __anon_858 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "storageMutationPolicy"))));
-      ignore (HxAnon.set __anon_858 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "valueMutationPolicy"))));
-      ignore (HxAnon.set __anon_858 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "boxingPolicy"))));
-      ignore (HxAnon.set __anon_858 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "implicitDefaultPolicy"))));
-      ignore (HxAnon.set __anon_858 "reason" (Obj.repr (Obj.obj (HxAnon.get selection "reason"))));
-      ignore (HxAnon.set __anon_858 "proof" (let __anonymous_value_859 = HxAnon.create () in (
-        let __anonymous_field_value_860 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in ignore (HxAnon.set __anonymous_value_859 "id" (Obj.repr __anonymous_field_value_860));
-        let __anonymous_field_value_861 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in ignore (HxAnon.set __anonymous_value_859 "claim" (Obj.repr __anonymous_field_value_861));
-        __anonymous_value_859
+    let __anon_856 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_856 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
+      ignore (HxAnon.set __anon_856 "domain" (Obj.repr (Obj.obj (HxAnon.get selection "domain"))));
+      ignore (HxAnon.set __anon_856 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "carrierTypeId"))));
+      ignore (HxAnon.set __anon_856 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "nullPolicy"))));
+      ignore (HxAnon.set __anon_856 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "identityPolicy"))));
+      ignore (HxAnon.set __anon_856 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "aliasingPolicy"))));
+      ignore (HxAnon.set __anon_856 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "storageMutationPolicy"))));
+      ignore (HxAnon.set __anon_856 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "valueMutationPolicy"))));
+      ignore (HxAnon.set __anon_856 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "boxingPolicy"))));
+      ignore (HxAnon.set __anon_856 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get selection "implicitDefaultPolicy"))));
+      ignore (HxAnon.set __anon_856 "reason" (Obj.repr (Obj.obj (HxAnon.get selection "reason"))));
+      ignore (HxAnon.set __anon_856 "proof" (let __anonymous_value_857 = HxAnon.create () in (
+        let __anonymous_field_value_858 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in ignore (HxAnon.set __anonymous_value_857 "id" (Obj.repr __anonymous_field_value_858));
+        let __anonymous_field_value_859 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in ignore (HxAnon.set __anonymous_value_857 "claim" (Obj.repr __anonymous_field_value_859));
+        __anonymous_value_857
       )));
-      ignore (HxAnon.set __anon_858 "profileEligibility" (Obj.repr uniqueProfiles));
-      ignore (HxAnon.set __anon_858 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get selection "nominalTargetModuleName"))));
-      ignore (HxAnon.set __anon_858 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "nominalTargetTypeName"))));
-      ignore (HxAnon.set __anon_858 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get selection "nominalLayoutRevision"))));
-      ignore (HxAnon.set __anon_858 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get selection "arrayDescriptorId"))));
-      ignore (HxAnon.set __anon_858 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get selection "arrayDescriptorRevision"))));
-      __anon_858
+      ignore (HxAnon.set __anon_856 "profileEligibility" (Obj.repr uniqueProfiles));
+      ignore (HxAnon.set __anon_856 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get selection "nominalTargetModuleName"))));
+      ignore (HxAnon.set __anon_856 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "nominalTargetTypeName"))));
+      ignore (HxAnon.set __anon_856 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get selection "nominalLayoutRevision"))));
+      ignore (HxAnon.set __anon_856 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get selection "arrayDescriptorId"))));
+      ignore (HxAnon.set __anon_856 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get selection "arrayDescriptorRevision"))));
+      __anon_856
     )
   )
 )
 
 let selectionFingerprint = fun selection -> let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalTargetModuleName") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_862 = (tmp : string) in (
-    tempString := __assign_862;
-    __assign_862
-  ) else let __assign_863 = ("" : string) in (
-    tempString := __assign_863;
-    __assign_863
+  ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalTargetModuleName") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_860 = (tmp : string) in (
+    tempString := __assign_860;
+    __assign_860
+  ) else let __assign_861 = ("" : string) in (
+    tempString := __assign_861;
+    __assign_861
   ));
   let tempString1 = ref (HxString.hx_null_string : string) in (
-    ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalTargetTypeName") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_864 = (tmp : string) in (
-      tempString1 := __assign_864;
-      __assign_864
-    ) else let __assign_865 = ("" : string) in (
-      tempString1 := __assign_865;
-      __assign_865
+    ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalTargetTypeName") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_862 = (tmp : string) in (
+      tempString1 := __assign_862;
+      __assign_862
+    ) else let __assign_863 = ("" : string) in (
+      tempString1 := __assign_863;
+      __assign_863
     ));
     let tempString2 = ref (HxString.hx_null_string : string) in (
-      ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalLayoutRevision") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_866 = (tmp : string) in (
-        tempString2 := __assign_866;
-        __assign_866
-      ) else let __assign_867 = ("" : string) in (
-        tempString2 := __assign_867;
-        __assign_867
+      ignore (let tmp = (Obj.obj (HxAnon.get selection "nominalLayoutRevision") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_864 = (tmp : string) in (
+        tempString2 := __assign_864;
+        __assign_864
+      ) else let __assign_865 = ("" : string) in (
+        tempString2 := __assign_865;
+        __assign_865
       ));
       let tempString3 = ref (HxString.hx_null_string : string) in (
-        ignore (let tmp = (Obj.obj (HxAnon.get selection "arrayDescriptorId") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_868 = (tmp : string) in (
-          tempString3 := __assign_868;
-          __assign_868
-        ) else let __assign_869 = ("" : string) in (
-          tempString3 := __assign_869;
-          __assign_869
+        ignore (let tmp = (Obj.obj (HxAnon.get selection "arrayDescriptorId") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_866 = (tmp : string) in (
+          tempString3 := __assign_866;
+          __assign_866
+        ) else let __assign_867 = ("" : string) in (
+          tempString3 := __assign_867;
+          __assign_867
         ));
         let tempString4 = ref (HxString.hx_null_string : string) in (
-          ignore (let tmp = (Obj.obj (HxAnon.get selection "arrayDescriptorRevision") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_870 = (tmp : string) in (
-            tempString4 := __assign_870;
-            __assign_870
-          ) else let __assign_871 = ("" : string) in (
-            tempString4 := __assign_871;
-            __assign_871
+          ignore (let tmp = (Obj.obj (HxAnon.get selection "arrayDescriptorRevision") : string) in if tmp != Obj.magic (HxRuntime.hx_null) then let __assign_868 = (tmp : string) in (
+            tempString4 := __assign_868;
+            __assign_868
+          ) else let __assign_869 = ("" : string) in (
+            tempString4 := __assign_869;
+            __assign_869
           ));
-          HxArray.join (let __represented_array_872 = HxArray.create () in let __represented_array_element_0_873 = "ocaml-representation-v24" in (
-            ignore (HxArray.push __represented_array_872 __represented_array_element_0_873);
-            let __represented_array_element_1_874 = Obj.obj (HxAnon.get selection "semanticTypeId") in (
-              ignore (HxArray.push __represented_array_872 __represented_array_element_1_874);
-              let __represented_array_element_2_875 = Obj.obj (HxAnon.get selection "domain") in (
-                ignore (HxArray.push __represented_array_872 __represented_array_element_2_875);
-                let __represented_array_element_3_876 = Obj.obj (HxAnon.get selection "carrierTypeId") in (
-                  ignore (HxArray.push __represented_array_872 __represented_array_element_3_876);
-                  let __represented_array_element_4_877 = Obj.obj (HxAnon.get selection "nullPolicy") in (
-                    ignore (HxArray.push __represented_array_872 __represented_array_element_4_877);
-                    let __represented_array_element_5_878 = Obj.obj (HxAnon.get selection "identityPolicy") in (
-                      ignore (HxArray.push __represented_array_872 __represented_array_element_5_878);
-                      let __represented_array_element_6_879 = Obj.obj (HxAnon.get selection "aliasingPolicy") in (
-                        ignore (HxArray.push __represented_array_872 __represented_array_element_6_879);
-                        let __represented_array_element_7_880 = Obj.obj (HxAnon.get selection "storageMutationPolicy") in (
-                          ignore (HxArray.push __represented_array_872 __represented_array_element_7_880);
-                          let __represented_array_element_8_881 = Obj.obj (HxAnon.get selection "valueMutationPolicy") in (
-                            ignore (HxArray.push __represented_array_872 __represented_array_element_8_881);
-                            let __represented_array_element_9_882 = Obj.obj (HxAnon.get selection "boxingPolicy") in (
-                              ignore (HxArray.push __represented_array_872 __represented_array_element_9_882);
-                              let __represented_array_element_10_883 = Obj.obj (HxAnon.get selection "implicitDefaultPolicy") in (
-                                ignore (HxArray.push __represented_array_872 __represented_array_element_10_883);
-                                let __represented_array_element_11_884 = Obj.obj (HxAnon.get selection "reason") in (
-                                  ignore (HxArray.push __represented_array_872 __represented_array_element_11_884);
-                                  let __represented_array_element_12_885 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in (
-                                    ignore (HxArray.push __represented_array_872 __represented_array_element_12_885);
-                                    let __represented_array_element_13_886 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in (
-                                      ignore (HxArray.push __represented_array_872 __represented_array_element_13_886);
-                                      let __represented_array_element_14_887 = HxArray.join (Obj.obj (HxAnon.get selection "profileEligibility")) "," (HxString.toStdString) in (
-                                        ignore (HxArray.push __represented_array_872 __represented_array_element_14_887);
-                                        let __represented_array_element_15_888 = !tempString in (
-                                          ignore (HxArray.push __represented_array_872 __represented_array_element_15_888);
-                                          let __represented_array_element_16_889 = !tempString1 in (
-                                            ignore (HxArray.push __represented_array_872 __represented_array_element_16_889);
-                                            let __represented_array_element_17_890 = !tempString2 in (
-                                              ignore (HxArray.push __represented_array_872 __represented_array_element_17_890);
-                                              let __represented_array_element_18_891 = !tempString3 in (
-                                                ignore (HxArray.push __represented_array_872 __represented_array_element_18_891);
-                                                let __represented_array_element_19_892 = !tempString4 in (
-                                                  ignore (HxArray.push __represented_array_872 __represented_array_element_19_892);
-                                                  __represented_array_872
+          HxArray.join (let __represented_array_870 = HxArray.create () in let __represented_array_element_0_871 = "ocaml-representation-v24" in (
+            ignore (HxArray.push __represented_array_870 __represented_array_element_0_871);
+            let __represented_array_element_1_872 = Obj.obj (HxAnon.get selection "semanticTypeId") in (
+              ignore (HxArray.push __represented_array_870 __represented_array_element_1_872);
+              let __represented_array_element_2_873 = Obj.obj (HxAnon.get selection "domain") in (
+                ignore (HxArray.push __represented_array_870 __represented_array_element_2_873);
+                let __represented_array_element_3_874 = Obj.obj (HxAnon.get selection "carrierTypeId") in (
+                  ignore (HxArray.push __represented_array_870 __represented_array_element_3_874);
+                  let __represented_array_element_4_875 = Obj.obj (HxAnon.get selection "nullPolicy") in (
+                    ignore (HxArray.push __represented_array_870 __represented_array_element_4_875);
+                    let __represented_array_element_5_876 = Obj.obj (HxAnon.get selection "identityPolicy") in (
+                      ignore (HxArray.push __represented_array_870 __represented_array_element_5_876);
+                      let __represented_array_element_6_877 = Obj.obj (HxAnon.get selection "aliasingPolicy") in (
+                        ignore (HxArray.push __represented_array_870 __represented_array_element_6_877);
+                        let __represented_array_element_7_878 = Obj.obj (HxAnon.get selection "storageMutationPolicy") in (
+                          ignore (HxArray.push __represented_array_870 __represented_array_element_7_878);
+                          let __represented_array_element_8_879 = Obj.obj (HxAnon.get selection "valueMutationPolicy") in (
+                            ignore (HxArray.push __represented_array_870 __represented_array_element_8_879);
+                            let __represented_array_element_9_880 = Obj.obj (HxAnon.get selection "boxingPolicy") in (
+                              ignore (HxArray.push __represented_array_870 __represented_array_element_9_880);
+                              let __represented_array_element_10_881 = Obj.obj (HxAnon.get selection "implicitDefaultPolicy") in (
+                                ignore (HxArray.push __represented_array_870 __represented_array_element_10_881);
+                                let __represented_array_element_11_882 = Obj.obj (HxAnon.get selection "reason") in (
+                                  ignore (HxArray.push __represented_array_870 __represented_array_element_11_882);
+                                  let __represented_array_element_12_883 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "id") in (
+                                    ignore (HxArray.push __represented_array_870 __represented_array_element_12_883);
+                                    let __represented_array_element_13_884 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get selection "proof")) "claim") in (
+                                      ignore (HxArray.push __represented_array_870 __represented_array_element_13_884);
+                                      let __represented_array_element_14_885 = HxArray.join (Obj.obj (HxAnon.get selection "profileEligibility")) "," (HxString.toStdString) in (
+                                        ignore (HxArray.push __represented_array_870 __represented_array_element_14_885);
+                                        let __represented_array_element_15_886 = !tempString in (
+                                          ignore (HxArray.push __represented_array_870 __represented_array_element_15_886);
+                                          let __represented_array_element_16_887 = !tempString1 in (
+                                            ignore (HxArray.push __represented_array_870 __represented_array_element_16_887);
+                                            let __represented_array_element_17_888 = !tempString2 in (
+                                              ignore (HxArray.push __represented_array_870 __represented_array_element_17_888);
+                                              let __represented_array_element_18_889 = !tempString3 in (
+                                                ignore (HxArray.push __represented_array_870 __represented_array_element_18_889);
+                                                let __represented_array_element_19_890 = !tempString4 in (
+                                                  ignore (HxArray.push __represented_array_870 __represented_array_element_19_890);
+                                                  __represented_array_870
                                                 )
                                               )
                                             )
@@ -481,38 +481,38 @@ let selectionFingerprint = fun selection -> let tempString = ref (HxString.hx_nu
 let validateDecisionSnapshot = fun decision expectedProgramRevision -> ignore ((
   ignore (if decision == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: a representation snapshot is missing") ["Dynamic"] else ());
   ignore (validateSelection decision);
-  ignore (if expectedProgramRevision == HxString.hx_null_string || (let __string_receiver_648 = expectedProgramRevision in HxString.length __string_receiver_648) = 0 || (let __string_eq_left_649 = Obj.obj (HxAnon.get decision "programRevision") in let __string_eq_right_650 = expectedProgramRevision in not (HxString.equals __string_eq_left_649 __string_eq_right_650)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_651 = "reflaxe.ocaml [ocaml-representation:stale-program-revision]: representation \"" in let __string_part_652 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_653 = "\" belongs to " in let __string_part_654 = HxString.toStdString (Obj.obj (HxAnon.get decision "programRevision")) in let __string_part_655 = ", not " in let __string_part_656 = HxString.toStdString expectedProgramRevision in ((((__string_part_651 ^ __string_part_652) ^ __string_part_653) ^ __string_part_654) ^ __string_part_655) ^ __string_part_656)) ["Dynamic"] else ());
-  let canonical = canonicalSelection decision in let expectedKey = (decisionKey (Obj.obj (HxAnon.get canonical "semanticTypeId") : string) (Obj.obj (HxAnon.get canonical "domain") : string) : string) in let expectedId = let __string_part_657 = "representation:" in let __string_part_658 = HxString.toStdString (Obj.obj (HxAnon.get canonical "semanticTypeId")) in let __string_part_659 = ":" in let __string_part_660 = HxString.toStdString (Obj.obj (HxAnon.get canonical "domain")) in ((__string_part_657 ^ __string_part_658) ^ __string_part_659) ^ __string_part_660 in let value = (selectionFingerprint canonical : string) in let tempRight = let __call_arg_0_661 = value in Haxe_crypto_Sha256.encode __call_arg_0_661 in let expectedRevision = "sha256:" ^ HxString.toStdString tempRight in if (let __string_eq_left_662 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_663 = expectedId in not (HxString.equals __string_eq_left_662 __string_eq_right_663)) || (let __string_eq_left_664 = let __structural_receiver_666 = decision in Obj.obj (HxAnon.get __structural_receiver_666 "key") in let __string_eq_right_665 = expectedKey in not (HxString.equals __string_eq_left_664 __string_eq_right_665)) || (let __string_eq_left_667 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_668 = expectedRevision in not (HxString.equals __string_eq_left_667 __string_eq_right_668)) || (let __string_eq_left_669 = HxArray.join (Obj.obj (HxAnon.get decision "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_670 = HxArray.join (Obj.obj (HxAnon.get canonical "profileEligibility")) "," (HxString.toStdString) in not (HxString.equals __string_eq_left_669 __string_eq_right_670)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_671 = "reflaxe.ocaml [ocaml-representation:stale-decision-snapshot]: representation \"" in let __string_part_672 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_673 = "\" no longer matches its identity, revision, or canonical profiles" in (__string_part_671 ^ __string_part_672) ^ __string_part_673)) ["Dynamic"] else ()
+  ignore (if expectedProgramRevision == HxString.hx_null_string || (let __string_receiver_646 = expectedProgramRevision in HxString.length __string_receiver_646) = 0 || (let __string_eq_left_647 = Obj.obj (HxAnon.get decision "programRevision") in let __string_eq_right_648 = expectedProgramRevision in not (HxString.equals __string_eq_left_647 __string_eq_right_648)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_649 = "reflaxe.ocaml [ocaml-representation:stale-program-revision]: representation \"" in let __string_part_650 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_651 = "\" belongs to " in let __string_part_652 = HxString.toStdString (Obj.obj (HxAnon.get decision "programRevision")) in let __string_part_653 = ", not " in let __string_part_654 = HxString.toStdString expectedProgramRevision in ((((__string_part_649 ^ __string_part_650) ^ __string_part_651) ^ __string_part_652) ^ __string_part_653) ^ __string_part_654)) ["Dynamic"] else ());
+  let canonical = canonicalSelection decision in let expectedKey = (decisionKey (Obj.obj (HxAnon.get canonical "semanticTypeId") : string) (Obj.obj (HxAnon.get canonical "domain") : string) : string) in let expectedId = let __string_part_655 = "representation:" in let __string_part_656 = HxString.toStdString (Obj.obj (HxAnon.get canonical "semanticTypeId")) in let __string_part_657 = ":" in let __string_part_658 = HxString.toStdString (Obj.obj (HxAnon.get canonical "domain")) in ((__string_part_655 ^ __string_part_656) ^ __string_part_657) ^ __string_part_658 in let value = (selectionFingerprint canonical : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_659 = value in HxBytes.ofString __bytes_producer_arg_0_659 ()) in let tempRight = (let __bytes_receiver_660 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_660 () : string) in let expectedRevision = "sha256:" ^ HxString.toStdString tempRight in if (let __string_eq_left_661 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_662 = expectedId in not (HxString.equals __string_eq_left_661 __string_eq_right_662)) || (let __string_eq_left_663 = let __structural_receiver_665 = decision in Obj.obj (HxAnon.get __structural_receiver_665 "key") in let __string_eq_right_664 = expectedKey in not (HxString.equals __string_eq_left_663 __string_eq_right_664)) || (let __string_eq_left_666 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_667 = expectedRevision in not (HxString.equals __string_eq_left_666 __string_eq_right_667)) || (let __string_eq_left_668 = HxArray.join (Obj.obj (HxAnon.get decision "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_669 = HxArray.join (Obj.obj (HxAnon.get canonical "profileEligibility")) "," (HxString.toStdString) in not (HxString.equals __string_eq_left_668 __string_eq_right_669)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_670 = "reflaxe.ocaml [ocaml-representation:stale-decision-snapshot]: representation \"" in let __string_part_671 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_672 = "\" no longer matches its identity, revision, or canonical profiles" in (__string_part_670 ^ __string_part_671) ^ __string_part_672)) ["Dynamic"] else ()
 ))
 
-let copyDecision = fun decision -> let __anon_893 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_893 "id" (Obj.repr (Obj.obj (HxAnon.get decision "id"))));
-  ignore (HxAnon.set __anon_893 "key" (Obj.repr (let __structural_receiver_894 = decision in Obj.obj (HxAnon.get __structural_receiver_894 "key"))));
-  ignore (HxAnon.set __anon_893 "programRevision" (Obj.repr (Obj.obj (HxAnon.get decision "programRevision"))));
-  ignore (HxAnon.set __anon_893 "revision" (Obj.repr (Obj.obj (HxAnon.get decision "revision"))));
-  ignore (HxAnon.set __anon_893 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "semanticTypeId"))));
-  ignore (HxAnon.set __anon_893 "domain" (Obj.repr (Obj.obj (HxAnon.get decision "domain"))));
-  ignore (HxAnon.set __anon_893 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "carrierTypeId"))));
-  ignore (HxAnon.set __anon_893 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "nullPolicy"))));
-  ignore (HxAnon.set __anon_893 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "identityPolicy"))));
-  ignore (HxAnon.set __anon_893 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "aliasingPolicy"))));
-  ignore (HxAnon.set __anon_893 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "storageMutationPolicy"))));
-  ignore (HxAnon.set __anon_893 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "valueMutationPolicy"))));
-  ignore (HxAnon.set __anon_893 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "boxingPolicy"))));
-  ignore (HxAnon.set __anon_893 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "implicitDefaultPolicy"))));
-  ignore (HxAnon.set __anon_893 "reason" (Obj.repr (Obj.obj (HxAnon.get decision "reason"))));
-  ignore (HxAnon.set __anon_893 "proof" (let __anonymous_value_895 = HxAnon.create () in (
-    let __anonymous_field_value_896 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in ignore (HxAnon.set __anonymous_value_895 "id" (Obj.repr __anonymous_field_value_896));
-    let __anonymous_field_value_897 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "claim") in ignore (HxAnon.set __anonymous_value_895 "claim" (Obj.repr __anonymous_field_value_897));
-    __anonymous_value_895
+let copyDecision = fun decision -> let __anon_891 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_891 "id" (Obj.repr (Obj.obj (HxAnon.get decision "id"))));
+  ignore (HxAnon.set __anon_891 "key" (Obj.repr (let __structural_receiver_892 = decision in Obj.obj (HxAnon.get __structural_receiver_892 "key"))));
+  ignore (HxAnon.set __anon_891 "programRevision" (Obj.repr (Obj.obj (HxAnon.get decision "programRevision"))));
+  ignore (HxAnon.set __anon_891 "revision" (Obj.repr (Obj.obj (HxAnon.get decision "revision"))));
+  ignore (HxAnon.set __anon_891 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "semanticTypeId"))));
+  ignore (HxAnon.set __anon_891 "domain" (Obj.repr (Obj.obj (HxAnon.get decision "domain"))));
+  ignore (HxAnon.set __anon_891 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "carrierTypeId"))));
+  ignore (HxAnon.set __anon_891 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "nullPolicy"))));
+  ignore (HxAnon.set __anon_891 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "identityPolicy"))));
+  ignore (HxAnon.set __anon_891 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "aliasingPolicy"))));
+  ignore (HxAnon.set __anon_891 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "storageMutationPolicy"))));
+  ignore (HxAnon.set __anon_891 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "valueMutationPolicy"))));
+  ignore (HxAnon.set __anon_891 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "boxingPolicy"))));
+  ignore (HxAnon.set __anon_891 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get decision "implicitDefaultPolicy"))));
+  ignore (HxAnon.set __anon_891 "reason" (Obj.repr (Obj.obj (HxAnon.get decision "reason"))));
+  ignore (HxAnon.set __anon_891 "proof" (let __anonymous_value_893 = HxAnon.create () in (
+    let __anonymous_field_value_894 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in ignore (HxAnon.set __anonymous_value_893 "id" (Obj.repr __anonymous_field_value_894));
+    let __anonymous_field_value_895 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "claim") in ignore (HxAnon.set __anonymous_value_893 "claim" (Obj.repr __anonymous_field_value_895));
+    __anonymous_value_893
   )));
-  ignore (HxAnon.set __anon_893 "profileEligibility" (Obj.repr (let __array_receiver_898 = Obj.magic (Obj.obj (HxAnon.get decision "profileEligibility")) in HxArray.copy __array_receiver_898)));
-  ignore (HxAnon.set __anon_893 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get decision "nominalTargetModuleName"))));
-  ignore (HxAnon.set __anon_893 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "nominalTargetTypeName"))));
-  ignore (HxAnon.set __anon_893 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get decision "nominalLayoutRevision"))));
-  ignore (HxAnon.set __anon_893 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get decision "arrayDescriptorId"))));
-  ignore (HxAnon.set __anon_893 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get decision "arrayDescriptorRevision"))));
-  __anon_893
+  ignore (HxAnon.set __anon_891 "profileEligibility" (Obj.repr (let __array_receiver_896 = Obj.magic (Obj.obj (HxAnon.get decision "profileEligibility")) in HxArray.copy __array_receiver_896)));
+  ignore (HxAnon.set __anon_891 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get decision "nominalTargetModuleName"))));
+  ignore (HxAnon.set __anon_891 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "nominalTargetTypeName"))));
+  ignore (HxAnon.set __anon_891 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get decision "nominalLayoutRevision"))));
+  ignore (HxAnon.set __anon_891 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get decision "arrayDescriptorId"))));
+  ignore (HxAnon.set __anon_891 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get decision "arrayDescriptorRevision"))));
+  __anon_891
 )
 
 let nativeEnumValue = fun self (semanticTypeId : string) -> let _this = Obj.magic ((Obj.magic self : t).decisionsByKey) in let key = (decisionKey (semanticTypeId : string) ("internal-value" : string) : string) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (key : string) in let decision = tempMaybeOcamlRepresentationDecision in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
@@ -547,31 +547,31 @@ let nullableNativeEnumValue = fun self (semanticTypeId : string) -> (try (
 let monomorphicClassValue = fun self (semanticTypeId : string) -> (try let _this = Obj.magic ((Obj.magic self : t).monomorphicClassesBySemanticType) in let tempBool = HxMap.exists_string (Obj.magic _this) (semanticTypeId : string) in (
   ignore (if not (tempBool) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
   let _this = Obj.magic ((Obj.magic self : t).decisionsByKey) in let key = (decisionKey (semanticTypeId : string) ("internal-value" : string) : string) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (key : string) in let decision = tempMaybeOcamlRepresentationDecision in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if decision == Obj.magic (HxRuntime.hx_null) then let __assign_155 = Obj.magic (HxRuntime.hx_null) in (
+    ignore (if decision == Obj.magic (HxRuntime.hx_null) then let __assign_154 = Obj.magic (HxRuntime.hx_null) in (
+      tempResult := __assign_154;
+      __assign_154
+    ) else let __assign_155 = Obj.magic (copyDecision decision) in (
       tempResult := __assign_155;
       __assign_155
-    ) else let __assign_156 = Obj.magic (copyDecision decision) in (
-      tempResult := __assign_156;
-      __assign_156
     ));
     Obj.magic (!tempResult)
   )
 ) with
-  | HxRuntime.Hx_return __ret_157 -> (Obj.obj __ret_157 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_156 -> (Obj.obj __ret_156 : Obj.t) : Obj.t)
 
 let genericClassValue = fun self (semanticTypeId : string) -> let _this = Obj.magic ((Obj.magic self : t).decisionsByKey) in let key = (decisionKey (semanticTypeId : string) ("generic-call-value" : string) : string) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (key : string) in let decision = tempMaybeOcamlRepresentationDecision in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if decision == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_158 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_159 = "nullable-nominal-call-carrier" in not (HxString.equals __string_eq_left_158 __string_eq_right_159)) then let __assign_160 = Obj.magic (HxRuntime.hx_null) in (
+  ignore (if decision == Obj.magic (HxRuntime.hx_null) || (let __string_eq_left_157 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_158 = "nullable-nominal-call-carrier" in not (HxString.equals __string_eq_left_157 __string_eq_right_158)) then let __assign_159 = Obj.magic (HxRuntime.hx_null) in (
+    tempResult := __assign_159;
+    __assign_159
+  ) else let __assign_160 = Obj.magic (copyDecision decision) in (
     tempResult := __assign_160;
     __assign_160
-  ) else let __assign_161 = Obj.magic (copyDecision decision) in (
-    tempResult := __assign_161;
-    __assign_161
   ));
   Obj.magic (!tempResult)
 )
 
 let require = fun self (representationId : string) (expectedProgramRevision : string) -> let actualProgramRevision = (requireProgramRevision (Obj.magic self) () : string) in (
-  ignore (if let __string_eq_left_562 = expectedProgramRevision in let __string_eq_right_563 = actualProgramRevision in not (HxString.equals __string_eq_left_562 __string_eq_right_563) then HxType.hx_throw_typed_rtti (Obj.repr ((((("reflaxe.ocaml [ocaml-representation:stale-program-revision]: representation \"" ^ HxString.toStdString representationId) ^ "\" was requested for ") ^ HxString.toStdString expectedProgramRevision) ^ ", but the registry belongs to ") ^ HxString.toStdString actualProgramRevision)) ["Dynamic"] else ());
+  ignore (if let __string_eq_left_559 = expectedProgramRevision in let __string_eq_right_560 = actualProgramRevision in not (HxString.equals __string_eq_left_559 __string_eq_right_560) then HxType.hx_throw_typed_rtti (Obj.repr ((((("reflaxe.ocaml [ocaml-representation:stale-program-revision]: representation \"" ^ HxString.toStdString representationId) ^ "\" was requested for ") ^ HxString.toStdString expectedProgramRevision) ^ ", but the registry belongs to ") ^ HxString.toStdString actualProgramRevision)) ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).decisionsById) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (representationId : string) in let decision = tempMaybeOcamlRepresentationDecision in (
     ignore (if decision == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-representation:missing-decision]: no representation decision exists for \"" ^ HxString.toStdString representationId) ^ "\"")) ["Dynamic"] else ());
     copyDecision decision
@@ -586,46 +586,46 @@ let requireCallableView = fun self (representationId : string) (representationRe
 )
 
 let requireExactBytesInternal = fun self (representationId : string) (representationRevision : string) (programRevision : string) -> let decision = require (Obj.magic self) (representationId : string) (programRevision : string) in (
-  ignore (if (let __string_eq_left_313 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_314 = "representation:haxe.io.Bytes:internal-value" in not (HxString.equals __string_eq_left_313 __string_eq_right_314)) || (let __string_eq_left_315 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_316 = representationRevision in not (HxString.equals __string_eq_left_315 __string_eq_right_316)) || (let __string_eq_left_317 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_318 = "haxe.io.Bytes" in not (HxString.equals __string_eq_left_317 __string_eq_right_318)) || (let __string_eq_left_319 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_320 = "HxBytes.t" in not (HxString.equals __string_eq_left_319 __string_eq_right_320)) || (let __string_eq_left_321 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_322 = "internal-value" in not (HxString.equals __string_eq_left_321 __string_eq_right_322)) || (let __string_eq_left_323 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_324 = "runtime-sentinel" in not (HxString.equals __string_eq_left_323 __string_eq_right_324)) || (let __string_eq_left_325 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_326 = "reference-identity" in not (HxString.equals __string_eq_left_325 __string_eq_right_326)) || (let __string_eq_left_327 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_328 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_327 __string_eq_right_328)) || (let __string_eq_left_329 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_330 = "immutable-binding" in not (HxString.equals __string_eq_left_329 __string_eq_right_330)) || (let __string_eq_left_331 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_332 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_331 __string_eq_right_332)) || (let __string_eq_left_333 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_334 = "direct-runtime-container" in not (HxString.equals __string_eq_left_333 __string_eq_right_334)) || (let __string_eq_left_335 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_336 = "not-admitted" in not (HxString.equals __string_eq_left_335 __string_eq_right_336)) || (let __string_eq_left_337 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_338 = "direct-haxe-bytes-reference-carrier-v2" in not (HxString.equals __string_eq_left_337 __string_eq_right_338)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:representation-mismatch]: producer expects the sealed direct Bytes internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_312 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_313 = "representation:haxe.io.Bytes:internal-value" in not (HxString.equals __string_eq_left_312 __string_eq_right_313)) || (let __string_eq_left_314 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_315 = representationRevision in not (HxString.equals __string_eq_left_314 __string_eq_right_315)) || (let __string_eq_left_316 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_317 = "haxe.io.Bytes" in not (HxString.equals __string_eq_left_316 __string_eq_right_317)) || (let __string_eq_left_318 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_319 = "HxBytes.t" in not (HxString.equals __string_eq_left_318 __string_eq_right_319)) || (let __string_eq_left_320 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_321 = "internal-value" in not (HxString.equals __string_eq_left_320 __string_eq_right_321)) || (let __string_eq_left_322 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_323 = "runtime-sentinel" in not (HxString.equals __string_eq_left_322 __string_eq_right_323)) || (let __string_eq_left_324 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_325 = "reference-identity" in not (HxString.equals __string_eq_left_324 __string_eq_right_325)) || (let __string_eq_left_326 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_327 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_326 __string_eq_right_327)) || (let __string_eq_left_328 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_329 = "immutable-binding" in not (HxString.equals __string_eq_left_328 __string_eq_right_329)) || (let __string_eq_left_330 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_331 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_330 __string_eq_right_331)) || (let __string_eq_left_332 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_333 = "direct-runtime-container" in not (HxString.equals __string_eq_left_332 __string_eq_right_333)) || (let __string_eq_left_334 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_335 = "not-admitted" in not (HxString.equals __string_eq_left_334 __string_eq_right_335)) || (let __string_eq_left_336 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_337 = "direct-haxe-bytes-reference-carrier-v2" in not (HxString.equals __string_eq_left_336 __string_eq_right_337)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:representation-mismatch]: producer expects the sealed direct Bytes internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
   decision
 )
 
 let requireExactNullBytesInternal = fun self (representationId : string) (representationRevision : string) (programRevision : string) -> let decision = require (Obj.magic self) (representationId : string) (programRevision : string) in (
-  ignore (if (let __string_eq_left_339 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_340 = "representation:Null<haxe.io.Bytes>:internal-value" in not (HxString.equals __string_eq_left_339 __string_eq_right_340)) || (let __string_eq_left_341 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_342 = representationRevision in not (HxString.equals __string_eq_left_341 __string_eq_right_342)) || (let __string_eq_left_343 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_344 = "Null<haxe.io.Bytes>" in not (HxString.equals __string_eq_left_343 __string_eq_right_344)) || (let __string_eq_left_345 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_346 = "HxBytes.t" in not (HxString.equals __string_eq_left_345 __string_eq_right_346)) || (let __string_eq_left_347 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_348 = "internal-value" in not (HxString.equals __string_eq_left_347 __string_eq_right_348)) || (let __string_eq_left_349 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_350 = "runtime-sentinel" in not (HxString.equals __string_eq_left_349 __string_eq_right_350)) || (let __string_eq_left_351 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_352 = "reference-identity" in not (HxString.equals __string_eq_left_351 __string_eq_right_352)) || (let __string_eq_left_353 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_354 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_353 __string_eq_right_354)) || (let __string_eq_left_355 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_356 = "immutable-binding" in not (HxString.equals __string_eq_left_355 __string_eq_right_356)) || (let __string_eq_left_357 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_358 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_357 __string_eq_right_358)) || (let __string_eq_left_359 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_360 = "direct-runtime-container" in not (HxString.equals __string_eq_left_359 __string_eq_right_360)) || (let __string_eq_left_361 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_362 = "not-admitted" in not (HxString.equals __string_eq_left_361 __string_eq_right_362)) || (let __string_eq_left_363 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_364 = "explicit-null-haxe-bytes-reference-carrier-v2" in not (HxString.equals __string_eq_left_363 __string_eq_right_364)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:null-representation-mismatch]: nullable receiver planning expects the sealed Null<Bytes> internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_338 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_339 = "representation:Null<haxe.io.Bytes>:internal-value" in not (HxString.equals __string_eq_left_338 __string_eq_right_339)) || (let __string_eq_left_340 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_341 = representationRevision in not (HxString.equals __string_eq_left_340 __string_eq_right_341)) || (let __string_eq_left_342 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_343 = "Null<haxe.io.Bytes>" in not (HxString.equals __string_eq_left_342 __string_eq_right_343)) || (let __string_eq_left_344 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_345 = "HxBytes.t" in not (HxString.equals __string_eq_left_344 __string_eq_right_345)) || (let __string_eq_left_346 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_347 = "internal-value" in not (HxString.equals __string_eq_left_346 __string_eq_right_347)) || (let __string_eq_left_348 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_349 = "runtime-sentinel" in not (HxString.equals __string_eq_left_348 __string_eq_right_349)) || (let __string_eq_left_350 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_351 = "reference-identity" in not (HxString.equals __string_eq_left_350 __string_eq_right_351)) || (let __string_eq_left_352 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_353 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_352 __string_eq_right_353)) || (let __string_eq_left_354 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_355 = "immutable-binding" in not (HxString.equals __string_eq_left_354 __string_eq_right_355)) || (let __string_eq_left_356 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_357 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_356 __string_eq_right_357)) || (let __string_eq_left_358 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_359 = "direct-runtime-container" in not (HxString.equals __string_eq_left_358 __string_eq_right_359)) || (let __string_eq_left_360 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_361 = "not-admitted" in not (HxString.equals __string_eq_left_360 __string_eq_right_361)) || (let __string_eq_left_362 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_363 = "explicit-null-haxe-bytes-reference-carrier-v2" in not (HxString.equals __string_eq_left_362 __string_eq_right_363)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:null-representation-mismatch]: nullable receiver planning expects the sealed Null<Bytes> internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
   decision
 )
 
 let requireExactBytesDataInternal = fun self (representationId : string) (representationRevision : string) (programRevision : string) -> let decision = require (Obj.magic self) (representationId : string) (programRevision : string) in (
-  ignore (if (let __string_eq_left_365 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_366 = "representation:haxe.io.BytesData:internal-value" in not (HxString.equals __string_eq_left_365 __string_eq_right_366)) || (let __string_eq_left_367 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_368 = representationRevision in not (HxString.equals __string_eq_left_367 __string_eq_right_368)) || (let __string_eq_left_369 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_370 = "haxe.io.BytesData" in not (HxString.equals __string_eq_left_369 __string_eq_right_370)) || (let __string_eq_left_371 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_372 = "bytes" in not (HxString.equals __string_eq_left_371 __string_eq_right_372)) || (let __string_eq_left_373 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_374 = "internal-value" in not (HxString.equals __string_eq_left_373 __string_eq_right_374)) || (let __string_eq_left_375 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_376 = "runtime-sentinel" in not (HxString.equals __string_eq_left_375 __string_eq_right_376)) || (let __string_eq_left_377 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_378 = "reference-identity" in not (HxString.equals __string_eq_left_377 __string_eq_right_378)) || (let __string_eq_left_379 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_380 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_379 __string_eq_right_380)) || (let __string_eq_left_381 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_382 = "immutable-binding" in not (HxString.equals __string_eq_left_381 __string_eq_right_382)) || (let __string_eq_left_383 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_384 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_383 __string_eq_right_384)) || (let __string_eq_left_385 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_386 = "direct-runtime-container" in not (HxString.equals __string_eq_left_385 __string_eq_right_386)) || (let __string_eq_left_387 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_388 = "not-admitted" in not (HxString.equals __string_eq_left_387 __string_eq_right_388)) || (let __string_eq_left_389 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_390 = "direct-haxe-bytes-data-alias-v1" in not (HxString.equals __string_eq_left_389 __string_eq_right_390)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:data-representation-mismatch]: access planning expects the sealed BytesData internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_364 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_365 = "representation:haxe.io.BytesData:internal-value" in not (HxString.equals __string_eq_left_364 __string_eq_right_365)) || (let __string_eq_left_366 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_367 = representationRevision in not (HxString.equals __string_eq_left_366 __string_eq_right_367)) || (let __string_eq_left_368 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_369 = "haxe.io.BytesData" in not (HxString.equals __string_eq_left_368 __string_eq_right_369)) || (let __string_eq_left_370 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_371 = "bytes" in not (HxString.equals __string_eq_left_370 __string_eq_right_371)) || (let __string_eq_left_372 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_373 = "internal-value" in not (HxString.equals __string_eq_left_372 __string_eq_right_373)) || (let __string_eq_left_374 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_375 = "runtime-sentinel" in not (HxString.equals __string_eq_left_374 __string_eq_right_375)) || (let __string_eq_left_376 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_377 = "reference-identity" in not (HxString.equals __string_eq_left_376 __string_eq_right_377)) || (let __string_eq_left_378 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_379 = "shared-reference-aliases" in not (HxString.equals __string_eq_left_378 __string_eq_right_379)) || (let __string_eq_left_380 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_381 = "immutable-binding" in not (HxString.equals __string_eq_left_380 __string_eq_right_381)) || (let __string_eq_left_382 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_383 = "mutable-runtime-container" in not (HxString.equals __string_eq_left_382 __string_eq_right_383)) || (let __string_eq_left_384 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_385 = "direct-runtime-container" in not (HxString.equals __string_eq_left_384 __string_eq_right_385)) || (let __string_eq_left_386 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_387 = "not-admitted" in not (HxString.equals __string_eq_left_386 __string_eq_right_387)) || (let __string_eq_left_388 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_389 = "direct-haxe-bytes-data-alias-v1" in not (HxString.equals __string_eq_left_388 __string_eq_right_389)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-bytes:data-representation-mismatch]: access planning expects the sealed BytesData internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
   decision
 )
 
 let requireExactInt64Internal = fun self (representationId : string) (representationRevision : string) (programRevision : string) -> let decision = require (Obj.magic self) (representationId : string) (programRevision : string) in (
-  ignore (if (let __string_eq_left_391 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_392 = "representation:haxe.Int64:internal-value" in not (HxString.equals __string_eq_left_391 __string_eq_right_392)) || (let __string_eq_left_393 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_394 = representationRevision in not (HxString.equals __string_eq_left_393 __string_eq_right_394)) || (let __string_eq_left_395 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_396 = "haxe.Int64" in not (HxString.equals __string_eq_left_395 __string_eq_right_396)) || (let __string_eq_left_397 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_398 = "___int64_t" in not (HxString.equals __string_eq_left_397 __string_eq_right_398)) || (let __string_eq_left_399 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_400 = "internal-value" in not (HxString.equals __string_eq_left_399 __string_eq_right_400)) || (let __string_eq_left_401 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_402 = "non-null" in not (HxString.equals __string_eq_left_401 __string_eq_right_402)) || (let __string_eq_left_403 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_404 = "primitive-value" in not (HxString.equals __string_eq_left_403 __string_eq_right_404)) || (let __string_eq_left_405 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_406 = "no-value-alias" in not (HxString.equals __string_eq_left_405 __string_eq_right_406)) || (let __string_eq_left_407 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_408 = "immutable-binding" in not (HxString.equals __string_eq_left_407 __string_eq_right_408)) || (let __string_eq_left_409 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_410 = "immutable-value" in not (HxString.equals __string_eq_left_409 __string_eq_right_410)) || (let __string_eq_left_411 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_412 = "direct-nominal-value-carrier" in not (HxString.equals __string_eq_left_411 __string_eq_right_412)) || (let __string_eq_left_413 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_414 = "not-admitted" in not (HxString.equals __string_eq_left_413 __string_eq_right_414)) || (let __string_eq_left_415 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_416 = "direct-exact-int64-nominal-value-v1" in not (HxString.equals __string_eq_left_415 __string_eq_right_416)) || (let __string_eq_left_417 = Obj.obj (HxAnon.get decision "nominalTargetModuleName") in let __string_eq_right_418 = "Haxe_Int64" in not (HxString.equals __string_eq_left_417 __string_eq_right_418)) || (let __string_eq_left_419 = Obj.obj (HxAnon.get decision "nominalTargetTypeName") in let __string_eq_right_420 = "___int64_t" in not (HxString.equals __string_eq_left_419 __string_eq_right_420)) || (let __string_eq_left_421 = Obj.obj (HxAnon.get decision "nominalLayoutRevision") in let __string_eq_right_422 = Reflaxe_ocaml_lowered_OcamlInt64RepresentationModel.hx_LAYOUT_REVISION in not (HxString.equals __string_eq_left_421 __string_eq_right_422)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-int64:representation-mismatch]: Bytes access expects the sealed exact Int64 internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_390 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_391 = "representation:haxe.Int64:internal-value" in not (HxString.equals __string_eq_left_390 __string_eq_right_391)) || (let __string_eq_left_392 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_393 = representationRevision in not (HxString.equals __string_eq_left_392 __string_eq_right_393)) || (let __string_eq_left_394 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_395 = "haxe.Int64" in not (HxString.equals __string_eq_left_394 __string_eq_right_395)) || (let __string_eq_left_396 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_397 = "___int64_t" in not (HxString.equals __string_eq_left_396 __string_eq_right_397)) || (let __string_eq_left_398 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_399 = "internal-value" in not (HxString.equals __string_eq_left_398 __string_eq_right_399)) || (let __string_eq_left_400 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_401 = "non-null" in not (HxString.equals __string_eq_left_400 __string_eq_right_401)) || (let __string_eq_left_402 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_403 = "primitive-value" in not (HxString.equals __string_eq_left_402 __string_eq_right_403)) || (let __string_eq_left_404 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_405 = "no-value-alias" in not (HxString.equals __string_eq_left_404 __string_eq_right_405)) || (let __string_eq_left_406 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_407 = "immutable-binding" in not (HxString.equals __string_eq_left_406 __string_eq_right_407)) || (let __string_eq_left_408 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_409 = "immutable-value" in not (HxString.equals __string_eq_left_408 __string_eq_right_409)) || (let __string_eq_left_410 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_411 = "direct-nominal-value-carrier" in not (HxString.equals __string_eq_left_410 __string_eq_right_411)) || (let __string_eq_left_412 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_413 = "not-admitted" in not (HxString.equals __string_eq_left_412 __string_eq_right_413)) || (let __string_eq_left_414 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_415 = "direct-exact-int64-nominal-value-v1" in not (HxString.equals __string_eq_left_414 __string_eq_right_415)) || (let __string_eq_left_416 = Obj.obj (HxAnon.get decision "nominalTargetModuleName") in let __string_eq_right_417 = "Haxe_Int64" in not (HxString.equals __string_eq_left_416 __string_eq_right_417)) || (let __string_eq_left_418 = Obj.obj (HxAnon.get decision "nominalTargetTypeName") in let __string_eq_right_419 = "___int64_t" in not (HxString.equals __string_eq_left_418 __string_eq_right_419)) || (let __string_eq_left_420 = Obj.obj (HxAnon.get decision "nominalLayoutRevision") in let __string_eq_right_421 = Reflaxe_ocaml_lowered_OcamlInt64RepresentationModel.hx_LAYOUT_REVISION in not (HxString.equals __string_eq_left_420 __string_eq_right_421)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-int64:representation-mismatch]: Bytes access expects the sealed exact Int64 internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
   decision
 )
 
 let requireExactFloatInternal = fun self (representationId : string) (representationRevision : string) (programRevision : string) -> let decision = require (Obj.magic self) (representationId : string) (programRevision : string) in (
-  ignore (if (let __string_eq_left_423 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_424 = "representation:Float:internal-value" in not (HxString.equals __string_eq_left_423 __string_eq_right_424)) || (let __string_eq_left_425 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_426 = representationRevision in not (HxString.equals __string_eq_left_425 __string_eq_right_426)) || (let __string_eq_left_427 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_428 = "Float" in not (HxString.equals __string_eq_left_427 __string_eq_right_428)) || (let __string_eq_left_429 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_430 = "float" in not (HxString.equals __string_eq_left_429 __string_eq_right_430)) || (let __string_eq_left_431 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_432 = "internal-value" in not (HxString.equals __string_eq_left_431 __string_eq_right_432)) || (let __string_eq_left_433 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_434 = "non-null" in not (HxString.equals __string_eq_left_433 __string_eq_right_434)) || (let __string_eq_left_435 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_436 = "primitive-value" in not (HxString.equals __string_eq_left_435 __string_eq_right_436)) || (let __string_eq_left_437 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_438 = "no-value-alias" in not (HxString.equals __string_eq_left_437 __string_eq_right_438)) || (let __string_eq_left_439 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_440 = "immutable-binding" in not (HxString.equals __string_eq_left_439 __string_eq_right_440)) || (let __string_eq_left_441 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_442 = "immutable-value" in not (HxString.equals __string_eq_left_441 __string_eq_right_442)) || (let __string_eq_left_443 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_444 = "direct-unboxed" in not (HxString.equals __string_eq_left_443 __string_eq_right_444)) || (let __string_eq_left_445 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_446 = "not-admitted" in not (HxString.equals __string_eq_left_445 __string_eq_right_446)) || (let __string_eq_left_447 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_448 = "direct-exact-float-internal-value-v1" in not (HxString.equals __string_eq_left_447 __string_eq_right_448)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-float:representation-mismatch]: Bytes access expects the sealed exact Float internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_422 = Obj.obj (HxAnon.get decision "id") in let __string_eq_right_423 = "representation:Float:internal-value" in not (HxString.equals __string_eq_left_422 __string_eq_right_423)) || (let __string_eq_left_424 = Obj.obj (HxAnon.get decision "revision") in let __string_eq_right_425 = representationRevision in not (HxString.equals __string_eq_left_424 __string_eq_right_425)) || (let __string_eq_left_426 = Obj.obj (HxAnon.get decision "semanticTypeId") in let __string_eq_right_427 = "Float" in not (HxString.equals __string_eq_left_426 __string_eq_right_427)) || (let __string_eq_left_428 = Obj.obj (HxAnon.get decision "carrierTypeId") in let __string_eq_right_429 = "float" in not (HxString.equals __string_eq_left_428 __string_eq_right_429)) || (let __string_eq_left_430 = Obj.obj (HxAnon.get decision "domain") in let __string_eq_right_431 = "internal-value" in not (HxString.equals __string_eq_left_430 __string_eq_right_431)) || (let __string_eq_left_432 = Obj.obj (HxAnon.get decision "nullPolicy") in let __string_eq_right_433 = "non-null" in not (HxString.equals __string_eq_left_432 __string_eq_right_433)) || (let __string_eq_left_434 = Obj.obj (HxAnon.get decision "identityPolicy") in let __string_eq_right_435 = "primitive-value" in not (HxString.equals __string_eq_left_434 __string_eq_right_435)) || (let __string_eq_left_436 = Obj.obj (HxAnon.get decision "aliasingPolicy") in let __string_eq_right_437 = "no-value-alias" in not (HxString.equals __string_eq_left_436 __string_eq_right_437)) || (let __string_eq_left_438 = Obj.obj (HxAnon.get decision "storageMutationPolicy") in let __string_eq_right_439 = "immutable-binding" in not (HxString.equals __string_eq_left_438 __string_eq_right_439)) || (let __string_eq_left_440 = Obj.obj (HxAnon.get decision "valueMutationPolicy") in let __string_eq_right_441 = "immutable-value" in not (HxString.equals __string_eq_left_440 __string_eq_right_441)) || (let __string_eq_left_442 = Obj.obj (HxAnon.get decision "boxingPolicy") in let __string_eq_right_443 = "direct-unboxed" in not (HxString.equals __string_eq_left_442 __string_eq_right_443)) || (let __string_eq_left_444 = Obj.obj (HxAnon.get decision "implicitDefaultPolicy") in let __string_eq_right_445 = "not-admitted" in not (HxString.equals __string_eq_left_444 __string_eq_right_445)) || (let __string_eq_left_446 = Obj.obj (HxAnon.get (Obj.obj (HxAnon.get decision "proof")) "id") in let __string_eq_right_447 = "direct-exact-float-internal-value-v1" in not (HxString.equals __string_eq_left_446 __string_eq_right_447)) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-float:representation-mismatch]: Bytes access expects the sealed exact Float internal carrier, but \"" ^ HxString.toStdString representationId) ^ "\" selects incompatible facts")) ["Dynamic"] else ());
   decision
 )
 
-let decisions = fun self () -> let _g = Obj.magic (let __represented_array_593 = HxArray.create () in __represented_array_593) in let _this = Obj.magic ((Obj.magic self : t).decisionsById) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let id = tempIterator in (
-  ignore (while let __iterator_receiver_594 = id in HxIterator.hasNext __iterator_receiver_594 do ignore (let id2 = (let __iterator_receiver_595 = id in HxIterator.next __iterator_receiver_595 : string) in let __array_receiver_596 = Obj.magic _g in let __array_arg_0_597 = (id2 : string) in HxArray.push __array_receiver_596 __array_arg_0_597) done);
+let decisions = fun self () -> let _g = Obj.magic (let __represented_array_590 = HxArray.create () in __represented_array_590) in let _this = Obj.magic ((Obj.magic self : t).decisionsById) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let id = tempIterator in (
+  ignore (while let __iterator_receiver_591 = id in HxIterator.hasNext __iterator_receiver_591 do ignore (let id2 = (let __iterator_receiver_592 = id in HxIterator.next __iterator_receiver_592 : string) in let __array_receiver_593 = Obj.magic _g in let __array_arg_0_594 = (id2 : string) in HxArray.push __array_receiver_593 __array_arg_0_594) done);
   let tempArray = Obj.magic _g in let ids = Obj.magic tempArray in (
-    ignore (let __array_receiver_598 = Obj.magic ids in let __array_arg_0_599 = fun (__reflect_left_600 : string) (__reflect_right_601 : string) -> let __reflect_left_null_602 = HxString.isNull __reflect_left_600 in let __reflect_right_null_603 = HxString.isNull __reflect_right_601 in if __reflect_left_null_602 && __reflect_right_null_603 then 0 else if __reflect_left_null_602 || __reflect_right_null_603 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_600 < __reflect_right_601 then -1 else if __reflect_left_600 > __reflect_right_601 then 1 else 0 in HxArray.sort __array_receiver_598 __array_arg_0_599);
-    let _g = Obj.magic (let __arr_604 = HxArray.create () in __arr_604) in let _g1 = ref 0 in (
-      ignore (while !_g1 < HxArray.length ids do ignore (let id = (let __array_read_receiver_605 = ids in let __array_read_index_606 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_605) __array_read_index_606 : string) in (
-        ignore (let __old_607 = !_g1 in let __new_608 = HxInt.add __old_607 1 in (
-          ignore (_g1 := __new_608);
-          __new_608
+    ignore (let __array_receiver_595 = Obj.magic ids in let __array_arg_0_596 = fun (__reflect_left_597 : string) (__reflect_right_598 : string) -> let __reflect_left_null_599 = HxString.isNull __reflect_left_597 in let __reflect_right_null_600 = HxString.isNull __reflect_right_598 in if __reflect_left_null_599 && __reflect_right_null_600 then 0 else if __reflect_left_null_599 || __reflect_right_null_600 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_597 < __reflect_right_598 then -1 else if __reflect_left_597 > __reflect_right_598 then 1 else 0 in HxArray.sort __array_receiver_595 __array_arg_0_596);
+    let _g = Obj.magic (let __arr_601 = HxArray.create () in __arr_601) in let _g1 = ref 0 in (
+      ignore (while !_g1 < HxArray.length ids do ignore (let id = (let __array_read_receiver_602 = ids in let __array_read_index_603 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_602) __array_read_index_603 : string) in (
+        ignore (let __old_604 = !_g1 in let __new_605 = HxInt.add __old_604 1 in (
+          ignore (_g1 := __new_605);
+          __new_605
         ));
         let tempMaybeOcamlRepresentationDecision = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).decisionsById) in (
-          ignore (let __assign_609 = Obj.magic (HxMap.get_string (Obj.magic _this) (id : string)) in (
-            tempMaybeOcamlRepresentationDecision := __assign_609;
-            __assign_609
+          ignore (let __assign_606 = Obj.magic (HxMap.get_string (Obj.magic _this) (id : string)) in (
+            tempMaybeOcamlRepresentationDecision := __assign_606;
+            __assign_606
           ));
-          let __array_receiver_610 = Obj.magic _g in let __array_arg_0_611 = copyDecision (Obj.magic (!tempMaybeOcamlRepresentationDecision)) in HxArray.push __array_receiver_610 __array_arg_0_611
+          let __array_receiver_607 = Obj.magic _g in let __array_arg_0_608 = copyDecision (Obj.magic (!tempMaybeOcamlRepresentationDecision)) in HxArray.push __array_receiver_607 __array_arg_0_608
         )
       )) done);
       let tempResult = Obj.magic _g in tempResult
@@ -633,77 +633,77 @@ let decisions = fun self () -> let _g = Obj.magic (let __represented_array_593 =
   )
 )
 
-let copyRepresentedArray = fun descriptor -> let __anon_899 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_899 "id" (Obj.repr (Obj.obj (HxAnon.get descriptor "id"))));
-  ignore (HxAnon.set __anon_899 "key" (Obj.repr (let __structural_receiver_900 = descriptor in Obj.obj (HxAnon.get __structural_receiver_900 "key"))));
-  ignore (HxAnon.set __anon_899 "programRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "programRevision"))));
-  ignore (HxAnon.set __anon_899 "modelRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "modelRevision"))));
-  ignore (HxAnon.set __anon_899 "revision" (Obj.repr (Obj.obj (HxAnon.get descriptor "revision"))));
-  ignore (HxAnon.set __anon_899 "arraySemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId"))));
-  ignore (HxAnon.set __anon_899 "sourceForm" (Obj.repr (Obj.obj (HxAnon.get descriptor "sourceForm"))));
-  ignore (HxAnon.set __anon_899 "closureKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "closureKind"))));
-  ignore (HxAnon.set __anon_899 "outerWrapperKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "outerWrapperKind"))));
-  ignore (HxAnon.set __anon_899 "elementSemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementSemanticTypeId"))));
-  ignore (HxAnon.set __anon_899 "elementRepresentationId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementRepresentationId"))));
-  ignore (HxAnon.set __anon_899 "elementRepresentationRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementRepresentationRevision"))));
-  ignore (HxAnon.set __anon_899 "elementCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementCarrierTypeId"))));
-  ignore (HxAnon.set __anon_899 "elementDomain" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementDomain"))));
-  ignore (HxAnon.set __anon_899 "carrierFamilyId" (Obj.repr (Obj.obj (HxAnon.get descriptor "carrierFamilyId"))));
-  ignore (HxAnon.set __anon_899 "arrayCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId"))));
-  ignore (HxAnon.set __anon_899 "runtimeCarrierCapabilityId" (Obj.repr (Obj.obj (HxAnon.get descriptor "runtimeCarrierCapabilityId"))));
-  ignore (HxAnon.set __anon_899 "runtimeKindTagId" (Obj.repr (Obj.obj (HxAnon.get descriptor "runtimeKindTagId"))));
-  ignore (HxAnon.set __anon_899 "nestingKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "nestingKind"))));
-  ignore (HxAnon.set __anon_899 "reason" (Obj.repr (Obj.obj (HxAnon.get descriptor "reason"))));
-  ignore (HxAnon.set __anon_899 "proofId" (Obj.repr (Obj.obj (HxAnon.get descriptor "proofId"))));
-  ignore (HxAnon.set __anon_899 "proofClaim" (Obj.repr (Obj.obj (HxAnon.get descriptor "proofClaim"))));
-  ignore (HxAnon.set __anon_899 "profileEligibility" (Obj.repr (let __array_receiver_901 = Obj.magic (Obj.obj (HxAnon.get descriptor "profileEligibility")) in HxArray.copy __array_receiver_901)));
-  __anon_899
+let copyRepresentedArray = fun descriptor -> let __anon_897 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_897 "id" (Obj.repr (Obj.obj (HxAnon.get descriptor "id"))));
+  ignore (HxAnon.set __anon_897 "key" (Obj.repr (let __structural_receiver_898 = descriptor in Obj.obj (HxAnon.get __structural_receiver_898 "key"))));
+  ignore (HxAnon.set __anon_897 "programRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "programRevision"))));
+  ignore (HxAnon.set __anon_897 "modelRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "modelRevision"))));
+  ignore (HxAnon.set __anon_897 "revision" (Obj.repr (Obj.obj (HxAnon.get descriptor "revision"))));
+  ignore (HxAnon.set __anon_897 "arraySemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId"))));
+  ignore (HxAnon.set __anon_897 "sourceForm" (Obj.repr (Obj.obj (HxAnon.get descriptor "sourceForm"))));
+  ignore (HxAnon.set __anon_897 "closureKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "closureKind"))));
+  ignore (HxAnon.set __anon_897 "outerWrapperKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "outerWrapperKind"))));
+  ignore (HxAnon.set __anon_897 "elementSemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementSemanticTypeId"))));
+  ignore (HxAnon.set __anon_897 "elementRepresentationId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementRepresentationId"))));
+  ignore (HxAnon.set __anon_897 "elementRepresentationRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementRepresentationRevision"))));
+  ignore (HxAnon.set __anon_897 "elementCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementCarrierTypeId"))));
+  ignore (HxAnon.set __anon_897 "elementDomain" (Obj.repr (Obj.obj (HxAnon.get descriptor "elementDomain"))));
+  ignore (HxAnon.set __anon_897 "carrierFamilyId" (Obj.repr (Obj.obj (HxAnon.get descriptor "carrierFamilyId"))));
+  ignore (HxAnon.set __anon_897 "arrayCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId"))));
+  ignore (HxAnon.set __anon_897 "runtimeCarrierCapabilityId" (Obj.repr (Obj.obj (HxAnon.get descriptor "runtimeCarrierCapabilityId"))));
+  ignore (HxAnon.set __anon_897 "runtimeKindTagId" (Obj.repr (Obj.obj (HxAnon.get descriptor "runtimeKindTagId"))));
+  ignore (HxAnon.set __anon_897 "nestingKind" (Obj.repr (Obj.obj (HxAnon.get descriptor "nestingKind"))));
+  ignore (HxAnon.set __anon_897 "reason" (Obj.repr (Obj.obj (HxAnon.get descriptor "reason"))));
+  ignore (HxAnon.set __anon_897 "proofId" (Obj.repr (Obj.obj (HxAnon.get descriptor "proofId"))));
+  ignore (HxAnon.set __anon_897 "proofClaim" (Obj.repr (Obj.obj (HxAnon.get descriptor "proofClaim"))));
+  ignore (HxAnon.set __anon_897 "profileEligibility" (Obj.repr (let __array_receiver_899 = Obj.magic (Obj.obj (HxAnon.get descriptor "profileEligibility")) in HxArray.copy __array_receiver_899)));
+  __anon_897
 )
 
-let registerRepresentedArray = fun self (normalized : Obj.t) (elementRepresentation : Obj.t) -> (try let programRevision = (requireProgramRevision (Obj.magic self) () : string) in let expectedArraySemanticTypeId = let __string_part_457 = "Array<" in let __string_part_458 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in let __string_part_459 = ">" in (__string_part_457 ^ __string_part_458) ^ __string_part_459 in (
-  ignore (if (let __string_receiver_460 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in HxString.length __string_receiver_460) = 0 || (let __string_receiver_461 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in HxString.length __string_receiver_461) = 0 || (let __string_eq_left_462 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in let __string_eq_right_463 = expectedArraySemanticTypeId in not (HxString.equals __string_eq_left_462 __string_eq_right_463)) || (let __string_eq_left_464 = Obj.obj (HxAnon.get normalized "sourceForm") in let __string_eq_right_465 = "direct-builtin-array" in not (HxString.equals __string_eq_left_464 __string_eq_right_465)) || (let __string_eq_left_466 = Obj.obj (HxAnon.get normalized "closureKind") in let __string_eq_right_467 = "closed-monomorphic" in not (HxString.equals __string_eq_left_466 __string_eq_right_467)) || (let __string_eq_left_468 = Obj.obj (HxAnon.get normalized "outerWrapperKind") in let __string_eq_right_469 = "none" in not (HxString.equals __string_eq_left_468 __string_eq_right_469)) || (let __string_eq_left_470 = Obj.obj (HxAnon.get normalized "nestingKind") in let __string_eq_right_471 = "flat" in not (HxString.equals __string_eq_left_470 __string_eq_right_471)) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-array-shape]: represented arrays must be direct, closed, unwrapped, and flat") ["Dynamic"] else ());
-  ignore (if (let __string_eq_left_472 = Obj.obj (HxAnon.get elementRepresentation "programRevision") in let __string_eq_right_473 = programRevision in not (HxString.equals __string_eq_left_472 __string_eq_right_473)) || (let __string_eq_left_474 = Obj.obj (HxAnon.get elementRepresentation "semanticTypeId") in let __string_eq_right_475 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in not (HxString.equals __string_eq_left_474 __string_eq_right_475)) || (let __string_eq_left_476 = Obj.obj (HxAnon.get elementRepresentation "domain") in let __string_eq_right_477 = "array-element" in not (HxString.equals __string_eq_left_476 __string_eq_right_477)) || (let __string_receiver_478 = Obj.obj (HxAnon.get elementRepresentation "id") in HxString.length __string_receiver_478) = 0 || not (let __call_arg_0_479 = Obj.obj (HxAnon.get elementRepresentation "revision") in let __call_arg_1_480 = "sha256:" in StringTools.startsWith __call_arg_0_479 __call_arg_1_480) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_481 = "reflaxe.ocaml [ocaml-representation:invalid-array-element]: " in let __string_part_482 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in let __string_part_483 = " must bind an exact current-program ArrayElement representation for " in let __string_part_484 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in ((__string_part_481 ^ __string_part_482) ^ __string_part_483) ^ __string_part_484)) ["Dynamic"] else ());
-  let profiles = Obj.magic (let __array_receiver_485 = Obj.magic (Obj.obj (HxAnon.get elementRepresentation "profileEligibility")) in HxArray.copy __array_receiver_485) in (
-    ignore (let __array_receiver_486 = Obj.magic profiles in let __array_arg_0_487 = fun (__reflect_left_488 : string) (__reflect_right_489 : string) -> let __reflect_left_null_490 = HxString.isNull __reflect_left_488 in let __reflect_right_null_491 = HxString.isNull __reflect_right_489 in if __reflect_left_null_490 && __reflect_right_null_491 then 0 else if __reflect_left_null_490 || __reflect_right_null_491 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_488 < __reflect_right_489 then -1 else if __reflect_left_488 > __reflect_right_489 then 1 else 0 in HxArray.sort __array_receiver_486 __array_arg_0_487);
-    let key = (Obj.obj (HxAnon.get normalized "arraySemanticTypeId") : string) in let id = let __string_part_492 = "represented-array:" in let __string_part_493 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in __string_part_492 ^ __string_part_493 in let arrayCarrierTypeId = let __string_part_494 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_495 = " HxArray.t" in __string_part_494 ^ __string_part_495 in let reason = let __string_part_496 = "The direct closed flat " in let __string_part_497 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in let __string_part_498 = " shape uses " in let __string_part_499 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "id")) in let __string_part_500 = "@" in let __string_part_501 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "revision")) in let __string_part_502 = " for element storage and composes its " in let __string_part_503 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_504 = " carrier with HxArray.t." in (((((((__string_part_496 ^ __string_part_497) ^ __string_part_498) ^ __string_part_499) ^ __string_part_500) ^ __string_part_501) ^ __string_part_502) ^ __string_part_503) ^ __string_part_504 in let proofId = "direct-flat-array-element-binding-v1" in let proofClaim = "The element decision is registered in the ArrayElement domain for the same program, so one HxArray container can store that exact carrier. This descriptor proves only shape and element binding; domain-specific representation decisions still own outer nullability, identity, aliases, replacement, and boxing." in let fingerprint = (HxArray.join (let __represented_array_505 = HxArray.create () in let __represented_array_element_0_506 = "ocaml-represented-array-v1" in (
-      ignore (HxArray.push __represented_array_505 __represented_array_element_0_506);
-      let __represented_array_element_1_507 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in (
-        ignore (HxArray.push __represented_array_505 __represented_array_element_1_507);
-        let __represented_array_element_2_508 = Obj.obj (HxAnon.get normalized "sourceForm") in (
-          ignore (HxArray.push __represented_array_505 __represented_array_element_2_508);
-          let __represented_array_element_3_509 = Obj.obj (HxAnon.get normalized "closureKind") in (
-            ignore (HxArray.push __represented_array_505 __represented_array_element_3_509);
-            let __represented_array_element_4_510 = Obj.obj (HxAnon.get normalized "outerWrapperKind") in (
-              ignore (HxArray.push __represented_array_505 __represented_array_element_4_510);
-              let __represented_array_element_5_511 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in (
-                ignore (HxArray.push __represented_array_505 __represented_array_element_5_511);
-                let __represented_array_element_6_512 = Obj.obj (HxAnon.get elementRepresentation "id") in (
-                  ignore (HxArray.push __represented_array_505 __represented_array_element_6_512);
-                  let __represented_array_element_7_513 = Obj.obj (HxAnon.get elementRepresentation "revision") in (
-                    ignore (HxArray.push __represented_array_505 __represented_array_element_7_513);
-                    let __represented_array_element_8_514 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in (
-                      ignore (HxArray.push __represented_array_505 __represented_array_element_8_514);
-                      let __represented_array_element_9_515 = "array-element" in (
-                        ignore (HxArray.push __represented_array_505 __represented_array_element_9_515);
-                        let __represented_array_element_10_516 = "HxArray" in (
-                          ignore (HxArray.push __represented_array_505 __represented_array_element_10_516);
-                          let __represented_array_element_11_517 = arrayCarrierTypeId in (
-                            ignore (HxArray.push __represented_array_505 __represented_array_element_11_517);
-                            let __represented_array_element_12_518 = "haxe-array" in (
-                              ignore (HxArray.push __represented_array_505 __represented_array_element_12_518);
-                              let __represented_array_element_13_519 = "Array" in (
-                                ignore (HxArray.push __represented_array_505 __represented_array_element_13_519);
-                                let __represented_array_element_14_520 = Obj.obj (HxAnon.get normalized "nestingKind") in (
-                                  ignore (HxArray.push __represented_array_505 __represented_array_element_14_520);
-                                  let __represented_array_element_15_521 = reason in (
-                                    ignore (HxArray.push __represented_array_505 __represented_array_element_15_521);
-                                    let __represented_array_element_16_522 = proofId in (
-                                      ignore (HxArray.push __represented_array_505 __represented_array_element_16_522);
-                                      let __represented_array_element_17_523 = proofClaim in (
-                                        ignore (HxArray.push __represented_array_505 __represented_array_element_17_523);
-                                        let __represented_array_element_18_524 = HxArray.join profiles "," (HxString.toStdString) in (
-                                          ignore (HxArray.push __represented_array_505 __represented_array_element_18_524);
-                                          __represented_array_505
+let registerRepresentedArray = fun self (normalized : Obj.t) (elementRepresentation : Obj.t) -> (try let programRevision = (requireProgramRevision (Obj.magic self) () : string) in let expectedArraySemanticTypeId = let __string_part_456 = "Array<" in let __string_part_457 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in let __string_part_458 = ">" in (__string_part_456 ^ __string_part_457) ^ __string_part_458 in (
+  ignore (if (let __string_receiver_459 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in HxString.length __string_receiver_459) = 0 || (let __string_receiver_460 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in HxString.length __string_receiver_460) = 0 || (let __string_eq_left_461 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in let __string_eq_right_462 = expectedArraySemanticTypeId in not (HxString.equals __string_eq_left_461 __string_eq_right_462)) || (let __string_eq_left_463 = Obj.obj (HxAnon.get normalized "sourceForm") in let __string_eq_right_464 = "direct-builtin-array" in not (HxString.equals __string_eq_left_463 __string_eq_right_464)) || (let __string_eq_left_465 = Obj.obj (HxAnon.get normalized "closureKind") in let __string_eq_right_466 = "closed-monomorphic" in not (HxString.equals __string_eq_left_465 __string_eq_right_466)) || (let __string_eq_left_467 = Obj.obj (HxAnon.get normalized "outerWrapperKind") in let __string_eq_right_468 = "none" in not (HxString.equals __string_eq_left_467 __string_eq_right_468)) || (let __string_eq_left_469 = Obj.obj (HxAnon.get normalized "nestingKind") in let __string_eq_right_470 = "flat" in not (HxString.equals __string_eq_left_469 __string_eq_right_470)) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-array-shape]: represented arrays must be direct, closed, unwrapped, and flat") ["Dynamic"] else ());
+  ignore (if (let __string_eq_left_471 = Obj.obj (HxAnon.get elementRepresentation "programRevision") in let __string_eq_right_472 = programRevision in not (HxString.equals __string_eq_left_471 __string_eq_right_472)) || (let __string_eq_left_473 = Obj.obj (HxAnon.get elementRepresentation "semanticTypeId") in let __string_eq_right_474 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in not (HxString.equals __string_eq_left_473 __string_eq_right_474)) || (let __string_eq_left_475 = Obj.obj (HxAnon.get elementRepresentation "domain") in let __string_eq_right_476 = "array-element" in not (HxString.equals __string_eq_left_475 __string_eq_right_476)) || (let __string_receiver_477 = Obj.obj (HxAnon.get elementRepresentation "id") in HxString.length __string_receiver_477) = 0 || not (let __call_arg_0_478 = Obj.obj (HxAnon.get elementRepresentation "revision") in let __call_arg_1_479 = "sha256:" in StringTools.startsWith __call_arg_0_478 __call_arg_1_479) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_480 = "reflaxe.ocaml [ocaml-representation:invalid-array-element]: " in let __string_part_481 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in let __string_part_482 = " must bind an exact current-program ArrayElement representation for " in let __string_part_483 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in ((__string_part_480 ^ __string_part_481) ^ __string_part_482) ^ __string_part_483)) ["Dynamic"] else ());
+  let profiles = Obj.magic (let __array_receiver_484 = Obj.magic (Obj.obj (HxAnon.get elementRepresentation "profileEligibility")) in HxArray.copy __array_receiver_484) in (
+    ignore (let __array_receiver_485 = Obj.magic profiles in let __array_arg_0_486 = fun (__reflect_left_487 : string) (__reflect_right_488 : string) -> let __reflect_left_null_489 = HxString.isNull __reflect_left_487 in let __reflect_right_null_490 = HxString.isNull __reflect_right_488 in if __reflect_left_null_489 && __reflect_right_null_490 then 0 else if __reflect_left_null_489 || __reflect_right_null_490 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_487 < __reflect_right_488 then -1 else if __reflect_left_487 > __reflect_right_488 then 1 else 0 in HxArray.sort __array_receiver_485 __array_arg_0_486);
+    let key = (Obj.obj (HxAnon.get normalized "arraySemanticTypeId") : string) in let id = let __string_part_491 = "represented-array:" in let __string_part_492 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in __string_part_491 ^ __string_part_492 in let arrayCarrierTypeId = let __string_part_493 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_494 = " HxArray.t" in __string_part_493 ^ __string_part_494 in let reason = let __string_part_495 = "The direct closed flat " in let __string_part_496 = HxString.toStdString (Obj.obj (HxAnon.get normalized "arraySemanticTypeId")) in let __string_part_497 = " shape uses " in let __string_part_498 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "id")) in let __string_part_499 = "@" in let __string_part_500 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "revision")) in let __string_part_501 = " for element storage and composes its " in let __string_part_502 = HxString.toStdString (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId")) in let __string_part_503 = " carrier with HxArray.t." in (((((((__string_part_495 ^ __string_part_496) ^ __string_part_497) ^ __string_part_498) ^ __string_part_499) ^ __string_part_500) ^ __string_part_501) ^ __string_part_502) ^ __string_part_503 in let proofId = "direct-flat-array-element-binding-v1" in let proofClaim = "The element decision is registered in the ArrayElement domain for the same program, so one HxArray container can store that exact carrier. This descriptor proves only shape and element binding; domain-specific representation decisions still own outer nullability, identity, aliases, replacement, and boxing." in let fingerprint = (HxArray.join (let __represented_array_504 = HxArray.create () in let __represented_array_element_0_505 = "ocaml-represented-array-v1" in (
+      ignore (HxArray.push __represented_array_504 __represented_array_element_0_505);
+      let __represented_array_element_1_506 = Obj.obj (HxAnon.get normalized "arraySemanticTypeId") in (
+        ignore (HxArray.push __represented_array_504 __represented_array_element_1_506);
+        let __represented_array_element_2_507 = Obj.obj (HxAnon.get normalized "sourceForm") in (
+          ignore (HxArray.push __represented_array_504 __represented_array_element_2_507);
+          let __represented_array_element_3_508 = Obj.obj (HxAnon.get normalized "closureKind") in (
+            ignore (HxArray.push __represented_array_504 __represented_array_element_3_508);
+            let __represented_array_element_4_509 = Obj.obj (HxAnon.get normalized "outerWrapperKind") in (
+              ignore (HxArray.push __represented_array_504 __represented_array_element_4_509);
+              let __represented_array_element_5_510 = Obj.obj (HxAnon.get normalized "elementSemanticTypeId") in (
+                ignore (HxArray.push __represented_array_504 __represented_array_element_5_510);
+                let __represented_array_element_6_511 = Obj.obj (HxAnon.get elementRepresentation "id") in (
+                  ignore (HxArray.push __represented_array_504 __represented_array_element_6_511);
+                  let __represented_array_element_7_512 = Obj.obj (HxAnon.get elementRepresentation "revision") in (
+                    ignore (HxArray.push __represented_array_504 __represented_array_element_7_512);
+                    let __represented_array_element_8_513 = Obj.obj (HxAnon.get elementRepresentation "carrierTypeId") in (
+                      ignore (HxArray.push __represented_array_504 __represented_array_element_8_513);
+                      let __represented_array_element_9_514 = "array-element" in (
+                        ignore (HxArray.push __represented_array_504 __represented_array_element_9_514);
+                        let __represented_array_element_10_515 = "HxArray" in (
+                          ignore (HxArray.push __represented_array_504 __represented_array_element_10_515);
+                          let __represented_array_element_11_516 = arrayCarrierTypeId in (
+                            ignore (HxArray.push __represented_array_504 __represented_array_element_11_516);
+                            let __represented_array_element_12_517 = "haxe-array" in (
+                              ignore (HxArray.push __represented_array_504 __represented_array_element_12_517);
+                              let __represented_array_element_13_518 = "Array" in (
+                                ignore (HxArray.push __represented_array_504 __represented_array_element_13_518);
+                                let __represented_array_element_14_519 = Obj.obj (HxAnon.get normalized "nestingKind") in (
+                                  ignore (HxArray.push __represented_array_504 __represented_array_element_14_519);
+                                  let __represented_array_element_15_520 = reason in (
+                                    ignore (HxArray.push __represented_array_504 __represented_array_element_15_520);
+                                    let __represented_array_element_16_521 = proofId in (
+                                      ignore (HxArray.push __represented_array_504 __represented_array_element_16_521);
+                                      let __represented_array_element_17_522 = proofClaim in (
+                                        ignore (HxArray.push __represented_array_504 __represented_array_element_17_522);
+                                        let __represented_array_element_18_523 = HxArray.join profiles "," (HxString.toStdString) in (
+                                          ignore (HxArray.push __represented_array_504 __represented_array_element_18_523);
+                                          __represented_array_504
                                         )
                                       )
                                     )
@@ -722,36 +722,36 @@ let registerRepresentedArray = fun self (normalized : Obj.t) (elementRepresentat
           )
         )
       )
-    )) "\n" (HxString.toStdString) : string) in let descriptor = let __anon_525 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_525 "id" (Obj.repr id));
-      ignore (HxAnon.set __anon_525 "key" (Obj.repr key));
-      ignore (HxAnon.set __anon_525 "programRevision" (Obj.repr programRevision));
-      ignore (HxAnon.set __anon_525 "modelRevision" (Obj.repr "ocaml-represented-array-v1"));
-      ignore (HxAnon.set __anon_525 "revision" (Obj.repr (let __string_part_527 = "sha256:" in let __string_part_528 = HxString.toStdString (let __call_arg_0_526 = fingerprint in Haxe_crypto_Sha256.encode __call_arg_0_526) in __string_part_527 ^ __string_part_528)));
-      ignore (HxAnon.set __anon_525 "arraySemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get normalized "arraySemanticTypeId"))));
-      ignore (HxAnon.set __anon_525 "sourceForm" (Obj.repr (Obj.obj (HxAnon.get normalized "sourceForm"))));
-      ignore (HxAnon.set __anon_525 "closureKind" (Obj.repr (Obj.obj (HxAnon.get normalized "closureKind"))));
-      ignore (HxAnon.set __anon_525 "outerWrapperKind" (Obj.repr (Obj.obj (HxAnon.get normalized "outerWrapperKind"))));
-      ignore (HxAnon.set __anon_525 "elementSemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get normalized "elementSemanticTypeId"))));
-      ignore (HxAnon.set __anon_525 "elementRepresentationId" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "id"))));
-      ignore (HxAnon.set __anon_525 "elementRepresentationRevision" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "revision"))));
-      ignore (HxAnon.set __anon_525 "elementCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId"))));
-      ignore (HxAnon.set __anon_525 "elementDomain" (Obj.repr "array-element"));
-      ignore (HxAnon.set __anon_525 "carrierFamilyId" (Obj.repr "HxArray"));
-      ignore (HxAnon.set __anon_525 "arrayCarrierTypeId" (Obj.repr arrayCarrierTypeId));
-      ignore (HxAnon.set __anon_525 "runtimeCarrierCapabilityId" (Obj.repr "haxe-array"));
-      ignore (HxAnon.set __anon_525 "runtimeKindTagId" (Obj.repr "Array"));
-      ignore (HxAnon.set __anon_525 "nestingKind" (Obj.repr (Obj.obj (HxAnon.get normalized "nestingKind"))));
-      ignore (HxAnon.set __anon_525 "reason" (Obj.repr reason));
-      ignore (HxAnon.set __anon_525 "proofId" (Obj.repr proofId));
-      ignore (HxAnon.set __anon_525 "proofClaim" (Obj.repr proofClaim));
-      ignore (HxAnon.set __anon_525 "profileEligibility" (Obj.repr profiles));
-      __anon_525
+    )) "\n" (HxString.toStdString) : string) in let value = Obj.magic (let __bytes_producer_arg_0_524 = fingerprint in HxBytes.ofString __bytes_producer_arg_0_524 ()) in let tempRight = (let __bytes_receiver_525 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_525 () : string) in let descriptor = let __anon_526 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_526 "id" (Obj.repr id));
+      ignore (HxAnon.set __anon_526 "key" (Obj.repr key));
+      ignore (HxAnon.set __anon_526 "programRevision" (Obj.repr programRevision));
+      ignore (HxAnon.set __anon_526 "modelRevision" (Obj.repr "ocaml-represented-array-v1"));
+      ignore (HxAnon.set __anon_526 "revision" (Obj.repr ("sha256:" ^ HxString.toStdString tempRight)));
+      ignore (HxAnon.set __anon_526 "arraySemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get normalized "arraySemanticTypeId"))));
+      ignore (HxAnon.set __anon_526 "sourceForm" (Obj.repr (Obj.obj (HxAnon.get normalized "sourceForm"))));
+      ignore (HxAnon.set __anon_526 "closureKind" (Obj.repr (Obj.obj (HxAnon.get normalized "closureKind"))));
+      ignore (HxAnon.set __anon_526 "outerWrapperKind" (Obj.repr (Obj.obj (HxAnon.get normalized "outerWrapperKind"))));
+      ignore (HxAnon.set __anon_526 "elementSemanticTypeId" (Obj.repr (Obj.obj (HxAnon.get normalized "elementSemanticTypeId"))));
+      ignore (HxAnon.set __anon_526 "elementRepresentationId" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "id"))));
+      ignore (HxAnon.set __anon_526 "elementRepresentationRevision" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "revision"))));
+      ignore (HxAnon.set __anon_526 "elementCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get elementRepresentation "carrierTypeId"))));
+      ignore (HxAnon.set __anon_526 "elementDomain" (Obj.repr "array-element"));
+      ignore (HxAnon.set __anon_526 "carrierFamilyId" (Obj.repr "HxArray"));
+      ignore (HxAnon.set __anon_526 "arrayCarrierTypeId" (Obj.repr arrayCarrierTypeId));
+      ignore (HxAnon.set __anon_526 "runtimeCarrierCapabilityId" (Obj.repr "haxe-array"));
+      ignore (HxAnon.set __anon_526 "runtimeKindTagId" (Obj.repr "Array"));
+      ignore (HxAnon.set __anon_526 "nestingKind" (Obj.repr (Obj.obj (HxAnon.get normalized "nestingKind"))));
+      ignore (HxAnon.set __anon_526 "reason" (Obj.repr reason));
+      ignore (HxAnon.set __anon_526 "proofId" (Obj.repr proofId));
+      ignore (HxAnon.set __anon_526 "proofClaim" (Obj.repr proofClaim));
+      ignore (HxAnon.set __anon_526 "profileEligibility" (Obj.repr profiles));
+      __anon_526
     ) in (
       ignore (validateRepresentedArrayDescriptor descriptor elementRepresentation (programRevision : string));
       let _this = Obj.magic ((Obj.magic self : t).representedArraysByKey) in let tempMaybeOcamlRepresentedArrayDescriptor = HxMap.get_string (Obj.magic _this) (key : string) in let existing = tempMaybeOcamlRepresentedArrayDescriptor in (
         ignore (if existing != Obj.magic (HxRuntime.hx_null) then (
-          ignore (if let __string_eq_left_529 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_530 = Obj.obj (HxAnon.get descriptor "revision") in not (HxString.equals __string_eq_left_529 __string_eq_right_530) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_531 = "reflaxe.ocaml [ocaml-representation:conflicting-array-descriptor]: \"" in let __string_part_532 = HxString.toStdString key in let __string_part_533 = "\" was already assigned " in let __string_part_534 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_535 = ", so it cannot also use " in let __string_part_536 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((((__string_part_531 ^ __string_part_532) ^ __string_part_533) ^ __string_part_534) ^ __string_part_535) ^ __string_part_536)) ["Dynamic"] else ());
+          ignore (if let __string_eq_left_527 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_528 = Obj.obj (HxAnon.get descriptor "revision") in not (HxString.equals __string_eq_left_527 __string_eq_right_528) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_529 = "reflaxe.ocaml [ocaml-representation:conflicting-array-descriptor]: \"" in let __string_part_530 = HxString.toStdString key in let __string_part_531 = "\" was already assigned " in let __string_part_532 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_533 = ", so it cannot also use " in let __string_part_534 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((((__string_part_529 ^ __string_part_530) ^ __string_part_531) ^ __string_part_532) ^ __string_part_533) ^ __string_part_534)) ["Dynamic"] else ());
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyRepresentedArray existing)))
         ) else ());
         let _this = Obj.magic ((Obj.magic self : t).representedArraysById) in let tempBool = HxMap.exists_string (Obj.magic _this) (id : string) in (
@@ -768,13 +768,13 @@ let registerRepresentedArray = fun self (normalized : Obj.t) (elementRepresentat
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_537 -> (Obj.obj __ret_537 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_535 -> (Obj.obj __ret_535 : Obj.t) : Obj.t)
 
 let requireRepresentedArray = fun self (descriptorId : string) (descriptorRevision : string) (expectedProgramRevision : string) -> let actualProgramRevision = (requireProgramRevision (Obj.magic self) () : string) in (
-  ignore (if let __string_eq_left_564 = expectedProgramRevision in let __string_eq_right_565 = actualProgramRevision in not (HxString.equals __string_eq_left_564 __string_eq_right_565) then HxType.hx_throw_typed_rtti (Obj.repr ((((("reflaxe.ocaml [ocaml-representation:stale-array-program-revision]: array descriptor \"" ^ HxString.toStdString descriptorId) ^ "\" was requested for ") ^ HxString.toStdString expectedProgramRevision) ^ ", but the registry belongs to ") ^ HxString.toStdString actualProgramRevision)) ["Dynamic"] else ());
+  ignore (if let __string_eq_left_561 = expectedProgramRevision in let __string_eq_right_562 = actualProgramRevision in not (HxString.equals __string_eq_left_561 __string_eq_right_562) then HxType.hx_throw_typed_rtti (Obj.repr ((((("reflaxe.ocaml [ocaml-representation:stale-array-program-revision]: array descriptor \"" ^ HxString.toStdString descriptorId) ^ "\" was requested for ") ^ HxString.toStdString expectedProgramRevision) ^ ", but the registry belongs to ") ^ HxString.toStdString actualProgramRevision)) ["Dynamic"] else ());
   let _this = Obj.magic ((Obj.magic self : t).representedArraysById) in let tempMaybeOcamlRepresentedArrayDescriptor = HxMap.get_string (Obj.magic _this) (descriptorId : string) in let descriptor = tempMaybeOcamlRepresentedArrayDescriptor in (
     ignore (if descriptor == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-representation:missing-array-descriptor]: no represented-array descriptor exists for \"" ^ HxString.toStdString descriptorId) ^ "\"")) ["Dynamic"] else ());
-    ignore (if let __string_eq_left_566 = Obj.obj (HxAnon.get descriptor "revision") in let __string_eq_right_567 = descriptorRevision in not (HxString.equals __string_eq_left_566 __string_eq_right_567) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_568 = "reflaxe.ocaml [ocaml-representation:stale-array-descriptor]: \"" in let __string_part_569 = HxString.toStdString descriptorId in let __string_part_570 = "\" has " in let __string_part_571 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in let __string_part_572 = ", not " in let __string_part_573 = HxString.toStdString descriptorRevision in ((((__string_part_568 ^ __string_part_569) ^ __string_part_570) ^ __string_part_571) ^ __string_part_572) ^ __string_part_573)) ["Dynamic"] else ());
+    ignore (if let __string_eq_left_563 = Obj.obj (HxAnon.get descriptor "revision") in let __string_eq_right_564 = descriptorRevision in not (HxString.equals __string_eq_left_563 __string_eq_right_564) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_565 = "reflaxe.ocaml [ocaml-representation:stale-array-descriptor]: \"" in let __string_part_566 = HxString.toStdString descriptorId in let __string_part_567 = "\" has " in let __string_part_568 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in let __string_part_569 = ", not " in let __string_part_570 = HxString.toStdString descriptorRevision in ((((__string_part_565 ^ __string_part_566) ^ __string_part_567) ^ __string_part_568) ^ __string_part_569) ^ __string_part_570)) ["Dynamic"] else ());
     let element = require (Obj.magic self) (Obj.obj (HxAnon.get descriptor "elementRepresentationId") : string) (expectedProgramRevision : string) in (
       ignore (validateRepresentedArrayDescriptor descriptor element (expectedProgramRevision : string));
       copyRepresentedArray descriptor
@@ -782,22 +782,22 @@ let requireRepresentedArray = fun self (descriptorId : string) (descriptorRevisi
   )
 )
 
-let representedArrays = fun self () -> let _g = Obj.magic (let __represented_array_574 = HxArray.create () in __represented_array_574) in let _this = Obj.magic ((Obj.magic self : t).representedArraysById) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let id = tempIterator in (
-  ignore (while let __iterator_receiver_575 = id in HxIterator.hasNext __iterator_receiver_575 do ignore (let id2 = (let __iterator_receiver_576 = id in HxIterator.next __iterator_receiver_576 : string) in let __array_receiver_577 = Obj.magic _g in let __array_arg_0_578 = (id2 : string) in HxArray.push __array_receiver_577 __array_arg_0_578) done);
+let representedArrays = fun self () -> let _g = Obj.magic (let __represented_array_571 = HxArray.create () in __represented_array_571) in let _this = Obj.magic ((Obj.magic self : t).representedArraysById) in let tempIterator = HxIterator.of_array (Obj.magic (HxMap.keys_string (Obj.magic _this))) in let id = tempIterator in (
+  ignore (while let __iterator_receiver_572 = id in HxIterator.hasNext __iterator_receiver_572 do ignore (let id2 = (let __iterator_receiver_573 = id in HxIterator.next __iterator_receiver_573 : string) in let __array_receiver_574 = Obj.magic _g in let __array_arg_0_575 = (id2 : string) in HxArray.push __array_receiver_574 __array_arg_0_575) done);
   let tempArray = Obj.magic _g in let ids = Obj.magic tempArray in (
-    ignore (let __array_receiver_579 = Obj.magic ids in let __array_arg_0_580 = fun (__reflect_left_581 : string) (__reflect_right_582 : string) -> let __reflect_left_null_583 = HxString.isNull __reflect_left_581 in let __reflect_right_null_584 = HxString.isNull __reflect_right_582 in if __reflect_left_null_583 && __reflect_right_null_584 then 0 else if __reflect_left_null_583 || __reflect_right_null_584 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_581 < __reflect_right_582 then -1 else if __reflect_left_581 > __reflect_right_582 then 1 else 0 in HxArray.sort __array_receiver_579 __array_arg_0_580);
-    let _g = Obj.magic (let __arr_585 = HxArray.create () in __arr_585) in let _g1 = ref 0 in (
-      ignore (while !_g1 < HxArray.length ids do ignore (let id = (let __array_read_receiver_586 = ids in let __array_read_index_587 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_586) __array_read_index_587 : string) in (
-        ignore (let __old_588 = !_g1 in let __new_589 = HxInt.add __old_588 1 in (
-          ignore (_g1 := __new_589);
-          __new_589
+    ignore (let __array_receiver_576 = Obj.magic ids in let __array_arg_0_577 = fun (__reflect_left_578 : string) (__reflect_right_579 : string) -> let __reflect_left_null_580 = HxString.isNull __reflect_left_578 in let __reflect_right_null_581 = HxString.isNull __reflect_right_579 in if __reflect_left_null_580 && __reflect_right_null_581 then 0 else if __reflect_left_null_580 || __reflect_right_null_581 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_578 < __reflect_right_579 then -1 else if __reflect_left_578 > __reflect_right_579 then 1 else 0 in HxArray.sort __array_receiver_576 __array_arg_0_577);
+    let _g = Obj.magic (let __arr_582 = HxArray.create () in __arr_582) in let _g1 = ref 0 in (
+      ignore (while !_g1 < HxArray.length ids do ignore (let id = (let __array_read_receiver_583 = ids in let __array_read_index_584 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_583) __array_read_index_584 : string) in (
+        ignore (let __old_585 = !_g1 in let __new_586 = HxInt.add __old_585 1 in (
+          ignore (_g1 := __new_586);
+          __new_586
         ));
         let tempMaybeOcamlRepresentedArrayDescriptor = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in let _this = Obj.magic ((Obj.magic self : t).representedArraysById) in (
-          ignore (let __assign_590 = Obj.magic (HxMap.get_string (Obj.magic _this) (id : string)) in (
-            tempMaybeOcamlRepresentedArrayDescriptor := __assign_590;
-            __assign_590
+          ignore (let __assign_587 = Obj.magic (HxMap.get_string (Obj.magic _this) (id : string)) in (
+            tempMaybeOcamlRepresentedArrayDescriptor := __assign_587;
+            __assign_587
           ));
-          let __array_receiver_591 = Obj.magic _g in let __array_arg_0_592 = copyRepresentedArray (Obj.magic (!tempMaybeOcamlRepresentedArrayDescriptor)) in HxArray.push __array_receiver_591 __array_arg_0_592
+          let __array_receiver_588 = Obj.magic _g in let __array_arg_0_589 = copyRepresentedArray (Obj.magic (!tempMaybeOcamlRepresentedArrayDescriptor)) in HxArray.push __array_receiver_588 __array_arg_0_589
         )
       )) done);
       let tempResult = Obj.magic _g in tempResult
@@ -805,50 +805,50 @@ let representedArrays = fun self () -> let _g = Obj.magic (let __represented_arr
   )
 )
 
-let revision = fun self () -> let entries = Obj.magic (let __array_receiver_612 = Obj.magic (let __array_receiver_613 = Obj.magic (representedArrays (Obj.magic self) ()) in let __array_arg_0_614 = fun descriptor -> let __string_part_615 = "array|" in let __string_part_616 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_617 = "|" in let __string_part_618 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((__string_part_615 ^ __string_part_616) ^ __string_part_617) ^ __string_part_618 in HxArray.map __array_receiver_613 __array_arg_0_614) in let __array_arg_0_619 = Obj.magic (let __array_receiver_620 = Obj.magic (decisions (Obj.magic self) ()) in let __array_arg_0_621 = fun decision -> let __string_part_622 = "representation|" in let __string_part_623 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_624 = "|" in let __string_part_625 = HxString.toStdString (Obj.obj (HxAnon.get decision "revision")) in ((__string_part_622 ^ __string_part_623) ^ __string_part_624) ^ __string_part_625 in HxArray.map __array_receiver_620 __array_arg_0_621) in HxArray.concat __array_receiver_612 __array_arg_0_619) in (
-  ignore (let __array_receiver_626 = Obj.magic entries in let __array_arg_0_627 = fun (__reflect_left_628 : string) (__reflect_right_629 : string) -> let __reflect_left_null_630 = HxString.isNull __reflect_left_628 in let __reflect_right_null_631 = HxString.isNull __reflect_right_629 in if __reflect_left_null_630 && __reflect_right_null_631 then 0 else if __reflect_left_null_630 || __reflect_right_null_631 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_628 < __reflect_right_629 then -1 else if __reflect_left_628 > __reflect_right_629 then 1 else 0 in HxArray.sort __array_receiver_626 __array_arg_0_627);
-  let value = (HxArray.join entries "\n" (HxString.toStdString) : string) in let tempRight = let __call_arg_0_632 = value in Haxe_crypto_Sha256.encode __call_arg_0_632 in "sha256:" ^ HxString.toStdString tempRight
+let revision = fun self () -> let entries = Obj.magic (let __array_receiver_609 = Obj.magic (let __array_receiver_610 = Obj.magic (representedArrays (Obj.magic self) ()) in let __array_arg_0_611 = fun descriptor -> let __string_part_612 = "array|" in let __string_part_613 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_614 = "|" in let __string_part_615 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((__string_part_612 ^ __string_part_613) ^ __string_part_614) ^ __string_part_615 in HxArray.map __array_receiver_610 __array_arg_0_611) in let __array_arg_0_616 = Obj.magic (let __array_receiver_617 = Obj.magic (decisions (Obj.magic self) ()) in let __array_arg_0_618 = fun decision -> let __string_part_619 = "representation|" in let __string_part_620 = HxString.toStdString (Obj.obj (HxAnon.get decision "id")) in let __string_part_621 = "|" in let __string_part_622 = HxString.toStdString (Obj.obj (HxAnon.get decision "revision")) in ((__string_part_619 ^ __string_part_620) ^ __string_part_621) ^ __string_part_622 in HxArray.map __array_receiver_617 __array_arg_0_618) in HxArray.concat __array_receiver_609 __array_arg_0_616) in (
+  ignore (let __array_receiver_623 = Obj.magic entries in let __array_arg_0_624 = fun (__reflect_left_625 : string) (__reflect_right_626 : string) -> let __reflect_left_null_627 = HxString.isNull __reflect_left_625 in let __reflect_right_null_628 = HxString.isNull __reflect_right_626 in if __reflect_left_null_627 && __reflect_right_null_628 then 0 else if __reflect_left_null_627 || __reflect_right_null_628 then HxRuntime.hx_throw (Obj.repr "reflaxe.ocaml [ocaml-reflect-compare:null-mismatch]") else if __reflect_left_625 < __reflect_right_626 then -1 else if __reflect_left_625 > __reflect_right_626 then 1 else 0 in HxArray.sort __array_receiver_623 __array_arg_0_624);
+  let value = (HxArray.join entries "\n" (HxString.toStdString) : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_629 = value in HxBytes.ofString __bytes_producer_arg_0_629 ()) in let tempRight = (let __bytes_receiver_630 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_630 () : string) in "sha256:" ^ HxString.toStdString tempRight
 )
 
 let validateArrayDescriptorReference = fun self (selection : Obj.t) (programRevision : string) -> ignore (ignore (try ignore ((
   ignore (if Obj.obj (HxAnon.get selection "arrayDescriptorId") == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   ignore (if Obj.obj (HxAnon.get selection "arrayDescriptorRevision") == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:invalid-decision]: array descriptor identity and revision must be supplied together") ["Dynamic"] else ());
-  let descriptor = requireRepresentedArray (Obj.magic self) (Obj.obj (HxAnon.get selection "arrayDescriptorId") : string) (Obj.obj (HxAnon.get selection "arrayDescriptorRevision") : string) (programRevision : string) in if (let __string_eq_left_633 = Obj.obj (HxAnon.get selection "semanticTypeId") in let __string_eq_right_634 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in not (HxString.equals __string_eq_left_633 __string_eq_right_634)) || (let __string_eq_left_635 = Obj.obj (HxAnon.get selection "carrierTypeId") in let __string_eq_right_636 = Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId") in not (HxString.equals __string_eq_left_635 __string_eq_right_636)) || (let __string_eq_left_637 = HxArray.join (Obj.obj (HxAnon.get selection "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_638 = HxArray.join (Obj.obj (HxAnon.get descriptor "profileEligibility")) "," (HxString.toStdString) in not (HxString.equals __string_eq_left_637 __string_eq_right_638)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_639 = "reflaxe.ocaml [ocaml-representation:array-descriptor-mismatch]: " in let __string_part_640 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in let __string_part_641 = "/" in let __string_part_642 = HxString.toStdString (Obj.obj (HxAnon.get selection "carrierTypeId")) in let __string_part_643 = " does not match " in let __string_part_644 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_645 = "@" in let __string_part_646 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((((((__string_part_639 ^ __string_part_640) ^ __string_part_641) ^ __string_part_642) ^ __string_part_643) ^ __string_part_644) ^ __string_part_645) ^ __string_part_646)) ["Dynamic"] else ()
+  let descriptor = requireRepresentedArray (Obj.magic self) (Obj.obj (HxAnon.get selection "arrayDescriptorId") : string) (Obj.obj (HxAnon.get selection "arrayDescriptorRevision") : string) (programRevision : string) in if (let __string_eq_left_631 = Obj.obj (HxAnon.get selection "semanticTypeId") in let __string_eq_right_632 = Obj.obj (HxAnon.get descriptor "arraySemanticTypeId") in not (HxString.equals __string_eq_left_631 __string_eq_right_632)) || (let __string_eq_left_633 = Obj.obj (HxAnon.get selection "carrierTypeId") in let __string_eq_right_634 = Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId") in not (HxString.equals __string_eq_left_633 __string_eq_right_634)) || (let __string_eq_left_635 = HxArray.join (Obj.obj (HxAnon.get selection "profileEligibility")) "," (HxString.toStdString) in let __string_eq_right_636 = HxArray.join (Obj.obj (HxAnon.get descriptor "profileEligibility")) "," (HxString.toStdString) in not (HxString.equals __string_eq_left_635 __string_eq_right_636)) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_637 = "reflaxe.ocaml [ocaml-representation:array-descriptor-mismatch]: " in let __string_part_638 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in let __string_part_639 = "/" in let __string_part_640 = HxString.toStdString (Obj.obj (HxAnon.get selection "carrierTypeId")) in let __string_part_641 = " does not match " in let __string_part_642 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "id")) in let __string_part_643 = "@" in let __string_part_644 = HxString.toStdString (Obj.obj (HxAnon.get descriptor "revision")) in ((((((__string_part_637 ^ __string_part_638) ^ __string_part_639) ^ __string_part_640) ^ __string_part_641) ^ __string_part_642) ^ __string_part_643) ^ __string_part_644)) ["Dynamic"] else ()
 )) with
   | HxRuntime.Hx_return_void -> ()))
 
 let register = fun self (selection : Obj.t) -> (try let programRevision = (requireProgramRevision (Obj.magic self) () : string) in (
   ignore (validateSelection selection);
   ignore (validateArrayDescriptorReference (Obj.magic self) selection (programRevision : string));
-  let canonical = canonicalSelection selection in let key = (decisionKey (Obj.obj (HxAnon.get canonical "semanticTypeId") : string) (Obj.obj (HxAnon.get canonical "domain") : string) : string) in let id = let __string_part_538 = "representation:" in let __string_part_539 = HxString.toStdString (Obj.obj (HxAnon.get canonical "semanticTypeId")) in let __string_part_540 = ":" in let __string_part_541 = HxString.toStdString (Obj.obj (HxAnon.get canonical "domain")) in ((__string_part_538 ^ __string_part_539) ^ __string_part_540) ^ __string_part_541 in let fingerprint = (selectionFingerprint canonical : string) in let _this = Obj.magic ((Obj.magic self : t).decisionsByKey) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (key : string) in let existing = tempMaybeOcamlRepresentationDecision in (
-    ignore (if existing != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_542 = fingerprint in let __string_eq_right_543 = selectionFingerprint existing in HxString.equals __string_eq_left_542 __string_eq_right_543) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyDecision existing))) else ());
-    let revision__local = let __string_part_545 = "sha256:" in let __string_part_546 = HxString.toStdString (let __call_arg_0_544 = fingerprint in Haxe_crypto_Sha256.encode __call_arg_0_544) in __string_part_545 ^ __string_part_546 in let candidate = let __anon_547 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_547 "id" (Obj.repr id));
-      ignore (HxAnon.set __anon_547 "key" (Obj.repr key));
-      ignore (HxAnon.set __anon_547 "programRevision" (Obj.repr programRevision));
-      ignore (HxAnon.set __anon_547 "revision" (Obj.repr revision__local));
-      ignore (HxAnon.set __anon_547 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get canonical "semanticTypeId"))));
-      ignore (HxAnon.set __anon_547 "domain" (Obj.repr (Obj.obj (HxAnon.get canonical "domain"))));
-      ignore (HxAnon.set __anon_547 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get canonical "carrierTypeId"))));
-      ignore (HxAnon.set __anon_547 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "nullPolicy"))));
-      ignore (HxAnon.set __anon_547 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "identityPolicy"))));
-      ignore (HxAnon.set __anon_547 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "aliasingPolicy"))));
-      ignore (HxAnon.set __anon_547 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "storageMutationPolicy"))));
-      ignore (HxAnon.set __anon_547 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "valueMutationPolicy"))));
-      ignore (HxAnon.set __anon_547 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "boxingPolicy"))));
-      ignore (HxAnon.set __anon_547 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "implicitDefaultPolicy"))));
-      ignore (HxAnon.set __anon_547 "reason" (Obj.repr (Obj.obj (HxAnon.get canonical "reason"))));
-      ignore (HxAnon.set __anon_547 "proof" (Obj.obj (HxAnon.get canonical "proof")));
-      ignore (HxAnon.set __anon_547 "profileEligibility" (Obj.repr (Obj.obj (HxAnon.get canonical "profileEligibility"))));
-      ignore (HxAnon.set __anon_547 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalTargetModuleName"))));
-      ignore (HxAnon.set __anon_547 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalTargetTypeName"))));
-      ignore (HxAnon.set __anon_547 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalLayoutRevision"))));
-      ignore (HxAnon.set __anon_547 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get canonical "arrayDescriptorId"))));
-      ignore (HxAnon.set __anon_547 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get canonical "arrayDescriptorRevision"))));
-      __anon_547
+  let canonical = canonicalSelection selection in let key = (decisionKey (Obj.obj (HxAnon.get canonical "semanticTypeId") : string) (Obj.obj (HxAnon.get canonical "domain") : string) : string) in let id = let __string_part_536 = "representation:" in let __string_part_537 = HxString.toStdString (Obj.obj (HxAnon.get canonical "semanticTypeId")) in let __string_part_538 = ":" in let __string_part_539 = HxString.toStdString (Obj.obj (HxAnon.get canonical "domain")) in ((__string_part_536 ^ __string_part_537) ^ __string_part_538) ^ __string_part_539 in let fingerprint = (selectionFingerprint canonical : string) in let _this = Obj.magic ((Obj.magic self : t).decisionsByKey) in let tempMaybeOcamlRepresentationDecision = HxMap.get_string (Obj.magic _this) (key : string) in let existing = tempMaybeOcamlRepresentationDecision in (
+    ignore (if existing != Obj.magic (HxRuntime.hx_null) && (let __string_eq_left_540 = fingerprint in let __string_eq_right_541 = selectionFingerprint existing in HxString.equals __string_eq_left_540 __string_eq_right_541) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyDecision existing))) else ());
+    let value = Obj.magic (let __bytes_producer_arg_0_542 = fingerprint in HxBytes.ofString __bytes_producer_arg_0_542 ()) in let tempRight = (let __bytes_receiver_543 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_543 () : string) in let revision__local = "sha256:" ^ HxString.toStdString tempRight in let candidate = let __anon_544 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_544 "id" (Obj.repr id));
+      ignore (HxAnon.set __anon_544 "key" (Obj.repr key));
+      ignore (HxAnon.set __anon_544 "programRevision" (Obj.repr programRevision));
+      ignore (HxAnon.set __anon_544 "revision" (Obj.repr revision__local));
+      ignore (HxAnon.set __anon_544 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get canonical "semanticTypeId"))));
+      ignore (HxAnon.set __anon_544 "domain" (Obj.repr (Obj.obj (HxAnon.get canonical "domain"))));
+      ignore (HxAnon.set __anon_544 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get canonical "carrierTypeId"))));
+      ignore (HxAnon.set __anon_544 "nullPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "nullPolicy"))));
+      ignore (HxAnon.set __anon_544 "identityPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "identityPolicy"))));
+      ignore (HxAnon.set __anon_544 "aliasingPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "aliasingPolicy"))));
+      ignore (HxAnon.set __anon_544 "storageMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "storageMutationPolicy"))));
+      ignore (HxAnon.set __anon_544 "valueMutationPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "valueMutationPolicy"))));
+      ignore (HxAnon.set __anon_544 "boxingPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "boxingPolicy"))));
+      ignore (HxAnon.set __anon_544 "implicitDefaultPolicy" (Obj.repr (Obj.obj (HxAnon.get canonical "implicitDefaultPolicy"))));
+      ignore (HxAnon.set __anon_544 "reason" (Obj.repr (Obj.obj (HxAnon.get canonical "reason"))));
+      ignore (HxAnon.set __anon_544 "proof" (Obj.obj (HxAnon.get canonical "proof")));
+      ignore (HxAnon.set __anon_544 "profileEligibility" (Obj.repr (Obj.obj (HxAnon.get canonical "profileEligibility"))));
+      ignore (HxAnon.set __anon_544 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalTargetModuleName"))));
+      ignore (HxAnon.set __anon_544 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalTargetTypeName"))));
+      ignore (HxAnon.set __anon_544 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get canonical "nominalLayoutRevision"))));
+      ignore (HxAnon.set __anon_544 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get canonical "arrayDescriptorId"))));
+      ignore (HxAnon.set __anon_544 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get canonical "arrayDescriptorRevision"))));
+      __anon_544
     ) in (
       ignore (if existing != Obj.magic (HxRuntime.hx_null) then (
-        ignore (if let __string_eq_left_548 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_549 = Obj.obj (HxAnon.get candidate "revision") in not (HxString.equals __string_eq_left_548 __string_eq_right_549) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_550 = "reflaxe.ocaml [ocaml-representation:conflicting-decision]: \"" in let __string_part_551 = HxString.toStdString key in let __string_part_552 = "\" was already assigned " in let __string_part_553 = HxString.toStdString (Obj.obj (HxAnon.get existing "carrierTypeId")) in let __string_part_554 = " (" in let __string_part_555 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_556 = "), so it cannot also use " in let __string_part_557 = HxString.toStdString (Obj.obj (HxAnon.get candidate "carrierTypeId")) in let __string_part_558 = " (" in let __string_part_559 = HxString.toStdString (Obj.obj (HxAnon.get candidate "revision")) in let __string_part_560 = ")" in (((((((((__string_part_550 ^ __string_part_551) ^ __string_part_552) ^ __string_part_553) ^ __string_part_554) ^ __string_part_555) ^ __string_part_556) ^ __string_part_557) ^ __string_part_558) ^ __string_part_559) ^ __string_part_560)) ["Dynamic"] else ());
+        ignore (if let __string_eq_left_545 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_546 = Obj.obj (HxAnon.get candidate "revision") in not (HxString.equals __string_eq_left_545 __string_eq_right_546) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_547 = "reflaxe.ocaml [ocaml-representation:conflicting-decision]: \"" in let __string_part_548 = HxString.toStdString key in let __string_part_549 = "\" was already assigned " in let __string_part_550 = HxString.toStdString (Obj.obj (HxAnon.get existing "carrierTypeId")) in let __string_part_551 = " (" in let __string_part_552 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_553 = "), so it cannot also use " in let __string_part_554 = HxString.toStdString (Obj.obj (HxAnon.get candidate "carrierTypeId")) in let __string_part_555 = " (" in let __string_part_556 = HxString.toStdString (Obj.obj (HxAnon.get candidate "revision")) in let __string_part_557 = ")" in (((((((((__string_part_547 ^ __string_part_548) ^ __string_part_549) ^ __string_part_550) ^ __string_part_551) ^ __string_part_552) ^ __string_part_553) ^ __string_part_554) ^ __string_part_555) ^ __string_part_556) ^ __string_part_557)) ["Dynamic"] else ());
         Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyDecision existing)))
       ) else ());
       let _this = Obj.magic ((Obj.magic self : t).decisionsById) in let tempBool = HxMap.exists_string (Obj.magic _this) (id : string) in (
@@ -864,7 +864,7 @@ let register = fun self (selection : Obj.t) -> (try let programRevision = (requi
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_561 -> (Obj.obj __ret_561 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_558 -> (Obj.obj __ret_558 : Obj.t) : Obj.t)
 
 let selectCallableView = fun self (shape : Reflaxe_ocaml_lowered_OcamlGenericCallConversion.ocamlgenericvalueshape) (domain : string) -> let descriptor = Reflaxe_ocaml_lowered_OcamlCallableViewRepresentation.describe (Obj.magic shape) in let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
@@ -973,283 +973,283 @@ let selectNullableNativeEnum = fun self (descriptor : Obj.t) -> (
 
 let selectMonomorphicClassDecision = fun self (layout : Obj.t) (domain : string) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
-    | "captured-local-storage" -> let __assign_166 = ("shared-local-cell" : string) in (
+    | "captured-local-storage" -> let __assign_165 = ("shared-local-cell" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_165;
+      __assign_165
+    )
+    | "internal-value" -> let __assign_166 = ("immutable-binding" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_166;
       __assign_166
     )
-    | "internal-value" -> let __assign_167 = ("immutable-binding" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_167;
-      __assign_167
-    )
-    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_162 = "reflaxe.ocaml [ocaml-representation:unsupported-class-domain]: " in let __string_part_163 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_164 = " is admitted only for immutable internal bindings or captured local cells, not " in let __string_part_165 = HxString.toStdString domain in ((__string_part_162 ^ __string_part_163) ^ __string_part_164) ^ __string_part_165)) ["Dynamic"]);
+    | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_161 = "reflaxe.ocaml [ocaml-representation:unsupported-class-domain]: " in let __string_part_162 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_163 = " is admitted only for immutable internal bindings or captured local cells, not " in let __string_part_164 = HxString.toStdString domain in ((__string_part_161 ^ __string_part_162) ^ __string_part_163) ^ __string_part_164)) ["Dynamic"]);
   let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in let tempString = ref (HxString.hx_null_string : string) in (
     ignore (match domain with
-      | "captured-local-storage" -> let __assign_168 = let __string_part_169 = "The exact whole-program-monomorphic class " in let __string_part_170 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_171 = " uses nominal record " in let __string_part_172 = HxString.toStdString (Obj.obj (HxAnon.get layout "canonicalCarrierTypeId")) in let __string_part_173 = " inside one captured local cell. The cell owns whole-value replacement while every initializer and assignment is separately proven to produce that same nominal record." in (((__string_part_169 ^ __string_part_170) ^ __string_part_171) ^ __string_part_172) ^ __string_part_173 in (
-        tempString := __assign_168;
-        __assign_168
+      | "captured-local-storage" -> let __assign_167 = let __string_part_168 = "The exact whole-program-monomorphic class " in let __string_part_169 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_170 = " uses nominal record " in let __string_part_171 = HxString.toStdString (Obj.obj (HxAnon.get layout "canonicalCarrierTypeId")) in let __string_part_172 = " inside one captured local cell. The cell owns whole-value replacement while every initializer and assignment is separately proven to produce that same nominal record." in (((__string_part_168 ^ __string_part_169) ^ __string_part_170) ^ __string_part_171) ^ __string_part_172 in (
+        tempString := __assign_167;
+        __assign_167
       )
-      | "internal-value" -> let __assign_174 = let __string_part_175 = "The exact whole-program-monomorphic class " in let __string_part_176 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_177 = " uses nominal record " in let __string_part_178 = HxString.toStdString (Obj.obj (HxAnon.get layout "canonicalCarrierTypeId")) in let __string_part_179 = "; the carrier identity stores " in let __string_part_180 = HxString.toStdString (Obj.obj (HxAnon.get layout "targetTypeName")) in let __string_part_181 = " plus its owning target module separately so syntax can qualify it correctly. This decision admits only constructor-produced and already-proven same-class internal values." in (((((__string_part_175 ^ __string_part_176) ^ __string_part_177) ^ __string_part_178) ^ __string_part_179) ^ __string_part_180) ^ __string_part_181 in (
-        tempString := __assign_174;
-        __assign_174
+      | "internal-value" -> let __assign_173 = let __string_part_174 = "The exact whole-program-monomorphic class " in let __string_part_175 = HxString.toStdString (Obj.obj (HxAnon.get layout "semanticTypeId")) in let __string_part_176 = " uses nominal record " in let __string_part_177 = HxString.toStdString (Obj.obj (HxAnon.get layout "canonicalCarrierTypeId")) in let __string_part_178 = "; the carrier identity stores " in let __string_part_179 = HxString.toStdString (Obj.obj (HxAnon.get layout "targetTypeName")) in let __string_part_180 = " plus its owning target module separately so syntax can qualify it correctly. This decision admits only constructor-produced and already-proven same-class internal values." in (((((__string_part_174 ^ __string_part_175) ^ __string_part_176) ^ __string_part_177) ^ __string_part_178) ^ __string_part_179) ^ __string_part_180 in (
+        tempString := __assign_173;
+        __assign_173
       )
       | _ -> HxType.hx_throw_typed_rtti (Obj.repr "unreachable monomorphic class representation domain") ["Dynamic"]);
-    let reason = !tempString in register (Obj.magic self) (let __anon_182 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_182 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get layout "semanticTypeId"))));
-      ignore (HxAnon.set __anon_182 "domain" (Obj.repr domain));
-      ignore (HxAnon.set __anon_182 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get layout "targetTypeName"))));
-      ignore (HxAnon.set __anon_182 "nullPolicy" (Obj.repr "runtime-sentinel"));
-      ignore (HxAnon.set __anon_182 "identityPolicy" (Obj.repr "reference-identity"));
-      ignore (HxAnon.set __anon_182 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
-      ignore (HxAnon.set __anon_182 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-      ignore (HxAnon.set __anon_182 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
-      ignore (HxAnon.set __anon_182 "boxingPolicy" (Obj.repr "nullable-nominal-record-carrier"));
-      ignore (HxAnon.set __anon_182 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-      ignore (HxAnon.set __anon_182 "reason" (Obj.repr reason));
-      ignore (HxAnon.set __anon_182 "proof" (let __anonymous_value_183 = HxAnon.create () in (
-        let __anonymous_field_value_184 = let __string_part_185 = HxString.toStdString (Obj.obj (HxAnon.get layout "proofId")) in let __string_part_186 = ":" in let __string_part_187 = HxString.toStdString (Obj.obj (HxAnon.get layout "revision")) in (__string_part_185 ^ __string_part_186) ^ __string_part_187 in ignore (HxAnon.set __anonymous_value_183 "id" (Obj.repr __anonymous_field_value_184));
-        let __anonymous_field_value_188 = Obj.obj (HxAnon.get layout "proofClaim") in ignore (HxAnon.set __anonymous_value_183 "claim" (Obj.repr __anonymous_field_value_188));
-        __anonymous_value_183
+    let reason = !tempString in register (Obj.magic self) (let __anon_181 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_181 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get layout "semanticTypeId"))));
+      ignore (HxAnon.set __anon_181 "domain" (Obj.repr domain));
+      ignore (HxAnon.set __anon_181 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get layout "targetTypeName"))));
+      ignore (HxAnon.set __anon_181 "nullPolicy" (Obj.repr "runtime-sentinel"));
+      ignore (HxAnon.set __anon_181 "identityPolicy" (Obj.repr "reference-identity"));
+      ignore (HxAnon.set __anon_181 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
+      ignore (HxAnon.set __anon_181 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+      ignore (HxAnon.set __anon_181 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
+      ignore (HxAnon.set __anon_181 "boxingPolicy" (Obj.repr "nullable-nominal-record-carrier"));
+      ignore (HxAnon.set __anon_181 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+      ignore (HxAnon.set __anon_181 "reason" (Obj.repr reason));
+      ignore (HxAnon.set __anon_181 "proof" (let __anonymous_value_182 = HxAnon.create () in (
+        let __anonymous_field_value_183 = let __string_part_184 = HxString.toStdString (Obj.obj (HxAnon.get layout "proofId")) in let __string_part_185 = ":" in let __string_part_186 = HxString.toStdString (Obj.obj (HxAnon.get layout "revision")) in (__string_part_184 ^ __string_part_185) ^ __string_part_186 in ignore (HxAnon.set __anonymous_value_182 "id" (Obj.repr __anonymous_field_value_183));
+        let __anonymous_field_value_187 = Obj.obj (HxAnon.get layout "proofClaim") in ignore (HxAnon.set __anonymous_value_182 "claim" (Obj.repr __anonymous_field_value_187));
+        __anonymous_value_182
       )));
-      ignore (HxAnon.set __anon_182 "profileEligibility" (Obj.repr (let __represented_array_189 = HxArray.create () in let __represented_array_element_0_190 = "metal" in (
-        ignore (HxArray.push __represented_array_189 __represented_array_element_0_190);
-        let __represented_array_element_1_191 = "portable" in (
-          ignore (HxArray.push __represented_array_189 __represented_array_element_1_191);
-          __represented_array_189
+      ignore (HxAnon.set __anon_181 "profileEligibility" (Obj.repr (let __represented_array_188 = HxArray.create () in let __represented_array_element_0_189 = "metal" in (
+        ignore (HxArray.push __represented_array_188 __represented_array_element_0_189);
+        let __represented_array_element_1_190 = "portable" in (
+          ignore (HxArray.push __represented_array_188 __represented_array_element_1_190);
+          __represented_array_188
         )
       ))));
-      ignore (HxAnon.set __anon_182 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get layout "targetModuleName"))));
-      ignore (HxAnon.set __anon_182 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get layout "targetTypeName"))));
-      ignore (HxAnon.set __anon_182 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get layout "revision"))));
-      __anon_182
+      ignore (HxAnon.set __anon_181 "nominalTargetModuleName" (Obj.repr (Obj.obj (HxAnon.get layout "targetModuleName"))));
+      ignore (HxAnon.set __anon_181 "nominalTargetTypeName" (Obj.repr (Obj.obj (HxAnon.get layout "targetTypeName"))));
+      ignore (HxAnon.set __anon_181 "nominalLayoutRevision" (Obj.repr (Obj.obj (HxAnon.get layout "revision"))));
+      __anon_181
     ))
   )
 )
 
 let selectExactInt = fun self (domain : string) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
-    | "array-element" -> let __assign_192 = ("array-element-owner" : string) in (
+    | "array-element" -> let __assign_191 = ("array-element-owner" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_191;
+      __assign_191
+    )
+    | "captured-local-storage" | "mutable-local-storage" -> let __assign_192 = ("shared-local-cell" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_192;
       __assign_192
     )
-    | "captured-local-storage" | "mutable-local-storage" -> let __assign_193 = ("shared-local-cell" : string) in (
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-int-domain]: generic class transport cannot select Int storage") ["Dynamic"]
+    | "instance-field" -> let __assign_193 = ("instance-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_193;
       __assign_193
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-int-domain]: generic class transport cannot select Int storage") ["Dynamic"]
-    | "instance-field" -> let __assign_194 = ("instance-field-owner" : string) in (
+    | "internal-value" -> let __assign_194 = ("immutable-binding" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_194;
       __assign_194
     )
-    | "internal-value" -> let __assign_195 = ("immutable-binding" : string) in (
+    | "static-field" -> let __assign_195 = ("static-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_195;
       __assign_195
     )
-    | "static-field" -> let __assign_196 = ("static-field-owner" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_196;
-      __assign_196
-    )
     | _ -> failwith "Non-exhaustive switch");
-  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_197 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_197 "semanticTypeId" (Obj.repr "Int"));
-    ignore (HxAnon.set __anon_197 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_197 "carrierTypeId" (Obj.repr "int"));
-    ignore (HxAnon.set __anon_197 "nullPolicy" (Obj.repr "non-null"));
-    ignore (HxAnon.set __anon_197 "identityPolicy" (Obj.repr "primitive-value"));
-    ignore (HxAnon.set __anon_197 "aliasingPolicy" (Obj.repr "no-value-alias"));
-    ignore (HxAnon.set __anon_197 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-    ignore (HxAnon.set __anon_197 "valueMutationPolicy" (Obj.repr "immutable-value"));
-    ignore (HxAnon.set __anon_197 "boxingPolicy" (Obj.repr "direct-unboxed"));
-    ignore (HxAnon.set __anon_197 "implicitDefaultPolicy" (Obj.repr "exact-int-zero"));
-    ignore (HxAnon.set __anon_197 "reason" (Obj.repr (exactIntReason (domain : string))));
-    ignore (HxAnon.set __anon_197 "proof" (let __anonymous_value_198 = HxAnon.create () in (
-      let __anonymous_field_value_199 = "direct-exact-int-storage-64-v1" in ignore (HxAnon.set __anonymous_value_198 "id" (Obj.repr __anonymous_field_value_199));
-      let __anonymous_field_value_200 = "On the currently tested 64-bit OCaml hosts, every signed 32-bit Haxe Int value fits exactly in OCaml int. This proves storage and pass-through only: overflow-sensitive and bit-pattern-sensitive operations still require HxInt, and this proof does not admit a 32-bit OCaml target." in ignore (HxAnon.set __anonymous_value_198 "claim" (Obj.repr __anonymous_field_value_200));
-      __anonymous_value_198
+  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_196 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_196 "semanticTypeId" (Obj.repr "Int"));
+    ignore (HxAnon.set __anon_196 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_196 "carrierTypeId" (Obj.repr "int"));
+    ignore (HxAnon.set __anon_196 "nullPolicy" (Obj.repr "non-null"));
+    ignore (HxAnon.set __anon_196 "identityPolicy" (Obj.repr "primitive-value"));
+    ignore (HxAnon.set __anon_196 "aliasingPolicy" (Obj.repr "no-value-alias"));
+    ignore (HxAnon.set __anon_196 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+    ignore (HxAnon.set __anon_196 "valueMutationPolicy" (Obj.repr "immutable-value"));
+    ignore (HxAnon.set __anon_196 "boxingPolicy" (Obj.repr "direct-unboxed"));
+    ignore (HxAnon.set __anon_196 "implicitDefaultPolicy" (Obj.repr "exact-int-zero"));
+    ignore (HxAnon.set __anon_196 "reason" (Obj.repr (exactIntReason (domain : string))));
+    ignore (HxAnon.set __anon_196 "proof" (let __anonymous_value_197 = HxAnon.create () in (
+      let __anonymous_field_value_198 = "direct-exact-int-storage-64-v1" in ignore (HxAnon.set __anonymous_value_197 "id" (Obj.repr __anonymous_field_value_198));
+      let __anonymous_field_value_199 = "On the currently tested 64-bit OCaml hosts, every signed 32-bit Haxe Int value fits exactly in OCaml int. This proves storage and pass-through only: overflow-sensitive and bit-pattern-sensitive operations still require HxInt, and this proof does not admit a 32-bit OCaml target." in ignore (HxAnon.set __anonymous_value_197 "claim" (Obj.repr __anonymous_field_value_199));
+      __anonymous_value_197
     )));
-    ignore (HxAnon.set __anon_197 "profileEligibility" (Obj.repr (let __represented_array_201 = HxArray.create () in let __represented_array_element_0_202 = "metal" in (
-      ignore (HxArray.push __represented_array_201 __represented_array_element_0_202);
-      let __represented_array_element_1_203 = "portable" in (
-        ignore (HxArray.push __represented_array_201 __represented_array_element_1_203);
-        __represented_array_201
+    ignore (HxAnon.set __anon_196 "profileEligibility" (Obj.repr (let __represented_array_200 = HxArray.create () in let __represented_array_element_0_201 = "metal" in (
+      ignore (HxArray.push __represented_array_200 __represented_array_element_0_201);
+      let __represented_array_element_1_202 = "portable" in (
+        ignore (HxArray.push __represented_array_200 __represented_array_element_1_202);
+        __represented_array_200
       )
     ))));
-    __anon_197
+    __anon_196
   ))
 )
 
 let selectExactInt64 = fun self (domain : string) -> (
-  ignore (if let __string_eq_left_204 = domain in let __string_eq_right_205 = "internal-value" in not (HxString.equals __string_eq_left_204 __string_eq_right_205) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-int64-domain]: exact haxe.Int64 is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
-  register (Obj.magic self) (let __anon_206 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_206 "semanticTypeId" (Obj.repr "haxe.Int64"));
-    ignore (HxAnon.set __anon_206 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_206 "carrierTypeId" (Obj.repr "___int64_t"));
-    ignore (HxAnon.set __anon_206 "nullPolicy" (Obj.repr "non-null"));
-    ignore (HxAnon.set __anon_206 "identityPolicy" (Obj.repr "primitive-value"));
-    ignore (HxAnon.set __anon_206 "aliasingPolicy" (Obj.repr "no-value-alias"));
-    ignore (HxAnon.set __anon_206 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-    ignore (HxAnon.set __anon_206 "valueMutationPolicy" (Obj.repr "immutable-value"));
-    ignore (HxAnon.set __anon_206 "boxingPolicy" (Obj.repr "direct-nominal-value-carrier"));
-    ignore (HxAnon.set __anon_206 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-    ignore (HxAnon.set __anon_206 "reason" (Obj.repr "Exact non-null haxe.Int64 values use the generated Haxe_Int64.___int64_t nominal record. The high and low signed Int fields preserve all 64 source bits. Although the generated carrier fields are mutable target details, this admitted representation has Haxe value semantics: callers receive no alias identity, compiler operations do not mutate an existing value, and a changed Int64 is a new record. This proof covers internal values only; nullable storage, ordinary fields, arrays, calls outside an occurrence plan, Dynamic, and native ABI boundaries remain unadmitted."));
-    ignore (HxAnon.set __anon_206 "proof" (let __anonymous_value_207 = HxAnon.create () in (
-      let __anonymous_field_value_208 = "direct-exact-int64-nominal-value-v1" in ignore (HxAnon.set __anonymous_value_207 "id" (Obj.repr __anonymous_field_value_208));
-      let __anonymous_field_value_209 = "Exact non-null haxe.Int64 values use the generated Haxe_Int64.___int64_t nominal record. The high and low signed Int fields preserve all 64 source bits. Although the generated carrier fields are mutable target details, this admitted representation has Haxe value semantics: callers receive no alias identity, compiler operations do not mutate an existing value, and a changed Int64 is a new record. This proof covers internal values only; nullable storage, ordinary fields, arrays, calls outside an occurrence plan, Dynamic, and native ABI boundaries remain unadmitted." in ignore (HxAnon.set __anonymous_value_207 "claim" (Obj.repr __anonymous_field_value_209));
-      __anonymous_value_207
+  ignore (if let __string_eq_left_203 = domain in let __string_eq_right_204 = "internal-value" in not (HxString.equals __string_eq_left_203 __string_eq_right_204) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-int64-domain]: exact haxe.Int64 is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
+  register (Obj.magic self) (let __anon_205 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_205 "semanticTypeId" (Obj.repr "haxe.Int64"));
+    ignore (HxAnon.set __anon_205 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_205 "carrierTypeId" (Obj.repr "___int64_t"));
+    ignore (HxAnon.set __anon_205 "nullPolicy" (Obj.repr "non-null"));
+    ignore (HxAnon.set __anon_205 "identityPolicy" (Obj.repr "primitive-value"));
+    ignore (HxAnon.set __anon_205 "aliasingPolicy" (Obj.repr "no-value-alias"));
+    ignore (HxAnon.set __anon_205 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+    ignore (HxAnon.set __anon_205 "valueMutationPolicy" (Obj.repr "immutable-value"));
+    ignore (HxAnon.set __anon_205 "boxingPolicy" (Obj.repr "direct-nominal-value-carrier"));
+    ignore (HxAnon.set __anon_205 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+    ignore (HxAnon.set __anon_205 "reason" (Obj.repr "Exact non-null haxe.Int64 values use the generated Haxe_Int64.___int64_t nominal record. The high and low signed Int fields preserve all 64 source bits. Although the generated carrier fields are mutable target details, this admitted representation has Haxe value semantics: callers receive no alias identity, compiler operations do not mutate an existing value, and a changed Int64 is a new record. This proof covers internal values only; nullable storage, ordinary fields, arrays, calls outside an occurrence plan, Dynamic, and native ABI boundaries remain unadmitted."));
+    ignore (HxAnon.set __anon_205 "proof" (let __anonymous_value_206 = HxAnon.create () in (
+      let __anonymous_field_value_207 = "direct-exact-int64-nominal-value-v1" in ignore (HxAnon.set __anonymous_value_206 "id" (Obj.repr __anonymous_field_value_207));
+      let __anonymous_field_value_208 = "Exact non-null haxe.Int64 values use the generated Haxe_Int64.___int64_t nominal record. The high and low signed Int fields preserve all 64 source bits. Although the generated carrier fields are mutable target details, this admitted representation has Haxe value semantics: callers receive no alias identity, compiler operations do not mutate an existing value, and a changed Int64 is a new record. This proof covers internal values only; nullable storage, ordinary fields, arrays, calls outside an occurrence plan, Dynamic, and native ABI boundaries remain unadmitted." in ignore (HxAnon.set __anonymous_value_206 "claim" (Obj.repr __anonymous_field_value_208));
+      __anonymous_value_206
     )));
-    ignore (HxAnon.set __anon_206 "profileEligibility" (Obj.repr (let __represented_array_210 = HxArray.create () in let __represented_array_element_0_211 = "metal" in (
-      ignore (HxArray.push __represented_array_210 __represented_array_element_0_211);
-      let __represented_array_element_1_212 = "portable" in (
-        ignore (HxArray.push __represented_array_210 __represented_array_element_1_212);
-        __represented_array_210
+    ignore (HxAnon.set __anon_205 "profileEligibility" (Obj.repr (let __represented_array_209 = HxArray.create () in let __represented_array_element_0_210 = "metal" in (
+      ignore (HxArray.push __represented_array_209 __represented_array_element_0_210);
+      let __represented_array_element_1_211 = "portable" in (
+        ignore (HxArray.push __represented_array_209 __represented_array_element_1_211);
+        __represented_array_209
       )
     ))));
-    ignore (HxAnon.set __anon_206 "nominalTargetModuleName" (Obj.repr "Haxe_Int64"));
-    ignore (HxAnon.set __anon_206 "nominalTargetTypeName" (Obj.repr "___int64_t"));
-    ignore (HxAnon.set __anon_206 "nominalLayoutRevision" (Obj.repr (Reflaxe_ocaml_lowered_OcamlInt64RepresentationModel.hx_LAYOUT_REVISION)));
-    __anon_206
+    ignore (HxAnon.set __anon_205 "nominalTargetModuleName" (Obj.repr "Haxe_Int64"));
+    ignore (HxAnon.set __anon_205 "nominalTargetTypeName" (Obj.repr "___int64_t"));
+    ignore (HxAnon.set __anon_205 "nominalLayoutRevision" (Obj.repr (Reflaxe_ocaml_lowered_OcamlInt64RepresentationModel.hx_LAYOUT_REVISION)));
+    __anon_205
   ))
 )
 
 let selectExactFloat = fun self (domain : string) -> (
-  ignore (if let __string_eq_left_213 = domain in let __string_eq_right_214 = "internal-value" in not (HxString.equals __string_eq_left_213 __string_eq_right_214) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-float-domain]: exact Float is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
-  register (Obj.magic self) (let __anon_215 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_215 "semanticTypeId" (Obj.repr "Float"));
-    ignore (HxAnon.set __anon_215 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_215 "carrierTypeId" (Obj.repr "float"));
-    ignore (HxAnon.set __anon_215 "nullPolicy" (Obj.repr "non-null"));
-    ignore (HxAnon.set __anon_215 "identityPolicy" (Obj.repr "primitive-value"));
-    ignore (HxAnon.set __anon_215 "aliasingPolicy" (Obj.repr "no-value-alias"));
-    ignore (HxAnon.set __anon_215 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-    ignore (HxAnon.set __anon_215 "valueMutationPolicy" (Obj.repr "immutable-value"));
-    ignore (HxAnon.set __anon_215 "boxingPolicy" (Obj.repr "direct-unboxed"));
-    ignore (HxAnon.set __anon_215 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-    ignore (HxAnon.set __anon_215 "reason" (Obj.repr "Exact non-null Haxe Float uses OCaml float only as an immutable internal value passed to or returned from a sealed Bytes binary32 or binary64 operation. OCaml float carries the source binary64 finite value, signed zero, infinities, subnormals, and NaN classification. Binary32 rounding and byte layout remain operation policies. This proof does not admit nullable Float, fields, mutable or captured locals, arrays, arbitrary calls, arithmetic, comparisons, formatting, parsing, Math, JSON, Serializer, Dynamic, or native ABI boundaries."));
-    ignore (HxAnon.set __anon_215 "proof" (let __anonymous_value_216 = HxAnon.create () in (
-      let __anonymous_field_value_217 = "direct-exact-float-internal-value-v1" in ignore (HxAnon.set __anonymous_value_216 "id" (Obj.repr __anonymous_field_value_217));
-      let __anonymous_field_value_218 = "Exact non-null Haxe Float uses OCaml float only as an immutable internal value passed to or returned from a sealed Bytes binary32 or binary64 operation. OCaml float carries the source binary64 finite value, signed zero, infinities, subnormals, and NaN classification. Binary32 rounding and byte layout remain operation policies. This proof does not admit nullable Float, fields, mutable or captured locals, arrays, arbitrary calls, arithmetic, comparisons, formatting, parsing, Math, JSON, Serializer, Dynamic, or native ABI boundaries." in ignore (HxAnon.set __anonymous_value_216 "claim" (Obj.repr __anonymous_field_value_218));
-      __anonymous_value_216
+  ignore (if let __string_eq_left_212 = domain in let __string_eq_right_213 = "internal-value" in not (HxString.equals __string_eq_left_212 __string_eq_right_213) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-float-domain]: exact Float is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
+  register (Obj.magic self) (let __anon_214 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_214 "semanticTypeId" (Obj.repr "Float"));
+    ignore (HxAnon.set __anon_214 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_214 "carrierTypeId" (Obj.repr "float"));
+    ignore (HxAnon.set __anon_214 "nullPolicy" (Obj.repr "non-null"));
+    ignore (HxAnon.set __anon_214 "identityPolicy" (Obj.repr "primitive-value"));
+    ignore (HxAnon.set __anon_214 "aliasingPolicy" (Obj.repr "no-value-alias"));
+    ignore (HxAnon.set __anon_214 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+    ignore (HxAnon.set __anon_214 "valueMutationPolicy" (Obj.repr "immutable-value"));
+    ignore (HxAnon.set __anon_214 "boxingPolicy" (Obj.repr "direct-unboxed"));
+    ignore (HxAnon.set __anon_214 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+    ignore (HxAnon.set __anon_214 "reason" (Obj.repr "Exact non-null Haxe Float uses OCaml float only as an immutable internal value passed to or returned from a sealed Bytes binary32 or binary64 operation. OCaml float carries the source binary64 finite value, signed zero, infinities, subnormals, and NaN classification. Binary32 rounding and byte layout remain operation policies. This proof does not admit nullable Float, fields, mutable or captured locals, arrays, arbitrary calls, arithmetic, comparisons, formatting, parsing, Math, JSON, Serializer, Dynamic, or native ABI boundaries."));
+    ignore (HxAnon.set __anon_214 "proof" (let __anonymous_value_215 = HxAnon.create () in (
+      let __anonymous_field_value_216 = "direct-exact-float-internal-value-v1" in ignore (HxAnon.set __anonymous_value_215 "id" (Obj.repr __anonymous_field_value_216));
+      let __anonymous_field_value_217 = "Exact non-null Haxe Float uses OCaml float only as an immutable internal value passed to or returned from a sealed Bytes binary32 or binary64 operation. OCaml float carries the source binary64 finite value, signed zero, infinities, subnormals, and NaN classification. Binary32 rounding and byte layout remain operation policies. This proof does not admit nullable Float, fields, mutable or captured locals, arrays, arbitrary calls, arithmetic, comparisons, formatting, parsing, Math, JSON, Serializer, Dynamic, or native ABI boundaries." in ignore (HxAnon.set __anonymous_value_215 "claim" (Obj.repr __anonymous_field_value_217));
+      __anonymous_value_215
     )));
-    ignore (HxAnon.set __anon_215 "profileEligibility" (Obj.repr (let __represented_array_219 = HxArray.create () in let __represented_array_element_0_220 = "metal" in (
-      ignore (HxArray.push __represented_array_219 __represented_array_element_0_220);
-      let __represented_array_element_1_221 = "portable" in (
-        ignore (HxArray.push __represented_array_219 __represented_array_element_1_221);
-        __represented_array_219
+    ignore (HxAnon.set __anon_214 "profileEligibility" (Obj.repr (let __represented_array_218 = HxArray.create () in let __represented_array_element_0_219 = "metal" in (
+      ignore (HxArray.push __represented_array_218 __represented_array_element_0_219);
+      let __represented_array_element_1_220 = "portable" in (
+        ignore (HxArray.push __represented_array_218 __represented_array_element_1_220);
+        __represented_array_218
       )
     ))));
-    __anon_215
+    __anon_214
   ))
 )
 
 let selectExactBool = fun self (domain : string) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
     | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: exact Bool is admitted only for internal, local, instance-field, or static-field storage, not " ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" | "mutable-local-storage" -> let __assign_222 = ("shared-local-cell" : string) in (
+    | "captured-local-storage" | "mutable-local-storage" -> let __assign_221 = ("shared-local-cell" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_221;
+      __assign_221
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: generic class transport cannot select Bool storage") ["Dynamic"]
+    | "instance-field" -> let __assign_222 = ("instance-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_222;
       __assign_222
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-bool-domain]: generic class transport cannot select Bool storage") ["Dynamic"]
-    | "instance-field" -> let __assign_223 = ("instance-field-owner" : string) in (
+    | "internal-value" -> let __assign_223 = ("immutable-binding" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_223;
       __assign_223
     )
-    | "internal-value" -> let __assign_224 = ("immutable-binding" : string) in (
+    | "static-field" -> let __assign_224 = ("static-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_224;
       __assign_224
     )
-    | "static-field" -> let __assign_225 = ("static-field-owner" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_225;
-      __assign_225
-    )
     | _ -> failwith "Non-exhaustive switch");
-  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_226 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_226 "semanticTypeId" (Obj.repr "Bool"));
-    ignore (HxAnon.set __anon_226 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_226 "carrierTypeId" (Obj.repr "bool"));
-    ignore (HxAnon.set __anon_226 "nullPolicy" (Obj.repr "non-null"));
-    ignore (HxAnon.set __anon_226 "identityPolicy" (Obj.repr "primitive-value"));
-    ignore (HxAnon.set __anon_226 "aliasingPolicy" (Obj.repr "no-value-alias"));
-    ignore (HxAnon.set __anon_226 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-    ignore (HxAnon.set __anon_226 "valueMutationPolicy" (Obj.repr "immutable-value"));
-    ignore (HxAnon.set __anon_226 "boxingPolicy" (Obj.repr "direct-unboxed"));
-    ignore (HxAnon.set __anon_226 "implicitDefaultPolicy" (Obj.repr "exact-bool-false"));
-    ignore (HxAnon.set __anon_226 "reason" (Obj.repr (exactBoolReason (domain : string))));
-    ignore (HxAnon.set __anon_226 "proof" (let __anonymous_value_227 = HxAnon.create () in (
-      let __anonymous_field_value_228 = "direct-exact-bool-storage-v2" in ignore (HxAnon.set __anonymous_value_227 "id" (Obj.repr __anonymous_field_value_228));
-      let __anonymous_field_value_229 = "The OCaml bool carrier represents the two exact non-null Haxe Bool values directly. The selected binding, local cell, instance field, or static cell owns replacement; this proof does not admit nullable values, array elements, calls, operators, native boundaries, or public ABI." in ignore (HxAnon.set __anonymous_value_227 "claim" (Obj.repr __anonymous_field_value_229));
-      __anonymous_value_227
+  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_225 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_225 "semanticTypeId" (Obj.repr "Bool"));
+    ignore (HxAnon.set __anon_225 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_225 "carrierTypeId" (Obj.repr "bool"));
+    ignore (HxAnon.set __anon_225 "nullPolicy" (Obj.repr "non-null"));
+    ignore (HxAnon.set __anon_225 "identityPolicy" (Obj.repr "primitive-value"));
+    ignore (HxAnon.set __anon_225 "aliasingPolicy" (Obj.repr "no-value-alias"));
+    ignore (HxAnon.set __anon_225 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+    ignore (HxAnon.set __anon_225 "valueMutationPolicy" (Obj.repr "immutable-value"));
+    ignore (HxAnon.set __anon_225 "boxingPolicy" (Obj.repr "direct-unboxed"));
+    ignore (HxAnon.set __anon_225 "implicitDefaultPolicy" (Obj.repr "exact-bool-false"));
+    ignore (HxAnon.set __anon_225 "reason" (Obj.repr (exactBoolReason (domain : string))));
+    ignore (HxAnon.set __anon_225 "proof" (let __anonymous_value_226 = HxAnon.create () in (
+      let __anonymous_field_value_227 = "direct-exact-bool-storage-v2" in ignore (HxAnon.set __anonymous_value_226 "id" (Obj.repr __anonymous_field_value_227));
+      let __anonymous_field_value_228 = "The OCaml bool carrier represents the two exact non-null Haxe Bool values directly. The selected binding, local cell, instance field, or static cell owns replacement; this proof does not admit nullable values, array elements, calls, operators, native boundaries, or public ABI." in ignore (HxAnon.set __anonymous_value_226 "claim" (Obj.repr __anonymous_field_value_228));
+      __anonymous_value_226
     )));
-    ignore (HxAnon.set __anon_226 "profileEligibility" (Obj.repr (let __represented_array_230 = HxArray.create () in let __represented_array_element_0_231 = "metal" in (
-      ignore (HxArray.push __represented_array_230 __represented_array_element_0_231);
-      let __represented_array_element_1_232 = "portable" in (
-        ignore (HxArray.push __represented_array_230 __represented_array_element_1_232);
-        __represented_array_230
+    ignore (HxAnon.set __anon_225 "profileEligibility" (Obj.repr (let __represented_array_229 = HxArray.create () in let __represented_array_element_0_230 = "metal" in (
+      ignore (HxArray.push __represented_array_229 __represented_array_element_0_230);
+      let __represented_array_element_1_231 = "portable" in (
+        ignore (HxArray.push __represented_array_229 __represented_array_element_1_231);
+        __represented_array_229
       )
     ))));
-    __anon_226
+    __anon_225
   ))
 )
 
 let selectExactString = fun self (domain : string) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
-    | "array-element" -> let __assign_260 = ("array-element-owner" : string) in (
+    | "array-element" -> let __assign_259 = ("array-element-owner" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_259;
+      __assign_259
+    )
+    | "captured-local-storage" | "mutable-local-storage" -> let __assign_260 = ("shared-local-cell" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_260;
       __assign_260
     )
-    | "captured-local-storage" | "mutable-local-storage" -> let __assign_261 = ("shared-local-cell" : string) in (
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-string-domain]: generic class transport cannot select String storage") ["Dynamic"]
+    | "instance-field" -> let __assign_261 = ("instance-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_261;
       __assign_261
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-string-domain]: generic class transport cannot select String storage") ["Dynamic"]
-    | "instance-field" -> let __assign_262 = ("instance-field-owner" : string) in (
+    | "internal-value" -> let __assign_262 = ("immutable-binding" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_262;
       __assign_262
     )
-    | "internal-value" -> let __assign_263 = ("immutable-binding" : string) in (
+    | "static-field" -> let __assign_263 = ("static-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_263;
       __assign_263
     )
-    | "static-field" -> let __assign_264 = ("static-field-owner" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_264;
-      __assign_264
-    )
     | _ -> failwith "Non-exhaustive switch");
   let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in let tempOcamlRepresentationProof = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if let __string_eq_left_265 = domain in let __string_eq_right_266 = "array-element" in HxString.equals __string_eq_left_265 __string_eq_right_266 then let __assign_267 = Obj.magic (let __anonymous_value_268 = HxAnon.create () in (
-      let __anonymous_field_value_269 = "nullable-string-array-element-carrier-v1" in ignore (HxAnon.set __anonymous_value_268 "id" (Obj.repr __anonymous_field_value_269));
-      let __anonymous_field_value_270 = "Exact Haxe String array elements use the nullable string carrier. Non-null text remains direct, while the canonical Haxe null sentinel preserves explicit null values, sparse and out-of-bounds slots, and grow-resize holes through HxArray's observable operations. HxArray may change its private storage mode without changing values, order, length, or shared container identity. This proof does not admit an Array<String> descriptor, literal producer, local, call, return, throw, catch, native boundary, public ABI, typedef, abstract, generic, nested, or mixed array." in ignore (HxAnon.set __anonymous_value_268 "claim" (Obj.repr __anonymous_field_value_270));
-      __anonymous_value_268
+    ignore (if let __string_eq_left_264 = domain in let __string_eq_right_265 = "array-element" in HxString.equals __string_eq_left_264 __string_eq_right_265 then let __assign_266 = Obj.magic (let __anonymous_value_267 = HxAnon.create () in (
+      let __anonymous_field_value_268 = "nullable-string-array-element-carrier-v1" in ignore (HxAnon.set __anonymous_value_267 "id" (Obj.repr __anonymous_field_value_268));
+      let __anonymous_field_value_269 = "Exact Haxe String array elements use the nullable string carrier. Non-null text remains direct, while the canonical Haxe null sentinel preserves explicit null values, sparse and out-of-bounds slots, and grow-resize holes through HxArray's observable operations. HxArray may change its private storage mode without changing values, order, length, or shared container identity. This proof does not admit an Array<String> descriptor, literal producer, local, call, return, throw, catch, native boundary, public ABI, typedef, abstract, generic, nested, or mixed array." in ignore (HxAnon.set __anonymous_value_267 "claim" (Obj.repr __anonymous_field_value_269));
+      __anonymous_value_267
     )) in (
-      tempOcamlRepresentationProof := __assign_267;
-      __assign_267
-    ) else let __assign_271 = Obj.magic (let __anonymous_value_272 = HxAnon.create () in (
-      let __anonymous_field_value_273 = "nullable-string-runtime-sentinel-carrier-v1" in ignore (HxAnon.set __anonymous_value_272 "id" (Obj.repr __anonymous_field_value_273));
-      let __anonymous_field_value_274 = "Exact Haxe String uses OCaml string for non-null values and preserves the canonical Haxe null sentinel through the single runtime-owned HxString.hx_null_string value. Generated storage and expressions reference that value instead of creating occurrence-local Obj.magic casts. HxString.equals checks the sentinel before native string equality. This proof does not admit typedefs, abstracts, Dynamic, native ABI crossings, array elements, or arbitrary class carriers." in ignore (HxAnon.set __anonymous_value_272 "claim" (Obj.repr __anonymous_field_value_274));
-      __anonymous_value_272
+      tempOcamlRepresentationProof := __assign_266;
+      __assign_266
+    ) else let __assign_270 = Obj.magic (let __anonymous_value_271 = HxAnon.create () in (
+      let __anonymous_field_value_272 = "nullable-string-runtime-sentinel-carrier-v1" in ignore (HxAnon.set __anonymous_value_271 "id" (Obj.repr __anonymous_field_value_272));
+      let __anonymous_field_value_273 = "Exact Haxe String uses OCaml string for non-null values and preserves the canonical Haxe null sentinel through the single runtime-owned HxString.hx_null_string value. Generated storage and expressions reference that value instead of creating occurrence-local Obj.magic casts. HxString.equals checks the sentinel before native string equality. This proof does not admit typedefs, abstracts, Dynamic, native ABI crossings, array elements, or arbitrary class carriers." in ignore (HxAnon.set __anonymous_value_271 "claim" (Obj.repr __anonymous_field_value_273));
+      __anonymous_value_271
     )) in (
-      tempOcamlRepresentationProof := __assign_271;
-      __assign_271
+      tempOcamlRepresentationProof := __assign_270;
+      __assign_270
     ));
-    let proof = Obj.magic (!tempOcamlRepresentationProof) in register (Obj.magic self) (let __anon_275 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_275 "semanticTypeId" (Obj.repr "String"));
-      ignore (HxAnon.set __anon_275 "domain" (Obj.repr domain));
-      ignore (HxAnon.set __anon_275 "carrierTypeId" (Obj.repr "string"));
-      ignore (HxAnon.set __anon_275 "nullPolicy" (Obj.repr "runtime-sentinel"));
-      ignore (HxAnon.set __anon_275 "identityPolicy" (Obj.repr "primitive-value"));
-      ignore (HxAnon.set __anon_275 "aliasingPolicy" (Obj.repr "no-value-alias"));
-      ignore (HxAnon.set __anon_275 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-      ignore (HxAnon.set __anon_275 "valueMutationPolicy" (Obj.repr "immutable-value"));
-      ignore (HxAnon.set __anon_275 "boxingPolicy" (Obj.repr "nullable-string-carrier"));
-      ignore (HxAnon.set __anon_275 "implicitDefaultPolicy" (Obj.repr "runtime-null-sentinel"));
-      ignore (HxAnon.set __anon_275 "reason" (Obj.repr (exactStringReason (domain : string))));
-      ignore (HxAnon.set __anon_275 "proof" proof);
-      ignore (HxAnon.set __anon_275 "profileEligibility" (Obj.repr (let __represented_array_276 = HxArray.create () in let __represented_array_element_0_277 = "metal" in (
-        ignore (HxArray.push __represented_array_276 __represented_array_element_0_277);
-        let __represented_array_element_1_278 = "portable" in (
-          ignore (HxArray.push __represented_array_276 __represented_array_element_1_278);
-          __represented_array_276
+    let proof = Obj.magic (!tempOcamlRepresentationProof) in register (Obj.magic self) (let __anon_274 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_274 "semanticTypeId" (Obj.repr "String"));
+      ignore (HxAnon.set __anon_274 "domain" (Obj.repr domain));
+      ignore (HxAnon.set __anon_274 "carrierTypeId" (Obj.repr "string"));
+      ignore (HxAnon.set __anon_274 "nullPolicy" (Obj.repr "runtime-sentinel"));
+      ignore (HxAnon.set __anon_274 "identityPolicy" (Obj.repr "primitive-value"));
+      ignore (HxAnon.set __anon_274 "aliasingPolicy" (Obj.repr "no-value-alias"));
+      ignore (HxAnon.set __anon_274 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+      ignore (HxAnon.set __anon_274 "valueMutationPolicy" (Obj.repr "immutable-value"));
+      ignore (HxAnon.set __anon_274 "boxingPolicy" (Obj.repr "nullable-string-carrier"));
+      ignore (HxAnon.set __anon_274 "implicitDefaultPolicy" (Obj.repr "runtime-null-sentinel"));
+      ignore (HxAnon.set __anon_274 "reason" (Obj.repr (exactStringReason (domain : string))));
+      ignore (HxAnon.set __anon_274 "proof" proof);
+      ignore (HxAnon.set __anon_274 "profileEligibility" (Obj.repr (let __represented_array_275 = HxArray.create () in let __represented_array_element_0_276 = "metal" in (
+        ignore (HxArray.push __represented_array_275 __represented_array_element_0_276);
+        let __represented_array_element_1_277 = "portable" in (
+          ignore (HxArray.push __represented_array_275 __represented_array_element_1_277);
+          __represented_array_275
         )
       ))));
-      __anon_275
+      __anon_274
     ))
   )
 )
@@ -1257,167 +1257,167 @@ let selectExactString = fun self (domain : string) -> let tempOcamlRepresentatio
 let selectNormalizedRepresentedArray = fun self (normalized : Obj.t) (domain : string) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
     | "array-element" | "instance-field" | "static-field" -> HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-array-domain]: a represented array is admitted only for internal, mutable-local, or captured-local storage, not " ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" | "mutable-local-storage" -> let __assign_233 = ("shared-local-cell" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_233;
-      __assign_233
+    | "captured-local-storage" | "mutable-local-storage" -> let __assign_232 = ("shared-local-cell" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_232;
+      __assign_232
     )
     | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-array-domain]: generic class transport cannot select Array storage") ["Dynamic"]
-    | "internal-value" -> let __assign_234 = ("immutable-binding" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_234;
-      __assign_234
+    | "internal-value" -> let __assign_233 = ("immutable-binding" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_233;
+      __assign_233
     )
     | _ -> failwith "Non-exhaustive switch");
   let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in let tempOcamlRepresentationDecision = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
     ignore (let _g = (Obj.obj (HxAnon.get normalized "elementSemanticTypeId") : string) in match _g with
-      | "Int" -> let __assign_238 = Obj.magic (selectExactInt (Obj.magic self) ("array-element" : string)) in (
+      | "Int" -> let __assign_237 = Obj.magic (selectExactInt (Obj.magic self) ("array-element" : string)) in (
+        tempOcamlRepresentationDecision := __assign_237;
+        __assign_237
+      )
+      | "String" -> let __assign_238 = Obj.magic (selectExactString (Obj.magic self) ("array-element" : string)) in (
         tempOcamlRepresentationDecision := __assign_238;
         __assign_238
       )
-      | "String" -> let __assign_239 = Obj.magic (selectExactString (Obj.magic self) ("array-element" : string)) in (
-        tempOcamlRepresentationDecision := __assign_239;
-        __assign_239
-      )
-      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_235 = "reflaxe.ocaml [ocaml-representation:unsupported-array-element]: " in let __string_part_236 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in let __string_part_237 = " has no admitted ArrayElement representation" in (__string_part_235 ^ __string_part_236) ^ __string_part_237)) ["Dynamic"]);
-    let elementRepresentation = Obj.magic (!tempOcamlRepresentationDecision) in let descriptor = registerRepresentedArray (Obj.magic self) normalized elementRepresentation in register (Obj.magic self) (let __anon_240 = HxAnon.create () in (
-      ignore (HxAnon.set __anon_240 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId"))));
-      ignore (HxAnon.set __anon_240 "domain" (Obj.repr domain));
-      ignore (HxAnon.set __anon_240 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId"))));
-      ignore (HxAnon.set __anon_240 "nullPolicy" (Obj.repr "runtime-sentinel"));
-      ignore (HxAnon.set __anon_240 "identityPolicy" (Obj.repr "reference-identity"));
-      ignore (HxAnon.set __anon_240 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
-      ignore (HxAnon.set __anon_240 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-      ignore (HxAnon.set __anon_240 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
-      ignore (HxAnon.set __anon_240 "boxingPolicy" (Obj.repr "direct-runtime-container"));
-      ignore (HxAnon.set __anon_240 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-      ignore (HxAnon.set __anon_240 "reason" (Obj.repr (representedArrayReason descriptor (domain : string))));
-      ignore (HxAnon.set __anon_240 "proof" (let __anonymous_value_241 = HxAnon.create () in (
-        let __anonymous_field_value_242 = "direct-represented-array-reference-carrier-v1" in ignore (HxAnon.set __anonymous_value_241 "id" (Obj.repr __anonymous_field_value_242));
-        let __anonymous_field_value_243 = "The program-owned array descriptor binds one direct closed flat Haxe array to an exact ArrayElement representation and HxArray.t carrier. The surrounding binding or ref cell owns whole-array replacement while the carrier owns shared element mutation. This proof does not admit another element family, wrapper, nesting shape, field, call, return, typed catch, native boundary, or public ABI." in ignore (HxAnon.set __anonymous_value_241 "claim" (Obj.repr __anonymous_field_value_243));
-        __anonymous_value_241
+      | _ -> HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_234 = "reflaxe.ocaml [ocaml-representation:unsupported-array-element]: " in let __string_part_235 = HxString.toStdString (Obj.obj (HxAnon.get normalized "elementSemanticTypeId")) in let __string_part_236 = " has no admitted ArrayElement representation" in (__string_part_234 ^ __string_part_235) ^ __string_part_236)) ["Dynamic"]);
+    let elementRepresentation = Obj.magic (!tempOcamlRepresentationDecision) in let descriptor = registerRepresentedArray (Obj.magic self) normalized elementRepresentation in register (Obj.magic self) (let __anon_239 = HxAnon.create () in (
+      ignore (HxAnon.set __anon_239 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arraySemanticTypeId"))));
+      ignore (HxAnon.set __anon_239 "domain" (Obj.repr domain));
+      ignore (HxAnon.set __anon_239 "carrierTypeId" (Obj.repr (Obj.obj (HxAnon.get descriptor "arrayCarrierTypeId"))));
+      ignore (HxAnon.set __anon_239 "nullPolicy" (Obj.repr "runtime-sentinel"));
+      ignore (HxAnon.set __anon_239 "identityPolicy" (Obj.repr "reference-identity"));
+      ignore (HxAnon.set __anon_239 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
+      ignore (HxAnon.set __anon_239 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+      ignore (HxAnon.set __anon_239 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
+      ignore (HxAnon.set __anon_239 "boxingPolicy" (Obj.repr "direct-runtime-container"));
+      ignore (HxAnon.set __anon_239 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+      ignore (HxAnon.set __anon_239 "reason" (Obj.repr (representedArrayReason descriptor (domain : string))));
+      ignore (HxAnon.set __anon_239 "proof" (let __anonymous_value_240 = HxAnon.create () in (
+        let __anonymous_field_value_241 = "direct-represented-array-reference-carrier-v1" in ignore (HxAnon.set __anonymous_value_240 "id" (Obj.repr __anonymous_field_value_241));
+        let __anonymous_field_value_242 = "The program-owned array descriptor binds one direct closed flat Haxe array to an exact ArrayElement representation and HxArray.t carrier. The surrounding binding or ref cell owns whole-array replacement while the carrier owns shared element mutation. This proof does not admit another element family, wrapper, nesting shape, field, call, return, typed catch, native boundary, or public ABI." in ignore (HxAnon.set __anonymous_value_240 "claim" (Obj.repr __anonymous_field_value_242));
+        __anonymous_value_240
       )));
-      ignore (HxAnon.set __anon_240 "profileEligibility" (Obj.repr (Obj.obj (HxAnon.get descriptor "profileEligibility"))));
-      ignore (HxAnon.set __anon_240 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get descriptor "id"))));
-      ignore (HxAnon.set __anon_240 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "revision"))));
-      __anon_240
+      ignore (HxAnon.set __anon_239 "profileEligibility" (Obj.repr (Obj.obj (HxAnon.get descriptor "profileEligibility"))));
+      ignore (HxAnon.set __anon_239 "arrayDescriptorId" (Obj.repr (Obj.obj (HxAnon.get descriptor "id"))));
+      ignore (HxAnon.set __anon_239 "arrayDescriptorRevision" (Obj.repr (Obj.obj (HxAnon.get descriptor "revision"))));
+      __anon_239
     ))
   )
 )
 
 let selectExactDynamic = fun self (domain : string) -> (
-  ignore (if let __string_eq_left_279 = domain in let __string_eq_right_280 = "internal-value" in not (HxString.equals __string_eq_left_279 __string_eq_right_280) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-dynamic-domain]: Dynamic is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
-  register (Obj.magic self) (let __anon_281 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_281 "semanticTypeId" (Obj.repr "Dynamic"));
-    ignore (HxAnon.set __anon_281 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_281 "carrierTypeId" (Obj.repr "Obj.t"));
-    ignore (HxAnon.set __anon_281 "nullPolicy" (Obj.repr "runtime-sentinel"));
-    ignore (HxAnon.set __anon_281 "identityPolicy" (Obj.repr "dynamic-payload-identity"));
-    ignore (HxAnon.set __anon_281 "aliasingPolicy" (Obj.repr "dynamic-payload-aliases"));
-    ignore (HxAnon.set __anon_281 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-    ignore (HxAnon.set __anon_281 "valueMutationPolicy" (Obj.repr "dynamic-payload-mutation"));
-    ignore (HxAnon.set __anon_281 "boxingPolicy" (Obj.repr "dynamic-carrier"));
-    ignore (HxAnon.set __anon_281 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-    ignore (HxAnon.set __anon_281 "reason" (Obj.repr "An internal Haxe Dynamic value uses Obj.t so one carrier can preserve the canonical null sentinel, primitive values, and existing reference-bearing payloads. Every concrete input crosses once through a separately sealed occurrence conversion; exact Bool uses the distinguishable runtime Bool box and other admitted concrete values use Obj.repr. Existing Dynamic carriers pass through unchanged."));
-    ignore (HxAnon.set __anon_281 "proof" (let __anonymous_value_282 = HxAnon.create () in (
-      let __anonymous_field_value_283 = "dynamic-obj-carrier-v1" in ignore (HxAnon.set __anonymous_value_282 "id" (Obj.repr __anonymous_field_value_283));
-      let __anonymous_field_value_284 = "OCaml Obj.repr embeds an already-produced non-Bool target value in Obj.t without rebuilding it; the runtime's Bool box keeps exact Bool distinguishable from OCaml Int. Primitive values retain their value, reference-bearing values retain their existing identity and aliases, and HxRuntime.hx_null already uses the same carrier. This proof covers immutable internal values and callable boundaries only." in ignore (HxAnon.set __anonymous_value_282 "claim" (Obj.repr __anonymous_field_value_284));
-      __anonymous_value_282
+  ignore (if let __string_eq_left_278 = domain in let __string_eq_right_279 = "internal-value" in not (HxString.equals __string_eq_left_278 __string_eq_right_279) then HxType.hx_throw_typed_rtti (Obj.repr ("reflaxe.ocaml [ocaml-representation:unsupported-dynamic-domain]: Dynamic is admitted only as an internal value, not " ^ HxString.toStdString domain)) ["Dynamic"] else ());
+  register (Obj.magic self) (let __anon_280 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_280 "semanticTypeId" (Obj.repr "Dynamic"));
+    ignore (HxAnon.set __anon_280 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_280 "carrierTypeId" (Obj.repr "Obj.t"));
+    ignore (HxAnon.set __anon_280 "nullPolicy" (Obj.repr "runtime-sentinel"));
+    ignore (HxAnon.set __anon_280 "identityPolicy" (Obj.repr "dynamic-payload-identity"));
+    ignore (HxAnon.set __anon_280 "aliasingPolicy" (Obj.repr "dynamic-payload-aliases"));
+    ignore (HxAnon.set __anon_280 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+    ignore (HxAnon.set __anon_280 "valueMutationPolicy" (Obj.repr "dynamic-payload-mutation"));
+    ignore (HxAnon.set __anon_280 "boxingPolicy" (Obj.repr "dynamic-carrier"));
+    ignore (HxAnon.set __anon_280 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+    ignore (HxAnon.set __anon_280 "reason" (Obj.repr "An internal Haxe Dynamic value uses Obj.t so one carrier can preserve the canonical null sentinel, primitive values, and existing reference-bearing payloads. Every concrete input crosses once through a separately sealed occurrence conversion; exact Bool uses the distinguishable runtime Bool box and other admitted concrete values use Obj.repr. Existing Dynamic carriers pass through unchanged."));
+    ignore (HxAnon.set __anon_280 "proof" (let __anonymous_value_281 = HxAnon.create () in (
+      let __anonymous_field_value_282 = "dynamic-obj-carrier-v1" in ignore (HxAnon.set __anonymous_value_281 "id" (Obj.repr __anonymous_field_value_282));
+      let __anonymous_field_value_283 = "OCaml Obj.repr embeds an already-produced non-Bool target value in Obj.t without rebuilding it; the runtime's Bool box keeps exact Bool distinguishable from OCaml Int. Primitive values retain their value, reference-bearing values retain their existing identity and aliases, and HxRuntime.hx_null already uses the same carrier. This proof covers immutable internal values and callable boundaries only." in ignore (HxAnon.set __anonymous_value_281 "claim" (Obj.repr __anonymous_field_value_283));
+      __anonymous_value_281
     )));
-    ignore (HxAnon.set __anon_281 "profileEligibility" (Obj.repr (let __represented_array_285 = HxArray.create () in let __represented_array_element_0_286 = "metal" in (
-      ignore (HxArray.push __represented_array_285 __represented_array_element_0_286);
-      let __represented_array_element_1_287 = "portable" in (
-        ignore (HxArray.push __represented_array_285 __represented_array_element_1_287);
-        __represented_array_285
+    ignore (HxAnon.set __anon_280 "profileEligibility" (Obj.repr (let __represented_array_284 = HxArray.create () in let __represented_array_element_0_285 = "metal" in (
+      ignore (HxArray.push __represented_array_284 __represented_array_element_0_285);
+      let __represented_array_element_1_286 = "portable" in (
+        ignore (HxArray.push __represented_array_284 __represented_array_element_1_286);
+        __represented_array_284
       )
     ))));
-    __anon_281
+    __anon_280
   ))
 )
 
 let selectAnonymousStructure = fun self (semanticTypeId : string) -> (
-  ignore (if semanticTypeId == HxString.hx_null_string || not (let __call_arg_0_288 = semanticTypeId in let __call_arg_1_289 = "anonymous{" in StringTools.startsWith __call_arg_0_288 __call_arg_1_289) || not (let __call_arg_0_290 = semanticTypeId in let __call_arg_1_291 = "}" in StringTools.endsWith __call_arg_0_290 __call_arg_1_291) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-representation:invalid-anonymous-shape]: \"" ^ HxString.toStdString semanticTypeId) ^ "\" is not a canonical anonymous-structure identity")) ["Dynamic"] else ());
-  register (Obj.magic self) (let __anon_292 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_292 "semanticTypeId" (Obj.repr semanticTypeId));
-    ignore (HxAnon.set __anon_292 "domain" (Obj.repr "internal-value"));
-    ignore (HxAnon.set __anon_292 "carrierTypeId" (Obj.repr "Obj.t"));
-    ignore (HxAnon.set __anon_292 "nullPolicy" (Obj.repr "runtime-sentinel"));
-    ignore (HxAnon.set __anon_292 "identityPolicy" (Obj.repr "reference-identity"));
-    ignore (HxAnon.set __anon_292 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
-    ignore (HxAnon.set __anon_292 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-    ignore (HxAnon.set __anon_292 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
-    ignore (HxAnon.set __anon_292 "boxingPolicy" (Obj.repr "direct-runtime-container"));
-    ignore (HxAnon.set __anon_292 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-    ignore (HxAnon.set __anon_292 "reason" (Obj.repr "An admitted anonymous literal creates one HxAnon runtime table. Copying the Obj.t carrier preserves that table's identity, so writes through one local alias remain visible through every other alias."));
-    ignore (HxAnon.set __anon_292 "proof" (let __anonymous_value_293 = HxAnon.create () in (
-      let __anonymous_field_value_294 = "anonymous-runtime-container-v1" in ignore (HxAnon.set __anonymous_value_293 "id" (Obj.repr __anonymous_field_value_294));
-      let __anonymous_field_value_295 = "The final typed shape has only fields admitted by the anonymous-structure planner and is not an iterator, key/value pair, sys.FileStat record, method-bearing structure, Dynamic crossing, or structural class conversion. One mutable HxAnon table therefore preserves construction order, reference identity, field mutation, and local aliasing for the bounded direct-literal slice." in ignore (HxAnon.set __anonymous_value_293 "claim" (Obj.repr __anonymous_field_value_295));
-      __anonymous_value_293
+  ignore (if semanticTypeId == HxString.hx_null_string || not (let __call_arg_0_287 = semanticTypeId in let __call_arg_1_288 = "anonymous{" in StringTools.startsWith __call_arg_0_287 __call_arg_1_288) || not (let __call_arg_0_289 = semanticTypeId in let __call_arg_1_290 = "}" in StringTools.endsWith __call_arg_0_289 __call_arg_1_290) then HxType.hx_throw_typed_rtti (Obj.repr (("reflaxe.ocaml [ocaml-representation:invalid-anonymous-shape]: \"" ^ HxString.toStdString semanticTypeId) ^ "\" is not a canonical anonymous-structure identity")) ["Dynamic"] else ());
+  register (Obj.magic self) (let __anon_291 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_291 "semanticTypeId" (Obj.repr semanticTypeId));
+    ignore (HxAnon.set __anon_291 "domain" (Obj.repr "internal-value"));
+    ignore (HxAnon.set __anon_291 "carrierTypeId" (Obj.repr "Obj.t"));
+    ignore (HxAnon.set __anon_291 "nullPolicy" (Obj.repr "runtime-sentinel"));
+    ignore (HxAnon.set __anon_291 "identityPolicy" (Obj.repr "reference-identity"));
+    ignore (HxAnon.set __anon_291 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
+    ignore (HxAnon.set __anon_291 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+    ignore (HxAnon.set __anon_291 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
+    ignore (HxAnon.set __anon_291 "boxingPolicy" (Obj.repr "direct-runtime-container"));
+    ignore (HxAnon.set __anon_291 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+    ignore (HxAnon.set __anon_291 "reason" (Obj.repr "An admitted anonymous literal creates one HxAnon runtime table. Copying the Obj.t carrier preserves that table's identity, so writes through one local alias remain visible through every other alias."));
+    ignore (HxAnon.set __anon_291 "proof" (let __anonymous_value_292 = HxAnon.create () in (
+      let __anonymous_field_value_293 = "anonymous-runtime-container-v1" in ignore (HxAnon.set __anonymous_value_292 "id" (Obj.repr __anonymous_field_value_293));
+      let __anonymous_field_value_294 = "The final typed shape has only fields admitted by the anonymous-structure planner and is not an iterator, key/value pair, sys.FileStat record, method-bearing structure, Dynamic crossing, or structural class conversion. One mutable HxAnon table therefore preserves construction order, reference identity, field mutation, and local aliasing for the bounded direct-literal slice." in ignore (HxAnon.set __anonymous_value_292 "claim" (Obj.repr __anonymous_field_value_294));
+      __anonymous_value_292
     )));
-    ignore (HxAnon.set __anon_292 "profileEligibility" (Obj.repr (let __represented_array_296 = HxArray.create () in let __represented_array_element_0_297 = "metal" in (
-      ignore (HxArray.push __represented_array_296 __represented_array_element_0_297);
-      let __represented_array_element_1_298 = "portable" in (
-        ignore (HxArray.push __represented_array_296 __represented_array_element_1_298);
-        __represented_array_296
+    ignore (HxAnon.set __anon_291 "profileEligibility" (Obj.repr (let __represented_array_295 = HxArray.create () in let __represented_array_element_0_296 = "metal" in (
+      ignore (HxArray.push __represented_array_295 __represented_array_element_0_296);
+      let __represented_array_element_1_297 = "portable" in (
+        ignore (HxArray.push __represented_array_295 __represented_array_element_1_297);
+        __represented_array_295
       )
     ))));
-    __anon_292
+    __anon_291
   ))
 )
 
 let selectExactBytesData = fun self (domain : string) -> (
   ignore (requireBytesInternalDomain (domain : string) ("haxe.io.BytesData" : string));
-  register (Obj.magic self) (let __anon_299 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_299 "semanticTypeId" (Obj.repr "haxe.io.BytesData"));
-    ignore (HxAnon.set __anon_299 "domain" (Obj.repr "internal-value"));
-    ignore (HxAnon.set __anon_299 "carrierTypeId" (Obj.repr "bytes"));
-    ignore (HxAnon.set __anon_299 "nullPolicy" (Obj.repr "runtime-sentinel"));
-    ignore (HxAnon.set __anon_299 "identityPolicy" (Obj.repr "reference-identity"));
-    ignore (HxAnon.set __anon_299 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
-    ignore (HxAnon.set __anon_299 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-    ignore (HxAnon.set __anon_299 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
-    ignore (HxAnon.set __anon_299 "boxingPolicy" (Obj.repr "direct-runtime-container"));
-    ignore (HxAnon.set __anon_299 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-    ignore (HxAnon.set __anon_299 "reason" (Obj.repr "Exact haxe.io.BytesData uses the mutable native bytes value stored inside HxBytes.t. getData and ofData may share this carrier without copying, so mutations remain visible through every alias. This proof does not admit null materialization, arbitrary indexing, storage defaults, calls, or native boundaries without a separate occurrence decision."));
-    ignore (HxAnon.set __anon_299 "proof" (let __anonymous_value_300 = HxAnon.create () in (
-      let __anonymous_field_value_301 = "direct-haxe-bytes-data-alias-v1" in ignore (HxAnon.set __anonymous_value_300 "id" (Obj.repr __anonymous_field_value_301));
-      let __anonymous_field_value_302 = "The target-owned haxe.io.BytesData override denotes the mutable OCaml bytes value stored inside HxBytes.t. Reusing that exact carrier preserves reference identity and shared mutations; each operation still requires a revision-bound occurrence proof." in ignore (HxAnon.set __anonymous_value_300 "claim" (Obj.repr __anonymous_field_value_302));
-      __anonymous_value_300
+  register (Obj.magic self) (let __anon_298 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_298 "semanticTypeId" (Obj.repr "haxe.io.BytesData"));
+    ignore (HxAnon.set __anon_298 "domain" (Obj.repr "internal-value"));
+    ignore (HxAnon.set __anon_298 "carrierTypeId" (Obj.repr "bytes"));
+    ignore (HxAnon.set __anon_298 "nullPolicy" (Obj.repr "runtime-sentinel"));
+    ignore (HxAnon.set __anon_298 "identityPolicy" (Obj.repr "reference-identity"));
+    ignore (HxAnon.set __anon_298 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
+    ignore (HxAnon.set __anon_298 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+    ignore (HxAnon.set __anon_298 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
+    ignore (HxAnon.set __anon_298 "boxingPolicy" (Obj.repr "direct-runtime-container"));
+    ignore (HxAnon.set __anon_298 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+    ignore (HxAnon.set __anon_298 "reason" (Obj.repr "Exact haxe.io.BytesData uses the mutable native bytes value stored inside HxBytes.t. getData and ofData may share this carrier without copying, so mutations remain visible through every alias. This proof does not admit null materialization, arbitrary indexing, storage defaults, calls, or native boundaries without a separate occurrence decision."));
+    ignore (HxAnon.set __anon_298 "proof" (let __anonymous_value_299 = HxAnon.create () in (
+      let __anonymous_field_value_300 = "direct-haxe-bytes-data-alias-v1" in ignore (HxAnon.set __anonymous_value_299 "id" (Obj.repr __anonymous_field_value_300));
+      let __anonymous_field_value_301 = "The target-owned haxe.io.BytesData override denotes the mutable OCaml bytes value stored inside HxBytes.t. Reusing that exact carrier preserves reference identity and shared mutations; each operation still requires a revision-bound occurrence proof." in ignore (HxAnon.set __anonymous_value_299 "claim" (Obj.repr __anonymous_field_value_301));
+      __anonymous_value_299
     )));
-    ignore (HxAnon.set __anon_299 "profileEligibility" (Obj.repr (let __represented_array_303 = HxArray.create () in let __represented_array_element_0_304 = "metal" in (
-      ignore (HxArray.push __represented_array_303 __represented_array_element_0_304);
-      let __represented_array_element_1_305 = "portable" in (
-        ignore (HxArray.push __represented_array_303 __represented_array_element_1_305);
-        __represented_array_303
+    ignore (HxAnon.set __anon_298 "profileEligibility" (Obj.repr (let __represented_array_302 = HxArray.create () in let __represented_array_element_0_303 = "metal" in (
+      ignore (HxArray.push __represented_array_302 __represented_array_element_0_303);
+      let __represented_array_element_1_304 = "portable" in (
+        ignore (HxArray.push __represented_array_302 __represented_array_element_1_304);
+        __represented_array_302
       )
     ))));
-    __anon_299
+    __anon_298
   ))
 )
 
-let selectBytesReferenceCarrier = fun self (semanticTypeId : string) (proofId : string) (proofClaim : string) -> register (Obj.magic self) (let __anon_306 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_306 "semanticTypeId" (Obj.repr semanticTypeId));
-  ignore (HxAnon.set __anon_306 "domain" (Obj.repr "internal-value"));
-  ignore (HxAnon.set __anon_306 "carrierTypeId" (Obj.repr "HxBytes.t"));
-  ignore (HxAnon.set __anon_306 "nullPolicy" (Obj.repr "runtime-sentinel"));
-  ignore (HxAnon.set __anon_306 "identityPolicy" (Obj.repr "reference-identity"));
-  ignore (HxAnon.set __anon_306 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
-  ignore (HxAnon.set __anon_306 "storageMutationPolicy" (Obj.repr "immutable-binding"));
-  ignore (HxAnon.set __anon_306 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
-  ignore (HxAnon.set __anon_306 "boxingPolicy" (Obj.repr "direct-runtime-container"));
-  ignore (HxAnon.set __anon_306 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
-  ignore (HxAnon.set __anon_306 "reason" (Obj.repr proofClaim));
-  ignore (HxAnon.set __anon_306 "proof" (let __anonymous_value_307 = HxAnon.create () in (
-    let __anonymous_field_value_308 = proofId in ignore (HxAnon.set __anonymous_value_307 "id" (Obj.repr __anonymous_field_value_308));
-    let __anonymous_field_value_309 = proofClaim in ignore (HxAnon.set __anonymous_value_307 "claim" (Obj.repr __anonymous_field_value_309));
-    __anonymous_value_307
+let selectBytesReferenceCarrier = fun self (semanticTypeId : string) (proofId : string) (proofClaim : string) -> register (Obj.magic self) (let __anon_305 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_305 "semanticTypeId" (Obj.repr semanticTypeId));
+  ignore (HxAnon.set __anon_305 "domain" (Obj.repr "internal-value"));
+  ignore (HxAnon.set __anon_305 "carrierTypeId" (Obj.repr "HxBytes.t"));
+  ignore (HxAnon.set __anon_305 "nullPolicy" (Obj.repr "runtime-sentinel"));
+  ignore (HxAnon.set __anon_305 "identityPolicy" (Obj.repr "reference-identity"));
+  ignore (HxAnon.set __anon_305 "aliasingPolicy" (Obj.repr "shared-reference-aliases"));
+  ignore (HxAnon.set __anon_305 "storageMutationPolicy" (Obj.repr "immutable-binding"));
+  ignore (HxAnon.set __anon_305 "valueMutationPolicy" (Obj.repr "mutable-runtime-container"));
+  ignore (HxAnon.set __anon_305 "boxingPolicy" (Obj.repr "direct-runtime-container"));
+  ignore (HxAnon.set __anon_305 "implicitDefaultPolicy" (Obj.repr "not-admitted"));
+  ignore (HxAnon.set __anon_305 "reason" (Obj.repr proofClaim));
+  ignore (HxAnon.set __anon_305 "proof" (let __anonymous_value_306 = HxAnon.create () in (
+    let __anonymous_field_value_307 = proofId in ignore (HxAnon.set __anonymous_value_306 "id" (Obj.repr __anonymous_field_value_307));
+    let __anonymous_field_value_308 = proofClaim in ignore (HxAnon.set __anonymous_value_306 "claim" (Obj.repr __anonymous_field_value_308));
+    __anonymous_value_306
   )));
-  ignore (HxAnon.set __anon_306 "profileEligibility" (Obj.repr (let __represented_array_310 = HxArray.create () in let __represented_array_element_0_311 = "metal" in (
-    ignore (HxArray.push __represented_array_310 __represented_array_element_0_311);
-    let __represented_array_element_1_312 = "portable" in (
-      ignore (HxArray.push __represented_array_310 __represented_array_element_1_312);
-      __represented_array_310
+  ignore (HxAnon.set __anon_305 "profileEligibility" (Obj.repr (let __represented_array_309 = HxArray.create () in let __represented_array_element_0_310 = "metal" in (
+    ignore (HxArray.push __represented_array_309 __represented_array_element_0_310);
+    let __represented_array_element_1_311 = "portable" in (
+      ignore (HxArray.push __represented_array_309 __represented_array_element_1_311);
+      __represented_array_309
     )
   ))));
-  __anon_306
+  __anon_305
 ))
 
 let selectExactBytes = fun self (domain : string) -> (
@@ -1433,91 +1433,91 @@ let selectExactNullBytes = fun self (domain : string) -> (
 let selectExactNullablePrimitive = fun self (domain : string) (semanticTypeId : string) (reason : string) (proof : Obj.t) -> let tempOcamlRepresentationStorageMutationPolicy = ref (Obj.magic (HxRuntime.hx_null) : string) in (
   ignore (match domain with
     | "array-element" -> HxType.hx_throw_typed_rtti (Obj.repr ((("reflaxe.ocaml [ocaml-representation:unsupported-nullable-primitive-domain]: exact " ^ HxString.toStdString semanticTypeId) ^ " is admitted only for internal, local, instance-field, or static-field storage, not ") ^ HxString.toStdString domain)) ["Dynamic"]
-    | "captured-local-storage" | "mutable-local-storage" -> let __assign_449 = ("shared-local-cell" : string) in (
+    | "captured-local-storage" | "mutable-local-storage" -> let __assign_448 = ("shared-local-cell" : string) in (
+      tempOcamlRepresentationStorageMutationPolicy := __assign_448;
+      __assign_448
+    )
+    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-nullable-primitive-domain]: generic class transport cannot select nullable primitive storage") ["Dynamic"]
+    | "instance-field" -> let __assign_449 = ("instance-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_449;
       __assign_449
     )
-    | "generic-call-value" -> HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-representation:unsupported-nullable-primitive-domain]: generic class transport cannot select nullable primitive storage") ["Dynamic"]
-    | "instance-field" -> let __assign_450 = ("instance-field-owner" : string) in (
+    | "internal-value" -> let __assign_450 = ("immutable-binding" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_450;
       __assign_450
     )
-    | "internal-value" -> let __assign_451 = ("immutable-binding" : string) in (
+    | "static-field" -> let __assign_451 = ("static-field-owner" : string) in (
       tempOcamlRepresentationStorageMutationPolicy := __assign_451;
       __assign_451
     )
-    | "static-field" -> let __assign_452 = ("static-field-owner" : string) in (
-      tempOcamlRepresentationStorageMutationPolicy := __assign_452;
-      __assign_452
-    )
     | _ -> failwith "Non-exhaustive switch");
-  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_453 = HxAnon.create () in (
-    ignore (HxAnon.set __anon_453 "semanticTypeId" (Obj.repr semanticTypeId));
-    ignore (HxAnon.set __anon_453 "domain" (Obj.repr domain));
-    ignore (HxAnon.set __anon_453 "carrierTypeId" (Obj.repr "Obj.t"));
-    ignore (HxAnon.set __anon_453 "nullPolicy" (Obj.repr "runtime-sentinel"));
-    ignore (HxAnon.set __anon_453 "identityPolicy" (Obj.repr "primitive-value"));
-    ignore (HxAnon.set __anon_453 "aliasingPolicy" (Obj.repr "no-value-alias"));
-    ignore (HxAnon.set __anon_453 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
-    ignore (HxAnon.set __anon_453 "valueMutationPolicy" (Obj.repr "immutable-value"));
-    ignore (HxAnon.set __anon_453 "boxingPolicy" (Obj.repr "nullable-primitive-carrier"));
-    ignore (HxAnon.set __anon_453 "implicitDefaultPolicy" (Obj.repr "runtime-null-sentinel"));
-    ignore (HxAnon.set __anon_453 "reason" (Obj.repr reason));
-    ignore (HxAnon.set __anon_453 "proof" proof);
-    ignore (HxAnon.set __anon_453 "profileEligibility" (Obj.repr (let __represented_array_454 = HxArray.create () in let __represented_array_element_0_455 = "metal" in (
-      ignore (HxArray.push __represented_array_454 __represented_array_element_0_455);
-      let __represented_array_element_1_456 = "portable" in (
-        ignore (HxArray.push __represented_array_454 __represented_array_element_1_456);
-        __represented_array_454
+  let storageMutationPolicy = (!tempOcamlRepresentationStorageMutationPolicy : string) in register (Obj.magic self) (let __anon_452 = HxAnon.create () in (
+    ignore (HxAnon.set __anon_452 "semanticTypeId" (Obj.repr semanticTypeId));
+    ignore (HxAnon.set __anon_452 "domain" (Obj.repr domain));
+    ignore (HxAnon.set __anon_452 "carrierTypeId" (Obj.repr "Obj.t"));
+    ignore (HxAnon.set __anon_452 "nullPolicy" (Obj.repr "runtime-sentinel"));
+    ignore (HxAnon.set __anon_452 "identityPolicy" (Obj.repr "primitive-value"));
+    ignore (HxAnon.set __anon_452 "aliasingPolicy" (Obj.repr "no-value-alias"));
+    ignore (HxAnon.set __anon_452 "storageMutationPolicy" (Obj.repr storageMutationPolicy));
+    ignore (HxAnon.set __anon_452 "valueMutationPolicy" (Obj.repr "immutable-value"));
+    ignore (HxAnon.set __anon_452 "boxingPolicy" (Obj.repr "nullable-primitive-carrier"));
+    ignore (HxAnon.set __anon_452 "implicitDefaultPolicy" (Obj.repr "runtime-null-sentinel"));
+    ignore (HxAnon.set __anon_452 "reason" (Obj.repr reason));
+    ignore (HxAnon.set __anon_452 "proof" proof);
+    ignore (HxAnon.set __anon_452 "profileEligibility" (Obj.repr (let __represented_array_453 = HxArray.create () in let __represented_array_element_0_454 = "metal" in (
+      ignore (HxArray.push __represented_array_453 __represented_array_element_0_454);
+      let __represented_array_element_1_455 = "portable" in (
+        ignore (HxArray.push __represented_array_453 __represented_array_element_1_455);
+        __represented_array_453
       )
     ))));
-    __anon_453
+    __anon_452
   ))
 )
 
 let selectExactNullInt = fun self (domain : string) -> (
   ignore (requireNullablePrimitiveDomain (domain : string) ("Null<Int>" : string));
-  let __call_arg_0_247 = Obj.magic self in let __call_arg_1_248 = (domain : string) in let __call_arg_2_249 = ("Null<Int>" : string) in let __call_arg_3_250 = (exactNullIntReason (domain : string) : string) in let __call_arg_4_251 = let __anonymous_value_244 = HxAnon.create () in (
-    let __anonymous_field_value_245 = "nullable-int-obj-carrier-v2" in ignore (HxAnon.set __anonymous_value_244 "id" (Obj.repr __anonymous_field_value_245));
-    let __anonymous_field_value_246 = "One Obj.t carrier can distinguish HxRuntime.hx_null from every boxed OCaml int that represents a Haxe Int. It owns internal/local/field storage and implicit null defaults only. Occurrence-bound proofs remain required for sentinel preservation, exact-Int boxing, checked non-null reads, and field writes; this does not admit other Null<T> families, calls, or ABI crossings." in ignore (HxAnon.set __anonymous_value_244 "claim" (Obj.repr __anonymous_field_value_246));
-    __anonymous_value_244
-  ) in selectExactNullablePrimitive __call_arg_0_247 __call_arg_1_248 __call_arg_2_249 __call_arg_3_250 __call_arg_4_251
+  let __call_arg_0_246 = Obj.magic self in let __call_arg_1_247 = (domain : string) in let __call_arg_2_248 = ("Null<Int>" : string) in let __call_arg_3_249 = (exactNullIntReason (domain : string) : string) in let __call_arg_4_250 = let __anonymous_value_243 = HxAnon.create () in (
+    let __anonymous_field_value_244 = "nullable-int-obj-carrier-v2" in ignore (HxAnon.set __anonymous_value_243 "id" (Obj.repr __anonymous_field_value_244));
+    let __anonymous_field_value_245 = "One Obj.t carrier can distinguish HxRuntime.hx_null from every boxed OCaml int that represents a Haxe Int. It owns internal/local/field storage and implicit null defaults only. Occurrence-bound proofs remain required for sentinel preservation, exact-Int boxing, checked non-null reads, and field writes; this does not admit other Null<T> families, calls, or ABI crossings." in ignore (HxAnon.set __anonymous_value_243 "claim" (Obj.repr __anonymous_field_value_245));
+    __anonymous_value_243
+  ) in selectExactNullablePrimitive __call_arg_0_246 __call_arg_1_247 __call_arg_2_248 __call_arg_3_249 __call_arg_4_250
 )
 
 let selectExactNullBool = fun self (domain : string) -> (
   ignore (requireNullablePrimitiveDomain (domain : string) ("Null<Bool>" : string));
-  let __call_arg_0_255 = Obj.magic self in let __call_arg_1_256 = (domain : string) in let __call_arg_2_257 = ("Null<Bool>" : string) in let __call_arg_3_258 = (exactNullBoolReason (domain : string) : string) in let __call_arg_4_259 = let __anonymous_value_252 = HxAnon.create () in (
-    let __anonymous_field_value_253 = "nullable-bool-obj-carrier-v2" in ignore (HxAnon.set __anonymous_value_252 "id" (Obj.repr __anonymous_field_value_253));
-    let __anonymous_field_value_254 = "One Obj.t carrier preserves HxRuntime.hx_null, Obj.repr false, and Obj.repr true as three distinct Haxe Null<Bool> values. It owns internal/local/field storage and implicit null defaults only. Occurrence-bound proofs must own every carrier-preserving copy, exact-Bool box, condition-truthiness read, and field write; this does not admit calls, concrete-Bool boundaries, ABI crossings, or other Null<T> families." in ignore (HxAnon.set __anonymous_value_252 "claim" (Obj.repr __anonymous_field_value_254));
-    __anonymous_value_252
-  ) in selectExactNullablePrimitive __call_arg_0_255 __call_arg_1_256 __call_arg_2_257 __call_arg_3_258 __call_arg_4_259
+  let __call_arg_0_254 = Obj.magic self in let __call_arg_1_255 = (domain : string) in let __call_arg_2_256 = ("Null<Bool>" : string) in let __call_arg_3_257 = (exactNullBoolReason (domain : string) : string) in let __call_arg_4_258 = let __anonymous_value_251 = HxAnon.create () in (
+    let __anonymous_field_value_252 = "nullable-bool-obj-carrier-v2" in ignore (HxAnon.set __anonymous_value_251 "id" (Obj.repr __anonymous_field_value_252));
+    let __anonymous_field_value_253 = "One Obj.t carrier preserves HxRuntime.hx_null, Obj.repr false, and Obj.repr true as three distinct Haxe Null<Bool> values. It owns internal/local/field storage and implicit null defaults only. Occurrence-bound proofs must own every carrier-preserving copy, exact-Bool box, condition-truthiness read, and field write; this does not admit calls, concrete-Bool boundaries, ABI crossings, or other Null<T> families." in ignore (HxAnon.set __anonymous_value_251 "claim" (Obj.repr __anonymous_field_value_253));
+    __anonymous_value_251
+  ) in selectExactNullablePrimitive __call_arg_0_254 __call_arg_1_255 __call_arg_2_256 __call_arg_3_257 __call_arg_4_258
 )
 
-let copyMonomorphicField = fun field -> let __anonymous_value_902 = HxAnon.create () in (
-  let __anonymous_field_value_903 = Obj.obj (HxAnon.get field "sourceFieldName") in ignore (HxAnon.set __anonymous_value_902 "sourceFieldName" (Obj.repr __anonymous_field_value_903));
-  let __anonymous_field_value_904 = Obj.obj (HxAnon.get field "targetFieldName") in ignore (HxAnon.set __anonymous_value_902 "targetFieldName" (Obj.repr __anonymous_field_value_904));
-  let __anonymous_field_value_905 = Obj.obj (HxAnon.get field "semanticTypeId") in ignore (HxAnon.set __anonymous_value_902 "semanticTypeId" (Obj.repr __anonymous_field_value_905));
-  let __anonymous_field_value_906 = Obj.obj (HxAnon.get field "carrierTypeId") in ignore (HxAnon.set __anonymous_value_902 "carrierTypeId" (Obj.repr __anonymous_field_value_906));
-  let __anonymous_field_value_907 = Obj.obj (HxAnon.get field "representationId") in ignore (HxAnon.set __anonymous_value_902 "representationId" (Obj.repr __anonymous_field_value_907));
-  let __anonymous_field_value_908 = Obj.obj (HxAnon.get field "declarationOrder") in ignore (HxAnon.set __anonymous_value_902 "declarationOrder" (Obj.repr __anonymous_field_value_908));
-  __anonymous_value_902
+let copyMonomorphicField = fun field -> let __anonymous_value_900 = HxAnon.create () in (
+  let __anonymous_field_value_901 = Obj.obj (HxAnon.get field "sourceFieldName") in ignore (HxAnon.set __anonymous_value_900 "sourceFieldName" (Obj.repr __anonymous_field_value_901));
+  let __anonymous_field_value_902 = Obj.obj (HxAnon.get field "targetFieldName") in ignore (HxAnon.set __anonymous_value_900 "targetFieldName" (Obj.repr __anonymous_field_value_902));
+  let __anonymous_field_value_903 = Obj.obj (HxAnon.get field "semanticTypeId") in ignore (HxAnon.set __anonymous_value_900 "semanticTypeId" (Obj.repr __anonymous_field_value_903));
+  let __anonymous_field_value_904 = Obj.obj (HxAnon.get field "carrierTypeId") in ignore (HxAnon.set __anonymous_value_900 "carrierTypeId" (Obj.repr __anonymous_field_value_904));
+  let __anonymous_field_value_905 = Obj.obj (HxAnon.get field "representationId") in ignore (HxAnon.set __anonymous_value_900 "representationId" (Obj.repr __anonymous_field_value_905));
+  let __anonymous_field_value_906 = Obj.obj (HxAnon.get field "declarationOrder") in ignore (HxAnon.set __anonymous_value_900 "declarationOrder" (Obj.repr __anonymous_field_value_906));
+  __anonymous_value_900
 )
 
-let copyMonomorphicClass = fun decision -> let __anon_909 = HxAnon.create () in (
-  ignore (HxAnon.set __anon_909 "id" (Obj.repr (Obj.obj (HxAnon.get decision "id"))));
-  ignore (HxAnon.set __anon_909 "key" (Obj.repr (let __structural_receiver_910 = decision in Obj.obj (HxAnon.get __structural_receiver_910 "key"))));
-  ignore (HxAnon.set __anon_909 "programRevision" (Obj.repr (Obj.obj (HxAnon.get decision "programRevision"))));
-  ignore (HxAnon.set __anon_909 "revision" (Obj.repr (Obj.obj (HxAnon.get decision "revision"))));
-  ignore (HxAnon.set __anon_909 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "semanticTypeId"))));
-  ignore (HxAnon.set __anon_909 "sourceModuleId" (Obj.repr (Obj.obj (HxAnon.get decision "sourceModuleId"))));
-  ignore (HxAnon.set __anon_909 "sourceTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "sourceTypeName"))));
-  ignore (HxAnon.set __anon_909 "targetModuleName" (Obj.repr (Obj.obj (HxAnon.get decision "targetModuleName"))));
-  ignore (HxAnon.set __anon_909 "targetTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "targetTypeName"))));
-  ignore (HxAnon.set __anon_909 "canonicalCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "canonicalCarrierTypeId"))));
-  ignore (HxAnon.set __anon_909 "fields" (Obj.repr (let __array_receiver_911 = Obj.magic (Obj.obj (HxAnon.get decision "fields")) in let __array_arg_0_912 = copyMonomorphicField in HxArray.map __array_receiver_911 __array_arg_0_912)));
-  ignore (HxAnon.set __anon_909 "proofId" (Obj.repr (Obj.obj (HxAnon.get decision "proofId"))));
-  ignore (HxAnon.set __anon_909 "proofClaim" (Obj.repr (Obj.obj (HxAnon.get decision "proofClaim"))));
-  __anon_909
+let copyMonomorphicClass = fun decision -> let __anon_907 = HxAnon.create () in (
+  ignore (HxAnon.set __anon_907 "id" (Obj.repr (Obj.obj (HxAnon.get decision "id"))));
+  ignore (HxAnon.set __anon_907 "key" (Obj.repr (let __structural_receiver_908 = decision in Obj.obj (HxAnon.get __structural_receiver_908 "key"))));
+  ignore (HxAnon.set __anon_907 "programRevision" (Obj.repr (Obj.obj (HxAnon.get decision "programRevision"))));
+  ignore (HxAnon.set __anon_907 "revision" (Obj.repr (Obj.obj (HxAnon.get decision "revision"))));
+  ignore (HxAnon.set __anon_907 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "semanticTypeId"))));
+  ignore (HxAnon.set __anon_907 "sourceModuleId" (Obj.repr (Obj.obj (HxAnon.get decision "sourceModuleId"))));
+  ignore (HxAnon.set __anon_907 "sourceTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "sourceTypeName"))));
+  ignore (HxAnon.set __anon_907 "targetModuleName" (Obj.repr (Obj.obj (HxAnon.get decision "targetModuleName"))));
+  ignore (HxAnon.set __anon_907 "targetTypeName" (Obj.repr (Obj.obj (HxAnon.get decision "targetTypeName"))));
+  ignore (HxAnon.set __anon_907 "canonicalCarrierTypeId" (Obj.repr (Obj.obj (HxAnon.get decision "canonicalCarrierTypeId"))));
+  ignore (HxAnon.set __anon_907 "fields" (Obj.repr (let __array_receiver_909 = Obj.magic (Obj.obj (HxAnon.get decision "fields")) in let __array_arg_0_910 = copyMonomorphicField in HxArray.map __array_receiver_909 __array_arg_0_910)));
+  ignore (HxAnon.set __anon_907 "proofId" (Obj.repr (Obj.obj (HxAnon.get decision "proofId"))));
+  ignore (HxAnon.set __anon_907 "proofClaim" (Obj.repr (Obj.obj (HxAnon.get decision "proofClaim"))));
+  __anon_907
 )
 
 let registerMonomorphicClass = fun self (selection : Obj.t) -> (try let programRevision = (requireProgramRevision (Obj.magic self) () : string) in (
@@ -1564,24 +1564,24 @@ let registerMonomorphicClass = fun self (selection : Obj.t) -> (try let programR
         ignore (HxArray.push __arr_137 (Obj.obj (HxAnon.get field "carrierTypeId")));
         ignore (HxArray.push __arr_137 (Obj.obj (HxAnon.get field "representationId")));
         __arr_137
-      )) "|" (HxString.toStdString) in HxArray.map __array_receiver_135 __array_arg_0_136) in HxArray.concat __array_receiver_124 __array_arg_0_134) "\n" (HxString.toStdString) : string) in let revision__local = let __string_part_139 = "sha256:" in let __string_part_140 = HxString.toStdString (let __call_arg_0_138 = layoutFingerprint in Haxe_crypto_Sha256.encode __call_arg_0_138) in __string_part_139 ^ __string_part_140 in let id = let __string_part_141 = "class-layout:" in let __string_part_142 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in __string_part_141 ^ __string_part_142 in let decision = let __anon_143 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_143 "id" (Obj.repr id));
-        ignore (HxAnon.set __anon_143 "key" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
-        ignore (HxAnon.set __anon_143 "programRevision" (Obj.repr programRevision));
-        ignore (HxAnon.set __anon_143 "revision" (Obj.repr revision__local));
-        ignore (HxAnon.set __anon_143 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
-        ignore (HxAnon.set __anon_143 "sourceModuleId" (Obj.repr (Obj.obj (HxAnon.get selection "sourceModuleId"))));
-        ignore (HxAnon.set __anon_143 "sourceTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "sourceTypeName"))));
-        ignore (HxAnon.set __anon_143 "targetModuleName" (Obj.repr (Obj.obj (HxAnon.get selection "targetModuleName"))));
-        ignore (HxAnon.set __anon_143 "targetTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "targetTypeName"))));
-        ignore (HxAnon.set __anon_143 "canonicalCarrierTypeId" (Obj.repr canonicalCarrierTypeId));
-        ignore (HxAnon.set __anon_143 "fields" (Obj.repr fields));
-        ignore (HxAnon.set __anon_143 "proofId" (Obj.repr "whole-program-monomorphic-nominal-record-v1"));
-        ignore (HxAnon.set __anon_143 "proofClaim" (Obj.repr "The complete typed program contains one concrete non-extern, non-generic class with no base class, subclass, interface, or dynamic method. Its exact declared fields already have sealed carriers, so constructor results and proven same-class locals can share one nominal OCaml record payload without a hierarchy or interface cast."));
-        __anon_143
+      )) "|" (HxString.toStdString) in HxArray.map __array_receiver_135 __array_arg_0_136) in HxArray.concat __array_receiver_124 __array_arg_0_134) "\n" (HxString.toStdString) : string) in let value = Obj.magic (let __bytes_producer_arg_0_138 = layoutFingerprint in HxBytes.ofString __bytes_producer_arg_0_138 ()) in let tempRight = (let __bytes_receiver_139 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_139 () : string) in let revision__local = "sha256:" ^ HxString.toStdString tempRight in let id = let __string_part_140 = "class-layout:" in let __string_part_141 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in __string_part_140 ^ __string_part_141 in let decision = let __anon_142 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_142 "id" (Obj.repr id));
+        ignore (HxAnon.set __anon_142 "key" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
+        ignore (HxAnon.set __anon_142 "programRevision" (Obj.repr programRevision));
+        ignore (HxAnon.set __anon_142 "revision" (Obj.repr revision__local));
+        ignore (HxAnon.set __anon_142 "semanticTypeId" (Obj.repr (Obj.obj (HxAnon.get selection "semanticTypeId"))));
+        ignore (HxAnon.set __anon_142 "sourceModuleId" (Obj.repr (Obj.obj (HxAnon.get selection "sourceModuleId"))));
+        ignore (HxAnon.set __anon_142 "sourceTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "sourceTypeName"))));
+        ignore (HxAnon.set __anon_142 "targetModuleName" (Obj.repr (Obj.obj (HxAnon.get selection "targetModuleName"))));
+        ignore (HxAnon.set __anon_142 "targetTypeName" (Obj.repr (Obj.obj (HxAnon.get selection "targetTypeName"))));
+        ignore (HxAnon.set __anon_142 "canonicalCarrierTypeId" (Obj.repr canonicalCarrierTypeId));
+        ignore (HxAnon.set __anon_142 "fields" (Obj.repr fields));
+        ignore (HxAnon.set __anon_142 "proofId" (Obj.repr "whole-program-monomorphic-nominal-record-v1"));
+        ignore (HxAnon.set __anon_142 "proofClaim" (Obj.repr "The complete typed program contains one concrete non-extern, non-generic class with no base class, subclass, interface, or dynamic method. Its exact declared fields already have sealed carriers, so constructor results and proven same-class locals can share one nominal OCaml record payload without a hierarchy or interface cast."));
+        __anon_142
       ) in let _this = Obj.magic ((Obj.magic self : t).monomorphicClassesBySemanticType) in let key = (Obj.obj (HxAnon.get selection "semanticTypeId") : string) in let tempMaybeOcamlMonomorphicClassDecision = HxMap.get_string (Obj.magic _this) (key : string) in let existing = tempMaybeOcamlMonomorphicClassDecision in (
         ignore (if existing != Obj.magic (HxRuntime.hx_null) then (
-          ignore (if let __string_eq_left_144 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_145 = Obj.obj (HxAnon.get decision "revision") in not (HxString.equals __string_eq_left_144 __string_eq_right_145) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_146 = "reflaxe.ocaml [ocaml-representation:conflicting-class-layout]: " in let __string_part_147 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in let __string_part_148 = " was already assigned " in let __string_part_149 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_150 = ", so it cannot also use " in let __string_part_151 = HxString.toStdString (Obj.obj (HxAnon.get decision "revision")) in ((((__string_part_146 ^ __string_part_147) ^ __string_part_148) ^ __string_part_149) ^ __string_part_150) ^ __string_part_151)) ["Dynamic"] else ());
+          ignore (if let __string_eq_left_143 = Obj.obj (HxAnon.get existing "revision") in let __string_eq_right_144 = Obj.obj (HxAnon.get decision "revision") in not (HxString.equals __string_eq_left_143 __string_eq_right_144) then HxType.hx_throw_typed_rtti (Obj.repr (let __string_part_145 = "reflaxe.ocaml [ocaml-representation:conflicting-class-layout]: " in let __string_part_146 = HxString.toStdString (Obj.obj (HxAnon.get selection "semanticTypeId")) in let __string_part_147 = " was already assigned " in let __string_part_148 = HxString.toStdString (Obj.obj (HxAnon.get existing "revision")) in let __string_part_149 = ", so it cannot also use " in let __string_part_150 = HxString.toStdString (Obj.obj (HxAnon.get decision "revision")) in ((((__string_part_145 ^ __string_part_146) ^ __string_part_147) ^ __string_part_148) ^ __string_part_149) ^ __string_part_150)) ["Dynamic"] else ());
           ignore (selectMonomorphicClassDecision (Obj.magic self) existing ("internal-value" : string));
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr (copyMonomorphicClass existing)))
         ) else ());
@@ -1600,15 +1600,15 @@ let registerMonomorphicClass = fun self (selection : Obj.t) -> (try let programR
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_152 -> (Obj.obj __ret_152 : Obj.t) : Obj.t)
+  | HxRuntime.Hx_return __ret_151 -> (Obj.obj __ret_151 : Obj.t) : Obj.t)
 
 let monomorphicClass = fun self (semanticTypeId : string) -> let _this = Obj.magic ((Obj.magic self : t).monomorphicClassesBySemanticType) in let tempMaybeOcamlMonomorphicClassDecision = HxMap.get_string (Obj.magic _this) (semanticTypeId : string) in let decision = tempMaybeOcamlMonomorphicClassDecision in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if decision == Obj.magic (HxRuntime.hx_null) then let __assign_153 = Obj.magic (HxRuntime.hx_null) in (
+  ignore (if decision == Obj.magic (HxRuntime.hx_null) then let __assign_152 = Obj.magic (HxRuntime.hx_null) in (
+    tempResult := __assign_152;
+    __assign_152
+  ) else let __assign_153 = Obj.magic (copyMonomorphicClass decision) in (
     tempResult := __assign_153;
     __assign_153
-  ) else let __assign_154 = Obj.magic (copyMonomorphicClass decision) in (
-    tempResult := __assign_154;
-    __assign_154
   ));
   Obj.magic (!tempResult)
 )

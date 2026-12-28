@@ -1266,7 +1266,7 @@ let moduleFieldOf = fun definition kind access importer functions fields -> (try
             tempMaybeHxExpr := __assign_338;
             __assign_338
           ));
-          ignore (let __array_receiver_339 = Obj.magic fields in let __array_arg_0_340 = Obj.magic (HxFieldDecl.create (name : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) true (!tempString : string) (Obj.magic (!tempMaybeHxExpr)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("" : string) ("" : string) ("" : string)) in HxArray.push __array_receiver_339 __array_arg_0_340);
+          ignore (let __array_receiver_339 = Obj.magic fields in let __array_arg_0_340 = Obj.magic (HxFieldDecl.create (name : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) true (!tempString : string) (Obj.magic (!tempMaybeHxExpr)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("" : string) ("" : string) ("" : string) true) in HxArray.push __array_receiver_339 __array_arg_0_340);
           Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
         )
       )
@@ -1292,7 +1292,7 @@ let moduleFieldOf = fun definition kind access importer functions fields -> (try
               tempMaybeHxExpr1 := __assign_349;
               __assign_349
             ));
-            ignore (let __array_receiver_350 = Obj.magic fields in let __array_arg_0_351 = Obj.magic (HxFieldDecl.create (name : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) true (!tempString1 : string) (Obj.magic (!tempMaybeHxExpr1)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) (get : string) (set : string) ("" : string)) in HxArray.push __array_receiver_350 __array_arg_0_351);
+            ignore (let __array_receiver_350 = Obj.magic fields in let __array_arg_0_351 = Obj.magic (HxFieldDecl.create (name : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) true (!tempString1 : string) (Obj.magic (!tempMaybeHxExpr1)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) (get : string) (set : string) ("" : string) true) in HxArray.push __array_receiver_350 __array_arg_0_351);
             Stdlib.raise (HxRuntime.Hx_return (Obj.repr false))
           )
         )
@@ -1375,7 +1375,7 @@ let memberOf = fun field owner importer functions fields isEnumAbstract seenMemb
                       tempMaybeHxExpr := __assign_395;
                       __assign_395
                     ));
-                    let __array_receiver_396 = Obj.magic fields in let __array_arg_0_397 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic enumVisibility) true (!tempString1 : string) (Obj.magic (!tempMaybeHxExpr)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("inline" : string) ("never" : string) ("" : string)) in HxArray.push __array_receiver_396 __array_arg_0_397
+                    let __array_receiver_396 = Obj.magic fields in let __array_arg_0_397 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic enumVisibility) true (!tempString1 : string) (Obj.magic (!tempMaybeHxExpr)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("inline" : string) ("never" : string) ("" : string) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_396 __array_arg_0_397
                   )
                 )
               )
@@ -1395,7 +1395,7 @@ let memberOf = fun field owner importer functions fields isEnumAbstract seenMemb
                   tempMaybeHxExpr1 := __assign_401;
                   __assign_401
                 ));
-                let __array_receiver_402 = Obj.magic fields in let __array_arg_0_403 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isStatic")) (!tempString2 : string) (Obj.magic (!tempMaybeHxExpr1)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("" : string) ("" : string) ("" : string)) in HxArray.push __array_receiver_402 __array_arg_0_403
+                let __array_receiver_402 = Obj.magic fields in let __array_arg_0_403 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isStatic")) (!tempString2 : string) (Obj.magic (!tempMaybeHxExpr1)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) ("" : string) ("" : string) ("" : string) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_402 __array_arg_0_403
               )
             )))
             | Haxe_macro_Expr.FFun _p0 -> ignore (let _g = _p0 in let fn = _g in let __array_receiver_404 = Obj.magic functions in let __array_arg_0_405 = Obj.magic (functionDeclOf (Obj.obj (HxAnon.get field "name") : string) (label : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isStatic")) false fn (Obj.magic metadata) (Obj.magic importer) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end")))) in HxArray.push __array_receiver_404 __array_arg_0_405)
@@ -1417,7 +1417,7 @@ let memberOf = fun field owner importer functions fields isEnumAbstract seenMemb
                     tempMaybeHxExpr2 := __assign_410;
                     __assign_410
                   ));
-                  let __array_receiver_411 = Obj.magic fields in let __array_arg_0_412 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isStatic")) (!tempString3 : string) (Obj.magic (!tempMaybeHxExpr2)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) (get : string) (set : string) ("" : string)) in HxArray.push __array_receiver_411 __array_arg_0_412
+                  let __array_receiver_411 = Obj.magic fields in let __array_arg_0_412 = Obj.magic (HxFieldDecl.create (Obj.obj (HxAnon.get field "name") : string) (Obj.magic (Obj.obj (HxEnum.unbox_or_obj "HxVisibility" (HxAnon.get parsedAccess "visibility")))) (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isStatic")) (!tempString3 : string) (Obj.magic (!tempMaybeHxExpr2)) (Obj.magic metadata) (Obj.magic (Obj.obj (HxAnon.get span "start"))) (Obj.magic (Obj.obj (HxAnon.get span "end"))) (Obj.repr (HxRuntime.unbox_bool_or_obj (HxAnon.get parsedAccess "isFinal"))) (get : string) (set : string) ("" : string) (Obj.magic (HxRuntime.hx_null))) in HxArray.push __array_receiver_411 __array_arg_0_412
                 )
               )
             ))

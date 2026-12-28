@@ -53,19 +53,19 @@ let prepare = fun self () -> ignore (ignore (try ignore ((
           __new_20
         ));
         let tempShortCircuit = ref (false : bool) in (
-          ignore (if (let __enum_eq_left_21 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_22 = TypedCaptureBinding.Declaration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_21) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_22)) && (Obj.magic fact : TypedCaptureBinding.t).isRepeated || (let __enum_eq_left_23 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_24 = TypedCaptureBinding.LoopIteration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_23) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_24)) || (let __enum_eq_left_25 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_26 = TypedCaptureBinding.PatternMatch in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_26)) then let key = (TyLocalBinding.getCanonicalIdentity (Obj.magic ((Obj.magic fact : TypedCaptureBinding.t).binding)) () : string) in let __assign_27 = HxMap.exists_string (Obj.magic captured) (key : string) in (
-            tempShortCircuit := __assign_27;
-            __assign_27
-          ) else let __assign_28 = false in (
-            tempShortCircuit := __assign_28;
-            __assign_28
+          ignore (if ((let __enum_eq_left_21 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_22 = TypedCaptureBinding.Declaration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_21) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_22)) || (let __enum_eq_left_23 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_24 = TypedCaptureBinding.CatchEntry in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_23) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_24))) && (Obj.magic fact : TypedCaptureBinding.t).isRepeated || (let __enum_eq_left_25 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_26 = TypedCaptureBinding.LoopIteration in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_25) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_26)) || (let __enum_eq_left_27 = (Obj.magic fact : TypedCaptureBinding.t).creation in let __enum_eq_right_28 = TypedCaptureBinding.PatternMatch in HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_left_27) == HxEnum.unbox_or_obj "TypedCaptureCreation" (Obj.repr __enum_eq_right_28)) then let key = (TyLocalBinding.getCanonicalIdentity (Obj.magic ((Obj.magic fact : TypedCaptureBinding.t).binding)) () : string) in let __assign_29 = HxMap.exists_string (Obj.magic captured) (key : string) in (
+            tempShortCircuit := __assign_29;
+            __assign_29
+          ) else let __assign_30 = false in (
+            tempShortCircuit := __assign_30;
+            __assign_30
           ));
           if !tempShortCircuit then ignore (let _this = Obj.magic ((Obj.magic self : t).names) in let key = (TypedBackendLocalCatalog.projectedName (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic ((Obj.magic fact : TypedCaptureBinding.t).binding)) : string) in HxMap.set_string (Obj.magic _this) (key : string) (Obj.magic (HxRuntime.box_bool true))) else ()
         )
       )) done);
-      let __place_receiver_29 = self in let __place_rhs_30 = true in (
-        (__place_receiver_29 : t).prepared <- __place_rhs_30;
-        __place_rhs_30
+      let __place_receiver_31 = self in let __place_rhs_32 = true in (
+        (__place_receiver_31 : t).prepared <- __place_rhs_32;
+        __place_rhs_32
       )
     )
   )
@@ -79,18 +79,18 @@ let isCaptured = fun self (name : string) -> (
 
 let captures = fun self (expression : HxExpr.hxexpr) -> (
   ignore (prepare (Obj.magic self) ());
-  let _g = Obj.magic (let __represented_array_32 = HxArray.create () in __represented_array_32) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCaptureFunction.getCaptures (Obj.magic (let __call_arg_0_36 = Obj.magic (let __typed_function_33 = (Obj.magic self : t).catalog in let __typed_argument_34 = () in (let __callable_raw_35 = Obj.repr __typed_function_33 in if Obj.is_block __callable_raw_35 && (Obj.tag __callable_raw_35 = Obj.closure_tag || Obj.tag __callable_raw_35 = Obj.infix_tag) then __typed_function_33 else invalid_arg "Cannot call null") __typed_argument_34) in let __call_arg_1_37 = Obj.magic expression in TypedBackendCaptureCatalog.require __call_arg_0_36 __call_arg_1_37)) ()) in (
-    ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_38 = _g2 in let __array_read_index_39 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_38) __array_read_index_39) in (
-      ignore (let __old_40 = !_g1 in let __new_41 = HxInt.add __old_40 1 in (
-        ignore (_g1 := __new_41);
-        __new_41
+  let _g = Obj.magic (let __represented_array_34 = HxArray.create () in __represented_array_34) in let _g1 = ref 0 in let _g2 = Obj.magic (TypedCaptureFunction.getCaptures (Obj.magic (let __call_arg_0_38 = Obj.magic (let __typed_function_35 = (Obj.magic self : t).catalog in let __typed_argument_36 = () in (let __callable_raw_37 = Obj.repr __typed_function_35 in if Obj.is_block __callable_raw_37 && (Obj.tag __callable_raw_37 = Obj.closure_tag || Obj.tag __callable_raw_37 = Obj.infix_tag) then __typed_function_35 else invalid_arg "Cannot call null") __typed_argument_36) in let __call_arg_1_39 = Obj.magic expression in TypedBackendCaptureCatalog.require __call_arg_0_38 __call_arg_1_39)) ()) in (
+    ignore (while !_g1 < HxArray.length _g2 do ignore (let binding = Obj.magic (let __array_read_receiver_40 = _g2 in let __array_read_index_41 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_40) __array_read_index_41) in (
+      ignore (let __old_42 = !_g1 in let __new_43 = HxInt.add __old_42 1 in (
+        ignore (_g1 := __new_43);
+        __new_43
       ));
       let name = (TypedBackendLocalCatalog.projectedName (Obj.magic ((Obj.magic self : t).locals)) (Obj.magic binding) : string) in let tempBool = ref (false : bool) in let _this = Obj.magic ((Obj.magic self : t).names) in (
-        ignore (let __assign_42 = HxMap.exists_string (Obj.magic _this) (name : string) in (
-          tempBool := __assign_42;
-          __assign_42
+        ignore (let __assign_44 = HxMap.exists_string (Obj.magic _this) (name : string) in (
+          tempBool := __assign_44;
+          __assign_44
         ));
-        if !tempBool then ignore (let __array_receiver_43 = Obj.magic _g in let __array_arg_0_44 = (name : string) in HxArray.push __array_receiver_43 __array_arg_0_44) else ()
+        if !tempBool then ignore (let __array_receiver_45 = Obj.magic _g in let __array_arg_0_46 = (name : string) in HxArray.push __array_receiver_45 __array_arg_0_46) else ()
       )
     )) done);
     _g

@@ -48,19 +48,36 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel" } : t)
 
-let planRevision = fun binding -> let value = (HxArray.join (let __array_receiver_1 = Obj.magic (let __represented_array_2 = HxArray.create () in let __represented_array_element_0_3 = "ocaml-runtime-use-plan-v1" in (
-  ignore (HxArray.push __represented_array_2 __represented_array_element_0_3);
-  let __represented_array_element_1_4 = Obj.obj (HxAnon.get binding "functionId") in (
-    ignore (HxArray.push __represented_array_2 __represented_array_element_1_4);
-    let __represented_array_element_2_5 = Obj.obj (HxAnon.get binding "programRevision") in (
-      ignore (HxArray.push __represented_array_2 __represented_array_element_2_5);
-      let __represented_array_element_3_6 = Obj.obj (HxAnon.get binding "bodyRevision") in (
-        ignore (HxArray.push __represented_array_2 __represented_array_element_3_6);
-        let __represented_array_element_4_7 = Obj.obj (HxAnon.get binding "pipelineRevision") in (
-          ignore (HxArray.push __represented_array_2 __represented_array_element_4_7);
-          __represented_array_2
+let methodDispatchUseRevision = fun binding useId signatureKey -> let value = (HxArray.join (let __represented_array_1 = HxArray.create () in let __represented_array_element_0_2 = Obj.obj (HxAnon.get binding "programRevision") in (
+  ignore (HxArray.push __represented_array_1 __represented_array_element_0_2);
+  let __represented_array_element_1_3 = Obj.obj (HxAnon.get binding "bodyRevision") in (
+    ignore (HxArray.push __represented_array_1 __represented_array_element_1_3);
+    let __represented_array_element_2_4 = Obj.obj (HxAnon.get binding "pipelineRevision") in (
+      ignore (HxArray.push __represented_array_1 __represented_array_element_2_4);
+      let __represented_array_element_3_5 = useId in (
+        ignore (HxArray.push __represented_array_1 __represented_array_element_3_5);
+        let __represented_array_element_4_6 = signatureKey in (
+          ignore (HxArray.push __represented_array_1 __represented_array_element_4_6);
+          __represented_array_1
         )
       )
     )
   )
-)) in let __array_arg_0_8 = fun value -> let __string_part_10 = string_of_int (let __string_receiver_9 = value in HxString.length __string_receiver_9) in let __string_part_11 = ":" in let __string_part_12 = HxString.toStdString value in (__string_part_10 ^ __string_part_11) ^ __string_part_12 in HxArray.map __array_receiver_1 __array_arg_0_8) "|" (HxString.toStdString) : string) in let tempRight = let __call_arg_0_13 = value in Haxe_crypto_Sha256.encode __call_arg_0_13 in "sha256:" ^ HxString.toStdString tempRight
+)) "|" (HxString.toStdString) : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_7 = value in HxBytes.ofString __bytes_producer_arg_0_7 ()) in let tempRight = (let __bytes_receiver_8 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_8 () : string) in "sha256:" ^ HxString.toStdString tempRight
+
+let planRevision = fun binding -> let value = (HxArray.join (let __array_receiver_9 = Obj.magic (let __represented_array_10 = HxArray.create () in let __represented_array_element_0_11 = "ocaml-runtime-use-plan-v1" in (
+  ignore (HxArray.push __represented_array_10 __represented_array_element_0_11);
+  let __represented_array_element_1_12 = Obj.obj (HxAnon.get binding "functionId") in (
+    ignore (HxArray.push __represented_array_10 __represented_array_element_1_12);
+    let __represented_array_element_2_13 = Obj.obj (HxAnon.get binding "programRevision") in (
+      ignore (HxArray.push __represented_array_10 __represented_array_element_2_13);
+      let __represented_array_element_3_14 = Obj.obj (HxAnon.get binding "bodyRevision") in (
+        ignore (HxArray.push __represented_array_10 __represented_array_element_3_14);
+        let __represented_array_element_4_15 = Obj.obj (HxAnon.get binding "pipelineRevision") in (
+          ignore (HxArray.push __represented_array_10 __represented_array_element_4_15);
+          __represented_array_10
+        )
+      )
+    )
+  )
+)) in let __array_arg_0_16 = Reflaxe_ocaml_util_OcamlSha256.frame in HxArray.map __array_receiver_9 __array_arg_0_16) "|" (HxString.toStdString) : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_17 = value in HxBytes.ofString __bytes_producer_arg_0_17 ()) in let tempRight = (let __bytes_receiver_18 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_18 () : string) in "sha256:" ^ HxString.toStdString tempRight

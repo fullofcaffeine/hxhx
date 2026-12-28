@@ -13,6 +13,17 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.util.OcamlSha256" } : t)
 
-let encode = fun value -> let __call_arg_0_1 = value in Haxe_crypto_Sha256.encode __call_arg_0_1
+let encode = fun value -> let value2 = Obj.magic (let __bytes_producer_arg_0_1 = value in HxBytes.ofString __bytes_producer_arg_0_1 ()) in let tempResult = (let __bytes_receiver_2 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_2 () : string) in tempResult
 
-let bytes = fun value -> let __bytes_receiver_2 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_2 ()
+let frame = fun (value : string) -> (let data = Obj.magic (let __bytes_producer_arg_0_3 = value in HxBytes.ofString __bytes_producer_arg_0_3 ()) in let length = ref 0 in let _g = ref 0 in let _g1 = let __bytes_receiver_4 = data in HxBytes.length __bytes_receiver_4 in (
+  ignore (while !_g < _g1 do ignore (let index = let __old_5 = !_g in let __new_6 = HxInt.add __old_5 1 in (
+    ignore (_g := __new_6);
+    __old_5
+  ) in if HxInt.logand (let __bytes_access_receiver_7 = data in let __bytes_access_arg_0_8 = index in HxBytes.get __bytes_access_receiver_7 __bytes_access_arg_0_8) 192 <> 128 then ignore (let __old_9 = !length in let __new_10 = HxInt.add __old_9 1 in (
+    ignore (length := __new_10);
+    __old_9
+  )) else ()) done);
+  (string_of_int (!length) ^ ":") ^ HxString.toStdString value
+) : string)
+
+let bytes = fun value -> let __bytes_receiver_11 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_11 ()

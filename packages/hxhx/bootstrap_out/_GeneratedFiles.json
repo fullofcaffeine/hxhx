@@ -922,6 +922,7 @@
 		"hxhx_macro_MacroBuildFieldsExport.ml",
 		"hxhx_macro_MacroContextHostServices.ml",
 		"hxhx_macro_MacroDefinitionImport.ml",
+		"hxhx_macro_MacroEnumSwitch.ml",
 		"hxhx_macro_MacroHostClient.ml",
 		"hxhx_macro_MacroLocalImports.ml",
 		"hxhx_macro_MacroMethodExpression.ml",
