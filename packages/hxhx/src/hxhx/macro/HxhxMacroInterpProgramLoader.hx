@@ -185,6 +185,7 @@ class HxhxMacroInterpProgramLoader {
 				final cls = ref.get();
 				reserve(cls);
 				resolveAncestors(cls);
+				TyperStage.prepareMacroFieldInference(context, loader);
 				prepareFields(services.types, info, cls, module, wire);
 				final classRef:Ref<ClassType> = {get: () -> cls, toString: ref.toString};
 				classes.set(typeName(cls), classRef);
@@ -420,6 +421,12 @@ class HxhxMacroInterpProgramLoader {
 
 	function resolve(e:TypedExpr):Void {
 		switch e.expr {
+			// Only a nonempty language call has a synthetic callee. Its
+			// operands must still resolve before the program can be installed.
+			case TCall({expr: TIdent("trace")}, args) if (args.length > 0):
+				for (arg in args)
+					resolve(arg);
+				return;
 			case TArrayDecl(items) if (hxhxmacrointerp.MacroInterpKeyMap.literalStorage(e.t) != null):
 				resolveEntries(items);
 				return;

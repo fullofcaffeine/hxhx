@@ -1104,10 +1104,76 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("Publish.run()", ["macro_run[0]=[2,5]/ai2i5h/[2, 5]/[2, 5]"]);
 	}
 
+	/** A language trace has no callable binding. Its arguments still need
+		ordinary validation, even in methods that never run. */
+	static function languageTrace():Void {
+		File.saveContent(root + "/Chime.hx", 'import haxe.macro.Context;
+			class Chime {
+				public static function ring():String {
+					var count = 4;
+					trace("bronze", count++, count++);
+					if (Context.getMessages().length != 0) throw "trace became a diagnostic";
+					return Std.string(count);
+				}
+			}');
+		success("Chime.ring()", ["Chime.hx:5: bronze,4,5", "macro_run[0]=6"]);
+		for (statement in ["trace(missingTone)", "missingTone(1)", "trace()", "var captured = trace"]) {
+			File.saveContent(root + "/Silent.hx", 'class Silent {
+				static function unused():Void { $statement; }
+				public static function ring():String return "entered";
+			}');
+			final invalid = compile("Silent.ring()");
+			final name = statement.contains("missingTone") ? "missingTone" : "trace";
+			if (invalid.code != 2 || !invalid.log.contains("Silent.unused") || !invalid.log.contains("unresolved identifier " + name))
+				throw 'Expected unresolved $statement in a sibling method\n${invalid.log}';
+		}
+	}
+
+	/** The builder's static storage starts with two open type arguments.
+		The first lookup supplies the key and the write supplies the value. */
+	static function genericStorage():Void {
+		File.saveContent(root + "/Weave.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			class Weave {
+				static final lengths = new Map();
+				public static macro function shape():ComplexType {
+					final width = switch Context.getLocalType() {
+						case TInst(_, args): args.length;
+						default: -1;
+					}
+					if (!lengths.exists(width)) lengths[width] = fresh();
+					final bin = lengths[width];
+					bin.colors = ["indigo"];
+					if (width != 2 || bin.colors[0] != "indigo") throw "missing";
+					Context.onGenerate(function(_) {
+						if (!lengths.exists(2)) throw "lost storage";
+					});
+					return macro : String;
+				}
+				static function fresh() return {colors: [], depth: 0};
+			}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+				static function main() { var sample:Ribbon<Int, String>; }
+			}
+			@:genericBuild(Weave.shape()) class Ribbon<Rest> {}');
+		success(null, ["macro_interp_build=loaded", "hook_onGenerate[0]=ok"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+		File.saveContent(root + "/Loose.hx", 'class Loose {
+			static function send(label:String):String return label;
+			static function unused():String return send(unresolvedLabel);
+			public static function run():String return "entered";
+		}');
+		final rejected = compile("Loose.run()");
+		if (rejected.code != 2 || !rejected.log.contains("retained parameter: unknown -> primitive:String"))
+			throw 'Expected an unproved argument to be rejected\n${rejected.log}';
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		languageTrace();
+		genericStorage();
 		formatLiterals();
 		restCalls();
 		restValues();

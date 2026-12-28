@@ -88,6 +88,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 	var invocations = 0;
 
 	public final diagnostics:Array<{kind:MacroInterpDiagnosticKind, message:String, pos:MacroInterpPosInfos}> = [];
+	public final traces:Array<{message:String, pos:MacroInterpPosInfos}> = [];
 	public final metadata:Array<{
 		pathFilter:String,
 		meta:String,
@@ -185,6 +186,9 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function currentPos():MacroInterpPosInfos
 		return context.pos == null ? {file: "", min: 0, max: 0} : {file: context.pos.file, min: context.pos.min, max: context.pos.max};
+
+	public function emitTrace(msg:String, pos:MacroInterpPosInfos):Void
+		traces.push({message: msg, pos: pos});
 
 	public function warning(msg:String, pos:MacroInterpPosInfos):Void
 		diagnostics.push({kind: Warning, message: msg, pos: pos});

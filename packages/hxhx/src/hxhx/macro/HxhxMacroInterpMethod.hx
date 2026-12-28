@@ -31,12 +31,10 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	// The wrapper owns the value arguments and defaults only. The method
 	// environment supplies its original type parameter identities and the
 	// implicit receiver. Nested functions still go through normal validation.
-	final scope = @:privateAccess TyperStage.setupFunctionEnv(source, context, declaration.getIdentity().getCanonicalKey(), declaration,
-		HxFunctionDecl.getBody(source), false, true);
 	fn.params = [];
 	final syntax = new QuotationImport(positions, exporter.quotes).result({expr: EFunction(FAnonymous, fn), pos: field.pos});
 	final loader = @:privateAccess types.loader;
-	final built = TyperStage.typeAndBuildStandaloneExpression(syntax, context, loader, declaration.getPosition(), scope);
+	final built = TyperStage.typeAndBuildMacroMethod(syntax, context, loader, declaration);
 	final writer = MacroContextWire.response();
 	writer.string("method");
 	final host = @:privateAccess types.typedExprExportHost();

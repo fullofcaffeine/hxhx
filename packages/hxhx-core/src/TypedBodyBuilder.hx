@@ -1188,7 +1188,7 @@ class TypedBodyBuilder {
 			case ENullSafeField(object, field):
 				TypedExpr.nullSafeFieldRead(buildExpr(object, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver), field,
 					nodeType, position);
-			case ECall(callee, arguments):
+			case ECall(callee, arguments, callRange):
 				final matchSwitch = typeResolver == null
 					|| environment == null ? null : typeResolver.enumMatch(expression, diagnosticPosition, environment);
 				if (matchSwitch != null)
@@ -1197,9 +1197,15 @@ class TypedBodyBuilder {
 					|| environment == null ? null : typeResolver.functionBind(expression, diagnosticPosition, environment);
 				if (bound != null)
 					return buildExpr(bound, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
-				if (typeResolver != null && TyTraceCall.isLanguageCall(expression))
+				if (typeResolver != null && TyTraceCall.isLanguageCall(expression)) {
+					// Nested calls in an imported function may have only the
+					// enclosing block's position. Keep the call's own offset.
+					final tracePosition = callRange != null
+						&& !callRange.isUnknown()
+						&& (position == null || position.getSourceRange() != null) ? HxPos.fromSourceRange(callRange) : position;
 					return TypedExpr.traceCall(buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
-						position);
+						tracePosition);
+				}
 				switch (callee) {
 					case ESuper:
 						final receiver = buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);

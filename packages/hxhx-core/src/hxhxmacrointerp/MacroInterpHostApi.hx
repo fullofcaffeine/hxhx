@@ -46,6 +46,9 @@ abstract class MacroInterpHostApi {
 
 	abstract public function currentPos():MacroInterpPosInfos;
 
+	/** Request output is independent of filterable compiler messages. */
+	abstract public function emitTrace(msg:String, pos:MacroInterpPosInfos):Void;
+
 	abstract public function warning(msg:String, pos:MacroInterpPosInfos):Void;
 
 	abstract public function info(msg:String, pos:MacroInterpPosInfos):Void;

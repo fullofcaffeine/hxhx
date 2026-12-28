@@ -1376,12 +1376,47 @@ class TyperStage {
 		typed:TypedExpr,
 		type:TyType
 	} {
-		final index = context.getIndex();
-		index.getMethodBodyResults().configure(declaration -> inferDeclaredMethodResult(declaration, index, loader));
-		index.getFieldInitializerTypes().configure((field, source) -> inferDeclaredFieldType(field, source, index, loader));
+		configureLazyInference(context, loader);
 		final key = "<macro-typeExpr>";
 		final scope = baseScope != null ? baseScope.copyForStandaloneReplay(expression) : new TyFunctionEnv(key, [], [], TyType.unknown(), TyType.unknown(),
 			key, null, false, 0, true, new TyControlScope(key, TypedBodyFingerprint.forExpression(expression), Initializer), null, []);
+		return buildScopedExpression(expression, context, position, scope);
+	}
+
+	/** Delayed macro bodies are built one at a time. As in class typing,
+		collect sibling result shapes before an open container's first write.
+		Keep incomplete shapes local to the declaring context. They can inform
+		inference without publishing a checked method result in the index. */
+	public static function prepareMacroFieldInference(context:TyperContext, loader:Null<ModuleLoader>):Void {
+		final owner = context.currentClass();
+		if (owner == null)
+			return;
+		configureLazyInference(context, loader);
+		final fields = context.getIndex().getFieldInitializerTypes();
+		if (!Lambda.exists(owner.getFieldInfos(), fields.isOpenNominal))
+			return;
+		for (declaration in owner.getDeclarations()) {
+			if (!declaration.getHasBody() || !declaration.getSignature().getReturnType().isUnknown())
+				continue;
+			final result = inferDeclaredMethodResult(declaration, context.getIndex(), loader);
+			if (!result.complete && result.type.isAnonymous())
+				context.recordInferredReturnType(declaration, result.type);
+		}
+	}
+
+	/** An executable wrapper owns its declaration's inference in the macro index.
+		Unlike a speculative Context query, its member calls can constrain open
+		field types before the selected argument slots are replayed. The wrapper
+		itself declares the value parameters and their defaults. */
+	public static function typeAndBuildMacroMethod(expression:HxExpr, context:TyperContext, loader:Null<ModuleLoader>, declaration:TyDeclarationInfo) {
+		configureLazyInference(context, loader);
+		final source = declaration.getSourceDeclaration();
+		final scope = setupFunctionEnv(source, context, declaration.getIdentity()
+			.getCanonicalKey(), declaration, HxFunctionDecl.getBody(source), false, false);
+		return buildScopedExpression(expression, context, declaration.getPosition(), scope);
+	}
+
+	static function buildScopedExpression(expression:HxExpr, context:TyperContext, position:HxPos, scope:TyFunctionEnv):{typed:TypedExpr, type:TyType} {
 		final result = inferExprType(expression, scope, context, position);
 		scope.sealInference();
 		final replay = scope.createBodyReplay(true);

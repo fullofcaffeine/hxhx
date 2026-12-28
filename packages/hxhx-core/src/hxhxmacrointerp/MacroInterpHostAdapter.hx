@@ -182,6 +182,9 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 	public function currentPos():MacroInterpPosInfos
 		return offsets(need(api.currentPos, "currentPos")());
 
+	public function emitTrace(msg:String, pos:MacroInterpPosInfos):Void
+		need(api.emitTrace, "emitTrace")(msg, position(pos));
+
 	public function warning(msg:String, pos:MacroInterpPosInfos):Void
 		need(api.warning, "warning")(msg, position(pos));
 

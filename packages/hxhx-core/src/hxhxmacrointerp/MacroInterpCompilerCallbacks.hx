@@ -35,6 +35,7 @@ typedef MacroInterpCompilerCallbacks = {
 	final ?getDefines:() -> Map<String, String>;
 	final ?define:(String, Null<String>) -> Void;
 	final ?currentPos:() -> Position;
+	final ?emitTrace:(String, Position) -> Void;
 	final ?warning:(String, Position) -> Void;
 	final ?info:(String, Position) -> Void;
 	final ?error:(String, Position) -> Void;
