@@ -2,9 +2,6 @@ import haxe.io.Path;
 import haxe.macro.Context;
 import haxe.macro.ContextHost;
 import haxe.macro.Type;
-import reflaxe.ReflectCompiler;
-import reflaxe.lifecycle.CompleteProgramTypeCapture;
-import reflaxe.ocaml.OcamlTargetDefinition;
 import sys.FileSystem;
 
 /** Drive Reflaxe's complete lifecycle on the same typed input in two fresh host processes. */
@@ -55,20 +52,7 @@ class HostEmit {
 					throw 'Unknown fixture module $name';
 				return modules.get(name).copy();
 			}
-		}, () -> emit(output, [for (name in modules.keys()) Context.getModule(name)[0]]));
-	}
-
-	static function emit(output:String, program:Array<Type>):Void {
-		OcamlTargetDefinition.prepareHost();
-		final target = OcamlTargetDefinition.create();
-		target.compiler.setOptions(target.options);
-		target.compiler.setOutputDir(output);
-		final capture = new CompleteProgramTypeCapture();
-		capture.replace(program);
-		// The pinned framework's public registration only dispatches under the macro VM.
-		// Enter the same driver after selection, retaining all preparation and output hooks.
-		@:privateAccess ReflectCompiler.useCompiler(target.compiler, capture.take());
-		if (target.compiler.targetReuseProbe.eligible || target.compiler.targetReuseProbe.requestRevision != null)
-			throw "Standalone compilation unexpectedly enabled exact replay";
+		},
+			() -> HostLower.emit(output, [for (name in modules.keys()) Context.getModule(name)[0]]));
 	}
 }

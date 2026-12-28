@@ -372,8 +372,20 @@ class MacroTypeWire {
 	function fieldsRef(reader:MacroSyntaxWireReader):Ref<Array<ClassField>> {
 		final handle = reader.int();
 		final label = reader.string();
+		#if reflaxe_wire_host
+		var loaded:Null<Array<ClassField>> = null;
+		return {
+			get: () -> {
+				if (loaded == null)
+					loaded = fieldList(handle);
+				return loaded;
+			},
+			toString: () -> label
+		};
+		#else
 		final ref:Ref<Array<ClassField>> = {get: () -> fieldList(handle), toString: () -> label};
 		return ref;
+		#end
 	}
 
 	function monoBinding(handle:Int):Null<Type> {
@@ -436,8 +448,16 @@ class MacroTypeWire {
 			interfaces.push(classApplication(reader));
 		final fields = fieldsRef(reader);
 		final statics = fieldsRef(reader);
+		#if reflaxe_wire_host
+		// The stock peer sends the additional declaration facts after the common prefix.
+		final constructor = reader.absent() ? null : localClassField(classField(reader));
+		final init = reader.absent() ? null : methodBody(reader.int());
+		final overrides = [for (field in classFields(reader)) localClassField(field)];
+		#else
 		final constructor:Null<Ref<ClassField>> = null;
+		final init:Null<TypedExpr> = null;
 		final overrides:Array<Ref<ClassField>> = [];
+		#end
 		reader.finish();
 		final value:ClassType = {
 			pack: base.pack,
@@ -459,7 +479,7 @@ class MacroTypeWire {
 			fields: fields,
 			statics: statics,
 			constructor: constructor,
-			init: null,
+			init: init,
 			overrides: overrides
 		};
 		return value;
@@ -483,6 +503,11 @@ class MacroTypeWire {
 				final module = reader.string();
 				KModuleFields(module);
 			case "KGeneric": KGeneric;
+			#if reflaxe_wire_host
+			case "KGenericInstance":
+				final application = classApplication(reader);
+				KGenericInstance(application.t, application.params);
+			#end
 			case "KMacroType": KMacroType;
 			case "KGenericBuild": KGenericBuild;
 			case "KAbstractImpl": KAbstractImpl(abstractRef(reader));
@@ -568,10 +593,27 @@ class MacroTypeWire {
 		final impl:Null<Ref<ClassType>> = reader.absent() ? null : classRef(reader);
 		final from = casts(reader);
 		final to = casts(reader);
-		reader.finish();
 		final binops:Array<{op:Binop, field:ClassField}> = [];
 		final unops:Array<{op:Unop, postFix:Bool, field:ClassField}> = [];
+		#if reflaxe_wire_host
+		for (_ in 0...reader.count()) {
+			final op = reader.binop();
+			binops.push({op: op, field: classField(reader)});
+		}
+		for (_ in 0...reader.count()) {
+			final op = reader.unop();
+			final postFix = reader.bool();
+			unops.push({op: op, postFix: postFix, field: classField(reader)});
+		}
+		final array = classFields(reader);
+		final resolve = reader.absent() ? null : classField(reader);
+		final resolveWrite = reader.absent() ? null : classField(reader);
+		#else
 		final array:Array<ClassField> = [];
+		final resolve:Null<ClassField> = null;
+		final resolveWrite:Null<ClassField> = null;
+		#end
+		reader.finish();
 		final value:AbstractType = {
 			pack: base.pack,
 			name: base.name,
@@ -590,8 +632,8 @@ class MacroTypeWire {
 			from: from,
 			to: to,
 			array: array,
-			resolve: null,
-			resolveWrite: null
+			resolve: resolve,
+			resolveWrite: resolveWrite
 		};
 		return value;
 	}
@@ -602,7 +644,12 @@ class MacroTypeWire {
 		final out:Array<{t:Type, field:Null<ClassField>}> = [];
 		for (_ in 0...total) {
 			final castType = readType(reader);
-			final entry:{t:Type, field:Null<ClassField>} = {t: castType, field: null};
+			#if reflaxe_wire_host
+			final field = reader.absent() ? null : classField(reader);
+			#else
+			final field:Null<ClassField> = null;
+			#end
+			final entry:{t:Type, field:Null<ClassField>} = {t: castType, field: field};
 			out.push(entry);
 		}
 		return out;
@@ -615,6 +662,11 @@ class MacroTypeWire {
 			case "AClosed": AClosed;
 			case "AOpened": AOpened;
 			case "AConst": AConst;
+			#if reflaxe_wire_host
+			case "AClassStatics": AClassStatics(classRef(reader));
+			case "AEnumStatics": AEnumStatics(enumRef(reader));
+			case "AAbstractStatics": AAbstractStatics(abstractRef(reader));
+			#end
 			case "AExtend":
 				final bases = readTypes(reader);
 				AExtend(localTypes(bases, "extends(" + bases.length + ")"));
@@ -701,6 +753,9 @@ class MacroTypeWire {
 			case "AccCall": AccCall;
 			case "AccInline": AccInline;
 			case "AccCtor": AccCtor;
+			#if reflaxe_wire_host
+			case "AccResolve": AccResolve;
+			#end
 			case "AccRequire":
 				final required = reader.string();
 				final message = reader.optionalString();

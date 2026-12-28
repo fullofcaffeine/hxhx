@@ -16,8 +16,22 @@ class MacroFieldExpression {
 		this.handle = handle;
 	}
 
-	public function get():Null<TypedExpr>
+	#if reflaxe_wire_host
+	var loaded:Bool = false;
+	var body:Null<TypedExpr>;
+	#end
+
+	public function get():Null<TypedExpr> {
+		#if reflaxe_wire_host
+		if (!loaded) {
+			body = read(handle);
+			loaded = true;
+		}
+		return body;
+		#else
 		return read(handle);
+		#end
+	}
 
 	public static function absent():Null<TypedExpr>
 		return null;

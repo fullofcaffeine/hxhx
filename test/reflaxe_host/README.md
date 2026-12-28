@@ -1,0 +1,65 @@
+# Standalone OCaml host probes
+
+Run from the repository root with the scoped Haxe 4.3.7 shim and the pinned
+Reflaxe sources installed. The small `node test/reflaxe_host/run-probe.js`
+test also runs on Node. Add `--native` to exercise its original baked sample.
+
+## Lower a typed program over stdio
+
+The WireHost probe separates the stock frontend from the native OCaml target.
+It builds the target once, with no application source or captured fixture on
+its classpath. Use a fresh directory named `compiler` because Dune derives
+the executable name from the output directory.
+
+```sh
+node test/reflaxe_host/wire-matrix.js --build .tmp/compiler
+exe=.tmp/compiler/_build/default/compiler.exe
+REFLAXE_WIRE_COMPILER="$exe" node test/reflaxe_host/run-probe.js --native
+node test/reflaxe_host/wire-matrix.js --native-compiler "$exe" --smoke
+node test/reflaxe_host/wire-matrix.js --native-compiler "$exe"
+```
+
+Use the workspace heavy-job scheduler for these commands on shared machines.
+Append a value ID such as `enum_args` to the last command for a single row.
+The smoke test sends an unknown type and checks a separate program with
+inheritance, a typedef, a binary resource and escaped text.
+
+To lower another program, supply the destination and ordinary Haxe inputs.
+The runner supplies the target paths and emit-only flags.
+
+```sh
+node test/reflaxe_host/wire-matrix.js --native-compiler "$exe" --emit .tmp/app -cp test/reflaxe_host/fixture -main sample.Main
+```
+
+For each row the runner starts two independent stock Haxe compilations.
+The first uses the packaged macro target. In the second, `wire.Capture`
+retains Haxe's generation view and answers the standalone executable's
+queries. It never installs the OCaml target in the macro VM. Only the
+executable has an empty PATH. The runner compares the sets and bytes of all
+ML and Dune files, then builds the native output and checks its full stdout
+against a separate interpreter run. Each row is removed even on failure.
+
+One process pair owns one trusted local request. The versioned handshake
+precedes a frame of class paths, defines, resources, declaration types and
+the optional main expression handle. The peer serves typed queries until
+the completion frame. Handles expire with the process. The
+`reflaxe_wire_host` build selects additional declaration and variable fields
+in the existing decoders. Ordinary macro plugins keep their original format.
+Unsupported operations or shapes fail the request. This is an internal
+diagnostic tool and assumes trusted inputs and output paths.
+
+## Read the timings
+
+All measurements are wall-clock milliseconds summed over sequential rows.
+The stock framework prints `evalMs` around its target driver. `nativeMs`
+starts after the initial program frame and includes preparation, capture
+ordering, lowering, all subsequent compiler queries and publication.
+`ipcMs` is the portion spent in synchronous sends and receives, including
+the stock peer's work. It is already included in `nativeMs`. Subtracting it
+still leaves the cost of encoding queries and decoding replies.
+
+`evalPipelineMs` and `nativePipelineMs` cover the corresponding whole
+invocations, including process startup and stock frontend work.
+`buildMs` measures Dune building the emitted applications. The one-time
+compiler build, interpreter, byte comparisons and application runs are
+outside both lowering measurements.

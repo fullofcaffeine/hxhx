@@ -32,9 +32,24 @@ class MacroTypeRefHandles<T> {
 
 	/** Register a freshly decoded ref on a cache miss. */
 	public function remember(entryRef:Ref<T>, handle:Int):Ref<T> {
-		byHandle.set(handle, entryRef);
-		byRef.set(entryRef, handle);
-		return entryRef;
+		#if reflaxe_wire_host
+		// A standalone generation sees one frozen declaration graph. In particular
+		// later passes must observe the same fields and preprocessed bodies.
+		var loaded:Null<T> = null;
+		final canonical:Ref<T> = {
+			get: () -> {
+				if (loaded == null)
+					loaded = entryRef.get();
+				return loaded;
+			},
+			toString: entryRef.toString
+		};
+		#else
+		final canonical = entryRef;
+		#end
+		byHandle.set(handle, canonical);
+		byRef.set(canonical, handle);
+		return canonical;
 	}
 
 	/** A copied object can carry the same map key on JS. Only the original ref may use the handle. */

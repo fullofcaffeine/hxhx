@@ -5,23 +5,7 @@ const path = require('node:path')
 const {spawnSync} = require('node:child_process')
 const assert = require('node:assert/strict')
 
-const {loadCommittedReflaxeIdentity, validateReflaxeFramework} = require('../../scripts/ci/run-reflaxe-ocaml-package-install')
-
-// The stock macro test uses -lib reflaxe. A standalone compiler needs the same
-// pinned sources without the stock macro registration and recursive package hooks.
-const identity = loadCommittedReflaxeIdentity()
-const os = require('node:os')
-const cache = process.env.HAXESHIM_LIBCACHE
-	|| process.env.HAXE_LIBCACHE
-	|| (process.env.HAXE_ROOT ? path.join(process.env.HAXE_ROOT, 'haxe_libraries') : path.join(os.homedir(), 'haxe', 'haxe_libraries'))
-const source = path.resolve(identity.classpathTemplate.replaceAll('${HAXE_LIBCACHE}', cache))
-const root = path.dirname(source)
-if (!fs.existsSync(path.join(root, 'Run.hx'))) {
-	throw new Error(`pinned Reflaxe framework is not downloaded at ${root}; run npx lix download`)
-}
-validateReflaxeFramework(root, identity)
-const {version} = JSON.parse(fs.readFileSync(path.join(root, 'haxelib.json'), 'utf8'))
-console.log('HOST_REFLAXE_PIN_OK ' + identity.commit)
+const {source, version} = require('./framework')
 
 fs.mkdirSync('.tmp', {recursive: true})
 const directory = fs.mkdtempSync(path.resolve('.tmp/reflaxe-host-'))
@@ -82,9 +66,16 @@ try {
 	run(process.execPath, [file], output('node'))
 	console.log('HOST_REQUEST_OK -js')
 	compare('node', '-js')
-	// Opt in to the full compiler build with node test/reflaxe_host/run-probe.js --native.
-	// Use the same capture, then run the executable without any tools on PATH.
-	if (process.argv.includes('--native')) {
+	// Exercise the same sample over IPC when given the matrix executable.
+	// Keep the original self-contained HostRequest probe available independently.
+	if (process.argv.includes('--native') && process.env.REFLAXE_WIRE_COMPILER) {
+		run(process.execPath, [
+			'test/reflaxe_host/wire-matrix.js', '--native-compiler', process.env.REFLAXE_WIRE_COMPILER,
+			'--emit', output('native'), '-cp', 'test/reflaxe_host/fixture', '-main', 'sample.Main',
+			'-D', 'reflaxe.only_generate=["sample"]'
+		], output('native'))
+		compare('native', 'compiler.exe')
+	} else if (process.argv.includes('--native')) {
 		const compiler = path.join(directory, 'compiler')
 		const target = require('../../packages/reflaxe.ocaml/haxelib.json')
 		run('haxe', [
