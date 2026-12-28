@@ -125,10 +125,18 @@ class HxhxMacroInterpHost {
 			filterMessages: filterMessages,
 			getLocalImports: () -> frame.services.getLocalImports(),
 			getLocalModule: () -> frame.site.typer?.context.getModulePath() ?? MacroState.getLocalModule(),
-			getLocalMethod: () -> switch frame.site.typer?.callSite?.getOwner() {
-				case Method(d, _, _): HxFunctionDecl.getName(d);
-				case FieldInitializer(f, _): f.name;
-				case null: MacroState.getLocalMethod();
+			getLocalMethod: () -> {
+				final owner = frame.site.typer?.callSite?.getOwner();
+				if (owner == null)
+					return MacroState.getLocalMethod();
+				var methodName:Null<String> = null;
+				switch (owner) {
+					case Method(d, _, _):
+						methodName = HxFunctionDecl.getName(d);
+					case FieldInitializer(f, _):
+						methodName = f.name;
+				}
+				return methodName;
 			},
 			getCallArguments: () -> Wire.readOptionalExprs(call(Wire.requestGetCallArguments())),
 			getBuildFields: () -> Wire.readOptionalFields(call(Wire.requestGetBuildFields())),

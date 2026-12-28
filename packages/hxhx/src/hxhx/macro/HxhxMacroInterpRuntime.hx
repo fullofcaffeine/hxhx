@@ -36,10 +36,19 @@ class HxhxMacroInterpRuntime {
 				runtime.builtins.bindHookProgram(modules, index, loader);
 				runtime.bindProject(index, loader, modules);
 			},
-			run: expr -> runtime != null ? runtime.run(expr) : switch InitMacroCallParser.parse(expr) {
-				case ProjectCall(key, args): runner.runInitDeclaration(key, args);
-				case Unsupported(reason): throw reason;
-				case Builtin(_): throw "Expected a project init macro";
+			run: expr -> {
+				if (runtime != null)
+					return runtime.run(expr);
+				var out = "";
+				switch (InitMacroCallParser.parse(expr)) {
+					case ProjectCall(key, args):
+						out = runner.runInitDeclaration(key, args);
+					case Unsupported(reason):
+						throw reason;
+					case Builtin(_):
+						throw "Expected a project init macro";
+				}
+				return out;
 			},
 			runHook: (kind, id) -> {
 				if (runtime != null && id >= 0)
@@ -129,18 +138,22 @@ class HxhxMacroInterpRuntime {
 				}
 			default: InitMacroCallParser.parse(text);
 		};
-		return switch call {
-			case Builtin(raw): builtins.run(raw);
-			case Unsupported(reason): throw reason;
+		var out = "";
+		switch (call) {
+			case Builtin(raw):
+				out = builtins.run(raw);
+			case Unsupported(reason):
+				throw reason;
 			case ProjectCall(key, args):
-				switch InitMacroCallParser.ownerTypePath(key) {
+				switch (InitMacroCallParser.ownerTypePath(key)) {
 					case "Compiler" | "haxe.macro.Compiler":
-						runner.runCompilerCall(key.substr(key.lastIndexOf(".") + 1), args);
+						out = runner.runCompilerCall(key.substr(key.lastIndexOf(".") + 1), args);
 					default:
 						ensure([key], "init");
-						runner.runInitDeclaration(key, args);
+						out = runner.runInitDeclaration(key, args);
 				}
-		};
+		}
+		return out;
 	}
 
 	public function finishInit():Void {
