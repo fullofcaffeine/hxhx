@@ -12247,8 +12247,10 @@ class OcamlBuilder {
 			OcamlExpr.EApp(callFn, callArgs);
 		}
 
-		final body = tmpName == null ? call : OcamlExpr.ELet(tmpName, recvExpr, call, false);
-		return OcamlExpr.EFun(params, body);
+		// Binding a method evaluates the receiver immediately. Putting this let
+		// inside the function would repeat its side effects on every call.
+		final closure = OcamlExpr.EFun(params, call);
+		return tmpName == null ? closure : OcamlExpr.ELet(tmpName, recvExpr, closure, false);
 	}
 
 	/**
