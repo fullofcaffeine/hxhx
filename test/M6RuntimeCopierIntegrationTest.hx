@@ -258,6 +258,42 @@ class M6RuntimeCopierIntegrationTest {
 		return cast haxe.Json.parse(sys.io.File.getContent(reportPath));
 	}
 
+	/** Full selection must validate explicit roots even when the catalog would omit them. **/
+	public static function testFullRuntimeRequests(rootOutDir:String):Void {
+		final moduleName = "HxHxMacroModuleDynlink";
+		final request = "ocaml_runtime_modules=HxRuntime," + moduleName;
+		final tooling = [request, "ocaml_runtime_mode=full", "hxhx_macro_host"];
+
+		function expectRejected(profile:String, defines:Array<String>, reason:String):Void {
+			final outDir = rootOutDir + "/forbidden_" + profile;
+			final result = compileRuntimeFixture(outDir, profile, "test", "Main", defines);
+			final diagnostic = result.stderr + result.stdout;
+			assertTrue(result.exitCode != 0, '$profile full runtime silently dropped $moduleName');
+			assertContains(diagnostic, "ocaml_runtime_modules", "rejected runtime option");
+			assertContains(diagnostic, moduleName, "rejected manual runtime module");
+			assertContains(diagnostic, reason, "manual runtime rejection reason");
+			assertTrue(!sys.FileSystem.exists(outDir + "/ocaml_runtime_plan_report.json"), "a rejected request must not publish a runtime plan");
+		}
+
+		// Portable defaults to full. Even an authorized tool cannot use portable-only sources in metal.
+		expectRejected("portable", [request], "tooling-only");
+		expectRejected("metal", tooling, 'not allowed in the "metal" profile');
+
+		final outDir = rootOutDir + "/portable_macro_host";
+		final result = compileRuntimeFixture(outDir, "portable", "test", "Main", tooling);
+		assertTrue(result.exitCode == 0, "authorized portable macro host failed: " + result.stderr);
+		final report = readRuntimePlanReport(outDir);
+		assertTrue(report.selectionMode == "full", "manual roots must preserve full selection");
+		assertArrayEquals([moduleName, "HxRuntime"], report.manualModules, "explicit macro host roots");
+		assertArrayEquals(report.availableModules, report.selectedModules, "full runtime must select every available module");
+		assertArrayEquals([for (name in report.availableModules) name + ".ml"], runtimeModules(outDir), "full runtime must copy every available module");
+		for (name in [moduleName, "HxHxMacroModuleHost"]) {
+			assertTrue(report.selectedModules.contains(name), 'missing selected module $name');
+			assertTrue(sys.FileSystem.exists(outDir + "/runtime/" + name + ".ml"), 'missing copied module $name');
+		}
+		Sys.println("REFLAXE_OCAML_FULL_RUNTIME_REQUESTS:PASS");
+	}
+
 	static function main() {
 		final ownershipPartition = RuntimeModuleOwnership.partitionCompilerObservations(["HxRuntime", "HxProgramOwned", "HxRuntime"], ["HxProgramOwned"],
 			["HxRuntime", "HxArray"]);
@@ -295,6 +331,7 @@ class M6RuntimeCopierIntegrationTest {
 		final programOwnedModuleOutDir = rootOutDir + "/program_owned_hx_module";
 		sys.FileSystem.createDirectory(rootOutDir);
 
+		testFullRuntimeRequests(rootOutDir);
 		final portableCompile = compileRuntimeFixture(portableOutDir, null);
 		assertTrue(portableCompile.exitCode == 0, "portable compile failed: " + portableCompile.stderr);
 		final metalCompile = compileRuntimeFixture(metalOutDir, "MeTaL");
