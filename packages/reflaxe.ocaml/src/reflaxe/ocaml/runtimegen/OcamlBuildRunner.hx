@@ -30,8 +30,8 @@ typedef BuildRunConfig = {
 	/**
 		If true, missing native toolchain binaries (`dune`/`ocamlc`) on `PATH`
 		fail compilation (set by `-D ocaml_build=...`, `-D ocaml_run`, or strict
-		`-D ocaml_mli`). Once `dune build` or `dune exec` actually runs, any
-		non-zero exit or build-step failure always fails closed with `Err(...)`.
+		`-D ocaml_mli`). A failed target build or run always returns `Err(...)`.
+		Only interface generation and its validation rebuild use `mliStrict`.
 	**/
 	final strict:Bool;
 
@@ -59,6 +59,12 @@ typedef BuildRunConfig = {
 	final artifacts:OcamlArtifactManifestBuilder;
 }
 
+private typedef InterfaceFailure = {
+	final message:String;
+	final exitCode:Int;
+}
+
+/** Runs Dune and reports optional interface diagnostics alongside the target result. **/
 class OcamlBuildRunner {
 	static inline final MAX_ERROR_OUTPUT_CHARS = 16000;
 	static inline final MAX_ERROR_OUTPUT_LINES = 250;
@@ -148,18 +154,97 @@ class OcamlBuildRunner {
 		return isLibraryLayout(duneLayout) ? "library" : (duneLayout == "plugin" ? "plugin" : "executable");
 	}
 
+	/**
+		Stop at the first failed interface step. Only the caller decides whether
+		that failure also stops the requested build and run.
+	**/
+	static function generateInterfaces(cfg:BuildRunConfig, root:String, buildArgs:Array<String>, addPhase:(String, Int, Int) -> Void):Null<InterfaceFailure> {
+		function measure(id:String, step:() -> Null<InterfaceFailure>):Null<InterfaceFailure> {
+			final started = haxe.Timer.stamp();
+			final failure:Null<InterfaceFailure> = try {
+				step();
+			} catch (error:haxe.Exception) {
+				{message: "ocaml_mli step " + id + " failed: " + error.message, exitCode: 1};
+			}
+			addPhase(id, elapsedMilliseconds(started), failure == null ? 0 : failure.exitCode);
+			return failure;
+		}
+
+		function generatorFailure(result:BuildResult):Null<InterfaceFailure> {
+			return switch (result) {
+				case Ok(_): null;
+				case Err(message): {message: message, exitCode: 1};
+			};
+		}
+
+		if (cfg.mli != "infer" && cfg.mli != "all") {
+			addPhase("mli_infer", 0, 2);
+			return {message: "Unknown ocaml_mli mode: " + cfg.mli + " (expected: infer|all)", exitCode: 2};
+		}
+
+		// A library @all build already compiles every library module.
+		if (cfg.mli == "all" && !isLibraryLayout(cfg.duneLayout)) {
+			final failure = measure("mli_ensure", () -> generatorFailure(OcamlMliGenerator.tryEnsureAllCmiBuilt({
+				outDir: root,
+				exeName: cfg.exeName,
+				mode: cfg.mode
+			})));
+			if (failure != null)
+				return failure;
+		}
+
+		var inferredEntries:Array<reflaxe.ocaml.runtimegen.OcamlMliGenerator.GeneratedMliEntry> = [];
+		final failure = measure("mli_infer", () -> switch (OcamlMliGenerator.inferFromBuild(root, cfg.artifacts)) {
+			case Inferred(entries):
+				inferredEntries = entries;
+				null;
+			case Failed(message):
+				{message: message, exitCode: 1};
+		});
+		if (failure != null)
+			return failure;
+
+		// Validate the new interfaces against the same target as the initial build.
+		// Roll back any newly created `.mli` files if validation fails so subsequent
+		// `dune exec` or follow-up builds never see rejected interfaces on disk or
+		// in the artifact manifest.
+		final rebuildFailure = measure("mli_rebuild", () -> {
+			final rebuild = runCapture("dune", buildArgs);
+			if (rebuild.code == 0)
+				return null;
+			return {
+				message: "dune rebuild failed after generating .mli (exit " + rebuild.code + ")\n\n" + truncateOutput(rebuild.output),
+				exitCode: rebuild.code
+			};
+		});
+		if (rebuildFailure != null) {
+			OcamlMliGenerator.rollbackCreated(root, inferredEntries);
+			return rebuildFailure;
+		}
+		OcamlMliGenerator.recordInferredInterfaces(cfg.artifacts, inferredEntries);
+		return null;
+	}
+
 	public static function tryBuildAndMaybeRun(cfg:BuildRunConfig):BuildResult {
 		final mode = cfg.mode == null ? "native" : cfg.mode;
 		final outDir = cfg.outDir;
 		final libraryLayout = isLibraryLayout(cfg.duneLayout);
 		final target = duneTarget(cfg.exeName, mode, cfg.duneLayout);
 		final phases = new Array<OcamlBuildTimingPhase>();
+		final notes:Array<String> = [];
 
 		function addPhase(id:String, elapsed:Int, exitCode:Int):Void {
 			phases.push({id: id, elapsedMilliseconds: elapsed, exitCode: exitCode});
 		}
 
 		function finish(result:BuildResult, status:String, exitCode:Int):BuildResult {
+			if (notes.length > 0) {
+				switch (result) {
+					case Err(message):
+						result = Err(message + "\n\n" + notes.join("\n"));
+					case Ok(_):
+				}
+			}
 			if (!cfg.timingReport) {
 				return result;
 			}
@@ -189,7 +274,7 @@ class OcamlBuildRunner {
 					targetRunMilliseconds: targetRunMilliseconds
 				}, cfg.artifacts);
 				return result;
-			} catch (error:Dynamic) {
+			} catch (error:haxe.Exception) {
 				final reportError = "Could not write OCaml native timing report: " + Std.string(error);
 				return switch (result) {
 					case Err(message): Err(message + "\n\n" + reportError);
@@ -215,17 +300,21 @@ class OcamlBuildRunner {
 		if (!hasNativeToolchain) {
 			return finish(cfg.strict ? Err("dune/ocamlc not found on PATH (required by ocaml_build/ocaml_run/ocaml_mli).") : Ok(null), "failed", 127);
 		}
-		if (cfg.mli != null) {
+		var emitInterfaces = cfg.mli != null;
+		if (emitInterfaces) {
 			final interfaceProbeStarted = haxe.Timer.stamp();
 			final hasInterfaceToolchain = hasOcamlfind();
 			addPhase("mli_toolchain_probe", elapsedMilliseconds(interfaceProbeStarted), hasInterfaceToolchain ? 0 : 127);
 			if (!hasInterfaceToolchain) {
-				return finish(cfg.mliStrict ? Err("ocaml_mli requested but ocamlfind not found on PATH.") : Ok(null), "failed", 127);
+				final message = "ocaml_mli requested but ocamlfind not found on PATH.";
+				if (cfg.mliStrict)
+					return finish(Err(message), "failed", 127);
+				notes.push(message + " (skipping .mli generation)");
+				emitInterfaces = false;
 			}
 		}
 
 		final prev = Sys.getCwd();
-		final notes:Array<String> = [];
 		var changedDirectory = false;
 		try {
 			Sys.setCwd(outDir);
@@ -248,115 +337,35 @@ class OcamlBuildRunner {
 				Sys.setCwd(prev);
 				changedDirectory = false;
 				return finish(Err("dune build failed (exit " + buildRes.code + ")\n\n" + out), "failed", buildRes.code);
-			} else {
-				if (cfg.mli != null) {
-					switch (cfg.mli) {
-						case "infer":
-							final inferStarted = haxe.Timer.stamp();
-							final mliRes = OcamlMliGenerator.tryInferFromBuild(outDirAbs, cfg.artifacts);
-							addPhase("mli_infer", elapsedMilliseconds(inferStarted), switch (mliRes) {
-								case Ok(_): 0;
-								case Err(_): 1;
-							});
-							switch (mliRes) {
-								case Ok(_):
-									// Rebuild so dune validates the newly-written interfaces.
-									final rebuildArgs = OcamlDuneBuildState.commandArguments(duneRoot, cfg.buildDir, target);
-									rebuildArgs.unshift("build");
-									final rebuildRes = runCapture("dune", rebuildArgs);
-									addPhase("mli_rebuild", rebuildRes.elapsedMilliseconds, rebuildRes.code);
-									if (rebuildRes.code != 0) {
-										final out = truncateOutput(rebuildRes.output);
-										Sys.setCwd(prev);
-										changedDirectory = false;
-										return finish(cfg.mliStrict ? Err("dune rebuild failed after generating .mli (exit " + rebuildRes.code + ")\n\n" +
-											out) : Ok("dune rebuild failed after generating .mli (exit "
-											+ rebuildRes.code + ") (skipping)\n\n" + out),
-											"failed", rebuildRes.code);
-									}
-								case Err(msg):
-									Sys.setCwd(prev);
-									changedDirectory = false;
-									return finish(cfg.mliStrict ? Err(msg) : Ok(msg + " (skipping)"), "failed", 1);
-							}
-						case "all":
-							// A library @all build already compiles every library module. The
-							// executable layout needs its historical explicit CMI closure.
-							final ensureRes = if (libraryLayout) {
-								Ok(null);
-							} else {
-								final ensureStarted = haxe.Timer.stamp();
-								final result = OcamlMliGenerator.tryEnsureAllCmiBuilt({
-									outDir: outDirAbs,
-									exeName: cfg.exeName,
-									mode: mode
-								});
-								addPhase("mli_ensure", elapsedMilliseconds(ensureStarted), switch (result) {
-									case Ok(_): 0;
-									case Err(_): 1;
-								});
-								result;
-							};
-							switch (ensureRes) {
-								case Ok(_):
-									final inferStarted = haxe.Timer.stamp();
-									final mliRes = OcamlMliGenerator.tryInferFromBuild(outDirAbs, cfg.artifacts);
-									addPhase("mli_infer", elapsedMilliseconds(inferStarted), switch (mliRes) {
-										case Ok(_): 0;
-										case Err(_): 1;
-									});
-									switch (mliRes) {
-										case Ok(_):
-											final rebuildArgs = OcamlDuneBuildState.commandArguments(duneRoot, cfg.buildDir, target);
-											rebuildArgs.unshift("build");
-											final rebuildRes = runCapture("dune", rebuildArgs);
-											addPhase("mli_rebuild", rebuildRes.elapsedMilliseconds, rebuildRes.code);
-											if (rebuildRes.code != 0) {
-												final out = truncateOutput(rebuildRes.output);
-												Sys.setCwd(prev);
-												changedDirectory = false;
-												return finish(cfg.mliStrict ? Err("dune rebuild failed after generating .mli (exit " + rebuildRes.code
-													+ ")\n\n" + out) : Ok("dune rebuild failed after generating .mli (exit " + rebuildRes.code
-														+ ") (skipping)\n\n" + out),
-													"failed", rebuildRes.code);
-											}
-										case Err(msg):
-											Sys.setCwd(prev);
-											changedDirectory = false;
-											return finish(cfg.mliStrict ? Err(msg) : Ok(msg + " (skipping)"), "failed", 1);
-									}
-								case Err(msg):
-									Sys.setCwd(prev);
-									changedDirectory = false;
-									return finish(cfg.mliStrict ? Err(msg) : Ok(msg + " (skipping)"), "failed", 1);
-							}
-						case other:
-							Sys.setCwd(prev);
-							changedDirectory = false;
-							return finish(cfg.mliStrict ? Err("Unknown ocaml_mli mode: " + other + " (expected: infer|all)") : Ok("Unknown ocaml_mli mode: "
-								+ other + " (skipping)"),
-								"failed", 2);
-					}
-				}
+			}
 
-				if (cfg.run) {
-					final runArgs = OcamlDuneBuildState.commandArguments(duneRoot, cfg.buildDir, target);
-					runArgs.unshift("exec");
-					final runRes = runCapture("dune", runArgs);
-					addPhase("dune_exec", runRes.elapsedMilliseconds, runRes.code);
-					if (runRes.code != 0) {
-						final out = truncateOutput(runRes.output);
+			if (emitInterfaces) {
+				final failure = generateInterfaces(cfg, duneRoot, buildArgs, addPhase);
+				if (failure != null) {
+					if (cfg.mliStrict) {
 						Sys.setCwd(prev);
 						changedDirectory = false;
-						return finish(Err("dune exec failed (exit " + runRes.code + ")\n\n" + out), "failed", runRes.code);
-					} else {
-						notes.push("Built OCaml output via dune: " + target);
+						return finish(Err(failure.message), "failed", failure.exitCode);
 					}
-				} else {
-					notes.push("Built OCaml output via dune: " + target + (cfg.buildDir == null ? "" : " (build state: " + cfg.buildDir + ")"));
+					notes.push("Best-effort ocaml_mli failed: " + failure.message);
 				}
 			}
-		} catch (e:Dynamic) {
+
+			if (cfg.run) {
+				final runArgs = OcamlDuneBuildState.commandArguments(duneRoot, cfg.buildDir, target);
+				runArgs.unshift("exec");
+				final runRes = runCapture("dune", runArgs);
+				addPhase("dune_exec", runRes.elapsedMilliseconds, runRes.code);
+				if (runRes.code != 0) {
+					final out = truncateOutput(runRes.output);
+					Sys.setCwd(prev);
+					changedDirectory = false;
+					return finish(Err("dune exec failed (exit " + runRes.code + ")\n\n" + out), "failed", runRes.code);
+				}
+			}
+			notes.push("Built OCaml output via dune: " + target + (cfg.run
+				|| cfg.buildDir == null ? "" : " (build state: " + cfg.buildDir + ")"));
+		} catch (e:haxe.Exception) {
 			if (changedDirectory) {
 				Sys.setCwd(prev);
 				changedDirectory = false;
@@ -365,7 +374,7 @@ class OcamlBuildRunner {
 		}
 		Sys.setCwd(prev);
 		changedDirectory = false;
-		return finish(Ok(notes.length > 0 ? notes.join("\n") : null), "passed", 0);
+		return finish(Ok(notes.join("\n")), "passed", 0);
 	}
 }
 #end

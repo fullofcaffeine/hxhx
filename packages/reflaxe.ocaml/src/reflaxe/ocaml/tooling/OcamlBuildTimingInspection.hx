@@ -100,7 +100,7 @@ class OcamlBuildTimingInspection {
 					final interfaceMilliseconds = nonNegativeInt(summary, "interfaceMilliseconds");
 					final targetRunMilliseconds = nullableNonNegativeInt(summary, "targetRunMilliseconds");
 					validateSummary(phases, buildStatus, buildExitCode, nativeBuildRan, duneBuildMilliseconds, interfaceMilliseconds, targetRunMilliseconds,
-						requestedRun);
+						requestedRun, mliMode);
 					{
 						status: "present",
 						path: path,
@@ -207,18 +207,20 @@ class OcamlBuildTimingInspection {
 	}
 
 	static function validateSummary(phases:Array<InspectionBuildTimingPhase>, status:String, exitCode:Int, nativeBuildRan:Bool,
-			duneBuildMilliseconds:Null<Int>, interfaceMilliseconds:Int, targetRunMilliseconds:Null<Int>, requestedRun:Bool):Void {
+			duneBuildMilliseconds:Null<Int>, interfaceMilliseconds:Int, targetRunMilliseconds:Null<Int>, requestedRun:Bool, mliMode:Null<String>):Void {
 		var measuredDune = 0;
 		var measuredNativeBuild = false;
 		var measuredInterfaces = 0;
 		var measuredRun:Null<Int> = null;
-		var failedPhase = false;
+		var failedRequiredPhase = false;
 		for (phase in phases) {
-			if (phase.exitCode != 0) {
-				failedPhase = true;
-			}
-			if (phase.id == "dune_build" || phase.id == "mli_rebuild") {
+			// Best-effort interfaces retain their real exit codes. The strict flag
+			// also covers explicit builds and runs, so it cannot identify strict .mli.
+			if (phase.exitCode != 0 && (mliMode == null || !phase.id.startsWith("mli_")))
+				failedRequiredPhase = true;
+			if (phase.id == "dune_build")
 				measuredNativeBuild = true;
+			if (phase.id == "dune_build" || phase.id == "mli_rebuild") {
 				measuredDune += phase.elapsedMilliseconds;
 			} else if (phase.id.indexOf("mli_") == 0) {
 				measuredInterfaces += phase.elapsedMilliseconds;
@@ -238,8 +240,8 @@ class OcamlBuildTimingInspection {
 		if ((status == "passed") != (exitCode == 0)) {
 			throw "Native timing status and exit code disagree.";
 		}
-		if (status == "passed" && (failedPhase || !measuredNativeBuild)) {
-			throw "A passed native timing report requires a successful Dune build and successful recorded phases.";
+		if (status == "passed" && (failedRequiredPhase || !measuredNativeBuild)) {
+			throw "A passed native timing report requires a successful Dune build and successful required phases.";
 		}
 		if ((status == "passed" && requestedRun && measuredRun == null) || (!requestedRun && measuredRun != null)) {
 			throw "Native timing execution phases disagree with requestedRun and the final status.";
