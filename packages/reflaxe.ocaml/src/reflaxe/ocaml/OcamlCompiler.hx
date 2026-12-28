@@ -1024,6 +1024,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		// only contains a single type, even if that type name differs from the file/module name.
 		final moduleToClasses:Map<String, Array<ClassType>> = [];
 		final moduleOrder:Array<String> = [];
+		final constructorOwners:Map<String, String> = [];
 
 		inline function fullNameOf(c:ClassType):String {
 			return (c.pack ?? []).concat([c.name]).join(".");
@@ -1041,6 +1042,15 @@ class OcamlCompiler extends DirectToStringCompiler {
 
 		for (t in types) {
 			switch (t) {
+				case TEnumDecl(ref):
+					final en = ref.get();
+					for (name in en.names) {
+						final key = en.module + ":" + name;
+						final owner = constructorOwners.get(key);
+						if (owner != null && owner != en.name)
+							ctx.ambiguousEnumConstructors.set(key, true);
+						constructorOwners.set(key, en.name);
+					}
 				case TClassDecl(cRef):
 					final c = cRef.get();
 
@@ -1058,7 +1068,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 					if (c.interfaces != null && c.interfaces.length > 0 && !c.isInterface) {
 						ctx.dispatchTypes.set(fullNameOf(c), true);
 					}
-					if (c.superClass != null) {
+					if (c.superClass != null || (c.isAbstract && !c.isInterface && !c.isExtern && !c.kind.match(KAbstractImpl(_)))) {
 						markChain(c);
 					}
 				case _:
@@ -1093,7 +1103,6 @@ class OcamlCompiler extends DirectToStringCompiler {
 					final fullName = fullNameOf(c);
 					ctx.reserveModuleValueName(c.module, "__reflaxe_ocaml__");
 					if (!c.isInterface && !c.isExtern) {
-						ctx.reserveModuleValueName(c.module, ctx.scopedValueName(c.module, c.name, "create"));
 						ctx.reserveModuleValueName(c.module, ctx.scopedValueName(c.module, c.name, "__empty"));
 						ctx.reserveModuleValueName(c.module, ctx.scopedValueName(c.module, c.name, "__ctor"));
 					}
@@ -1115,6 +1124,15 @@ class OcamlCompiler extends DirectToStringCompiler {
 				case _:
 			}
 		}
+
+		for (type in types)
+			switch (type) {
+				case TClassDecl(reference):
+					final owner = reference.get();
+					if (!owner.isInterface && !owner.isExtern)
+						ctx.reserveConstructorName(owner.module, owner.name);
+				case _:
+			}
 
 		pendingStaticStorageModuleOrder = moduleOrder.copy();
 		pendingStaticStorageClassesByModule = moduleToClasses;
@@ -2107,6 +2125,9 @@ class OcamlCompiler extends DirectToStringCompiler {
 			case KAbstractImpl(_): true;
 			case _: false;
 		};
+		// An abstract base needs its inherited layout and super-constructor,
+		// but only concrete descendants can supply all dispatch implementations.
+		final canAllocate = !isAbstractImplementation && !classType.isAbstract;
 		final isModuleFields = switch (classType.kind) {
 			case KModuleFields(_): true;
 			case _: false;
@@ -2130,7 +2151,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		// A module-field owner only groups top-level declarations; it is not an
 		// instantiable class and must not register a synthetic constructor.
 		final isOcamlNativeSurface = classType.pack != null && classType.pack.length > 0 && classType.pack[0] == "ocaml";
-		final hasCtor = (!classType.isInterface) && (!classType.isExtern) && (!isOcamlNativeSurface) && (!isAbstractImplementation) && (!isModuleFields);
+		final hasCtor = (!classType.isInterface) && (!classType.isExtern) && (!isOcamlNativeSurface) && canAllocate && (!isModuleFields);
 		ctx.ctorPresentByFullName.set(fullName, hasCtor);
 		final ctorArgs:Null<Array<{name:String, opt:Bool, t:Type}>> = if (!hasCtor) {
 			null;
@@ -2312,7 +2333,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 		final hasInstanceSurface = hasInstanceVarsLocal || instanceMethods.length > 0 || ctorFunc != null || hasImplicitCtor;
 		if (hasInstanceSurface) {
 			final instanceTypeName = ctx.scopedInstanceTypeName(classType.module, classType.name);
-			final createName = ctx.scopedValueName(classType.module, classType.name, "create");
+			final createName = ctx.constructorName(classType.module, classType.name);
 			final ctorName = ctx.scopedValueName(classType.module, classType.name, "__ctor");
 
 			final isDispatch = !classType.isInterface && ctx.dispatchTypes.exists(fullName);
@@ -2762,7 +2783,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				return OcamlExpr.ELet("__hx_method_class", markerValue, OcamlExpr.ESeq([install, record]), false);
 			}
 
-			if (!isAbstractImplementation) {
+			if (canAllocate) {
 				final selfInitializer = buildSelfInit("constructor-record");
 				// Keep checked call conversions authoritative. Other constructors may
 				// retain known declaration carriers; the recursive interface checks them
@@ -2792,8 +2813,9 @@ class OcamlCompiler extends DirectToStringCompiler {
 			// the constructor body used in `create`, but takes `self` explicitly.
 			if (isDispatch) {
 				final selfPat = OcamlPat.PAnnot(OcamlPat.PVar("self"), OcamlTypeExpr.TIdent(instanceTypeName));
-				final copiedCtorBody = ctx.finalRuntimeUses.copyExpressionForOutput(ctorBody, "dispatch-constructor-body", ctx.activateStagedTypeRuntimeUse);
-				final ctorBodyForCtor = ensureParamUsage(copiedCtorBody, [selfPat].concat(createParams));
+				final dispatchBody = canAllocate ? ctx.finalRuntimeUses.copyExpressionForOutput(ctorBody, "dispatch-constructor-body",
+					ctx.activateStagedTypeRuntimeUse) : ctorBody;
+				final ctorBodyForCtor = ensureParamUsage(dispatchBody, [selfPat].concat(createParams));
 				final constructorExpression = OcamlExpr.EFun([selfPat].concat(createParams), OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [ctorBodyForCtor]));
 				// A super-constructor initializes an existing record and returns unit.
 				// Reuse allocator parameter types without borrowing its record result.
@@ -3120,15 +3142,16 @@ class OcamlCompiler extends DirectToStringCompiler {
 			final bindingName = (storage != null
 				&& storage.declarationSite != OcamlStaticStorageDeclarationSite.OwnerBinding) ? OcamlNameTools.normalizeValueIdentifier("__init_" +
 					name) : name;
-			// A null-only reference cell can participate in a recursive module
-			// without running user code. Retain its existing declared carrier;
-			// assembly still checks the exact initializer and safe recursion anchors.
-			final nullCellDeclaration = storage != null
-				&& storage.declarationSite == OcamlStaticStorageDeclarationSite.OwnerBinding
-				&& (init == null || isLiteralNullInitializer(init)) ? projectDeclarationSignature([], v.field.type, representationRegistry,
-					ocamlTypeExprFromHaxeType, ctx) : null;
-			if (nullCellDeclaration != null) {
-				lets.push({name: bindingName, expr: compiled, signature: OcamlTypeExpr.TApp("ref", [nullCellDeclaration.result])});
+			// Reuse the exact annotated map carrier, including its checked runtime
+			// reference. Assembly checks the initializer separately from its type.
+			final ownerCell = storage != null && storage.declarationSite == OcamlStaticStorageDeclarationSite.OwnerBinding;
+			final cellDeclaration = ownerCell
+				&& (init == null
+					|| isLiteralNullInitializer(init)
+					|| OcamlStandardMapCarrierContract.declarationParameters(v.field.type) != null) ? projectDeclarationSignature([], v.field.type,
+						representationRegistry, type -> type == v.field.type ? initT : ocamlTypeExprFromHaxeType(type), ctx) : null;
+			if (cellDeclaration != null) {
+				lets.push({name: bindingName, expr: compiled, signature: OcamlTypeExpr.TApp("ref", [cellDeclaration.result])});
 			} else {
 				lets.push({name: bindingName, expr: compiled});
 			}
@@ -4182,7 +4205,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 				programIdentifiers.push({id: useIdPrefix + ":program-module", exactIdentifier: moduleIdToOcamlModuleName(moduleId)});
 				programIdentifiers.push({
 					id: useIdPrefix + ":program-constructor",
-					exactIdentifier: ctx.scopedValueName(moduleId, parts[parts.length - 1], "create")
+					exactIdentifier: ctx.constructorName(moduleId, parts[parts.length - 1])
 				});
 				addConstructorRuntimeUse(useIdPrefix + ":register", "HxType.register_class_ctor", OcamlRuntimeRequirementLedger.TYPE_REGISTRY);
 				addConstructorRuntimeUse(useIdPrefix + ":array-type", "HxArray.t", OcamlRuntimeRequirementLedger.TYPE_REGISTRY_DYNAMIC_ARGS);
@@ -4344,7 +4367,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 						continue;
 					final typeName = parts[parts.length - 1];
 					final modName = moduleIdToOcamlModuleName(modId);
-					final createName = ctx.scopedValueName(modId, typeName, "create");
+					final createName = ctx.constructorName(modId, typeName);
 					final ctorArgs = ctx.ctorArgsByFullName.get(n);
 					final expected = ctorArgs != null ? ctorArgs : [];
 

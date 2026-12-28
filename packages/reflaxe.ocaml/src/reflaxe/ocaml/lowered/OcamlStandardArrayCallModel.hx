@@ -105,25 +105,26 @@ class OcamlStandardArrayCallContract {
 		final receiverSemanticTypeId = expectedArrayType;
 		final resultSemanticTypeId = TypeTools.toString(resultType);
 		final resultElementSemanticTypeId = operation == OcamlStandardArrayOperation.Map ? arrayElementSemanticTypeId(resultType) : null;
-		if (operation == OcamlStandardArrayOperation.Map && resultElementSemanticTypeId == null)
-			return null;
 		if (operation == OcamlStandardArrayOperation.Sort && !sortComparatorMatches(arguments[0].t, elementSemanticTypeId))
-			return null;
-		if (operation == OcamlStandardArrayOperation.Map
-			&& !unaryCallbackMatches(arguments[0].t, elementSemanticTypeId, resultElementSemanticTypeId))
 			return null;
 		if (operation == OcamlStandardArrayOperation.Filter && !unaryCallbackMatches(arguments[0].t, elementSemanticTypeId, "Bool"))
 			return null;
 		final argumentSemanticTypeIds = switch (operation) {
 			case Concat: [concatArgumentSemanticTypeId(arguments[0].t)];
 			case Sort: [sortComparatorSemanticTypeId(elementSemanticTypeId)];
-			case Map: [unaryCallbackSemanticTypeId(elementSemanticTypeId, resultElementSemanticTypeId)];
+			case Map:
+				if (resultElementSemanticTypeId == null)
+					return null;
+				final input = mapCallbackInput(arguments[0], parameters[0], resultElementSemanticTypeId);
+				if (input == null)
+					return null;
+				[unaryCallbackSemanticTypeId(input, resultElementSemanticTypeId)];
 			case Filter: [unaryCallbackSemanticTypeId(elementSemanticTypeId, "Bool")];
 			case _: arguments.map(argument -> TypeTools.toString(argument.t));
 		};
 		final parameterSemanticTypeIds = expectedParameterSemanticTypeIds(operation, elementSemanticTypeId, resultElementSemanticTypeId);
 		if (receiverSemanticTypeId != expectedArrayType
-			|| !sourceArgumentsMatch(operation, argumentSemanticTypeIds, parameterSemanticTypeIds)
+			|| !sourceArgumentsMatch(operation, argumentSemanticTypeIds, parameterSemanticTypeIds, resultElementSemanticTypeId)
 			|| resultSemanticTypeId != expectedResultSemanticTypeId(operation, elementSemanticTypeId, resultElementSemanticTypeId)) {
 			return null;
 		}
@@ -168,7 +169,7 @@ class OcamlStandardArrayCallContract {
 				|| target.resultElementSemanticTypeId.length == 0 : target.resultElementSemanticTypeId != null)
 			|| target.receiverSemanticTypeId != expectedArrayType
 			|| target.parameterSemanticTypeIds.join("\n") != expectedParameters.join("\n")
-			|| !sourceArgumentsMatch(target.operation, target.argumentSemanticTypeIds, expectedParameters)
+			|| !sourceArgumentsMatch(target.operation, target.argumentSemanticTypeIds, expectedParameters, expectedMappedElement)
 			|| target.argumentCompatibilityProofIds.length != expectedParameters.length
 			|| Lambda.exists(target.argumentCompatibilityProofIds, proofId -> proofId != ARGUMENT_COMPATIBILITY_PROOF_ID)
 			|| target.resultSemanticTypeId != expectedResultSemanticTypeId(target.operation, target.elementSemanticTypeId, expectedMappedElement)
@@ -364,7 +365,8 @@ class OcamlStandardArrayCallContract {
 		sealed target records both types plus an exact compatibility proof instead
 		of trying to recreate Haxe's type system from their display strings.
 	**/
-	static function sourceArgumentsMatch(operation:OcamlStandardArrayOperation, sourceArguments:Array<String>, parameters:Array<String>):Bool {
+	static function sourceArgumentsMatch(operation:OcamlStandardArrayOperation, sourceArguments:Array<String>, parameters:Array<String>,
+			mappedElement:Null<String>):Bool {
 		if (sourceArguments.length != parameters.length || Lambda.exists(sourceArguments, argument -> argument.length == 0))
 			return false;
 		return switch (operation) {
@@ -375,7 +377,9 @@ class OcamlStandardArrayCallContract {
 			case IndexOf | LastIndexOf: sourceArguments[1] == "Int" || sourceArguments[1] == "Null<Int>";
 			case Slice: sourceArguments[0] == "Int" && (sourceArguments[1] == "Int" || sourceArguments[1] == "Null<Int>");
 			case SliceDefault: sourceArguments[0] == "Int";
-			case Sort | Map | Filter: sourceArguments[0] == parameters[0];
+			case Map: sourceArguments[0] == parameters[0] || (mappedElement != null
+					&& sourceArguments[0] == unaryCallbackSemanticTypeId("Dynamic", mappedElement));
+			case Sort | Filter: sourceArguments[0] == parameters[0];
 			case Push | Unshift | Remove | Contains | IndexOfDefault | LastIndexOfDefault: true;
 			case Copy | Pop | Shift | Reverse: true;
 			case _: false;
@@ -465,6 +469,29 @@ class OcamlStandardArrayCallContract {
 	}
 
 	#if (macro || reflaxe_host)
+	/**
+		Keep a formatter's wider input so emission passes the stored element unchanged.
+		Haxe can leave the parameter of an inline lambda unbound when the array
+		already supplies erased values. Only that exact receiver and literal can
+		supply the missing input type. The callback result must still match.
+	**/
+	static function mapCallbackInput(callback:TypedExpr, element:Type, mapped:String):Null<String> {
+		return switch (TypeTools.follow(callback.t)) {
+			case TFun([input], result) if (TypeTools.toString(result) == mapped):
+				final actual = TypeTools.toString(input.t);
+				if (actual == TypeTools.toString(element) || OcamlRepresentationRegistry.isExactDynamic(input.t))
+					return actual;
+				switch [callback.expr, input.t] {
+					case [TFunction({args: [_]}), TMono(ref)] if (!input.opt
+						&& ref.get() == null
+						&& OcamlRepresentationRegistry.isExactDynamic(element)):
+						TypeTools.toString(element);
+					case _: null;
+				}
+			case _: null;
+		}
+	}
+
 	static function sortComparatorMatches(type:Type, elementSemanticTypeId:String):Bool {
 		return switch (TypeTools.follow(type)) {
 			case TFun(arguments, result):

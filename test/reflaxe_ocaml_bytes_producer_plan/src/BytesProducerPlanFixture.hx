@@ -158,6 +158,23 @@ class BytesProducerPlanFixture {
 				Context.error('Bytes producer case "$name" has no admitted occurrence.', field.pos);
 			if (first.requireFor(occurrence, representations).id != decision.id)
 				Context.error('Bytes producer case "$name" did not resolve its exact sealed occurrence.', field.pos);
+			if (name == "ofStringDefault") {
+				// Inlining can retain the original call span on distinct typed nodes.
+				function clone():TypedExpr
+					return {expr: occurrence.expr, pos: occurrence.pos, t: occurrence.t};
+				final other = clone();
+				final root:TypedExpr = {expr: TBlock([occurrence, other]), pos: occurrence.pos, t: occurrence.t};
+				final planner = new OcamlBytesProducerPlanner(binding, representations);
+				final copies = planner.plan(root);
+				if (copies.decisions().length != 2
+					|| copies.revision != planner.plan(root).revision
+					|| copies.requireFor(other, representations).id == copies.requireFor(occurrence, representations).id
+					|| copies.decisionFor(clone()) != null)
+					Context.error("Inlined Bytes producers need stable, distinct decisions", field.pos);
+				expectThrows("conflicting-producer", () -> new OcamlBytesProducerPlan(copies.decisions()));
+				expectThrows("duplicate-occurrence", () -> planner.plan({expr: TBlock([occurrence, occurrence]), pos: root.pos, t: root.t}));
+				expectThrows("invalid-producer", () -> new OcamlBytesProducerPlan([copy(decision, {ordinal: 1})]));
+			}
 			allDecisions.push(decision);
 		}
 
@@ -347,6 +364,7 @@ class BytesProducerPlanFixture {
 	static function copy(decision:OcamlBytesProducerDecision, changes:Dynamic):OcamlBytesProducerDecision {
 		final value:Dynamic = {
 			id: decision.id,
+			ordinal: decision.ordinal,
 			source: decision.source,
 			kind: decision.kind,
 			calleeId: decision.calleeId,

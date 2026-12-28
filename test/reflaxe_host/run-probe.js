@@ -29,9 +29,9 @@ const file = path.join(directory, 'request.js')
 // The output basename determines the executable module's name.
 const output = host => path.join(directory, host, 'app')
 const stock = output('stock')
-function run(command, args, destination) {
+function run(command, args, destination, {cwd, env = process.env} = {}) {
 	const result = spawnSync(command, args, {
-		stdio: 'inherit', env: {...process.env, HOST_EMIT_OUTPUT: destination}
+		cwd, stdio: 'inherit', env: {...env, HOST_EMIT_OUTPUT: destination}
 	})
 	if (result.error) throw result.error
 	assert.equal(result.status, 0, `${command} failed (${result.signal || result.status})`)
@@ -82,6 +82,19 @@ try {
 	run(process.execPath, [file], output('node'))
 	console.log('HOST_REQUEST_OK -js')
 	compare('node', '-js')
+	// Opt in to the full compiler build with node test/reflaxe_host/run-probe.js --native.
+	// Use the same capture, then run the executable without any tools on PATH.
+	if (process.argv.includes('--native')) {
+		const compiler = path.join(directory, 'compiler')
+		const target = require('../../packages/reflaxe.ocaml/haxelib.json')
+		run('haxe', [
+			'-cp', source, '-cp', directory, '-D', 'reflaxe=' + version, '-D', 'reflaxe.ocaml=' + target.version,
+			'test/reflaxe_host/native.hxml', '-D', 'ocaml_output=' + compiler
+		], compiler)
+		run('dune', ['build', '-j', '2', './compiler.exe'], compiler, {cwd: compiler})
+		run('./_build/default/compiler.exe', [], output('native'), {cwd: compiler, env: {PATH: ''}})
+		compare('native', 'compiler.exe')
+	}
 	console.log('HOST_EMIT_BYTE_IDENTICAL:PASS')
 
 	// Verify relative/absolute class-path ownership normalization under nullSafety("reflaxe.ocaml").

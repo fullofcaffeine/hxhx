@@ -107,6 +107,8 @@ class CompilationContext {
 	/** Target-level module bindings that function-local names must not shadow. */
 	final reservedModuleValueNames:Map<String, Bool> = [];
 
+	final constructorNames:Map<String, String> = [];
+
 	/** Target names already allocated to locals in the current class compilation. */
 	final allocatedLocalValueNames:Map<String, Bool> = [];
 
@@ -194,6 +196,9 @@ class CompilationContext {
 	public final nonStdTypeRegistryClasses:Map<String, Bool> = [];
 
 	public final nonStdTypeRegistryEnums:Map<String, Bool> = [];
+
+	/** OCaml module qualification alone cannot distinguish variants declared together. */
+	public final ambiguousEnumConstructors:Map<String, Bool> = [];
 
 	/**
 	 * Haxe constructor order and native OCaml representation by enum full name.
@@ -1008,6 +1013,20 @@ class CompilationContext {
 	/** Records one emitted module-level value so local allocation cannot hide it. */
 	public function reserveModuleValueName(moduleId:String, valueName:String):Void {
 		reservedModuleValueNames.set(moduleValueNameKey(moduleId, valueName), true);
+	}
+
+	/** Allocate after ordinary members so a user factory named create keeps its public name. */
+	public function reserveConstructorName(moduleId:String, typeName:String):Void {
+		var name = scopedValueName(moduleId, typeName, "create");
+		while (reservedModuleValueNames.exists(moduleValueNameKey(moduleId, name)))
+			name += "'";
+		constructorNames.set(moduleValueNameKey(moduleId, typeName), name);
+		reserveModuleValueName(moduleId, name);
+	}
+
+	/** Construction, signatures and reflection must all reference the same binding. */
+	public function constructorName(moduleId:String, typeName:String):String {
+		return constructorNames.get(moduleValueNameKey(moduleId, typeName)) ?? scopedValueName(moduleId, typeName, "create");
 	}
 
 	/** Starts deterministic local-name allocation for one class compilation. */

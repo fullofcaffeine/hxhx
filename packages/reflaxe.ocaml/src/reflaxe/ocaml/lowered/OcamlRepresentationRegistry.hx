@@ -180,6 +180,17 @@ class OcamlRepresentationRegistry {
 		});
 	}
 
+	/** Select the exact erased carrier for this request independently of declaration order. */
+	public function selectDynamicDeclarationCarrier():Bool {
+		if (currentProgramRevision == null)
+			return false;
+		final decision = selectExactDynamic(InternalValue);
+		return decision.nullPolicy == OcamlRepresentationNullPolicy.RuntimeSentinel
+			&& decision.programRevision == currentProgramRevision
+			&& decision.boxingPolicy == OcamlRepresentationBoxingPolicy.DynamicCarrier
+			&& decision.carrierTypeId == "Obj.t";
+	}
+
 	/** Looks up only the explicitly registered native enum family for this program. */
 	public function nativeEnumValue(semanticTypeId:String):Null<OcamlRepresentationDecision> {
 		final decision = decisionsByKey.get(decisionKey(semanticTypeId, OcamlRepresentationDomain.InternalValue));

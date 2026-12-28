@@ -44,12 +44,23 @@ private typedef OcamlBytesReadArgumentRepresentation = {
 	without using generated names as semantic authority.
 **/
 class OcamlBytesReadPlan {
+	final occurrences:OcamlBytesOccurrenceIndex;
 	final ordered:Array<OcamlBytesReadDecision>;
 	final bySourceKey:Map<String, Array<OcamlBytesReadDecision>> = [];
 
 	public final revision:String;
 
-	public function new(decisions:Array<OcamlBytesReadDecision>) {
+	public function new(decisions:Array<OcamlBytesReadDecision>, ?nodes:Array<TypedExpr>) {
+		final occurrenceIndex = new OcamlBytesOccurrenceIndex(nodes, decisions.length);
+		if (nodes != null) {
+			for (index => node in nodes) {
+				final decision = decisions[index];
+				if (decision.ordinal != index
+					|| sourceKey(decision.source) != sourceKey(OcamlLoweredOrigin.sourceSpan(node.pos))
+					|| !matchesTypedOccurrence(decision, node))
+					throw "reflaxe.ocaml [ocaml-bytes:stale-occurrence]: decision does not match its typed node";
+			}
+		}
 		final sorted = decisions.map(copyDecision);
 		sorted.sort((left, right) -> Reflect.compare(left.id, right.id));
 		final normalized:Array<OcamlBytesReadDecision> = [];
@@ -58,7 +69,8 @@ class OcamlBytesReadPlan {
 			final key = sourceKey(decision.source);
 			final candidates = bySourceKey.get(key) ?? [];
 			final duplicate = Lambda.find(candidates,
-				existing -> existing.kind == decision.kind
+				existing -> occurrenceIndex.sameOccurrence(existing.ordinal, decision.ordinal)
+					&& existing.kind == decision.kind
 					&& existing.calleeId == decision.calleeId
 					&& existing.argumentCount == decision.argumentCount
 					&& existing.encoding == decision.encoding);
@@ -71,6 +83,7 @@ class OcamlBytesReadPlan {
 			bySourceKey.set(key, candidates);
 			normalized.push(copyDecision(decision));
 		}
+		occurrences = occurrenceIndex;
 		ordered = normalized;
 		revision = "sha256:" + Sha256.encode(ordered.map(fingerprint).join("\n"));
 	}
@@ -78,7 +91,8 @@ class OcamlBytesReadPlan {
 	/** Returns the sealed decision for one exact typed read occurrence. */
 	public function decisionFor(expression:TypedExpr):Null<OcamlBytesReadDecision> {
 		final candidates = bySourceKey.get(sourceKey(OcamlLoweredOrigin.sourceSpan(expression.pos))) ?? [];
-		final matching = candidates.filter(decision -> matchesTypedOccurrence(decision, expression));
+		final matching = candidates.filter(decision -> occurrences.matches(expression, decision.ordinal)
+			&& matchesTypedOccurrence(decision, expression));
 		if (matching.length > 1)
 			throw 'reflaxe.ocaml [ocaml-bytes:ambiguous-read]: ${matching.length} sealed Bytes reads match one typed occurrence';
 		return matching.length == 0 ? null : copyDecision(matching[0]);
@@ -242,6 +256,7 @@ class OcamlBytesReadPlan {
 	static function fingerprint(decision:OcamlBytesReadDecision):String {
 		return [
 			decision.id,
+			Std.string(decision.ordinal),
 			decision.source.file,
 			Std.string(decision.source.min),
 			Std.string(decision.source.max),
@@ -295,6 +310,7 @@ class OcamlBytesReadPlan {
 	static function copyDecision(decision:OcamlBytesReadDecision):OcamlBytesReadDecision {
 		return {
 			id: decision.id,
+			ordinal: decision.ordinal,
 			source: {file: decision.source.file, min: decision.source.min, max: decision.source.max},
 			kind: decision.kind,
 			calleeId: decision.calleeId,
@@ -411,17 +427,20 @@ class OcamlBytesReadPlanner {
 	/** Builds the complete read inventory for one final typed expression root. */
 	public function plan(root:TypedExpr):OcamlBytesReadPlan {
 		final decisions:Array<OcamlBytesReadDecision> = [];
+		final nodes:Array<TypedExpr> = [];
 		function visit(expression:TypedExpr):Void {
-			final decision = decisionFor(expression);
-			if (decision != null)
+			final decision = decisionFor(expression, nodes.length);
+			if (decision != null) {
+				nodes.push(expression);
 				decisions.push(decision);
+			}
 			TypedExprTools.iter(expression, visit);
 		}
 		visit(root);
-		return new OcamlBytesReadPlan(decisions);
+		return new OcamlBytesReadPlan(decisions, nodes);
 	}
 
-	function decisionFor(expression:TypedExpr):Null<OcamlBytesReadDecision> {
+	function decisionFor(expression:TypedExpr, ordinal:Int):Null<OcamlBytesReadDecision> {
 		final occurrence = OcamlBytesReadPlan.admittedOccurrence(expression);
 		if (occurrence == null)
 			return null;
@@ -443,6 +462,7 @@ class OcamlBytesReadPlanner {
 		final evaluationOrder = [-1].concat([for (index in 0...occurrence.arguments.length) index]);
 		final provisional:OcamlBytesReadDecision = {
 			id: "",
+			ordinal: ordinal,
 			source: source,
 			kind: occurrence.kind,
 			calleeId: OcamlCallPlanner.calleeId(occurrence.classType, occurrence.field),
@@ -530,6 +550,7 @@ class OcamlBytesReadPlanner {
 	static function copyWithIdentity(decision:OcamlBytesReadDecision, id:String):OcamlBytesReadDecision {
 		final identified:OcamlBytesReadDecision = {
 			id: id,
+			ordinal: decision.ordinal,
 			source: decision.source,
 			kind: decision.kind,
 			calleeId: decision.calleeId,

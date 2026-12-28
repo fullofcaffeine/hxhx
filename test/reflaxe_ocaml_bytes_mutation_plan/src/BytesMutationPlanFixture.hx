@@ -92,6 +92,23 @@ class BytesMutationPlanFixture {
 			final occurrence = mutationOccurrence(body);
 			if (occurrence == null || first.requireFor(occurrence, representations).id != decision.id)
 				Context.error('Bytes mutation case "$name" did not resolve its exact sealed occurrence.', field.pos);
+			if (name == "fill") {
+				// Inlining can retain the original call span on distinct typed nodes.
+				function clone():TypedExpr
+					return {expr: occurrence.expr, pos: occurrence.pos, t: occurrence.t};
+				final other = clone();
+				final root:TypedExpr = {expr: TBlock([occurrence, other]), pos: occurrence.pos, t: occurrence.t};
+				final planner = new OcamlBytesMutationPlanner(binding, representations);
+				final copies = planner.plan(root);
+				if (copies.decisions().length != 2
+					|| copies.revision != planner.plan(root).revision
+					|| copies.requireFor(other, representations).id == copies.requireFor(occurrence, representations).id
+					|| copies.decisionFor(clone()) != null)
+					Context.error("Inlined Bytes mutations need stable, distinct decisions", field.pos);
+				expectThrows("conflicting-mutation", () -> new OcamlBytesMutationPlan(copies.decisions()));
+				expectThrows("duplicate-occurrence", () -> planner.plan({expr: TBlock([occurrence, occurrence]), pos: root.pos, t: root.t}));
+				expectThrows("invalid-mutation", () -> new OcamlBytesMutationPlan([copy(decision, {ordinal: 1})]));
+			}
 			decisions.push(decision);
 		}
 

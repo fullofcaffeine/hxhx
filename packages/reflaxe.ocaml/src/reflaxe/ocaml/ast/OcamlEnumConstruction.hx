@@ -11,6 +11,7 @@ typedef OcamlEnumConstructionInput = {
 	final binding:OcamlFunctionPlanBinding;
 	final expression:TypedExpr;
 	final constructor:OcamlExpr;
+	final resultAnnotation:Null<OcamlTypeExpr>;
 	final arguments:Array<OcamlExpr>;
 	final freshTmp:String->String;
 }
@@ -33,6 +34,9 @@ function build(input:OcamlEnumConstructionInput):OcamlExpr {
 	final values = [for (name in names) OcamlExpr.EIdent(name)];
 	values[0] = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EField(OcamlExpr.EIdent("Stdlib"), "Sys"), "opaque_identity"), [values[0]]);
 	var result = OcamlExpr.EApp(input.constructor, values.length == 1 ? values : [OcamlExpr.ETuple(values)]);
+	// OCaml must see the result type when it resolves the complete application.
+	if (input.resultAnnotation != null)
+		result = OcamlExpr.EAnnot(result, input.resultAnnotation);
 	var index = names.length;
 	while (index > 0) {
 		index--;

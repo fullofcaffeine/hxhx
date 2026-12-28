@@ -99,7 +99,16 @@ class BytesMain {
 			throw "failed single-byte access mutated its Bytes receiver";
 	}
 
+	static inline function markedHex(text:String, marker:Int):String {
+		final bytes = Bytes.ofString(text);
+		bytes.fill(0, 1, marker);
+		return bytes.toHex();
+	}
+
 	static function main() {
+		if (markedHex("ab", 65) != "4162" || markedHex("cd", 67) != "4364")
+			throw "Inlined Bytes operations shared a result";
+
 		var b = Bytes.ofString("xxxxxx");
 		if (b.length != 6)
 			throw "unexpected";

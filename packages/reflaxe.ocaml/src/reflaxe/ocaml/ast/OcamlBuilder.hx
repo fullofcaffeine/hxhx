@@ -7,6 +7,7 @@ import reflaxe.ocaml.ast.OcamlBuiltFunction.signatureFromParameters;
 import reflaxe.ocaml.ast.OcamlBuiltFunction.signatureFromTypes;
 import reflaxe.ocaml.ast.OcamlDeclarationSignature.projectDeclarationSignature;
 import reflaxe.ocaml.lowered.OcamlMethodDispatchRootPlan;
+import reflaxe.ocaml.lowered.OcamlControlFlowFacts;
 import reflaxe.ocaml.ast.OcamlMethodDispatchUseSyntax.buildMethodDispatchUse;
 import reflaxe.ocaml.lowered.OcamlMethodViewConversionPlan;
 import reflaxe.ocaml.ast.OcamlMethodViewConversionSyntax.buildMethodViewConversion;
@@ -26,6 +27,7 @@ import haxe.macro.TypedExprTools;
 import reflaxe.lifecycle.LexicalLocalIdentityPlan;
 import reflaxe.ocaml.CompilationContext;
 import reflaxe.ocaml.OcamlBuildContext;
+import reflaxe.ocaml.OcamlNameTools;
 import reflaxe.ocaml.OcamlProfileContract;
 import reflaxe.ocaml.target.HaxeOcamlTargetLiteralAdapter;
 import reflaxe.ocaml.target.OcamlTargetLiteralFact;
@@ -633,9 +635,9 @@ class OcamlBuilder {
 	}
 
 	/** Builds one read and checks only the runtime subtree inserted for that read. */
-	function buildAnonymousRead(operation:OcamlAnonymousStructureOperationDecision, receiver:TypedExpr, position:Position):OcamlExpr {
+	function buildAnonymousRead(operation:OcamlAnonymousStructureOperationDecision, receiver:TypedExpr, position:Position, ?bound:OcamlExpr):OcamlExpr {
 		final authority = anonymousRuntimeAuthority(operation);
-		final materialization = OcamlAnonymousStructureSyntax.buildRead(operation, receiver, buildExpr, freshTmp, authority);
+		final materialization = OcamlAnonymousStructureSyntax.buildRead(operation, receiver, bound == null ? buildExpr : _ -> bound, freshTmp, authority);
 		final authorities:Map<String, OcamlRuntimeUseAuthority> = [];
 		authorities.set(operation.id, authority);
 		return reconcileAnonymousMaterialization(materialization, authorities, position);
@@ -677,7 +679,7 @@ class OcamlBuilder {
 	}
 
 	/** Builds and reconciles only the runtime subtree owned by one structural field. */
-	function buildStructuralField(decision:OcamlStructuralFieldDecision, receiver:TypedExpr, value:Null<TypedExpr>, resultType:Type,
+	function buildStructuralField(decision:OcamlStructuralFieldDecision, receiver:() -> OcamlExpr, value:Null<() -> OcamlExpr>, resultType:Type,
 			position:Position):OcamlExpr {
 		return try {
 			// The structural-field planner currently owns nested expressions as part
@@ -693,7 +695,7 @@ class OcamlBuilder {
 			final activeProfile = OcamlProfileContract.toDefineValue(OcamlBuildContext.resolve().profile);
 			final runtimeAuthority = new OcamlRuntimeUseAuthority(runtimePlanRevision, activeProfile,
 				ctx.runtimeRequirementsByIds(decision.runtimeRequirementIds), decision.runtimeUseOccurrences, ctx.finalRuntimeUses);
-			final materialization = OcamlStructuralFieldSyntax.build(decision, receiver, value, buildExpr, freshTmp, runtimeAuthority);
+			final materialization = OcamlStructuralFieldSyntax.build(decision, receiver, value, freshTmp, runtimeAuthority);
 			// The receiver and assigned value can contain separately planned work.
 			// Reconcile only the completed call subtree created for this field.
 			runtimeAuthority.reconcileExpression(materialization.runtimeOperation);
@@ -2091,9 +2093,8 @@ class OcamlBuilder {
 					call.sourceTypeName,
 					call.sourceFieldName); selfModule != null && selfModule == moduleName ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName),
 					targetName);
-			case OcamlCallKind.DirectHaxeConstructor: final moduleName = moduleIdToOcamlModuleName(call.sourceModuleId); final selfModule = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId); final targetName = ctx.scopedValueName(call.sourceModuleId,
-					call.sourceTypeName,
-					"create"); selfModule != null && selfModule == moduleName ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName),
+			case OcamlCallKind.DirectHaxeConstructor: final moduleName = moduleIdToOcamlModuleName(call.sourceModuleId); final selfModule = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId); final targetName = ctx.constructorName(call.sourceModuleId,
+					call.sourceTypeName); selfModule != null && selfModule == moduleName ? OcamlExpr.EIdent(targetName) : OcamlExpr.EField(OcamlExpr.EIdent(moduleName),
 					targetName);
 			case OcamlCallKind.TypedFunctionValue:
 				null;
@@ -2377,7 +2378,7 @@ class OcamlBuilder {
 					buildExpr(arguments[index]);
 				};
 				materialized.push({name: argumentName, value: argumentValue});
-				final appArg = index == 0 ? OcamlGenericContainerCarrier.adaptStandardArrayCallback(target.operation, elementType, resultType,
+				final appArg = index == 0 ? OcamlGenericContainerCarrier.adaptStandardArrayCallback(target, elementType, resultType,
 					OcamlExpr.EIdent(argumentName), carrierServices) : OcamlExpr.EIdent(argumentName);
 				applicationArguments.push(appArg);
 			}
@@ -3874,7 +3875,7 @@ class OcamlBuilder {
 			return arrayIteratorInvariant('decision "${decision.id}" is not a direct or stored standard Array iterator', source.pos);
 		final moduleId = "haxe.iterators.ArrayIterator";
 		final moduleName = moduleIdToOcamlModuleName(moduleId);
-		final createName = ctx.scopedValueName(moduleId, "ArrayIterator", "create");
+		final createName = ctx.constructorName(moduleId, "ArrayIterator");
 		return OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent(moduleName), createName), [items]);
 	}
 
@@ -4864,11 +4865,13 @@ class OcamlBuilder {
 			case _ if (plannedAnonymousOperation != null):
 				anonymousStructureInvariant('anonymous operation "${plannedAnonymousOperation.id}" no longer matches its typed expression', e.pos);
 			case TField(receiver, FAnon(_)) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, null, e.t, e.pos);
+				buildStructuralField(plannedStructuralField, () -> buildExpr(receiver), null, e.t, e.pos);
 			case TField(receiver, FClosure(null, _)) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, null, e.t, e.pos);
+				buildStructuralField(plannedStructuralField, () -> buildExpr(receiver), null, e.t, e.pos);
 			case TBinop(OpAssign, {expr: TField(receiver, FAnon(_))}, value) if (plannedStructuralField != null):
-				buildStructuralField(plannedStructuralField, receiver, value, e.t, e.pos);
+				buildStructuralField(plannedStructuralField, () -> buildExpr(receiver), () -> buildExpr(value), e.t, e.pos);
+			case TUnop(op, postfix, field) if (plannedStructuralField != null):
+				buildUnop(e, op, postfix, field, e.t, plannedStructuralField);
 			case _ if (structuralFieldCandidate):
 				structuralFieldInvariant("an ambiguous structural field reached syntax without its sealed typed decision", e.pos);
 			case _ if (plannedBytesAccess != null && bytesAccessOccurrence != null):
@@ -5216,7 +5219,7 @@ class OcamlBuilder {
 				} else {
 					final modName = moduleIdToOcamlModuleName(cls.module);
 					final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
-					final createName = ctx.scopedValueName(cls.module, cls.name, "create");
+					final createName = ctx.constructorName(cls.module, cls.name);
 					final fn = (selfMod != null && selfMod == modName) ? OcamlExpr.EIdent(createName) : OcamlExpr.EField(OcamlExpr.EIdent(modName), createName);
 
 					// Constructor callsites must fully apply all optional parameters.
@@ -5533,7 +5536,7 @@ class OcamlBuilder {
 																// Recover the already evaluated enum after the null check; producers must run only once.
 																final value = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"),
 																	[OcamlExpr.EIdent(tmp)]);
-																final m = OcamlExpr.EMatch(value, cases);
+																final m = OcamlExpr.EMatch(enumMatchInput(en, value), cases);
 
 																OcamlExpr.ELet(tmp, repr, OcamlExpr.EIf(isNull, nullString, m), false);
 															case _:
@@ -6348,6 +6351,7 @@ class OcamlBuilder {
 												binding: currentFunctionPlanBinding,
 												expression: e,
 												constructor: buildExpr(fn),
+												resultAnnotation: enumConstructorAnnotation(en, ef.name),
 												arguments: builtArgs,
 												freshTmp: freshTmp
 											});
@@ -6411,6 +6415,7 @@ class OcamlBuilder {
 												binding: currentFunctionPlanBinding,
 												expression: e,
 												constructor: buildExpr(fn),
+												resultAnnotation: enumConstructorAnnotation(en, ef.name),
 												arguments: builtArgs,
 												freshTmp: freshTmp
 											});
@@ -6561,7 +6566,7 @@ class OcamlBuilder {
 									expr: OcamlExpr.EApp(OcamlExpr.EIdent("failwith"), [OcamlExpr.EConst(OcamlConst.CString("Unexpected enum parameter"))])
 								});
 							}
-							final matchExpr = OcamlExpr.EMatch(scrut, matchCases);
+							final matchExpr = OcamlExpr.EMatch(enumMatchInput(enumType, scrut), matchCases);
 
 							if (isNullable) {
 								final tmp = freshTmp("enum_param");
@@ -6569,7 +6574,8 @@ class OcamlBuilder {
 								OcamlExpr.ELet(tmp, scrutRaw,
 									OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull),
 										OcamlExpr.EApp(OcamlExpr.EIdent("failwith"), [OcamlExpr.EConst(OcamlConst.CString("Unexpected enum parameter"))]),
-										OcamlExpr.EMatch(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)]),
+										OcamlExpr.EMatch(enumMatchInput(enumType,
+											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])),
 											matchCases)),
 									false);
 							} else {
@@ -6822,6 +6828,24 @@ class OcamlBuilder {
 		return built;
 	}
 
+	/** Enum annotations use wildcard type arguments because OCaml variants erase Haxe type parameters to `Obj.t`. */
+	function ambiguousEnumTypeExpr(en:EnumType):OcamlTypeExpr {
+		final modName = moduleIdToOcamlModuleName(en.module);
+		final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+		final typeName = OcamlNameTools.enumTypeName(en.name);
+		final full = (selfMod != null && selfMod == modName) ? typeName : (modName + "." + typeName);
+		return en.params.length == 0 ? OcamlTypeExpr.TIdent(full) : OcamlTypeExpr.TApp(full, [for (_ in 0...en.params.length) OcamlTypeExpr.TIdent("_")]);
+	}
+
+	/** A match on a recovered value needs the enum type before OCaml resolves its first pattern. */
+	function enumMatchInput(en:EnumType, value:OcamlExpr):OcamlExpr {
+		for (name in en.names) {
+			if (ctx.ambiguousEnumConstructors.exists(en.module + ":" + name))
+				return OcamlExpr.EAnnot(value, ambiguousEnumTypeExpr(en));
+		}
+		return value;
+	}
+
 	/** Builds the Haxe declaration index from a typed enum match or a Dynamic value's generated layout. */
 	function buildEnumIndex(enumValueExpr:TypedExpr):OcamlExpr {
 		final resolvedEnum = resolveEnumScrutineeType(enumValueExpr.t);
@@ -6874,7 +6898,7 @@ class OcamlBuilder {
 				final nonNullIdx = if (arms.length == 0) {
 					OcamlExpr.EConst(OcamlConst.CInt(-1));
 				} else {
-					OcamlExpr.EMatch(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)]), arms);
+					OcamlExpr.EMatch(enumMatchInput(enumType, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])), arms);
 				}
 				OcamlExpr.ELet(tmp, scrutRaw,
 					OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CInt(-1)), nonNullIdx),
@@ -6885,7 +6909,7 @@ class OcamlBuilder {
 				if (arms.length == 0)
 					OcamlExpr.EConst(OcamlConst.CInt(-1))
 				else
-					OcamlExpr.EMatch(scrut, arms);
+					OcamlExpr.EMatch(enumMatchInput(enumType, scrut), arms);
 			}
 		} else {
 			// A Dynamic value has no static enum identity here. Its earlier
@@ -9583,6 +9607,11 @@ class OcamlBuilder {
 		};
 	}
 
+	/** Only a nullable user String abstract needs recovery from boxed storage. */
+	static function isBoxedString(type:Type):Bool {
+		return OcamlStringEqualityPlanner.isStringType(type) && OcamlValueConversion.carrierOf(type) == NullableObjectReference;
+	}
+
 	/** Builds a String comparison from the checked helper choice made before target code generation. */
 	function buildPlannedStringEquality(expression:TypedExpr, left:TypedExpr, right:TypedExpr, expectedKind:OcamlStringEqualityKind):OcamlExpr {
 		final plan = currentStringEqualityPlan;
@@ -9609,7 +9638,12 @@ class OcamlBuilder {
 		final rightName = freshTmp("string_eq_right");
 		final call = OcamlExpr.EApp(helper, [OcamlExpr.EIdent(leftName), OcamlExpr.EIdent(rightName)]);
 		final comparison = decision.kind == OcamlStringEqualityKind.NotEqual ? OcamlExpr.EUnop(OcamlUnop.Not, call) : call;
-		final materialized = OcamlExpr.ELet(leftName, buildExpr(left), OcamlExpr.ELet(rightName, buildExpr(right), comparison, false), false);
+		// Nullable String abstracts retain their boxed carrier at declarations.
+		// Recover the underlying string (including its sentinel) only for this call.
+		function operand(value:TypedExpr):OcamlExpr {
+			return isBoxedString(value.t) ? buildValueConversion(UnboxObj, value) : buildExpr(value);
+		}
+		final materialized = OcamlExpr.ELet(leftName, operand(left), OcamlExpr.ELet(rightName, operand(right), comparison, false), false);
 		try {
 			// Reconcile the complete String comparison with placeholders for operand
 			// subtrees. Nested runtime references have their own exact authorities.
@@ -9663,7 +9697,7 @@ class OcamlBuilder {
 		return OcamlExpr.EApp(operationIdentifier, [carriedValue]);
 	}
 
-	function buildUnop(expression:TypedExpr, op:Unop, postFix:Bool, e:TypedExpr, resultType:Type):OcamlExpr {
+	function buildUnop(expression:TypedExpr, op:Unop, postFix:Bool, e:TypedExpr, resultType:Type, ?structuralWrite:OcamlStructuralFieldDecision):OcamlExpr {
 		return switch (op) {
 			case OpNot:
 				final plannedTruthiness = buildPlannedNullableBoolTruthiness(e);
@@ -9903,7 +9937,7 @@ class OcamlBuilder {
 							final arrName = freshTmp("arr");
 							final idxName = freshTmp("idx");
 							OcamlExpr.ELet(arrName, coerceArrayReceiver(buildExpr(arr), arr),
-								OcamlExpr.ELet(idxName, buildExpr(idx),
+								OcamlExpr.ELet(idxName, coerceNullableIntToInt(idx),
 									incDecDynamic(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "get"),
 										[OcamlExpr.EIdent(arrName), OcamlExpr.EIdent(idxName)]),
 										(newVal) -> OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "set"),
@@ -10000,6 +10034,30 @@ class OcamlBuilder {
 									scoped);
 								incDec(OcamlExpr.EUnop(OcamlUnop.Deref, lhsCell), (newVal) -> OcamlExpr.EAssign(OcamlAssignOp.RefSet, lhsCell, newVal));
 							}
+						case TField(obj, FAnon(fieldRef)):
+							// Bind the receiver once. The ordinary field read and the write
+							// each retain their own typed decision when a protocol name overlaps.
+							final field = fieldRef.get();
+							if (!OcamlStructuralFieldPlanner.isStoredIntUpdate(obj, field, e.t))
+								return structuralFieldInvariant("field update requires a mutable stored Int", e.pos);
+							final name = freshTmp("update_receiver");
+							final receiver = OcamlExpr.EIdent(name);
+							final anonymous = currentAnonymousStructurePlan == null ? null : currentAnonymousStructurePlan.operationFor(e,
+								representationRegistry);
+							final read = currentStructuralFieldPlan == null ? null : currentStructuralFieldPlan.decisionFor(e);
+							final old = if (anonymous != null) {
+								buildAnonymousRead(anonymous, obj, e.pos, receiver);
+							} else if (read != null && read.operation == ReadStoredField) {
+								buildStructuralField(read, () -> receiver, null, e.t, e.pos);
+							} else if (OcamlStructuralFieldPlanner.isCandidate(e)) {
+								return structuralFieldInvariant("stored Int update lacks a field read", e.pos);
+							} else {
+								applyValueConversion(UnboxObj, hxAnonGetExpr(receiver, field.name));
+							};
+							final update = incDec(old,
+								value -> structuralWrite != null ? buildStructuralField(structuralWrite, () -> receiver, () -> value, e.t,
+									expression.pos) : hxAnonSetExpr(receiver, field.name, coerceToObjCarrier(e.t, value)));
+							OcamlExpr.ELet(name, buildExpr(obj), update, false);
 						case TField(obj, FInstance(clsRef, _, cfRef)):
 							if (OcamlPlaceInputPolicy.admitsIntUpdateInstanceField(op, e))
 								return placeLoweringInvariant("admitted instance-field update reached the legacy syntax branch without a stable origin", e.pos);
@@ -10035,7 +10093,7 @@ class OcamlBuilder {
 							final arrName = freshTmp("arr");
 							final idxName = freshTmp("idx");
 							OcamlExpr.ELet(arrName, coerceArrayReceiver(buildExpr(arr), arr),
-								OcamlExpr.ELet(idxName, buildExpr(idx),
+								OcamlExpr.ELet(idxName, coerceNullableIntToInt(idx),
 									incDec(OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "get"),
 										[OcamlExpr.EIdent(arrName), OcamlExpr.EIdent(idxName)]),
 										(newVal) -> OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "set"),
@@ -10384,7 +10442,11 @@ class OcamlBuilder {
 					buildValueConversion(conversion, value);
 				case UnboxObj if ((fromCarrier == NullableFunction || fromCarrier == DynamicObj) && toCarrier == FunctionValue):
 					OcamlExpr.EAnnot(buildValueConversion(conversion, value), typeExprFromHaxeType(returnType));
-				case UnboxObj if (fromCarrier == NullableObjectReference && toCarrier == ObjectReference):
+				// A checked array read from an erased source must recover the
+				// declared array reference, preserving its original identity.
+				case UnboxObj
+					if (toCarrier == ObjectReference
+						&& (fromCarrier == NullableObjectReference || (fromCarrier == DynamicObj && isStdArrayType(returnType)))):
 					buildValueConversion(conversion, value);
 				case BoxNullable
 					if ((fromCarrier == ObjectReference && toCarrier == NullableObjectReference)
@@ -11474,13 +11536,13 @@ class OcamlBuilder {
 				final resolvedEnum = resolveEnumScrutineeType(enumValueExpr.t);
 				if (resolvedEnum.enumType != null && !resolvedEnum.isNullable) {
 					final enumType = resolvedEnum.enumType;
-					final isExhaustive = enumIndexSwitchIsExhaustive(enumType, cases);
+					final isExhaustive = OcamlControlFlowFacts.coversEnum(enumType, cases);
 					final defaultArm:Null<OcamlMatchCase> = isExhaustive ? null : {
 						pat: OcamlPat.PAny,
 						guard: null,
 						expr: wrapCaseExpr(edef, buildDefaultExpr())
 					};
-					final scrut = buildExpr(enumValueExpr);
+					final scrut = enumMatchInput(enumType, buildExpr(enumValueExpr));
 					final arms:Array<OcamlMatchCase> = [];
 
 					for (c in cases) {
@@ -11616,13 +11678,10 @@ class OcamlBuilder {
 			expr: wrapCaseExpr(edef, defaultExpr)
 		});
 
-		// Nullable primitive switches (notably `Null<Int>` lowered by the compiler in
-		// dynamic-target mode) frequently appear with integer constant patterns.
-		//
-		// We represent nullable primitives as `Obj.t`, so we must guard against `null`
-		// before unboxing for an OCaml `match`.
+		// Boxed scalars and nullable String abstracts must check the null
+		// sentinel before matching native constants.
 		switch (nullablePrimitiveKind(scrutinee.t)) {
-			case "int", "float", "bool":
+			case kind if (kind != null || isBoxedString(scrutinee.t)):
 				inline function isNullCaseValue(v:TypedExpr):Bool {
 					return switch (unwrap(v).expr) {
 						case TConst(TNull): true;
@@ -11690,36 +11749,10 @@ class OcamlBuilder {
 			case _:
 		}
 
-		return OcamlExpr.EMatch(buildExpr(scrutinee), arms);
-	}
-
-	function enumIndexSwitchIsExhaustive(enumType:EnumType, cases:Array<{values:Array<TypedExpr>, expr:TypedExpr}>):Bool {
-		final allIndices:Map<Int, Bool> = [];
-		for (name in enumType.names) {
-			final ef = enumType.constructs.get(name);
-			if (ef != null)
-				allIndices.set(ef.index, true);
-		}
-		if (enumType.names.length == 0)
-			return false;
-
-		final covered:Map<Int, Bool> = [];
-		for (c in cases) {
-			for (v in c.values) {
-				switch (v.expr) {
-					case TConst(TInt(i)):
-						covered.set(i, true);
-					case _:
-						return false;
-				}
-			}
-		}
-
-		for (idx in allIndices.keys()) {
-			if (!(covered.exists(idx) && covered.get(idx) == true))
-				return false;
-		}
-		return true;
+		final resolvedScrutineeEnum = resolveEnumScrutineeType(scrutinee.t);
+		final matchScrutinee = (resolvedScrutineeEnum.enumType != null
+			&& !resolvedScrutineeEnum.isNullable) ? enumMatchInput(resolvedScrutineeEnum.enumType, buildExpr(scrutinee)) : buildExpr(scrutinee);
+		return OcamlExpr.EMatch(matchScrutinee, arms);
 	}
 
 	function buildEnumIndexCasePat(enumType:EnumType, indexExpr:TypedExpr):Null<{pat:OcamlPat, enumParams:Map<String, String>, payloadArity:Int}> {
@@ -11893,6 +11926,10 @@ class OcamlBuilder {
 		return OcamlMonomorphicClassMaterializer.typeExpr(decision, moduleIdToOcamlModuleName(ctx.currentModuleId));
 	}
 
+	function enumConstructorAnnotation(en:EnumType, name:String):Null<OcamlTypeExpr> {
+		return ctx.ambiguousEnumConstructors.exists(en.module + ":" + name) ? ambiguousEnumTypeExpr(en) : null;
+	}
+
 	function buildField(source:TypedExpr, obj:TypedExpr, fa:FieldAccess, pos:Position):OcamlExpr {
 		return switch (fa) {
 			case FEnum(eRef, ef):
@@ -11907,12 +11944,10 @@ class OcamlBuilder {
 					}
 				} else {
 					final isSameModule = ctx.currentModuleId != null && e.module == ctx.currentModuleId;
-					if (isSameModule) {
-						OcamlExpr.EIdent(ef.name);
-					} else {
-						final modName = moduleIdToOcamlModuleName(e.module);
-						OcamlExpr.EField(OcamlExpr.EIdent(modName), ef.name);
-					}
+					final ctor = isSameModule ? OcamlExpr.EIdent(ef.name) : OcamlExpr.EField(OcamlExpr.EIdent(moduleIdToOcamlModuleName(e.module)), ef.name);
+					// Payload constructors receive their annotation after application.
+					final annotation = source.t.match(TEnum(_, _)) ? enumConstructorAnnotation(e, ef.name) : null;
+					annotation == null ? ctor : OcamlExpr.EAnnot(ctor, annotation);
 				}
 			case FStatic(clsRef, cfRef):
 				final cls = clsRef.get();

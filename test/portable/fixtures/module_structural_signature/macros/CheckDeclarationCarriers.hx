@@ -34,6 +34,16 @@ class CheckDeclarationCarriers {
 			if (projectDeclarationSignature([type], type, registry, _ -> TIdent("Obj.t"), context) != null)
 				failures.push("unsupported declaration admitted: " + source);
 		}
+		final erased = Context.resolveType(macro :Dynamic, Context.currentPos());
+		registry.beginProgram("erased-export");
+		if (projectDeclarationSignature([erased], erased, registry, _ -> TIdent("Obj.t"), context) == null)
+			failures.push("registered erased boundary lost its storage");
+		if (projectDeclarationSignature([erased], erased, registry, _ -> TIdent("int"), context) != null)
+			failures.push("erased boundary acquired a scalar carrier");
+		registry.beginProgram("fresh-export");
+		if (projectDeclarationSignature([erased], erased, registry, _ -> TIdent("Obj.t"), context) == null
+			|| registry.selectExactDynamic(InternalValue).programRevision != "fresh-export")
+			failures.push("erased storage did not belong to the new program");
 		if (failures.length != 0)
 			throw failures.join("\n");
 		Sys.println("NULLABLE_RECORD_FLOAT_DECLARATIONS:PASS");

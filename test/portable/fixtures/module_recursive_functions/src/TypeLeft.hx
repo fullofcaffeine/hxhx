@@ -5,4 +5,11 @@ class TypeLeft {
 	public var other:Null<TypeRight>;
 
 	public function new() {}
+
+	/** The factory and the constructor have different argument lists. */
+	public static function create(peer:TypeRight):TypeLeft {
+		final item = new TypeLeft();
+		item.other = peer;
+		return item;
+	}
 }

@@ -439,6 +439,8 @@ class ArrayMain {
 			throw "toString";
 
 		final mapped = b.map(v -> v * 2);
+		if ([3, 7].map(Std.string).join(",") != "3,7" || [true, false].map(Std.string).join(",") != "true,false")
+			throw "Array.map changed values passed to a general formatter";
 		if (mapped.length != 4 || mapped[0] != 2 || mapped[3] != 8)
 			throw "map";
 		callOrder = [];
@@ -507,5 +509,9 @@ class ArrayMain {
 		mixed.push(null);
 		if (mixed[3] != null)
 			throw "mixed_null";
+		final prefix = "v=";
+		final labels = mixed.slice(0, -1).map(value -> prefix + Std.string(value));
+		if (labels.join(",") != "v=1,v=2,v=x")
+			throw "Array.map lost a value passed to an inferred callback";
 	}
 }

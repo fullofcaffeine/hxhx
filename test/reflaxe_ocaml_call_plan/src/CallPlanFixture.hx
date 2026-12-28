@@ -2231,6 +2231,13 @@ class CallPlanFixture {
 		final wrongArraySortComparator = copyCall(copiedArraySort);
 		Reflect.setField(wrongArraySortComparator.standardArrayTarget, "argumentSemanticTypeIds", ["(Int,Int)->Float"]);
 		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(wrongArraySortComparator));
+		final generalMap = standardArrayTarget(OcamlStandardArrayOperation.Map);
+		generalMap.argumentSemanticTypeIds[0] = "(Dynamic)->String";
+		OcamlStandardArrayCallContract.require(generalMap);
+		for (invalid in ["(Bool)->String", "(Dynamic)->Bool"]) {
+			generalMap.argumentSemanticTypeIds[0] = invalid;
+			expectThrows("disagrees with its typed operation", () -> OcamlStandardArrayCallContract.require(generalMap));
+		}
 		final wrongArrayMapCallback = copyCall(copiedArrayMap);
 		Reflect.setField(wrongArrayMapCallback.standardArrayTarget, "argumentSemanticTypeIds", ["(Int)->Bool"]);
 		expectThrows("disagrees with its typed operation", () -> OcamlCallPlan.requireCall(wrongArrayMapCallback));

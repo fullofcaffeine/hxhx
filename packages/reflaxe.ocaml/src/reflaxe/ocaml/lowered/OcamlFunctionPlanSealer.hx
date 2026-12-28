@@ -764,7 +764,15 @@ class OcamlFunctionPlanSealer {
 					requireCompleteCatchCoverage(controls, expression.pos);
 					validateControlRepresentationReferences(controls, lexicalParentBinding.programRevision, expression.pos);
 					recordControlRuntimeRequirements(controls);
-					if (functionResultBoundary == null) {
+					// A represented signature alone cannot promise that every early
+					// return already uses its carrier. When control chose a typed
+					// conversion (e.g. Null<Bool> to Bool), retain that whole plan
+					// without publishing a conflicting callable boundary.
+					final payload = controls.returnBoundaryDecision()?.payload;
+					final inferred = payload != null
+						&& payload.outputSemanticTypeId == functionResultBoundary?.result?.outputSemanticTypeId
+						&& OcamlControlPlan.isAdmittedTypedFunctionReturnPayload(payload, nestedBinding.functionId);
+					if (functionResultBoundary == null || inferred) {
 						registry.deferNestedFunction(expression, nestedIdentity, localIdentities, imapInterfaces, arrayReads, arrayIterators, dynamicEquality,
 							controls, "The typed function literal is outside the existing represented-result callable boundary.", dynamicString, staticString,
 							reflectRuntimeUses, stdIsOfType, typeOf, intUnary, stringFromCharCode, stringEquality, stringMethods, stringFields, enumIdentity,

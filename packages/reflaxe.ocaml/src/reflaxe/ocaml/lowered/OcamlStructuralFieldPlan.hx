@@ -749,6 +749,10 @@ class OcamlStructuralFieldPlanner {
 					} else {
 						TypedExprTools.iter(expression, visit);
 					}
+				case TUnop(OpIncrement | OpDecrement, _, operand = {expr: TField(receiver, FAnon(fieldRef))}):
+					if (isStoredIntUpdate(receiver, fieldRef.get(), operand.t))
+						record(expression, selectWrite(expression, receiver, fieldRef.get(), currentOrdinal));
+					visit(operand);
 				case TBinop(OpAssign, {expr: TField(receiver, FAnon(fieldRef))}, value):
 					record(expression, selectWrite(expression, receiver, fieldRef.get(), currentOrdinal));
 					visit(receiver);
@@ -768,6 +772,16 @@ class OcamlStructuralFieldPlanner {
 		return new OcamlStructuralFieldPlan(decisions, occurrences, flow.rawTupleIterators, flow.materializedNextCalls);
 	}
 
+	/** Tuples and Iterator records cannot be updated through anonymous table storage. */
+	public static function isStoredIntUpdate(receiver:TypedExpr, field:ClassField, type:Type):Bool {
+		return field.kind.match(FVar(AccNormal, AccNormal))
+			&& !field.isFinal
+			&& OcamlRepresentationRegistry.isExactInt(type)
+			&& OcamlRepresentationRegistry.isExactInt(field.type)
+			&& TypeTools.follow(receiver.t).match(TAnonymous(_))
+			&& OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel.anonymousUsesHxAnon(receiver.t);
+	}
+
 	/** Returns whether syntax must demand a decision for this expression. */
 	public static function isCandidate(expression:TypedExpr):Bool {
 		return switch (expression.expr) {
@@ -775,7 +789,7 @@ class OcamlStructuralFieldPlanner {
 				OcamlStructuralFieldContract.ownsFieldName(fieldRef.get().name);
 			case TField(receiver, FClosure(null, fieldRef)):
 				OcamlStructuralIteratorCallContract.selectMethodValue(receiver, fieldRef.get()) != null;
-			case TBinop(OpAssign, {expr: TField(_, FAnon(fieldRef))}, _):
+			case TBinop(OpAssign, {expr: TField(_, FAnon(fieldRef))}, _) | TUnop(OpIncrement | OpDecrement, _, {expr: TField(_, FAnon(fieldRef))}):
 				OcamlStructuralFieldContract.ownsFieldName(fieldRef.get().name);
 			case _:
 				false;
@@ -805,6 +819,9 @@ class OcamlStructuralFieldPlanner {
 				readMismatch(decision, receiver, fieldRef.get(), expression.t, true);
 			case TField(receiver, FClosure(null, fieldRef)):
 				readMismatch(decision, receiver, fieldRef.get(), expression.t, false);
+			case TUnop(OpIncrement | OpDecrement, _, operand = {expr: TField(receiver, FAnon(fieldRef))})
+				if (isStoredIntUpdate(receiver, fieldRef.get(), operand.t)):
+				writeMismatch(decision, receiver, fieldRef.get(), expression.t);
 			case TBinop(OpAssign, {expr: TField(receiver, FAnon(fieldRef))}, _):
 				writeMismatch(decision, receiver, fieldRef.get(), expression.t);
 			case _:

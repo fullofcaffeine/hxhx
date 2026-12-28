@@ -8,6 +8,13 @@ enum abstract Flag(Int) to Int {
 
 class Main {
 	static function main() {
+		final positions = ["second" => 1];
+		final counters = [4, 8];
+		var index:Null<Int> = null;
+		if (positions.exists("second"))
+			index = positions.get("second");
+		if (index == null || counters[index]++ != 8 || counters[1] != 9 || --counters[index] != 8 || counters[0] != 4)
+			throw "array update lost the nullable index";
 		final ints:Array<Int> = [10, 20];
 		final floats:Array<Float> = [1.5, 2.5];
 		final bools:Array<Bool> = [true, false];

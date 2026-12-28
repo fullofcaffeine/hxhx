@@ -140,14 +140,21 @@ private function declarationCarrier(type:Type, representations:OcamlRepresentati
 			final definition = reference.get();
 			declarationCarrier(TypeTools.applyTypeParameters(definition.type, definition.params, parameters), representations, nominalType, context,
 				erasedMethodTypeParameters);
+		case TDynamic(null) if (representations.selectDynamicDeclarationCarrier()):
+			switch (nominalType(type)) {
+				case carrier = TIdent("Obj.t"): carrier;
+				case _: null;
+			}
 		case TAnonymous(reference):
 			switch (reference.get().status) {
-				case AClosed if (OcamlDynamicCarrierModel.anonymousUsesHxAnon(type)):
+				case AClosed | AExtend(_) if (OcamlDynamicCarrierModel.anonymousUsesHxAnon(type)):
 					// This is the existing structural runtime boundary, not a fallback
 					// for unknown Haxe types. No boxing, cast, or conversion is added.
 					TIdent("Obj.t");
 				case _: null;
 			}
+		case TAbstract(reference, []) if (hasTransparentStorage(reference.get())):
+			declarationCarrier(reference.get().type, representations, nominalType, context, erasedMethodTypeParameters);
 		case TAbstract(reference, []) if (reference.get().pack.length == 0):
 			switch (reference.get().name) {
 				case "Int": TIdent("int");
@@ -174,6 +181,13 @@ private function declarationCarrier(type:Type, representations:OcamlRepresentati
 				// Other supported references retain their existing null sentinel.
 				// Nullable enums instead preserve their existing boxed null-or-variant carrier.
 				switch (TypeTools.follow(inner)) {
+					case TAbstract(wrapper, []) if (hasTransparentStorage(wrapper.get())
+						&& OcamlRepresentationRegistry.isExactString(wrapper.get().type)):
+						switch (nominalType(type)) {
+							// Null of a user abstract has boxed reference storage.
+							case carrier = TIdent("Obj.t"): carrier;
+							case _: null;
+						}
 					case TAbstract(scalar, []) if (scalar.get().pack.length == 0
 						&& (scalar.get().name == "Int" || scalar.get().name == "Bool")):
 						// Nullable scalars already use Obj.t so null remains distinct
@@ -241,6 +255,21 @@ private function declarationCarrier(type:Type, representations:OcamlRepresentati
 			nominalType(type);
 		case _: null;
 	}
+}
+
+/** Only direct value wrappers with an existing target mapping can export their underlying type. */
+private function hasTransparentStorage(definition:AbstractType):Bool {
+	if (definition.isExtern
+		|| definition.params.length != 0
+		|| definition.meta.has(":coreType")
+		|| definition.meta.has(":native")
+		|| (definition.pack.length > 0 && definition.pack[0] == "ocaml"))
+		return false;
+	return switch (definition.type) {
+		case TEnum(_, []): true;
+		case TInst(_, _): isStandardArray(definition.type) || OcamlRepresentationRegistry.isExactString(definition.type);
+		case _: false;
+	};
 }
 
 /** Only the standard unapplied Int32 declaration owns this existing integer carrier. */

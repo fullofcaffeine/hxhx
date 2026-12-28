@@ -9,8 +9,9 @@ identity, reset, and the behavior of previously returned values. The record
 callback still works after the cache clears. A retained class instance keeps
 its value and callback behavior after another instance replaces it.
 
-The compiler retains the exact reference-cell type and admits only a checked
-runtime-null initializer. This cell is not a safe recursion anchor. The AST
+The compiler retains the exact reference-cell type for null and empty Map
+initializers. The map must retain the current instance until reset. Neither
+allocation makes the module a safe recursion anchor. The AST
 and module-assembly tests separately reject missing or mismatched types,
 unchecked runtime names, arbitrary initializer calls, and unsafe cycles.
 

@@ -1,0 +1,17 @@
+# Compile HostRequest against the same captured WireHost program as standalone.hxml.
+# Supply the pinned Reflaxe source and Captured.hx directories on the class path,
+# the two library version defines, and -D ocaml_output=<build-root>/compiler.
+# Load the source trees directly so the generator and the generated host can
+# use separate macro contexts. The packaged library has its own null-safety check.
+-cp packages/reflaxe.ocaml/std
+-cp packages/reflaxe.ocaml/std/ocaml/_std
+test/reflaxe_host/host.hxml
+-D ocaml
+-D retain-untyped-meta
+--macro reflaxe.ReflectCompiler.Start()
+--macro reflaxe.ocaml.CompilerInit.Start()
+-main HostRequest
+-dce full
+
+# Build with dune build -j 2 ./compiler.exe inside the output directory.
+-D ocaml_no_build

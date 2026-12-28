@@ -39,12 +39,23 @@ typedef OcamlBytesMutationOccurrence = {
 	from a generated method name.
 **/
 class OcamlBytesMutationPlan {
+	final occurrences:OcamlBytesOccurrenceIndex;
 	final ordered:Array<OcamlBytesMutationDecision>;
 	final bySourceKey:Map<String, Array<OcamlBytesMutationDecision>> = [];
 
 	public final revision:String;
 
-	public function new(decisions:Array<OcamlBytesMutationDecision>) {
+	public function new(decisions:Array<OcamlBytesMutationDecision>, ?nodes:Array<TypedExpr>) {
+		final occurrenceIndex = new OcamlBytesOccurrenceIndex(nodes, decisions.length);
+		if (nodes != null) {
+			for (index => node in nodes) {
+				final decision = decisions[index];
+				if (decision.ordinal != index
+					|| sourceKey(decision.source) != sourceKey(OcamlLoweredOrigin.sourceSpan(node.pos))
+					|| !matchesTypedOccurrence(decision, node))
+					throw "reflaxe.ocaml [ocaml-bytes:stale-occurrence]: decision does not match its typed node";
+			}
+		}
 		final sorted = decisions.map(copyDecision);
 		sorted.sort((left, right) -> Reflect.compare(left.id, right.id));
 		final normalized:Array<OcamlBytesMutationDecision> = [];
@@ -53,7 +64,8 @@ class OcamlBytesMutationPlan {
 			final key = sourceKey(decision.source);
 			final candidates = bySourceKey.get(key) ?? [];
 			final duplicate = Lambda.find(candidates,
-				existing -> existing.kind == decision.kind
+				existing -> occurrenceIndex.sameOccurrence(existing.ordinal, decision.ordinal)
+					&& existing.kind == decision.kind
 					&& existing.calleeId == decision.calleeId
 					&& existing.argumentCount == decision.argumentCount);
 			if (duplicate != null) {
@@ -65,6 +77,7 @@ class OcamlBytesMutationPlan {
 			bySourceKey.set(key, candidates);
 			normalized.push(copyDecision(decision));
 		}
+		occurrences = occurrenceIndex;
 		ordered = normalized;
 		revision = "sha256:" + Sha256.encode(ordered.map(fingerprint).join("\n"));
 	}
@@ -72,7 +85,8 @@ class OcamlBytesMutationPlan {
 	/** Returns the sealed decision for one exact typed mutation occurrence. */
 	public function decisionFor(expression:TypedExpr):Null<OcamlBytesMutationDecision> {
 		final candidates = bySourceKey.get(sourceKey(OcamlLoweredOrigin.sourceSpan(expression.pos))) ?? [];
-		final matching = candidates.filter(decision -> matchesTypedOccurrence(decision, expression));
+		final matching = candidates.filter(decision -> occurrences.matches(expression, decision.ordinal)
+			&& matchesTypedOccurrence(decision, expression));
 		if (matching.length > 1)
 			throw 'reflaxe.ocaml [ocaml-bytes:ambiguous-mutation]: ${matching.length} sealed Bytes mutations match one typed occurrence';
 		return matching.length == 0 ? null : copyDecision(matching[0]);
@@ -191,6 +205,7 @@ class OcamlBytesMutationPlan {
 	static function fingerprint(decision:OcamlBytesMutationDecision):String {
 		return [
 			decision.id,
+			Std.string(decision.ordinal),
 			decision.source.file,
 			Std.string(decision.source.min),
 			Std.string(decision.source.max),
@@ -242,6 +257,7 @@ class OcamlBytesMutationPlan {
 	static function copyDecision(decision:OcamlBytesMutationDecision):OcamlBytesMutationDecision {
 		return {
 			id: decision.id,
+			ordinal: decision.ordinal,
 			source: {file: decision.source.file, min: decision.source.min, max: decision.source.max},
 			kind: decision.kind,
 			calleeId: decision.calleeId,
@@ -344,17 +360,20 @@ class OcamlBytesMutationPlanner {
 	/** Builds the complete mutation inventory for one final typed expression root. */
 	public function plan(root:TypedExpr):OcamlBytesMutationPlan {
 		final decisions:Array<OcamlBytesMutationDecision> = [];
+		final nodes:Array<TypedExpr> = [];
 		function visit(expression:TypedExpr):Void {
-			final decision = decisionFor(expression);
-			if (decision != null)
+			final decision = decisionFor(expression, nodes.length);
+			if (decision != null) {
+				nodes.push(expression);
 				decisions.push(decision);
+			}
 			TypedExprTools.iter(expression, visit);
 		}
 		visit(root);
-		return new OcamlBytesMutationPlan(decisions);
+		return new OcamlBytesMutationPlan(decisions, nodes);
 	}
 
-	function decisionFor(expression:TypedExpr):Null<OcamlBytesMutationDecision> {
+	function decisionFor(expression:TypedExpr, ordinal:Int):Null<OcamlBytesMutationDecision> {
 		final occurrence = OcamlBytesMutationPlan.admittedOccurrence(expression);
 		if (occurrence == null)
 			return null;
@@ -373,6 +392,7 @@ class OcamlBytesMutationPlanner {
 		];
 		final provisional:OcamlBytesMutationDecision = {
 			id: "",
+			ordinal: ordinal,
 			source: OcamlLoweredOrigin.sourceSpan(expression.pos),
 			kind: occurrence.kind,
 			calleeId: OcamlCallPlanner.calleeId(occurrence.classType, occurrence.field),
@@ -422,6 +442,7 @@ class OcamlBytesMutationPlanner {
 	static function copyWithIdentity(decision:OcamlBytesMutationDecision, id:String):OcamlBytesMutationDecision {
 		final identified:OcamlBytesMutationDecision = {
 			id: id,
+			ordinal: decision.ordinal,
 			source: decision.source,
 			kind: decision.kind,
 			calleeId: decision.calleeId,
