@@ -19,16 +19,24 @@ private typedef Arm = {
 	and recover only the tests on enum payloads while the method handle is live.
 	Ordinary switches and unresolved identifiers elsewhere retain their usual path.
 **/
+private function unwrapTyped(e:TypedExpr):TypedExpr {
+	return switch e.expr {
+		case TParenthesis(inner): unwrapTyped(inner);
+		default: e;
+	}
+}
+
 function method(wire:MacroTypeWire, handle:Int):TypedExpr {
 	final root = MacroTypedExprWire.method(wire, handle);
 	function visit(e:TypedExpr):Void {
 		TypedExprTools.iter(e, visit);
 		switch e.expr {
 			case TSwitch(subject, arms, fallback) if (arms.exists(a -> a.values.exists(v -> v.expr.match(TIdent("_"))))):
-				switch [subject.expr, subject.t] {
+				final inner = unwrapTyped(subject);
+				switch [inner.expr, subject.t] {
 					case [TLocal(local), TEnum(owner, _)]:
 						final patterns = casesFor(handle, local.name, fallback != null);
-						final tests = new EnumTests(wire, owner.get(), subject);
+						final tests = new EnumTests(wire, owner.get(), inner);
 						e.expr = tests.branches(patterns, arms, fallback, e).expr;
 					default:
 				}
@@ -50,7 +58,9 @@ private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<
 	var found:Null<Array<HxSwitchPattern>> = null;
 	function record(subject:HxExpr, patterns:Array<HxSwitchPattern>):Void {
 		switch subject {
-			case EParenthesized(inner, _):
+			case EParenthesized(inner, _) | EUntyped(inner) | ECheckType(inner, _) | EPrivateAccess(inner, _):
+				record(inner, patterns);
+			case ECall(EIdent(marker), [EString(_), EString(_), inner]) if (marker == "__hxhx_expr_meta" || marker == HxAuthoredSyntax.META):
 				record(inner, patterns);
 			case EIdent(id) if (id == name):
 				if (found != null)
@@ -59,17 +69,54 @@ private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<
 			default:
 		}
 	}
-	TypedBackendSourceWalk.functionDeclaration(declaration, e -> {
-		switch e {
-			case ESwitch(subject, patterns, _): record(subject, patterns);
+	function walkExpr(node:Null<HxExpr>, quoted:Bool):Void {
+		if (node == null)
+			return;
+		if (quoted) {
+			switch node {
+				case ECall(EIdent(marker), arguments) if (StringTools.startsWith(marker, "__hxhx_macro_")
+					&& StringTools.endsWith(marker, "_splice")):
+					for (argument in arguments)
+						walkExpr(argument, false);
+				case ECall(EIdent(marker), [EString(":pos"), EString(argumentText), inner])
+					if (marker == "__hxhx_expr_meta" || marker == HxAuthoredSyntax.META):
+					final text = StringTools.trim(argumentText);
+					if (text.length > 0)
+						try {
+							walkExpr(HxParser.parseCompleteExprText(text), false);
+						} catch (_:HxParseError) {}
+					walkExpr(inner, true);
+				default:
+					TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, true));
+			}
+			return;
+		}
+		switch node {
+			case EMacroExpr(inner, _):
+				walkExpr(inner, true);
+			case ESwitch(subject, patterns, _):
+				record(subject, patterns);
+				TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, false));
+			default:
+				TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, false));
+		}
+	}
+	function walkStmt(node:HxStmt):Void {
+		switch node {
+			case SSwitch(subject, patterns, _, _):
+				record(subject, patterns);
 			default:
 		}
-	}, stmt -> {
-		switch stmt {
-			case SSwitch(subject, patterns, _, _): record(subject, patterns);
-			default:
+		TypedBackendSourceWalk.statementChildren(node, child -> walkExpr(child, false), walkStmt);
+	}
+	for (argument in HxFunctionDecl.getArgs(declaration))
+		switch HxFunctionArg.getDefaultValue(argument) {
+			case NoDefault:
+			case Default(value):
+				walkExpr(value, false);
 		}
-	});
+	for (stmt in HxFunctionDecl.getBody(declaration))
+		walkStmt(stmt);
 	final source = found ?? throw 'Missing macro switch subject $name';
 	if (TypedSwitchGuards.has(source))
 		throw "Unsupported guarded macro pattern";

@@ -97,18 +97,39 @@ class M14Stage3MacroInterpUpstreamParityTest {
 					default: "keep";
 				}
 			}
+			static function parenthesized(item:Packet):String {
+				return switch (item) {
+					case Point(7, _): "paren";
+					default: "other";
+				}
+			}
+			static function withQuotedSwitch(item:Packet):String {
+				final quoted = macro switch item {
+					case Point(9, 9): "quoted";
+					default: "quoted-other";
+				};
+				if (Type.enumConstructor(quoted.expr) != "ESwitch")
+					throw "expected quoted switch";
+				return switch (item) {
+					case Point(7, _): "live";
+					default: "miss";
+				}
+			}
 			public static function noPacket():String return required(null);
 			public static function run():String {
 				var labels = [
 					classify(Packet.Point(7, 9)), classify(Packet.Point(7, 0)),
 					classify(Packet.Point(0, 9)), classify(Packet.Stamp("sea", true)),
 					classify(Packet.Stamp("sky", true)), classify(Packet.Stamp("sea", false)),
-					classify(Packet.Clear), classify(null)
+					classify(Packet.Clear), classify(null),
+					parenthesized(Packet.Point(7, 2)),
+					withQuotedSwitch(Packet.Point(7, 2)),
+					withQuotedSwitch(Packet.Point(9, 9))
 				];
 				return labels.join("/");
 			}
 		}');
-		success("Reader.run()", ["macro_run[0]=exact/column/group/group/other/quiet/reset/empty"]);
+		success("Reader.run()", ["macro_run[0]=exact/column/group/group/other/quiet/reset/empty/paren/live/miss"]);
 		final missing = compile("Reader.noPacket()");
 		if (missing.code != 2 || !missing.log.contains("Null Access"))
 			throw 'Expected a missing enum diagnostic\n${missing.log}';
@@ -128,6 +149,37 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		final result = compile("Guarded.install()");
 		if (result.code != 2 || !result.log.contains("Unsupported guarded macro pattern"))
 			throw 'Expected a guarded case diagnostic\n${result.log}';
+
+		File.saveContent(root + "/BoundPayload.hx", 'class BoundPayload {
+			static function sum(item:Packet):Int {
+				return switch (item) {
+					case Point(x, y): x + y;
+					default: 0;
+				}
+			}
+			public static function run():Int return sum(Packet.Point(3, 4));
+		}');
+		final bound = compile("BoundPayload.run()");
+		if (bound.code != 2 || !bound.log.contains("Unsupported macro payload pattern"))
+			throw 'Expected a payload binding diagnostic\n${bound.log}';
+
+		File.saveContent(root + "/AmbiguousSubject.hx", 'class AmbiguousSubject {
+			static function inspect(item:Packet):String {
+				final first = switch untyped item {
+					case Point(1, 1): "A";
+					default: "B";
+				};
+				final second = switch item {
+					case Point(9, 9): "C";
+					default: "D";
+				};
+				return first + second;
+			}
+			public static function run():String return inspect(Packet.Point(1, 1));
+		}');
+		final ambiguous = compile("AmbiguousSubject.run()");
+		if (ambiguous.code != 2 || !ambiguous.log.contains("Ambiguous macro switch subject item"))
+			throw 'Expected an ambiguous subject diagnostic\n${ambiguous.log}';
 	}
 
 	/** A nested quotation needs actual constructor references and opaque
