@@ -11,7 +11,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 **/
 class MacroGenerationExpressions {
 	final functions = new haxe.ds.StringMap<TypedFunction>();
-	final initializers = new haxe.ds.StringMap<TypedExpr>();
+	final staticInitializers = new haxe.ds.StringMap<TypedExpr>();
+	final constructorWrites = new haxe.ds.StringMap<Array<TypedExpr>>();
 
 	public function new(modules:Array<TypedModule>) {
 		for (module in modules)
@@ -19,13 +20,50 @@ class MacroGenerationExpressions {
 				for (fn in cls.getFunctions())
 					if (!fn.isBodyOmitted())
 						functions.set(fn.getStableIdentity(), fn);
-				for (initializer in cls.getFieldInitializers())
-					initializers.set(initializer.getField().getCanonicalKey(), initializer.getExpression());
+				final writes = new Array<TypedExpr>();
+				for (initializer in cls.getFieldInitializers()) {
+					final field = initializer.getField();
+					final value = initializer.getExpression();
+					if (field.getIsStatic()) {
+						staticInitializers.set(field.getCanonicalKey(), value);
+						continue;
+					}
+					final pos = value.getPosition();
+					final owner = TyType.nominal(field.getOwner(), [
+						for (id in TyNominalApplication.parameterIds(cls.getSemanticInfo()))
+							TyType.typeParameter(id)
+					]);
+					final target = TypedExpr.fieldRead(TypedExpr.thisValue(owner, pos), field.getName(), field.getType(), pos, field);
+					writes.push(TypedExpr.assign(target, value, field.getType(), pos));
+				}
+				if (writes.length > 0)
+					constructorWrites.set(cls.getSemanticInfo().getFullName(), writes);
 			}
 	}
 
-	public function initializer(field:TyFieldInfo):Null<TypedExpr>
-		return initializers.get(field.getCanonicalKey());
+	public function staticInitializer(field:TyFieldInfo):Null<TypedExpr>
+		return staticInitializers.get(field.getCanonicalKey());
+
+	/** The nominal lookup table has no iteration order. Targets lay out storage in declaration order. */
+	public static function orderFields(fields:Array<TyFieldInfo>, source:Null<HxClassDecl>):Void {
+		if (source == null)
+			return;
+		final declared = HxClassDecl.getFields(source);
+		final order = [for (i in 0...declared.length) declared[i].name => i];
+		fields.sort((a, b) -> (order.get(a.getName()) ?? declared.length) - (order.get(b.getName()) ?? declared.length));
+	}
+
+	/** An initializer-only constructor belongs to generation. Never replace an inherited call with an empty argument list. */
+	public function implicitConstructor(info:TyClassInfo):Null<TypedExpr> {
+		final writes = constructorWrites.get(info.getFullName());
+		if (writes == null)
+			return null;
+		if (info.getSuperType() != null)
+			throw new MacroTypeUnsupported("inherited constructor with instance initializers in " + info.getFullName());
+		final pos = writes[0].getPosition();
+		final result = TyType.fromHintText("Void");
+		return TypedExpr.lambda([], TypedExpr.controlRegion(writes, result, pos), TyType.functionType([], result), pos);
+	}
 
 	public function method(declaration:TyDeclarationInfo):TypedFunction {
 		final fn = functions.get(declaration.getIdentity().getCanonicalKey());
@@ -54,7 +92,12 @@ class MacroGenerationExpressions {
 			])
 		});
 		final pos = declaration.getPosition();
-		final body = TypedStatementControl.region(fn.getBody().getStatements(), env.getRootControlTarget(), pos);
+		var body = TypedStatementControl.region(fn.getBody().getStatements(), env.getRootControlTarget(), pos);
+		if (declaration.getSignature().getName() == "new") {
+			final writes = constructorWrites.get(declaration.getOwner().getCanonicalName());
+			if (writes != null)
+				body = TypedExpr.controlRegion(writes.concat(body.getExpressions()), body.getType(), pos);
+		}
 		final root = TypedExpr.sourceFunctionExpr(facts, body, [for (value in fn.getDefaults()) value.getExpression()], type, pos,
 			[for (parameter in env.getParams()) parameter.toBinding()]);
 		final metadata:Array<Metadata> = [

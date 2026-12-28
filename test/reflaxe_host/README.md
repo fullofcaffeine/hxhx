@@ -16,8 +16,11 @@ path selects the application modules visible to generation and `getModule`.
 
 Both builds must produce identical ML and Dune files and print the expected
 lines from native executables with an empty PATH. Source ranges and derived
-IDs in JSON reports can differ. The probe also exercises a failing request
-before a successful one and checks that neither leaves a bound context.
+IDs in JSON reports can differ. The fixture reads an initialized field inside
+the constructor and includes a class with only an implicit initializer.
+Generation rejects instance initializers that would need an inherited
+constructor to forward arguments. The probe checks live monomorph binding
+and verifies that forced references expire when their request ends.
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that
@@ -65,7 +68,8 @@ precedes a frame of class paths, defines, resources, declaration types and
 the optional main expression handle. The peer serves typed queries until
 the completion frame. Handles expire with the process. The
 `reflaxe_wire_host` build selects additional declaration and variable fields
-in the existing decoders. Ordinary macro plugins keep their original format.
+in the existing decoders. The constructor slot is shared by all hosts and
+plugins. Rebuild plugins alongside their host when this format changes.
 Unsupported operations or shapes fail the request. This is an internal
 diagnostic tool and assumes trusted inputs and output paths.
 

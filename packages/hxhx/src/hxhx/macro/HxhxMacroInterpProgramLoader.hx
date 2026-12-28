@@ -105,13 +105,15 @@ class HxhxMacroInterpProgramLoader {
 				final classRef:Ref<ClassType> = {get: () -> cls, toString: ref.toString};
 				classes.set(typeName(cls), classRef);
 				types.push(TInst(classRef, params));
+				// Count source candidates independently of the single field selected by the wire.
+				if (info.instanceMethodCandidates("new").length > 1)
+					throw 'Ambiguous macro declaration $owner.new';
+				if (cls.constructor != null) {
+					final field = cls.constructor.get();
+					final constructor = member(owner, "new", () -> materialize(field, field.expr()));
+					cls.constructor = {get: () -> constructor, toString: () -> "new"};
+				}
 				for (d in info.getDeclarations()) {
-					if (d.getSignature().getName() == "new") {
-						if (cls.constructor != null)
-							throw 'Ambiguous macro declaration $owner.new';
-						final constructor = member(owner, "new", () -> readConstructor(services, wire, info, d, cls.pos));
-						cls.constructor = {get: () -> constructor, toString: () -> "new"};
-					}
 					if (!d.getIsStatic())
 						continue;
 					final name = d.getSignature().getName();
@@ -222,19 +224,6 @@ class HxhxMacroInterpProgramLoader {
 			throw label + error.message
 		catch (error:haxe.Exception)
 			throw label + error.message;
-	}
-
-	/** Class records deliberately omit constructors. Use the existing field
-		codecs on the selected declaration so the constructor follows exactly
-		the same delayed method path, including parameter and position data. */
-	function readConstructor(services:MacroContextServices, wire:MacroTypeWire, info:TyNominalInfo, d:TyDeclarationInfo,
-			at:haxe.macro.Expr.Position):ClassField {
-		final writer = MacroContextWire.response();
-		@:privateAccess services.types.writeMethodField(writer, info, d, [], at);
-		final reader = MacroContextWire.value(writer.toString());
-		final field = @:privateAccess wire.classField(reader);
-		reader.finish();
-		return materialize(field, field.expr());
 	}
 
 	/** Retain the typed body, never a closure over a call-scoped method handle. */

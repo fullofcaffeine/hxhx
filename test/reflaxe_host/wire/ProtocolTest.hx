@@ -7,14 +7,13 @@ import haxe.macro.TypeTools;
 import hxhxmacrohost.MacroContextWire as Wire;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader as Reader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter as Writer;
-import hxhxmacrohost.MacroTypeRefHandles;
 import hxhxmacrohost.MacroTypeWire;
 import hxhxmacrohost.MacroTypedExprWire;
 
 /**
 	Focused protocol regression checks for the runtime WireHost codec and stock peer:
 	1. Self-recursive `TVar.extra.expr` decodes once with shared `TVar` physical identity.
-	2. Unbound `TMono` (`null`) caches after the first `MacroTypeRefHandles.get()`.
+	2. WireHost caches an unbound `TMono` (`null`) after the first read.
 	3. `wire.Graph.input` decodes `TAnonymousInline` (including `KTypeParameter` and `KeyValueIterator`).
 	4. `wire.Compiler` normalizes `-` <-> `_` defines while preserving `getDefines()`.
 	5. `wire.Capture` returns catchable positioned `"E"` frames on `TYPE_EXPR`/`TYPEOF`/`RESOLVE_TYPE`.
@@ -198,19 +197,8 @@ class ProtocolTest {
 	}
 	#else
 	public static function main():Void {
-		// 1. MacroTypeRefHandles caches unbound TMono (null) after the first get().
+		// Exercise the actual monomorph store selected by the frozen wire decoder.
 		var monoCalls = 0;
-		final handles = new MacroTypeRefHandles<Null<Type>>();
-		final cached = handles.remember({
-			get: () -> {
-				monoCalls++;
-				return null;
-			},
-			toString: () -> "Unknown<0>"
-		}, 7);
-		assert(cached.get() == null, "first TMono get must return null");
-		assert(cached.get() == null, "second TMono get must return null");
-		assert(monoCalls == 1, "unbound TMono should only call underlying get once, got " + monoCalls);
 
 		// 2. MacroTypedExprWire decodes self-recursive TVar.extra.expr once with shared TVar identity.
 		var bodyFetches = 0;
@@ -229,9 +217,23 @@ class ProtocolTest {
 		final wire = new MacroTypeWire(request -> {
 			final opened = Wire.openRequest(request);
 			final op = opened.name;
+			if (op == Wire.MAKE_MONOMORPH) {
+				final out = Wire.response();
+				out.string("TMono");
+				out.int(7);
+				out.string("Unknown<0>");
+				return out.toString();
+			}
 			if (op == Wire.REF_GET) {
 				final handle = opened.reader.int();
 				opened.reader.finish();
+				if (handle == 7) {
+					monoCalls++;
+					final out = Wire.response();
+					out.string("mono");
+					out.absent();
+					return out.toString();
+				}
 				assert(handle == 99, "unexpected body handle " + handle);
 				bodyFetches++;
 				assert(bodyFetches == 1, "recursive TVar.extra.expr fetched more than once: " + bodyFetches);
@@ -264,6 +266,14 @@ class ProtocolTest {
 			throw "unexpected op " + op;
 		}, MacroTypedExprWire.method);
 
+		switch wire.makeMonomorph() {
+			case TMono(cached):
+				assert(cached.get() == null, "first TMono get must return null");
+				assert(cached.get() == null, "second TMono get must return null");
+				assert(monoCalls == 1, "unbound TMono should only call underlying get once, got " + monoCalls);
+			case _:
+				throw "expected TMono";
+		}
 		final typed = MacroTypedExprWire.typeExpr(wire, {expr: EConst(CIdent("walk")), pos: pos});
 		assert(bodyFetches == 1, "expected exactly 1 body fetch, got " + bodyFetches);
 		switch typed.expr {

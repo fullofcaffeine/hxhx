@@ -5,13 +5,19 @@ enum Reading {
 	Total(value:Int);
 }
 
+@:keep
+class Defaults {
+	public final amount:Int = 3;
+}
+
 class Tally {
 	static final threshold:Int = 2;
 
+	final bonus:Int = 7;
 	final offset:Int;
 
 	public function new(offset:Int) {
-		this.offset = offset;
+		this.offset = offset + this.bonus;
 	}
 
 	public function measure(values:Array<Int>):Reading {

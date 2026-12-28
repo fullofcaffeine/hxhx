@@ -56,8 +56,8 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	- Metadata preserves parsed argument expressions (`MacroBuildFieldsExport.parseMetadataEntries`)
 	  and reflects request-local `BaseType.meta.add`/`remove` mutations (`MacroTypeMetadataOverlay`).
 	  `:overload` is omitted on typed `ClassField`s, matching Haxe 4.3.7. Class fields list
-	  variables before methods. An abstract has no operators, array access, or `impl`. Only standalone hosts receive
-	  constructors. Class `init` and overrides are absent. A variable's position is its declaration's.
+	  variables before methods. An abstract has no operators, array access, or `impl`. Every class record has a
+	  constructor slot. Class `init` and overrides are absent. A variable's position is its declaration's.
 	- An optional function argument has type `Null<T>`, as upstream gives `?x:T`.
 **/
 class MacroTypeServices {
@@ -1307,9 +1307,7 @@ class MacroTypeServices {
 				writer.count(0);
 				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
 				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, true)), "class fields");
-				#if reflaxe_host
 				writer.absent();
-				#end
 			case Fields(info, statics):
 				writer.string("fields");
 				if (info == null)
@@ -1344,9 +1342,7 @@ class MacroTypeServices {
 				writer.count(0);
 				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
 				writeRef(writer, MacroTypeHandles.issue(null, Fields(null, true)), "class fields");
-				#if reflaxe_host
 				writer.absent();
-				#end
 		}
 	}
 
@@ -1370,14 +1366,22 @@ class MacroTypeServices {
 			classApplication(writer, implemented);
 		writeRef(writer, MacroTypeHandles.issue("fields:" + info.getFullName(), Fields(info, false)), "class fields");
 		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
-		#if reflaxe_host
 		final signature = info.instanceMethod("new");
-		final constructor = signature == null ? null : info.declarationForSignature(signature);
-		if (constructor == null)
-			writer.absent();
-		else
+		final constructor = info.declarationForSignature(signature);
+		if (constructor != null) {
 			writeMethodField(writer, info, constructor, [], declarationPosition(info));
-		#end
+			return;
+		}
+		final body = generation == null || cls == null ? null : generation.implicitConstructor(cls);
+		if (body == null) {
+			writer.absent();
+			return;
+		}
+		final at = declarationPosition(info);
+		writeMethodHeader(writer, "new", body.getType(), at);
+		writer.absent();
+		writer.string("method");
+		writer.int(MacroTypeHandles.issue(null, GenerationExpression(body, at, "constructor:" + info.getFullName())));
 	}
 
 	/** Serialize an abstract's static implementation class (`_Impl_`) as a `class` record for `FStatic`. */
@@ -1397,9 +1401,7 @@ class MacroTypeServices {
 		writer.count(0);
 		writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
 		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
-		#if reflaxe_host
 		writer.absent();
-		#end
 	}
 
 	function classApplication(writer:MacroSyntaxWireWriter, type:TyType):Void {
@@ -1483,9 +1485,7 @@ class MacroTypeServices {
 			writer.count(0);
 			writeRef(writer, MacroTypeHandles.issue(null, Fields(null, false)), "class fields");
 			writeRef(writer, MacroTypeHandles.issue(null, Fields(null, true)), "class fields");
-			#if reflaxe_host
 			writer.absent();
-			#end
 			return;
 		}
 		writer.string("abstract");
@@ -1579,6 +1579,8 @@ class MacroTypeServices {
 	function classFields(writer:MacroSyntaxWireWriter, info:TyNominalInfo, statics:Bool):Void {
 		final position = declarationPosition(info);
 		final variables = [for (field in info.getFieldInfos()) if (field.getIsStatic() == statics) field];
+		if (generation != null && variables.length > 1)
+			MacroGenerationExpressions.orderFields(variables, sourceClass(info));
 		final primaries = new Array<TyDeclarationInfo>();
 		final overloadGroups = new Array<Array<TyDeclarationInfo>>();
 		final slotByName = new haxe.ds.StringMap<Int>();
@@ -1627,12 +1629,12 @@ class MacroTypeServices {
 		writer.position(position);
 		writer.absent();
 		writer.absent();
-		final initializer = generation == null ? null : generation.initializer(field);
+		final initializer = generation == null ? null : generation.staticInitializer(field);
 		if (initializer != null) {
 			writer.string("method");
 			writer.int(MacroTypeHandles.issue(null, GenerationExpression(initializer, position, "field:" + field.getCanonicalKey())));
 		} else {
-			writer.string(field.getHasInitializer() ? "unsupported" : "absent");
+			writer.string(field.getHasInitializer() && (generation == null || field.getIsStatic()) ? "unsupported" : "absent");
 		}
 	}
 
@@ -1642,22 +1644,26 @@ class MacroTypeServices {
 		return functionOf(signature, signature.getName() == "new" ? TyType.fromHintText("Void") : null);
 	}
 
-	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
-			fallbackPosition:Position):Void {
-		final signature = declaration.getSignature();
-		final at = exportPosition(info, declaration.getPosition(), fallbackPosition);
-		writer.string(signature.getName());
-		writeType(writer, methodType(declaration));
-		writer.bool(declaration.getIsPublic());
-		writer.bool(declaration.getIsExtern());
+	/** Generated zero-argument constructors have no source modifiers or type parameters. */
+	function writeMethodHeader(writer:MacroSyntaxWireWriter, name:String, type:TyType, at:Position, ?declaration:TyDeclarationInfo):Void {
+		writer.string(name);
+		writeType(writer, type);
+		writer.bool(declaration == null || declaration.getIsPublic());
+		writer.bool(declaration != null && declaration.getIsExtern());
 		writer.bool(false);
 		writer.bool(false);
-		writeTypeParameters(writer, declaration.getTypeParameterIds());
-		writer.optionalMetadata(methodMetadataEntries(declaration.getMetadata(), at));
+		writeTypeParameters(writer, declaration == null ? [] : declaration.getTypeParameterIds());
+		writer.optionalMetadata(declaration == null ? [] : methodMetadataEntries(declaration.getMetadata(), at));
 		writer.string("FMethod");
-		writer.string(declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");
+		writer.string(declaration == null ? "MethNormal" : declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");
 		writer.position(at);
 		writer.absent();
+	}
+
+	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
+			fallbackPosition:Position):Void {
+		final at = exportPosition(info, declaration.getPosition(), fallbackPosition);
+		writeMethodHeader(writer, declaration.getSignature().getName(), methodType(declaration), at, declaration);
 		if (overloads == null || overloads.length == 0)
 			writer.absent();
 		else

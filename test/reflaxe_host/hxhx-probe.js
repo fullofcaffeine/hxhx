@@ -36,7 +36,7 @@ function probe() {
 			'-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock, '-D', 'reflaxe.only_generate=["report"]']).toString()
 		const files = sources(stock)
 		const expected = execute(stock)
-		assert.deepEqual(expected, Buffer.from('total=10\nempty\n'))
+		assert.deepEqual(expected, Buffer.from('total=17\nempty\n'))
 
 		// Compile the bridge in isolation first. HostLower links the standalone target only in the second graph.
 		const host = ['-v', '-cp', 'packages/hxhx/src', 'test/reflaxe_host/host.hxml']

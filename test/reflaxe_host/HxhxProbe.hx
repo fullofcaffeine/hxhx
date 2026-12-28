@@ -23,6 +23,21 @@ class HxhxProbe {
 		reject("macro context: unsupported: no standalone transport", () -> Context.defined("ocaml"));
 	}
 
+	static function checkUnification():Void {
+		final mono = Context.makeMonomorph();
+		switch [mono, Context.getType("report.Tally")] {
+			case [TMono(ref), TInst(owner, [])]:
+				if (ref.get() != null || !Context.unify(TInst(owner, []), mono))
+					throw "Expected a fresh, bindable monomorph";
+				switch ref.get() {
+					case TInst(bound, []) if (owner == bound):
+					case _: throw "Monomorph did not observe unification";
+				}
+			case _:
+				throw "Missing monomorph or Tally";
+		}
+	}
+
 	static function main():Void {
 		final output = Sys.getEnv("HOST_EMIT_OUTPUT");
 		final main = Sys.getEnv("HOST_MAIN");
@@ -37,10 +52,33 @@ class HxhxProbe {
 		final request:HxhxStandaloneHost.Application = {paths: paths, defines: defines, main: main};
 		reject("Unknown module Missing", () -> HxhxStandaloneHost.generate(request, _ -> Context.getModule("Missing")));
 		unbound();
+		reject("macro context: unsupported: inherited constructor with instance initializers in report.Inherited",
+			() -> HxhxStandaloneHost.generate({paths: paths, defines: defines, main: "report.Inherited"}, _ -> throw "Lost inherited constructor"));
+		unbound();
+		final retained = new Array<() -> Void>();
 		HxhxStandaloneHost.generate(request, program -> {
+			checkUnification();
 			final declarations = Context.getModule("report.Tally");
-			if (declarations.length != 2 || !declarations.exists(t -> t.match(TEnum(_, _))))
+			if (declarations.length != 3 || !declarations.exists(t -> t.match(TEnum(_, _))))
 				throw "Missing secondary type";
+			for (type in declarations)
+				switch type {
+					case TInst(ref, _):
+						final cls = ref.get();
+						final fields = cls.fields;
+						final variable = fields.get().find(f -> f.name == (cls.name == "Tally" ? "bonus" : "amount"));
+						if (variable == null || variable.expr() != null)
+							throw "Instance initializer remained on " + cls.name;
+						if (cls.constructor == null || cls.constructor.get().expr() == null)
+							throw "Missing constructor for " + cls.name;
+						final field = cls.constructor.get();
+						retained.push(() -> ref.get());
+						retained.push(() -> fields.get());
+						retained.push(() -> cls.constructor.get());
+						retained.push(() -> variable.expr());
+						retained.push(() -> field.expr());
+					case _:
+				}
 			switch [Context.getMainExpr().expr, Context.getType(main)] {
 				case [TCall({expr: TField(_, FStatic(owner, field))}, []), TInst(cls, _)] if (owner == cls && field.get().name == "main"):
 				case _: throw "Entry point lost its declaration identity";
@@ -52,6 +90,8 @@ class HxhxProbe {
 			}
 		});
 		unbound();
+		for (read in retained)
+			reject("macro context: invalid: stale type reference", read);
 		Sys.println("HXHX_HOST_TEARDOWN_OK");
 	}
 }

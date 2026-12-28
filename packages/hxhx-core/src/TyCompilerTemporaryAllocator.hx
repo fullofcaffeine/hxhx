@@ -42,6 +42,6 @@ class TyCompilerTemporaryAllocator {
 		final ordinal = nextOrdinal++;
 		final name = generatedNamePrefix + "copied_" + ordinal;
 		return new TyLocalBinding(TyLocalId.forLoweredDeclaration(functionIdentity, passIdentity, ordinal, name, source.getKind()), name, type,
-			source.getKind());
+			source.getKind(), source.inlineName ?? source.getSourceName());
 	}
 }

@@ -188,7 +188,7 @@ class TypedRequiredInlineLowering {
 				if (bindings.length != 1 || children.length != 1)
 					throw "required inline temporary lacks its declaration";
 				final initial = substitute(children[0], receiver, locals);
-				final binding = allocator.allocate("temporary", initial.getType());
+				final binding = allocator.allocate("temporary", initial.getType(), bindings[0].inlineName ?? bindings[0].getSourceName());
 				locals.set(bindings[0].getIdentity().getCanonicalKey(), binding);
 				return TypedExpr.temporary(binding.getSourceName(), binding.getType().getDisplay(), initial, voidType(), expression.getPosition(), binding);
 			case SourceFor:
@@ -204,7 +204,8 @@ class TypedRequiredInlineLowering {
 				final loopLocals = locals.copy();
 				final fresh = [
 					for (binding in bindings) {
-						final local = allocator.allocate("iteration", TyTypeSubstitution.apply(binding.getType(), typeBindings));
+						final local = allocator.allocate("iteration", TyTypeSubstitution.apply(binding.getType(), typeBindings),
+							binding.inlineName ?? binding.getSourceName());
 						loopLocals.set(binding.getIdentity().getCanonicalKey(), local);
 						local;
 					}
@@ -346,7 +347,7 @@ class TypedRequiredInlineLowering {
 					if (bindings.length != 1 || values.length != 1 || hasUnsupportedMeta)
 						throw "required inline local requires one initialized exact binding";
 					final initial = storedValue(substitute(values[0], receiver, locals), bindings[0].getType());
-					final binding = allocator.allocate("local", initial.getType(), bindings[0].getSourceName());
+					final binding = allocator.allocate("local", initial.getType(), bindings[0].inlineName ?? bindings[0].getSourceName());
 					locals.set(bindings[0].getIdentity().getCanonicalKey(), binding);
 					output.push(TypedExpr.temporary(binding.getSourceName(), binding.getType().getDisplay(), initial, voidType(), position, binding));
 				case Return:
@@ -385,7 +386,8 @@ class TypedRequiredInlineLowering {
 					final input = substitute(values[0], receiver, locals);
 					final bindings = [
 						for (binding in statement.getLocalBindings()) {
-							final fresh = allocator.allocate("iteration", TyTypeSubstitution.apply(binding.getType(), typeBindings));
+							final fresh = allocator.allocate("iteration", TyTypeSubstitution.apply(binding.getType(), typeBindings),
+								binding.inlineName ?? binding.getSourceName());
 							loopLocals.set(binding.getIdentity().getCanonicalKey(), fresh);
 							fresh;
 						}
