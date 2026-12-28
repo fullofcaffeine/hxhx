@@ -1,7 +1,9 @@
 package wire;
 
 import haxe.macro.Context;
+import haxe.macro.Expr;
 import haxe.macro.Type;
+import haxe.macro.TypeTools;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader as Reader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter as Writer;
 
@@ -160,8 +162,139 @@ class Graph {
 					case ["TAnonymous", Structure(r)]: TAnonymous(r);
 					case _: throw 'Wrong wire handle $id for $tag';
 				}
+			case "TAnonymousInline":
+				inlineAnon(reader);
 			case _: throw 'Unsupported wire input type $tag';
 		}
+	}
+
+	static function unwrapNull(t:Type):Type {
+		return switch t {
+			case TAbstract(ref, [inner]) if (ref.get().module == "StdTypes" && ref.get().name == "Null"): inner;
+			case _: t;
+		};
+	}
+
+	static function checkVarAccess(access:String, isWrite:Bool):String {
+		return switch [isWrite, access] {
+			case [_, "default" | "null" | "never"]: access;
+			case [false, "get"]: access;
+			case [true, "set"]: access;
+			case _: throw 'Unsupported inline anonymous field access $access';
+		};
+	}
+
+	/**
+		Materialize a handleless `TAnonymousInline` payload as a real compiler `TAnonymous` ref.
+		Field types are injected via fresh generic slots + `TypeTools.applyTypeParameters` so
+		method/class type parameters, private types, and monomorphs survive `onAfterGenerate`.
+	**/
+	function inlineAnon(reader:Reader):Type {
+		final pos = Context.currentPos();
+		final fieldCount = reader.count();
+		final slotTypes:Array<Type> = [];
+		final typeParamDecls:Array<TypeParamDecl> = [];
+		function slot(st:Type):ComplexType {
+			final idx = slotTypes.length;
+			final name = "__WireAnonP" + idx;
+			slotTypes.push(st);
+			typeParamDecls.push({name: name});
+			return TPath({pack: [], name: name});
+		}
+		final fields:Array<Field> = [];
+		for (_ in 0...fieldCount) {
+			final name = reader.string();
+			final rawType = input(reader);
+			final isPublic = reader.bool();
+			final isFinal = reader.bool();
+			final isOptional = reader.bool();
+			final metaCount = reader.count();
+			final meta:Metadata = [];
+			var hasOptionalMeta = false;
+			for (_ in 0...metaCount) {
+				final entry = reader.string();
+				if (entry == ":optional")
+					hasOptionalMeta = true;
+				if (entry.length > 0)
+					meta.push({name: entry, params: [], pos: pos});
+			}
+			if (isOptional && !hasOptionalMeta)
+				meta.push({name: ":optional", params: [], pos: pos});
+			final access:Array<Access> = [isPublic ? APublic : APrivate];
+			final fieldType = isOptional ? unwrapNull(rawType) : rawType;
+			final kindTag = reader.string();
+			final kind:FieldType = switch kindTag {
+				case "FVar":
+					final readAcc = checkVarAccess(reader.string(), false);
+					final writeAcc = checkVarAccess(reader.string(), true);
+					if (isFinal && readAcc == "default" && writeAcc == "never") {
+						access.push(AFinal);
+						FVar(slot(fieldType), null);
+					} else if (!isFinal && readAcc == "default" && writeAcc == "default") {
+						FVar(slot(fieldType), null);
+					} else {
+						FProp(readAcc, writeAcc, slot(fieldType), null);
+					}
+				case "FMethod":
+					switch Context.follow(fieldType) {
+						case TFun(args, ret):
+							FFun({
+								args: [
+									for (i in 0...args.length)
+										{
+											name: args[i].name.length > 0 ? args[i].name : "a" + i,
+											opt: args[i].opt,
+											type: slot(args[i].t),
+											value: null
+										}
+								],
+								ret: slot(ret),
+								expr: null
+							});
+						case _:
+							FVar(slot(fieldType), null);
+					}
+				case other:
+					throw 'Unsupported inline anonymous field kind $other';
+			};
+			fields.push({
+				name: name,
+				access: access,
+				kind: kind,
+				pos: pos,
+				meta: meta
+			});
+		}
+		if (slotTypes.length == 0)
+			return Context.resolveType(TAnonymous(fields), pos);
+		final holder:Expr = {
+			expr: EBlock([
+				{
+					expr: EFunction(FNamed("__wireAnon", false), {
+						params: typeParamDecls,
+						args: [],
+						ret: TAnonymous(fields),
+						expr: {expr: EReturn({expr: EConst(CIdent("null")), pos: pos}), pos: pos}
+					}),
+					pos: pos
+				},
+				{expr: EConst(CIdent("__wireAnon")), pos: pos}
+			]),
+			pos: pos
+		};
+		return switch Context.typeExpr(holder).expr {
+			case TBlock([decl, _]):
+				switch decl.expr {
+					case TVar(v, _):
+						final params = v.extra != null ? v.extra.params : [];
+						switch v.t {
+							case TFun(_, ret): TypeTools.applyTypeParameters(ret, params, slotTypes);
+							case _: throw "Failed to materialize inline anonymous type";
+						}
+					case _: throw "Failed to materialize inline anonymous type";
+				}
+			case _: throw "Failed to materialize inline anonymous type";
+		};
 	}
 
 	public function params(out:Writer, list:Array<TypeParameter>):Void {

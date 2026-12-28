@@ -35,11 +35,14 @@ class MacroTypeRefHandles<T> {
 		#if reflaxe_wire_host
 		// A standalone generation sees one frozen declaration graph. In particular
 		// later passes must observe the same fields and preprocessed bodies.
+		var hasLoaded = false;
 		var loaded:Null<T> = null;
 		final canonical:Ref<T> = {
 			get: () -> {
-				if (loaded == null)
+				if (!hasLoaded) {
 					loaded = entryRef.get();
+					hasLoaded = true;
+				}
 				return loaded;
 			},
 			toString: entryRef.toString

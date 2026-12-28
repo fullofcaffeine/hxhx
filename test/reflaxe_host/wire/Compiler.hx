@@ -17,6 +17,7 @@ import wire.Protocol;
 **/
 class Compiler {
 	final defines:Map<String, String> = [];
+	final normalizedDefines:Map<String, String> = [];
 	final resources:Map<String, Bytes> = [];
 	final replies:Map<String, String> = [];
 	final paths:Array<String>;
@@ -46,7 +47,9 @@ class Compiler {
 		paths = Wire.readStringsFrom(reader);
 		for (_ in 0...reader.count()) {
 			final key = reader.string();
-			defines.set(key, reader.string());
+			final value = reader.string();
+			defines.set(key, value);
+			normalizedDefines.set(normalizeDefine(key), value);
 		}
 		for (_ in 0...reader.count()) {
 			final key = reader.string();
@@ -106,6 +109,17 @@ class Compiler {
 		}
 	}
 
+	static function normalizeDefine(name:String):String
+		return StringTools.replace(name, "-", "_");
+
+	function hasDefine(name:String):Bool
+		return defines.exists(name) || normalizedDefines.exists(normalizeDefine(name));
+
+	function getDefine(name:String):Null<String> {
+		final exact = defines.get(name);
+		return exact != null ? exact : normalizedDefines.get(normalizeDefine(name));
+	}
+
 	/** Only read operations on the post-generation snapshot may be memoized. */
 	function call(request:String):String {
 		final known = replies.get(request);
@@ -114,8 +128,8 @@ class Compiler {
 		final message = Wire.openRequest(request);
 		final reader = message.reader;
 		final result = switch message.name {
-			case Wire.DEFINED: Wire.respondBool(defines.exists(reader.string()));
-			case Wire.DEFINED_VALUE: Wire.respondOptionalString(defines.get(reader.string()));
+			case Wire.DEFINED: Wire.respondBool(hasDefine(reader.string()));
+			case Wire.DEFINED_VALUE: Wire.respondOptionalString(getDefine(reader.string()));
 			case Wire.REF_GET | Wire.GET_TYPE | Wire.FOLLOW | Wire.FOLLOW_WITH_ABSTRACTS | Wire.TYPE_TO_STRING | Wire.TO_COMPLEX_TYPE | Wire.CURRENT_POS | Wire.TYPE_EXPR | Wire.TYPEOF | Wire.RESOLVE_TYPE | RESOLVE | MODULE:
 				final start = Sys.time();
 				send(request);
@@ -131,8 +145,8 @@ class Compiler {
 	}
 
 	function run():Void {
-		final output = defines.get("ocaml_output");
-		if (output == null || output.length == 0 || !defines.exists("ocaml_no_build"))
+		final output = getDefine("ocaml_output");
+		if (output == null || output.length == 0 || !hasDefine("ocaml_no_build"))
 			throw "WireHost requires ocaml_output and ocaml_no_build";
 		ContextHost.withRequest(call, {
 			getMainExpr: getMainExpr,

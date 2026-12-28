@@ -62,12 +62,39 @@ private function answer(graph:Graph, request:String):String {
 	final out = new Answer();
 	switch operation {
 		case Wire.TYPE_EXPR:
-			graph.typed(out, Context.typeExpr(reader.expr()));
+			final expr = reader.expr();
+			reader.finish();
+			try {
+				graph.typed(out, Context.typeExpr(expr));
+			} catch (e:haxe.macro.Expr.Error) {
+				return fail(Wire.ERROR, e.message, e.pos);
+			} catch (e:String) {
+				return fail(Wire.ERROR, e);
+			}
+			return out.toString();
 		case Wire.TYPEOF:
-			graph.type(out, Context.typeof(reader.expr()));
+			final expr = reader.expr();
+			reader.finish();
+			try {
+				graph.type(out, Context.typeof(expr));
+			} catch (e:haxe.macro.Expr.Error) {
+				return fail(Wire.ERROR, e.message, e.pos);
+			} catch (e:String) {
+				return fail(Wire.ERROR, e);
+			}
+			return out.toString();
 		case Wire.RESOLVE_TYPE:
 			final syntax = reader.complexType();
-			graph.type(out, Context.resolveType(syntax, reader.position()));
+			final pos = reader.position();
+			reader.finish();
+			try {
+				graph.type(out, Context.resolveType(syntax, pos));
+			} catch (e:haxe.macro.Expr.Error) {
+				return fail(Wire.ERROR, e.message, e.pos);
+			} catch (e:String) {
+				return fail(Wire.ERROR, e);
+			}
+			return out.toString();
 		case Wire.REF_GET:
 			graph.record(out, reader.int());
 		case Wire.GET_TYPE:
@@ -111,10 +138,18 @@ private class Query extends MacroSyntaxWireReader {
 	}
 }
 
+private function fail(kind:String, message:String, ?pos:haxe.macro.Expr.Position):String {
+	final out = new Answer("E");
+	out.string(kind);
+	out.string(message == null ? "" : message);
+	out.optionalPosition(pos);
+	return out.toString();
+}
+
 /** Eval positions are opaque. Use the compiler API even for positions nested in metadata. */
 private class Answer extends MacroSyntaxWireWriter {
-	public function new()
-		super(Wire.VERSION, "R");
+	public function new(kind:String = "R")
+		super(Wire.VERSION, kind);
 
 	override public function position(value:haxe.macro.Expr.Position):Void {
 		final p = Context.getPosInfos(value);

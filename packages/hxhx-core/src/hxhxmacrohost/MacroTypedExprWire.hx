@@ -32,7 +32,10 @@ class MacroTypedExprWire {
 	}
 
 	/** Decode a delayed ClassField.expr using the same binding table as Context.typeExpr. */
-	public static function method(wire:MacroTypeWire, handle:Int):TypedExpr {
+	public static function method(wire:MacroTypeWire, handle:Int):TypedExpr
+		return readMethodBody(wire, handle, new MacroTypedExprTVarCache());
+
+	static function readMethodBody(wire:MacroTypeWire, handle:Int, vars:MacroTypedExprTVarCache):TypedExpr {
 		final reader = wire.record(handle, "method");
 		#if reflaxe_wire_host
 		if (reader.absent()) {
@@ -40,7 +43,7 @@ class MacroTypedExprWire {
 			return null;
 		}
 		#end
-		final typed = readTypedExpr(wire, reader, new MacroTypedExprTVarCache(), null, true);
+		final typed = readTypedExpr(wire, reader, vars, null, true);
 		reader.finish();
 		return typed;
 	}
@@ -330,15 +333,16 @@ class MacroTypedExprWire {
 		final isStatic = reader.bool();
 		final meta = wire.metaAccess(reader, -1);
 		#if reflaxe_wire_host
-		final extra = if (reader.absent()) null else {
-			final params = wire.typeParameters(reader);
-			final expr = reader.absent() ? null : wire.methodBody(reader.int());
-			{params: params, expr: expr};
-		}
+		final hasExtra = !reader.absent();
+		final extraParams:Null<Array<TypeParameter>> = hasExtra ? wire.typeParameters(reader) : null;
+		final extraExprHandle:Null<Int> = hasExtra && !reader.absent() ? reader.int() : null;
 		#end
 		final existing = vars.find(id);
 		if (existing != null)
 			return existing;
+		#if reflaxe_wire_host
+		final extra:Null<{params:Array<TypeParameter>, expr:Null<TypedExpr>}> = hasExtra ? {params: extraParams, expr: null} : null;
+		#end
 		final created:TVar = {
 			id: id,
 			name: name,
@@ -352,7 +356,12 @@ class MacroTypedExprWire {
 			meta: meta,
 			isStatic: isStatic
 		};
-		return vars.remember(id, created);
+		vars.remember(id, created);
+		#if reflaxe_wire_host
+		if (extra != null && extraExprHandle != null)
+			extra.expr = readMethodBody(wire, extraExprHandle, vars);
+		#end
+		return created;
 	}
 
 	static function samePositionFacts(left:Position, right:Position):Bool {

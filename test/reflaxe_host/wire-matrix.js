@@ -11,6 +11,10 @@ const haxe = process.env.HAXE_BIN || 'haxe'
 const host = 'test/reflaxe_host'
 const target = path.resolve('packages/reflaxe.ocaml')
 const targetVersion = require(target + '/haxelib.json').version
+const targetArgs = [
+	'-cp', target + '/src', '-cp', target + '/std', '-cp', target + '/std/ocaml/_std',
+	'-lib', 'reflaxe', '-D', 'reflaxe.ocaml=' + targetVersion, '-D', 'ocaml', '-D', 'retain-untyped-meta'
+]
 
 function run(command, args, cwd = '.') {
 	const result = spawnSync(command, args, {cwd, encoding: 'utf8', timeout: 600000})
@@ -42,9 +46,7 @@ async function lower(exe, args) {
 	// The application must take precedence over hxhx-core's own Main.
 	// Mirror the scoped library's absolute paths without registering an eval target.
 	const frontend = spawn(haxe, [
-		'-cp', 'packages/hxhx-core/src', '-cp', host, ...args,
-		'-cp', target + '/src', '-cp', target + '/std', '-cp', target + '/std/ocaml/_std',
-		'-lib', 'reflaxe', '-D', 'reflaxe.ocaml=' + targetVersion, '-D', 'ocaml', '-D', 'retain-untyped-meta',
+		'-cp', 'packages/hxhx-core/src', '-cp', host, ...args, ...targetArgs,
 		'--macro', 'wire.Capture.register()'
 	])
 	const native = spawn(exe, [], {env: {PATH: ''}})
@@ -97,7 +99,11 @@ async function verify(exe, dir, base, want) {
 	const native = path.join(dir, 'native/out')
 	const args = [...base, '-D', 'reflaxe_measure', '--no-output', '-D', 'no-traces', '-D', 'ocaml_no_build']
 	const start = performance.now()
-	const log = run(haxe, [...args, '-lib', 'reflaxe.ocaml', '-D', 'ocaml_output=' + stock])
+	const log = run(haxe, [
+		...args, ...targetArgs,
+		'--macro', 'nullSafety("reflaxe.ocaml")', '--macro', 'reflaxe.ocaml.CompilerInit.Start()',
+		'-D', 'ocaml_output=' + stock
+	])
 	const evalPipelineMs = performance.now() - start
 	const evalMs = Number(log.match(/Reflaxe target compiled in ([\d.]+) milliseconds/)?.[1])
 	assert(evalMs > 0, 'missing stock lowering time ' + log)
@@ -135,7 +141,7 @@ async function smoke(exe, dir) {
 	fs.writeFileSync(resource, Buffer.from([0, 10, 13, 37, 255]))
 	const base = ['-cp', host + '/wire_fixture', '-main', 'Main', '-resource', resource + '@payload']
 	const want = run(haxe, [...base, '--interp'])
-	assert.equal(want, '[café\n%0D\r%25]\n')
+	assert.equal(want, '[café\n%0D\r%25]:ok|5\n')
 	console.log('WIRE_SMOKE_OK', await verify(exe, dir, base, want))
 }
 

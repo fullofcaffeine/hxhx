@@ -91,6 +91,33 @@ try {
 	// Verify relative/absolute class-path ownership normalization under nullSafety("reflaxe.ocaml").
 	run('haxe', ['test/reflaxe_host/class_paths.hxml'], directory)
 
+	// Verify runtime WireHost peer & client protocol invariants (recursive TVar.extra, unbound TMono cache,
+	// TAnonymousInline reconstruction, '-'/'_' define normalization, and catchable positioned Expr.Error frames).
+	run('haxe', [
+		'-cp', 'packages/hxhx-core/src',
+		'-cp', 'test/reflaxe_host',
+		'-cp', 'test/reflaxe_host/wire_fixture',
+		'-cp', 'packages/reflaxe.ocaml/src',
+		'-cp', source,
+		'-D', 'reflaxe=' + version,
+		'-main', 'Main',
+		'--macro', 'wire.ProtocolTest.runPeer()',
+		'--no-output'
+	], directory)
+	run('haxe', [
+		'-cp', 'packages/hxhx-core/macro_plugin_std',
+		'-cp', 'packages/hxhx-core/src',
+		'-cp', 'packages/reflaxe.ocaml/src',
+		'-cp', source,
+		'-cp', 'test/reflaxe_host',
+		'-D', 'reflaxe=' + version,
+		'-D', 'reflaxe_host',
+		'-D', 'reflaxe_runtime',
+		'-D', 'reflaxe_wire_host',
+		'-main', 'wire.ProtocolTest',
+		'--interp'
+	], directory)
+
 	// Verify the three planner modules type cleanly against reflaxe.ocaml's OCaml stdlib (StringMap, etc.).
 	run('haxe', [
 		'-cp', source,
