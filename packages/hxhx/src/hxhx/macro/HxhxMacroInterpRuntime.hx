@@ -20,8 +20,9 @@ class HxhxMacroInterpRuntime {
 	var sources:() -> InterpSources;
 	var output:Null<CompilationRequestOutput>;
 
-	public static function openSession(?baseClassPaths:Array<String>, ?envSnapshot:() -> haxe.ds.StringMap<String>):MacroRuntimeSession {
-		final runtime = new HxhxMacroInterpRuntime(baseClassPaths ?? [], envSnapshot);
+	public static function openSession(?baseClassPaths:Array<String>, ?envSnapshot:() -> haxe.ds.StringMap<String>,
+			?fileReads:hxhxmacrointerp.MacroInterpFileReads):MacroRuntimeSession {
+		final runtime = new HxhxMacroInterpRuntime(baseClassPaths ?? [], envSnapshot, fileReads);
 		return wrap(runtime.runner, runtime);
 	}
 
@@ -76,9 +77,9 @@ class HxhxMacroInterpRuntime {
 		};
 	}
 
-	function new(paths:Array<String>, envSnapshot:Null<() -> haxe.ds.StringMap<String>>) {
+	function new(paths:Array<String>, envSnapshot:Null<() -> haxe.ds.StringMap<String>>, fileReads:Null<hxhxmacrointerp.MacroInterpFileReads>) {
 		builtins = new InProcMacroSession(null, paths);
-		runner = new HxhxMacroInterpRunner(new TyperIndex(), null, [], paths, envSnapshot);
+		runner = new HxhxMacroInterpRunner(new TyperIndex(), null, [], paths, envSnapshot, fileReads);
 		sources = () -> {
 			final all = MacroState.listClassPaths().concat(paths);
 			return {

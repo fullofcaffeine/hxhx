@@ -41,6 +41,18 @@ a snapshot for that request. Each map is a separate copy. If the host denies
 access, the map is empty and lookups return `null`. Run trusted macros only
 and keep secrets out of the compiler environment.
 
+Macros can also inspect files with `sys.FileSystem.exists`, `isDirectory`,
+`fullPath` and `readDirectory`, and read content with `sys.io.File.getContent`
+and `getBytes`. Relative paths start at the request's working directory
+(`--cwd`). This directory does not restrict access. The compiler process's
+permissions determine which files a macro can read. File writes, renames
+and deletions are unavailable. Failed reads raise a catchable string.
+
+Each Stage3 interpreter entry has a budget of two million steps. Nested
+builders share the caller's budget. Path lengths, directory entries and the
+size of returned text or bytes all count toward the limit. Exceeding the
+budget stops the macro even inside a `try` block.
+
 This option controls macro execution only. A target build can still require
 its own toolchain. With `interp`, each `-lib` dependency needs a scoped
 `haxe_libraries/*.hxml` file because Stage3 skips external package managers.

@@ -31,12 +31,38 @@ class MacroRuntimeMode {
 		return fromEnv == null ? DEFAULT : fromEnv;
 	}
 
-	public static function openSession(mode:String, ?baseClassPaths:Array<String>):MacroRuntimeSession {
+	/** Resolve relative reads against the request without changing the process
+		directory. Let the OS handle symlinks and parent components in order. */
+	static function fileReads(cwd:String):hxhxmacrointerp.MacroInterpFileReads {
+		final base = haxe.io.Path.addTrailingSlash(cwd);
+		function path(p:String):String
+			return p == "" || haxe.io.Path.isAbsolute(p) ? p : base + p;
+		return {
+			exists: p -> sys.FileSystem.exists(path(p)),
+			isDirectory: p -> sys.FileSystem.isDirectory(path(p)),
+			fullPath: p -> {
+				// Canonicalization alone can succeed when a permission-limited
+				// host denies access. Check both names before exposing the result.
+				final input = path(p);
+				if (!sys.FileSystem.exists(input))
+					throw "Path unavailable";
+				final resolved = sys.FileSystem.fullPath(input);
+				if (resolved == null || !sys.FileSystem.exists(resolved))
+					throw "Path unavailable";
+				return resolved;
+			},
+			readDirectory: p -> sys.FileSystem.readDirectory(path(p)),
+			getContent: p -> sys.io.File.getContent(path(p)),
+			getBytes: p -> sys.io.File.getBytes(path(p))
+		};
+	}
+
+	public static function openSession(mode:String, ?baseClassPaths:Array<String>, ?cwd:String):MacroRuntimeSession {
 		switch (mode) {
 			case INPROC:
 				return InProcMacroRuntime.openSession(baseClassPaths);
 			case INTERP:
-				return HxhxMacroInterpRuntime.openSession(baseClassPaths, () -> Sys.environment());
+				return HxhxMacroInterpRuntime.openSession(baseClassPaths, () -> Sys.environment(), fileReads(cwd ?? Sys.getCwd()));
 			case EXTERNAL_HOST:
 				#if hxhx_stage0_no_external_macro_host
 				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";

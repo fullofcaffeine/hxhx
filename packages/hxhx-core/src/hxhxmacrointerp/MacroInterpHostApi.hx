@@ -38,6 +38,8 @@ abstract class MacroInterpHostApi {
 
 	abstract public function environment():StringMap<String>;
 
+	abstract public function fileReads():MacroInterpFileReads;
+
 	abstract public function getDefines():StringMap<String>;
 
 	abstract public function define(flag:String, ?value:String):Void;

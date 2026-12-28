@@ -112,6 +112,11 @@ function negate(value:Value):Value {
 	right shift, whose result must be reinterpreted as signed at shift zero. */
 function binary(op:Binop, a:Value, b:Value, ?vm:MacroTypedExprInterp):Value {
 	return switch [op, a, b] {
+		// The macro frontend retains intervals. Loop consumers already
+		// charge for each advance, including when a loop breaks early.
+		case [OpInterval, VInt(start), VInt(end)]:
+			final it = start...end;
+			MacroInterpCollections.cursor(() -> it.hasNext(), () -> VInt(it.next()));
 		case [OpAdd, VString(_), _] | [OpAdd, _, VString(_)]: VString(render(a, vm) + render(b, vm));
 		case [OpAdd, VNull, _] | [OpAdd, _, VNull]:
 			throw MacroInterpControl.ThrowSignal(VString("Invalid operation: " + render(a) + " + " + render(b)));

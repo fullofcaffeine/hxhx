@@ -53,7 +53,7 @@ class Stage3InitMacroPlugins {
 					return {session: null, error: rejected};
 			}
 			return Stage3MacroHostSupport.runCliMacrosIfNeeded(macroRuntimeMode, typeOnly, hasConfiguredExternalMacroHostExe, parsedMacros, exprMacros,
-				runHaxelibMacros, libMacros, macroHostClassPaths, output);
+				runHaxelibMacros, libMacros, macroHostClassPaths, output, inputs.cwd);
 		}
 
 		final orderedCalls = new Array<OrderedInitCall>();
@@ -63,7 +63,7 @@ class Stage3InitMacroPlugins {
 			orderedCalls.push({labelPrefix: "macro_run", index: i, rawExpr: parsedMacros[i]});
 
 		final session = try {
-			MacroRuntimeMode.openSession(macroRuntimeMode, inputs.classPaths);
+			MacroRuntimeMode.openSession(macroRuntimeMode, inputs.classPaths, inputs.cwd);
 		} catch (e:String) {
 			return {session: null, error: "macro failed: " + e};
 		};

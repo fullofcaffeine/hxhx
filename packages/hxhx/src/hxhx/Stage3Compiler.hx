@@ -450,7 +450,7 @@ class Stage3Compiler {
 		final hadConfiguredExternalMacroHost = hasConfiguredExternalMacroHostExe();
 		#if hxhx_stage0_no_expr_macros
 		final cliMacroRun = Stage3MacroHostSupport.runCliMacrosIfNeeded(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost, parsedMacros, exprMacros,
-			runHaxelibMacros, libMacros, macroHostClassPaths, requestOutput);
+			runHaxelibMacros, libMacros, macroHostClassPaths, requestOutput, cwd);
 		#else
 		final preMacroClassPaths = Stage3SetupSupport.projectClassPaths({
 			explicitPaths: Stage1Args.getExplicitClassPaths(parsed),
@@ -486,7 +486,7 @@ class Stage3Compiler {
 		final deferProjectBuildMacros = #if hxhx_stage0_no_expr_macros false #else (!typeOnly
 			&& MacroRuntimeMode.supportsProjectMacros(macroRuntimeMode)) #end;
 		final buildMacroPreparer = new Stage3BuildMacroPreparer(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost, macroHostClassPaths,
-			requestContext, macroSession, deferProjectBuildMacros);
+			requestContext, macroSession, deferProjectBuildMacros, cwd);
 		function closeMacroSession():Void {
 			buildMacroPreparer.close();
 			macroSession = null;
