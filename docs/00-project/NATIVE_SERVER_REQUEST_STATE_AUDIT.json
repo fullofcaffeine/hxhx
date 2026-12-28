@@ -37,6 +37,14 @@
         "kind": "backend-plugin-request-registration",
         "cache_eligibility": "never-in-initial-typed-reuse",
         "lifecycle_owner": "Stage3BackendPluginSupport.resetRequestState"
+      },
+      {
+        "paths": [
+          "packages/hxhx-core/src/hxhxmacrohost/MacroHost.hx"
+        ],
+        "kind": "macro-host-binding",
+        "cache_eligibility": "never",
+        "lifecycle_owner": "MacroHost.withHost on both exits and MacroHost.clear at explicit teardown"
       }
     ]
   },
@@ -152,6 +160,15 @@
       "request_reset_fields": [],
       "reset_owner": null,
       "reason": "All six C++ trace settings and the nested timing buffer live in the per-program CppTraceContext shared by that program's lookup and render scopes. Declared types plus function preparation, erased-Dynamic return analysis, and inferred argument/return signatures likewise belong to the per-program CppClassLookup rather than process state. The two lazily initialized process services contain only stable function references; current scopes, lookups, programs, and trace contexts are call arguments rather than retained state. CppTargetCore therefore has no request-reset lifecycle."
+    },
+    {
+      "path": "packages/hxhx-core/src/hxhxmacrohost/MacroHost.hx",
+      "immutable_fields": [],
+      "request_reset_fields": [
+        "final:hosts"
+      ],
+      "reset_owner": "MacroHost.withHost and MacroHost.clear",
+      "reason": "The stack holds hosts only during synchronous macro calls. Each scope pops its binding on return or throw. Explicit teardown clears every binding, including suspended outer scopes."
     },
     {
       "path": "packages/hxhx/src/hxhx/CompilationRequestOutputTransaction.hx",
