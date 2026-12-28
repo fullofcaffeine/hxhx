@@ -9,7 +9,10 @@ import M14MacroTypedExprInterpSessionFixture.project;
 #else
 import M14MacroTypedExprInterpBridgeTest.check;
 import M14MacroTypedExprInterpBridgeTest.limited;
+import M14MacroTypedExprInterpBridgeTest.rejects;
 import M14MacroTypedExprInterpObjectsTest as Tree;
+import M14MacroTypedExprInterpSessionFixture as Fixture;
+import hxhxmacrointerp.MacroInterpTypes.catchType;
 #end
 
 enum ArrayKey {
@@ -71,6 +74,69 @@ class M14MacroTypedExprInterpBoundaryTest {
 	}
 
 	#if !macro
+	/** A nominal superclass link cannot supply fields. Even a child with
+		known members must reject an incomplete instance listing. */
+	static function missingFields() {
+		final excluded = Tree.cls("ExcludedBase");
+		excluded.get().fields.get().push(Tree.field("hidden"));
+		final child = Tree.cls("Child", excluded);
+		final error = Tree.cls("MyError", Tree.cls("haxe.Exception"));
+		final program = new hxhxmacrointerp.MacroInterpProgram();
+		for (cls in [child, error]) {
+			cls.get().fields.get().push(Tree.field("own"));
+			cls.get().statics.get().push(Tree.field("count"));
+			program.registerClass(cls.get(), owner -> owner.name != "ExcludedBase");
+		}
+		final vm = new MacroTypedExprInterp(program);
+		function fields(name:String, owner:Ref<ClassType>)
+			return vm.eval(Tree.builtin("Type", name, [Tree.node(TTypeExpr(TClassDecl(owner)))]));
+		for (base in [
+			excluded,
+			Tree.cls("haxe.Exception"),
+			Tree.cls("haxe.ValueException"),
+			Tree.cls("haxe.exceptions.PosException"),
+			Tree.cls("haxe.exceptions.NotImplementedException")
+		]) {
+			rejects(() -> fields("getInstanceFields", base));
+			rejects(() -> fields("getClassFields", base));
+		}
+		for (cls in [child, error]) {
+			rejects(() -> fields("getInstanceFields", cls));
+			check(fields("getClassFields", cls).match(VArray([VString("count")])), "statics are local to " + cls.get().name);
+		}
+	}
+
+	/** Invalid filters never reach stock typed trees. Exercise the shapes
+		that an independent loader can supply before catch dispatch. */
+	static function catchFilters(vm:MacroTypedExprInterp) {
+		final enumValue = Fixture.primitive("EnumValue");
+		rejects(() -> catchType(enumValue));
+		final predicate = Tree.node(TTypeExpr(Fixture.target("EnumValue")));
+		check(vm.eval(Tree.builtin("Std", "isOfType", [typed(ExprDef.EBreak), predicate])).match(VBool(true)), "enum value predicate");
+		final param = Tree.cls("T");
+		param.get().kind = KTypeParameter([]);
+		rejects(() -> catchType(TInst(param, [])));
+		// A method type parameter can have the same path as a real exception.
+		final collision = Tree.cls("Exception");
+		collision.get().pack = ["haxe"];
+		collision.get().kind = KTypeParameter([]);
+		function handle(filter:Type) {
+			final handler = {v: Tree.variable(1, filter), expr: Tree.local(1)};
+			return vm.eval(Tree.node(TTry(Tree.node(TThrow(Tree.num(23))), [handler])));
+		}
+		rejects(() -> handle(TInst(collision, [])));
+		final specialized = TDynamic(Fixture.stringType());
+		rejects(() -> catchType(TInst(Tree.cls("Array"), [specialized])));
+		final choice = Fixture.enumDeclaration("Choice", [], "Choice", []);
+		rejects(() -> catchType(TEnum(choice, [specialized])));
+		check(handle(specialized).match(VInt(23)), "top-level parameterized catch-all");
+		final wrapped = Fixture.primitive("Null", [Fixture.primitive("Int")]);
+		check(handle(TLazy(() -> TMono(Tree.ref(wrapped)))).match(VInt(23)), "deferred bound catch");
+		var cycle:Type = null;
+		cycle = TLazy(() -> cycle);
+		rejects(() -> catchType(cycle));
+	}
+
 	/** Keep lowered calls under test even when an optimizer specializes them away. */
 	static function reflection(vm:MacroTypedExprInterp) {
 		function cls(name:String)
@@ -365,6 +431,8 @@ class M14MacroTypedExprInterpBoundaryTest {
 
 	public static function run() {
 		final vm = new MacroTypedExprInterp();
+		missingFields();
+		catchFilters(vm);
 		reflection(vm);
 		rounding(vm);
 		strings(vm);

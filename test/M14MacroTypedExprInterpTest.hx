@@ -609,7 +609,7 @@ class M14MacroTypedExprInterpTest {
 		final handler = node(TReturn(node(TCast(sum, null))));
 		final guarded = node(TTry(node(TThrow(int(41))), [{v: a, expr: handler}]));
 		check("catch and return", node(TCall(closure(guarded), [])), VInt(42));
-		final unknown = variable(3, TLazy(() -> TDynamic(null)));
+		final unknown = variable(3, TLazy(() -> TMono({get: () -> null, toString: () -> "unbound"})));
 		final filters = [{v: unknown, expr: int(0)}, {v: a, expr: x}];
 		try {
 			interp.eval(node(TTry(node(TThrow(int(41))), filters)));

@@ -534,6 +534,19 @@ class M14HxhxMacroInterpBridgeTest {
 			]);
 			check(runner.runInitDeclaration("Slots.run", []) == "2/null", "initializer crossed field namespaces");
 		});
+		probe("backing field metadata", () -> {
+			final runner = load([
+				module("Gauge", 'class Gauge {
+					@:isVar public var level(get,never):Int;
+					function get_level():Int return level;
+				}')
+			]);
+			final cls = @:privateAccess runner.program.classes.get("Gauge").get();
+			final field = [for (f in cls.fields.get()) if (f.name == "level") f][0];
+			check(field.meta.has(":isVar"), "missing backing field marker");
+			@:privateAccess hxhx.macro.HxhxMacroInterpProgramLoader.restoreIsVar(field);
+			check(field.meta.extract(":isVar").length == 1, "duplicate backing field marker");
+		});
 		probe("exception subclass", () -> {
 			final runner = load([
 				module("Errors", 'class Errors {

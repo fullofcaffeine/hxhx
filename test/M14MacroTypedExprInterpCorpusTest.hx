@@ -136,7 +136,9 @@ class M14MacroTypedExprInterpCorpusTest {
 			&& filtered.runInitMacro(model, "emptyFields", []).match(VBool(true)), "empty fields through excluded ancestors");
 		check(base.bind(VNull, "label").match(VNative(_, _))
 			&& base.bind(VNull, "id") == null, "only excluded methods have missing bodies");
-		check(!root.statics.exists("marker") && base.names(false).length == 0, "filtered declarations have no executable fields");
+		check(!root.statics.exists("marker"), "filtered static initializer did not run");
+		rejects(() -> base.names(false));
+		rejects(() -> filtered.program.find("CorpusRow").names(false));
 		try {
 			filtered.runInitMacro(model, "language", []);
 			throw "filtered parent constructor ran";

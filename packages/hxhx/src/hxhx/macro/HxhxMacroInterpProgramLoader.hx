@@ -234,6 +234,23 @@ class HxhxMacroInterpProgramLoader {
 		}
 	}
 
+	/** Restore backing storage on the executable copy when the variable
+		record omitted metadata. Field metadata has no writable host handle. */
+	static function restoreIsVar(field:ClassField):Void {
+		if (!field.meta.has(":isVar")) {
+			final entries = field.meta.get();
+			entries.push({name: ":isVar", params: [], pos: field.pos});
+			final meta = new hxhxmacrohost.MacroTypeMetaAccess(_ -> "", -1, entries);
+			field.meta = {
+				get: () -> meta.get(),
+				extract: name -> meta.extract(name),
+				add: (name, params, pos) -> meta.add(name, params, pos),
+				remove: name -> meta.remove(name),
+				has: name -> meta.has(name)
+			};
+		}
+	}
+
 	/** The field wire has no initializer bodies. Export them in their declaring
 		class, with the same expression typer and codec as a Context query. */
 	function prepareFields(types:MacroTypeServices, info:TyNominalInfo, cls:ClassType, module:ResolvedModule, wire:MacroTypeWire):Void {
@@ -255,23 +272,10 @@ class HxhxMacroInterpProgramLoader {
 			final indexed = info.fieldInfo(f.name);
 			if (indexed != null && indexed.getIsStatic() != f.isStatic)
 				(f.isStatic ? staticFields : instanceFields).push(shadowedField(types, wire, info, f, cls.pos));
-			// Variable records omit metadata. Restore explicit backing storage
-			// on this executable copy without changing the public field record.
 			if (@:privateAccess TyperIndex.hasMetadata(f.metadata, "isVar")) {
-				for (field in (f.isStatic ? staticFields : instanceFields)) {
-					if (field.name != f.name || !field.kind.match(FVar(_, _)))
-						continue;
-					final entries = field.meta.get();
-					entries.push({name: ":isVar", params: [], pos: field.pos});
-					final meta = new hxhxmacrohost.MacroTypeMetaAccess(null, -1, entries);
-					field.meta = {
-						get: meta.get,
-						extract: meta.extract,
-						has: meta.has,
-						add: meta.add,
-						remove: meta.remove
-					};
-				}
+				for (field in (f.isStatic ? staticFields : instanceFields))
+					if (field.name == f.name && field.kind.match(FVar(_, _)))
+						restoreIsVar(field);
 			}
 			if (f.init != null) {
 				// The index has only one slot per name. Never borrow a shadowing field's type.

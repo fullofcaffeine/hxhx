@@ -102,14 +102,16 @@ class MacroInterpClass {
 	public function implementsType(name:String):Bool
 		return interfaces.exists(name);
 
-	/** Reflection includes inherited instance members once, excluding constructors. */
+	/** Instance listings need every ancestor's declaration. VM exceptions
+		and excluded bases retain only nominal links, so a list would be
+		incomplete. Static fields belong to the requested class alone. */
 	public function names(statics:Bool):Array<String> {
+		if (source == null)
+			throw new Unsupported('Missing field declarations for $name');
 		final result = statics || base == null ? [] : base.names(false);
-		if (source != null) {
-			for (f in (statics ? source.statics : source.fields).get())
-				if (physical(f, statics) && !result.contains(f.name))
-					result.push(f.name);
-		}
+		for (f in (statics ? source.statics : source.fields).get())
+			if (physical(f, statics) && !result.contains(f.name))
+				result.push(f.name);
 		return result;
 	}
 

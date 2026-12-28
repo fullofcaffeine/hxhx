@@ -27,11 +27,15 @@ function isRest(t:Type):Bool {
 	throw new Unsupported("Cyclic rest type");
 }
 
-private function runtimeAbstract(name:String):Bool
+private function catchAbstract(name:String):Bool
 	return switch name {
-		case "Int" | "Float" | "Bool" | "Class" | "Enum" | "EnumValue": true;
+		case "Int" | "Float" | "Bool" | "Class" | "Enum": true;
 		default: false;
 	}
+
+/** EnumValue supports a runtime predicate but cannot select a catch handler. */
+private function runtimeAbstract(name:String):Bool
+	return name == "EnumValue" || catchAbstract(name);
 
 /** Interface tests use the nominal links supplied by the typer. */
 function typeValue(m:ModuleType):Value {
@@ -200,6 +204,10 @@ function applyParams(type:Type, params:Array<TypeParameter>, args:Array<Type>):T
 function catchType(t:Type, depth:Int = 0):Type {
 	for (i in depth...80) {
 		switch t {
+			case TLazy(force):
+				t = force();
+			case TMono(ref):
+				t = ref.get() ?? throw new Unsupported("Unresolved catch type");
 			case TType(alias, args):
 				final def = alias.get();
 				if (def.params.length != args.length)
@@ -213,9 +221,14 @@ function catchType(t:Type, depth:Int = 0):Type {
 				if (owner.meta == null || owner.meta.has(":coreType") || owner.meta.has(":multiType") || owner.params.length != args.length)
 					throw new Unsupported('Unsupported catch type $name');
 				t = applyParams(owner.type, owner.params, args);
+			case TAbstract(a, _) if (!catchAbstract(typeName(a.get()))):
+				throw new Unsupported("Unsupported catch type " + typeName(a.get()));
+			case TInst(c, _) if (c.get().kind.match(KTypeParameter(_))):
+				// A parameter's path can coincide with a real exception class.
+				throw new Unsupported("Unsupported catch type parameter " + c.get().name);
 			case TInst(_, args) | TEnum(_, args) | TAbstract(_, args):
 				for (arg in args)
-					if (!catchType(arg, i + 1).match(TDynamic(_)))
+					if (!catchType(arg, i + 1).match(TDynamic(null)))
 						throw new Unsupported("Unsupported catch type parameter");
 				return t;
 			case TDynamic(_):
