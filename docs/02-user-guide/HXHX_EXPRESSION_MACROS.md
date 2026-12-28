@@ -35,6 +35,11 @@ and callbacks with the initializers. Stage3 reports `macro_interp_init=loaded`,
 `macro_interp_build=loaded` and `macro_interp_expr=loaded` as it loads new owners.
 An unsupported body fails the compile without falling back to a native plugin.
 
+In an interpreted method, a switch extractor such as `case normalize(_) => value`
+receives the value at that point in the pattern. Cases that test the same
+extractor on the same input share its result, even after a guard fails.
+The next execution of the switch starts fresh.
+
 Interpreted project and library macros can read the compiler process's
 environment through `Sys.getEnv` and `Sys.environment`. The first read takes
 a snapshot for that request. Each map is a separate copy. If the host denies

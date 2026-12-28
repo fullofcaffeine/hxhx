@@ -10,7 +10,7 @@ import TypedGuardedPatternPlan;
 /** Apply the exact plan selected for each switch while method handles are live.
 	The wire allocates positive IDs. Negative slots hold observations for
 	this method only, including its nested functions and splice expressions. */
-function method(wire:MacroTypeWire, handle:Int, plans:Map<String, TypedGuardedPatternPlan>):TypedExpr {
+function method(wire:MacroTypeWire, handle:Int, plans:Map<String, TypedGuardedPatternPlan>, resolveOperand:TypedExpr->Void):TypedExpr {
 	final root = MacroTypedExprWire.method(wire, handle);
 	var id = -1;
 	function visit(e:TypedExpr):Void {
@@ -25,7 +25,8 @@ function method(wire:MacroTypeWire, handle:Int, plans:Map<String, TypedGuardedPa
 		switch e.expr {
 			case TSwitch(subject, [{values: [{expr: TIdent(key)}], expr: {expr: TBlock(rows)}}], null):
 				final plan = plans.get(key) ?? throw "Missing macro switch plan";
-				e.expr = new PatternTests(wire, plan, rows, e, () -> id--).lower(subject);
+				final tests = new PatternTests(wire, plan, rows, e, () -> id--);
+				e.expr = tests.lower(subject, resolveOperand);
 			case TSwitch(_, _, _):
 				throw "Missing typed macro pattern";
 			default:
@@ -50,6 +51,7 @@ private class PatternTests {
 	final original:TypedExpr;
 	final columns:Array<GuardedPatternRead>;
 	final branches:Array<Branch> = [];
+	final extractors = new Array<{input:TVar, expression:TypedExpr}>();
 	final locals:Array<TVar> = [];
 	final fields = new Array<{pattern:HxSwitchPattern, field:EnumField}>();
 	final boolType:Type;
@@ -67,9 +69,16 @@ private class PatternTests {
 		intType = wire.getType("Int");
 		voidType = wire.getType("Void");
 		final patterns = plan.getPatterns();
-		if (rows.length != patterns.length)
+		if (rows.length != patterns.length + TypedSwitchExtractors.count(patterns))
 			throw "Misaligned macro switch branches";
-		for (i => row in rows) {
+		for (entry in rows.slice(patterns.length))
+			switch entry.expr {
+				case TBlock([{expr: TVar(input, null)}, expression]) if (input.name == "_"):
+					extractors.push({input: input, expression: expression});
+				default:
+					throw "Missing macro extractor input or expression";
+			}
+		for (i => row in rows.slice(0, patterns.length)) {
 			final parts = switch row.expr {
 				case TBlock(items): items.copy();
 				default: throw "Missing macro case operands";
@@ -113,8 +122,13 @@ private class PatternTests {
 		return node(TLocal(slot), slot.t);
 	}
 
-	public function lower(subject:TypedExpr):TypedExprDef
+	public function lower(subject:TypedExpr, resolveOperand:TypedExpr->Void):TypedExprDef {
+		// A wildcard may discard the result. Resolve every operand while
+		// the declaring module is live, even if it emits no VM instruction.
+		for (operand in extractors)
+			resolveOperand(operand.expression);
 		return TBlock([bind(0, subject), decision(plan.getRoot())]);
+	}
 
 	/** Null has already been tested by the shared plan. Follow transparent
 		aliases only, without choosing a representation for user abstracts. */
@@ -197,7 +211,43 @@ private class PatternTests {
 		}
 	}
 
+	/** Materialize a result at the first test or capture that needs it.
+		The slot dominates both outcomes of that test and any rejected guard.
+		Discard it when leaving this path so siblings never read an unbound
+		slot. Each placeholder lives only inside its own expression block. */
 	function decision(step:GuardedPatternDecision):TypedExpr {
+		if (extractors.length == 0)
+			return emit(step);
+		final steps = new Array<TypedExpr>();
+		final added = new Array<Int>();
+		function require(column:Int):Void {
+			if (locals[column] != null)
+				return;
+			final source = plan.getExtractor(column) ?? throw "Missing macro input column";
+			final operand = extractors[source.operand] ?? throw "Missing macro extractor";
+			require(source.parent);
+			final input = node(TVar(operand.input, read(source.parent)), voidType);
+			steps.push(bind(column, node(TBlock([input, operand.expression]), operand.expression.t)));
+			added.push(column);
+		}
+		switch step {
+			case Test(column, _, _, _):
+				require(column);
+			case Attempt(_, captures, _):
+				for (capture in captures)
+					require(capture.column);
+			default:
+		}
+		final body = emit(step);
+		if (added.length == 0)
+			return body;
+		for (index in added)
+			locals[index] = null;
+		steps.push(body);
+		return node(TBlock(steps));
+	}
+
+	function emit(step:GuardedPatternDecision):TypedExpr {
 		return switch step {
 			case Exhausted: node(TConst(TNull));
 			case NullAccess: node(TThrow(node(TConst(TString("Null Access")), wire.getType("String"))));

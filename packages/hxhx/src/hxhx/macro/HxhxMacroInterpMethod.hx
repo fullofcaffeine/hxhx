@@ -71,7 +71,8 @@ private class QuotationImport extends MacroSyntaxImport {
 
 /** The public wire drops pattern operands. Keep the typer's decision plan
 	under a private key that cannot be a source identifier. Send locals,
-	guards and bodies in one tree to preserve their shared variable IDs. */
+	guards, bodies and packed extractors in one tree so each placeholder
+	declaration and its reads use the same variable ID. */
 private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatternPlan>):TypedExpr {
 	// The wire looks up an enum owner by its nominal result. The constructor
 	// field itself retains its full function signature.
@@ -94,8 +95,7 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	final cases = mapped.getPatterns();
 	final bindings = mapped.getLocalBindings();
 	final guards = mapped.getSwitchGuards();
-	if (mapped.getSwitchExtractors().length > 0)
-		throw "Unsupported macro extractor";
+	final extractors = mapped.getSwitchExtractors();
 	final facts = mapped.getSwitchPatterns();
 	final selections = facts?.getSelections() ?? [];
 	final subject = mapped.getExpressions()[0];
@@ -125,14 +125,17 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	}
 	if (cursor != bindings.length)
 		throw "Unexpected typed macro pattern bindings";
-	final projected = (facts == null ? cases : facts.projectPayloads(cases)).map(TypedSwitchGuards.pattern);
+	final projected = [
+		for (pattern in (facts == null ? cases : facts.projectPayloads(cases)))
+			TypedSwitchGuards.pattern(pattern)
+	];
 	final plan = TypedGuardedPatternPlan.fromSelected(projected, selections, !mapped.getType().isNoNormalCompletion(),
-		mapped.getSwitchHasExhaustiveCoverage(), [for (body in branches) !body.getType().isNoNormalCompletion()]);
+		mapped.getSwitchHasExhaustiveCoverage(), [for (body in branches) !body.getType().isNoNormalCompletion()], extractors);
 	var count = 0;
 	for (_ in patterns.keys())
 		count++;
 	final key = ":switch" + count;
 	patterns.set(key, plan);
-	final payload = TypedExpr.block(rows, mapped.getType(), mapped.getPosition());
+	final payload = TypedExpr.block(rows.concat(extractors), mapped.getType(), mapped.getPosition());
 	return TypedExpr.switchExpr(subject, [PBind(key)], [payload], mapped.getType(), mapped.getPosition());
 }

@@ -96,6 +96,34 @@ class TypedSwitchExtractors {
 		return {input: declarations[0].getLocalBindings()[0], expression: children[1]};
 	}
 
+	/** Compare operands within a single input column. Only the placeholder
+		is interchangeable across occurrences. In particular, a declaration
+		inside a block must retain its own identity. Normalize qualification of
+		a selected static method only on this comparison copy. */
+	public static function comparisonKey(entry:TypedExpr):String {
+		final operand = unpack(entry);
+		final input = operand.input.getIdentity();
+		function normalize(node:TypedExpr):TypedExpr {
+			if (node.getTag() == LocalRead && node.getLocalBindings()[0]?.getIdentity().getCanonicalKey() == input.getCanonicalKey())
+				return TypedExpr.localRead("_", node.getType(), null);
+			final children = node.getExpressions();
+			if (children.length == 0)
+				return node;
+			final decl = node.getDeclaration();
+			if (node.getTag() == Call
+				&& decl != null
+				&& decl.getIsStatic()
+				&& !decl.getIsEnumConstructor()
+				&& node.getExtensionProvider() == null
+				&& children[0].getTag().match(NameRead | FieldRead)) {
+				final callee = TypedExpr.staticMethodRead(decl.getSignature().getName(), decl, children[0].getType(), null, false);
+				return TypedExpr.call(callee, [for (arg in children.slice(1)) normalize(arg)], decl, node.getType(), null);
+			}
+			return node.withExpressions([for (child in children) normalize(child)]);
+		}
+		return CompilerTypedTreeRevision.expression(input.getOwnerIdentity(), normalize(operand.expression));
+	}
+
 	/** Read the aligned extractor slice after the switch scrutinee, branches, and optional guards. */
 	public static function children(patterns:Array<HxSwitchPattern>, values:Array<TypedExpr>, offset:Int):Array<TypedExpr> {
 		final guardCount = TypedSwitchGuards.has(patterns) ? patterns.length : 0;
