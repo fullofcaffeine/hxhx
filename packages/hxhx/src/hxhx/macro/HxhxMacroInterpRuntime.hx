@@ -22,7 +22,49 @@ class HxhxMacroInterpRuntime {
 
 	public static function openSession(?baseClassPaths:Array<String>):MacroRuntimeSession {
 		final runtime = new HxhxMacroInterpRuntime(baseClassPaths ?? []);
-		return runtime.runner.asMacroRuntimeSession(runtime);
+		return wrap(runtime.runner, runtime);
+	}
+
+	/** Accept project init calls and structured macro dispatch. Native
+		artifacts and text-only expressions cannot enter the interpreter. */
+	public static function wrap(runner:HxhxMacroInterpRunner, ?runtime:HxhxMacroInterpRuntime):MacroRuntimeSession {
+		function rejectPlugin(path:String, id:String):Array<String>
+			throw "Native plugin loading is unavailable in the interpreter";
+		return {
+			interp: runtime,
+			bindHookProgram: runtime == null ? null : (modules, index, loader) -> {
+				runtime.builtins.bindHookProgram(modules, index, loader);
+				runtime.bindProject(index, loader, modules);
+			},
+			run: expr -> runtime != null ? runtime.run(expr) : switch InitMacroCallParser.parse(expr) {
+				case ProjectCall(key, args): runner.runInitDeclaration(key, args);
+				case Unsupported(reason): throw reason;
+				case Builtin(_): throw "Expected a project init macro";
+			},
+			runHook: (kind, id) -> {
+				if (runtime != null && id >= 0)
+					runtime.builtins.runHook(kind, id);
+				else
+					runner.runHook(kind, id);
+			},
+			runTypeNotFoundHook: runner.runTypeNotFoundHook,
+			expandExpr: expr -> runtime != null ? runtime.builtins.expandExpr(expr) : throw "Use selected expression macro dispatch",
+			expandSelected: runner.expandSelected,
+			loadProjectMacroPlugin: rejectPlugin,
+			loadInitMacroPlugin: rejectPlugin,
+			runInitDeclaration: (key, args) -> {
+				if (runtime != null)
+					runtime.ensure([key], "init");
+				return runner.runInitDeclaration(key, args);
+			},
+			runBuildDeclaration: runner.runBuildDeclaration,
+			runGenericBuildDeclaration: runner.runGenericBuildDeclaration,
+			close: () -> {
+				runner.close();
+				if (runtime != null)
+					runtime.builtins.close();
+			}
+		};
 	}
 
 	function new(paths:Array<String>) {

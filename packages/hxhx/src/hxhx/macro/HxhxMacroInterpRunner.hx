@@ -227,46 +227,8 @@ class HxhxMacroInterpRunner {
 		host.runAfterInitMacros();
 	}
 
-	/** Accept project init calls and structured macro dispatch. Native
-		artifacts and text-only expressions cannot enter the interpreter. */
-	public function asMacroRuntimeSession(?runtime:HxhxMacroInterpRuntime):MacroRuntimeSession {
-		function rejectPlugin(path:String, id:String):Array<String>
-			throw "Native plugin loading is unavailable in the interpreter";
-		return {
-			interp: runtime,
-			bindHookProgram: runtime == null ? null : (modules, index, loader) -> {
-				runtime.builtins.bindHookProgram(modules, index, loader);
-				runtime.bindProject(index, loader, modules);
-			},
-			run: expr -> runtime != null ? runtime.run(expr) : switch InitMacroCallParser.parse(expr) {
-				case ProjectCall(key, args): runInitDeclaration(key, args);
-				case Unsupported(reason): throw reason;
-				case Builtin(_): throw "Expected a project init macro";
-			},
-			runHook: (kind, id) -> {
-				if (runtime != null && id >= 0)
-					runtime.builtins.runHook(kind, id);
-				else
-					runHook(kind, id);
-			},
-			runTypeNotFoundHook: runTypeNotFoundHook,
-			expandExpr: expr -> runtime != null ? runtime.builtins.expandExpr(expr) : throw "Use selected expression macro dispatch",
-			expandSelected: expandSelected,
-			loadProjectMacroPlugin: rejectPlugin,
-			loadInitMacroPlugin: rejectPlugin,
-			runInitDeclaration: (key, args) -> {
-				if (runtime != null)
-					runtime.ensure([key], "init");
-				return runInitDeclaration(key, args);
-			},
-			runBuildDeclaration: runBuildDeclaration,
-			runGenericBuildDeclaration: runGenericBuildDeclaration,
-			close: () -> {
-				closed = true;
-				host.close();
-				if (runtime != null)
-					runtime.builtins.close();
-			}
-		};
+	public function close():Void {
+		closed = true;
+		host.close();
 	}
 }
