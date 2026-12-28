@@ -33,7 +33,7 @@ function lookup(owner:String, field:String):Value {
 		case "haxe.crypto.Base64.URL_BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.URL_CHARS));
 		case "haxe.Serializer.run": VNative(key, (vm, a) -> new MacroInterpSerializer(vm.program).run(vm, a[0]));
 		case "haxe.Unserializer.run": VNative(key, (vm, a) -> MacroInterpUnserializer.create(a).read(vm));
-		case "String.fromCharCode": VBuiltin(key, a -> VString(String.fromCharCode(integer(a[0]))));
+		case "String.fromCharCode": VBuiltin(key, a -> VString(String.fromCharCode(integerArgument(a[0]))));
 		case "haxe.Exception.caught": VNative(key, (vm, a) -> MacroInterpExceptions.box(vm, a[0]));
 		case "haxe.Exception.thrown": VNative(key, (vm, a) -> MacroInterpExceptions.thrown(vm, a[0]));
 		case "EReg.escape": VNative(key, MacroInterpRegex.escapeString);

@@ -23,6 +23,24 @@ class M14MacroTypedExprInterpBoundaryTest {
 	static macro function typed(e:Expr):Expr
 		return project(Context.typeExpr(e));
 
+	/** Ask the macro host for eval's fields even when testing a Node VM.
+		The JavaScript prototypes and the extern declarations differ from eval. */
+	static macro function builtinFields():Expr {
+		final cases = [];
+		function include<T>(cls:Class<T>) {
+			final path = Type.getClassName(cls);
+			final instance = Type.getInstanceFields(cls);
+			final statics = Type.getClassFields(cls);
+			cases.push(macro {path: $v{path}, instance: $v{instance}, statics: $v{statics}});
+		}
+		include(String);
+		include(Array);
+		include(Date);
+		include(haxe.io.Bytes);
+		include(haxe.ds.StringMap);
+		return macro [$a{cases}];
+	}
+
 	/** Macros execute on eval even when the VM under test runs in Node.
 		This keeps the oracle in code points on both hosts. */
 	static macro function searchCases():Expr {
@@ -61,6 +79,22 @@ class M14MacroTypedExprInterpBoundaryTest {
 		final text = Tree.str("ok");
 		final string = cls("String");
 		final error = cls("haxe.macro.Error");
+		for (name in ["getInstanceFields", "getClassFields"]) {
+			for (value in [nil, text, Tree.num(1), Tree.node(TObjectDecl([])), Tree.node(TArrayDecl([]))])
+				check(vm.eval(Tree.builtin("Type", name, [value])) == VNull, name + " on a non-class");
+			for (row in builtinFields()) {
+				final expected = name == "getInstanceFields" ? row.instance : row.statics;
+				final actual = vm.eval(Tree.builtin("Type", name, [cls(row.path)]));
+				switch actual {
+					case VArray(items):
+						check(items.length == expected.length, name + " count for " + row.path);
+						for (i => field in expected)
+							check(items[i].equals(VString(field)), name + " for " + row.path + "." + field);
+					default:
+						throw "missing fields for " + row.path;
+				}
+			}
+		}
 		final getParent = Tree.call(Tree.node(TIdent("__define_feature__")), [Tree.str("Type.getSuperClass"), Tree.get(error, "__super__")]);
 		check(vm.eval(getParent).match(VClass("haxe.Exception")), "inlined parent");
 		check(vm.eval(Tree.builtin("js.Boot", "getClass", [text])).match(VClass("String")), "inlined class");
@@ -199,7 +233,16 @@ class M14MacroTypedExprInterpBoundaryTest {
 		})).match(VBool(true)), "explicit native wrapper");
 		check(vm.eval(typed(try throw 65.0 catch (i:Int) String.fromCharCode(i))).match(VString("A")), "integral catch");
 		check(vm.eval(typed(try throw "text" catch (s:Null<String>) s)).match(VString("text")), "nullable string");
-		check(vm.eval(typed(try throw 1.0 catch (i:Null<Int>) [20, 21][i] << i)).match(VInt(42)), "nullable integer");
+		check(vm.eval(typed(try throw 1 catch (i:Null<Int>) [20, 21][i] << i)).match(VInt(42)), "nullable integer");
+		// Eval accepts an integral float as an index, but preserves its tag
+		// through the handler. A shift still requires two integer operands.
+		check(vm.eval(typed(try {
+			try
+				throw 1.0
+			catch (i:Null<Int>)
+				[20, 21][i] << i;
+			"unexpected shift";
+		} catch (s:String) s)).match(VString("Invalid operation: 21 << 1")), "nullable integral float");
 		check(vm.eval(typed({
 			final a = [];
 			a.resize(cast(2.0, Int));

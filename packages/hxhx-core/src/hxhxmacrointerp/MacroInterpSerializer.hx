@@ -265,6 +265,12 @@ function fieldNames(vm:Null<VM>, m:StringMap<Value>):Array<String> {
 			k;
 		}
 	];
+	sortFieldNames(vm, names);
+	return names;
+}
+
+/** Class reflection uses the same field order as object serialization. */
+function sortFieldNames(vm:Null<VM>, names:Array<String>):Void {
 	final ranks = new StringMap<Int>();
 	for (k in names) {
 		vm?.spend(k.length);
@@ -275,7 +281,6 @@ function fieldNames(vm:Null<VM>, m:StringMap<Value>):Array<String> {
 		final diff = ranks.get(a) - ranks.get(b);
 		return diff != 0 ? diff : a < b ? -1 : a > b ? 1 : 0;
 	});
-	return names;
 }
 
 /** Serializer and signatures share eval's UTF-8 alphabet, including its

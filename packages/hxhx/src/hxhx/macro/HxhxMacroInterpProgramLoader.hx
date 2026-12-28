@@ -255,6 +255,24 @@ class HxhxMacroInterpProgramLoader {
 			final indexed = info.fieldInfo(f.name);
 			if (indexed != null && indexed.getIsStatic() != f.isStatic)
 				(f.isStatic ? staticFields : instanceFields).push(shadowedField(types, wire, info, f, cls.pos));
+			// Variable records omit metadata. Restore explicit backing storage
+			// on this executable copy without changing the public field record.
+			if (@:privateAccess TyperIndex.hasMetadata(f.metadata, "isVar")) {
+				for (field in (f.isStatic ? staticFields : instanceFields)) {
+					if (field.name != f.name || !field.kind.match(FVar(_, _)))
+						continue;
+					final entries = field.meta.get();
+					entries.push({name: ":isVar", params: [], pos: field.pos});
+					final meta = new hxhxmacrohost.MacroTypeMetaAccess(null, -1, entries);
+					field.meta = {
+						get: meta.get,
+						extract: meta.extract,
+						has: meta.has,
+						add: meta.add,
+						remove: meta.remove
+					};
+				}
+			}
 			if (f.init != null) {
 				// The index has only one slot per name. Never borrow a shadowing field's type.
 				final expected = indexed != null
@@ -475,7 +493,7 @@ class HxhxMacroInterpProgramLoader {
 				}
 			case TTry(_, catches):
 				for (handler in catches)
-					resolveType(handler.v.t);
+					resolveType(hxhxmacrointerp.MacroInterpTypes.catchType(handler.v.t));
 			case TIdent(name):
 				throw 'unresolved identifier $name';
 			default:

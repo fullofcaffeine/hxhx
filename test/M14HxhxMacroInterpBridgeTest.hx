@@ -544,6 +544,15 @@ class M14HxhxMacroInterpBridgeTest {
 			]);
 			check(runner.runInitDeclaration("Errors.run", []) == "handled", "subclass message");
 		});
+		// Eval erases a catch class's parameters. Keep the concrete type on
+		// the retrieved value and reject a specialized catch before execution.
+		probe("specialized catch", () -> fails(() -> load([
+			module("Specialized", 'class Specialized {
+				public static function run() {
+					try throw [1] catch (items:Array<Int>) return items.length;
+				}
+			}')
+		]), "Unsupported catch type parameter"));
 		probe("cyclic returns and throws", () -> {
 			final runner = load([
 				module("Cycles", 'import haxe.ds.StringMap;
@@ -562,7 +571,10 @@ class M14HxhxMacroInterpBridgeTest {
 						var c = Cycles.instance();
 						try { throw c; } catch (e:Cycles) { if (e != c || e.self != c) throw "instance"; }
 						var m = Cycles.mapping(c);
-						try { throw m; } catch (e:StringMap<Cycles>) { if (e != m || e.get("self").map != m) throw "map"; }
+						try { throw m; } catch (e:StringMap<Any>) {
+							final found:Cycles = e.get("self");
+							if (e != m || found != c || found.map != m) throw "map";
+						}
 						var err = Cycles.error();
 						try { throw err; } catch (e:MyError) { if (e != err) throw "error"; return e.message; }
 					}

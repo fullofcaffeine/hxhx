@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.macro.Type;
+import haxe.ds.StringMap;
 import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -26,12 +27,18 @@ function isRest(t:Type):Bool {
 	throw new Unsupported("Cyclic rest type");
 }
 
+private function runtimeAbstract(name:String):Bool
+	return switch name {
+		case "Int" | "Float" | "Bool" | "Class" | "Enum" | "EnumValue": true;
+		default: false;
+	}
+
 /** Interface tests use the nominal links supplied by the typer. */
 function typeValue(m:ModuleType):Value {
 	return switch m {
 		case TClassDecl(c): VClass(typeName(c.get()));
 		case TEnumDecl(e): VEnumType(typeName(e.get()));
-		case TAbstract(a) if (["Int", "Float", "Bool", "Class", "Enum", "EnumValue"].contains(typeName(a.get()))): VClass(typeName(a.get()));
+		case TAbstract(a) if (runtimeAbstract(typeName(a.get()))): VClass(typeName(a.get()));
 		default: throw new Unsupported("Unsupported runtime type " + m.getName());
 	}
 }
@@ -125,15 +132,96 @@ function typeLabel(t:Value):String {
 	}
 }
 
-private function catchType(t:Type):Type {
+private function typeParameterKey(type:Type):Null<String> {
 	for (_ in 0...80) {
+		switch type {
+			case TLazy(f):
+				type = f();
+			case TMono(r):
+				final bound = r.get();
+				if (bound == null)
+					return null;
+				type = bound;
+			case TInst(c, []):
+				final cls = c.get();
+				return cls.kind.match(KTypeParameter(_)) ? (cls.module + ":" + typeName(cls)) : null;
+			default:
+				return null;
+		}
+	}
+	throw new Unsupported("Cyclic type parameter");
+}
+
+/** Substitute declaration parameters before following the underlying type of
+	an alias or abstract. Handles for the same parameter can differ by reference. */
+function applyParams(type:Type, params:Array<TypeParameter>, args:Array<Type>):Type {
+	if (params.length == 0 || params.length != args.length)
+		return type;
+	final bindings = new haxe.ds.StringMap<Type>();
+	for (i in 0...params.length) {
+		final key = typeParameterKey(params[i].t);
+		if (key != null)
+			bindings.set(key, args[i]);
+	}
+	if (!bindings.keys().hasNext())
+		return type;
+	function replace(t:Type, depth:Int):Type {
+		if (depth > 80)
+			throw new Unsupported("Cyclic type parameter");
+		final key = typeParameterKey(t);
+		if (key != null && bindings.exists(key)) {
+			final bound = bindings.get(key);
+			return bound != null ? bound : t;
+		}
+		return switch t {
+			case TMono(r):
+				final bound = r.get();
+				bound == null ? t : replace(bound, depth + 1);
+			case TLazy(f):
+				replace(f(), depth + 1);
+			case TEnum(r, ps):
+				TEnum(r, [for (p in ps) replace(p, depth + 1)]);
+			case TInst(r, ps):
+				TInst(r, [for (p in ps) replace(p, depth + 1)]);
+			case TType(r, ps):
+				TType(r, [for (p in ps) replace(p, depth + 1)]);
+			case TAbstract(r, ps):
+				TAbstract(r, [for (p in ps) replace(p, depth + 1)]);
+			default:
+				t;
+		}
+	}
+	return replace(type, 0);
+}
+
+/** Catch filters use the erased type, including a top type underneath an
+	abstract. Core abstracts retain their nominal predicate. Resolve the same
+	chain while loading and executing, before and after the handle scope closes. */
+function catchType(t:Type, depth:Int = 0):Type {
+	for (i in depth...80) {
 		switch t {
-			case TType(alias, _):
-				t = alias.get().type;
+			case TType(alias, args):
+				final def = alias.get();
+				if (def.params.length != args.length)
+					throw new Unsupported("Incorrect catch alias arity");
+				t = applyParams(def.type, def.params, args);
 			case TAbstract(a, [inner]) if (typeName(a.get()) == "Null"):
 				t = inner;
-			default:
+			case TAbstract(a, args) if (!runtimeAbstract(typeName(a.get()))):
+				final owner = a.get();
+				final name = typeName(owner);
+				if (owner.meta == null || owner.meta.has(":coreType") || owner.meta.has(":multiType") || owner.params.length != args.length)
+					throw new Unsupported('Unsupported catch type $name');
+				t = applyParams(owner.type, owner.params, args);
+			case TInst(_, args) | TEnum(_, args) | TAbstract(_, args):
+				for (arg in args)
+					if (!catchType(arg, i + 1).match(TDynamic(_)))
+						throw new Unsupported("Unsupported catch type parameter");
 				return t;
+			case TDynamic(_):
+				return t;
+			default:
+				throw new Unsupported("Unsupported catch type " + t.getName());
 		}
 	}
 	throw new Unsupported("Cyclic catch type");
@@ -164,14 +252,7 @@ function catchValue(vm:MacroTypedExprInterp, t:Type, thrown:Value):Null<Value> {
 	final matches = switch t {
 		case TEnum(owner, _): compatible(value, VEnumType(typeName(owner.get())));
 		case TInst(c, _): compatible(value, VClass(typeName(c.get())));
-		case TAbstract(a, _):
-			final target = typeValue(TAbstract(a));
-			return compatible(value, target) ? normalize(value, target) : null;
-		case TAnonymous(_): value.match(VObject(_));
-		case TFun(_, _): switch (value.getName()) {
-				case "VClosure" | "VBuiltin" | "VNative" | "VBoundMethod": true;
-				default: false;
-			};
+		case TAbstract(a, _): compatible(value, typeValue(TAbstract(a)));
 		default: throw new Unsupported("Unsupported catch type " + t.getName());
 	}
 	return matches ? value : null;

@@ -3,6 +3,7 @@ package hxhxmacrointerp;
 import haxe.macro.Type;
 import hxhxmacrointerp.MacroInterpCollections.cursor;
 import hxhxmacrointerp.MacroInterpOps;
+import hxhxmacrointerp.MacroInterpTypes.applyParams;
 import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -10,66 +11,6 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 enum abstract KeyKind(String) to String {
 	var ObjectKeys = "haxe.ds.ObjectMap";
 	var EnumKeys = "haxe.ds.EnumValueMap";
-}
-
-private function typeParameterKey(type:Type):Null<String> {
-	for (_ in 0...80) {
-		switch type {
-			case TLazy(f):
-				type = f();
-			case TMono(r):
-				final bound = r.get();
-				if (bound == null)
-					return null;
-				type = bound;
-			case TInst(c, []):
-				final cls = c.get();
-				return cls.kind.match(KTypeParameter(_)) ? (cls.module + ":" + typeName(cls)) : null;
-			default:
-				return null;
-		}
-	}
-	throw new Unsupported("Cyclic map key type");
-}
-
-private function applyParams(type:Type, params:Array<TypeParameter>, args:Array<Type>):Type {
-	if (params.length == 0 || params.length != args.length)
-		return type;
-	final bindings = new haxe.ds.StringMap<Type>();
-	for (i in 0...params.length) {
-		final key = typeParameterKey(params[i].t);
-		if (key != null)
-			bindings.set(key, args[i]);
-	}
-	if (!bindings.keys().hasNext())
-		return type;
-	function replace(t:Type, depth:Int):Type {
-		if (depth > 80)
-			throw new Unsupported("Cyclic map key type");
-		final key = typeParameterKey(t);
-		if (key != null && bindings.exists(key)) {
-			final bound = bindings.get(key);
-			return bound != null ? bound : t;
-		}
-		return switch t {
-			case TMono(r):
-				final bound = r.get();
-				bound == null ? t : replace(bound, depth + 1);
-			case TLazy(f):
-				replace(f(), depth + 1);
-			case TEnum(r, ps):
-				TEnum(r, [for (p in ps) replace(p, depth + 1)]);
-			case TInst(r, ps):
-				TInst(r, [for (p in ps) replace(p, depth + 1)]);
-			case TType(r, ps):
-				TType(r, [for (p in ps) replace(p, depth + 1)]);
-			case TAbstract(r, ps):
-				TAbstract(r, [for (p in ps) replace(p, depth + 1)]);
-			default:
-				t;
-		}
-	}
-	return replace(type, 0);
 }
 
 private function storageRank(name:String):Int {
