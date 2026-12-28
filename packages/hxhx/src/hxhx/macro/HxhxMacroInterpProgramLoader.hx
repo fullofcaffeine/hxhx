@@ -375,6 +375,11 @@ class HxhxMacroInterpProgramLoader {
 	function resolveEntries(items:Array<TypedExpr>):Void {
 		final integers = new Map<Int, Bool>();
 		final strings = new Map<String, Bool>();
+		final floats = new Map<String, Bool>();
+		var hasNull = false;
+		var hasThis = false;
+		var hasTrue = false;
+		var hasFalse = false;
 		for (item in items)
 			switch item.expr {
 				case TBinop(OpArrow, key, value):
@@ -387,6 +392,26 @@ class HxhxMacroInterpProgramLoader {
 							if (strings.exists(s))
 								throw "Duplicate key";
 							strings.set(s, true);
+						case TConst(TFloat(s)):
+							if (floats.exists(s))
+								throw "Duplicate key";
+							floats.set(s, true);
+						case TConst(TBool(true)):
+							if (hasTrue)
+								throw "Duplicate key";
+							hasTrue = true;
+						case TConst(TBool(false)):
+							if (hasFalse)
+								throw "Duplicate key";
+							hasFalse = true;
+						case TConst(TNull):
+							if (hasNull)
+								throw "Duplicate key";
+							hasNull = true;
+						case TConst(TThis):
+							if (hasThis)
+								throw "Duplicate key";
+							hasThis = true;
 						default:
 					}
 					resolve(key);

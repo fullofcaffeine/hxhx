@@ -827,6 +827,75 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("Catalog.sample()", ["macro_run[0]=527459/9/8/reef/false/3/orchid"]);
 		success("Catalog.syntax()", ['[{ foil : [12 => ["salt" => 3]] } => "sea"]']);
 		success("Catalog.invalid()", ["macro_run[0]=Cannot convert [Bare => 8] to expr"]);
+
+		// Constrained generic map keys specialize by Map @:to priority; recursive & parameterized aliases unwrap cleanly.
+		File.saveContent(root + "/GenericMaps.hx", 'import haxe.macro.Context;
+			enum Swatch2 { Tint(n:Int); }
+			typedef Tree = Map<String, Tree>;
+			typedef Table<K, V> = Map<K, V>;
+			abstract TaggedKey<T>(T) from T to T {}
+			class GenericMaps {
+				static function lookupEnum<K:EnumValue>(a:K, b:K):String {
+					var m = [a => 9];
+					var err = try { Context.makeExpr(m, Context.currentPos()); "ok"; } catch (s:String) s;
+					return Std.string(m[b]) + "|" + (err.indexOf("Cannot convert") >= 0);
+				}
+				static function lookupString<K:String>(a:K, b:K):Int {
+					var m = [a => 4];
+					return m[b];
+				}
+				static function lookupInt<K:Int>(a:K, b:K):Int {
+					var m = [a => 7];
+					return m[b];
+				}
+				public static function run():String {
+					var slots:Tree = ["root" => []];
+					slots["root"]["quartz"] = [];
+					var table:Table<String, Int> = [];
+					table["amber"] = 5;
+					var nullable:Null<Map<String, Int>> = [];
+					nullable["opal"] = 6;
+					var tagged:TaggedKey<Int> = 3;
+					var taggedMap = [tagged => "jade"];
+					return lookupEnum(Swatch2.Tint(6), Swatch2.Tint(6))
+						+ "/" + lookupString("sky", "sky")
+						+ "/" + lookupInt(2, 2)
+						+ "/" + Std.string(slots["root"].exists("quartz"))
+						+ "/" + table["amber"]
+						+ "/" + nullable["opal"]
+						+ "/" + taggedMap[3];
+				}
+			}');
+		success("GenericMaps.run()", ["macro_run[0]=9|true/4/7/true/5/6/jade"]);
+
+		// Unconstrained generic map keys fail closed even in uncalled helper methods.
+		File.saveContent(root + "/UnconstrainedMapKey.hx", 'class UnconstrainedMapKey {
+			static function dormant<K>(k:K) return [k => "bad"];
+			public static function sample():String return "entered";
+		}');
+		final unconstrained = compile("UnconstrainedMapKey.sample()");
+		if (unconstrained.code != 2 || !unconstrained.log.contains("Unconstrained map key type parameter"))
+			throw 'Expected unconstrained generic map key rejection\n${unconstrained.log}';
+
+		// Duplicate null and this constant keys fail closed at load time.
+		File.saveContent(root + "/DupNullKey.hx", 'class DupNullKey {
+			public static function sample():String {
+				var m:Map<Null<Int>, String> = [null => "sky", null => "sea"];
+				return Std.string(m.exists(null));
+			}
+		}');
+		final dupNull = compile("DupNullKey.sample()");
+		if (dupNull.code != 2 || !dupNull.log.contains("Duplicate key"))
+			throw 'Expected duplicate null key rejection\n${dupNull.log}';
+
+		File.saveContent(root + "/DupThisKey.hx", 'class DupThisKey {
+			public function new() {}
+			function make():Map<DupThisKey, String> return [this => "sky", this => "sea"];
+			public static function sample():String return Std.string(new DupThisKey().make().exists(null));
+		}');
+		final dupThis = compile("DupThisKey.sample()");
+		if (dupThis.code != 2 || !dupThis.log.contains("Duplicate key"))
+			throw 'Expected duplicate this key rejection\n${dupThis.log}';
 	}
 
 	/** Method binders belong to their declaration, even in a base class.

@@ -1299,7 +1299,7 @@ class MacroTypeServices {
 				writeBase(writer, owner.pack, parameter == null ? type.getDisplay() : parameter.getName(), owner.module, unknownPosition(), false, false, [],
 					[]);
 				writer.string("KTypeParameter");
-				writer.count(0);
+				writeTypes(writer, parameter == null ? [] : index.getParameterBounds(parameter));
 				writer.bool(false);
 				writer.bool(false);
 				writer.bool(false);
