@@ -284,14 +284,14 @@ class MacroTypedExprWire {
 			case "FInstance":
 				final cls = wire.classRef(reader);
 				final params = wire.readTypes(reader);
-				final field = MacroTypeWire.localClassField(wire.classField(reader));
+				final field = wire.localClassField(wire.classField(reader));
 				FInstance(cls, params, field);
 			case "FStatic":
 				final cls = wire.classRef(reader);
-				final field = MacroTypeWire.localClassField(wire.classField(reader));
+				final field = wire.localClassField(wire.classField(reader));
 				FStatic(cls, field);
 			case "FAnon":
-				FAnon(MacroTypeWire.localClassField(wire.classField(reader)));
+				FAnon(wire.localClassField(wire.classField(reader)));
 			case "FDynamic":
 				FDynamic(reader.string());
 			case "FClosure":
@@ -303,7 +303,7 @@ class MacroTypedExprWire {
 					final pair:{c:Ref<ClassType>, params:Array<Type>} = {c: cls, params: params};
 					pair;
 				};
-				final field = MacroTypeWire.localClassField(wire.classField(reader));
+				final field = wire.localClassField(wire.classField(reader));
 				FClosure(owner, field);
 			case "FEnum":
 				final en = wire.enumRef(reader);

@@ -61,6 +61,9 @@ class M14MacroContextTypeTest {
 		// Class fields come through their own ref (`ClassType.fields`), as upstream's do.
 		switch wire.typeof(macro Main.names) {
 			case TInst(c, _):
+				final constructor = c.get().constructor;
+				require(constructor != null && constructor.get().name == "new" && constructor.get().type.match(TFun([], _)),
+					"Array constructor missing from the class record");
 				final fields = c.get().fields.get();
 				final names = [for (field in fields) field.name];
 				require(names.indexOf("length") >= 0 && names.indexOf("push") >= 0, "Array member fields: " + names.join(","));

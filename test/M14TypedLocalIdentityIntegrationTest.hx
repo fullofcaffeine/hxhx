@@ -194,6 +194,13 @@ class M14TypedLocalIdentityIntegrationTest {
 		final typed = typedFunction(true);
 		final statements = typed.getBody().getStatements();
 		final outer = bindingOfStatement(statements[0]);
+		final allocator = new TyCompilerTemporaryAllocator(typed.getStableIdentity(), "inline-copy-test", "__fixture_");
+		final copied = allocator.copy(outer, outer.getType());
+		final nestedCopy = allocator.copy(copied, copied.getType());
+		assertTrue(copied.inlineName == outer.getSourceName()
+			&& nestedCopy.inlineName == outer.getSourceName()
+			&& copied.getSourceName() != nestedCopy.getSourceName(),
+			"repeated inlining lost the authored name or reused storage");
 		assertTrue(outer.getType().getSemanticKey() == "primitive:Int", "outer local lost its semantic Int type");
 		assertTrue(bindingOfRead(statements[1].getExpressions()[0]).getIdentity().equals(outer.getIdentity()),
 			"read before the nested block did not select the outer declaration");

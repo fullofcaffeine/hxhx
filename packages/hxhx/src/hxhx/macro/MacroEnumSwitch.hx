@@ -16,10 +16,14 @@ class MacroEnumSwitch {
 
 	public function new() {}
 
-	function temporary(type:TyType):TyLocalBinding {
-		final id = TyLocalId.forCompilerTemporary("macro-export", "enum-switch", nextTemporary++, "`");
-		return new TyLocalBinding(id, "`", type, CompilerTemporary);
+	function temporary(type:TyType, name:String = "`"):TyLocalBinding {
+		final id = TyLocalId.forCompilerTemporary("macro-export", "enum-switch", nextTemporary++, name);
+		return new TyLocalBinding(id, name, type, CompilerTemporary);
 	}
+
+	/** Cross-target generation separates the extracted payload from the user's named binding. */
+	public function payload(type:TyType):TyLocalBinding
+		return temporary(type, "_g");
 
 	public static function subject(node:TypedExpr):TypedExpr {
 		var input = node.getExpressions()[0];

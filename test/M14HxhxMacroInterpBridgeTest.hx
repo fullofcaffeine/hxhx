@@ -67,7 +67,7 @@ class M14HxhxMacroInterpBridgeTest {
 					if (msg.indexOf("macro context: invalid:") != 0) throw msg;
 				}
 				Context.onAfterTyping(function(types) { Compiler.define("typed", key); });
-				Context.onGenerate(function(types) { Compiler.define("generated", Context.definedValue(key)); });
+				Context.onGenerate(function(types) { Compiler.define("generated", Context.definedValue(key)); }, false);
 				Context.onAfterGenerate(function() { Compiler.define("done", key); });
 			}
 		}
@@ -542,6 +542,9 @@ class M14HxhxMacroInterpBridgeTest {
 			check(cls.statics.get()[0].expr().expr.match(TConst(TInt(2)))
 				&& cls.fields.get()[0].expr().expr.match(TConst(TInt(7))), "mixed initializers");
 		});
+		probe("duplicate constructor", () -> fails(() -> load([
+			module("Twice", "class Twice { public function new() {} public function new(n:Int) {} }")
+		]), "Ambiguous macro declaration Twice.new"));
 		probe("duplicate VM name", () -> fails(() -> load([
 			module("First", "class First {} class Overlap {}"),
 			module("Second", "class Second {} enum Overlap { One; }")
@@ -732,6 +735,7 @@ class M14HxhxMacroInterpBridgeTest {
 		clean();
 		check(MacroState.listAfterTypingHookIds().length == 1
 			&& MacroState.listOnGenerateHookIds().length == 1
+			&& MacroState.listOnGenerateHookIds(false).length == 1
 			&& MacroState.listAfterGenerateHookIds().length == 1,
 			"hook IDs");
 		runtime.runHook("afterTyping", MacroState.listAfterTypingHookIds()[0]);

@@ -4,6 +4,30 @@ Run from the repository root with the scoped Haxe 4.3.7 shim and the pinned
 Reflaxe sources installed. The small `node test/reflaxe_host/run-probe.js`
 test also runs on Node. Add `--native` to exercise its original baked sample.
 
+## Lower an application from hxhx in memory
+
+Run `node test/reflaxe_host/hxhx-probe.js` for just this comparison. It also
+runs as part of `run-probe.js`. Stock Haxe first compiles the report fixture
+with the packaged target. A separate interpreter process runs the hxhx
+frontend and the standalone compiler together. Only the running frontend
+receives the fixture path. It types the application and externs needed for
+inlining, using SDK declarations for other dependencies. The first class
+path selects the application modules visible to generation and `getModule`.
+
+Both builds must produce identical ML and Dune files and print the expected
+lines from native executables with an empty PATH. Source ranges and derived
+IDs in JSON reports can differ. The fixture reads an initialized field inside
+the constructor and includes a class with only an implicit initializer.
+Generation rejects instance initializers that would need an inherited
+constructor to forward arguments. The probe checks live monomorph binding
+and verifies that forced references expire when their request ends.
+
+The isolated frontend and bridge must compile without the Stage3 emitter
+or `reflaxe.ocaml.target`. The shared standalone compiler still uses that
+package for literals, construction and publication. The probe compares its
+imports against the stock build. Removing those dependencies and switching
+the native hxhx CLI are separate steps.
+
 ## Lower a typed program over stdio
 
 The WireHost probe separates the stock frontend from the native OCaml target.
@@ -44,7 +68,8 @@ precedes a frame of class paths, defines, resources, declaration types and
 the optional main expression handle. The peer serves typed queries until
 the completion frame. Handles expire with the process. The
 `reflaxe_wire_host` build selects additional declaration and variable fields
-in the existing decoders. Ordinary macro plugins keep their original format.
+in the existing decoders. The constructor slot is shared by all hosts and
+plugins. Rebuild plugins alongside their host when this format changes.
 Unsupported operations or shapes fail the request. This is an internal
 diagnostic tool and assumes trusted inputs and output paths.
 

@@ -17,7 +17,14 @@ class MacroTypeRefHandles<T> {
 	final byHandle = new IntMap<Ref<T>>();
 	final byRef = new ObjectMap<Ref<T>, Int>();
 
-	public function new() {}
+	final cacheValues:Bool;
+	final currentGeneration:Null<() -> Int>;
+
+	/** A bare identity table leaves caller-owned refs untouched. Wire tables also enforce the call boundary. */
+	public function new(cacheValues:Bool = false, ?currentGeneration:() -> Int) {
+		this.cacheValues = cacheValues;
+		this.currentGeneration = currentGeneration;
+	}
 
 	/** Drop all cached handle-to-Ref mappings at a macro call boundary. */
 	public function clear():Void {
@@ -32,24 +39,10 @@ class MacroTypeRefHandles<T> {
 
 	/** Register a freshly decoded ref on a cache miss. */
 	public function remember(entryRef:Ref<T>, handle:Int):Ref<T> {
-		#if reflaxe_wire_host
-		// A standalone generation sees one frozen declaration graph. In particular
-		// later passes must observe the same fields and preprocessed bodies.
-		var hasLoaded = false;
-		var loaded:Null<T> = null;
-		final canonical:Ref<T> = {
-			get: () -> {
-				if (!hasLoaded) {
-					loaded = entryRef.get();
-					hasLoaded = true;
-				}
-				return loaded;
-			},
+		final canonical:Ref<T> = currentGeneration == null ? entryRef : {
+			get: new MacroWireValue<T>(entryRef.get, currentGeneration, cacheValues).get,
 			toString: entryRef.toString
 		};
-		#else
-		final canonical = entryRef;
-		#end
 		byHandle.set(handle, canonical);
 		byRef.set(canonical, handle);
 		return canonical;

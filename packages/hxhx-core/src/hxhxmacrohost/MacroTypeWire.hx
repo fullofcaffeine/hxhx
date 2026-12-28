@@ -50,8 +50,9 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	  `docs/00-project/EXPRESSION_MACRO_ARGUMENT_PLAN.md`, "Types in project macros").
 	  `BaseType.meta.add` and `remove` mutate the compiler's per-request metadata overlay via
 	  `type.metaAdd` / `type.metaRemove` and update the local `MetaAccess` snapshot immediately;
-	  field-level `MetaAccess.add` / `remove`, `BaseType.exclude`, and variable initializers
-	  still fail as `unsupported`. Method bodies use a per-call handle for `ClassField.expr`.
+	  field-level `MetaAccess.add` / `remove` and `BaseType.exclude` still fail as `unsupported`.
+	  Every class carries a constructor slot. Generation exposes static initializers on
+	  their fields and instance initializers in the constructor body.
 	- `typeExpr` decodes full compiler-built `haxe.macro.Type.TypedExpr` trees (all `TypedExprDef`,
 	  `FieldAccess`, `ModuleType`, and canonical `TVar` identity via `MacroTypeWireTVarCache`).
 	  `TYPED_EXPR_BODY_PLACEHOLDER` is retained only as a legacy sentinel constant.
@@ -67,18 +68,31 @@ class MacroTypeWire {
 	final call:String->String;
 	final readMethod:Null<(MacroTypeWire, Int) -> TypedExpr>;
 
-	// The handles of the refs built here, one store for each kind of `Ref` a type can hold.
-	final classRefs:MacroTypeRefHandles<ClassType> = new MacroTypeRefHandles<ClassType>();
-	final enumRefs:MacroTypeRefHandles<EnumType> = new MacroTypeRefHandles<EnumType>();
-	final defRefs:MacroTypeRefHandles<DefType> = new MacroTypeRefHandles<DefType>();
-	final abstractRefs:MacroTypeRefHandles<AbstractType> = new MacroTypeRefHandles<AbstractType>();
-	final anonRefs:MacroTypeRefHandles<AnonType> = new MacroTypeRefHandles<AnonType>();
-	final monoRefs:MacroTypeRefHandles<Null<Type>> = new MacroTypeRefHandles<Null<Type>>();
+	// Standalone passes share preprocessed declarations. Only WireHost also freezes monomorphs.
+	static inline final CACHE_DECLARATIONS = #if reflaxe_host true #else false #end;
+	static inline final CACHE_MONOS = #if reflaxe_wire_host true #else false #end;
+
+	var generation:Int = 0;
+	final classRefs:MacroTypeRefHandles<ClassType>;
+	final enumRefs:MacroTypeRefHandles<EnumType>;
+	final defRefs:MacroTypeRefHandles<DefType>;
+	final abstractRefs:MacroTypeRefHandles<AbstractType>;
+	final anonRefs:MacroTypeRefHandles<AnonType>;
+	final monoRefs:MacroTypeRefHandles<Null<Type>>;
 
 	public function new(call:String->String, ?readMethod:(MacroTypeWire, Int) -> TypedExpr) {
 		this.call = call;
 		this.readMethod = readMethod;
+		classRefs = new MacroTypeRefHandles(CACHE_DECLARATIONS, currentGeneration);
+		enumRefs = new MacroTypeRefHandles(CACHE_DECLARATIONS, currentGeneration);
+		defRefs = new MacroTypeRefHandles(CACHE_DECLARATIONS, currentGeneration);
+		abstractRefs = new MacroTypeRefHandles(CACHE_DECLARATIONS, currentGeneration);
+		anonRefs = new MacroTypeRefHandles(CACHE_DECLARATIONS, currentGeneration);
+		monoRefs = new MacroTypeRefHandles(CACHE_MONOS, currentGeneration);
 	}
+
+	function currentGeneration():Int
+		return generation;
 
 	/**
 		Drop all cached handle-to-`Ref` mappings at a macro call boundary.
@@ -89,6 +103,7 @@ class MacroTypeWire {
 		share the same handles and reverse mappings until the worker closes.
 	**/
 	public function resetRefs():Void {
+		generation++;
 		classRefs.clear();
 		enumRefs.clear();
 		defRefs.clear();
@@ -304,8 +319,7 @@ class MacroTypeWire {
 		return out;
 	}
 
-	// Refs: `get` asks the compiler each time, as upstream's refs do. Caching one canonical `Ref`
-	// per compiler handle preserves physical `==` identity across repeated wire decodes.
+	// Interning preserves physical identity even for refs whose values can change.
 
 	function classRef(reader:MacroSyntaxWireReader):Ref<ClassType> {
 		final handle = reader.int();
@@ -372,20 +386,8 @@ class MacroTypeWire {
 	function fieldsRef(reader:MacroSyntaxWireReader):Ref<Array<ClassField>> {
 		final handle = reader.int();
 		final label = reader.string();
-		#if reflaxe_wire_host
-		var loaded:Null<Array<ClassField>> = null;
-		return {
-			get: () -> {
-				if (loaded == null)
-					loaded = fieldList(handle);
-				return loaded;
-			},
-			toString: () -> label
-		};
-		#else
-		final ref:Ref<Array<ClassField>> = {get: () -> fieldList(handle), toString: () -> label};
-		return ref;
-		#end
+		final fields = new MacroWireValue<Array<ClassField>>(() -> fieldList(handle), currentGeneration, CACHE_DECLARATIONS);
+		return {get: fields.get, toString: () -> label};
 	}
 
 	function monoBinding(handle:Int):Null<Type> {
@@ -402,23 +404,22 @@ class MacroTypeWire {
 		return fields;
 	}
 
-	/** A ref whose value travelled with its owner, such as a field's empty overload list. */
-	static function localFields(value:Array<ClassField>, label:String):Ref<Array<ClassField>> {
-		final ref:Ref<Array<ClassField>> = {get: () -> value, toString: () -> label};
-		return ref;
+	/** Keep inline readers concrete. Stage3 cannot emit a closure returning a free type parameter. */
+	function localFields(value:Array<ClassField>, label:String):Ref<Array<ClassField>> {
+		final local = new MacroWireValue<Array<ClassField>>(() -> value, currentGeneration, false);
+		return {get: local.get, toString: () -> label};
 	}
 
-	/** A ref whose type list travelled with its owner, such as `AnonStatus.AExtend`. */
-	static function localTypes(value:Array<Type>, label:String):Ref<Array<Type>> {
-		final ref:Ref<Array<Type>> = {get: () -> value, toString: () -> label};
-		return ref;
+	function localTypes(value:Array<Type>, label:String):Ref<Array<Type>> {
+		final local = new MacroWireValue<Array<Type>>(() -> value, currentGeneration, false);
+		return {get: local.get, toString: () -> label};
 	}
 
 	/** A ref wrapping one inline `ClassField` sent inside a `TypedExpr` `FieldAccess` node. */
-	static function localClassField(value:ClassField):Ref<ClassField> {
+	function localClassField(value:ClassField):Ref<ClassField> {
 		final label = value.name;
-		final ref:Ref<ClassField> = {get: () -> value, toString: () -> label};
-		return ref;
+		final local = new MacroWireValue<ClassField>(() -> value, currentGeneration, false);
+		return {get: local.get, toString: () -> label};
 	}
 
 	function localMetaAccess():MetaAccess {
@@ -448,13 +449,11 @@ class MacroTypeWire {
 			interfaces.push(classApplication(reader));
 		final fields = fieldsRef(reader);
 		final statics = fieldsRef(reader);
-		#if reflaxe_wire_host
-		// The stock peer sends the additional declaration facts after the common prefix.
 		final constructor = reader.absent() ? null : localClassField(classField(reader));
+		#if reflaxe_wire_host
 		final init = reader.absent() ? null : methodBody(reader.int());
 		final overrides = [for (field in classFields(reader)) localClassField(field)];
 		#else
-		final constructor:Null<Ref<ClassField>> = null;
 		final init:Null<TypedExpr> = null;
 		final overrides:Array<Ref<ClassField>> = [];
 		#end
@@ -715,7 +714,7 @@ class MacroTypeWire {
 			params: params,
 			meta: meta,
 			kind: kind,
-			expr: expression,
+			expr: new MacroWireValue<Null<TypedExpr>>(expression, currentGeneration, CACHE_DECLARATIONS).get,
 			pos: pos,
 			doc: doc,
 			overloads: overloads

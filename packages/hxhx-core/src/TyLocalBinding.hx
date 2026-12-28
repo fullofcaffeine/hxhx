@@ -11,7 +11,10 @@ class TyLocalBinding {
 	final type:TyType;
 	final kind:TyLocalDeclarationKind;
 
-	public function new(identity:TyLocalId, sourceName:String, type:TyType, kind:TyLocalDeclarationKind) {
+	/** Name visible to generation macros before an inliner freshened this local for backend storage. */
+	public final inlineName:Null<String>;
+
+	public function new(identity:TyLocalId, sourceName:String, type:TyType, kind:TyLocalDeclarationKind, ?inlineName:String) {
 		if (identity == null)
 			throw "typed local binding requires an identity";
 		if (type == null)
@@ -20,6 +23,7 @@ class TyLocalBinding {
 		this.sourceName = sourceName == null ? "" : sourceName;
 		this.type = type;
 		this.kind = kind;
+		this.inlineName = inlineName;
 	}
 
 	public function getIdentity():TyLocalId

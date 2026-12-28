@@ -156,7 +156,7 @@ class HxhxMacroInterpHost {
 			onAfterInitMacros: _ -> throw "Unsupported Context.onAfterInitMacros",
 			onTypeNotFound: _ -> throw "Unsupported Context.onTypeNotFound",
 			onAfterTyping: cb -> register("afterTyping", batch -> cb([for (t in batch) moduleType(t)])),
-			onGenerate: (cb, _) -> register("onGenerate", cb),
+			onGenerate: (cb, persistent) -> register("onGenerate", cb, persistent),
 			onAfterGenerate: cb -> register("afterGenerate", _ -> cb())
 		};
 		adapter = new MacroInterpHostAdapter(callbacks);
@@ -283,8 +283,8 @@ class HxhxMacroInterpHost {
 			default: throw "Expected a declaration in afterTyping";
 		}
 
-	function register(kind:String, invoke:Array<Type>->Void):Void {
-		final id = frame.services.registerHook(kind);
+	function register(kind:String, invoke:Array<Type>->Void, persistent:Bool = true):Void {
+		final id = frame.services.registerHook(kind, persistent);
 		// Hooks inherit the module, never the completed macro's arguments,
 		// build fields or function-local scope.
 		final origin = frame.site.typer;

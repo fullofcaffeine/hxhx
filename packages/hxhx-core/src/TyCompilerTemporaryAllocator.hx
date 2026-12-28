@@ -27,14 +27,14 @@ class TyCompilerTemporaryAllocator {
 	}
 
 	/** Allocate the next immutable declaration binding in deterministic pass order. **/
-	public function allocate(role:String, type:TyType):TyLocalBinding {
+	public function allocate(role:String, type:TyType, ?inlineName:String):TyLocalBinding {
 		if (type == null)
 			throw "compiler temporary allocator requires a semantic type";
 		final ordinal = nextOrdinal++;
 		final cleanRole = role == null || role.length == 0 ? "value" : role;
 		final generatedName = generatedNamePrefix + cleanRole + "_" + ordinal;
 		return new TyLocalBinding(TyLocalId.forCompilerTemporary(functionIdentity, passIdentity, ordinal, generatedName), generatedName, type,
-			CompilerTemporary);
+			CompilerTemporary, inlineName);
 	}
 
 	/** Freshen an authored local or callable parameter without changing its semantic declaration role. */
@@ -42,6 +42,6 @@ class TyCompilerTemporaryAllocator {
 		final ordinal = nextOrdinal++;
 		final name = generatedNamePrefix + "copied_" + ordinal;
 		return new TyLocalBinding(TyLocalId.forLoweredDeclaration(functionIdentity, passIdentity, ordinal, name, source.getKind()), name, type,
-			source.getKind());
+			source.getKind(), source.inlineName ?? source.getSourceName());
 	}
 }
