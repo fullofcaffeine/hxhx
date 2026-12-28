@@ -20,7 +20,7 @@ import haxe.macro.Compiler;
 /** One adapter per request. Compiler objects cross through projections,
 	including in delayed callbacks. The local host owns only build scopes
 	and phases for which the embedding compiler supplies no scheduler. */
-class MacroInterpHostAdapter implements MacroInterpHostApi {
+class MacroInterpHostAdapter extends MacroInterpHostApi {
 	final api:MacroInterpCompilerCallbacks;
 	final local = new MacroInterpMemoryHost();
 	var building = false;

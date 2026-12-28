@@ -176,7 +176,7 @@ function method(vm:VM, receiver:Value, regex:MacroInterpRegex, name:String, args
 		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(r, name, 0);
 		case ["matchSub", [VString(s), VInt(pos)] | [VString(s), VInt(pos), VNull]]: VBool(r.matchSub(s, pos));
 		case ["matchSub", [VString(s), VInt(pos), VInt(len)]]: VBool(r.matchSub(s, pos, len));
-		case ["split", [VString(s)]]: VArray(r.split(s).map(VString));
+		case ["split", [VString(s)]]: VArray(r.split(s).map(part -> VString(part)));
 		case ["replace", [VString(s), VString(by)]]: VString(r.replace(s, by));
 		case ["map", [VString(s), fn]]:
 			MacroInterpMacroApi.requireCallback(fn);

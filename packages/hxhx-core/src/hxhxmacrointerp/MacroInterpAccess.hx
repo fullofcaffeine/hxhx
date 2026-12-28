@@ -201,7 +201,7 @@ private function stringMethod(s:UnicodeString, name:String):Value {
 				return delimiter == "" ? VArray([
 					for (code in new haxe.iterators.StringIteratorUnicode(s))
 						VString(String.fromCharCode(code))
-				]) : VArray(s.split(delimiter).map(VString));
+				]) : VArray(s.split(delimiter).map(part -> VString(part)));
 			});
 		default: throw new Unsupported('Unsupported String.$name');
 	}

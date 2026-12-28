@@ -192,7 +192,7 @@ private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 			case ["remove", [VString(k)]]:
 				x.remove(k);
 				VNull;
-			case ["attributes", []]: cursor(attributes(x, vm).iterator(), VString);
+			case ["attributes", []]: cursor(attributes(x, vm).iterator(), s -> VString(s));
 			case ["iterator", []]: cursor(x.iterator(), node);
 			case ["elements", []] | ["elementsNamed", [VString(_)]]:
 				final items = [];

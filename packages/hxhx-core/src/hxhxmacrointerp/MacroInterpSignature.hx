@@ -50,7 +50,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 	final arrays = new ObjectMap<Array<Value>, Int>();
 	final objects = new ObjectMap<StringMap<Value>, Int>();
 	final lists = new ObjectMap<MacroInterpList, Int>();
-	final ints = new ObjectMap<haxe.Constraints.IMap<Int, Value>, Int>();
+	final ints = new ObjectMap<MacroInterpIntMap, Int>();
 	final keyMaps = new ObjectMap<MacroInterpKeyMap, Int>();
 	final refs = new ObjectMap<haxe.macro.Type.Ref<Value>, Int>();
 	final singletons = new StringMap<Int>();
@@ -82,22 +82,25 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 		// Reference numbers follow first visits. Cache by payload so wrapping
 		// the same mutable storage twice does not change its signature.
 		var finish:Null<() -> Void> = null;
-		function reference<K>(table:haxe.Constraints.IMap<K, Int>, key:K):Bool {
-			final id = table.get(key);
+		function recordReference(id:Null<Int>, writeId:Int->Void):Bool {
 			if (id != null) {
 				backReference(id);
 				return true;
 			}
 			final assigned = referenceCount++;
-			table.set(key, -1);
-			finish = () -> table.set(key, assigned);
+			writeId(-1);
+			finish = () -> writeId(assigned);
 			return false;
 		}
+		function stringReference(table:StringMap<Int>, key:String):Bool
+			return recordReference(table.get(key), assigned -> table.set(key, assigned));
+		function reference<K:{}>(table:ObjectMap<K, Int>, key:K):Bool
+			return recordReference(table.get(key), assigned -> table.set(key, assigned));
 		// The argument vector narrows the search but two constructors can
 		// share it. Only a repeated instance is a back-reference.
 		function enumReference(owner:String, index:Int, args:Array<Value>):Bool {
 			if (args.length == 0)
-				return reference(singletons, owner + ":" + index);
+				return stringReference(singletons, owner + ":" + index);
 			var bucket = enums.get(args);
 			if (bucket == null) {
 				bucket = [];
@@ -199,7 +202,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				if (reference(lists, list))
 					return;
 				output.add("l");
-				for (v in list)
+				for (v in list.toArray())
 					child(v);
 				output.add("h");
 			case VObject(fields) | VStringMap(fields):
@@ -214,7 +217,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					return;
 				output.add("q");
 				final keys = [
-					for (key in map.keys()) {
+					for (key in map.keyList()) {
 						vm.spend(1);
 						key;
 					}

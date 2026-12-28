@@ -67,7 +67,7 @@ private function platformConfig(p:PlatformConfig, vm:Null<MacroTypedExprInterp>)
 			tag(flag, switch flag {
 				case ReserveNames(names):
 					vm?.spend(names.length);
-					[VArray(names.map(VString))];
+					[VArray(names.map(s -> VString(s)))];
 				default: [];
 			})
 	];
@@ -116,8 +116,8 @@ function configuration(c:Null<Configuration>, ?vm:MacroTypedExprInterp):Value {
 		"debug" => VBool(c.debug),
 		"verbose" => VBool(c.verbose),
 		"foptimize" => VBool(c.foptimize),
-		"args" => VArray(c.args.map(VString)),
-		"stdPath" => VArray(c.stdPath.map(VString)),
+		"args" => VArray(c.args.map(s -> VString(s))),
+		"stdPath" => VArray(c.stdPath.map(s -> VString(s))),
 		"platform" => VString(Std.string(c.platform)),
 		"platformConfig" => platformConfig(c.platformConfig ?? evalPlatform(), vm),
 		"mainClass" => c.mainClass == null ? VNull : new MacroInterpExprWriter().typePath(c.mainClass),

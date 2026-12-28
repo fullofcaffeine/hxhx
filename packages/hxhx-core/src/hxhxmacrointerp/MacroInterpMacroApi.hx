@@ -162,7 +162,7 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 		case ["getClassPath", []]:
 			final paths = host.getClassPath();
 			vm.spend(paths.length);
-			VArray(paths.map(VString));
+			VArray(paths.map(s -> VString(s)));
 		case ["resolvePath", [VString(file)]]: query(() -> VString(host.resolvePath(file)));
 		case ["addResource", [VString(key), VBytes(bytes)]]:
 			vm.spend(bytes.length);

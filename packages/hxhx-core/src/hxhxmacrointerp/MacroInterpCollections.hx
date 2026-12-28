@@ -63,18 +63,18 @@ function listMethod(vm:VM, list:MacroInterpList, name:String, args:Array<Value>)
 		case ["toString", []]: VString(render(VList(list), vm));
 		case ["join", [VString(_) | VNull]]:
 			vm.spend(list.length);
-			VString([for (item in list) render(item, vm)].join(render(args[0], vm)));
+			VString([for (item in list.toArray()) render(item, vm)].join(render(args[0], vm)));
 		case ["filter" | "map", [fn]]:
 			MacroInterpMacroApi.requireCallback(fn);
 			final result = new MacroInterpList();
-			for (item in list) {
+			list.forEach(item -> {
 				vm.spend(1);
 				final value = vm.call(fn, [item]);
 				if (name == "map")
 					result.add(value);
 				else if (boolean(value))
 					result.add(item);
-			}
+			});
 			VList(result);
 		default: throw new Unsupported('Invalid List.$name call');
 	}
@@ -245,8 +245,17 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 				default: throw new Unsupported('Unsupported StringBuf.$name');
 			}
 			VNull;
-		case VStringMap(m): mapCall(vm, m, name, a, v -> render(v), VString, () -> MacroInterpSerializer.stringKeys(vm, m), () -> VStringMap(m.copy()));
-		case VIntMap(m): mapCall(vm, m, name, a, integer, VInt, () -> MacroInterpSerializer.integerKeys(vm, m), () -> VIntMap(m.copy()));
+		case VStringMap(m): mapCall(vm, name, a, v -> render(v), s -> VString(s), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k),
+				k -> m.remove(k), () -> {
+					for (_ in m.keys())
+						vm.spend(1);
+				}, () -> m.clear(), () -> MacroInterpSerializer.stringKeys(vm, m),
+				() -> VStringMap(m.copy()));
+		case VIntMap(m): mapCall(vm, name, a, integer, i -> VInt(i), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k), k -> m.remove(k), () -> {
+				for (_ in m.keyList())
+					vm.spend(1);
+			}, () -> m.clear(), () -> MacroInterpSerializer.integerKeys(vm, m),
+				() -> VIntMap(m.copy()));
 		case VKeyMap(m): m.call(vm, name, a);
 		default: throw new Unsupported('Unsupported container $name');
 	}
@@ -254,32 +263,31 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 
 /** Sort a snapshot of the keys for reproducible iteration and printing.
 	Host map traversal order is unspecified and differs across targets. */
-private function mapCall<K>(vm:VM, m:haxe.Constraints.IMap<K, Value>, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, orderedKeys:() -> Array<K>,
-		copy:() -> Value):Value {
+private function mapCall<K>(vm:VM, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, get:K->Null<Value>, set:(K, Value) -> Void, exists:K->Bool,
+		remove:K->Bool, spendKeys:() -> Void, clear:() -> Void, orderedKeys:() -> Array<K>, copy:() -> Value):Value {
 	return switch name {
 		case "set":
-			m.set(key(a[0]), a[1] ?? VNull);
+			set(key(a[0]), a[1] ?? VNull);
 			VNull;
-		case "get": m.get(key(a[0])) ?? VNull;
-		case "exists": VBool(m.exists(key(a[0])));
-		case "remove": VBool(m.remove(key(a[0])));
+		case "get": get(key(a[0])) ?? VNull;
+		case "exists": VBool(exists(key(a[0])));
+		case "remove": VBool(remove(key(a[0])));
 		case "keys" | "iterator" | "keyValueIterator" | "copy" | "clear" | "toString":
 			if (name == "copy" || name == "clear") {
-				for (_ in m.keys())
-					vm.spend(1);
+				spendKeys();
 				if (name == "copy")
 					return copy();
-				m.clear();
+				clear();
 				return VNull;
 			}
 			final keys = orderedKeys();
 			if (name == "keys")
 				return cursor(keys.iterator(), wrap);
 			if (name == "keyValueIterator")
-				return cursor(keys.iterator(), k -> VObject(["key" => wrap(k), "value" => m.get(k) ?? VNull]));
+				return cursor(keys.iterator(), k -> VObject(["key" => wrap(k), "value" => get(k) ?? VNull]));
 			if (name == "iterator")
-				return cursor(keys.iterator(), k -> m.get(k) ?? VNull);
-			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(m.get(k), vm)].join(",") + "]");
+				return cursor(keys.iterator(), k -> get(k) ?? VNull);
+			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(get(k), vm)].join(",") + "]");
 		default: throw new Unsupported('Unsupported map method $name');
 	}
 }

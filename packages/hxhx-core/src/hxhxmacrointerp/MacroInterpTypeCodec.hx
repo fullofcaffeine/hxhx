@@ -7,7 +7,7 @@ import hxhxmacrointerp.MacroInterpExprCodec.encodePosition;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
-function reference<T>(r:Ref<T>, write:T->Value, ?identity:CompilerIdentity):Value {
+inline function reference<T>(r:Ref<T>, write:T->Value, ?identity:CompilerIdentity):Value {
 	if (r == null)
 		throw new Unsupported("Missing type reference");
 	if (identity != null)
@@ -15,10 +15,10 @@ function reference<T>(r:Ref<T>, write:T->Value, ?identity:CompilerIdentity):Valu
 	return VRef({get: () -> write(r.get()), toString: () -> r.toString()});
 }
 
-function tag(e:EnumValue, args:Array<Value>):Value
+inline function tag(e:EnumValue, args:Array<Value>):Value
 	return VEnum(Type.getEnumName(Type.getEnum(e)), e.getName(), e.getIndex(), args);
 
-function optional<T>(x:Null<T>, write:T->Value):Value
+inline function optional<T>(x:Null<T>, write:T->Value):Value
 	return x == null ? VNull : write(x);
 
 /** Keep the host's capability live across repeated projections. Only decoded
@@ -147,7 +147,7 @@ class TypeWriter {
 	private function base(t:BaseType):StringMap<Value> {
 		return [
 			"name" => VString(t.name),
-			"pack" => VArray(t.pack.map(VString)),
+			"pack" => VArray(t.pack.map(s -> VString(s))),
 			"module" => VString(t.module),
 			"isExtern" => VBool(t.isExtern),
 			"isPrivate" => VBool(t.isPrivate),
@@ -240,7 +240,7 @@ class TypeWriter {
 		final constructs = new StringMap<Value>();
 		for (name => f in t.constructs)
 			constructs.set(name, encodeEnumField(f));
-		data.set("names", VArray(t.names.map(VString)));
+		data.set("names", VArray(t.names.map(s -> VString(s))));
 		data.set("constructs", VStringMap(constructs));
 		return VObject(data);
 	}

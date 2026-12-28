@@ -235,7 +235,7 @@ class M14MacroTypedExprInterpParityTest {
 		final constructed = vm.eval(M14MacroTypedExprInterpBridgeTest.constructor(CIdent("x"), [Tree.str("x")]));
 		check(haxe.macro.ExprTools.toString(splice(constructed)) == 'haxe.macro.Expr.Constant.CIdent("x")', "declaring module for typed enum");
 		check(haxe.macro.ExprTools.toString(splice(VStringMap(["one" => VInt(1)]))) == '["one" => 1]', "string map");
-		check(haxe.macro.ExprTools.toString(splice(VIntMap([2 => VString("x")]))) == '[2 => "x"]', "int map");
+		check(haxe.macro.ExprTools.toString(splice(VIntMap(hxhxmacrointerp.MacroInterpIntMap.ofIntMap([2 => VString("x")])))) == '[2 => "x"]', "int map");
 		for (key in ["a-b", "if", "3", "ok", "super", "as", "macro", "untyped", "cast", "Int"])
 			switch splice(VObject([key => VInt(1)])).expr {
 				case EObjectDecl([f]):

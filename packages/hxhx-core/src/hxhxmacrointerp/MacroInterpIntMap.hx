@@ -6,7 +6,7 @@ import hxhxmacrointerp.MacroInterpValue as Value;
 /** Eval breaks integer hash bucket ties by insertion order. Keep that
 	history with each interpreted map, including across a copy or a snapshot.
 	Replacing a value preserves its rank, removing and reinserting does not. */
-class MacroInterpIntMap implements haxe.Constraints.IMap<Int, Value> {
+class MacroInterpIntMap {
 	var values = new IntMap<Value>();
 	var ranks = new IntMap<Int>();
 	var next = 0;
@@ -15,6 +15,13 @@ class MacroInterpIntMap implements haxe.Constraints.IMap<Int, Value> {
 	public var buckets(default, null) = 16;
 
 	public function new() {}
+
+	public static function ofIntMap(source:IntMap<Value>):MacroInterpIntMap {
+		final result = new MacroInterpIntMap();
+		for (k => v in source)
+			result.set(k, v);
+		return result;
+	}
 
 	public function set(key:Int, value:Value) {
 		if (!values.exists(key)) {
@@ -58,14 +65,8 @@ class MacroInterpIntMap implements haxe.Constraints.IMap<Int, Value> {
 	}
 
 	// VM iteration orders a budgeted snapshot of these keys before exposing it.
-	public function keys():Iterator<Int>
-		return values.keys();
-
-	public function iterator():Iterator<Value>
-		return values.iterator();
-
-	public function keyValueIterator():KeyValueIterator<Int, Value>
-		return values.keyValueIterator();
+	public function keyList():Array<Int>
+		return [for (k in values.keys()) k];
 
 	public function toString():String
 		return values.toString();

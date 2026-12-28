@@ -50,7 +50,7 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 	and after-generation callbacks in order. New registrations join a current
 	or future phase, but never reopen a completed phase. */
 @:allow(hxhxmacrointerp.MacroInterpHostAdapter)
-class MacroInterpMemoryHost implements MacroInterpHostApi {
+class MacroInterpMemoryHost extends MacroInterpHostApi {
 	var arguments:Null<Array<Value>>;
 	var imports:Null<Array<Value>>;
 	var usings:Array<String>;

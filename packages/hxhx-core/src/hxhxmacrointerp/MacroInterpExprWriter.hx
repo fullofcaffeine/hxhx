@@ -288,7 +288,7 @@ class MacroInterpExprWriter {
 	}
 }
 
-private function required<T>(v:T):T {
+private inline function required<T>(v:T):T {
 	if (v == null)
 		throw new Unsupported("Missing required syntax value");
 	return v;
@@ -305,17 +305,17 @@ private function record(fields:StringMap<Value>):Value {
 	return VObject(fields);
 }
 
-private function tag(e:EnumValue, args:Array<Value>):Value
+private inline function tag(e:EnumValue, args:Array<Value>):Value
 	return VEnum(Type.getEnumName(Type.getEnum(required(e))), e.getName(), e.getIndex(), args);
 
-private function atom(e:EnumValue):Value
+private inline function atom(e:EnumValue):Value
 	return tag(e, []);
 
-private function optional<T>(v:Null<T>, write:T->Value):Value
+private inline function optional<T>(v:Null<T>, write:T->Value):Value
 	return v == null ? VNull : write(v);
 
-private function list<T>(items:Array<T>, write:T->Value):Value
+private inline function list<T>(items:Array<T>, write:T->Value):Value
 	return VArray([for (item in required(items)) write(required(item))]);
 
-private function optionalList<T>(items:Null<Array<T>>, write:T->Value):Value
+private inline function optionalList<T>(items:Null<Array<T>>, write:T->Value):Value
 	return items == null ? VNull : list(items, write);

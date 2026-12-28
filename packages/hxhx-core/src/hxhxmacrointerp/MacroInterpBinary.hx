@@ -27,7 +27,7 @@ function resource(vm:VM, name:String, args:Array<Value>):Value {
 				}
 			];
 			MacroInterpSerializer.sortStrings(vm, names);
-			VArray(names.map(VString));
+			VArray(names.map(s -> VString(s)));
 		case ["getString" | "getBytes", [VString(key)]]:
 			final b = host.getResource(key, vm);
 			b == null ? VNull : name == "getString" ? VString(wholeString(b, vm)) : VBytes(b);

@@ -1,7 +1,6 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
-import haxe.Constraints.IMap;
 import haxe.macro.Type.TFunc;
 import haxe.macro.Type.TypedExpr;
 
@@ -54,7 +53,7 @@ enum MacroInterpValue {
 	VStringBuf(buf:StringBuf);
 	VPrinter(tab:String);
 	VStringMap(map:StringMap<MacroInterpValue>);
-	VIntMap(map:IMap<Int, MacroInterpValue>);
+	VIntMap(map:MacroInterpIntMap);
 	VKeyMap(map:MacroInterpKeyMap);
 	VObject(fields:StringMap<MacroInterpValue>);
 

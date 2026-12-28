@@ -1,6 +1,5 @@
 package hxhxmacrointerp;
 
-import haxe.Constraints.IMap;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -34,7 +33,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	final objects = new ObjectMap<StringMap<Value>, Value>();
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
-	final ints = new ObjectMap<IMap<Int, Value>, Value>();
+	final ints = new ObjectMap<MacroInterpIntMap, Value>();
 	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
 	final lists = new ObjectMap<MacroInterpList, Value>();
 	final stacks = new ObjectMap<MacroInterpStack, Value>();
@@ -139,20 +138,20 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 					return VKeyMap(target);
 				});
 			case VIntMap(map): remember(ints, map, () -> {
+					final ks = map.keyList();
 					if (vm != null)
-						for (_ in map.keys())
-							vm.spend(1);
+						vm.spend(ks.length);
 					final target = map.copy();
 					pending.push(() -> {
-						for (key => child in map)
-							target.set(key, copy(child));
+						for (key in ks)
+							target.set(key, copy(map.get(key)));
 					});
 					return VIntMap(target);
 				});
 			case VList(list): remember(lists, list, () -> {
 					final target = new MacroInterpList();
 					pending.push(() -> {
-						for (item in list)
+						for (item in list.toArray())
 							target.add(copy(item));
 					});
 					return VList(target);

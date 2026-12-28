@@ -53,7 +53,7 @@ class MacroInterpExprReader {
 			case ["EConst", [c]]: EConst(constant(c));
 			case ["EArray", [a, b]]: EArray(expr(a), expr(b));
 			case ["EBinop", [op, a, b]]: EBinop(binop(op), expr(a), expr(b));
-			case ["EField", [e, f, k]]: EField(expr(e), text(f), optional(k, x -> atom(x, EFieldKind)));
+			case ["EField", [e, f, k]]: EField(expr(e), text(f), optional(k, x -> atom(x, EFieldKind, Type.allEnums(EFieldKind))));
 			case ["EParenthesis", [e]]: EParenthesis(expr(e));
 			case ["EObjectDecl", [fields]]: EObjectDecl(list(fields, objectField));
 			case ["EArrayDecl", [xs]]: EArrayDecl(list(xs, expr));
@@ -96,7 +96,7 @@ class MacroInterpExprReader {
 		return switch [t.name, t.args] {
 			case ["CInt", [n, s]]: CInt(text(n), optional(s, text));
 			case ["CFloat", [n, s]]: CFloat(text(n), optional(s, text));
-			case ["CString", [s, k]]: CString(text(s), optional(k, x -> atom(x, StringLiteralKind)));
+			case ["CString", [s, k]]: CString(text(s), optional(k, x -> atom(x, StringLiteralKind, Type.allEnums(StringLiteralKind))));
 			case ["CIdent", [s]]: CIdent(text(s));
 			case ["CRegexp", [r, opt]]: CRegexp(text(r), text(opt));
 			default: throw new Unsupported("Malformed Constant " + t.name);
@@ -108,23 +108,23 @@ class MacroInterpExprReader {
 		final t = tag(v, Binop);
 		final result = switch [t.name, t.args] {
 			case ["OpAssignOp", [inner]]: OpAssignOp(binop(inner));
-			default: atom(v, Binop);
+			default: atom(v, Binop, Type.allEnums(Binop));
 		}
 		traversal.leave();
 		return result;
 	}
 
 	public function unop(v:Value):Unop
-		return atom(v, Unop);
+		return atom(v, Unop, Type.allEnums(Unop));
 
 	public function access(v:Value):Access
-		return atom(v, Access);
+		return atom(v, Access, Type.allEnums(Access));
 
 	function functionKind(v:Value):FunctionKind {
 		final t = tag(v, FunctionKind);
 		return switch [t.name, t.args] {
 			case ["FNamed", [n, b]]: FNamed(text(n), optional(b, boolean));
-			default: atom(v, FunctionKind);
+			default: atom(v, FunctionKind, Type.allEnums(FunctionKind));
 		}
 	}
 
@@ -132,7 +132,7 @@ class MacroInterpExprReader {
 		final t = tag(v, DisplayKind);
 		return switch [t.name, t.args] {
 			case ["DKPattern", [b]]: DKPattern(boolean(b));
-			default: atom(v, DisplayKind);
+			default: atom(v, DisplayKind, Type.allEnums(DisplayKind));
 		}
 	}
 
@@ -158,7 +158,7 @@ class MacroInterpExprReader {
 		final r = record(v, ["field", "expr", "quotes"]);
 		final f:ObjectField = {field: text(r.get("field")), expr: expr(r.get("expr"))};
 		if (r.exists("quotes"))
-			f.quotes = optional(r.get("quotes"), x -> atom(x, QuoteStatus));
+			f.quotes = optional(r.get("quotes"), x -> atom(x, QuoteStatus, Type.allEnums(QuoteStatus)));
 		return f;
 	}
 
@@ -281,7 +281,7 @@ class MacroInterpExprReader {
 			}),
 			mode: switch [t.name, t.args] {
 				case ["IAsName", [alias]]: IAsName(text(alias));
-				default: atom(mode, ImportMode);
+				default: atom(mode, ImportMode, Type.allEnums(ImportMode));
 			}
 		};
 	}
@@ -318,7 +318,7 @@ class MacroInterpExprReader {
 				TDAbstract(optional(ct, complexType), optional(flags, x -> list(x, abstractFlag)), optional(from, x -> list(x, complexType)),
 					optional(to, x -> list(x, complexType)));
 			case ["TDField", [kind, modifiers]]: TDField(fieldType(kind), optional(modifiers, x -> list(x, access)));
-			default: atom(v, TypeDefKind);
+			default: atom(v, TypeDefKind, Type.allEnums(TypeDefKind));
 		}
 	}
 
@@ -327,7 +327,7 @@ class MacroInterpExprReader {
 		return switch [t.name, t.args] {
 			case ["AbFrom", [ct]]: AbFrom(complexType(ct));
 			case ["AbTo", [ct]]: AbTo(complexType(ct));
-			default: atom(v, AbstractFlag);
+			default: atom(v, AbstractFlag, Type.allEnums(AbstractFlag));
 		}
 	}
 
@@ -403,10 +403,10 @@ private function tag<T:EnumValue>(v:Value, kind:Enum<T>):{name:String, args:Arra
 }
 
 /** Only zero-argument constructors can be selected by index alone. */
-private function atom<T:EnumValue>(v:Value, kind:Enum<T>):T {
+private function atom<T:EnumValue>(v:Value, kind:Enum<T>, values:Array<T>):T {
 	final t = tag(v, kind);
 	if (t.args.length == 0)
-		for (value in Type.allEnums(kind))
+		for (value in values)
 			if (value.getName() == t.name)
 				return value;
 	throw new Unsupported("Invalid arguments for " + t.name);
