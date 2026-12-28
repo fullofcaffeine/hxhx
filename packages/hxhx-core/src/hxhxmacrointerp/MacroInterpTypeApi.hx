@@ -167,14 +167,16 @@ private function findField(vm:VM, cls:Value, name:String, isStatic:Bool):Value {
 function metadata(vm:VM, access:haxe.macro.Type.MetaAccess, name:String, args:Array<Value>):Value {
 	function entries(items:haxe.macro.Expr.Metadata):Value {
 		vm.spend(items.length);
-		return VArray(items.map(new MacroInterpExprWriter().metadataEntry));
+		final writer = new MacroInterpExprWriter();
+		return VArray([for (item in items) writer.metadataEntry(item)]);
 	}
 	vm.spend(1);
 	return switch [name, args] {
 		case ["get", []]: entries(access.get());
 		case ["add", [VString(key), VArray(params), pos]]:
 			vm.spend(params.length);
-			final expressions = params.map(new MacroInterpExprReader(vm).expr);
+			final reader = new MacroInterpExprReader(vm);
+			final expressions = [for (p in params) reader.expr(p)];
 			access.add(key, expressions, MacroInterpExprCodec.decodePosition(pos));
 			VNull;
 		case ["has", [VString(key)]]: VBool(access.has(key));

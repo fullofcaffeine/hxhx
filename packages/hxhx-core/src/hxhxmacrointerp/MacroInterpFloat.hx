@@ -52,8 +52,12 @@ function decimal(f:Float, vm:Null<MacroTypedExprInterp>):String {
 		var s = digits.substr(0, precision);
 		final next = digits.charAt(precision);
 		if (next > "5" || (next == "5" && (digits.length > precision + 1 || s.charCodeAt(precision - 1) % 2 == 1))) {
-			s = haxe.Int64.toStr(haxe.Int64.parseString(s) + 1);
-			if (s.length > precision)
+			// Carry through the significant digits before removing trailing zeros.
+			var i = s.length;
+			while (i > 0 && s.charAt(i - 1) == "9")
+				i--;
+			s = i == 0 ? "1" : s.substr(0, i - 1) + String.fromCharCode(StringTools.fastCodeAt(s, i - 1) + 1);
+			if (i == 0)
 				exp++;
 		}
 		while (StringTools.endsWith(s, "0"))

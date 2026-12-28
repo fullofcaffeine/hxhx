@@ -51,7 +51,8 @@ class MacroInterpSession {
 			case VNull: null;
 			case VArray(fields):
 				vm.spend(fields.length);
-				fields.map(new MacroInterpExprReader(vm).field);
+				final reader = new MacroInterpExprReader(vm);
+				[for (f in fields) reader.field(f)];
 			default: throw new Unsupported("Expected build fields or null");
 		}
 	}

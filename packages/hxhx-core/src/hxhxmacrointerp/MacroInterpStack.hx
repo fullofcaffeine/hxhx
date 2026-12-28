@@ -20,18 +20,6 @@ class MacroInterpStack {
 			default: throw new Unsupported("Invalid stack cell");
 		}
 
-	function iterator():Iterator<Value> {
-		var node = head;
-		return {
-			hasNext: () -> node != VNull,
-			next: () -> {
-				final m = fields(node);
-				node = m.get("next");
-				return m.get("elt");
-			}
-		};
-	}
-
 	public function format(text:Value->String):String {
 		final seen = new haxe.ds.ObjectMap<haxe.ds.StringMap<Value>, Bool>();
 		final parts = [];
@@ -78,7 +66,13 @@ class MacroInterpStack {
 					node = next;
 				}
 				VBool(false);
-			case ["iterator", []]: MacroInterpCollections.cursor(iterator(), x -> x);
+			case ["iterator", []]:
+				var node = head;
+				MacroInterpCollections.cursor(() -> node != VNull, () -> {
+					final m = fields(node);
+					node = m.get("next");
+					return m.get("elt");
+				});
 			case ["toString", []]: VString(render(VStack(this), vm));
 			default: throw new Unsupported('Unsupported GenericStack.$name');
 		}

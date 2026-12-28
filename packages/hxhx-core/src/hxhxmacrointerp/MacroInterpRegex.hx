@@ -143,7 +143,8 @@ function escapeString(vm:VM, args:Array<Value>):Value {
 
 /** JS reports an invalid group and a missing match with the same error.
 	Check match state independently, including inside EReg.map callbacks. */
-private function capture(r:EReg, name:String, index:Int):Value {
+private function capture(regex:MacroInterpRegex, name:String, index:Int):Value {
+	final r = regex.engine;
 	final p = try r.matchedPos() catch (signal:MacroInterpControl) {
 		throw signal;
 	} catch (e:haxe.Exception) {
@@ -172,8 +173,8 @@ function method(vm:VM, receiver:Value, regex:MacroInterpRegex, name:String, args
 	}
 	return switch [name, args] {
 		case ["match", [VString(s)]]: VBool(r.match(s));
-		case ["matched", [VInt(i)]]: capture(r, name, i);
-		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(r, name, 0);
+		case ["matched", [VInt(i)]]: capture(regex, name, i);
+		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(regex, name, 0);
 		case ["matchSub", [VString(s), VInt(pos)] | [VString(s), VInt(pos), VNull]]: VBool(r.matchSub(s, pos));
 		case ["matchSub", [VString(s), VInt(pos), VInt(len)]]: VBool(r.matchSub(s, pos, len));
 		case ["split", [VString(s)]]: VArray(r.split(s).map(part -> VString(part)));

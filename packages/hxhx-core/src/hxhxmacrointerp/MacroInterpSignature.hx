@@ -10,8 +10,8 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 /** Eval signs an EnumValueMap's balanced tree, including node heights.
 	Build the tree with MacroInterpTree and an interpreted enum comparator
 	so signatures stay identical without pulling `haxe.ds.BalancedTree`'s
-	generic `Reflect.compare`. */
-private function buildSignatureEnumTree(vm:MacroTypedExprInterp, entries:Array<{key:Value, value:Value}>):MacroInterpTree {
+	generic comparison. */
+private function buildSignatureEnumTree(vm:MacroTypedExprInterp, map:MacroInterpKeyMap):MacroInterpTree {
 	function order(a:Value, b:Value, depth:Int):Int {
 		vm.spend(1);
 		if (depth > 80)
@@ -35,7 +35,7 @@ private function buildSignatureEnumTree(vm:MacroTypedExprInterp, entries:Array<{
 		}
 	}
 	final tree = new MacroInterpTree((a, b) -> order(a, b, 0));
-	for (entry in entries)
+	for (entry in map.entries)
 		tree.set(entry.key, entry.value);
 	return tree;
 }
@@ -163,7 +163,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			case VDate(t):
 				if (scalarReference())
 					return;
-				output.add("v" + MacroInterpDate.local(t).toString());
+				output.add("v" + MacroInterpDate.formatLocal(t));
 			case VInt64(c):
 				if (reference(wideSeen, c))
 					return;
@@ -243,7 +243,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					}
 					output.add("h");
 				} else {
-					final tree = buildSignatureEnumTree(vm, map.entries);
+					final tree = buildSignatureEnumTree(vm, map);
 					function node(n:Null<MacroInterpTreeNode>, level:Int) {
 						vm.spend(1);
 						if (n == null) {

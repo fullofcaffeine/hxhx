@@ -7,16 +7,16 @@ import hxhxmacrointerp.MacroInterpAccess;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
 
 /** Iterators are ordinary records, so explicit next calls and loops observe the same cursor. */
-function cursor<T>(it:Iterator<T>, wrap:T->Value):Value {
+function cursor(hasNext:() -> Bool, next:() -> Value):Value {
 	final fields = new haxe.ds.StringMap<Value>();
-	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(it.hasNext())));
-	fields.set("next", VBuiltin("next", _ -> it.hasNext() ? wrap(it.next()) : VNull));
+	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(hasNext())));
+	fields.set("next", VBuiltin("next", _ -> hasNext() ? next() : VNull));
 	return VObject(fields);
 }
 
 /** All consumers charge per element, even with a host-provided infinite iterator.
 	Resolve iterator() only once and never materialize input before short-circuiting. */
-function iterate(vm:VM, source:Value):Iterator<Value> {
+function iterate(vm:VM, source:Value):ValueIterator {
 	final factory = switch source {
 		case VObject(fields): fields.get("iterator");
 		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
@@ -31,13 +31,27 @@ function iterate(vm:VM, source:Value):Iterator<Value> {
 			final next = read(vm, Field(it, "next"));
 			{hasNext: () -> boolean(vm.call(has, [])), next: () -> vm.call(next, [])};
 	}
-	return {
-		hasNext: input.hasNext,
-		next: () -> {
-			vm.spend(1);
-			return input.next();
-		}
-	};
+	return new ValueIterator(() -> input.hasNext(), () -> {
+		vm.spend(1);
+		return input.next();
+	});
+}
+
+/** One shared cursor lets host loops and VM loops charge the same budget. */
+class ValueIterator {
+	final available:() -> Bool;
+	final advance:() -> Value;
+
+	public function new(hasNext:() -> Bool, next:() -> Value) {
+		available = hasNext;
+		advance = next;
+	}
+
+	public function hasNext():Bool
+		return available();
+
+	public function next():Value
+		return advance();
 }
 
 /** Keep linked-list cursors live across mutations. Membership uses
@@ -158,13 +172,15 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 		case "pop":
 			return items.pop() ?? VNull;
 		case "iterator":
-			return cursor(items.iterator(), x -> x);
+			final it = items.iterator();
+			return cursor(() -> it.hasNext(), () -> it.next());
 		case "map" | "filter":
 			return lambda(vm, name, [VArray(items), a[0]]);
 		case "indexOf" | "lastIndexOf" | "contains" | "remove":
 			final reverse = name == "lastIndexOf";
 			final len = items.length;
-			var i = optionalInt(a[1]) ?? (reverse ? len - 1 : 0);
+			final rawStart = optionalInt(a[1]);
+			var i:Int = rawStart != null ? rawStart : (reverse ? len - 1 : 0);
 			if (i < 0)
 				i += len;
 			if (i < 0)
@@ -192,7 +208,12 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 		case "slice":
 			final start = integer(a[0]);
 			final end = optionalInt(a[1]);
-			return VArray(end == null ? items.slice(start) : items.slice(start, end));
+			return VArray(if (end == null) {
+				items.slice(start);
+			} else {
+				final endIndex:Int = end;
+				items.slice(start, endIndex);
+			});
 		case "copy":
 			return VArray(items.copy());
 		case "concat":
@@ -201,7 +222,10 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 				default: throw new Unsupported("Expected Array");
 			}
 			vm.spend(other.length);
-			return VArray(items.concat(other));
+			final joined = items.copy();
+			for (item in other)
+				joined.push(item);
+			return VArray(joined);
 		case "shift":
 			return items.shift() ?? VNull;
 		case "unshift":
@@ -263,8 +287,8 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 
 /** Sort a snapshot of the keys for reproducible iteration and printing.
 	Host map traversal order is unspecified and differs across targets. */
-private function mapCall<K>(vm:VM, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, get:K->Null<Value>, set:(K, Value) -> Void, exists:K->Bool,
-		remove:K->Bool, spendKeys:() -> Void, clear:() -> Void, orderedKeys:() -> Array<K>, copy:() -> Value):Value {
+private extern inline function mapCall<K>(vm:VM, name:String, a:Array<Value>, key:Value->K, wrap:K->Value, get:K->Null<Value>, set:(K, Value) -> Void,
+		exists:K->Bool, remove:K->Bool, spendKeys:() -> Void, clear:() -> Void, orderedKeys:() -> Array<K>, copy:() -> Value):Value {
 	return switch name {
 		case "set":
 			set(key(a[0]), a[1] ?? VNull);
@@ -272,22 +296,25 @@ private function mapCall<K>(vm:VM, name:String, a:Array<Value>, key:Value->K, wr
 		case "get": get(key(a[0])) ?? VNull;
 		case "exists": VBool(exists(key(a[0])));
 		case "remove": VBool(remove(key(a[0])));
-		case "keys" | "iterator" | "keyValueIterator" | "copy" | "clear" | "toString":
-			if (name == "copy" || name == "clear") {
-				spendKeys();
-				if (name == "copy")
-					return copy();
-				clear();
-				return VNull;
-			}
-			final keys = orderedKeys();
-			if (name == "keys")
-				return cursor(keys.iterator(), wrap);
-			if (name == "keyValueIterator")
-				return cursor(keys.iterator(), k -> VObject(["key" => wrap(k), "value" => get(k) ?? VNull]));
-			if (name == "iterator")
-				return cursor(keys.iterator(), k -> get(k) ?? VNull);
-			VString("[" + [for (k in keys) render(wrap(k)) + " => " + render(get(k), vm)].join(",") + "]");
+		case "copy":
+			spendKeys();
+			copy();
+		case "clear":
+			spendKeys();
+			clear();
+			VNull;
+		case "keys" | "iterator" | "keyValueIterator":
+			final it = orderedKeys().iterator();
+			cursor(() -> it.hasNext(), () -> {
+				final k = it.next();
+				return switch name {
+					case "keys": wrap(k);
+					case "keyValueIterator": VObject(["key" => wrap(k), "value" => get(k) ?? VNull]);
+					default: get(k) ?? VNull;
+				}
+			});
+		case "toString":
+			VString("[" + [for (k in orderedKeys()) render(wrap(k)) + " => " + render(get(k), vm)].join(",") + "]");
 		default: throw new Unsupported('Unsupported map method $name');
 	}
 }

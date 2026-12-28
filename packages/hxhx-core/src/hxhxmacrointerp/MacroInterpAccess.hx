@@ -25,7 +25,7 @@ function prepend(head:Value, tail:Array<Value>):Array<Value> {
 function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 	return switch target {
 		case Local(cell): cell.value;
-		case Byte(b, i): MacroInterpBinary.readByte(b, i);
+		case Byte(b, i): i < 0 || i >= b.length ? VNull : VInt(b.get(i));
 		case Index(items, index): items[index] ?? VNull;
 		case VectorIndex(vector, index): vector.get(index);
 		case MapIndex(map, key): MacroInterpCollections.container(vm, map, "get", [key]);
@@ -60,15 +60,15 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VInput(input), "position" | "pos"): VInt(input.position);
 		case Field(VInput(input), "length" | "totlen"): VInt(input.length);
 		case Field(VInput(input), "bigEndian"): VBool(input.bigEndian);
-		case Field(VInput(input), name): VNative(name, (runtime, args) -> input.invoke(runtime, name, args));
+		case Field(VInput(input), name): VNative(name, (runtime, args) -> MacroInterpStreams.read(runtime, input, name, args));
 		// BytesOutput.length can be lowered to a read on its buffer.
 		case Field(receiver = VOutput(out), "b") if (!out.buffer): receiver;
 		case Field(VOutput(out), "length" | "pos"): VInt(out.data.length);
 		case Field(VOutput(out), "bigEndian") if (!out.buffer): VBool(out.data.bigEndian);
-		case Field(VOutput(out), name): VNative(name, (runtime, args) -> out.invoke(runtime, name, args));
+		case Field(VOutput(out), name): VNative(name, (runtime, args) -> MacroInterpStreams.write(runtime, out, name, args));
 		case Field(VEof(_), "toString"): VBuiltin("toString", _ -> VString("Eof"));
 		case Field(VBytes(b), "length"): VInt(b.length);
-		case Field(VBytes(b), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, b, name, args));
+		case Field(receiver = VBytes(_), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, receiver, name, args));
 		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));
 		case Field(VPrinter(tab), name): VNative(name, (runtime, args) -> MacroInterpPrinter.print(runtime, tab, name, args));
 		case Field(VStringBuf(buf), "length"): VInt(buf.length);
@@ -123,8 +123,10 @@ function substr(s:UnicodeString, start:Value, length:Null<Value>):Value {
 	final len = optionalInt(length);
 	if (len == null)
 		return VString(s.substr(pos));
-	if (len >= 0)
-		return VString(s.substr(pos, len));
+	if (len >= 0) {
+		final lenValue:Int = len;
+		return VString(s.substr(pos, lenValue));
+	}
 	final from = pos < 0 ? s.length + pos : pos;
 	final end = s.length + len;
 	return VString(from >= end ? "" : s.substring(from < 0 ? 0 : from, end));
@@ -140,7 +142,7 @@ function charCode(s:UnicodeString, index:Value):Value {
 	empty needle. Reverse offsets bound the start of the match inclusively. */
 private function search(vm:MacroTypedExprInterp, s:UnicodeString, needle:String, offset:Null<Int>, reverse:Bool):Int {
 	final length = s.length;
-	var start = offset ?? (reverse ? length : 0);
+	var start:Int = offset != null ? offset : (reverse ? length : 0);
 	if (needle == "")
 		return start < 0 ? 0 : start > length ? length : start;
 	if (!reverse && start < 0) {
@@ -182,7 +184,12 @@ private function stringMethod(s:UnicodeString, name:String):Value {
 		case "substring": VBuiltin(name, a -> {
 				final start = integer(a[0]);
 				final end = optionalInt(a[1]);
-				return VString(end == null ? s.substring(start) : s.substring(start, end));
+				return VString(if (end == null) {
+					s.substring(start);
+				} else {
+					final endValue:Int = end;
+					s.substring(start, endValue);
+				});
 			});
 		case "toUpperCase" | "toLowerCase": VNative(name, (vm, _) -> {
 				// Eval performs simple case conversion without multi-character expansions.

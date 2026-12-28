@@ -58,7 +58,7 @@ private function platformConfig(p:PlatformConfig, vm:Null<MacroTypedExprInterp>)
 	final writer = new MacroInterpExprWriter();
 	function paths(a:Array<TypePath>):Value {
 		vm?.spend(a.length);
-		return VArray(a.map(writer.typePath));
+		return VArray([for (item in a) writer.typePath(item)]);
 	}
 	final e = p.exceptions;
 	vm?.spend(p.scoping.flags.length);

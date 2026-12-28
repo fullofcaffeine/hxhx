@@ -51,15 +51,17 @@ function errorField(e:ParseError, name:String):Value
 		default: VNull;
 	}
 
-private final kinds = [
-	Xml.Element,
-	Xml.PCData,
-	Xml.CData,
-	Xml.Comment,
-	Xml.DocType,
-	Xml.ProcessingInstruction,
-	Xml.Document
-];
+/** Keep the interpreter's numeric order independent of host enum storage. */
+private function kindNames():Array<String>
+	return [
+		Xml.Element.toString(),
+		Xml.PCData.toString(),
+		Xml.CData.toString(),
+		Xml.Comment.toString(),
+		Xml.DocType.toString(),
+		Xml.ProcessingInstruction.toString(),
+		Xml.Document.toString()
+	];
 
 private function node(x:Xml):Value
 	return x == null ? VNull : VXml(x);
@@ -98,13 +100,14 @@ function lookup(owner:String, name:String):Value {
 		case ["Xml", "createDocType"]: create(Xml.createDocType);
 		case ["Xml", "createProcessingInstruction"]: create(Xml.createProcessingInstruction);
 		case ["_Xml.XmlType_Impl_", "toString"]:
+			final names = kindNames();
 			VBuiltin(key, args -> switch args {
-				case [VInt(i)] if (i >= 0 && i < kinds.length): VString(kinds[i].toString());
+				case [VInt(i)] if (i >= 0 && i < names.length): VString(names[i]);
 				default: invalid();
 			});
 		case ["Xml" | "_Xml.XmlType_Impl_", _]:
-			for (i => kind in kinds)
-				if (name == kind.toString())
+			for (i => kind in kindNames())
+				if (name == kind)
 					return VInt(i);
 			invalid();
 		default: invalid();
@@ -145,7 +148,7 @@ function field(vm:VM, x:Xml, name:String):Value {
 		validate(x, name);
 	try
 		return switch name {
-			case "nodeType": VInt(kinds.indexOf(x.nodeType));
+			case "nodeType": VInt(kindNames().indexOf(x.nodeType.toString()));
 			case "nodeName": VString(x.nodeName);
 			case "nodeValue": VString(x.nodeValue);
 			case "parent": node(x.parent);
@@ -192,8 +195,12 @@ private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 			case ["remove", [VString(k)]]:
 				x.remove(k);
 				VNull;
-			case ["attributes", []]: cursor(attributes(x, vm).iterator(), s -> VString(s));
-			case ["iterator", []]: cursor(x.iterator(), node);
+			case ["attributes", []]:
+				final it = attributes(x, vm).iterator();
+				cursor(() -> it.hasNext(), () -> VString(it.next()));
+			case ["iterator", []]:
+				final it = x.iterator();
+				cursor(() -> it.hasNext(), () -> node(it.next()));
 			case ["elements", []] | ["elementsNamed", [VString(_)]]:
 				final items = [];
 				for (child in x) {
@@ -201,7 +208,8 @@ private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 					if (child.nodeType == Xml.Element && (name == "elements" || MacroInterpOps.equal(args[0], VString(child.nodeName))))
 						items.push(child);
 				}
-				cursor(items.iterator(), node);
+				final it = items.iterator();
+				cursor(() -> it.hasNext(), () -> node(it.next()));
 			case ["firstChild", []]: node(x.firstChild());
 			case ["firstElement", []]:
 				for (c in x) {

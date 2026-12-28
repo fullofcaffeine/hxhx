@@ -210,7 +210,13 @@ function sortStrings(vm:Null<VM>, keys:Array<String>) {
 	}
 	haxe.ds.ArraySort.sort(keys, (a, b) -> {
 		vm?.spend(1);
-		return bytes.get(b).compare(bytes.get(a));
+		final rawRight = bytes.get(b);
+		final rawLeft = bytes.get(a);
+		if (rawRight == null || rawLeft == null)
+			return 0;
+		final right:Bytes = rawRight;
+		final left:Bytes = rawLeft;
+		return right.compare(left);
 	});
 }
 

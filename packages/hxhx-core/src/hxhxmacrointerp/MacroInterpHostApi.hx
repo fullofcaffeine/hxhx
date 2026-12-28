@@ -128,7 +128,7 @@ abstract class MacroInterpHostApi {
 
 	abstract public function exclude(pack:String, recursive:Bool):Void;
 
-	abstract public function include(pack:String, recursive:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void;
+	abstract public function include(pack:String, recursive:Bool, ignored:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void;
 
 	abstract public function addMetadata(meta:String, className:String, field:Null<String>, isStatic:Bool):Void;
 

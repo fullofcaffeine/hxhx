@@ -25,6 +25,15 @@ private class IsolatedRef {
 	nesting wrappers across repeated host calls. Metadata handles stay live
 	and copy their entries at the API boundary. */
 function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
+	function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
+		final previous = seen.get(key);
+		if (previous != null)
+			return previous;
+		final result = create();
+		seen.set(key, result);
+		return result;
+	}
+
 	// The mutable payloads, rather than their enum wrappers, are object keys.
 	final wide = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Value>();
 	final arrays = new ObjectMap<Array<Value>, Value>();
@@ -42,8 +51,8 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	final vectors = new ObjectMap<MacroInterpVector, Value>();
 	final writers = new ObjectMap<MacroInterpSerializer, Value>();
 	final readers = new ObjectMap<MacroInterpUnserializer, Value>();
-	final inputs = new ObjectMap<MacroInterpStreams.ByteSource, Value>();
-	final outputs = new ObjectMap<MacroInterpStreams.ByteSink, Value>();
+	final inputs = new ObjectMap<MacroInterpByteStreams.ByteReader, Value>();
+	final outputs = new ObjectMap<MacroInterpByteStreams.ByteWriter, Value>();
 	final xml = new ObjectMap<Xml, Xml>();
 	final nodes = new ObjectMap<Xml, Value>();
 	final crcs = new ObjectMap<haxe.crypto.Crc32, Value>();
@@ -177,7 +186,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 			default: value;
 		}
 	}
-	final result = values.map(copy);
+	final result = [for (v in values) copy(v)];
 	while (pending.length > 0)
 		pending.pop()();
 	return result;
@@ -185,12 +194,3 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 
 function snapshotValue(value:Value, ?vm:MacroTypedExprInterp):Value
 	return snapshot([value], vm)[0];
-
-private inline function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
-	final previous = seen.get(key);
-	if (previous != null)
-		return previous;
-	final result = create();
-	seen.set(key, result);
-	return result;
-}

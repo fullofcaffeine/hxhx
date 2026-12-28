@@ -129,7 +129,7 @@ class MacroInterpProgram {
 				}
 			case "haxe.ds.List" if (args.length == 0): VList(new MacroInterpList());
 			case "haxe.ds._List.ListIterator" if (args.length == 1): MacroInterpList.cursor(args[0]);
-			case "haxe.io.BytesBuffer" | "haxe.io.BytesOutput" if (args.length == 0): VOutput(new MacroInterpStreams.ByteSink(name == "haxe.io.BytesBuffer"));
+			case "haxe.io.BytesBuffer" | "haxe.io.BytesOutput" if (args.length == 0): VOutput(new MacroInterpByteStreams.ByteWriter(name == "haxe.io.BytesBuffer"));
 			case "Date": MacroInterpDate.invoke(vm, "new", args);
 			case "haxe._Int64.___Int64" | "haxe.Int64": MacroInterpInt64.invoke(vm, "make", args);
 			case "haxe.crypto.Crc32": VCrc32(new haxe.crypto.Crc32());
@@ -138,7 +138,7 @@ class MacroInterpProgram {
 					case [VString(s)]:
 						vm.spend(s.length);
 						final b = haxe.io.Bytes.ofString(s);
-						VInput(new MacroInterpStreams.ByteSource(b, 0, b.length, true));
+						VInput(new MacroInterpByteStreams.ByteReader(b, 0, b.length, true));
 					default: throw new Unsupported("Expected StringInput text");
 				}
 			case "haxe.io.BytesInput": MacroInterpStreams.input(args);

@@ -47,8 +47,8 @@ enum MacroInterpValue {
 	VTree(tree:MacroInterpTree);
 	VSerializer(writer:MacroInterpSerializer);
 	VUnserializer(reader:MacroInterpUnserializer);
-	VInput(input:MacroInterpStreams.ByteSource);
-	VOutput(output:MacroInterpStreams.ByteSink);
+	VInput(input:MacroInterpByteStreams.ByteReader);
+	VOutput(output:MacroInterpByteStreams.ByteWriter);
 	VEof(error:haxe.io.Eof);
 	VStringBuf(buf:StringBuf);
 	VPrinter(tab:String);

@@ -147,7 +147,10 @@ function catchValue(vm:MacroTypedExprInterp, t:Type, thrown:Value):Null<Value> {
 			final target = typeValue(TAbstract(a));
 			return compatible(value, target) ? normalize(value, target) : null;
 		case TAnonymous(_): value.match(VObject(_));
-		case TFun(_, _): value.match(VClosure(_, _, _) | VBuiltin(_, _) | VNative(_, _) | VBoundMethod(_, _, _));
+		case TFun(_, _): switch (value.getName()) {
+				case "VClosure" | "VBuiltin" | "VNative" | "VBoundMethod": true;
+				default: false;
+			};
 		default: throw new Unsupported("Unsupported catch type " + t.getName());
 	}
 	return matches ? value : null;

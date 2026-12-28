@@ -37,7 +37,7 @@ class MacroInterpMetadataPrinter extends Printer {
 		if (path.sub != null)
 			base.push(path.sub);
 		final params = path.params;
-		return base.join(".") + (params == null || params.length == 0 ? "" : "<" + params.map(printTypeParam).join(",") + ">");
+		return base.join(".") + (params == null || params.length == 0 ? "" : "<" + [for (p in params) printTypeParam(p)].join(",") + ">");
 	}
 
 	override public function printFunctionArg(arg:FunctionArg):String
@@ -51,7 +51,7 @@ class MacroInterpMetadataPrinter extends Printer {
 			kind: field.kind,
 			pos: field.pos,
 			access: field.access,
-			meta: field.meta.filter(m -> m.name != ":optional")
+			meta: [for (m in field.meta) if (m.name != ":optional") m]
 		});
 	}
 
@@ -59,8 +59,8 @@ class MacroInterpMetadataPrinter extends Printer {
 	override public function printComplexType(t:ComplexType):String {
 		return switch t {
 			case TFunction([], ret): "Void -> " + printComplexType(ret);
-			case TFunction(args, _): args.map(printComplexType).join(" -> ");
-			case TAnonymous(fields): "{ " + fields.map(anonymousField).join("; ") + "}";
+			case TFunction(args, _): [for (arg in args) printComplexType(arg)].join(" -> ");
+			case TAnonymous(fields): "{ " + [for (f in fields) anonymousField(f)].join("; ") + "}";
 			default: super.printComplexType(t);
 		}
 	}
@@ -69,7 +69,7 @@ class MacroInterpMetadataPrinter extends Printer {
 		return switch e.expr {
 			case EConst(CString(s, _)): quoted(s);
 			case EConst(CRegexp(pattern, _)): "~/" + StringTools.replace(pattern, "\n", "\x00") + "/";
-			case EVars(vars): "var " + vars.map(printVar).join(", ");
+			case EVars(vars): "var " + [for (v in vars) printVar(v)].join(", ");
 			case EMeta(m = {name: ":implicitReturn"}, body): printMetadata(m) + " " + printExpr(body);
 			case EFunction(FArrow, f):
 				// Keep the implicit return metadata in the body.
@@ -107,7 +107,7 @@ class MacroInterpMetadataPrinter extends Printer {
 				}
 				for (c in cases) {
 					final guard = c.guard == null ? "" : " if (" + printExpr(c.guard) + ")";
-					arm("case " + c.values.map(printExpr).join(", ") + guard, c.expr);
+					arm("case " + [for (v in c.values) printExpr(v)].join(", ") + guard, c.expr);
 				}
 				if (other != null)
 					arm("default", other);

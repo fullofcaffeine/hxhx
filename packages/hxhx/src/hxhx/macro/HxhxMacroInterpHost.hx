@@ -40,7 +40,7 @@ abstract HookBatch(MacroTypeWire->Array<Type>) from MacroTypeWire->Array<Type> {
 		// It is a local ref, not a type that getType can resolve by path.
 		function arguments(args:Array<Type>, fresh:Array<Type>):Array<Type> {
 			if (fresh.length == 0)
-				return args.map(child);
+				return [for (arg in args) child(arg)];
 			final scope = params == null ? new Map<String, Type>() : params.copy();
 			for (param in fresh)
 				switch param {
@@ -121,7 +121,7 @@ class HxhxMacroInterpHost {
 			info: (msg, pos) -> frame.services.info(msg, pos),
 			error: report,
 			fatalError: report,
-			getMessages: () -> frame.services.getMessages().map(message),
+			getMessages: () -> [for (m in frame.services.getMessages()) message(m)],
 			filterMessages: filterMessages,
 			getLocalImports: () -> frame.services.getLocalImports(),
 			getLocalModule: () -> frame.site.typer?.context.getModulePath() ?? MacroState.getLocalModule(),
@@ -138,7 +138,8 @@ class HxhxMacroInterpHost {
 			defineType: (td, dep) -> unit(Wire.requestDefineType(expansion().typeDefinition(td), dep)),
 			defineModule: (path, types, imports, usings) -> {
 				final walker = expansion();
-				unit(Wire.requestDefineModule(path, types.map(walker.typeDefinition), imports, usings?.map(walker.path)));
+				unit(Wire.requestDefineModule(path, [for (item in types) walker.typeDefinition(item)], imports,
+					usings == null ? null : [for (item in usings) walker.path(item)]));
 			},
 			typeof: e -> isStored(e) ? retrieve(e).t : frame.wire.typeof(expand(e)),
 			typeExpr: typeExpr,

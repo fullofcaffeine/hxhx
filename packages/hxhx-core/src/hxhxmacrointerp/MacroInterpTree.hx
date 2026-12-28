@@ -197,7 +197,11 @@ class MacroInterpTree {
 			case ["keys" | "iterator" | "keyValueIterator", []]:
 				final items = [];
 				walk(vm, (k, v) -> items.push(name == "iterator" ? v : k));
-				cursor(items.iterator(), k -> name == "keyValueIterator" ? VObject(["key" => k, "value" => get(k) ?? VNull]) : k);
+				final it = items.iterator();
+				cursor(() -> it.hasNext(), () -> {
+					final k = it.next();
+					return name == "keyValueIterator" ? VObject(["key" => k, "value" => get(k) ?? VNull]) : k;
+				});
 			case ["copy", []]:
 				final result = new MacroInterpTree();
 				walk(vm, result.set);
