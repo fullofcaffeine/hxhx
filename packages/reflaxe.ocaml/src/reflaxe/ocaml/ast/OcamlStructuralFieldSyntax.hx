@@ -1,7 +1,6 @@
 package reflaxe.ocaml.ast;
 
 #if (macro || reflaxe_runtime)
-import haxe.macro.Type.TypedExpr;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldContract;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldDecision;
 import reflaxe.ocaml.lowered.OcamlStructuralFieldPlan.OcamlStructuralFieldLoadConversion;
@@ -25,8 +24,8 @@ typedef OcamlStructuralFieldMaterialization = {
 **/
 class OcamlStructuralFieldSyntax {
 	/** Builds a field read, write, or Iterator method capture from sealed facts. */
-	public static function build(decision:OcamlStructuralFieldDecision, receiver:TypedExpr, value:Null<TypedExpr>, buildExpr:TypedExpr->OcamlExpr,
-			freshName:String->String, runtimeAuthority:OcamlRuntimeUseAuthority):OcamlStructuralFieldMaterialization {
+	public static function build(decision:OcamlStructuralFieldDecision, receiver:() -> OcamlExpr, value:Null<() -> OcamlExpr>, freshName:String->String,
+			runtimeAuthority:OcamlRuntimeUseAuthority):OcamlStructuralFieldMaterialization {
 		OcamlStructuralFieldContract.require(decision);
 		if (runtimeAuthority == null)
 			throw 'reflaxe.ocaml [ocaml-structural-field:missing-runtime-authority]: decision "${decision.id}" cannot construct private runtime identifiers';
@@ -53,7 +52,7 @@ class OcamlStructuralFieldSyntax {
 					case null: throw 'reflaxe.ocaml [ocaml-structural-field:syntax]: read "${decision.id}" has no load conversion';
 				}
 				{
-					expression: OcamlExpr.ELet(receiverName, buildExpr(receiver), loaded, false),
+					expression: OcamlExpr.ELet(receiverName, receiver(), loaded, false),
 					runtimeOperation: loaded
 				};
 			case WriteStoredField:
@@ -70,8 +69,7 @@ class OcamlStructuralFieldSyntax {
 					decision.runtimeModule + "." + decision.runtimeOperation),
 					[receiverValue, OcamlExpr.EConst(OcamlConst.CString(decision.fieldName)), stored]);
 				{
-					expression: OcamlExpr.ELet(receiverName, buildExpr(receiver),
-						OcamlExpr.ELet(valueName, buildExpr(value), OcamlExpr.ESeq([write, valueIdent]), false), false),
+					expression: OcamlExpr.ELet(receiverName, receiver(), OcamlExpr.ELet(valueName, value(), OcamlExpr.ESeq([write, valueIdent]), false), false),
 					runtimeOperation: write
 				};
 			case CaptureIteratorMethod:
@@ -81,7 +79,7 @@ class OcamlStructuralFieldSyntax {
 					decision.runtimeModule + "." + decision.runtimeOperation),
 					[receiverValue]);
 				{
-					expression: OcamlExpr.ELet(receiverName, buildExpr(receiver), OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], call), false),
+					expression: OcamlExpr.ELet(receiverName, receiver(), OcamlExpr.EFun([OcamlPat.PConst(OcamlConst.CUnit)], call), false),
 					runtimeOperation: call
 				};
 			case ProjectTupleKey, ProjectTupleValue:
@@ -89,7 +87,7 @@ class OcamlStructuralFieldSyntax {
 					throw 'reflaxe.ocaml [ocaml-structural-field:syntax]: Map pair projection "${decision.id}" has conflicting inputs';
 				final projected = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent(decision.runtimeModule), decision.runtimeOperation), [receiverValue]);
 				{
-					expression: OcamlExpr.ELet(receiverName, buildExpr(receiver), projected, false),
+					expression: OcamlExpr.ELet(receiverName, receiver(), projected, false),
 					runtimeOperation: projected
 				};
 		}

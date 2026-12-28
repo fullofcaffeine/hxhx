@@ -13,6 +13,17 @@ typedef Entry = {
 
 /** The recursive group must export the same carrier used by these function bodies. */
 class First {
+	/** Reflection erases the field type. The typed source fixes the element type. */
+	public static function readEntries(source:{entries:Array<Entry>}):Array<Entry> {
+		return checkedEntries(Reflect.field(source, "entries"));
+	}
+
+	static function checkedEntries(value:Dynamic):Array<Entry> {
+		if (!Std.isOfType(value, Array))
+			throw "missing entries";
+		return value;
+	}
+
 	/** Arrays and nullable results preserve all fields and the original record identity. */
 	public static function entries(values:Array<Entry>):Array<Entry> {
 		return Second.entries(values);

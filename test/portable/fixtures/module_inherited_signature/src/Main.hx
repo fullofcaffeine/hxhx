@@ -3,6 +3,9 @@ class Main {
 	static function main():Void {
 		final child = new Child(3);
 		final base:Base = child;
+		final root:Root = child;
+		if (root.describe() != child.describe())
+			throw "abstract dispatch lost the concrete implementation";
 		Sys.println(First.observe(base));
 		final retained = First.retain(base);
 		child.count = 7;

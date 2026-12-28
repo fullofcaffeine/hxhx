@@ -3,6 +3,8 @@ class Main {
 	static function main():Void {
 		final entry = {key: 2, value: 3, label: "retained"};
 		final entries = [entry];
+		if (First.readEntries({entries: entries}) != entries)
+			throw "checked array return lost identity";
 		if (First.entries(entries) != entries || entries[0] != entry || First.entry(entry, false) != null)
 			throw "extended key/value record lost identity or null";
 		entries[0].value = 5;

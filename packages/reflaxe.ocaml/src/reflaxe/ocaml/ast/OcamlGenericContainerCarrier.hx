@@ -7,7 +7,7 @@ import reflaxe.ocaml.ast.OcamlExpr;
 import reflaxe.ocaml.ast.OcamlPat;
 import reflaxe.ocaml.ast.OcamlTypeExpr;
 import reflaxe.ocaml.lowered.OcamlDynamicEqualityPlan.OcamlDynamicCarrierModel;
-import reflaxe.ocaml.lowered.OcamlStandardArrayCallModel.OcamlStandardArrayOperation;
+import reflaxe.ocaml.lowered.OcamlStandardArrayCallModel.OcamlStandardArrayCallTarget;
 import reflaxe.ocaml.lowered.OcamlTypedDeclarationIdentity;
 import reflaxe.ocaml.lowered.OcamlValueConversion;
 import reflaxe.ocaml.lowered.OcamlValueConversion.OcamlPrimitiveCarrier;
@@ -146,10 +146,10 @@ class OcamlGenericContainerCarrier {
 		`buildPlannedStandardArrayCall`, wrapping here never re-evaluates the source
 		callback expression.
 	**/
-	public static function adaptStandardArrayCallback(operation:OcamlStandardArrayOperation, elementType:Type, resultType:Type, callbackExpr:OcamlExpr,
+	public static function adaptStandardArrayCallback(target:OcamlStandardArrayCallTarget, elementType:Type, resultType:Type, callbackExpr:OcamlExpr,
 			services:OcamlGenericContainerCarrierServices):OcamlExpr {
 		final unboxIn = OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(elementType));
-		return switch (operation) {
+		return switch (target.operation) {
 			case Filter:
 				if (!unboxIn)
 					return callbackExpr;
@@ -171,13 +171,21 @@ class OcamlGenericContainerCarrier {
 							OcamlExpr.EApp(callbackExpr, [OcamlExpr.EIdent(unboxedA), OcamlExpr.EIdent(unboxedB)]), false),
 						false));
 			case Map:
+				// The only admitted wider input accepts the stored representation.
+				// Keep Boolean and enum tags intact when erasing the phantom element type.
+				final storedInput = target.argumentSemanticTypeIds[0] != target.parameterSemanticTypeIds[0];
 				final resultElementType = arrayElementType(resultType);
 				final boxOut = resultElementType != null
 					&& OcamlValueConversion.requiresTypeParameterBox(OcamlValueConversion.carrierOf(resultElementType));
-				if (!unboxIn && !boxOut)
+				if (!storedInput && !unboxIn && !boxOut)
 					return callbackExpr;
 				final rawName = services.freshTmp("arr_map_x");
-				final argExpr = unboxIn ? unboxContainerElement(elementType, OcamlExpr.EIdent(rawName), services) : OcamlExpr.EIdent(rawName);
+				final raw = OcamlExpr.EIdent(rawName);
+				final argExpr = if (storedInput) {
+					OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "repr"), [raw]);
+				} else {
+					unboxContainerElement(elementType, raw, services);
+				};
 				final argName = services.freshTmp("arr_map_arg");
 				final callExpr = OcamlExpr.EApp(callbackExpr, [OcamlExpr.EIdent(argName)]);
 				final body = if (boxOut && resultElementType != null) {

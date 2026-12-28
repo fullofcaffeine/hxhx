@@ -35,6 +35,15 @@ class Main {
 		require(index == 1 && rows[0].exists(4) && !rows[1].exists(4), "array map identity and single index evaluation");
 		for (key in rows[0].keys())
 			require(key == 4, "array map iteration");
+		// Map.get returns Null<Bool>. The early return must deliver a concrete Bool.
+		final flags = rows[0];
+		flags.set(5, false);
+		function enabled(key:Int):Bool {
+			if (flags.exists(key))
+				return flags.get(key);
+			return false;
+		}
+		require(enabled(4) && !enabled(5) && !enabled(6), "nested Boolean result");
 		final nested:Map<String, Map<Int, String>> = ["outer" => [3 => "start"]];
 		nested.get("outer").set(3, "finish");
 		Sys.println(nested.get("outer").get(3));

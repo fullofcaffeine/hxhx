@@ -1,5 +1,7 @@
 /** Exercises a zero-argument super-constructor inside the recursive module group. */
-class Root {
+abstract class Root {
+	public abstract function describe():String;
+
 	public function new() {}
 
 	public function marker():String {

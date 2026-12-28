@@ -43,6 +43,7 @@ enum abstract OcamlBytesEncodingKind(String) from String to String {
 **/
 typedef OcamlBytesProducerDecision = {
 	final id:String;
+	final ordinal:Int;
 	final source:OcamlLoweredSourceSpan;
 	final kind:OcamlBytesProducerKind;
 	final calleeId:String;
@@ -142,14 +143,15 @@ class OcamlBytesProducerContract {
 	}
 
 	/** Computes the deterministic identity shared by planning and validation. */
-	public static function idFor(functionId:String, programRevision:String, bodyRevision:String, pipelineRevision:String, source:OcamlLoweredSourceSpan,
-			kind:OcamlBytesProducerKind, calleeId:String, argumentCount:Int, encoding:OcamlBytesEncodingKind, resultRepresentationId:String,
-			resultRepresentationRevision:String, constructionPolicy:OcamlBytesConstructionPolicy):String {
+	public static function idFor(functionId:String, programRevision:String, bodyRevision:String, pipelineRevision:String, ordinal:Int,
+			source:OcamlLoweredSourceSpan, kind:OcamlBytesProducerKind, calleeId:String, argumentCount:Int, encoding:OcamlBytesEncodingKind,
+			resultRepresentationId:String, resultRepresentationRevision:String, constructionPolicy:OcamlBytesConstructionPolicy):String {
 		return "bytes-producer:" + Sha256.encode([
 			functionId,
 			programRevision,
 			bodyRevision,
 			pipelineRevision,
+			Std.string(ordinal),
 			source.file,
 			Std.string(source.min),
 			Std.string(source.max),
@@ -187,10 +189,11 @@ class OcamlBytesProducerContract {
 			case Alloc, OfString, OfHex: OcamlBytesConstructionPolicy.DerivedLengthOwnedData;
 		}
 		final expectedCalleeId = "haxe.io.Bytes|haxe.io.Bytes::" + expectedField;
-		final expectedId = idFor(decision.functionId, decision.programRevision, decision.bodyRevision, decision.pipelineRevision, decision.source,
-			decision.kind, decision.calleeId, decision.argumentCount, decision.encoding, decision.resultRepresentationId,
+		final expectedId = idFor(decision.functionId, decision.programRevision, decision.bodyRevision, decision.pipelineRevision, decision.ordinal,
+			decision.source, decision.kind, decision.calleeId, decision.argumentCount, decision.encoding, decision.resultRepresentationId,
 			decision.resultRepresentationRevision, decision.constructionPolicy);
 		if (decision.id != expectedId
+			|| decision.ordinal < 0
 			|| decision.source.file.length == 0
 			|| decision.source.min < 0
 			|| decision.source.max < decision.source.min

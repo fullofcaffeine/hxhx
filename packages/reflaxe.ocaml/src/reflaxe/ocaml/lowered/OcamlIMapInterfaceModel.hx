@@ -191,19 +191,6 @@ class OcamlIMapInterfaceContract {
 	public static inline final CALL_PROOF_CLAIM = "The final typed Haxe call resolves to one method on the exact haxe.Constraints.IMap<K,V> declaration. The receiver is already the sealed interface carrier, so target syntax evaluates it once, evaluates arguments in source order, and invokes only the recorded dispatch field.";
 	public static inline final STORAGE_ALIAS_PROOF_CLAIM = "The final typed local has exact haxe.Constraints.IMap<K,V> type. Its initializer is either an exact haxe.ds.Map<K,V> value or a proven Null<Map<K,V>> producer with Obj.t storage: an exact sealed static field, a target-authored NativeHxMap getter whose applied receiver stores that Map type, a plain variable field of a non-extern class or anonymous structure declared with that exact nullable type, or a call to a non-extern method whose declared result is that exact nullable type. A getter result may pass through a non-captured local with exactly one write before its read in the same statement block. A nullable source is evaluated once, checked for Haxe null, and recovered with checked Obj.obj into the exact standard Map carrier; null throws Haxe Null Access before native Map use. Every read of the local is the first argument of a matching target-authored haxe.ds.NativeHxMap operation behind the matching standard-map cast. The local has at least one such use and is never assigned, captured, returned, compared, dispatched through IMap, or consumed by another operation.";
 
-	public static final REQUIRED_METHODS = [
-		"get",
-		"set",
-		"exists",
-		"remove",
-		"keys",
-		"iterator",
-		"keyValueIterator",
-		"copy",
-		"toString",
-		"clear"
-	];
-
 	/** Returns the complete interface operation surface in declaration order. */
 	public static function requiredOperations():Array<OcamlStandardIMapOperation> {
 		return [Get, Set, Exists, Remove, Keys, Values, Pairs, Copy, ToString, Clear];
@@ -262,10 +249,11 @@ class OcamlIMapInterfaceContract {
 				throw 'reflaxe.ocaml [ocaml-imap-interface:invalid-conversion]: conversion "${decision.id}" disagrees with its standard Map source and key carrier';
 			}
 		}
+		final operations = requiredOperations();
 		var previousMethodIndex = -1;
 		for (method in decision.methods) {
 			final operation = operationForMethod(method.name);
-			final methodIndex = REQUIRED_METHODS.indexOf(method.name);
+			final methodIndex = operation == null ? -1 : operations.indexOf(operation);
 			if (methodIndex <= previousMethodIndex
 				|| method.sourceOwnerModuleId.length == 0
 				|| method.sourceOwnerTypeName.length == 0
@@ -707,20 +695,12 @@ class OcamlIMapInterfaceContract {
 		return ["set", "get", "exists", "remove", "clear", "copy", "keys", "values", "pairs"].indexOf(prefix) >= 0;
 	}
 
-	static function operationForMethod(name:String):Null<OcamlStandardIMapOperation> {
-		return switch (name) {
-			case "set": OcamlStandardIMapOperation.Set;
-			case "get": OcamlStandardIMapOperation.Get;
-			case "exists": OcamlStandardIMapOperation.Exists;
-			case "remove": OcamlStandardIMapOperation.Remove;
-			case "keys": OcamlStandardIMapOperation.Keys;
-			case "iterator": OcamlStandardIMapOperation.Values;
-			case "keyValueIterator": OcamlStandardIMapOperation.Pairs;
-			case "copy": OcamlStandardIMapOperation.Copy;
-			case "toString": OcamlStandardIMapOperation.ToString;
-			case "clear": OcamlStandardIMapOperation.Clear;
-			case _: null;
-		}
+	/** Match the same ordered operation set used to construct the adapter. */
+	public static function operationForMethod(name:String):Null<OcamlStandardIMapOperation> {
+		for (operation in requiredOperations())
+			if (OcamlStandardIMapCallContract.sourceFieldName(operation) == name)
+				return operation;
+		return null;
 	}
 }
 #end

@@ -5,6 +5,8 @@ import reflaxe.ocaml.OcamlCompiler;
 import reflaxe.ocaml.ast.OcamlASTPrinter;
 import reflaxe.ocaml.ast.OcamlDeclarationSignature.projectDeclarationSignature;
 import reflaxe.ocaml.ast.OcamlTypeExpr;
+import reflaxe.ocaml.ast.OcamlExpr;
+import reflaxe.ocaml.ast.OcamlRecursiveModuleCheck.checkRecursiveModule;
 import reflaxe.ocaml.lowered.OcamlRepresentationRegistry;
 import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract;
 
@@ -94,10 +96,48 @@ class CheckSignatures {
 							final actual = new OcamlASTPrinter().printType(binding.signature);
 							if (actual != expected)
 								throw "wrong map signature: " + actual + " expected " + expected;
+							switch (binding.signature) {
+								case TArrow(carrier = TRuntimeApp(_, _), _): checkCell(carrier);
+								case _:
+							}
 							return;
 						}
 				case IType(_, _):
 			}
 		throw "missing map function: " + name;
+	}
+
+	/** A map type alone cannot authorize a mismatched or effectful allocation. */
+	static function checkCell(carrier:OcamlTypeExpr):Void {
+		final constructor = switch (carrier) {
+			case TRuntimeApp(reference, _): switch (reference.exactSymbol) {
+					case "HxMap.string_map": "create_string";
+					case "HxMap.int_map": "create_int";
+					case "HxMap.obj_map": "create_object";
+					case _: throw "unexpected map carrier";
+				}
+			case _: throw "missing runtime map carrier";
+		};
+		final create = EField(EIdent("HxMap"), constructor);
+		final unit = EConst(CUnit);
+		final allocation = EApp(create, [unit]);
+		for (value in [
+			allocation,
+			EApp(EField(EIdent("Peer"), constructor), [unit]),
+			EApp(EField(EIdent("HxMap"), constructor == "create_int" ? "create_string" : "create_int"), [unit]),
+			EApp(create, [EApp(EIdent("Peer.run"), [unit])])
+		]) {
+			final cell:reflaxe.ocaml.ast.OcamlLetBinding = {
+				name: "cache",
+				expr: EApp(EIdent("ref"), [EAnnot(value, carrier)]),
+				signature: TApp("ref", [carrier])
+			};
+			switch (checkRecursiveModule([ILet([cell], false)])) {
+				case RecursiveModuleReady(_, false) if (value == allocation):
+				case RecursiveModuleRejected(EagerInitializer("cache")) if (value != allocation):
+				case _:
+					throw "unsafe map initialization decision";
+			}
+		}
 	}
 }

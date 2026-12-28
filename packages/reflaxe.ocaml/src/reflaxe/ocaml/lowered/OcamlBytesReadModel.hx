@@ -44,6 +44,7 @@ enum abstract OcamlBytesReadReceiverConversion(String) from String to String {
 **/
 typedef OcamlBytesReadDecision = {
 	final id:String;
+	final ordinal:Int;
 	final source:OcamlLoweredSourceSpan;
 	final kind:OcamlBytesReadKind;
 	final calleeId:String;
@@ -100,6 +101,7 @@ class OcamlBytesReadContract {
 			decision.programRevision,
 			decision.bodyRevision,
 			decision.pipelineRevision,
+			Std.string(decision.ordinal),
 			decision.source.file,
 			Std.string(decision.source.min),
 			Std.string(decision.source.max),
@@ -232,6 +234,7 @@ class OcamlBytesReadContract {
 		final expectedOrder = [-1].concat([for (index in 0...decision.argumentCount) index]);
 		final expectedCalleeId = "haxe.io.Bytes|haxe.io.Bytes::" + expectedField;
 		if (decision.id != idFor(decision)
+			|| decision.ordinal < 0
 			|| decision.source.file.length == 0
 			|| decision.source.min < 0
 			|| decision.source.max < decision.source.min

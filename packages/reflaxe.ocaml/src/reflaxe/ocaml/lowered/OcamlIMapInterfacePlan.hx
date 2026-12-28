@@ -275,8 +275,6 @@ class OcamlIMapInterfacePlan {
 		OcamlIMapInterfaceContract.requireStorageAlias(decision);
 	}
 
-	public static final REQUIRED_METHODS = OcamlIMapInterfaceContract.REQUIRED_METHODS;
-
 	/** Stable runtime-requirement identities owned by one conversion occurrence. */
 	public static function runtimeRequirementIds(decision:OcamlIMapInterfaceConversionDecision):Array<String> {
 		return OcamlIMapInterfaceContract.runtimeRequirementIds(decision);
@@ -1365,7 +1363,7 @@ class OcamlIMapInterfacePlanner {
 					final implemented = implementedIMap(sourceClass);
 					if (implemented == null || !sameType(implemented.key, target.key) || !sameType(implemented.value, target.value))
 						return null;
-					userConversion(value, sourceType, role, roleIdentity, sourceClass, target.owner, target.key, target.value);
+					userConversion(value, sourceType, role, roleIdentity, sourceClass, implemented.owner, implemented.key, implemented.value);
 				}
 			case _:
 				null;
@@ -1556,7 +1554,7 @@ class OcamlIMapInterfacePlanner {
 	static function retainedInterfaceOperations(interfaceClass:ClassType):Array<OcamlStandardIMapOperation> {
 		final retained:Map<String, Bool> = [];
 		for (field in interfaceClass.fields.get()) {
-			if (OcamlIMapInterfacePlan.REQUIRED_METHODS.indexOf(field.name) < 0)
+			if (OcamlIMapInterfaceContract.operationForMethod(field.name) == null)
 				throw 'reflaxe.ocaml [ocaml-imap-interface:unsupported-retained-method]: ${fullClassName(interfaceClass)}.${field.name} is outside the pinned IMap adapter contract';
 			retained.set(field.name, true);
 		}
@@ -1581,12 +1579,12 @@ class OcamlIMapInterfacePlanner {
 		};
 	}
 
-	static function implementedIMap(classType:ClassType):Null<{key:Type, value:Type}> {
+	static function implementedIMap(classType:ClassType):Null<{owner:ClassType, key:Type, value:Type}> {
 		for (edge in classType.interfaces) {
-			final interfaceType = edge.t.get();
-			if (OcamlStandardIMapCallContract.isIMapClass(interfaceType) && edge.params.length == 2)
-				return {key: edge.params[0], value: edge.params[1]};
-			final inherited = implementedIMap(interfaceType);
+			final direct = exactIMap(TInst(edge.t, edge.params));
+			if (direct != null)
+				return direct;
+			final inherited = implementedIMap(edge.t.get());
 			if (inherited != null)
 				return inherited;
 		}

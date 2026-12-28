@@ -84,6 +84,14 @@ class Main {
 	#end
 
 	static function main():Void {
+		final cursor = {next: 0};
+		var reads = 0;
+		function current() {
+			reads++;
+			return cursor;
+		}
+		if ([17, 23][current().next++] != 17 || cursor.next != 1 || reads != 1 || --cursor.next != 0)
+			throw "structural field update lost its receiver or result";
 		final third = node(3, null);
 		final first = node(2, node(1, third));
 		emit("field.read=" + first.next.value);

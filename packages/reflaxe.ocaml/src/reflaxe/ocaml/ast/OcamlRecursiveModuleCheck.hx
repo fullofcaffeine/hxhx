@@ -1,5 +1,8 @@
 package reflaxe.ocaml.ast;
 
+import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract.symbolForKind;
+import reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain;
+
 /** Signature views retain checked type identities; printing needs its own runtime-use accounting. */
 enum OcamlModuleSignatureItem {
 	SValue(name:String, type:OcamlTypeExpr);
@@ -29,7 +32,7 @@ enum OcamlRecursiveModuleResult {
 	their existing bindings and types, but make the module unsafe as an OCaml
 	recursion anchor. Every dependency cycle must still pass through a module
 	containing only functions; the assembly owner checks that group-level rule.
-	A typed reference initialized to the checked runtime null sentinel is also
+	A typed reference initialized to checked runtime null or a fresh empty map is also
 	allowed, but never makes its module a safe recursion anchor. Its allocation
 	cannot call another recursive member or observe an uninitialized export.
 	A call returning a function is still an eager initializer and fails.
@@ -69,7 +72,7 @@ function checkRecursiveModule(items:Array<OcamlModuleItem>):OcamlRecursiveModule
 						functionsOnly = false;
 						continue;
 					}
-					final cellType = checkedNullCellType(value, binding.signature);
+					final cellType = checkedCellType(value, binding.signature);
 					if (cellType != null) {
 						signature.push(SValue(binding.name, cellType));
 						functionsOnly = false;
@@ -94,23 +97,46 @@ function checkRecursiveModule(items:Array<OcamlModuleItem>):OcamlRecursiveModule
 	return RecursiveModuleReady(signature, functionsOnly);
 }
 
-/** Admit only a typed cell containing the authorized null value, with no initializer computation. */
-private function checkedNullCellType(expression:OcamlExpr, signature:Null<OcamlTypeExpr>):Null<OcamlTypeExpr> {
+/** Neither an empty runtime map nor the null sentinel can call a recursive member. */
+private function checkedCellType(expression:OcamlExpr, signature:Null<OcamlTypeExpr>):Null<OcamlTypeExpr> {
 	return switch (signature) {
 		case cell = TApp("ref", [carrier]):
 			switch (expression) {
-				case EApp(EIdent("ref"), [EAnnot(initializer, annotated)]) if (Type.enumEq(carrier, annotated) && isCheckedNull(initializer)): cell;
+				case EApp(EIdent("ref"), [EAnnot(initializer, annotated)])
+					if (Type.enumEq(carrier, annotated) && (isCheckedNull(initializer) || isEmptyMap(initializer, carrier))): cell;
 				case _: null;
 			}
 		case _: null;
 	};
 }
 
+/** Require the exact allocation for this checked carrier and a literal unit argument. */
+private function isEmptyMap(initializer:OcamlExpr, carrier:OcamlTypeExpr):Bool {
+	return switch ([withoutAnnotations(initializer), carrier]) {
+		case [
+			EApp(EField(EIdent(owner), create), [EConst(CUnit)]),
+			TRuntimeApp(reference, parameters)
+		] if (reference.domain == OcamlRuntimeUseDomain.TypeIdentifier):
+			matchesMapConstructor(owner, create, parameters.length, reference.exactSymbol);
+		case _: false;
+	};
+}
+
+private function matchesMapConstructor(owner:String, create:String, arity:Int, carrier:String):Bool {
+	final expected = switch [create, arity] {
+		case ["create_string", 1]: symbolForKind(StringKeys);
+		case ["create_int", 1]: symbolForKind(IntKeys);
+		case ["create_object", 2]: symbolForKind(ObjectIdentityKeys);
+		case _: return false;
+	};
+	return carrier == expected && owner == expected.substr(0, expected.indexOf("."));
+}
+
 /** A plain printed symbol or an arbitrary call is not evidence of a null-only initializer. */
 private function isCheckedNull(expression:OcamlExpr):Bool {
 	return switch (expression) {
 		case EPos(_, inner), EApp(EIdent("Obj.magic"), [inner]): isCheckedNull(inner);
-		case ERuntimeIdent(reference): reference.domain == reflaxe.ocaml.runtimegen.OcamlRuntimeUseModel.OcamlRuntimeUseDomain.ExpressionIdentifier && reference.exactSymbol == "HxRuntime.hx_null";
+		case ERuntimeIdent(reference): reference.domain == OcamlRuntimeUseDomain.ExpressionIdentifier && reference.exactSymbol == "HxRuntime.hx_null";
 		case _: false;
 	};
 }

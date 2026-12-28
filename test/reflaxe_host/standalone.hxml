@@ -1,10 +1,5 @@
 # The runner supplies the verified Reflaxe source path and a unique JS output.
--cp packages/reflaxe.ocaml/src
--cp packages/hxhx-core/src
--cp test/reflaxe_host
---macro addClassPath("packages/hxhx-core/macro_plugin_std")
--D reflaxe_host
--D reflaxe_runtime
+test/reflaxe_host/host.hxml
 --each
 
 # Type-check compiler services without a bound request.

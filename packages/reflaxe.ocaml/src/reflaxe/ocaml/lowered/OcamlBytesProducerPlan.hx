@@ -23,12 +23,23 @@ import reflaxe.ocaml.lowered.OcamlRepresentationModel.OcamlRepresentationDomain;
 	another producer's decision.
 **/
 class OcamlBytesProducerPlan {
+	final occurrences:OcamlBytesOccurrenceIndex;
 	final ordered:Array<OcamlBytesProducerDecision>;
 	final bySourceKey:Map<String, Array<OcamlBytesProducerDecision>> = [];
 
 	public final revision:String;
 
-	public function new(decisions:Array<OcamlBytesProducerDecision>) {
+	public function new(decisions:Array<OcamlBytesProducerDecision>, ?nodes:Array<TypedExpr>) {
+		final occurrenceIndex = new OcamlBytesOccurrenceIndex(nodes, decisions.length);
+		if (nodes != null) {
+			for (index => node in nodes) {
+				final decision = decisions[index];
+				if (decision.ordinal != index
+					|| sourceKey(decision.source) != sourceKey(OcamlLoweredOrigin.sourceSpan(node.pos))
+					|| !matchesTypedOccurrence(decision, node))
+					throw "reflaxe.ocaml [ocaml-bytes:stale-occurrence]: decision does not match its typed node";
+			}
+		}
 		final sorted = decisions.map(copyDecision);
 		sorted.sort((left, right) -> Reflect.compare(left.id, right.id));
 		final normalized:Array<OcamlBytesProducerDecision> = [];
@@ -37,7 +48,8 @@ class OcamlBytesProducerPlan {
 			final key = sourceKey(decision.source);
 			final candidates = bySourceKey.get(key) ?? [];
 			final duplicate = Lambda.find(candidates,
-				existing -> existing.kind == decision.kind
+				existing -> occurrenceIndex.sameOccurrence(existing.ordinal, decision.ordinal)
+					&& existing.kind == decision.kind
 					&& existing.calleeId == decision.calleeId
 					&& existing.argumentCount == decision.argumentCount
 					&& existing.encoding == decision.encoding
@@ -51,6 +63,7 @@ class OcamlBytesProducerPlan {
 			bySourceKey.set(key, candidates);
 			normalized.push(copyDecision(decision));
 		}
+		occurrences = occurrenceIndex;
 		ordered = normalized;
 		revision = "sha256:" + Sha256.encode(ordered.map(fingerprint).join("\n"));
 	}
@@ -58,7 +71,8 @@ class OcamlBytesProducerPlan {
 	/** Returns the sealed decision for one exact typed producer occurrence. */
 	public function decisionFor(expression:TypedExpr):Null<OcamlBytesProducerDecision> {
 		final candidates = bySourceKey.get(sourceKey(OcamlLoweredOrigin.sourceSpan(expression.pos))) ?? [];
-		final matching = candidates.filter(decision -> matchesTypedOccurrence(decision, expression));
+		final matching = candidates.filter(decision -> occurrences.matches(expression, decision.ordinal)
+			&& matchesTypedOccurrence(decision, expression));
 		if (matching.length > 1)
 			throw 'reflaxe.ocaml [ocaml-bytes:ambiguous-producer]: ${matching.length} sealed Bytes producers match one typed occurrence';
 		return matching.length == 0 ? null : copyDecision(matching[0]);
@@ -202,6 +216,7 @@ class OcamlBytesProducerPlan {
 	static function fingerprint(decision:OcamlBytesProducerDecision):String {
 		return [
 			decision.id,
+			Std.string(decision.ordinal),
 			decision.source.file,
 			Std.string(decision.source.min),
 			Std.string(decision.source.max),
@@ -248,6 +263,7 @@ class OcamlBytesProducerPlan {
 	static function copyDecision(decision:OcamlBytesProducerDecision):OcamlBytesProducerDecision {
 		return {
 			id: decision.id,
+			ordinal: decision.ordinal,
 			source: {file: decision.source.file, min: decision.source.min, max: decision.source.max},
 			kind: decision.kind,
 			calleeId: decision.calleeId,
@@ -322,17 +338,20 @@ class OcamlBytesProducerPlanner {
 	/** Builds the complete producer inventory for one final typed expression root. */
 	public function plan(root:TypedExpr):OcamlBytesProducerPlan {
 		final decisions:Array<OcamlBytesProducerDecision> = [];
+		final nodes:Array<TypedExpr> = [];
 		function visit(expression:TypedExpr):Void {
-			final decision = decisionFor(expression);
-			if (decision != null)
+			final decision = decisionFor(expression, nodes.length);
+			if (decision != null) {
+				nodes.push(expression);
 				decisions.push(decision);
+			}
 			TypedExprTools.iter(expression, visit);
 		}
 		visit(root);
-		return new OcamlBytesProducerPlan(decisions);
+		return new OcamlBytesProducerPlan(decisions, nodes);
 	}
 
-	function decisionFor(expression:TypedExpr):Null<OcamlBytesProducerDecision> {
+	function decisionFor(expression:TypedExpr, ordinal:Int):Null<OcamlBytesProducerDecision> {
 		final kind = OcamlBytesProducerPlan.admittedKind(expression);
 		if (kind == null)
 			return null;
@@ -359,11 +378,12 @@ class OcamlBytesProducerPlanner {
 			case OfData: OcamlBytesConstructionPolicy.DerivedLengthAliasedData;
 			case Alloc, OfString, OfHex: OcamlBytesConstructionPolicy.DerivedLengthOwnedData;
 		}
-		final id = OcamlBytesProducerContract.idFor(binding.functionId, binding.programRevision, binding.bodyRevision, binding.pipelineRevision, source, kind,
-			operation.calleeId, argumentCount, encoding, resultRepresentation.id, resultRepresentation.revision, constructionPolicy);
+		final id = OcamlBytesProducerContract.idFor(binding.functionId, binding.programRevision, binding.bodyRevision, binding.pipelineRevision, ordinal,
+			source, kind, operation.calleeId, argumentCount, encoding, resultRepresentation.id, resultRepresentation.revision, constructionPolicy);
 		final argumentRuntimeUse = OcamlBytesProducerContract.argumentRuntimeUseFor(kind, argumentCount);
 		return {
 			id: id,
+			ordinal: ordinal,
 			source: source,
 			kind: kind,
 			calleeId: operation.calleeId,

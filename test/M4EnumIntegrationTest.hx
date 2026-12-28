@@ -43,6 +43,11 @@ class M4EnumIntegrationTest {
 		if (!sys.FileSystem.exists(mainPath))
 			throw "missing output: " + mainPath;
 		final mainMl = sys.io.File.getContent(mainPath);
+		for (choice in ["pairchoice", "singlechoice"]) {
+			assertContains(mainMl, "(Empty : " + choice + ")", "same-module constant constructor");
+			assertContains(mainMl, ") : " + choice + ")", "same-module payload constructor");
+			assertContains(mainMl, " : " + choice + ") with", "same-module match input");
+		}
 		assertContains(mainMl, "MyEnum.C (Stdlib.Sys.opaque_identity ", "multi-arg ctor preserves fresh payload identity");
 		assertContains(mainMl, ", __enum_arg_", "multi-arg ctor keeps its second payload in the tuple");
 		assertContains(mainMl, "\"x\"", "multi-arg ctor preserves literal");

@@ -25,6 +25,7 @@ class HostRequest {
 		requireUnsupported("resolvePath", () -> Context.resolvePath("Main.hx"));
 		requireUnsupported("getModule", () -> Context.getModule("Main"));
 		requireUnsupported("getMainExpr", () -> Context.getMainExpr());
+		requireUnsupported("getMainExpr", () -> reflaxe.helpers.Context.getMainExpr());
 		requireUnsupported("getResources", () -> Context.getResources());
 		requireUnsupported("getDefines", () -> Context.getDefines());
 		final argument = TDynamic(null);

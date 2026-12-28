@@ -52,6 +52,7 @@ enum abstract OcamlBytesMutationArgumentConversion(String) from String to String
 **/
 typedef OcamlBytesMutationDecision = {
 	final id:String;
+	final ordinal:Int;
 	final source:OcamlLoweredSourceSpan;
 	final kind:OcamlBytesMutationKind;
 	final calleeId:String;
@@ -107,6 +108,7 @@ class OcamlBytesMutationContract {
 			decision.programRevision,
 			decision.bodyRevision,
 			decision.pipelineRevision,
+			Std.string(decision.ordinal),
 			decision.source.file,
 			Std.string(decision.source.min),
 			Std.string(decision.source.max),
@@ -246,6 +248,7 @@ class OcamlBytesMutationContract {
 		final expectedCalleeId = "haxe.io.Bytes|haxe.io.Bytes::" + expectedField;
 		// Group related checks to bound Haxe 4.3.7 null-safety traversal of long Boolean chains.
 		if ((decision.id != idFor(decision)
+			|| decision.ordinal < 0
 			|| decision.source.file.length == 0
 			|| decision.source.min < 0
 			|| decision.source.max < decision.source.min
