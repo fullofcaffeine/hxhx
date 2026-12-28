@@ -990,10 +990,128 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("Route.run()", ["macro_run[0]=1,2,3,4,1/5,5"]);
 	}
 
+	static function formatLiterals():Void {
+		File.saveContent(root + "/Letter.hx", 'import haxe.macro.Context;
+			import haxe.macro.MacroStringTools;
+			import haxe.macro.Expr;
+			class Letter {
+				static final saved:Expr = macro \'hi $$x\';
+				static function format(e:Expr):Bool return MacroStringTools.isFormatExpr(e);
+				static function greet(s:String = \'stone\'):String return s;
+				public static function run():String {
+					final p = Context.currentPos();
+					final x = "sea";
+					if (!format(macro \'stone\') || !format(macro \'hi $$x\') || !format(saved)) throw "quote";
+					if (format(macro "stone") || format(macro "hi $$x")) throw "double";
+					if (!format(Context.parse("\'stone\'", p)) || !format(Context.parse("\'hi $$x\'", p))) throw "parse";
+					if (!format(Context.parseInlineString("\'stone\'", p)) || !format(Context.parseInlineString("\'hi $$x\'", p))) throw "inline";
+					if (format(Context.parse(\'"stone"\', p)) || format(Context.parseInlineString(\'"stone"\', p))) throw "control";
+					switch (macro $$v{\'hi $$x\'}).expr {
+						case EConst(CString("hi sea", _)):
+						default: throw "splice interpolation";
+					}
+					return \'hi $$x\' + "/" + greet();
+				}
+			}');
+		success("Letter.run()", ["macro_run[0]=hi sea/stone"]);
+	}
+
+	static function restAliases():Void {
+		File.saveContent(root + "/Parcel.hx", 'import haxe.macro.Expr;
+			typedef ExprRest = haxe.Rest<Expr>;
+			class Parcel {
+				public static macro function legacy(items:haxe.extern.Rest<Expr>):Expr {
+					if (items.toArray().length != 2) throw "legacy rest";
+					return items[0];
+				}
+				public static macro function custom(items:ExprRest):Expr {
+					if (items.toArray().length != 2) throw "custom rest";
+					return items[1];
+				}
+			}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static function main() {
+				Parcel.legacy(3, 5);
+				Parcel.custom(3, 5);
+			}
+		}');
+		success(null, ["expr_macros_expanded=2"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	static function restCalls():Void {
+		File.saveContent(root + "/Bundle.hx", 'class Bundle {
+			public var text:String;
+			public function new(?label:String = "tag", ...nums:Int) {
+				text = label + ":" + nums.toArray().join(",");
+			}
+			static function helper(?label:String = "tag", ...nums:Int):String {
+				return label + ":" + nums.toArray().join(",");
+			}
+			static function relay(...tail:Int):String {
+				var parts = "";
+				for (i => v in tail) parts += i + "=" + v;
+				return helper("a", ...tail) + "/" + new Bundle("b", ...tail).text + "/" + parts + "/" + tail.toString();
+			}
+			public static function run():String {
+				var n = 3;
+				var nums = [n++, n++];
+				var r = haxe.Rest.of(nums);
+				var s:haxe.Rest<Int> = [6, 7];
+				var view:haxe.Rest<Int> = nums;
+				nums[0] = 8;
+				if (r[0] != 8 || view.toArray()[0] != 8 || s.toArray()[0] != 6) throw "Rest.of shares its array";
+				nums[0] = 3;
+				final callback = helper;
+				if (callback(1) != "tag:1") throw "function binding";
+				if (helper(null,1,2) != "tag:1,2" || new Bundle(null,1,2).text != "tag:1,2") throw "default";
+				return helper(1) + "/" + new Bundle(2).text + "/" + relay(...nums) + "/" + helper("c", ...r)
+					+ "/" + new Bundle("d", ...s).text + "/" + helper("e"+n++, ...[n++, n++]);
+			}
+		}');
+		success("Bundle.run()", ["macro_run[0]=tag:1/tag:2/a:3,4/b:3,4/0=31=4/[3,4]/c:3,4/d:6,7/e5:6,7"]);
+		File.saveContent(root + "/BrokenSpread.hx", 'class BrokenSpread {
+			static function consume(...values:Int):Int return values.length;
+			static function dormant():Int return consume(...missing);
+			public static function run():String return "entered";
+		}');
+		final bad = compile("BrokenSpread.run()");
+		if (bad.code != 2
+			|| !bad.log.contains("BrokenSpread.dormant: No compatible method signature for consume")
+			|| bad.log.contains("entered"))
+			throw "Expected unresolved spread operand\n" + bad.log;
+		File.saveContent(root + "/Overlap.hx", 'class Overlap {
+			static function helper(?label = "tag", ...nums:Int) return label + ":" + nums.toArray().join(",");
+			public static function run() return helper(1, 2);
+		}');
+		final overlap = compile("Overlap.run()");
+		if (overlap.code != 2 || !overlap.log.contains("No compatible method signature for helper"))
+			throw "Expected the first of two arguments to require a label\n" + overlap.log;
+	}
+
+	static function restValues():Void {
+		File.saveContent(root + "/Publish.hx", 'import haxe.macro.Context;
+			import haxe.macro.ExprTools;
+			class Publish {
+				static function data(...tail:Int):String {
+					var node = macro $$v{tail};
+					if (Context.signature(tail) != Context.signature([2, 5])) throw "signature";
+					return haxe.Json.stringify(tail) + "/" + haxe.Serializer.run(tail) + "/" + ExprTools.toString(node)
+						+ "/" + ExprTools.toString(Context.makeExpr(tail, Context.currentPos()));
+				}
+				public static function run():String return data(2, 5);
+			}');
+		success("Publish.run()", ["macro_run[0]=[2,5]/ai2i5h/[2, 5]/[2, 5]"]);
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		formatLiterals();
+		restCalls();
+		restValues();
+		restAliases();
 		variadicSyntax();
 		variadicHelpers();
 		misplacedArrow();

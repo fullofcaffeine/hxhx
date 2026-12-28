@@ -162,14 +162,46 @@ function resize(vm:VM, items:Array<Value>, length:Int):Void {
 	}
 }
 
+/** The inliner reads args/current directly. Calls that survive inlining
+	share the same cursor, including when the two forms are interleaved. */
+function restIterator(items:Array<Value>, pairs:Bool):Value {
+	final fields = ["args" => VRest(items), "current" => VInt(0)];
+	function index()
+		return integer(fields.get("current"));
+	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(index() < items.length)));
+	fields.set("next", VBuiltin("next", _ -> {
+		final i = index();
+		fields.set("current", VInt(i + 1));
+		final value = items[i] ?? VNull;
+		return pairs ? VObject(["key" => VInt(i), "value" => value]) : value;
+	}));
+	return VObject(fields);
+}
+
+/** Static abstract implementation methods take their receiver as argument zero. */
+function restStatic(vm:VM, name:String, args:Array<Value>):Value {
+	return switch args {
+		case [VArray(items)] if (name == "of"): VRest(items);
+		case _ if (args.length == 1 || args.length == 2):
+			switch args[0] {
+				case VRest(items): rest(vm, items, name, args.slice(1));
+				default: throw new Unsupported('Invalid Rest.$name receiver');
+			}
+		default: throw new Unsupported('Invalid Rest.$name call');
+	}
+}
+
 /** Expose only the read-only Rest surface. Charge for every copied slot
 	before allocating, and never lend the backing array to interpreted code. */
 function rest(vm:VM, items:Array<Value>, name:String, args:Array<Value>):Value {
 	return switch [name, args] {
 		// The project typer lowers indexed reads through the abstract getter.
 		case ["get", [VInt(index)]]: items[index] ?? VNull;
-		case ["iterator", []]: cursor(items.iterator(), x -> x);
-		case ["toArray", []]:
+		case ["get_length", []]: VInt(items.length);
+		case ["iterator" | "keyValueIterator", []]: restIterator(items, name == "keyValueIterator");
+		case ["toString", []]: VString(render(VRest(items), vm));
+		// Eval uses Array.copy and JS lowers it to a zero-argument slice.
+		case ["toArray" | "copy" | "slice", []]:
 			vm.spend(items.length);
 			VArray(items.copy());
 		case ["append" | "prepend", [item]]:

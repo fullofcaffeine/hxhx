@@ -390,10 +390,12 @@ class HxParser {
 		- Reuses the same lexer + `parseExpr` routine as module parsing, but stops at EOF.
 	**/
 	public static function parseExprText(source:String, ?filePath:String):HxExpr {
-		final p = new HxParser(source, false, filePath);
-		final e = p.parseExpr(() -> p.cur.kind.match(TEof));
-		return e;
+		return new HxParser(source, false, filePath).parseStandaloneExpression();
 	}
+
+	/** Keep the token ranges on this parser for syntax consumers such as Context.parse. */
+	public function parseStandaloneExpression():HxExpr
+		return parseExpr(() -> cur.kind.match(TEof));
 
 	/**
 		Parse one expression and require the complete input to belong to it.

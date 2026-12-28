@@ -24,9 +24,12 @@ class MacroTypedExprWire {
 	public static function typeExpr(wire:MacroTypeWire, e:Expr):TypedExpr {
 		final writer = MacroContextWire.request(MacroContextWire.TYPE_EXPR);
 		writer.expr(e);
-		final reader = wire.response(writer.toString());
-		final vars = new MacroTypedExprTVarCache();
-		final typed = readTypedExpr(wire, reader, vars, e.pos, true);
+		return decode(wire, wire.response(writer.toString()), e.pos);
+	}
+
+	/** A locally typed initializer uses the same record and variable identities. */
+	public static function decode(wire:MacroTypeWire, reader:MacroSyntaxWireReader, pos:Position):TypedExpr {
+		final typed = readTypedExpr(wire, reader, new MacroTypedExprTVarCache(), pos, true);
 		reader.finish();
 		return typed;
 	}

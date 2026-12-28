@@ -5,12 +5,25 @@ import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
-/** Only a trailing formal with the standard abstract identity collects arguments. */
+/** Follow aliases while the loader can still read their declaration handles.
+	The bound also covers recursive lazy and monomorphic references. */
 function isRest(t:Type):Bool {
-	return switch t {
-		case TAbstract(owner, [_]): typeName(owner.get()) == "haxe.Rest";
-		default: false;
-	}
+	for (_ in 0...80)
+		switch t {
+			case TType(def, _):
+				t = def.get().type;
+			case TMono(ref):
+				t = ref.get();
+				if (t == null)
+					return false;
+			case TLazy(force):
+				t = force();
+			case TAbstract(owner, [_]):
+				return typeName(owner.get()) == "haxe.Rest";
+			default:
+				return false;
+		}
+	throw new Unsupported("Cyclic rest type");
 }
 
 /** Interface tests use the nominal links supplied by the typer. */

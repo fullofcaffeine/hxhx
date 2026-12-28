@@ -77,9 +77,48 @@ extern class CorpusForeign {
 	public static function missing():String;
 }
 
+typedef CorpusTail = haxe.Rest<Int>;
+
 /** The ordinary application and the compiler both use these macro helpers.
 	Their results are computed independently of the interpreted execution. */
 class M14MacroTypedExprInterpCorpusModel {
+	static function list(...items:Int):String {
+		final row = items.append(9).prepend(4);
+		final copy = row.toArray();
+		copy[0] = 8;
+		final first = row.iterator();
+		final pairs = row.keyValueIterator();
+		var text = row.toString() + "/" + row.length + "/" + row[0] + "/" + first.next() + "/" + pairs.next().value;
+		for (key => value in row)
+			text += ":" + key + "=" + value;
+		return text;
+	}
+
+	static function boxes(...rows:Array<Int>):String
+		return rows.length + ":" + rows[0][0];
+
+	static function forward(items:CorpusTail):String
+		return list(...items);
+
+	/** Eval packs a single converted Rest. JS passes separate operands and spread nodes. */
+	public static function variadic():String {
+		final a = [2, 5];
+		final rest = haxe.Rest.of(a);
+		final implicit:haxe.Rest<Int> = a;
+		a[0] = 7;
+		return [
+			list(),
+			list(3),
+			list(2, 5),
+			list(...a),
+			list(...rest),
+			list(...implicit),
+			forward(6, 3),
+			boxes(a),
+			boxes(...[a, a])
+		].join("|");
+	}
+
 	static var initial:Int;
 
 	static function __init__()

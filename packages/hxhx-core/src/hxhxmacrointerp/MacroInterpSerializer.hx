@@ -133,7 +133,7 @@ class MacroInterpSerializer {
 				vm.spend(b.length);
 				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
 				buffer.add("s" + data.length + ":" + data);
-			case VArray(a):
+			case VArray(a) | VRest(a):
 				buffer.add("a");
 				var i = 0;
 				while (i < a.length) {

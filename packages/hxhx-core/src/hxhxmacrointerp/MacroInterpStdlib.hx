@@ -36,6 +36,10 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
+				case "haxe._Rest.Rest_Impl_" | "haxe.Rest_Impl_"
+					if (field == "of" || field == "get" || field == "get_length" || field == "append" || field == "prepend" || field == "iterator"
+						|| field == "keyValueIterator" || field == "toArray" || field == "toString"):
+					VNative(key, (vm, a) -> MacroInterpCollections.restStatic(vm, field, a));
 				case path if (StringTools.startsWith(path, "sys.")): MacroInterpFileReads.lookup(path, field);
 				case "Sys" if (field == "environment" || field == "getEnv"):
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));

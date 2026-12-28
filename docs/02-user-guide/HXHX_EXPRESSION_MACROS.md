@@ -47,7 +47,10 @@ including helpers the current call never reaches.
 `MacroStringTools.isFormatExpr` recognizes a single-quoted string literal,
 even when it contains no interpolation. A double-quoted string, a string
 with no quote kind, or a parenthesized or metadata-wrapped literal returns
-`false`. The query leaves the syntax and source positions intact.
+`false`. This applies to macro quotations, `Context.parse` and
+`Context.parseInlineString`. For example, `macro 'hi $x'` retains the
+literal text and quote kind. In ordinary executable code, `'hi $x'`
+still substitutes the value of `x`.
 
 A trailing `...items:Expr` or `items:haxe.Rest<Expr>` receives the remaining
 arguments in source order. An array literal counts as one argument.
@@ -55,6 +58,17 @@ Use `items.length` and `items[i]` to read the list. `append` and `prepend`
 return new lists. Each `toArray()` call returns a fresh array containing
 the same expression objects. A trailing `Array<Expr>` already receives a
 mutable array and has no `toArray()` method.
+
+Aliases of `haxe.Rest<Expr>` work the same way. In an interpreted helper
+or constructor call, use `...items` to pass an array or a rest list as
+separate arguments. A rest list supports both value and key-value iteration.
+Converting an array with `haxe.Rest.of` exposes a read-only view. Later
+writes through the original array remain visible through that view.
+
+For a helper declared with `(?label:String = "tag", ...nums:Int)`,
+Haxe 4.3.7 can skip the label in `helper(1)`. With two arguments it checks
+the first against the label type. Write `helper(null, 1, 2)` to use the
+default label and pass both numbers.
 
 Map literals evaluate each key and then its value, from left to right.
 Integer and string keys compare by value, object keys by identity, and enum

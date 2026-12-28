@@ -187,6 +187,30 @@ class HxhxMacroInterpRunner {
 		});
 	}
 
+	/** The shared syntax binder reads written hints. Give it a signature-only
+		view when the selected declaration proves an alias denotes Rest<Expr>.
+		Keep the original declaration and method body intact. */
+	public static function bindingSource(request:ExprMacroDispatchRequest):Null<HxFunctionDecl> {
+		final selected = request.getDeclaration();
+		final source = selected.getSourceDeclaration();
+		if (source == null || source.args.length == 0)
+			return source;
+		final last = source.args.length - 1;
+		final declared = selected.getMacroSignature().getArgs()[last];
+		if (declared == null || source.args[last].isRest)
+			return source;
+		final tail = TyAliasExpansion.reveal(declared);
+		final elements = tail.getTypeArguments();
+		if (tail.getNominalIdentity()?.getCanonicalName() != "haxe.Rest" || elements.length != 1)
+			return source;
+		final syntax = TyperStage.resolveTypeHintInContext("haxe.macro.Expr", request.getTyper()?.context);
+		if (syntax == null || elements[0].getSemanticKey() != syntax.getSemanticKey())
+			return source;
+		final args = source.args.copy();
+		args[last] = new HxFunctionArg(args[last].name, "haxe.Rest<haxe.macro.Expr>", NoDefault);
+		return new HxFunctionDecl(source.name, source.visibility, source.isStatic, args, source.returnTypeHint, [], "", source.metadata);
+	}
+
 	public function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final selected = request.getDeclaration();
 		final key = selected.getOwner().getCanonicalName() + "." + selected.getSignature().getName();
@@ -196,7 +220,7 @@ class HxhxMacroInterpRunner {
 		final file = request.getFilePath();
 		return atCall('$file: expression macro $key: ', () -> {
 			final arguments = request.getArguments();
-			final source = selected.getSourceDeclaration();
+			final source = bindingSource(request);
 			final bound = ProjectMacroArguments.bind(key, source, arguments, file);
 			final positions = new MacroSyntaxPositions(file);
 			final exporter = new MacroSyntaxExport(positions);

@@ -30,7 +30,7 @@ enum MacroInterpValue {
 	VMeta(access:haxe.macro.Type.MetaAccess);
 	VArray(items:Array<MacroInterpValue>);
 
-	/** A variadic parameter owns read-only slots. Its elements retain their identity. */
+	/** Read-only view of variadic slots. Converting an array retains its backing storage. */
 	VRest(items:Array<MacroInterpValue>);
 
 	VClass(name:String);

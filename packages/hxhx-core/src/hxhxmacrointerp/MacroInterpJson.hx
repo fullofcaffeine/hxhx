@@ -282,7 +282,7 @@ private class JsonWriter {
 				quote(s);
 			case VClosure(_, _, _) | VBoundMethod(_, _, _) | VNative(_, _) | VBuiltin(_, _):
 				quote("<fun>");
-			case VArray(items):
+			case VArray(items) | VRest(items):
 				out.add("[");
 				for (i => child in items) {
 					if (i > 0)

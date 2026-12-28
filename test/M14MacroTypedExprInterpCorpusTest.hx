@@ -31,6 +31,7 @@ class M14MacroTypedExprInterpCorpusTest {
 				throw method + " expected " + expected + " got " + result;
 		}
 		M14MacroTypedExprInterpApisTest.checkLibrary(session);
+		compare("variadic", Model.variadic());
 		compare("language", Model.language());
 		compare("classChecks", Model.classChecks());
 		compare("failedConversion", "Class cast error");

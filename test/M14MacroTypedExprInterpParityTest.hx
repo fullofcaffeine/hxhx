@@ -231,6 +231,23 @@ class M14MacroTypedExprInterpParityTest {
 		rejects(() -> vm.eval(Tree.node(TBinop(OpAssign, Tree.get(rest, "length"), Tree.num(0))), env));
 		check(vm.eval(index, env).match(VInt(3)) && items.length == 2, "rest write escaped");
 		check(vm.eval(Tree.method(Tree.method(rest, "iterator", []), "next", []), env).match(VInt(3)), "rest iterator");
+		// Some compiler targets inline the entire operation. Exercise the
+		// static calls directly too, including the receiver at argument zero.
+		function impl(name:String, args:Array<TypedExpr>)
+			return Tree.builtin("haxe._Rest.Rest_Impl_", name, args);
+		check(vm.eval(impl("of", [Tree.local(2)]), env).match(VRest([VInt(3), VInt(7)])), "rest conversion");
+		check(vm.eval(impl("get_length", [rest]), env).match(VInt(2)), "rest length");
+		check(vm.eval(impl("get", [rest, Tree.num(1)]), env).match(VInt(7)), "rest index");
+		check(vm.eval(impl("toString", [rest]), env).match(VString("[3,7]")), "rest text");
+		final extended = impl("prepend", [impl("append", [rest, Tree.num(9)]), Tree.num(1)]);
+		check(vm.eval(impl("toArray", [extended]), env).match(VArray([VInt(1), VInt(3), VInt(7), VInt(9)])), "rest operations");
+		check(vm.eval(Tree.method(impl("iterator", [rest]), "next", []), env).match(VInt(3)), "static iterator");
+		final pair = Tree.method(impl("keyValueIterator", [rest]), "next", []);
+		check(vm.eval(Tree.get(pair, "key"), env).match(VInt(0)) && vm.eval(Tree.get(pair, "value"), env).match(VInt(3)), "static pair");
+		rejects(() -> vm.eval(impl("toArray", [Tree.local(2)]), env));
+		var cycle:Type = null;
+		cycle = TLazy(() -> cycle);
+		rejects(() -> hxhxmacrointerp.MacroInterpTypes.isRest(cycle));
 		final child = VObject(["color" => VString("ochre")]);
 		final saved = hxhxmacrointerp.MacroInterpSnapshot.snapshotValue(VRest([child, child]));
 		switch saved {
@@ -242,6 +259,10 @@ class M14MacroTypedExprInterpParityTest {
 		env.bind(3, VRest([for (i in 0...80) VInt(i)]));
 		final bounded = new MacroTypedExprInterp(null, 30);
 		M14MacroTypedExprInterpBridgeTest.limited(() -> bounded.eval(Tree.method(Tree.local(3), "toArray", []), env));
+		function spread(operand:TypedExpr)
+			return Tree.call(Tree.fn([], Tree.num(1)), [Tree.node(TUnop(OpSpread, false, operand))]);
+		rejects(() -> vm.eval(spread(Tree.num(1)), env));
+		M14MacroTypedExprInterpBridgeTest.limited(() -> new MacroTypedExprInterp(null, 30).eval(spread(Tree.local(3)), env));
 	}
 
 	static function syntax() {
