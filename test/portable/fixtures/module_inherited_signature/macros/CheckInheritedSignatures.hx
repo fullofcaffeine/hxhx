@@ -11,7 +11,7 @@ import reflaxe.ocaml.lowered.OcamlRepresentationRegistry;
 class CheckInheritedSignatures {
 	public static function install():Void {
 		Context.onAfterTyping(_ -> {
-			for (name in ["Root", "Base", "Child"]) {
+			for (name in ["Root", "Base", "Child", "LonelyBase"]) {
 				final signature = projectDeclarationSignature([Context.getType(name)], Context.getType("String"), new OcamlRepresentationRegistry(),
 					_ -> throw "class mapped before inheritance scan", new CompilationContext());
 				if (signature != null)
@@ -20,10 +20,10 @@ class CheckInheritedSignatures {
 		});
 		Context.onAfterGenerate(() -> {
 			final compiler = OcamlCompiler.instance;
-			for (name in ["Root", "Base", "Child"])
+			for (name in ["Root", "Base", "Child", "LonelyBase"])
 				if (compiler.representationRegistry.monomorphicClassForType(Context.getType(name)) != null)
 					throw "inherited record incorrectly gained direct-field optimization authority";
-			for (name in ["Root", "Base", "Child"]) {
+			for (name in ["Root", "Base", "Child", "LonelyBase"]) {
 				final items = compiler.moduleChunks.itemsFor(name, name);
 				if (items == null)
 					throw "missing inherited class: " + name;
@@ -31,8 +31,11 @@ class CheckInheritedSignatures {
 					case RecursiveModuleReady(_, _):
 					case RecursiveModuleRejected(problem): throw "incomplete inherited class: " + name + ": " + Std.string(problem);
 				}
-				final expected:Map<String,
-					String> = name == "Root" ? ["__ctor" => "t -> unit -> unit", "marker__impl" => "t -> unit -> string"] : ["__ctor" => "t -> int -> unit", "describe__impl" => "t -> unit -> string"];
+				final expected:Map<String, String> = switch (name) {
+					case "Root": ["__ctor" => "t -> unit -> unit", "marker__impl" => "t -> unit -> string"];
+					case "LonelyBase": ["__ctor" => "t -> int -> unit", "accept" => "t -> string"];
+					case _: ["__ctor" => "t -> int -> unit", "describe__impl" => "t -> unit -> string"];
+				};
 				for (item in items)
 					switch (item) {
 						case ILet(bindings, _):

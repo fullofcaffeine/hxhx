@@ -79,6 +79,7 @@ class OcamlMonomorphicClassPlanner {
 	public static function hasDirectRecordLayout(classType:ClassType, context:CompilationContext):Bool {
 		if (classType.isExtern
 			|| classType.isInterface
+			|| classType.isAbstract
 			|| classType.meta.has(":native")
 			|| classType.params.length > 0
 			|| classType.superClass != null

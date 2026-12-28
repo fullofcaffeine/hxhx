@@ -48,6 +48,9 @@ class M4EnumIntegrationTest {
 			assertContains(mainMl, ") : " + choice + ")", "same-module payload constructor");
 			assertContains(mainMl, " : " + choice + ") with", "same-module match input");
 		}
+		for (genericEnum in ["_ treea", "_ treeb"]) {
+			assertContains(mainMl, " : " + genericEnum + ")", "generic same-module wildcard enum annotation");
+		}
 		assertContains(mainMl, "MyEnum.C (Stdlib.Sys.opaque_identity ", "multi-arg ctor preserves fresh payload identity");
 		assertContains(mainMl, ", __enum_arg_", "multi-arg ctor keeps its second payload in the tuple");
 		assertContains(mainMl, "\"x\"", "multi-arg ctor preserves literal");

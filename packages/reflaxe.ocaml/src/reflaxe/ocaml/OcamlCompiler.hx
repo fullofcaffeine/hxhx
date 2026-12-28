@@ -1068,7 +1068,7 @@ class OcamlCompiler extends DirectToStringCompiler {
 					if (c.interfaces != null && c.interfaces.length > 0 && !c.isInterface) {
 						ctx.dispatchTypes.set(fullNameOf(c), true);
 					}
-					if (c.superClass != null) {
+					if (c.superClass != null || (c.isAbstract && !c.isInterface && !c.isExtern && !c.kind.match(KAbstractImpl(_)))) {
 						markChain(c);
 					}
 				case _:

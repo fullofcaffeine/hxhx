@@ -27,6 +27,7 @@ import haxe.macro.TypedExprTools;
 import reflaxe.lifecycle.LexicalLocalIdentityPlan;
 import reflaxe.ocaml.CompilationContext;
 import reflaxe.ocaml.OcamlBuildContext;
+import reflaxe.ocaml.OcamlNameTools;
 import reflaxe.ocaml.OcamlProfileContract;
 import reflaxe.ocaml.target.HaxeOcamlTargetLiteralAdapter;
 import reflaxe.ocaml.target.OcamlTargetLiteralFact;
@@ -5535,7 +5536,7 @@ class OcamlBuilder {
 																// Recover the already evaluated enum after the null check; producers must run only once.
 																final value = OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"),
 																	[OcamlExpr.EIdent(tmp)]);
-																final m = OcamlExpr.EMatch(value, cases);
+																final m = OcamlExpr.EMatch(enumMatchInput(en, value), cases);
 
 																OcamlExpr.ELet(tmp, repr, OcamlExpr.EIf(isNull, nullString, m), false);
 															case _:
@@ -6350,7 +6351,7 @@ class OcamlBuilder {
 												binding: currentFunctionPlanBinding,
 												expression: e,
 												constructor: buildExpr(fn),
-												resultAnnotation: enumConstructorAnnotation(en, ef.name, e.t),
+												resultAnnotation: enumConstructorAnnotation(en, ef.name),
 												arguments: builtArgs,
 												freshTmp: freshTmp
 											});
@@ -6414,7 +6415,7 @@ class OcamlBuilder {
 												binding: currentFunctionPlanBinding,
 												expression: e,
 												constructor: buildExpr(fn),
-												resultAnnotation: enumConstructorAnnotation(en, ef.name, e.t),
+												resultAnnotation: enumConstructorAnnotation(en, ef.name),
 												arguments: builtArgs,
 												freshTmp: freshTmp
 											});
@@ -6565,7 +6566,7 @@ class OcamlBuilder {
 									expr: OcamlExpr.EApp(OcamlExpr.EIdent("failwith"), [OcamlExpr.EConst(OcamlConst.CString("Unexpected enum parameter"))])
 								});
 							}
-							final matchExpr = OcamlExpr.EMatch(enumMatchInput(enumType, enumValueExpr.t, scrut), matchCases);
+							final matchExpr = OcamlExpr.EMatch(enumMatchInput(enumType, scrut), matchCases);
 
 							if (isNullable) {
 								final tmp = freshTmp("enum_param");
@@ -6573,7 +6574,7 @@ class OcamlBuilder {
 								OcamlExpr.ELet(tmp, scrutRaw,
 									OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull),
 										OcamlExpr.EApp(OcamlExpr.EIdent("failwith"), [OcamlExpr.EConst(OcamlConst.CString("Unexpected enum parameter"))]),
-										OcamlExpr.EMatch(enumMatchInput(enumType, enumValueExpr.t,
+										OcamlExpr.EMatch(enumMatchInput(enumType,
 											OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])),
 											matchCases)),
 									false);
@@ -6827,11 +6828,20 @@ class OcamlBuilder {
 		return built;
 	}
 
+	/** Enum annotations use wildcard type arguments because OCaml variants erase Haxe type parameters to `Obj.t`. */
+	function ambiguousEnumTypeExpr(en:EnumType):OcamlTypeExpr {
+		final modName = moduleIdToOcamlModuleName(en.module);
+		final selfMod = ctx.currentModuleId == null ? null : moduleIdToOcamlModuleName(ctx.currentModuleId);
+		final typeName = OcamlNameTools.enumTypeName(en.name);
+		final full = (selfMod != null && selfMod == modName) ? typeName : (modName + "." + typeName);
+		return en.params.length == 0 ? OcamlTypeExpr.TIdent(full) : OcamlTypeExpr.TApp(full, [for (_ in 0...en.params.length) OcamlTypeExpr.TIdent("_")]);
+	}
+
 	/** A match on a recovered value needs the enum type before OCaml resolves its first pattern. */
-	function enumMatchInput(en:EnumType, type:Type, value:OcamlExpr):OcamlExpr {
+	function enumMatchInput(en:EnumType, value:OcamlExpr):OcamlExpr {
 		for (name in en.names) {
 			if (ctx.ambiguousEnumConstructors.exists(en.module + ":" + name))
-				return OcamlExpr.EAnnot(value, typeExprFromHaxeType(unwrapNullType(followNoAbstracts(type))));
+				return OcamlExpr.EAnnot(value, ambiguousEnumTypeExpr(en));
 		}
 		return value;
 	}
@@ -6888,9 +6898,7 @@ class OcamlBuilder {
 				final nonNullIdx = if (arms.length == 0) {
 					OcamlExpr.EConst(OcamlConst.CInt(-1));
 				} else {
-					OcamlExpr.EMatch(enumMatchInput(enumType, enumValueExpr.t,
-						OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])),
-						arms);
+					OcamlExpr.EMatch(enumMatchInput(enumType, OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("Obj"), "obj"), [OcamlExpr.EIdent(tmp)])), arms);
 				}
 				OcamlExpr.ELet(tmp, scrutRaw,
 					OcamlExpr.EIf(OcamlExpr.EBinop(OcamlBinop.PhysEq, OcamlExpr.EIdent(tmp), hxNull), OcamlExpr.EConst(OcamlConst.CInt(-1)), nonNullIdx),
@@ -6901,7 +6909,7 @@ class OcamlBuilder {
 				if (arms.length == 0)
 					OcamlExpr.EConst(OcamlConst.CInt(-1))
 				else
-					OcamlExpr.EMatch(enumMatchInput(enumType, enumValueExpr.t, scrut), arms);
+					OcamlExpr.EMatch(enumMatchInput(enumType, scrut), arms);
 			}
 		} else {
 			// A Dynamic value has no static enum identity here. Its earlier
@@ -11534,7 +11542,7 @@ class OcamlBuilder {
 						guard: null,
 						expr: wrapCaseExpr(edef, buildDefaultExpr())
 					};
-					final scrut = enumMatchInput(enumType, enumValueExpr.t, buildExpr(enumValueExpr));
+					final scrut = enumMatchInput(enumType, buildExpr(enumValueExpr));
 					final arms:Array<OcamlMatchCase> = [];
 
 					for (c in cases) {
@@ -11741,7 +11749,10 @@ class OcamlBuilder {
 			case _:
 		}
 
-		return OcamlExpr.EMatch(buildExpr(scrutinee), arms);
+		final resolvedScrutineeEnum = resolveEnumScrutineeType(scrutinee.t);
+		final matchScrutinee = (resolvedScrutineeEnum.enumType != null
+			&& !resolvedScrutineeEnum.isNullable) ? enumMatchInput(resolvedScrutineeEnum.enumType, buildExpr(scrutinee)) : buildExpr(scrutinee);
+		return OcamlExpr.EMatch(matchScrutinee, arms);
 	}
 
 	function buildEnumIndexCasePat(enumType:EnumType, indexExpr:TypedExpr):Null<{pat:OcamlPat, enumParams:Map<String, String>, payloadArity:Int}> {
@@ -11915,8 +11926,8 @@ class OcamlBuilder {
 		return OcamlMonomorphicClassMaterializer.typeExpr(decision, moduleIdToOcamlModuleName(ctx.currentModuleId));
 	}
 
-	function enumConstructorAnnotation(en:EnumType, name:String, result:Type):Null<OcamlTypeExpr> {
-		return ctx.ambiguousEnumConstructors.exists(en.module + ":" + name) ? typeExprFromHaxeType(result) : null;
+	function enumConstructorAnnotation(en:EnumType, name:String):Null<OcamlTypeExpr> {
+		return ctx.ambiguousEnumConstructors.exists(en.module + ":" + name) ? ambiguousEnumTypeExpr(en) : null;
 	}
 
 	function buildField(source:TypedExpr, obj:TypedExpr, fa:FieldAccess, pos:Position):OcamlExpr {
@@ -11935,7 +11946,7 @@ class OcamlBuilder {
 					final isSameModule = ctx.currentModuleId != null && e.module == ctx.currentModuleId;
 					final ctor = isSameModule ? OcamlExpr.EIdent(ef.name) : OcamlExpr.EField(OcamlExpr.EIdent(moduleIdToOcamlModuleName(e.module)), ef.name);
 					// Payload constructors receive their annotation after application.
-					final annotation = source.t.match(TEnum(_, _)) ? enumConstructorAnnotation(e, ef.name, source.t) : null;
+					final annotation = source.t.match(TEnum(_, _)) ? enumConstructorAnnotation(e, ef.name) : null;
 					annotation == null ? ctor : OcamlExpr.EAnnot(ctor, annotation);
 				}
 			case FStatic(clsRef, cfRef):

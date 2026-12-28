@@ -14,5 +14,6 @@ class Main {
 		Sys.println(First.maybe(null));
 		Sys.println(First.child(child) == child);
 		Sys.println(child.marker());
+		Sys.println(LonelyBase.accept(null));
 	}
 }
