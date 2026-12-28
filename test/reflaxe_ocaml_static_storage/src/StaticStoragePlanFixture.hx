@@ -256,7 +256,11 @@ class StaticStoragePlanFixture {
 			declarationOrder: 0,
 			initializationOrder: 0,
 			hasInitializer: true,
-			initializerDependencyKeys: [OcamlStaticStoragePlan.key("B", "B", "value")],
+			// An external dependency must be filtered before traversing the local cycle.
+			initializerDependencyKeys: [
+				OcamlStaticStoragePlan.key("A", "A", "external"),
+				OcamlStaticStoragePlan.key("B", "B", "value")
+			],
 			representationId: "representation:Int:static-field"
 		});
 		cycle.register({

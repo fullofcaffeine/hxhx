@@ -1,0 +1,8 @@
+-lib reflaxe.ocaml
+-cp packages/hxhx-core/src
+-cp test/reflaxe_host
+--macro addClassPath("packages/hxhx-core/macro_plugin_std")
+-D reflaxe_host
+-D reflaxe_runtime
+-main HostMapReaders
+-dce full

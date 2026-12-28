@@ -14,6 +14,7 @@ import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadIndexCarrier;
 import reflaxe.ocaml.lowered.OcamlArrayReadModel.OcamlArrayReadResultCarrier;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadContract;
 import reflaxe.ocaml.lowered.OcamlDynamicBracketReadModel.OcamlDynamicBracketReadDecision;
+import reflaxe.ocaml.lowered.OcamlStandardMapCarrierModel.OcamlStandardMapCarrierContract;
 
 typedef OcamlArrayReadOccurrence = {
 	final receiver:TypedExpr;
@@ -159,8 +160,8 @@ class OcamlArrayReadPlan {
 	public static function admittedOccurrence(expression:TypedExpr):Null<OcamlArrayReadOccurrence> {
 		return switch (expression.expr) {
 			case TArray(receiver, index):
-				final elementSemanticTypeId = arrayElementSemanticTypeId(receiver.t);
-				final resultSemanticTypeId = TypeTools.toString(expression.t);
+				final element = arrayElementType(receiver.t);
+				final elementSemanticTypeId = element == null ? null : TypeTools.toString(element);
 				final defaultedPrimitive = defaultedPrimitiveResultCarrier(expression.t);
 				final resultCarrier = defaultedPrimitive != null ? defaultedPrimitive : (isExactFunctionType(expression.t) ? OcamlArrayReadResultCarrier.ExactCallable : OcamlArrayReadResultCarrier.Inferred);
 				final indexCarrier = if (OcamlRepresentationRegistry.isExactInt(index.t)) {
@@ -170,7 +171,10 @@ class OcamlArrayReadPlan {
 				} else {
 					null;
 				}
-				if (elementSemanticTypeId == null || indexCarrier == null || resultSemanticTypeId != elementSemanticTypeId) {
+				if (element == null
+					|| elementSemanticTypeId == null
+					|| indexCarrier == null
+					|| !matchesElement(element, elementSemanticTypeId, expression.t)) {
 					null;
 				} else {
 					{
@@ -180,7 +184,7 @@ class OcamlArrayReadPlan {
 						elementSemanticTypeId: elementSemanticTypeId,
 						indexSemanticTypeId: indexCarrier == OcamlArrayReadIndexCarrier.ExactInt ? "Int" : "Null<Int>",
 						indexCarrier: indexCarrier,
-						resultSemanticTypeId: resultSemanticTypeId,
+						resultSemanticTypeId: elementSemanticTypeId,
 						resultCarrier: resultCarrier
 					};
 				}
@@ -192,7 +196,7 @@ class OcamlArrayReadPlan {
 	/** Returns true only when the receiver is statically a standard Haxe Array. */
 	public static function hasStandardArrayReceiver(expression:TypedExpr):Bool {
 		return switch (expression.expr) {
-			case TArray(receiver, _): arrayElementSemanticTypeId(receiver.t) != null;
+			case TArray(receiver, _): arrayElementType(receiver.t) != null;
 			case _: false;
 		};
 	}
@@ -203,8 +207,9 @@ class OcamlArrayReadPlan {
 	**/
 	public static function admittedDynamicOccurrence(expression:TypedExpr):Null<OcamlDynamicBracketReadOccurrence> {
 		return switch (expression.expr) {
-			case TArray(receiver, index)
-				if (arrayElementSemanticTypeId(receiver.t) == null && !hasBytesReceiver(receiver.t) && constantStringIndex(index) == null):
+			case TArray(receiver, index) if (arrayElementType(receiver.t) == null
+				&& !hasBytesReceiver(receiver.t)
+				&& constantStringIndex(index) == null):
 				{
 					receiver: receiver,
 					index: index,
@@ -232,9 +237,24 @@ class OcamlArrayReadPlan {
 		};
 	}
 
-	static function arrayElementSemanticTypeId(type:Type):Null<String> {
+	/**
+		Inlining Map methods can specialize the bracket result to e.g. IntMap<V>
+		while the receiver remains Array<Map<Int, V>>. Keep the array's declared
+		element identity when both types describe the same storage.
+	**/
+	static function matchesElement(element:Type, elementId:String, result:Type):Bool {
+		if (TypeTools.toString(result) == elementId)
+			return true;
+		#if (macro || reflaxe_host)
+		return OcamlStandardMapCarrierContract.sameStorage(element, result);
+		#else
+		return false;
+		#end
+	}
+
+	static function arrayElementType(type:Type):Null<Type> {
 		return switch (TypeTools.follow(type)) {
-			case TInst(classRef, [elementType]): final classType = classRef.get(); classType.pack.length == 0 && classType.name == "Array" ? TypeTools.toString(elementType) : null;
+			case TInst(classRef, [elementType]): final classType = classRef.get(); classType.pack.length == 0 && classType.name == "Array" ? elementType : null;
 			case _:
 				null;
 		};

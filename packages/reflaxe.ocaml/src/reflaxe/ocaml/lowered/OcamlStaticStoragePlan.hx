@@ -433,7 +433,7 @@ class OcamlStaticStoragePlan {
 			final entry = entriesByKey.get(entryKey);
 			if (entry == null)
 				throw 'reflaxe.ocaml [ocaml-static-storage:missing-entry]: dependency traversal lost "$entryKey"';
-			final dependencies = entry.initializerDependencyKeys.filter(entriesByKey.exists);
+			final dependencies = entry.initializerDependencyKeys.filter(key -> entriesByKey.exists(key));
 			dependencies.sort(Reflect.compare);
 			for (dependencyKey in dependencies) {
 				final state = states.get(dependencyKey);

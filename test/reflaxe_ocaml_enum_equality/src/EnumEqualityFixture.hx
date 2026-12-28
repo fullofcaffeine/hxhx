@@ -35,6 +35,11 @@ class EnumEqualityFixture {
 		final decisions = plan.decisions();
 		if (decisions.length != 2 || decisions[0].negate || !decisions[1].negate)
 			throw "Expected exactly the two outer enum comparisons";
+		final lookup = new haxe.ds.ObjectMap<haxe.macro.Type.TypedExpr, String>();
+		lookup.set(Context.typeExpr(macro Signal.Ready == Signal.Ready), decisions[0].id);
+		expectFailure("comparison has no typed occurrence", () -> new OcamlEnumIdentityPlan(decisions, lookup));
+		lookup.set(Context.typeExpr(macro Signal.Ready != Signal.Ready), decisions[0].id);
+		expectFailure("comparison lookup is not one-to-one", () -> new OcamlEnumIdentityPlan(decisions, lookup));
 		final ledger = new OcamlRuntimeRequirementLedger();
 		ledger.beginProgram(binding.programRevision);
 		plan.recordRequirements(ledger);

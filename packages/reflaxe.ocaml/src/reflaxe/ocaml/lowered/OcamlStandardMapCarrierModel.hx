@@ -113,17 +113,24 @@ class OcamlStandardMapCarrierContract {
 		Already nullable values and unrelated externs do not cross this boundary.
 	 */
 	public static function nullableResultNeedsBox(result:Type, value:Type):Bool {
-		final expected = switch (followAliases(result)) {
+		return switch (followAliases(result)) {
 			case TAbstract(reference, [inner]) if (reference.get().pack.length == 0 && reference.get().name == "Null"):
-				select(followAliases(inner));
-			case _: null;
+				sameStorage(inner, value);
+			case _: false;
 		};
+	}
+
+	/** A Map and its specialized class share storage only with the same applied key and value types. */
+	public static function sameStorage(declaration:Type, value:Type):Bool {
+		final expected = select(followAliases(declaration));
 		final actual = select(followAliases(value));
 		return expected != null
 			&& actual != null
 			&& expected.kind == actual.kind
 			&& expected.keyType != null
 			&& expected.valueType != null
+			&& actual.keyType != null
+			&& actual.valueType != null
 			&& semanticTypeId(expected.keyType) == semanticTypeId(actual.keyType)
 			&& semanticTypeId(expected.valueType) == semanticTypeId(actual.valueType);
 	}

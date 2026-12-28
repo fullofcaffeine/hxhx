@@ -28,6 +28,13 @@ class Main {
 	}
 
 	static function main():Void {
+		final rows:Array<Map<Int, Bool>> = [[], []];
+		var index = 0;
+		if (!rows[index++].exists(4))
+			rows[0].set(4, true);
+		require(index == 1 && rows[0].exists(4) && !rows[1].exists(4), "array map identity and single index evaluation");
+		for (key in rows[0].keys())
+			require(key == 4, "array map iteration");
 		final nested:Map<String, Map<Int, String>> = ["outer" => [3 => "start"]];
 		nested.get("outer").set(3, "finish");
 		Sys.println(nested.get("outer").get(3));
