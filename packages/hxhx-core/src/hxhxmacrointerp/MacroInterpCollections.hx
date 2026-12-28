@@ -25,7 +25,7 @@ function iterate(vm:VM, source:Value):ValueIterator {
 	}
 	final it = factory == null ? source : vm.call(factory, []);
 	final input:Iterator<Value> = switch it {
-		case VArray(items): items.iterator();
+		case VArray(items) | VRest(items): items.iterator();
 		default:
 			final has = read(vm, Field(it, "hasNext"));
 			final next = read(vm, Field(it, "next"));
@@ -159,6 +159,28 @@ function resize(vm:VM, items:Array<Value>, length:Int):Void {
 		vm.spend(length - items.length);
 		while (items.length < length)
 			items.push(VNull);
+	}
+}
+
+/** Expose only the read-only Rest surface. Charge for every copied slot
+	before allocating, and never lend the backing array to interpreted code. */
+function rest(vm:VM, items:Array<Value>, name:String, args:Array<Value>):Value {
+	return switch [name, args] {
+		// The project typer lowers indexed reads through the abstract getter.
+		case ["get", [VInt(index)]]: items[index] ?? VNull;
+		case ["iterator", []]: cursor(items.iterator(), x -> x);
+		case ["toArray", []]:
+			vm.spend(items.length);
+			VArray(items.copy());
+		case ["append" | "prepend", [item]]:
+			vm.spend(items.length + 1);
+			final next = items.copy();
+			if (name == "append")
+				next.push(item);
+			else
+				next.unshift(item);
+			VRest(next);
+		default: throw new Unsupported('Invalid Rest.$name call');
 	}
 }
 

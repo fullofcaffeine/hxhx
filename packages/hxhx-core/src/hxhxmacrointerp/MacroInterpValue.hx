@@ -29,6 +29,10 @@ enum MacroInterpValue {
 	VRef(ref:haxe.macro.Type.Ref<MacroInterpValue>);
 	VMeta(access:haxe.macro.Type.MetaAccess);
 	VArray(items:Array<MacroInterpValue>);
+
+	/** A variadic parameter owns read-only slots. Its elements retain their identity. */
+	VRest(items:Array<MacroInterpValue>);
+
 	VClass(name:String);
 	VEnumType(name:String);
 
@@ -61,6 +65,11 @@ enum MacroInterpValue {
 	VUnsupportedField(reason:String);
 
 	VEnum(enumName:String, ctorName:String, index:Int, args:Array<MacroInterpValue>);
-	VClosure(params:Array<{id:Int, name:String, defaultValue:Null<TypedExpr>}>, body:TypedExpr, env:MacroInterpEnv);
+	VClosure(params:Array<{
+		id:Int,
+		name:String,
+		defaultValue:Null<TypedExpr>,
+		isRest:Bool
+	}>, body:TypedExpr, env:MacroInterpEnv);
 	VBuiltin(name:String, fn:(Array<MacroInterpValue>) -> MacroInterpValue);
 }

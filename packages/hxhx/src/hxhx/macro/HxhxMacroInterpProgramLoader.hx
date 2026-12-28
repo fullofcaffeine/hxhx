@@ -429,6 +429,10 @@ class HxhxMacroInterpProgramLoader {
 			case TBinop(OpArrow, _, _):
 				throw "OpArrow outside a map literal";
 			case TFunction(fn):
+				// Resolve the final abstract while its type handle is still live.
+				// The VM checks the same formal when it creates the closure.
+				if (fn.args.length > 0)
+					hxhxmacrointerp.MacroInterpTypes.isRest(fn.args[fn.args.length - 1].v.t);
 				// TypedExprTools.iter visits only the function body.
 				for (arg in fn.args)
 					if (arg.value != null)

@@ -932,10 +932,70 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			throw local.log;
 	}
 
+	/** Keep the trailing expression list distinct from a final Array<Expr>.
+		A list copy owns its slots while the syntax and positions are shared. */
+	static function variadicSyntax():Void {
+		File.saveContent(root + "/Parcel.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			import haxe.macro.MacroStringTools;
+			class Parcel {
+				public static macro function wrap(head:Expr, ...tail:Expr):Expr {
+					final first = tail.toArray();
+					final second = tail.toArray();
+					if (first == second || tail.length != 2 || first[0] != tail[0]) throw "rest identity";
+					final original = tail[0];
+					final bounds = Context.getPosInfos(original.pos);
+					final sides = tail.append(head).prepend(head);
+					first[0] = head;
+					first.pop();
+					if (second.length != 2 || second[0] != original || tail[0] != original) throw "aliased copy";
+					if (sides.length != 4 || sides[0] != head || sides[3] != head || sides[1] != original) throw "rest ends";
+					if (tail[2] != null || tail[-1] != null || Type.enumConstructor(tail[1].expr) != "EArrayDecl") throw "nested syntax";
+					if (!MacroStringTools.isFormatExpr(original) || MacroStringTools.isFormatExpr(head)) throw "quote kind";
+					final after = Context.getPosInfos(sides[1].pos);
+					if (after.file != bounds.file || after.min != bounds.min || after.max != bounds.max || after.max - after.min != 7)
+						throw "changed position";
+					return macro 1;
+				}
+				public static macro function empty(items:haxe.Rest<Expr>):Expr {
+					if (items.length != 0 || items.toArray().length != 0 || items[0] != null) throw "empty rest";
+					return macro 2;
+				}
+				public static macro function collect(items:Array<Expr>):Expr {
+					if (items.pop() == null || items.length != 1) throw "array tail";
+					return macro 3;
+				}
+			}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static function main() {
+				Parcel.wrap("paper", \'stone\', [6,7]);
+				Parcel.empty();
+				Parcel.collect(1,2);
+			}
+		}');
+		success(null, ["macro_interp_expr=loaded", "expr_macros_expanded=3"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	static function variadicHelpers():Void {
+		File.saveContent(root + "/Route.hx", 'class Route {
+			static function sequence<T>(prefix:T, ...tail:T):String {
+				return tail.append(prefix).prepend(prefix).toArray().join(",");
+			}
+			public static function run():String {
+				var n = 1;
+				return sequence(n++, n++, n++, n++) + "/" + sequence(5);
+			}
+		}');
+		success("Route.run()", ["macro_run[0]=1,2,3,4,1/5,5"]);
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		variadicSyntax();
+		variadicHelpers();
 		misplacedArrow();
 		maps();
 		helpers();

@@ -52,7 +52,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VEReg(r): MacroInterpRegex.describe(r);
 		case VStringMap(_) | VIntMap(_) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
 		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
-		case VArray(a): "[" + [for (item in a) nested(item)].join(",") + "]";
+		case VArray(a) | VRest(a): "[" + [for (item in a) nested(item)].join(",") + "]";
 		case VObject(fields):
 			final names = MacroInterpSerializer.fieldNames(vm, fields);
 			"{" + [for (k in names) k + ": " + nested(fields.get(k))].join(", ") + "}";

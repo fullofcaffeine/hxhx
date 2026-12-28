@@ -37,6 +37,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	// The mutable payloads, rather than their enum wrappers, are object keys.
 	final wide = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Value>();
 	final arrays = new ObjectMap<Array<Value>, Value>();
+	final rests = new ObjectMap<Array<Value>, Value>();
 	final references = new ObjectMap<haxe.macro.Type.Ref<Value>, Value>();
 	final enums = new ObjectMap<Array<Value>, Array<Value>>();
 	final objects = new ObjectMap<StringMap<Value>, Value>();
@@ -84,6 +85,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 		return switch value {
 			case VInt64(c): remember(wide, c, () -> VInt64({high: c.high, low: c.low}));
 			case VArray(a): remember(arrays, a, () -> VArray(items(a)));
+			case VRest(a): remember(rests, a, () -> VRest(items(a)));
 			case VVector(a): remember(vectors, a, () -> {
 					final target = new MacroInterpVector([]);
 					pending.push(() -> a.copyInto(target, copy));

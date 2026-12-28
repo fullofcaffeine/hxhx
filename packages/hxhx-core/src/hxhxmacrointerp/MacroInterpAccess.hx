@@ -10,6 +10,7 @@ enum MacroInterpAccess {
 	Local(cell:MacroInterpCell);
 	Byte(bytes:haxe.io.Bytes, index:Int);
 	Index(items:Array<Value>, index:Int);
+	RestIndex(items:Array<Value>, index:Int);
 	VectorIndex(vector:MacroInterpVector, index:Int);
 	MapIndex(map:Value, key:Value);
 	Field(receiver:Value, name:String);
@@ -26,7 +27,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 	return switch target {
 		case Local(cell): cell.value;
 		case Byte(b, i): i < 0 || i >= b.length ? VNull : VInt(b.get(i));
-		case Index(items, index): items[index] ?? VNull;
+		case Index(items, index) | RestIndex(items, index): items[index] ?? VNull;
 		case VectorIndex(vector, index): vector.get(index);
 		case MapIndex(map, key): MacroInterpCollections.container(vm, map, "get", [key]);
 		case Field(VVector(vector), "length"): VInt(vector.items.length);
@@ -102,7 +103,8 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
 		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);
 		case Field(receiver = VMacroError(_), name): MacroInterpExceptions.member(receiver, name) ?? throw new Unsupported('Unknown exception field $name');
-		case Field(VArray(items), "length"): VInt(items.length);
+		case Field(VArray(items) | VRest(items), "length"): VInt(items.length);
+		case Field(VRest(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.rest(runtime, items, name, args));
 		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
 		case Field(VString(s), "length"): VInt((s : UnicodeString).length);
 		case Field(VString(s), name): stringMethod(s, name);

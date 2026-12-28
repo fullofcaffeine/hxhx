@@ -44,6 +44,18 @@ Interpreted helpers keep their method type parameters and can call inherited
 instance methods without writing `this`. The loader checks every method body,
 including helpers the current call never reaches.
 
+`MacroStringTools.isFormatExpr` recognizes a single-quoted string literal,
+even when it contains no interpolation. A double-quoted string, a string
+with no quote kind, or a parenthesized or metadata-wrapped literal returns
+`false`. The query leaves the syntax and source positions intact.
+
+A trailing `...items:Expr` or `items:haxe.Rest<Expr>` receives the remaining
+arguments in source order. An array literal counts as one argument.
+Use `items.length` and `items[i]` to read the list. `append` and `prepend`
+return new lists. Each `toArray()` call returns a fresh array containing
+the same expression objects. A trailing `Array<Expr>` already receives a
+mutable array and has no `toArray()` method.
+
 Map literals evaluate each key and then its value, from left to right.
 Integer and string keys compare by value, object keys by identity, and enum
 keys by constructor and arguments. `Context.makeExpr` can turn integer,

@@ -397,6 +397,7 @@ class MacroTypedExprInterp {
 			case TArray(base, index): switch run(base, env) {
 					case map = VIntMap(_) | VStringMap(_) | VKeyMap(_): MapIndex(map, run(index, env));
 					case VArray(items): Index(items, integer(run(index, env)));
+					case VRest(items): RestIndex(items, integer(run(index, env)));
 					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");
 				}
@@ -513,6 +514,12 @@ class MacroTypedExprInterp {
 				final frame = new MacroInterpEnv(captured);
 				for (i in 0...params.length) {
 					final p = params[i];
+					if (p.isRest) {
+						if (args.length > i)
+							spend(args.length - i);
+						frame.bind(p.id, VRest(args.slice(i)));
+						continue;
+					}
 					var value = args[i] ?? VNull;
 					if (value == VNull && p.defaultValue != null)
 						value = run(p.defaultValue, frame);
@@ -533,6 +540,14 @@ class MacroTypedExprInterp {
 }
 
 private function closure(fn:TFunc, env:MacroInterpEnv):Value {
-	final params = [for (a in fn.args) {id: a.v.id, name: a.v.name, defaultValue: a.value}];
+	final params = [
+		for (i => a in fn.args)
+			{
+				id: a.v.id,
+				name: a.v.name,
+				defaultValue: a.value,
+				isRest: i == fn.args.length - 1 && isRest(a.v.t)
+			}
+	];
 	return VClosure(params, fn.expr, env);
 }

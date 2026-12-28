@@ -5,6 +5,14 @@ import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
+/** Only a trailing formal with the standard abstract identity collects arguments. */
+function isRest(t:Type):Bool {
+	return switch t {
+		case TAbstract(owner, [_]): typeName(owner.get()) == "haxe.Rest";
+		default: false;
+	}
+}
+
 /** Interface tests use the nominal links supplied by the typer. */
 function typeValue(m:ModuleType):Value {
 	return switch m {
