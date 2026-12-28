@@ -15,6 +15,13 @@ enum MacroInterpAccess {
 	Field(receiver:Value, name:String);
 }
 
+function prepend(head:Value, tail:Array<Value>):Array<Value> {
+	final out:Array<Value> = [head];
+	for (item in tail)
+		out.push(item);
+	return out;
+}
+
 function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 	return switch target {
 		case Local(cell): cell.value;
@@ -23,7 +30,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case VectorIndex(vector, index): vector.get(index);
 		case MapIndex(map, key): MacroInterpCollections.container(vm, map, "get", [key]);
 		case Field(VVector(vector), "length"): VInt(vector.items.length);
-		case Field(receiver = VVector(_), name): VNative(name, (runtime, args) -> MacroInterpVector.invoke(runtime, name, [receiver].concat(args)));
+		case Field(receiver = VVector(_), name): VNative(name, (runtime, args) -> MacroInterpVector.invoke(runtime, name, prepend(receiver, args)));
 		case Field(VStack(stack), "head"): stack.head;
 		case Field(VStack(stack), name): VNative(name, (runtime, args) -> stack.invoke(runtime, name, args));
 		case Field(VCell(fields), name): fields.get(name) ?? VNull;
@@ -47,7 +54,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VDate(t), name): VNative(name, (runtime, args) -> MacroInterpDate.method(t, name, args));
 		case Field(VInt64(c), "high"): VInt(c.high);
 		case Field(VInt64(c), "low"): VInt(c.low);
-		case Field(v = VInt64(_), name): VNative(name, (runtime, args) -> MacroInterpInt64.invoke(runtime, name, [v].concat(args)));
+		case Field(v = VInt64(_), name): VNative(name, (runtime, args) -> MacroInterpInt64.invoke(runtime, name, prepend(v, args)));
 		case Field(VCrc32(c), "crc"): VInt(@:privateAccess c.crc);
 		case Field(v = VCrc32(_) | VAdler32(_), name): VNative(name, (runtime, args) -> MacroInterpChecksums.method(runtime, v, name, args));
 		case Field(VInput(input), "position" | "pos"): VInt(input.position);
