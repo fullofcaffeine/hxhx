@@ -2,28 +2,16 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.ds.ObjectMap;
-import haxe.ds.BalancedTree;
 import haxe.io.Bytes;
+import hxhxmacrointerp.MacroInterpTree.MacroInterpTreeNode;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 /** Eval signs an EnumValueMap's balanced tree, including node heights.
-	Use the linked tree implementation, ordering interpreted constructors by
-	index and arguments instead of comparing their VM wrapper names. */
-private class SignatureEnumTree extends BalancedTree<Value, Value> {
-	final vm:MacroTypedExprInterp;
-
-	public function new(vm:MacroTypedExprInterp) {
-		super();
-		this.vm = vm;
-	}
-
-	public function top()
-		return root;
-
-	override function compare(a:Value, b:Value):Int
-		return order(a, b, 0);
-
+	Build the tree with MacroInterpTree and an interpreted enum comparator
+	so signatures stay identical without pulling `haxe.ds.BalancedTree`'s
+	generic `Reflect.compare`. */
+private function buildSignatureEnumTree(vm:MacroTypedExprInterp, entries:Array<{key:Value, value:Value}>):MacroInterpTree {
 	function order(a:Value, b:Value, depth:Int):Int {
 		vm.spend(1);
 		if (depth > 80)
@@ -46,6 +34,10 @@ private class SignatureEnumTree extends BalancedTree<Value, Value> {
 			default: MacroInterpOps.boolean(MacroInterpOps.binary(OpLt, a, b)) ? -1 : 1;
 		}
 	}
+	final tree = new MacroInterpTree((a, b) -> order(a, b, 0));
+	for (entry in entries)
+		tree.set(entry.key, entry.value);
+	return tree;
 }
 
 /** A signature is an MD5 of data, never a rendering of executable values.
@@ -183,7 +175,8 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				if (reference(bytesSeen, b))
 					return;
 				vm.spend(b.length);
-				output.add(haxe.Serializer.run(b));
+				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
+				output.add("s" + data.length + ":" + data);
 			case VArray(values):
 				if (reference(arrays, values))
 					return;
@@ -247,10 +240,8 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					}
 					output.add("h");
 				} else {
-					final tree = new SignatureEnumTree(vm);
-					for (entry in map.entries)
-						tree.set(entry.key, entry.value);
-					function node(n:Null<TreeNode<Value, Value>>, level:Int) {
+					final tree = buildSignatureEnumTree(vm, map.entries);
+					function node(n:Null<MacroInterpTreeNode>, level:Int) {
 						vm.spend(1);
 						if (n == null) {
 							output.add("n");
@@ -266,7 +257,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 						text("key");
 						write(n.key, level + 1);
 						text("_height");
-						write(VInt(n.get_height()), level + 1);
+						write(VInt(n.height()), level + 1);
 						text("value");
 						write(n.value, level + 1);
 						output.add("g");
