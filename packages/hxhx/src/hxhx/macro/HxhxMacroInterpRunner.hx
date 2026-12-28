@@ -234,6 +234,10 @@ class HxhxMacroInterpRunner {
 			throw "Native plugin loading is unavailable in the interpreter";
 		return {
 			interp: runtime,
+			bindHookProgram: runtime == null ? null : (modules, index, loader) -> {
+				runtime.builtins.bindHookProgram(modules, index, loader);
+				runtime.bindProject(index, loader, modules);
+			},
 			run: expr -> runtime != null ? runtime.run(expr) : switch InitMacroCallParser.parse(expr) {
 				case ProjectCall(key, args): runInitDeclaration(key, args);
 				case Unsupported(reason): throw reason;

@@ -2,6 +2,21 @@ package haxe.macro;
 
 import hxhxmacrohost.MacroContextWire;
 
+/** Null-safety strictness mode matching Haxe 4.3.7 `haxe.macro.Compiler.NullSafetyMode`. */
+enum abstract NullSafetyMode(String) {
+	var Off = "Off";
+	var Loose = "Loose";
+	var Strict = "Strict";
+	var StrictThreaded = "StrictThreaded";
+}
+
+/** Package access rule matching Haxe 4.3.7 `haxe.macro.Compiler.PackageRule`. */
+enum PackageRule {
+	Forbidden;
+	Directory(path:String);
+	Remap(path:String);
+}
+
 #if reflaxe_host
 /** Metadata declarations carried in compiler options, independent of registration on the host. */
 typedef MetadataDescription = {
