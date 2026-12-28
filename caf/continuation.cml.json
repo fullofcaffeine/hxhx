@@ -1,0 +1,129 @@
+{
+  "schema": "caf.cml@1",
+  "id": "caf:continuation:document:hxhx-workspace",
+  "imports": [],
+  "defaults": {
+    "scope": {
+      "kind": "caf.scope.workspace",
+      "id": "caf:workspace:hxhx:root"
+    },
+    "authority": "authored",
+    "ownership": "user",
+    "source": {
+      "label": "hxhx multi-client priority fleet continuation profiles",
+      "uri": "caf://project/caf:hxhx:project:root/source/caf/continuation.cml.json"
+    },
+    "provenance": [
+      {
+        "role": "caf.provenance.authored-by",
+        "source": {
+          "label": "hxhx multi-client priority fleet continuation profiles",
+          "uri": "caf://project/caf:hxhx:project:root/source/caf/continuation.cml.json"
+        },
+        "digest": null
+      }
+    ]
+  },
+  "declarations": [
+    {
+      "id": "caf:continuation:profile:hxhx-fleet",
+      "schema": "coordination.continuation.profile@1",
+      "scope": {
+        "kind": "caf.scope.workspace",
+        "id": "caf:workspace:hxhx:root"
+      },
+      "value": {
+        "name": "hxhx-fleet",
+        "parentRef": "caf:continuation:profile:guided",
+        "primary": "yes",
+        "registerChats": "metadata",
+        "handoffRecovery": "registered",
+        "sidebarSync": "guided",
+        "unmatchedChats": "keep"
+      }
+    },
+    {
+      "id": "caf:continuation:rule:hxhx-coordinator",
+      "schema": "coordination.continuation.placement@1",
+      "scope": {
+        "kind": "caf.scope.workspace",
+        "id": "caf:workspace:hxhx:root"
+      },
+      "value": {
+        "profileRef": "caf:continuation:profile:hxhx-fleet",
+        "order": 10,
+        "member": "coordinator",
+        "agentRef": "caf:coordination:agent:hxhx:coordinator",
+        "caption": "hxhx priority coordinator",
+        "client": "antigravity",
+        "surface": "current",
+        "goalSummary": "Drive hxhx F2/F3/F4 priority lanes across dispatchable clients within <=3 mutating lanes, HeavyJobs=1 exclusive builds, and <=2 active Q2 CI PRs",
+        "scopeFilter": "hxhx",
+        "maxTurns": 48
+      }
+    },
+    {
+      "id": "caf:continuation:rule:hxhx-frontend-lane",
+      "schema": "coordination.continuation.placement@1",
+      "scope": {
+        "kind": "caf.scope.workspace",
+        "id": "caf:workspace:hxhx:root"
+      },
+      "value": {
+        "profileRef": "caf:continuation:profile:hxhx-fleet",
+        "order": 20,
+        "member": "lane",
+        "lane": "frontend-lane",
+        "agentRef": "caf:coordination:agent:hxhx:frontend-lane",
+        "caption": "hxhx frontend lane (F1/F2)",
+        "client": "antigravity",
+        "surface": "subchat",
+        "goalSummary": "Close F2 upstream JS unit suite stage0-free and TyperStage strict parity in an isolated git worktree",
+        "scopeFilter": "hxhx-frontend",
+        "maxTurns": 48
+      }
+    },
+    {
+      "id": "caf:continuation:rule:hxhx-reflaxe-lane",
+      "schema": "coordination.continuation.placement@1",
+      "scope": {
+        "kind": "caf.scope.workspace",
+        "id": "caf:workspace:hxhx:root"
+      },
+      "value": {
+        "profileRef": "caf:continuation:profile:hxhx-fleet",
+        "order": 30,
+        "member": "lane",
+        "lane": "reflaxe-lane",
+        "agentRef": "caf:coordination:agent:hxhx:reflaxe-lane",
+        "caption": "hxhx reflaxe.ocaml lane",
+        "client": "codex",
+        "surface": "cli",
+        "goalSummary": "Close reflaxe.ocaml 1.0 fail-closed runtime boundaries and standalone native self-compilation proofs in an isolated git worktree",
+        "scopeFilter": "hxhx-reflaxe",
+        "maxTurns": 48
+      }
+    },
+    {
+      "id": "caf:continuation:rule:hxhx-tooling-lane",
+      "schema": "coordination.continuation.placement@1",
+      "scope": {
+        "kind": "caf.scope.workspace",
+        "id": "caf:workspace:hxhx:root"
+      },
+      "value": {
+        "profileRef": "caf:continuation:profile:hxhx-fleet",
+        "order": 40,
+        "member": "lane",
+        "lane": "tooling-lane",
+        "agentRef": "caf:coordination:agent:hxhx:tooling-lane",
+        "caption": "hxhx macro-host and Tier-2 interpreter lane",
+        "client": "codex",
+        "surface": "cli",
+        "goalSummary": "Deliver Generator-Input Oracle, IMacroHost/TypedProgramGraph, and D8 Tier-2 pure-Haxe TypedExpr macro interpreter in an isolated git worktree",
+        "scopeFilter": "hxhx-tooling",
+        "maxTurns": 48
+      }
+    }
+  ]
+}
