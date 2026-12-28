@@ -291,7 +291,9 @@ async function main() {
   console.log(`[representation-matrix] table: ${path.relative(root, path.join(out, 'matrix.md'))}`)
 }
 
-main().catch(error => {
+if (require.main === module) main().catch(error => {
   console.error(`[representation-matrix] ERROR: ${error.message}`)
   process.exit(1)
 })
+
+module.exports = { VALUES, BOUNDARIES, program }

@@ -1,0 +1,12 @@
+# No Captured.hx or application class path. The executable reads one session on stdio.
+-cp packages/reflaxe.ocaml/std
+-cp packages/reflaxe.ocaml/std/ocaml/_std
+test/reflaxe_host/host.hxml
+-D reflaxe_wire_host
+-D ocaml
+-D retain-untyped-meta
+--macro reflaxe.ReflectCompiler.Start()
+--macro reflaxe.ocaml.CompilerInit.Start()
+-main wire.Compiler
+-dce full
+-D ocaml_no_build

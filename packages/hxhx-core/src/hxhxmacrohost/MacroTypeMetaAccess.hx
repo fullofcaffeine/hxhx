@@ -14,6 +14,8 @@ import haxe.macro.Expr;
 	  keeping `MacroTypeWire` focused on type decoding.
 
 	Behavior
+	- In the standalone WireHost the compiler owns a request-local snapshot. Preprocessing
+	  mutates its metadata (including field metadata) without changing the stock frontend.
 	- When `handle >= 0` and `call != null` (a compiler `BaseType`: `ClassType`, `EnumType`,
 	  `AbstractType`, `DefType`), `add` sends `MacroContextWire.TYPE_META_ADD` and prepends to the
 	  local entry list (matching upstream Haxe 4.3.7 where `meta.extract(name)[0]` is the newest
@@ -54,10 +56,12 @@ class MacroTypeMetaAccess {
 
 	/** Prepend metadata `(name, params, pos)` on the host type handle and locally (newest first). */
 	public function add(name:String, params:Array<Expr>, pos:Position):Void {
+		final actualParams:Array<Expr> = params == null ? [] : params.copy();
+		#if !reflaxe_wire_host
 		if (handle < 0 || call == null)
 			throw "macro context: unsupported: changing metadata without a compiler type handle (MetaAccess.add) is not available in hxhx yet";
-		final actualParams:Array<Expr> = params == null ? [] : params.copy();
 		MacroContextWire.readUnit(call(MacroContextWire.requestTypeMetaAdd(handle, name, actualParams, pos)));
+		#end
 		final added:MetadataEntry = {name: name, params: actualParams, pos: pos};
 		final next:Metadata = [added];
 		for (existing in entries)
@@ -67,9 +71,11 @@ class MacroTypeMetaAccess {
 
 	/** Remove all entries named `name` on the host type handle and locally. */
 	public function remove(name:String):Void {
+		#if !reflaxe_wire_host
 		if (handle < 0 || call == null)
 			throw "macro context: unsupported: changing metadata without a compiler type handle (MetaAccess.remove) is not available in hxhx yet";
 		MacroContextWire.readUnit(call(MacroContextWire.requestTypeMetaRemove(handle, name)));
+		#end
 		final kept:Metadata = [];
 		for (entry in entries)
 			if (entry.name != name)
