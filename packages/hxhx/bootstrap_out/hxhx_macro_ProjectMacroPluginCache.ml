@@ -118,7 +118,7 @@ let isTargetPlatformDefine = fun (name : string) -> (try let normalized = let __
   ignore (if let __call_arg_0_117 = normalized in isFlashVersionDefine __call_arg_0_117 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr true)) else ());
   let tempResult = ref (false : bool) in (
     ignore (match normalized with
-      | "as3" | "cpp" | "cppia" | "cross" | "cs" | "eval" | "flash" | "hl" | "interp" | "java" | "js" | "js_classic" | "js_enums_as_arrays" | "js_es" | "js_unflatten" | "jvm" | "lua" | "neko" | "no_traces" | "php" | "php7" | "python" | "swf" | "swf_version" -> let __assign_119 = true in (
+      | "as3" | "cpp" | "cppia" | "cross" | "cs" | "eval" | "flash" | "hl" | "interp" | "java" | "js" | "js_classic" | "js_enums_as_arrays" | "js_es" | "js_unflatten" | "jvm" | "lua" | "neko" | "no_traces" | "php" | "php7" | "python" | "swf" | "swf_version" | "utf16" -> let __assign_119 = true in (
         tempResult := __assign_119;
         __assign_119
       )

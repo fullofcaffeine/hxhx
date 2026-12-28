@@ -1394,11 +1394,12 @@ let exportClass = fun source filePath -> let tempString = ref (HxString.hx_null_
     __assign_46
   ));
   let effectiveFile = (!tempString : string) in let positions = Obj.magic (MacroSyntaxPositions.create (effectiveFile : string)) in let exporter = Obj.magic (MacroSyntaxExport.create (Obj.magic positions) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null))) in let defaultPublic = HxClassDecl.getIsExtern (Obj.magic source) || HxClassDecl.getIsInterface (Obj.magic source) in let entries = Obj.magic (HxArray.create ()) in let order = ref 0 in let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFields (Obj.magic source)) in (
-    ignore (while !_g < HxArray.length _g1 do ignore (let field = Obj.magic (let __array_read_receiver_47 = _g1 in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48) in (
+    ignore (while !_g < HxArray.length _g1 do try ignore (let field = Obj.magic (let __array_read_receiver_47 = _g1 in let __array_read_index_48 = !_g in HxArray.get (Obj.magic __array_read_receiver_47) __array_read_index_48) in (
       ignore (let __old_49 = !_g in let __new_50 = HxInt.add __old_49 1 in (
         ignore (_g := __new_50);
         __new_50
       ));
+      ignore (if HxFieldDecl.getIsModuleLevel (Obj.magic field) then Stdlib.raise (HxRuntime.Hx_continue) else ());
       let startPos = Obj.magic (HxFieldDecl.getPos (Obj.magic field)) in let hasPos = MacroSyntaxPositions.isKnown (Obj.magic startPos) in let tempNumber = ref (0 : int) in (
         ignore (if hasPos then let __assign_51 = HxPos.getIndex (Obj.magic startPos) () in (
           tempNumber := __assign_51;
@@ -1418,7 +1419,8 @@ let exportClass = fun source filePath -> let tempString = ref (HxString.hx_null_
           __anon_55
         ) in HxArray.push __array_receiver_53 __array_arg_0_54
       )
-    )) done);
+    )) with
+      | HxRuntime.Hx_continue -> () done);
     let _g = ref 0 in let _g1 = Obj.magic (HxClassDecl.getFunctions (Obj.magic source)) in (
       ignore (while !_g < HxArray.length _g1 do try ignore (let fn = Obj.magic (let __array_read_receiver_58 = _g1 in let __array_read_index_59 = !_g in HxArray.get (Obj.magic __array_read_receiver_58) __array_read_index_59) in (
         ignore (let __old_60 = !_g in let __new_61 = HxInt.add __old_60 1 in (

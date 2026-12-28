@@ -28,6 +28,10 @@ import hxhx.macro.ExprMacroDispatch;
 **/
 typedef MacroRuntimeSession = {
 	function run(expr:String):String;
+
+	/** Project plugins share the program and type handles from after typing until close. */
+	final ?bindHookProgram:(modules:Array<TypedModule>, index:TyperIndex, loader:ModuleLoader) -> Void;
+
 	function runHook(kind:String, id:Int):Void;
 	function runTypeNotFoundHook(id:Int, typePath:String):Bool;
 	function expandExpr(expr:String):String;

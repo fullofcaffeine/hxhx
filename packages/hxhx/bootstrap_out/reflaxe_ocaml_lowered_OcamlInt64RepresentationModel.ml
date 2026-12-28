@@ -13,12 +13,12 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "reflaxe
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "reflaxe.ocaml.lowered.OcamlInt64RepresentationContract" } : t)
 
-let hx_LAYOUT_REVISION = (let __string_part_3 = "sha256:" in let __string_part_4 = HxString.toStdString (let __call_arg_0_1 = HxArray.join (let __arr_2 = HxArray.create () in (
-  ignore (HxArray.push __arr_2 "reflaxe.ocaml-int64-layout-v1");
-  ignore (HxArray.push __arr_2 "Haxe_Int64");
-  ignore (HxArray.push __arr_2 "___int64_t");
-  ignore (HxArray.push __arr_2 "0|__hx_type|Obj.t|immutable");
-  ignore (HxArray.push __arr_2 "1|high|int|mutable");
-  ignore (HxArray.push __arr_2 "2|low|int|mutable");
-  __arr_2
-)) "\n" (HxString.toStdString) in Haxe_crypto_Sha256.encode __call_arg_0_1) in __string_part_3 ^ __string_part_4 : string)
+let hx_LAYOUT_REVISION = (let __string_part_4 = "sha256:" in let __string_part_5 = HxString.toStdString (let value = (HxArray.join (let __arr_1 = HxArray.create () in (
+  ignore (HxArray.push __arr_1 "reflaxe.ocaml-int64-layout-v1");
+  ignore (HxArray.push __arr_1 "Haxe_Int64");
+  ignore (HxArray.push __arr_1 "___int64_t");
+  ignore (HxArray.push __arr_1 "0|__hx_type|Obj.t|immutable");
+  ignore (HxArray.push __arr_1 "1|high|int|mutable");
+  ignore (HxArray.push __arr_1 "2|low|int|mutable");
+  __arr_1
+)) "\n" (HxString.toStdString) : string) in let value = Obj.magic (let __bytes_producer_arg_0_2 = value in HxBytes.ofString __bytes_producer_arg_0_2 ()) in let __bytes_receiver_3 = Haxe_crypto_Sha256.make (Obj.magic value) in HxBytes.toHex __bytes_receiver_3 ()) in __string_part_4 ^ __string_part_5 : string)

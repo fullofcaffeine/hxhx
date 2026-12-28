@@ -266,31 +266,70 @@ let resolveIterationCell = fun self (raw : string) -> (try let _this = Obj.magic
 ) with
   | HxRuntime.Hx_return __ret_73 -> (Obj.obj __ret_73 : string) : string)
 
-let resolveLocalBinding = fun self (raw : string) -> (try (
-  ignore (if (Obj.magic self : t).localCatalog == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
-  let exact = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic ((Obj.magic self : t).localCatalog)) (raw : string)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
-    ignore (if exact == Obj.magic (HxRuntime.hx_null) then let __assign_96 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempResult := __assign_96;
-      __assign_96
-    ) else let __assign_97 = Obj.magic (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic exact) ())) in (
-      tempResult := __assign_97;
-      __assign_97
-    ));
-    !tempResult
+let resolveLocalBinding = fun self (raw : string) -> (try let tempMaybeMaybeTypedBackendLocalCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalCatalog.t) in (
+  ignore (if (Obj.magic self : t).localCatalog != Obj.magic (HxRuntime.hx_null) then let __assign_96 = Obj.magic (Obj.magic ((Obj.magic self : t).localCatalog)) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_96;
+    __assign_96
+  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_97 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_97;
+    __assign_97
+  ) else let __assign_98 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "localCatalog"))) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_98;
+    __assign_98
+  ));
+  let catalog = Obj.magic (!tempMaybeMaybeTypedBackendLocalCatalog) in (
+    ignore (if catalog == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let exact = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic catalog) (raw : string)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TyLocalBinding.t) in (
+      ignore (if exact == Obj.magic (HxRuntime.hx_null) then let __assign_99 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_99;
+        __assign_99
+      ) else let __assign_100 = Obj.magic (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic exact) ())) in (
+        tempResult := __assign_100;
+        __assign_100
+      ));
+      !tempResult
+    )
   )
 ) with
-  | HxRuntime.Hx_return __ret_98 -> (Obj.obj __ret_98 : TyLocalBinding.t) : TyLocalBinding.t)
+  | HxRuntime.Hx_return __ret_101 -> (Obj.obj __ret_101 : TyLocalBinding.t) : TyLocalBinding.t)
+
+let resolveCatchUse = fun self (raw : string) -> (try let tempMaybeMaybeTypedBackendLocalCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalCatalog.t) in (
+  ignore (if (Obj.magic self : t).localCatalog != Obj.magic (HxRuntime.hx_null) then let __assign_102 = Obj.magic (Obj.magic ((Obj.magic self : t).localCatalog)) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_102;
+    __assign_102
+  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_103 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_103;
+    __assign_103
+  ) else let __assign_104 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "localCatalog"))) in (
+    tempMaybeMaybeTypedBackendLocalCatalog := __assign_104;
+    __assign_104
+  ));
+  let catalog = Obj.magic (!tempMaybeMaybeTypedBackendLocalCatalog) in (
+    ignore (if catalog == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (Obj.magic (HxRuntime.hx_null)))) else ());
+    let exact = Obj.magic (TypedBackendLocalCatalog.findByProjectedName (Obj.magic catalog) (raw : string)) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : TypedCatchUse.t) in (
+      ignore (if exact == Obj.magic (HxRuntime.hx_null) then let __assign_105 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempResult := __assign_105;
+        __assign_105
+      ) else let __assign_106 = Obj.magic (Obj.magic (let __call_arg_0_107 = Obj.magic catalog in let __call_arg_1_108 = (TyLocalId.getCanonicalKey (Obj.magic (TyLocalBinding.getIdentity (Obj.magic (TypedBackendLocalProjection.getBinding (Obj.magic exact) ())) ())) () : string) in TypedBackendLocalCatalog.findCatchUse __call_arg_0_107 __call_arg_1_108)) in (
+        tempResult := __assign_106;
+        __assign_106
+      ));
+      !tempResult
+    )
+  )
+) with
+  | HxRuntime.Hx_return __ret_109 -> (Obj.obj __ret_109 : TypedCatchUse.t) : TypedCatchUse.t)
 
 let resolveClassRef = fun self (raw : string) -> let _this = Obj.magic ((Obj.magic self : t).classRefs) in let tempMaybeString = (HxMap.get_string (Obj.magic _this) (raw : string) : string) in let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if tempMaybeString != Obj.magic (HxRuntime.hx_null) then let __assign_99 = Obj.magic (tempMaybeString : string) in (
-    tempResult := __assign_99;
-    __assign_99
-  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_100 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_100;
-    __assign_100
-  ) else let __assign_101 = Obj.magic (let __typed_function_102 = (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "resolveClassRef") : _ -> _) in let __typed_argument_103 = (raw : string) in (let __callable_raw_104 = Obj.repr __typed_function_102 in if Obj.is_block __callable_raw_104 && (Obj.tag __callable_raw_104 = Obj.closure_tag || Obj.tag __callable_raw_104 = Obj.infix_tag) then __typed_function_102 else invalid_arg "Cannot call null") __typed_argument_103 : string) in (
-    tempResult := __assign_101;
-    __assign_101
+  ignore (if tempMaybeString != Obj.magic (HxRuntime.hx_null) then let __assign_110 = Obj.magic (tempMaybeString : string) in (
+    tempResult := __assign_110;
+    __assign_110
+  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_111 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_111;
+    __assign_111
+  ) else let __assign_112 = Obj.magic (let __typed_function_113 = (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "resolveClassRef") : _ -> _) in let __typed_argument_114 = (raw : string) in (let __callable_raw_115 = Obj.repr __typed_function_113 in if Obj.is_block __callable_raw_115 && (Obj.tag __callable_raw_115 = Obj.closure_tag || Obj.tag __callable_raw_115 = Obj.infix_tag) then __typed_function_113 else invalid_arg "Cannot call null") __typed_argument_114 : string) in (
+    tempResult := __assign_112;
+    __assign_112
   ));
   !tempResult
 )
@@ -356,147 +395,160 @@ let resolveLocal = fun self (raw : string) -> (try let _this = Obj.magic ((Obj.m
   | HxRuntime.Hx_return __ret_95 -> (Obj.obj __ret_95 : string) : string)
 
 let resolveSuperClassRef = fun self () -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : string) in (
-  ignore (if (Obj.magic self : t).superClassRef != Obj.magic (HxRuntime.hx_null) then let __assign_105 = Obj.magic ((Obj.magic self : t).superClassRef : string) in (
-    tempResult := __assign_105;
-    __assign_105
-  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_106 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
-    tempResult := __assign_106;
-    __assign_106
-  ) else let __assign_107 = Obj.magic (let __typed_function_108 = (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "resolveSuperClassRef") : unit -> _) in let __typed_argument_109 = () in (let __callable_raw_110 = Obj.repr __typed_function_108 in if Obj.is_block __callable_raw_110 && (Obj.tag __callable_raw_110 = Obj.closure_tag || Obj.tag __callable_raw_110 = Obj.infix_tag) then __typed_function_108 else invalid_arg "Cannot call null") __typed_argument_109 : string) in (
-    tempResult := __assign_107;
-    __assign_107
+  ignore (if (Obj.magic self : t).superClassRef != Obj.magic (HxRuntime.hx_null) then let __assign_116 = Obj.magic ((Obj.magic self : t).superClassRef : string) in (
+    tempResult := __assign_116;
+    __assign_116
+  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_117 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in (
+    tempResult := __assign_117;
+    __assign_117
+  ) else let __assign_118 = Obj.magic (let __typed_function_119 = (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "resolveSuperClassRef") : unit -> _) in let __typed_argument_120 = () in (let __callable_raw_121 = Obj.repr __typed_function_119 in if Obj.is_block __callable_raw_121 && (Obj.tag __callable_raw_121 = Obj.closure_tag || Obj.tag __callable_raw_121 = Obj.infix_tag) then __typed_function_119 else invalid_arg "Cannot call null") __typed_argument_120 : string) in (
+    tempResult := __assign_118;
+    __assign_118
   ));
   !tempResult
 )
 
 let freshTemp = fun self (prefix : string) -> (try let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if prefix == HxString.hx_null_string || (let __string_receiver_111 = prefix in HxString.length __string_receiver_111) = 0 then let __assign_112 = ("__tmp" : string) in (
-    tempString := __assign_112;
-    __assign_112
-  ) else let __assign_113 = (prefix : string) in (
-    tempString := __assign_113;
-    __assign_113
+  ignore (if prefix == HxString.hx_null_string || (let __string_receiver_122 = prefix in HxString.length __string_receiver_122) = 0 then let __assign_123 = ("__tmp" : string) in (
+    tempString := __assign_123;
+    __assign_123
+  ) else let __assign_124 = (prefix : string) in (
+    tempString := __assign_124;
+    __assign_124
   ));
   let base = (!tempString : string) in (
-    ignore (let rec __while_loop_121 = fun () -> (
-      ignore (let name = (reserve (Obj.magic self) (let __string_part_114 = HxString.toStdString base in let __string_part_115 = "_" in let __string_part_116 = string_of_int ((Obj.magic self : t).tempCounter) in (__string_part_114 ^ __string_part_115) ^ __string_part_116 : string) : string) in (
-        ignore (let __place_receiver_117 = self in let __place_old_118 = (__place_receiver_117 : t).tempCounter in let __place_new_119 = HxInt.add __place_old_118 1 in (
-          (__place_receiver_117 : t).tempCounter <- __place_new_119;
-          __place_old_118
+    ignore (let rec __while_loop_132 = fun () -> (
+      ignore (let name = (reserve (Obj.magic self) (let __string_part_125 = HxString.toStdString base in let __string_part_126 = "_" in let __string_part_127 = string_of_int ((Obj.magic self : t).tempCounter) in (__string_part_125 ^ __string_part_126) ^ __string_part_127 : string) : string) in (
+        ignore (let __place_receiver_128 = self in let __place_old_129 = (__place_receiver_128 : t).tempCounter in let __place_new_130 = HxInt.add __place_old_129 1 in (
+          (__place_receiver_128 : t).tempCounter <- __place_new_130;
+          __place_old_129
         ));
-        if name != HxString.hx_null_string && (let __string_receiver_120 = name in HxString.length __string_receiver_120) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr name)) else ()
+        if name != HxString.hx_null_string && (let __string_receiver_131 = name in HxString.length __string_receiver_131) > 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr name)) else ()
       ));
-      __while_loop_121 ()
-    ) in __while_loop_121 ());
+      __while_loop_132 ()
+    ) in __while_loop_132 ());
     reserve (Obj.magic self) ("__tmp_fallback" : string)
   )
 ) with
-  | HxRuntime.Hx_return __ret_122 -> (Obj.obj __ret_122 : string) : string)
+  | HxRuntime.Hx_return __ret_133 -> (Obj.obj __ret_133 : string) : string)
 
 let exprScope = fun self (initializerTypes : Obj.t) (initializerMethods : Obj.t) (initializerLambdas : Obj.t) -> let self = Obj.magic self in let tempMaybeJsRuntimeTypeScope = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if initializerTypes == Obj.magic (HxRuntime.hx_null) then let __assign_123 = Obj.magic ((Obj.magic self : t).runtimeTypes) in (
-    tempMaybeJsRuntimeTypeScope := __assign_123;
-    __assign_123
-  ) else let __assign_124 = Obj.magic initializerTypes in (
-    tempMaybeJsRuntimeTypeScope := __assign_124;
-    __assign_124
+  ignore (if initializerTypes == Obj.magic (HxRuntime.hx_null) then let __assign_134 = Obj.magic ((Obj.magic self : t).runtimeTypes) in (
+    tempMaybeJsRuntimeTypeScope := __assign_134;
+    __assign_134
+  ) else let __assign_135 = Obj.magic initializerTypes in (
+    tempMaybeJsRuntimeTypeScope := __assign_135;
+    __assign_135
   ));
   let tempMaybeJsAbstractValueScope = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if (Obj.magic self : t).abstractValues != Obj.magic (HxRuntime.hx_null) then let __assign_125 = Obj.magic ((Obj.magic self : t).abstractValues) in (
-      tempMaybeJsAbstractValueScope := __assign_125;
-      __assign_125
-    ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_126 = Obj.magic (HxRuntime.hx_null) in (
-      tempMaybeJsAbstractValueScope := __assign_126;
-      __assign_126
-    ) else let __assign_127 = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "abstractValues")) in (
-      tempMaybeJsAbstractValueScope := __assign_127;
-      __assign_127
+    ignore (if (Obj.magic self : t).abstractValues != Obj.magic (HxRuntime.hx_null) then let __assign_136 = Obj.magic ((Obj.magic self : t).abstractValues) in (
+      tempMaybeJsAbstractValueScope := __assign_136;
+      __assign_136
+    ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_137 = Obj.magic (HxRuntime.hx_null) in (
+      tempMaybeJsAbstractValueScope := __assign_137;
+      __assign_137
+    ) else let __assign_138 = Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "abstractValues")) in (
+      tempMaybeJsAbstractValueScope := __assign_138;
+      __assign_138
     ));
     let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (if (Obj.magic self : t).enumDeclarations != Obj.magic (HxRuntime.hx_null) then let __assign_128 = Obj.magic (Obj.magic ((Obj.magic self : t).enumDeclarations)) in (
-        tempMaybeFunction := __assign_128;
-        __assign_128
-      ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_129 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeFunction := __assign_129;
-        __assign_129
-      ) else let __assign_130 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "enumDeclarations"))) in (
-        tempMaybeFunction := __assign_130;
-        __assign_130
+      ignore (if (Obj.magic self : t).enumDeclarations != Obj.magic (HxRuntime.hx_null) then let __assign_139 = Obj.magic (Obj.magic ((Obj.magic self : t).enumDeclarations)) in (
+        tempMaybeFunction := __assign_139;
+        __assign_139
+      ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_140 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeFunction := __assign_140;
+        __assign_140
+      ) else let __assign_141 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "enumDeclarations"))) in (
+        tempMaybeFunction := __assign_141;
+        __assign_141
       ));
       let tempMaybeFunction1 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-        ignore (if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_131 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_132 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findNamedPattern __obj_132 a0))) in (
-          tempMaybeFunction1 := __assign_131;
-          __assign_131
-        ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_133 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempMaybeFunction1 := __assign_133;
-          __assign_133
-        ) else let __assign_134 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "namedPatterns"))) in (
-          tempMaybeFunction1 := __assign_134;
-          __assign_134
+        ignore (if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_142 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_143 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findNamedPattern __obj_143 a0))) in (
+          tempMaybeFunction1 := __assign_142;
+          __assign_142
+        ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_144 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempMaybeFunction1 := __assign_144;
+          __assign_144
+        ) else let __assign_145 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "namedPatterns"))) in (
+          tempMaybeFunction1 := __assign_145;
+          __assign_145
         ));
         let tempMaybeFunction2 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-          ignore (if initializerMethods == Obj.magic (HxRuntime.hx_null) then let __assign_135 = Obj.magic (Obj.magic ((Obj.magic self : t).methodUses)) in (
-            tempMaybeFunction2 := __assign_135;
-            __assign_135
-          ) else let __assign_136 = Obj.magic (Obj.magic initializerMethods) in (
-            tempMaybeFunction2 := __assign_136;
-            __assign_136
+          ignore (if initializerMethods == Obj.magic (HxRuntime.hx_null) then let __assign_146 = Obj.magic (Obj.magic ((Obj.magic self : t).methodUses)) in (
+            tempMaybeFunction2 := __assign_146;
+            __assign_146
+          ) else let __assign_147 = Obj.magic (Obj.magic initializerMethods) in (
+            tempMaybeFunction2 := __assign_147;
+            __assign_147
           ));
           let tempMaybeFunction3 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-            ignore (if initializerLambdas != Obj.magic (HxRuntime.hx_null) then let __assign_137 = Obj.magic (Obj.magic initializerLambdas) in (
-              tempMaybeFunction3 := __assign_137;
-              __assign_137
-            ) else if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_138 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_139 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findLambda __obj_139 a0))) in (
-              tempMaybeFunction3 := __assign_138;
-              __assign_138
-            ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_140 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-              tempMaybeFunction3 := __assign_140;
-              __assign_140
-            ) else let __assign_141 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "lambdaUses"))) in (
-              tempMaybeFunction3 := __assign_141;
-              __assign_141
+            ignore (if initializerLambdas != Obj.magic (HxRuntime.hx_null) then let __assign_148 = Obj.magic (Obj.magic initializerLambdas) in (
+              tempMaybeFunction3 := __assign_148;
+              __assign_148
+            ) else if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_149 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_150 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findLambda __obj_150 a0))) in (
+              tempMaybeFunction3 := __assign_149;
+              __assign_149
+            ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_151 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+              tempMaybeFunction3 := __assign_151;
+              __assign_151
+            ) else let __assign_152 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "lambdaUses"))) in (
+              tempMaybeFunction3 := __assign_152;
+              __assign_152
             ));
-            let tempMaybeFunction4 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-              ignore (if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_142 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_143 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findCallableExpression __obj_143 a0))) in (
-                tempMaybeFunction4 := __assign_142;
-                __assign_142
-              ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_144 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                tempMaybeFunction4 := __assign_144;
-                __assign_144
-              ) else let __assign_145 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "callableExpressions"))) in (
-                tempMaybeFunction4 := __assign_145;
-                __assign_145
+            let tempMaybeTypedBackendLocalCatalog = ref (Obj.magic (HxRuntime.hx_null) : TypedBackendLocalCatalog.t) in (
+              ignore (if (Obj.magic self : t).localCatalog != Obj.magic (HxRuntime.hx_null) then let __assign_153 = Obj.magic (Obj.magic ((Obj.magic self : t).localCatalog)) in (
+                tempMaybeTypedBackendLocalCatalog := __assign_153;
+                __assign_153
+              ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_154 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                tempMaybeTypedBackendLocalCatalog := __assign_154;
+                __assign_154
+              ) else let __assign_155 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "localCatalog"))) in (
+                tempMaybeTypedBackendLocalCatalog := __assign_155;
+                __assign_155
               ));
-              let tempMaybeFunction5 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-                ignore (if initializerLambdas != Obj.magic (HxRuntime.hx_null) then let __assign_146 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                  tempMaybeFunction5 := __assign_146;
-                  __assign_146
-                ) else if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_147 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_148 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.requireExpression __obj_148 a0))) in (
-                  tempMaybeFunction5 := __assign_147;
-                  __assign_147
-                ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_149 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-                  tempMaybeFunction5 := __assign_149;
-                  __assign_149
-                ) else let __assign_150 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "requireExpression"))) in (
-                  tempMaybeFunction5 := __assign_150;
-                  __assign_150
+              let tempMaybeFunction4 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                ignore (if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_156 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_157 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.findCallableExpression __obj_157 a0))) in (
+                  tempMaybeFunction4 := __assign_156;
+                  __assign_156
+                ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_158 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                  tempMaybeFunction4 := __assign_158;
+                  __assign_158
+                ) else let __assign_159 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "callableExpressions"))) in (
+                  tempMaybeFunction4 := __assign_159;
+                  __assign_159
                 ));
-                let __anon_151 = HxAnon.create () in (
-                  ignore (HxAnon.set __anon_151 "resolveLocal" (Obj.repr (fun name -> resolveLocal (Obj.magic self) (name : string))));
-                  ignore (HxAnon.set __anon_151 "resolveClassRef" (Obj.repr (fun name -> resolveClassRef (Obj.magic self) (name : string))));
-                  ignore (HxAnon.set __anon_151 "resolveSuperClassRef" (Obj.repr (fun () -> resolveSuperClassRef (Obj.magic self) ())));
-                  ignore (HxAnon.set __anon_151 "runtimeTypes" (Obj.magic (!tempMaybeJsRuntimeTypeScope)));
-                  ignore (HxAnon.set __anon_151 "abstractValues" (Obj.magic (!tempMaybeJsAbstractValueScope)));
-                  ignore (HxAnon.set __anon_151 "enumDeclarations" (Obj.magic (!tempMaybeFunction)));
-                  ignore (HxAnon.set __anon_151 "namedPatterns" (Obj.magic (!tempMaybeFunction1)));
-                  ignore (HxAnon.set __anon_151 "methodUses" (Obj.magic (!tempMaybeFunction2)));
-                  ignore (HxAnon.set __anon_151 "lambdaUses" (Obj.magic (!tempMaybeFunction3)));
-                  ignore (HxAnon.set __anon_151 "iterationStorage" (Obj.repr ((Obj.magic self : t).iterationStorage)));
-                  ignore (HxAnon.set __anon_151 "resolveIterationCell" (Obj.repr (fun a0 -> resolveIterationCell self a0)));
-                  ignore (HxAnon.set __anon_151 "callableExpressions" (Obj.magic (!tempMaybeFunction4)));
-                  ignore (HxAnon.set __anon_151 "requireExpression" (Obj.magic (!tempMaybeFunction5)));
-                  ignore (HxAnon.set __anon_151 "abstractReceiver" (let __nullable_bool_152 = Obj.repr ((Obj.magic self : t).abstractReceiver) in if __nullable_bool_152 == HxRuntime.hx_null then __nullable_bool_152 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_152)));
-                  __anon_151
+                let tempMaybeFunction5 = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
+                  ignore (if initializerLambdas != Obj.magic (HxRuntime.hx_null) then let __assign_160 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeFunction5 := __assign_160;
+                    __assign_160
+                  ) else if (Obj.magic self : t).controlProjection != Obj.magic (HxRuntime.hx_null) then let __assign_161 = Obj.magic (Obj.magic (Obj.repr (fun a0 -> let __obj_162 = (Obj.magic self : t).controlProjection in TypedBackendFunctionProjection.requireExpression __obj_162 a0))) in (
+                    tempMaybeFunction5 := __assign_161;
+                    __assign_161
+                  ) else if (Obj.magic self : t).parentScope == Obj.magic (HxRuntime.hx_null) then let __assign_163 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+                    tempMaybeFunction5 := __assign_163;
+                    __assign_163
+                  ) else let __assign_164 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get ((Obj.magic self : t).parentScope) "requireExpression"))) in (
+                    tempMaybeFunction5 := __assign_164;
+                    __assign_164
+                  ));
+                  let __anon_165 = HxAnon.create () in (
+                    ignore (HxAnon.set __anon_165 "resolveLocal" (Obj.repr (fun name -> resolveLocal (Obj.magic self) (name : string))));
+                    ignore (HxAnon.set __anon_165 "resolveClassRef" (Obj.repr (fun name -> resolveClassRef (Obj.magic self) (name : string))));
+                    ignore (HxAnon.set __anon_165 "resolveSuperClassRef" (Obj.repr (fun () -> resolveSuperClassRef (Obj.magic self) ())));
+                    ignore (HxAnon.set __anon_165 "runtimeTypes" (Obj.magic (!tempMaybeJsRuntimeTypeScope)));
+                    ignore (HxAnon.set __anon_165 "abstractValues" (Obj.magic (!tempMaybeJsAbstractValueScope)));
+                    ignore (HxAnon.set __anon_165 "enumDeclarations" (Obj.magic (!tempMaybeFunction)));
+                    ignore (HxAnon.set __anon_165 "namedPatterns" (Obj.magic (!tempMaybeFunction1)));
+                    ignore (HxAnon.set __anon_165 "methodUses" (Obj.magic (!tempMaybeFunction2)));
+                    ignore (HxAnon.set __anon_165 "lambdaUses" (Obj.magic (!tempMaybeFunction3)));
+                    ignore (HxAnon.set __anon_165 "localCatalog" (Obj.repr (!tempMaybeTypedBackendLocalCatalog)));
+                    ignore (HxAnon.set __anon_165 "iterationStorage" (Obj.repr ((Obj.magic self : t).iterationStorage)));
+                    ignore (HxAnon.set __anon_165 "resolveIterationCell" (Obj.repr (fun a0 -> resolveIterationCell self a0)));
+                    ignore (HxAnon.set __anon_165 "callableExpressions" (Obj.magic (!tempMaybeFunction4)));
+                    ignore (HxAnon.set __anon_165 "requireExpression" (Obj.magic (!tempMaybeFunction5)));
+                    ignore (HxAnon.set __anon_165 "abstractReceiver" (let __nullable_bool_166 = Obj.repr ((Obj.magic self : t).abstractReceiver) in if __nullable_bool_166 == HxRuntime.hx_null then __nullable_bool_166 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_166)));
+                    __anon_165
+                  )
                 )
               )
             )
@@ -509,58 +561,59 @@ let exprScope = fun self (initializerTypes : Obj.t) (initializerMethods : Obj.t)
 
 let hx_initializer = fun parent projection types -> (
   ignore (TypedBackendFieldInitializerProjection.assertCurrent (Obj.magic projection) ());
-  let child = Obj.magic (let __ctor_arg_0_153 = Obj.magic (HxMap.create_string ()) in let __ctor_arg_1_154 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_2_155 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_156 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()) in let __ctor_arg_4_157 = Obj.magic (TypedBackendFieldInitializerProjection.getFieldReadCatalog (Obj.magic projection) ()) in let __ctor_arg_5_158 = types in let __ctor_arg_6_159 = Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse projection a0) in create __ctor_arg_0_153 __ctor_arg_1_154 __ctor_arg_2_155 __ctor_arg_3_156 __ctor_arg_4_157 __ctor_arg_5_158 __ctor_arg_6_159) in let outer = exprScope (Obj.magic parent) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in (
-    ignore (let __assign_160 = Obj.magic ((Obj.magic parent : t).abstractPlan) in (
-      (Obj.magic child : t).abstractPlan <- __assign_160;
-      __assign_160
+  let child = Obj.magic (let __ctor_arg_0_167 = Obj.magic (HxMap.create_string ()) in let __ctor_arg_1_168 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_2_169 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_170 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()) in let __ctor_arg_4_171 = Obj.magic (TypedBackendFieldInitializerProjection.getFieldReadCatalog (Obj.magic projection) ()) in let __ctor_arg_5_172 = types in let __ctor_arg_6_173 = Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse projection a0) in create __ctor_arg_0_167 __ctor_arg_1_168 __ctor_arg_2_169 __ctor_arg_3_170 __ctor_arg_4_171 __ctor_arg_5_172 __ctor_arg_6_173) in let outer = exprScope (Obj.magic parent) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) (Obj.magic (HxRuntime.hx_null)) in (
+    ignore (let __assign_174 = Obj.magic ((Obj.magic parent : t).abstractPlan) in (
+      (Obj.magic child : t).abstractPlan <- __assign_174;
+      __assign_174
     ));
     let tempRight = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-      ignore (if (Obj.magic parent : t).abstractPlan == Obj.magic (HxRuntime.hx_null) then let __assign_161 = Obj.magic (HxRuntime.hx_null) in (
-        tempRight := __assign_161;
-        __assign_161
-      ) else let __assign_162 = Obj.magic (Backend_js_JsAbstractValuePlan.forInitializer (Obj.magic ((Obj.magic parent : t).abstractPlan)) (Obj.magic projection)) in (
-        tempRight := __assign_162;
-        __assign_162
-      ));
-      ignore (let __assign_163 = Obj.magic (Obj.magic (!tempRight)) in (
-        (Obj.magic child : t).abstractValues <- __assign_163;
-        __assign_163
-      ));
-      ignore (let __assign_164 = Obj.magic (let __ctor_arg_0_165 = fun () -> TypedBackendFieldInitializerProjection.requireCaptureCatalog projection () in let __ctor_arg_1_166 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()) in Backend_js_JsIterationCaptureStorage.create __ctor_arg_0_165 __ctor_arg_1_166) in (
-        (Obj.magic child : t).iterationStorage <- __assign_164;
-        __assign_164
-      ));
-      ignore (let __assign_167 = Obj.magic (let __anon_168 = HxAnon.create () in (
-        ignore (HxAnon.set __anon_168 "resolveLocal" (Obj.repr (Obj.obj (HxAnon.get outer "resolveLocal") : _ -> _)));
-        ignore (HxAnon.set __anon_168 "resolveClassRef" (Obj.repr (Obj.obj (HxAnon.get outer "resolveClassRef") : _ -> _)));
-        ignore (HxAnon.set __anon_168 "resolveSuperClassRef" (Obj.repr (Obj.obj (HxAnon.get outer "resolveSuperClassRef") : unit -> _)));
-        ignore (HxAnon.set __anon_168 "runtimeTypes" types);
-        ignore (HxAnon.set __anon_168 "abstractValues" ((Obj.magic child : t).abstractValues));
-        ignore (HxAnon.set __anon_168 "enumDeclarations" (Obj.obj (HxAnon.get outer "enumDeclarations")));
-        ignore (HxAnon.set __anon_168 "namedPatterns" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findNamedPattern projection a0)));
-        ignore (HxAnon.set __anon_168 "methodUses" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse projection a0)));
-        ignore (HxAnon.set __anon_168 "lambdaUses" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findLambda projection a0)));
-        ignore (HxAnon.set __anon_168 "iterationStorage" (Obj.repr ((Obj.magic child : t).iterationStorage)));
-        ignore (HxAnon.set __anon_168 "resolveIterationCell" (Obj.obj (HxAnon.get outer "resolveIterationCell")));
-        ignore (HxAnon.set __anon_168 "callableExpressions" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findCallableExpression projection a0)));
-        ignore (HxAnon.set __anon_168 "requireExpression" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.requireExpression projection a0)));
-        ignore (HxAnon.set __anon_168 "abstractReceiver" (let __nullable_bool_170 = let __nullable_bool_169 = HxAnon.get outer "abstractReceiver" in if __nullable_bool_169 == HxRuntime.hx_null then __nullable_bool_169 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_169) in if __nullable_bool_170 == HxRuntime.hx_null then __nullable_bool_170 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_170)));
-        __anon_168
-      )) in (
-        (Obj.magic child : t).parentScope <- __assign_167;
-        __assign_167
-      ));
-      ignore (let __place_receiver_171 = child in let __place_rhs_172 = let __nullable_174 = let __nullable_bool_173 = HxAnon.get outer "abstractReceiver" in if __nullable_bool_173 == HxRuntime.hx_null then __nullable_bool_173 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_173) in if __nullable_174 == HxRuntime.hx_null then false else Obj.obj __nullable_174 = true in (
-        (__place_receiver_171 : t).abstractReceiver <- __place_rhs_172;
-        __place_rhs_172
-      ));
-      ignore (let __assign_175 = Obj.magic parent in (
-        (Obj.magic child : t).allocationScope <- __assign_175;
+      ignore (if (Obj.magic parent : t).abstractPlan == Obj.magic (HxRuntime.hx_null) then let __assign_175 = Obj.magic (HxRuntime.hx_null) in (
+        tempRight := __assign_175;
         __assign_175
-      ));
-      ignore (let __assign_176 = (let __string_part_179 = "__hx_init_" in let __string_part_180 = HxString.toStdString (let __bytes_receiver_177 = let __bytes_producer_arg_0_178 = TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic projection) () in HxBytes.ofString __bytes_producer_arg_0_178 () in HxBytes.toHex __bytes_receiver_177 ()) in let __string_part_181 = "_" in (__string_part_179 ^ __string_part_180) ^ __string_part_181 : string) in (
-        (Obj.magic child : t).initializerPrefix <- __assign_176;
+      ) else let __assign_176 = Obj.magic (Backend_js_JsAbstractValuePlan.forInitializer (Obj.magic ((Obj.magic parent : t).abstractPlan)) (Obj.magic projection)) in (
+        tempRight := __assign_176;
         __assign_176
+      ));
+      ignore (let __assign_177 = Obj.magic (Obj.magic (!tempRight)) in (
+        (Obj.magic child : t).abstractValues <- __assign_177;
+        __assign_177
+      ));
+      ignore (let __assign_178 = Obj.magic (let __ctor_arg_0_179 = fun () -> TypedBackendFieldInitializerProjection.requireCaptureCatalog projection () in let __ctor_arg_1_180 = Obj.magic (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ()) in Backend_js_JsIterationCaptureStorage.create __ctor_arg_0_179 __ctor_arg_1_180) in (
+        (Obj.magic child : t).iterationStorage <- __assign_178;
+        __assign_178
+      ));
+      ignore (let __assign_181 = Obj.magic (let __anon_182 = HxAnon.create () in (
+        ignore (HxAnon.set __anon_182 "resolveLocal" (Obj.repr (Obj.obj (HxAnon.get outer "resolveLocal") : _ -> _)));
+        ignore (HxAnon.set __anon_182 "resolveClassRef" (Obj.repr (Obj.obj (HxAnon.get outer "resolveClassRef") : _ -> _)));
+        ignore (HxAnon.set __anon_182 "resolveSuperClassRef" (Obj.repr (Obj.obj (HxAnon.get outer "resolveSuperClassRef") : unit -> _)));
+        ignore (HxAnon.set __anon_182 "runtimeTypes" types);
+        ignore (HxAnon.set __anon_182 "abstractValues" ((Obj.magic child : t).abstractValues));
+        ignore (HxAnon.set __anon_182 "enumDeclarations" (Obj.obj (HxAnon.get outer "enumDeclarations")));
+        ignore (HxAnon.set __anon_182 "namedPatterns" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findNamedPattern projection a0)));
+        ignore (HxAnon.set __anon_182 "methodUses" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findMethodUse projection a0)));
+        ignore (HxAnon.set __anon_182 "lambdaUses" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findLambda projection a0)));
+        ignore (HxAnon.set __anon_182 "localCatalog" (Obj.repr (TypedBackendFieldInitializerProjection.getLocalCatalog (Obj.magic projection) ())));
+        ignore (HxAnon.set __anon_182 "iterationStorage" (Obj.repr ((Obj.magic child : t).iterationStorage)));
+        ignore (HxAnon.set __anon_182 "resolveIterationCell" (Obj.obj (HxAnon.get outer "resolveIterationCell")));
+        ignore (HxAnon.set __anon_182 "callableExpressions" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.findCallableExpression projection a0)));
+        ignore (HxAnon.set __anon_182 "requireExpression" (Obj.repr (fun a0 -> TypedBackendFieldInitializerProjection.requireExpression projection a0)));
+        ignore (HxAnon.set __anon_182 "abstractReceiver" (let __nullable_bool_184 = let __nullable_bool_183 = HxAnon.get outer "abstractReceiver" in if __nullable_bool_183 == HxRuntime.hx_null then __nullable_bool_183 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_183) in if __nullable_bool_184 == HxRuntime.hx_null then __nullable_bool_184 else HxRuntime.box_bool (HxRuntime.unbox_bool_or_obj __nullable_bool_184)));
+        __anon_182
+      )) in (
+        (Obj.magic child : t).parentScope <- __assign_181;
+        __assign_181
+      ));
+      ignore (let __place_receiver_185 = child in let __place_rhs_186 = let __nullable_188 = let __nullable_bool_187 = HxAnon.get outer "abstractReceiver" in if __nullable_bool_187 == HxRuntime.hx_null then __nullable_bool_187 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_187) in if __nullable_188 == HxRuntime.hx_null then false else Obj.obj __nullable_188 = true in (
+        (__place_receiver_185 : t).abstractReceiver <- __place_rhs_186;
+        __place_rhs_186
+      ));
+      ignore (let __assign_189 = Obj.magic parent in (
+        (Obj.magic child : t).allocationScope <- __assign_189;
+        __assign_189
+      ));
+      ignore (let __assign_190 = (let __string_part_193 = "__hx_init_" in let __string_part_194 = HxString.toStdString (let __bytes_receiver_191 = let __bytes_producer_arg_0_192 = TypedBackendFieldInitializerProjection.getStableIdentity (Obj.magic projection) () in HxBytes.ofString __bytes_producer_arg_0_192 () in HxBytes.toHex __bytes_receiver_191 ()) in let __string_part_195 = "_" in (__string_part_193 ^ __string_part_194) ^ __string_part_195 : string) in (
+        (Obj.magic child : t).initializerPrefix <- __assign_190;
+        __assign_190
       ));
       child
     )
@@ -568,41 +621,41 @@ let hx_initializer = fun parent projection types -> (
 )
 
 let nested = fun parent -> let tempMaybeJsRuntimeTypeScope = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_182 = Obj.magic (HxRuntime.hx_null) in (
-    tempMaybeJsRuntimeTypeScope := __assign_182;
-    __assign_182
-  ) else let __assign_183 = Obj.magic (Obj.obj (HxAnon.get parent "runtimeTypes")) in (
-    tempMaybeJsRuntimeTypeScope := __assign_183;
-    __assign_183
+  ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_196 = Obj.magic (HxRuntime.hx_null) in (
+    tempMaybeJsRuntimeTypeScope := __assign_196;
+    __assign_196
+  ) else let __assign_197 = Obj.magic (Obj.obj (HxAnon.get parent "runtimeTypes")) in (
+    tempMaybeJsRuntimeTypeScope := __assign_197;
+    __assign_197
   ));
   let tempMaybeFunction = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-    ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_184 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeFunction := __assign_184;
-      __assign_184
-    ) else let __assign_185 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get parent "methodUses"))) in (
-      tempMaybeFunction := __assign_185;
-      __assign_185
+    ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_198 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeFunction := __assign_198;
+      __assign_198
+    ) else let __assign_199 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get parent "methodUses"))) in (
+      tempMaybeFunction := __assign_199;
+      __assign_199
     ));
-    let child = Obj.magic (let __ctor_arg_0_186 = Obj.magic (HxMap.create_string ()) in let __ctor_arg_1_187 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_2_188 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_189 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_190 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_191 = Obj.magic (!tempMaybeJsRuntimeTypeScope) in let __ctor_arg_6_192 = Obj.magic (!tempMaybeFunction) in create __ctor_arg_0_186 __ctor_arg_1_187 __ctor_arg_2_188 __ctor_arg_3_189 __ctor_arg_4_190 __ctor_arg_5_191 __ctor_arg_6_192) in (
-      ignore (let __assign_193 = Obj.magic parent in (
-        (Obj.magic child : t).parentScope <- __assign_193;
-        __assign_193
+    let child = Obj.magic (let __ctor_arg_0_200 = Obj.magic (HxMap.create_string ()) in let __ctor_arg_1_201 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_2_202 = Obj.magic (HxRuntime.hx_null) in let __ctor_arg_3_203 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_4_204 = Obj.magic (Obj.magic (HxRuntime.hx_null)) in let __ctor_arg_5_205 = Obj.magic (!tempMaybeJsRuntimeTypeScope) in let __ctor_arg_6_206 = Obj.magic (!tempMaybeFunction) in create __ctor_arg_0_200 __ctor_arg_1_201 __ctor_arg_2_202 __ctor_arg_3_203 __ctor_arg_4_204 __ctor_arg_5_205 __ctor_arg_6_206) in (
+      ignore (let __assign_207 = Obj.magic parent in (
+        (Obj.magic child : t).parentScope <- __assign_207;
+        __assign_207
       ));
       let tempRight = ref (Obj.magic (HxRuntime.hx_null) : Backend_js_JsIterationCaptureStorage.t) in (
-        ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_194 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-          tempRight := __assign_194;
-          __assign_194
-        ) else let __assign_195 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get parent "iterationStorage"))) in (
-          tempRight := __assign_195;
-          __assign_195
+        ignore (if parent == Obj.magic (HxRuntime.hx_null) then let __assign_208 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+          tempRight := __assign_208;
+          __assign_208
+        ) else let __assign_209 = Obj.magic (Obj.magic (Obj.obj (HxAnon.get parent "iterationStorage"))) in (
+          tempRight := __assign_209;
+          __assign_209
         ));
-        ignore (let __assign_196 = Obj.magic (!tempRight) in (
-          (Obj.magic child : t).iterationStorage <- __assign_196;
-          __assign_196
+        ignore (let __assign_210 = Obj.magic (!tempRight) in (
+          (Obj.magic child : t).iterationStorage <- __assign_210;
+          __assign_210
         ));
-        ignore (let __place_receiver_197 = child in let __place_rhs_198 = parent != Obj.magic (HxRuntime.hx_null) && (let __nullable_200 = let __nullable_bool_199 = HxAnon.get parent "abstractReceiver" in if __nullable_bool_199 == HxRuntime.hx_null then __nullable_bool_199 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_199) in if __nullable_200 == HxRuntime.hx_null then false else Obj.obj __nullable_200 = true) in (
-          (__place_receiver_197 : t).abstractReceiver <- __place_rhs_198;
-          __place_rhs_198
+        ignore (let __place_receiver_211 = child in let __place_rhs_212 = parent != Obj.magic (HxRuntime.hx_null) && (let __nullable_214 = let __nullable_bool_213 = HxAnon.get parent "abstractReceiver" in if __nullable_bool_213 == HxRuntime.hx_null then __nullable_bool_213 else Obj.repr (HxRuntime.unbox_bool_or_obj __nullable_bool_213) in if __nullable_214 == HxRuntime.hx_null then false else Obj.obj __nullable_214 = true) in (
+          (__place_receiver_211 : t).abstractReceiver <- __place_rhs_212;
+          __place_rhs_212
         ));
         child
       )

@@ -44,71 +44,71 @@ let normalizeValueIdentifier = fun (name : string) -> (try let tempString = ref 
     __assign_20
   ));
   let base = (!tempString : string) in (
-    ignore (if let __string_eq_left_21 = base in let __string_eq_right_22 = "effect" in HxString.equals __string_eq_left_21 __string_eq_right_22 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "effect'")) else ());
+    ignore (if (let __string_eq_left_21 = base in let __string_eq_right_22 = "effect" in HxString.equals __string_eq_left_21 __string_eq_right_22) || (let __string_eq_left_23 = base in let __string_eq_right_24 = "ref" in HxString.equals __string_eq_left_23 __string_eq_right_24) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (HxString.toStdString base ^ "'"))) else ());
     let tempResult = ref (HxString.hx_null_string : string) in (
-      ignore (if (let __call_arg_0_23 = base in isOcamlReservedValueName __call_arg_0_23) || not (let __call_arg_0_24 = base in hasValidOcamlValueStart __call_arg_0_24) then let __assign_25 = ("hx_" ^ HxString.toStdString base : string) in (
-        tempResult := __assign_25;
-        __assign_25
-      ) else let __assign_26 = (base : string) in (
-        tempResult := __assign_26;
-        __assign_26
+      ignore (if (let __call_arg_0_25 = base in isOcamlReservedValueName __call_arg_0_25) || not (let __call_arg_0_26 = base in hasValidOcamlValueStart __call_arg_0_26) then let __assign_27 = ("hx_" ^ HxString.toStdString base : string) in (
+        tempResult := __assign_27;
+        __assign_27
+      ) else let __assign_28 = (base : string) in (
+        tempResult := __assign_28;
+        __assign_28
       ));
       !tempResult
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_27 -> (Obj.obj __ret_27 : string) : string)
+  | HxRuntime.Hx_return __ret_29 -> (Obj.obj __ret_29 : string) : string)
 
 let moduleBaseName = fun (moduleId : string) -> (try (
-  ignore (if moduleId == HxString.hx_null_string || (let __string_receiver_28 = moduleId in HxString.length __string_receiver_28) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let parts = Obj.magic (let __string_receiver_29 = moduleId in let __string_argument_0_30 = "." in HxString.split __string_receiver_29 __string_argument_0_30) in let tempResult = ref (HxString.hx_null_string : string) in (
-    ignore (if HxArray.length parts = 0 then let __assign_31 = (moduleId : string) in (
-      tempResult := __assign_31;
-      __assign_31
-    ) else let __assign_32 = (let __array_read_receiver_33 = parts in let __array_read_index_34 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_33) __array_read_index_34 : string) in (
-      tempResult := __assign_32;
-      __assign_32
+  ignore (if moduleId == HxString.hx_null_string || (let __string_receiver_30 = moduleId in HxString.length __string_receiver_30) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
+  let parts = Obj.magic (let __string_receiver_31 = moduleId in let __string_argument_0_32 = "." in HxString.split __string_receiver_31 __string_argument_0_32) in let tempResult = ref (HxString.hx_null_string : string) in (
+    ignore (if HxArray.length parts = 0 then let __assign_33 = (moduleId : string) in (
+      tempResult := __assign_33;
+      __assign_33
+    ) else let __assign_34 = (let __array_read_receiver_35 = parts in let __array_read_index_36 = HxInt.sub (HxArray.length parts) 1 in HxArray.get (Obj.magic __array_read_receiver_35) __array_read_index_36 : string) in (
+      tempResult := __assign_34;
+      __assign_34
     ));
     !tempResult
   )
 ) with
-  | HxRuntime.Hx_return __ret_35 -> (Obj.obj __ret_35 : string) : string)
+  | HxRuntime.Hx_return __ret_37 -> (Obj.obj __ret_37 : string) : string)
 
-let isPrimaryTypeInModule = fun (moduleId : string) (typeName : string) -> (let __string_eq_left_36 = let __call_arg_0_38 = moduleId in moduleBaseName __call_arg_0_38 in let __string_eq_right_37 = typeName in HxString.equals __string_eq_left_36 __string_eq_right_37 : bool)
+let isPrimaryTypeInModule = fun (moduleId : string) (typeName : string) -> (let __string_eq_left_38 = let __call_arg_0_40 = moduleId in moduleBaseName __call_arg_0_40 in let __string_eq_right_39 = typeName in HxString.equals __string_eq_left_38 __string_eq_right_39 : bool)
 
 let sanitizeLowerIdent = fun (name : string) -> (try (
   ignore (if name == HxString.hx_null_string then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "")) else ());
-  let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_39 = name in HxString.length __string_receiver_39 in (
-    ignore (while !_g < _g1 do ignore (let i = let __old_40 = !_g in let __new_41 = HxInt.add __old_40 1 in (
-      ignore (_g := __new_41);
-      __old_40
-    ) in let c = let __string_receiver_42 = name in let __string_argument_0_43 = i in HxString.charCodeAt __string_receiver_42 __string_argument_0_43 in (
+  let out = Obj.magic (StringBuf.create ()) in let _g = ref 0 in let _g1 = let __string_receiver_41 = name in HxString.length __string_receiver_41 in (
+    ignore (while !_g < _g1 do ignore (let i = let __old_42 = !_g in let __new_43 = HxInt.add __old_42 1 in (
+      ignore (_g := __new_43);
+      __old_42
+    ) in let c = let __string_receiver_44 = name in let __string_argument_0_45 = i in HxString.charCodeAt __string_receiver_44 __string_argument_0_45 in (
       ignore (if c == HxRuntime.hx_null then HxType.hx_throw_typed_rtti (Obj.repr "OCaml name normalization found an invalid source character") ["Dynamic"] else ());
-      let isAlphaNum = (let __nullable_44 = c in let __nullable_45 = 97 in if __nullable_44 == HxRuntime.hx_null then false else Obj.obj __nullable_44 >= __nullable_45) && (let __nullable_46 = c in let __nullable_47 = 122 in if __nullable_46 == HxRuntime.hx_null then false else Obj.obj __nullable_46 <= __nullable_47) || (let __nullable_48 = c in let __nullable_49 = 65 in if __nullable_48 == HxRuntime.hx_null then false else Obj.obj __nullable_48 >= __nullable_49) && (let __nullable_50 = c in let __nullable_51 = 90 in if __nullable_50 == HxRuntime.hx_null then false else Obj.obj __nullable_50 <= __nullable_51) || (let __nullable_52 = c in let __nullable_53 = 48 in if __nullable_52 == HxRuntime.hx_null then false else Obj.obj __nullable_52 >= __nullable_53) && (let __nullable_54 = c in let __nullable_55 = 57 in if __nullable_54 == HxRuntime.hx_null then false else Obj.obj __nullable_54 <= __nullable_55) in let tempString = ref (HxString.hx_null_string : string) in (
-        ignore (if isAlphaNum then let __assign_56 = (let __string_receiver_57 = HxString.fromCharCode (let __nullable_int_58 = c in if __nullable_int_58 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_58) in HxString.toLowerCase __string_receiver_57 () : string) in (
-          tempString := __assign_56;
-          __assign_56
-        ) else let __assign_59 = ("_" : string) in (
-          tempString := __assign_59;
-          __assign_59
+      let isAlphaNum = (let __nullable_46 = c in let __nullable_47 = 97 in if __nullable_46 == HxRuntime.hx_null then false else Obj.obj __nullable_46 >= __nullable_47) && (let __nullable_48 = c in let __nullable_49 = 122 in if __nullable_48 == HxRuntime.hx_null then false else Obj.obj __nullable_48 <= __nullable_49) || (let __nullable_50 = c in let __nullable_51 = 65 in if __nullable_50 == HxRuntime.hx_null then false else Obj.obj __nullable_50 >= __nullable_51) && (let __nullable_52 = c in let __nullable_53 = 90 in if __nullable_52 == HxRuntime.hx_null then false else Obj.obj __nullable_52 <= __nullable_53) || (let __nullable_54 = c in let __nullable_55 = 48 in if __nullable_54 == HxRuntime.hx_null then false else Obj.obj __nullable_54 >= __nullable_55) && (let __nullable_56 = c in let __nullable_57 = 57 in if __nullable_56 == HxRuntime.hx_null then false else Obj.obj __nullable_56 <= __nullable_57) in let tempString = ref (HxString.hx_null_string : string) in (
+        ignore (if isAlphaNum then let __assign_58 = (let __string_receiver_59 = HxString.fromCharCode (let __nullable_int_60 = c in if __nullable_int_60 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_60) in HxString.toLowerCase __string_receiver_59 () : string) in (
+          tempString := __assign_58;
+          __assign_58
+        ) else let __assign_61 = ("_" : string) in (
+          tempString := __assign_61;
+          __assign_61
         ));
         StringBuf.add (Obj.magic out) (Obj.repr (!tempString))
       )
     )) done);
     let s = ref (StringBuf.toString (Obj.magic out) () : string) in (
-      ignore (if (let __string_receiver_60 = !s in HxString.length __string_receiver_60) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!s))) else ());
-      let first = let __string_receiver_61 = !s in let __string_argument_0_62 = 0 in HxString.charCodeAt __string_receiver_61 __string_argument_0_62 in (
+      ignore (if (let __string_receiver_62 = !s in HxString.length __string_receiver_62) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!s))) else ());
+      let first = let __string_receiver_63 = !s in let __string_argument_0_64 = 0 in HxString.charCodeAt __string_receiver_63 __string_argument_0_64 in (
         ignore (if first == HxRuntime.hx_null then Stdlib.raise (HxRuntime.Hx_return (Obj.repr (!s))) else ());
-        ignore (if (let __nullable_63 = first in let __nullable_64 = 48 in if __nullable_63 == HxRuntime.hx_null then false else Obj.obj __nullable_63 >= __nullable_64) && (let __nullable_65 = first in let __nullable_66 = 57 in if __nullable_65 == HxRuntime.hx_null then false else Obj.obj __nullable_65 <= __nullable_66) then ignore (let __assign_67 = ("_" ^ HxString.toStdString (!s) : string) in (
-          s := __assign_67;
-          __assign_67
+        ignore (if (let __nullable_65 = first in let __nullable_66 = 48 in if __nullable_65 == HxRuntime.hx_null then false else Obj.obj __nullable_65 >= __nullable_66) && (let __nullable_67 = first in let __nullable_68 = 57 in if __nullable_67 == HxRuntime.hx_null then false else Obj.obj __nullable_67 <= __nullable_68) then ignore (let __assign_69 = ("_" ^ HxString.toStdString (!s) : string) in (
+          s := __assign_69;
+          __assign_69
         )) else ());
         !s
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_68 -> (Obj.obj __ret_68 : string) : string)
+  | HxRuntime.Hx_return __ret_70 -> (Obj.obj __ret_70 : string) : string)
 
 let enumTypeName = fun (haxeName : string) -> (try let normalized = let __call_arg_0_1 = haxeName in sanitizeLowerIdent __call_arg_0_1 in (
   ignore (if (let __string_receiver_2 = normalized in HxString.length __string_receiver_2) = 0 then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "t")) else ());
@@ -128,23 +128,23 @@ let enumTypeName = fun (haxeName : string) -> (try let normalized = let __call_a
 let typePrefix = fun (typeName : string) -> (let hx_arg = typeName in sanitizeLowerIdent hx_arg : string)
 
 let scopedInstanceTypeName = fun (moduleId : string) (typeName : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if let __call_arg_0_69 = moduleId in let __call_arg_1_70 = typeName in isPrimaryTypeInModule __call_arg_0_69 __call_arg_1_70 then let __assign_71 = "t" in (
-    tempResult := __assign_71;
-    __assign_71
-  ) else let __assign_72 = let __string_part_74 = HxString.toStdString (let __call_arg_0_73 = typeName in typePrefix __call_arg_0_73) in let __string_part_75 = "_t" in __string_part_74 ^ __string_part_75 in (
-    tempResult := __assign_72;
-    __assign_72
+  ignore (if let __call_arg_0_71 = moduleId in let __call_arg_1_72 = typeName in isPrimaryTypeInModule __call_arg_0_71 __call_arg_1_72 then let __assign_73 = "t" in (
+    tempResult := __assign_73;
+    __assign_73
+  ) else let __assign_74 = let __string_part_76 = HxString.toStdString (let __call_arg_0_75 = typeName in typePrefix __call_arg_0_75) in let __string_part_77 = "_t" in __string_part_76 ^ __string_part_77 in (
+    tempResult := __assign_74;
+    __assign_74
   ));
   !tempResult
 ) : string)
 
 let scopedValueName = fun (moduleId : string) (typeName : string) (memberName : string) -> (let tempResult = ref (HxString.hx_null_string : string) in (
-  ignore (if let __call_arg_0_76 = moduleId in let __call_arg_1_77 = typeName in isPrimaryTypeInModule __call_arg_0_76 __call_arg_1_77 then let __assign_78 = (memberName : string) in (
-    tempResult := __assign_78;
-    __assign_78
-  ) else let __assign_79 = (let __string_part_81 = HxString.toStdString (let __call_arg_0_80 = typeName in typePrefix __call_arg_0_80) in let __string_part_82 = "_" in let __string_part_83 = HxString.toStdString memberName in (__string_part_81 ^ __string_part_82) ^ __string_part_83 : string) in (
-    tempResult := __assign_79;
-    __assign_79
+  ignore (if let __call_arg_0_78 = moduleId in let __call_arg_1_79 = typeName in isPrimaryTypeInModule __call_arg_0_78 __call_arg_1_79 then let __assign_80 = (memberName : string) in (
+    tempResult := __assign_80;
+    __assign_80
+  ) else let __assign_81 = (let __string_part_83 = HxString.toStdString (let __call_arg_0_82 = typeName in typePrefix __call_arg_0_82) in let __string_part_84 = "_" in let __string_part_85 = HxString.toStdString memberName in (__string_part_83 ^ __string_part_84) ^ __string_part_85 : string) in (
+    tempResult := __assign_81;
+    __assign_81
   ));
   !tempResult
 ) : string)

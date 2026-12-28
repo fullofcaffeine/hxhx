@@ -13,8 +13,9 @@ let create = fun () -> let self = ({ __hx_type = HxType.instance_marker "hxhx.ma
 
 let __empty = fun () -> ({ __hx_type = HxType.instance_marker "hxhx.macro.InProcMacroRuntime" } : t)
 
-let openSession = fun baseClassPaths -> let impl = Obj.magic (Hxhx_macro_InProcMacroSession.create (Obj.magic (HxRuntime.hx_null)) (Obj.magic baseClassPaths)) in let __anon_1 = HxAnon.create () in (
+let wrap = fun impl -> let __anon_1 = HxAnon.create () in (
   ignore (HxAnon.set __anon_1 "run" (Obj.repr (fun a0 -> Hxhx_macro_InProcMacroSession.run impl a0)));
+  ignore (HxAnon.set __anon_1 "bindHookProgram" (Obj.repr (fun a0 a1 a2 -> Hxhx_macro_InProcMacroSession.bindHookProgram impl a0 a1 a2)));
   ignore (HxAnon.set __anon_1 "runHook" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.runHook impl a0 a1)));
   ignore (HxAnon.set __anon_1 "runTypeNotFoundHook" (Obj.repr (fun a0 a1 -> Hxhx_macro_InProcMacroSession.runTypeNotFoundHook impl a0 a1)));
   ignore (HxAnon.set __anon_1 "expandExpr" (Obj.repr (fun a0 -> Hxhx_macro_InProcMacroSession.expandExpr impl a0)));
@@ -29,6 +30,8 @@ let openSession = fun baseClassPaths -> let impl = Obj.magic (Hxhx_macro_InProcM
   ignore (HxAnon.set __anon_1 "close" (Obj.repr (fun () -> Hxhx_macro_InProcMacroSession.close impl ())));
   __anon_1
 )
+
+let openSession = fun baseClassPaths -> wrap (Obj.magic (Hxhx_macro_InProcMacroSession.create (Obj.magic (HxRuntime.hx_null)) (Obj.magic baseClassPaths)))
 
 let pluginArtifactKind = fun () -> (let programPath = (let __string_receiver_2 = HxSys.programPath () in HxString.toLowerCase __string_receiver_2 () : string) in let usesBytecodePlugin = (let __call_arg_0_3 = programPath in let __call_arg_1_4 = ".bc" in StringTools.endsWith __call_arg_0_3 __call_arg_1_4) || (let __call_arg_0_5 = programPath in let __call_arg_1_6 = ".byte" in StringTools.endsWith __call_arg_0_5 __call_arg_1_6) in let tempResult = ref (HxString.hx_null_string : string) in (
   ignore (if usesBytecodePlugin then let __assign_7 = "bytecode" in (

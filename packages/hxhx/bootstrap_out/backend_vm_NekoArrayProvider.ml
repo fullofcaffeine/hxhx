@@ -12113,13 +12113,13 @@ let renderProgram = fun program context -> let modules = Obj.magic (strictModule
                     Backend_vm_NekoConstructionEmitter.render (Obj.magic out) emitContext info
                   )) done);
                   let _g = ref 0 in let _g1 = Obj.magic (Obj.obj (HxAnon.get reachable "staticFunctions")) in (
-                    ignore (while !_g < HxArray.length _g1 do ignore (let ref = let __array_read_receiver_99 = _g1 in let __array_read_index_100 = !_g in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100 in (
+                    ignore (while !_g < HxArray.length _g1 do ignore (let ref' = let __array_read_receiver_99 = _g1 in let __array_read_index_100 = !_g in HxArray.get (Obj.magic __array_read_receiver_99) __array_read_index_100 in (
                       ignore (let __old_101 = !_g in let __new_102 = HxInt.add __old_101 1 in (
                         ignore (_g := __new_102);
                         __new_102
                       ));
-                      ignore (renderFunction (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref "info")) (Obj.magic (Obj.obj (HxAnon.get ref "fn"))));
-                      renderStaticMethodBinding (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref "info")) (Obj.magic (Obj.obj (HxAnon.get ref "fn")))
+                      ignore (renderFunction (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref' "info")) (Obj.magic (Obj.obj (HxAnon.get ref' "fn"))));
+                      renderStaticMethodBinding (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref' "info")) (Obj.magic (Obj.obj (HxAnon.get ref' "fn")))
                     )) done);
                     ignore (Backend_vm_NekoStaticInitializationEmitter.render (Obj.magic out) emitContext (Obj.magic startup));
                     let entry = (renderFunctionRef emitContext (Obj.obj (HxAnon.get mainInfo "fullName") : string) ("main" : string) : string) in (
@@ -12255,9 +12255,9 @@ let renderSplitProgram = fun program context entryPath -> let modules = Obj.magi
                   ignore (while !_g < _g1 do ignore (let i = let __old_176 = !_g in let __new_177 = HxInt.add __old_176 1 in (
                     ignore (_g := __new_177);
                     __old_176
-                  ) in let ref = let __array_read_receiver_178 = Obj.obj (HxAnon.get reachable "staticFunctions") in let __array_read_index_179 = i in HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179 in (
-                    ignore (renderFunction (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref "info")) (Obj.magic (Obj.obj (HxAnon.get ref "fn"))));
-                    renderStaticMethodBinding (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref "info")) (Obj.magic (Obj.obj (HxAnon.get ref "fn")))
+                  ) in let ref' = let __array_read_receiver_178 = Obj.obj (HxAnon.get reachable "staticFunctions") in let __array_read_index_179 = i in HxArray.get (Obj.magic __array_read_receiver_178) __array_read_index_179 in (
+                    ignore (renderFunction (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref' "info")) (Obj.magic (Obj.obj (HxAnon.get ref' "fn"))));
+                    renderStaticMethodBinding (Obj.magic out) emitContext (Obj.obj (HxAnon.get ref' "info")) (Obj.magic (Obj.obj (HxAnon.get ref' "fn")))
                   )) done);
                   ignore (let __array_receiver_180 = Obj.magic support in let __array_arg_0_181 = let __anonymous_value_182 = HxAnon.create () in (
                     let __anonymous_field_value_183 = "chunk" ^ string_of_int (!chunkIndex) in ignore (HxAnon.set __anonymous_value_182 "kind" (Obj.repr __anonymous_field_value_183));

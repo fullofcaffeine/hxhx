@@ -818,9 +818,10 @@ class Stage3Compiler {
 					}
 				}
 			}
-			final sealedTypedModules = try {
+			var typeOnlyUnloweredModules = typedModulesForProgram;
+			var sealedTypedModules = try {
 				final finalized = TyMethodInputPublication.finish({
-					modules: typedModulesForProgram,
+					modules: typeOnlyUnloweredModules,
 					index: typerIndex,
 					loader: moduleLoader,
 					beforeModule: () -> {
@@ -840,6 +841,7 @@ class Stage3Compiler {
 							unsupportedFilesCount++;
 					}
 				});
+				typeOnlyUnloweredModules = finalized;
 				typedCount = finalized.length;
 				TypedAbstractOperatorLowering.lowerModules(finalized, typerIndex);
 			} catch (failure:Stage3BuildMacroPreparationError) {
@@ -873,7 +875,47 @@ class Stage3Compiler {
 
 			if (!requestContext.checkpoint("hooks"))
 				return CompilationRequestContext.CANCELLED_EXIT_CODE;
-			final typeOnlyHookError = Stage3HookSupport.runStandardMacroHooks(buildMacroPreparer.getSession(), requestOutput);
+			final typeOnlyBefore = Stage3HookSupport.runBeforeGeneration(buildMacroPreparer.getSession(), sealedTypedModules, typerIndex, moduleLoader,
+				requestOutput, (discovered, currentSealed) -> Stage3HookSupport.finalizeDiscoveredModules(discovered, currentSealed, {
+					index: typerIndex,
+					loader: moduleLoader,
+					checkpoint: () -> requestContext.checkpoint("typing"),
+					expandBatch: lazyExpander == null ? null : batch -> lazyExpander.expandBatch(batch),
+					onResolved: source -> {
+						final sPath = ResolvedModule.getModulePath(source);
+						if (!typeOnlyResolvedPaths.exists(sPath)) {
+							typeOnlyResolvedPaths.set(sPath, true);
+							resolvedForTyping.push(source);
+						}
+					},
+					onTypedSource: source -> {
+						final parsed = ResolvedModule.getParsed(source);
+						parsedMethodsTotal += Stage3DiagnosticsSupport.parsedMethodCount(parsed);
+						if (HxModuleDecl.getHeaderOnly(parsed.getDecl()))
+							headerOnlyCount++;
+						final unsupported = Stage3DiagnosticsSupport.reportUnsupportedForParsedModule(parsed, ResolvedModule.getFilePath(source),
+							unsupportedFilesCount, traceUnsupported, unsupportedTraceCounters, requestOutput);
+						unsupportedExprsTotal += unsupported;
+						if (unsupported > 0)
+							unsupportedFilesCount++;
+					},
+					isQueued: p -> typeOnlyQueuedPaths.exists(p),
+					markQueued: p -> typeOnlyQueuedPaths.set(p, true),
+					lowerAfterFinish: true,
+					getUnlowered: () -> typeOnlyUnloweredModules,
+					setUnlowered: updated -> {
+						typeOnlyUnloweredModules = updated;
+						typedCount = updated.length;
+					}
+				}));
+			sealedTypedModules = typeOnlyBefore.modules;
+			if (typeOnlyBefore.cancelled) {
+				closeMacroSession();
+				return CompilationRequestContext.CANCELLED_EXIT_CODE;
+			}
+			var typeOnlyHookError = typeOnlyBefore.error;
+			if (typeOnlyHookError == null)
+				typeOnlyHookError = Stage3HookSupport.runAfterGeneration(buildMacroPreparer.getSession(), requestOutput);
 			if (typeOnlyHookError != null) {
 				closeMacroSession();
 				return error(typeOnlyHookError);
@@ -1038,10 +1080,30 @@ class Stage3Compiler {
 		}
 		if (!requestContext.checkpoint("hooks"))
 			return CompilationRequestContext.CANCELLED_EXIT_CODE;
-		final hookError = Stage3HookSupport.runStandardMacroHooks(buildMacroPreparer.getSession(), requestOutput);
-		if (hookError != null) {
+		final hookBefore = Stage3HookSupport.runBeforeGeneration(buildMacroPreparer.getSession(), typedModules, typerIndex, moduleLoader, requestOutput,
+			(discovered, currentModules) -> Stage3HookSupport.finalizeDiscoveredModules(discovered, currentModules, {
+				index: typerIndex,
+				loader: moduleLoader,
+				checkpoint: () -> requestContext.checkpoint("typing"),
+				expandBatch: lazyExpander == null ? null : batch -> lazyExpander.expandBatch(batch),
+				onResolved: source -> {
+					final sPath = ResolvedModule.getModulePath(source);
+					if (!resolvedPaths.exists(sPath)) {
+						resolvedPaths.set(sPath, true);
+						resolvedForTyping.push(source);
+					}
+				},
+				isQueued: p -> queuedPaths.exists(p),
+				markQueued: p -> queuedPaths.set(p, true)
+			}));
+		typedModules = hookBefore.modules;
+		if (hookBefore.cancelled) {
 			closeMacroSession();
-			return error(hookError);
+			return CompilationRequestContext.CANCELLED_EXIT_CODE;
+		}
+		if (hookBefore.error != null) {
+			closeMacroSession();
+			return error(hookBefore.error);
 		}
 		final providerDefines = Stage3BackendPluginSupport.buildProviderDefines(allDefines);
 		final backendSelection = try {
@@ -1069,10 +1131,16 @@ class Stage3Compiler {
 			closeMacroSession();
 			return error("type failed during shared operator lowering: " + e);
 		}
-		final dependencyError = recordDependencySnapshot(requestContext, typedModules, typerIndex, backendId, definesMap, cwd);
-		if (dependencyError != null) {
-			closeMacroSession();
-			return error("dependency observation failed: " + dependencyError);
+		// After-generation callbacks can still register dependencies and set diagnostic defines.
+		function finishGeneration():Null<String> {
+			final failure = Stage3HookSupport.runAfterGeneration(buildMacroPreparer.getSession(), requestOutput);
+			if (failure != null)
+				return failure;
+			final dependencyError = recordDependencySnapshot(requestContext, typedModules, typerIndex, backendId, definesMap, cwd);
+			if (dependencyError != null)
+				return "dependency observation failed: " + dependencyError;
+			Stage3DiagnosticsSupport.printHxMacroDefines("macro_define2", requestOutput);
+			return null;
 		}
 
 		// Diagnostic rung: stop after macros, typing, and backend selection so we can iterate Stage4
@@ -1100,8 +1168,11 @@ class Stage3Compiler {
 				}
 			}
 
-			Stage3DiagnosticsSupport.printHxMacroDefines("macro_define2", requestOutput);
-
+			final afterGenerateError = finishGeneration();
+			if (afterGenerateError != null) {
+				closeMacroSession();
+				return error(afterGenerateError);
+			}
 			var headerOnlyCount = 0;
 			var unsupportedExprsTotal = 0;
 			var unsupportedFilesCount = 0;
@@ -1145,9 +1216,6 @@ class Stage3Compiler {
 		if (isTrueEnv("HXHX_TRACE_STAGE3_DRIVER")) {
 			requestOutput.stdoutLine("stage3_driver=after_expand");
 		}
-
-		// Bring-up diagnostics: dump HXHX_* defines again after hooks.
-		Stage3DiagnosticsSupport.printHxMacroDefines("macro_define2", requestOutput);
 
 		final nekoNdllPaths = backendId == "neko-native" ? Stage3SetupSupport.collectNekoNdllPaths(libsResolved, cwd) : [];
 		if (isTrueEnv("HXHX_TRACE_STAGE3_DRIVER")) {
@@ -1196,6 +1264,11 @@ class Stage3Compiler {
 			return error("output sealing failed: " + formatDynamicException(e));
 		}
 
+		final afterGenerateError = finishGeneration();
+		if (afterGenerateError != null) {
+			closeMacroSession();
+			return error(afterGenerateError);
+		}
 		requestOutput.stdoutLine("stage3=ok");
 		requestOutput.stdoutLine("outDir=" + outAbs);
 		if (emitted.builtExecutable) {

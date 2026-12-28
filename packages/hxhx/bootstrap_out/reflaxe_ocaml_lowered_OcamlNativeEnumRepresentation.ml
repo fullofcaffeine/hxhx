@@ -45,16 +45,7 @@ let revision = fun descriptor -> let fields = Obj.magic (let __represented_array
       )
     )
   )
-)) in let _g = Obj.magic (let __represented_array_35 = HxArray.create () in __represented_array_35) in let _g1 = ref 0 in (
-  ignore (while !_g1 < HxArray.length fields do ignore (let field = (let __array_read_receiver_36 = fields in let __array_read_index_37 = !_g1 in HxArray.get (Obj.magic __array_read_receiver_36) __array_read_index_37 : string) in (
-    ignore (let __old_38 = !_g1 in let __new_39 = HxInt.add __old_38 1 in (
-      ignore (_g1 := __new_39);
-      __new_39
-    ));
-    let __array_receiver_40 = Obj.magic _g in let __array_arg_0_41 = (let __string_part_43 = string_of_int (let __string_receiver_42 = field in HxString.length __string_receiver_42) in let __string_part_44 = ":" in let __string_part_45 = HxString.toStdString field in (__string_part_43 ^ __string_part_44) ^ __string_part_45 : string) in HxArray.push __array_receiver_40 __array_arg_0_41
-  )) done);
-  let __string_part_47 = "sha256:" in let __string_part_48 = HxString.toStdString (let __call_arg_0_46 = HxArray.join _g "" (HxString.toStdString) in Haxe_crypto_Sha256.encode __call_arg_0_46) in __string_part_47 ^ __string_part_48
-)
+)) in let value = (HxArray.join (let __array_receiver_35 = Obj.magic fields in let __array_arg_0_36 = Reflaxe_ocaml_util_OcamlSha256.frame in HxArray.map __array_receiver_35 __array_arg_0_36) "" (HxString.toStdString) : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_37 = value in HxBytes.ofString __bytes_producer_arg_0_37 ()) in let tempRight = (let __bytes_receiver_38 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_38 () : string) in "sha256:" ^ HxString.toStdString tempRight
 
 let validate = fun descriptor -> ignore (if descriptor == Obj.magic (HxRuntime.hx_null) || (let __string_receiver_12 = Obj.obj (HxAnon.get descriptor "semanticTypeId") in HxString.length __string_receiver_12) = 0 || (let __string_receiver_13 = Obj.obj (HxAnon.get descriptor "sourceModuleId") in HxString.length __string_receiver_13) = 0 || (let __string_receiver_14 = Obj.obj (HxAnon.get descriptor "sourceTypeName") in HxString.length __string_receiver_14) = 0 || (let __string_receiver_15 = Obj.obj (HxAnon.get descriptor "targetModuleName") in HxString.length __string_receiver_15) = 0 || (let __string_eq_left_16 = Obj.obj (HxAnon.get descriptor "targetTypeName") in let __string_eq_right_17 = let __call_arg_0_18 = Obj.obj (HxAnon.get descriptor "sourceTypeName") in Reflaxe_ocaml_OcamlNameTools.enumTypeName __call_arg_0_18 in not (HxString.equals __string_eq_left_16 __string_eq_right_17)) || (let __string_eq_left_19 = Obj.obj (HxAnon.get descriptor "revision") in let __string_eq_right_20 = revision descriptor in not (HxString.equals __string_eq_left_19 __string_eq_right_20)) then HxType.hx_throw_typed_rtti (Obj.repr "reflaxe.ocaml [ocaml-native-enum:invalid-descriptor]: native enum identity or target naming facts changed") ["Dynamic"] else ())
 

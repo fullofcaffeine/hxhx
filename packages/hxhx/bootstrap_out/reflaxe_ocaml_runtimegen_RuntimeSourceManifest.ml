@@ -88,47 +88,47 @@ let calculateRevision = fun runtimeVersion modules -> let _g = Obj.magic (let __
     ignore (HxArray.push __arr_219 runtimeVersion);
     ignore (HxArray.push __arr_219 _g);
     __arr_219
-  )) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempString = (Haxe_format_JsonPrinter.print (Obj.repr canonical) replacer (space : string) : string) in let tempRight = let __call_arg_0_220 = tempString in Haxe_crypto_Sha256.encode __call_arg_0_220 in "sha256:" ^ HxString.toStdString tempRight
+  )) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempString = (Haxe_format_JsonPrinter.print (Obj.repr canonical) replacer (space : string) : string) in let value2 = Obj.magic (let __bytes_producer_arg_0_220 = tempString in HxBytes.ofString __bytes_producer_arg_0_220 ()) in let tempRight = (let __bytes_receiver_221 = Haxe_crypto_Sha256.make (Obj.magic value2) in HxBytes.toHex __bytes_receiver_221 () : string) in "sha256:" ^ HxString.toStdString tempRight
 )
 
 let normalizeFileName = fun (value : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_221 = "" in (
-    tempString := __assign_221;
-    __assign_221
-  ) else let __assign_222 = let __call_arg_0_223 = value in let __call_arg_1_224 = "\\" in let __call_arg_2_225 = "/" in StringTools.replace __call_arg_0_223 __call_arg_1_224 __call_arg_2_225 in (
+  ignore (if value == HxString.hx_null_string then let __assign_222 = "" in (
     tempString := __assign_222;
     __assign_222
+  ) else let __assign_223 = let __call_arg_0_224 = value in let __call_arg_1_225 = "\\" in let __call_arg_2_226 = "/" in StringTools.replace __call_arg_0_224 __call_arg_1_225 __call_arg_2_226 in (
+    tempString := __assign_223;
+    __assign_223
   ));
   let path = !tempString in (
-    ignore (if (let __string_receiver_226 = path in HxString.length __string_receiver_226) = 0 || (let __call_arg_0_227 = path in Haxe_io_Path.isAbsolute __call_arg_0_227) || (let __string_receiver_228 = path in let __string_argument_0_229 = "/" in HxString.indexOf __string_receiver_228 __string_argument_0_229 0) <> -1 || (let __string_eq_left_230 = path in let __string_eq_right_231 = "." in HxString.equals __string_eq_left_230 __string_eq_right_231) || (let __string_eq_left_232 = path in let __string_eq_right_233 = ".." in HxString.equals __string_eq_left_232 __string_eq_right_233) || not (let __call_arg_0_234 = path in let __call_arg_1_235 = ".ml" in StringTools.endsWith __call_arg_0_234 __call_arg_1_235) && not (let __call_arg_0_236 = path in let __call_arg_1_237 = ".mli" in StringTools.endsWith __call_arg_0_236 __call_arg_1_237) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source path \"" ^ HxString.toStdString value) ^ "\" must be one top-level .ml or .mli file.")) ["Dynamic"] else ());
+    ignore (if (let __string_receiver_227 = path in HxString.length __string_receiver_227) = 0 || (let __call_arg_0_228 = path in Haxe_io_Path.isAbsolute __call_arg_0_228) || (let __string_receiver_229 = path in let __string_argument_0_230 = "/" in HxString.indexOf __string_receiver_229 __string_argument_0_230 0) <> -1 || (let __string_eq_left_231 = path in let __string_eq_right_232 = "." in HxString.equals __string_eq_left_231 __string_eq_right_232) || (let __string_eq_left_233 = path in let __string_eq_right_234 = ".." in HxString.equals __string_eq_left_233 __string_eq_right_234) || not (let __call_arg_0_235 = path in let __call_arg_1_236 = ".ml" in StringTools.endsWith __call_arg_0_235 __call_arg_1_236) && not (let __call_arg_0_237 = path in let __call_arg_1_238 = ".mli" in StringTools.endsWith __call_arg_0_237 __call_arg_1_238) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source path \"" ^ HxString.toStdString value) ^ "\" must be one top-level .ml or .mli file.")) ["Dynamic"] else ());
     path
   )
 ) : string)
 
 let normalizedSha256 = fun (value : string) (path : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_238 = ("" : string) in (
-    tempString := __assign_238;
-    __assign_238
-  ) else let __assign_239 = (let __string_receiver_240 = let __call_arg_0_241 = value in StringTools.trim __call_arg_0_241 in HxString.toLowerCase __string_receiver_240 () : string) in (
+  ignore (if value == HxString.hx_null_string then let __assign_239 = ("" : string) in (
     tempString := __assign_239;
     __assign_239
+  ) else let __assign_240 = (let __string_receiver_241 = let __call_arg_0_242 = value in StringTools.trim __call_arg_0_242 in HxString.toLowerCase __string_receiver_241 () : string) in (
+    tempString := __assign_240;
+    __assign_240
   ));
   let normalized = (!tempString : string) in (
-    ignore (if not (let __call_arg_0_242 = Obj.magic (EReg.create ("^[0-9a-f]{64}$" : string) ("" : string)) in let __call_arg_1_243 = (normalized : string) in EReg.hx_match __call_arg_0_242 __call_arg_1_243) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" has an invalid SHA-256 digest.")) ["Dynamic"] else ());
+    ignore (if not (let __call_arg_0_243 = Obj.magic (EReg.create ("^[0-9a-f]{64}$" : string) ("" : string)) in let __call_arg_1_244 = (normalized : string) in EReg.hx_match __call_arg_0_243 __call_arg_1_244) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source \"" ^ HxString.toStdString path) ^ "\" has an invalid SHA-256 digest.")) ["Dynamic"] else ());
     normalized
   )
 ) : string)
 
 let validatedProfile = fun (value : string) -> (let tempString = ref (HxString.hx_null_string : string) in (
-  ignore (if value == HxString.hx_null_string then let __assign_256 = ("" : string) in (
-    tempString := __assign_256;
-    __assign_256
-  ) else let __assign_257 = (let __string_receiver_258 = let __call_arg_0_259 = value in StringTools.trim __call_arg_0_259 in HxString.toLowerCase __string_receiver_258 () : string) in (
+  ignore (if value == HxString.hx_null_string then let __assign_257 = ("" : string) in (
     tempString := __assign_257;
     __assign_257
+  ) else let __assign_258 = (let __string_receiver_259 = let __call_arg_0_260 = value in StringTools.trim __call_arg_0_260 in HxString.toLowerCase __string_receiver_259 () : string) in (
+    tempString := __assign_258;
+    __assign_258
   ));
   let profile = (!tempString : string) in (
-    ignore (if (let __string_eq_left_260 = profile in let __string_eq_right_261 = "portable" in not (HxString.equals __string_eq_left_260 __string_eq_right_261)) && (let __string_eq_left_262 = profile in let __string_eq_right_263 = "metal" in not (HxString.equals __string_eq_left_262 __string_eq_right_263)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime profile \"" ^ HxString.toStdString value) ^ "\" must be portable or metal.")) ["Dynamic"] else ());
+    ignore (if (let __string_eq_left_261 = profile in let __string_eq_right_262 = "portable" in not (HxString.equals __string_eq_left_261 __string_eq_right_262)) && (let __string_eq_left_263 = profile in let __string_eq_right_264 = "metal" in not (HxString.equals __string_eq_left_263 __string_eq_right_264)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime profile \"" ^ HxString.toStdString value) ^ "\" must be portable or metal.")) ["Dynamic"] else ());
     profile
   )
 ) : string)
@@ -144,48 +144,48 @@ let fullRoots = fun snapshot profile allowTooling -> let normalizedProfile = let
   _g
 )
 
-let requiredArray = fun value field -> let raw = let __reflect_arg_0_272 = value in let __reflect_arg_1_273 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_272 __reflect_arg_1_273) in (
-  ignore (if not (let __isOfTypeValue_274 = raw in HxType.isOfType __isOfTypeValue_274 (HxType.class_ "Array")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an array.")) ["Dynamic"] else ());
+let requiredArray = fun value field -> let raw = let __reflect_arg_0_273 = value in let __reflect_arg_1_274 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_273 __reflect_arg_1_274) in (
+  ignore (if not (let __isOfTypeValue_275 = raw in HxType.isOfType __isOfTypeValue_275 (HxType.class_ "Array")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an array.")) ["Dynamic"] else ());
   Obj.obj raw
 )
 
 let requiredStringArray = fun value field -> let raw = Obj.magic (requiredArray value (field : string)) in let out = Obj.magic (HxArray.create ()) in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length raw do ignore (let item = let __array_read_receiver_275 = raw in let __array_read_index_276 = !_g in HxArray.get (Obj.magic __array_read_receiver_275) __array_read_index_276 in (
-    ignore (let __old_277 = !_g in let __new_278 = HxInt.add __old_277 1 in (
-      ignore (_g := __new_278);
-      __new_278
+  ignore (while !_g < HxArray.length raw do ignore (let item = let __array_read_receiver_276 = raw in let __array_read_index_277 = !_g in HxArray.get (Obj.magic __array_read_receiver_276) __array_read_index_277 in (
+    ignore (let __old_278 = !_g in let __new_279 = HxInt.add __old_278 1 in (
+      ignore (_g := __new_279);
+      __new_279
     ));
-    ignore (if not (let __isOfTypeValue_279 = item in HxType.isOfType __isOfTypeValue_279 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must contain only strings.")) ["Dynamic"] else ());
-    let __array_receiver_280 = Obj.magic out in let __array_arg_0_281 = (Obj.obj item : string) in HxArray.push __array_receiver_280 __array_arg_0_281
+    ignore (if not (let __isOfTypeValue_280 = item in HxType.isOfType __isOfTypeValue_280 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must contain only strings.")) ["Dynamic"] else ());
+    let __array_receiver_281 = Obj.magic out in let __array_arg_0_282 = (Obj.obj item : string) in HxArray.push __array_receiver_281 __array_arg_0_282
   )) done);
   out
 )
 
-let requiredString = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_282 = value in let __reflect_arg_1_283 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_282 __reflect_arg_1_283) in (
-  ignore (if not (let __isOfTypeValue_284 = raw in HxType.isOfType __isOfTypeValue_284 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be a string.")) ["Dynamic"] else ());
+let requiredString = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_283 = value in let __reflect_arg_1_284 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_283 __reflect_arg_1_284) in (
+  ignore (if not (let __isOfTypeValue_285 = raw in HxType.isOfType __isOfTypeValue_285 (HxType.class_ "String")) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be a string.")) ["Dynamic"] else ());
   Obj.obj raw
 ) : string)
 
-let requiredToken = fun (value : Obj.t) (field : string) -> (let token = let __call_arg_0_285 = let __call_arg_0_286 = value in let __call_arg_1_287 = field in requiredString __call_arg_0_286 __call_arg_1_287 in StringTools.trim __call_arg_0_285 in (
-  ignore (if (let __string_receiver_288 = token in HxString.length __string_receiver_288) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must not be empty.")) ["Dynamic"] else ());
+let requiredToken = fun (value : Obj.t) (field : string) -> (let token = let __call_arg_0_286 = let __call_arg_0_287 = value in let __call_arg_1_288 = field in requiredString __call_arg_0_287 __call_arg_1_288 in StringTools.trim __call_arg_0_286 in (
+  ignore (if (let __string_receiver_289 = token in HxString.length __string_receiver_289) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must not be empty.")) ["Dynamic"] else ());
   token
 ) : string)
 
-let requiredInt = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_289 = value in let __reflect_arg_1_290 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_289 __reflect_arg_1_290) in (
-  ignore (if not (let __isOfTypeValue_291 = raw in if __isOfTypeValue_291 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_291 && not (HxRuntime.is_boxed_bool __isOfTypeValue_291)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an integer.")) ["Dynamic"] else ());
-  let __nullable_int_292 = raw in if __nullable_int_292 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_292
+let requiredInt = fun (value : Obj.t) (field : string) -> (let raw = let __reflect_arg_0_290 = value in let __reflect_arg_1_291 = HxString.toStdString field in Obj.obj (HxAnon.get __reflect_arg_0_290 __reflect_arg_1_291) in (
+  ignore (if not (let __isOfTypeValue_292 = raw in if __isOfTypeValue_292 == HxRuntime.hx_null then false else Obj.is_int __isOfTypeValue_292 && not (HxRuntime.is_boxed_bool __isOfTypeValue_292)) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime source manifest field \"" ^ HxString.toStdString field) ^ "\" must be an integer.")) ["Dynamic"] else ());
+  let __nullable_int_293 = raw in if __nullable_int_293 == HxRuntime.hx_null then 0 else Obj.obj __nullable_int_293
 ) : int)
 
 let compareStrings = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_293 = -1 in (
-    tempResult := __assign_293;
-    __assign_293
-  ) else if left > right then let __assign_294 = 1 in (
+  ignore (if left < right then let __assign_294 = -1 in (
     tempResult := __assign_294;
     __assign_294
-  ) else let __assign_295 = 0 in (
+  ) else if left > right then let __assign_295 = 1 in (
     tempResult := __assign_295;
     __assign_295
+  ) else let __assign_296 = 0 in (
+    tempResult := __assign_296;
+    __assign_296
   ));
   !tempResult
 ) : int)
@@ -219,28 +219,28 @@ let validateSourceCoverage = fun root modules -> ignore (let declared = HxMap.cr
 ))
 
 let normalizedTokens = fun values label -> let out = Obj.magic (HxArray.create ()) in let seen = HxMap.create_string () in let _g = ref 0 in (
-  ignore (while !_g < HxArray.length values do ignore (let raw = (let __array_read_receiver_244 = values in let __array_read_index_245 = !_g in HxArray.get (Obj.magic __array_read_receiver_244) __array_read_index_245 : string) in (
-    ignore (let __old_246 = !_g in let __new_247 = HxInt.add __old_246 1 in (
-      ignore (_g := __new_247);
-      __new_247
+  ignore (while !_g < HxArray.length values do ignore (let raw = (let __array_read_receiver_245 = values in let __array_read_index_246 = !_g in HxArray.get (Obj.magic __array_read_receiver_245) __array_read_index_246 : string) in (
+    ignore (let __old_247 = !_g in let __new_248 = HxInt.add __old_247 1 in (
+      ignore (_g := __new_248);
+      __new_248
     ));
     let tempString = ref (HxString.hx_null_string : string) in (
-      ignore (if raw == HxString.hx_null_string then let __assign_248 = "" in (
-        tempString := __assign_248;
-        __assign_248
-      ) else let __assign_249 = let __call_arg_0_250 = raw in StringTools.trim __call_arg_0_250 in (
+      ignore (if raw == HxString.hx_null_string then let __assign_249 = "" in (
         tempString := __assign_249;
         __assign_249
+      ) else let __assign_250 = let __call_arg_0_251 = raw in StringTools.trim __call_arg_0_251 in (
+        tempString := __assign_250;
+        __assign_250
       ));
       let value = !tempString in (
-        ignore (if (let __string_receiver_251 = value in HxString.length __string_receiver_251) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " contains an empty value.")) ["Dynamic"] else ());
+        ignore (if (let __string_receiver_252 = value in HxString.length __string_receiver_252) = 0 then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " contains an empty value.")) ["Dynamic"] else ());
         ignore (if HxMap.exists_string (Obj.magic seen) (value : string) then HxType.hx_throw_typed_rtti (Obj.repr (((("OCaml runtime " ^ HxString.toStdString label) ^ " repeats \"") ^ HxString.toStdString value) ^ "\".")) ["Dynamic"] else ());
         ignore (HxMap.set_string (Obj.magic seen) (value : string) (Obj.magic (HxRuntime.box_bool true)));
-        let __array_receiver_252 = Obj.magic out in let __array_arg_0_253 = (value : string) in HxArray.push __array_receiver_252 __array_arg_0_253
+        let __array_receiver_253 = Obj.magic out in let __array_arg_0_254 = (value : string) in HxArray.push __array_receiver_253 __array_arg_0_254
       )
     )
   )) done);
-  ignore (let __array_receiver_254 = Obj.magic out in let __array_arg_0_255 = compareStrings in HxArray.sort __array_receiver_254 __array_arg_0_255);
+  ignore (let __array_receiver_255 = Obj.magic out in let __array_arg_0_256 = compareStrings in HxArray.sort __array_receiver_255 __array_arg_0_256);
   out
 )
 
@@ -317,11 +317,11 @@ let validateDependencyEligibility = fun snapshot -> ignore (let _g = HxMap.creat
   )) done
 ))
 
-let assertFields = fun value allowed label -> ignore (let expected = Obj.magic (let __array_receiver_264 = Obj.magic allowed in HxArray.copy __array_receiver_264) in (
-  ignore (let __array_receiver_265 = Obj.magic expected in let __array_arg_0_266 = compareStrings in HxArray.sort __array_receiver_265 __array_arg_0_266);
-  let actual = Obj.magic (let __reflect_arg_0_267 = value in HxAnon.fields __reflect_arg_0_267) in (
-    ignore (let __array_receiver_268 = Obj.magic actual in let __array_arg_0_269 = compareStrings in HxArray.sort __array_receiver_268 __array_arg_0_269);
-    let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempLeft = (Haxe_format_JsonPrinter.print (Obj.repr actual) replacer (space : string) : string) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempRight = (Haxe_format_JsonPrinter.print (Obj.repr expected) replacer (space : string) : string) in if let __string_eq_left_270 = tempLeft in let __string_eq_right_271 = tempRight in not (HxString.equals __string_eq_left_270 __string_eq_right_271) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " fields do not match the schema.")) ["Dynamic"] else ()
+let assertFields = fun value allowed label -> ignore (let expected = Obj.magic (let __array_receiver_265 = Obj.magic allowed in HxArray.copy __array_receiver_265) in (
+  ignore (let __array_receiver_266 = Obj.magic expected in let __array_arg_0_267 = compareStrings in HxArray.sort __array_receiver_266 __array_arg_0_267);
+  let actual = Obj.magic (let __reflect_arg_0_268 = value in HxAnon.fields __reflect_arg_0_268) in (
+    ignore (let __array_receiver_269 = Obj.magic actual in let __array_arg_0_270 = compareStrings in HxArray.sort __array_receiver_269 __array_arg_0_270);
+    let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempLeft = (Haxe_format_JsonPrinter.print (Obj.repr actual) replacer (space : string) : string) in let replacer = (Obj.magic (HxRuntime.hx_null) : Obj.t) in let space = (Obj.magic (HxRuntime.hx_null) : string) in let tempRight = (Haxe_format_JsonPrinter.print (Obj.repr expected) replacer (space : string) : string) in if let __string_eq_left_271 = tempLeft in let __string_eq_right_272 = tempRight in not (HxString.equals __string_eq_left_271 __string_eq_right_272) then HxType.hx_throw_typed_rtti (Obj.repr (("OCaml runtime " ^ HxString.toStdString label) ^ " fields do not match the schema.")) ["Dynamic"] else ()
   )
 ))
 

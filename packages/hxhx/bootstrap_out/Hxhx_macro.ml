@@ -8,6 +8,7 @@ module InitMacroCallParser = Hxhx_macro_InitMacroCallParser
 module MacroBuildFieldsExport = Hxhx_macro_MacroBuildFieldsExport
 module MacroContextHostServices = Hxhx_macro_MacroContextHostServices
 module MacroDefinitionImport = Hxhx_macro_MacroDefinitionImport
+module MacroEnumSwitch = Hxhx_macro_MacroEnumSwitch
 module MacroHostClient = Hxhx_macro_MacroHostClient
 module MacroLocalImports = Hxhx_macro_MacroLocalImports
 module MacroMethodExpression = Hxhx_macro_MacroMethodExpression

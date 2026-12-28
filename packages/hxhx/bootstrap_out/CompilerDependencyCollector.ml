@@ -216,7 +216,7 @@ let declarationDependencyKind = fun declaration -> (try (
   | HxRuntime.Hx_return __ret_191 -> (Obj.obj __ret_191 : CompilerDependencyKind.compilerdependencykind) : CompilerDependencyKind.compilerdependencykind)
 
 let addEdge = fun edgeByKey consumerModule providerModule phase kind factIdentity -> ignore (try ignore ((
-  ignore (if providerModule == HxString.hx_null_string || (let __string_receiver_259 = let __call_arg_0_260 = providerModule in StringTools.trim __call_arg_0_260 in HxString.length __string_receiver_259) = 0 || (let __string_eq_left_261 = consumerModule in let __string_eq_right_262 = providerModule in HxString.equals __string_eq_left_261 __string_eq_right_262) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
+  ignore (if providerModule == HxString.hx_null_string || (let __string_receiver_265 = let __call_arg_0_266 = providerModule in StringTools.trim __call_arg_0_266 in HxString.length __string_receiver_265) = 0 || (let __string_eq_left_267 = consumerModule in let __string_eq_right_268 = providerModule in HxString.equals __string_eq_left_267 __string_eq_right_268) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let edge = Obj.magic (CompilerDependencyEdge.create (consumerModule : string) (providerModule : string) (Obj.magic phase) (Obj.magic kind) (factIdentity : string)) in let key = (CompilerDependencyEdge.canonicalKey (Obj.magic edge) () : string) in HxMap.set_string (Obj.magic edgeByKey) (key : string) (Obj.magic edge)
 )) with
   | HxRuntime.Hx_return_void -> ())
@@ -225,7 +225,7 @@ let collectConstantRead = fun edgeByKey consumerModule index currentOwner expres
 
 let addStaticInitializationEdge = fun edgeByKey consumerModule staticInitializer providerModule consumedFact -> ignore (try ignore ((
   ignore (if staticInitializer == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
-  addEdge (Obj.magic edgeByKey) (consumerModule : string) (providerModule : string) (Obj.magic (CompilerDependencyPhase.SharedTyping)) (Obj.magic (CompilerDependencyKind.StaticInitialization)) (let __string_part_242 = "initializer:" in let __string_part_243 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic staticInitializer) ()) in let __string_part_244 = "->" in let __string_part_245 = HxString.toStdString consumedFact in ((__string_part_242 ^ __string_part_243) ^ __string_part_244) ^ __string_part_245 : string)
+  addEdge (Obj.magic edgeByKey) (consumerModule : string) (providerModule : string) (Obj.magic (CompilerDependencyPhase.SharedTyping)) (Obj.magic (CompilerDependencyKind.StaticInitialization)) (let __string_part_248 = "initializer:" in let __string_part_249 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic staticInitializer) ()) in let __string_part_250 = "->" in let __string_part_251 = HxString.toStdString consumedFact in ((__string_part_248 ^ __string_part_249) ^ __string_part_250) ^ __string_part_251 : string)
 )) with
   | HxRuntime.Hx_return_void -> ())
 
@@ -233,41 +233,41 @@ let rec collectType = fun edgeByKey consumerModule index hx_type factIdentity st
   ignore (if hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in (
     ignore (if identity != Obj.magic (HxRuntime.hx_null) then ignore (let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
-      ignore (if index == Obj.magic (HxRuntime.hx_null) then let __assign_220 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-        tempMaybeTyNominalInfo := __assign_220;
-        __assign_220
-      ) else let __assign_221 = Obj.magic (Obj.magic (let __call_arg_0_222 = Obj.magic index in let __call_arg_1_223 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_222 __call_arg_1_223)) in (
-        tempMaybeTyNominalInfo := __assign_221;
-        __assign_221
+      ignore (if index == Obj.magic (HxRuntime.hx_null) then let __assign_226 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+        tempMaybeTyNominalInfo := __assign_226;
+        __assign_226
+      ) else let __assign_227 = Obj.magic (Obj.magic (let __call_arg_0_228 = Obj.magic index in let __call_arg_1_229 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_228 __call_arg_1_229)) in (
+        tempMaybeTyNominalInfo := __assign_227;
+        __assign_227
       ));
       let provider = Obj.magic (!tempMaybeTyNominalInfo) in if provider != Obj.magic (HxRuntime.hx_null) then ignore ((
-        ignore (addEdge (Obj.magic edgeByKey) (consumerModule : string) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (Obj.magic (CompilerDependencyPhase.SharedTyping)) (Obj.magic (CompilerDependencyKind.PublicInterface)) (let __string_part_224 = HxString.toStdString factIdentity in let __string_part_225 = ":" in let __string_part_226 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in (__string_part_224 ^ __string_part_225) ^ __string_part_226 : string));
-        addStaticInitializationEdge (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic staticInitializer) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (let __string_part_227 = "type:" in let __string_part_228 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_227 ^ __string_part_228 : string)
+        ignore (addEdge (Obj.magic edgeByKey) (consumerModule : string) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (Obj.magic (CompilerDependencyPhase.SharedTyping)) (Obj.magic (CompilerDependencyKind.PublicInterface)) (let __string_part_230 = HxString.toStdString factIdentity in let __string_part_231 = ":" in let __string_part_232 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in (__string_part_230 ^ __string_part_231) ^ __string_part_232 : string));
+        addStaticInitializationEdge (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic staticInitializer) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (let __string_part_233 = "type:" in let __string_part_234 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic identity) ()) in __string_part_233 ^ __string_part_234 : string)
       )) else ()
     )) else ());
     let _g = ref 0 in let _g1 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in (
-      ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_229 = _g1 in let __array_read_index_230 = !_g in HxArray.get (Obj.magic __array_read_receiver_229) __array_read_index_230) in (
-        ignore (let __old_231 = !_g in let __new_232 = HxInt.add __old_231 1 in (
-          ignore (_g := __new_232);
-          __new_232
+      ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_235 = _g1 in let __array_read_index_236 = !_g in HxArray.get (Obj.magic __array_read_receiver_235) __array_read_index_236) in (
+        ignore (let __old_237 = !_g in let __new_238 = HxInt.add __old_237 1 in (
+          ignore (_g := __new_238);
+          __new_238
         ));
         collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic argument) (factIdentity : string) (Obj.magic staticInitializer)
       )) done);
       ignore (if TyType.isNullable (Obj.magic hx_type) () then ignore (collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic (TyType.getNullableInner (Obj.magic hx_type) ())) (factIdentity : string) (Obj.magic staticInitializer)) else ());
       ignore (if TyType.isFunction (Obj.magic hx_type) () then ignore (let _g = ref 0 in let _g1 = Obj.magic (TyType.getFunctionArguments (Obj.magic hx_type) ()) in (
-        ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_233 = _g1 in let __array_read_index_234 = !_g in HxArray.get (Obj.magic __array_read_receiver_233) __array_read_index_234) in (
-          ignore (let __old_235 = !_g in let __new_236 = HxInt.add __old_235 1 in (
-            ignore (_g := __new_236);
-            __new_236
+        ignore (while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_239 = _g1 in let __array_read_index_240 = !_g in HxArray.get (Obj.magic __array_read_receiver_239) __array_read_index_240) in (
+          ignore (let __old_241 = !_g in let __new_242 = HxInt.add __old_241 1 in (
+            ignore (_g := __new_242);
+            __new_242
           ));
           collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic argument) (factIdentity : string) (Obj.magic staticInitializer)
         )) done);
         collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic (TyType.getFunctionReturn (Obj.magic hx_type) ())) (factIdentity : string) (Obj.magic staticInitializer)
       )) else ());
-      let _g = ref 0 in let _g1 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in while !_g < HxArray.length _g1 do ignore (let fieldType = Obj.magic (let __array_read_receiver_237 = _g1 in let __array_read_index_238 = !_g in HxArray.get (Obj.magic __array_read_receiver_237) __array_read_index_238) in (
-        ignore (let __old_239 = !_g in let __new_240 = HxInt.add __old_239 1 in (
-          ignore (_g := __new_240);
-          __new_240
+      let _g = ref 0 in let _g1 = Obj.magic (TyType.getAnonymousFieldTypes (Obj.magic hx_type) ()) in while !_g < HxArray.length _g1 do ignore (let fieldType = Obj.magic (let __array_read_receiver_243 = _g1 in let __array_read_index_244 = !_g in HxArray.get (Obj.magic __array_read_receiver_243) __array_read_index_244) in (
+        ignore (let __old_245 = !_g in let __new_246 = HxInt.add __old_245 1 in (
+          ignore (_g := __new_246);
+          __new_246
         ));
         collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic fieldType) (factIdentity : string) (Obj.magic staticInitializer)
       )) done
@@ -349,8 +349,13 @@ let collectCatchUses = fun edgeByKey consumerModule index bindings uses staticIn
             collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic argument) ("implicit-catch-conversion-argument" : string) (Obj.magic staticInitializer)
           )) done
         )) else ());
+        ignore (if (Obj.magic use : TypedCatchUse.t).unwrap != Obj.magic (HxRuntime.hx_null) then ignore (let declaration = Obj.magic ((Obj.magic use : TypedCatchUse.t).unwrap) in let kind = Obj.magic (declarationDependencyKind (Obj.magic declaration)) in let provider = Obj.magic (let __call_arg_0_217 = Obj.magic index in let __call_arg_1_218 = (TyNominalTypeId.getCanonicalName (Obj.magic (TyDeclarationInfo.getOwner (Obj.magic declaration) ())) () : string) in TyperIndex.getByFullName __call_arg_0_217 __call_arg_1_218) in (
+          ignore (if provider == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr "implicit catch unwrap lost its provider") ["Dynamic"] else ());
+          ignore (addEdge (Obj.magic edgeByKey) (consumerModule : string) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (Obj.magic (CompilerDependencyPhase.SharedTyping)) (Obj.magic kind) (let __string_part_219 = "implicit-catch-unwrap:" in let __string_part_220 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in __string_part_219 ^ __string_part_220 : string));
+          addStaticInitializationEdge (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic staticInitializer) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (let __string_part_221 = "implicit-catch-unwrap:" in let __string_part_222 = HxString.toStdString (TyDeclarationId.getCanonicalKey (Obj.magic (TyDeclarationInfo.getIdentity (Obj.magic declaration) ())) ()) in __string_part_221 ^ __string_part_222 : string)
+        )) else ());
         if (Obj.magic use : TypedCatchUse.t).payload != Obj.magic (HxRuntime.hx_null) then ignore ((
-          ignore (collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic (TyType.nominal (Obj.magic (TyFieldInfo.getOwner (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ())) (Obj.magic (let __arr_217 = HxArray.create () in __arr_217)) (Obj.magic (HxRuntime.hx_null)))) (let __string_part_218 = "implicit-catch-payload:" in let __string_part_219 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ()) in __string_part_218 ^ __string_part_219 : string) (Obj.magic staticInitializer));
+          ignore (collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic (TyType.nominal (Obj.magic (TyFieldInfo.getOwner (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ())) (Obj.magic (let __arr_223 = HxArray.create () in __arr_223)) (Obj.magic (HxRuntime.hx_null)))) (let __string_part_224 = "implicit-catch-payload:" in let __string_part_225 = HxString.toStdString (TyFieldInfo.getCanonicalKey (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ()) in __string_part_224 ^ __string_part_225 : string) (Obj.magic staticInitializer));
           collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic (TyFieldInfo.getType (Obj.magic ((Obj.magic use : TypedCatchUse.t).payload)) ())) ("implicit-catch-payload-type" : string) (Obj.magic staticInitializer)
         )) else ()
       )
@@ -430,19 +435,19 @@ let rec collectStatement = fun edgeByKey consumerModule index currentOwner state
 let collectResolvedHeaderType = fun edgeByKey consumerModule index hx_type label -> ignore (try ignore ((
   ignore (if index == Obj.magic (HxRuntime.hx_null) || hx_type == Obj.magic (HxRuntime.hx_null) then Stdlib.raise (HxRuntime.Hx_return_void) else ());
   let identity = Obj.magic (TyType.getNominalIdentity (Obj.magic hx_type) ()) in let tempMaybeTyNominalInfo = ref (Obj.magic (HxRuntime.hx_null) : TyNominalInfo.t) in (
-    ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_247 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
-      tempMaybeTyNominalInfo := __assign_247;
-      __assign_247
-    ) else let __assign_248 = Obj.magic (Obj.magic (let __call_arg_0_249 = Obj.magic index in let __call_arg_1_250 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_249 __call_arg_1_250)) in (
-      tempMaybeTyNominalInfo := __assign_248;
-      __assign_248
+    ignore (if identity == Obj.magic (HxRuntime.hx_null) then let __assign_253 = Obj.magic (Obj.magic (Obj.magic (HxRuntime.hx_null))) in (
+      tempMaybeTyNominalInfo := __assign_253;
+      __assign_253
+    ) else let __assign_254 = Obj.magic (Obj.magic (let __call_arg_0_255 = Obj.magic index in let __call_arg_1_256 = (TyNominalTypeId.getCanonicalName (Obj.magic identity) () : string) in TyperIndex.getByFullName __call_arg_0_255 __call_arg_1_256)) in (
+      tempMaybeTyNominalInfo := __assign_254;
+      __assign_254
     ));
     let provider = Obj.magic (!tempMaybeTyNominalInfo) in (
-      ignore (if provider != Obj.magic (HxRuntime.hx_null) then ignore (addEdge (Obj.magic edgeByKey) (consumerModule : string) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (Obj.magic (CompilerDependencyPhase.ModuleResolution)) (Obj.magic (CompilerDependencyKind.PublicInterface)) (let __string_part_251 = HxString.toStdString label in let __string_part_252 = ":" in let __string_part_253 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ())) ()) in (__string_part_251 ^ __string_part_252) ^ __string_part_253 : string)) else ());
-      let _g = ref 0 in let _g1 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_254 = _g1 in let __array_read_index_255 = !_g in HxArray.get (Obj.magic __array_read_receiver_254) __array_read_index_255) in (
-        ignore (let __old_256 = !_g in let __new_257 = HxInt.add __old_256 1 in (
-          ignore (_g := __new_257);
-          __new_257
+      ignore (if provider != Obj.magic (HxRuntime.hx_null) then ignore (addEdge (Obj.magic edgeByKey) (consumerModule : string) ((Obj.magic provider : TyNominalInfo.t).getModulePath (Obj.magic provider) () : string) (Obj.magic (CompilerDependencyPhase.ModuleResolution)) (Obj.magic (CompilerDependencyKind.PublicInterface)) (let __string_part_257 = HxString.toStdString label in let __string_part_258 = ":" in let __string_part_259 = HxString.toStdString (TyNominalTypeId.getCanonicalName (Obj.magic ((Obj.magic provider : TyNominalInfo.t).getIdentity (Obj.magic provider) ())) ()) in (__string_part_257 ^ __string_part_258) ^ __string_part_259 : string)) else ());
+      let _g = ref 0 in let _g1 = Obj.magic (TyType.getTypeArguments (Obj.magic hx_type) ()) in while !_g < HxArray.length _g1 do ignore (let argument = Obj.magic (let __array_read_receiver_260 = _g1 in let __array_read_index_261 = !_g in HxArray.get (Obj.magic __array_read_receiver_260) __array_read_index_261) in (
+        ignore (let __old_262 = !_g in let __new_263 = HxInt.add __old_262 1 in (
+          ignore (_g := __new_263);
+          __new_263
         ));
         collectType (Obj.magic edgeByKey) (consumerModule : string) (Obj.magic index) (Obj.magic argument) (HxString.toStdString label ^ "-argument" : string) (Obj.magic (HxRuntime.hx_null))
       )) done
@@ -573,15 +578,15 @@ let collectModuleEdges = fun hx_module consumerModule index edgeByKey -> ignore 
 ))
 
 let compareText = fun (left : string) (right : string) -> (let tempResult = ref (0 : int) in (
-  ignore (if left < right then let __assign_264 = -1 in (
-    tempResult := __assign_264;
-    __assign_264
-  ) else if left > right then let __assign_265 = 1 in (
-    tempResult := __assign_265;
-    __assign_265
-  ) else let __assign_266 = 0 in (
-    tempResult := __assign_266;
-    __assign_266
+  ignore (if left < right then let __assign_270 = -1 in (
+    tempResult := __assign_270;
+    __assign_270
+  ) else if left > right then let __assign_271 = 1 in (
+    tempResult := __assign_271;
+    __assign_271
+  ) else let __assign_272 = 0 in (
+    tempResult := __assign_272;
+    __assign_272
   ));
   !tempResult
 ) : int)

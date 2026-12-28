@@ -47,7 +47,7 @@ typedef MacroContextServices = {
 	final replaceMessages:(messages:Array<MacroWireMessage>) -> Void;
 
 	/** Allocate and register a hook ID for `kind` (`afterTyping`, `onGenerate`, `afterGenerate`). */
-	final registerHook:(kind:String) -> Int;
+	final registerHook:(kind:String, persistent:Bool) -> Int;
 
 	/** Record an external file dependency for `modulePath`. */
 	final registerModuleDependency:(modulePath:String, externFile:String) -> Void;
@@ -203,10 +203,14 @@ class MacroContextHostServices {
 					reader.finish();
 					services.replaceMessages(messages);
 					return MacroContextWire.respondUnit();
+				case MacroContextWire.HOOK_TYPES:
+					reader.finish();
+					return services.types == null ? noTyping(opened.name) : services.types.hookTypes();
 				case MacroContextWire.REGISTER_HOOK:
 					final kind = reader.string();
+					final persistent = kind != "onGenerate" || reader.bool();
 					reader.finish();
-					return MacroContextWire.respondInt(services.registerHook(kind));
+					return MacroContextWire.respondInt(services.registerHook(kind, persistent));
 				case MacroContextWire.REGISTER_MODULE_DEPENDENCY:
 					final modulePath = reader.string();
 					final externFile = reader.string();
@@ -350,10 +354,12 @@ class MacroContextHostServices {
 		and, with `typer`, the types at the call site. Type handles of earlier calls become stale.
 	**/
 	public static function forCall(filePath:String, anchor:Null<HxPos>, ?typer:MacroCallTyper, ?baseClassPaths:Array<String>,
-			?onHookRegistered:(kind:String, id:Int) -> Void, ?callArguments:Array<HxExpr>):MacroContextServices {
-		MacroTypeHandles.beginCall();
+			?onHookRegistered:(kind:String, id:Int) -> Void, ?callArguments:Array<HxExpr>, ?hookTypes:MacroTypeServices):MacroContextServices {
+		// A lifecycle is one logical call. Ordinary calls still get independent handle scopes.
+		if (hookTypes == null)
+			MacroTypeHandles.beginCall();
 		final effectiveCallArguments:Null<Array<HxExpr>> = callArguments != null ? callArguments : (typer == null ? null : typer.callArguments);
-		final typeServices = typer == null ? null : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
+		final typeServices = typer == null ? hookTypes : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
 			typer.metadataOverlay, typer.callSite, typer.useScope, typer.generationPhase == true);
 		return {
 			currentPos: () -> {
@@ -379,8 +385,8 @@ class MacroContextHostServices {
 			info: (message, position) -> recordMessage("info", message, position, filePath),
 			getMessages: () -> readRecordedMessages(),
 			replaceMessages: messages -> writeRecordedMessages(messages, filePath),
-			registerHook: kind -> {
-				final id = allocateHook(kind);
+			registerHook: (kind, persistent) -> {
+				final id = allocateHook(kind, persistent);
 				if (onHookRegistered != null)
 					onHookRegistered(kind, id);
 				return id;
@@ -463,7 +469,7 @@ class MacroContextHostServices {
 		Computing `max(existing) + 1` avoids adding extra static counter state while staying
 		disjoint from any builtin hook already registered in the same request.
 	**/
-	static function allocateHook(kind:String):Int {
+	static function allocateHook(kind:String, persistent:Bool):Int {
 		final existing = switch kind {
 			case "afterTyping": MacroState.listAfterTypingHookIds();
 			case "onGenerate": MacroState.listOnGenerateHookIds();
@@ -475,7 +481,7 @@ class MacroContextHostServices {
 		for (id in existing)
 			if (id >= nextId)
 				nextId = id + 1;
-		MacroState.registerHook(kind, nextId);
+		MacroState.registerHook(kind, nextId, persistent);
 		return nextId;
 	}
 

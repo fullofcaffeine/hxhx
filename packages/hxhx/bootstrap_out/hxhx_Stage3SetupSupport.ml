@@ -613,6 +613,7 @@ let upstreamTargetDefines = fun backendTargetDefine -> let tempResult = ref (Obj
       ignore (HxMap.set_string (Obj.magic _g) ("target.name" : string) ("js" : string));
       ignore (HxMap.set_string (Obj.magic _g) ("target.unicode" : string) ("1" : string));
       ignore (HxMap.set_string (Obj.magic _g) ("target.utf16" : string) ("1" : string));
+      ignore (HxMap.set_string (Obj.magic _g) ("utf16" : string) ("1" : string));
       ignore (HxMap.set_string (Obj.magic _g) ("target.atomics" : string) ("1" : string));
       let __assign_369 = _g in (
         tempResult := __assign_369;
@@ -626,6 +627,7 @@ let upstreamTargetDefines = fun backendTargetDefine -> let tempResult = ref (Obj
       ignore (HxMap.set_string (Obj.magic _g) ("target.threaded" : string) ("1" : string));
       ignore (HxMap.set_string (Obj.magic _g) ("target.unicode" : string) ("1" : string));
       ignore (HxMap.set_string (Obj.magic _g) ("target.utf16" : string) ("1" : string));
+      ignore (HxMap.set_string (Obj.magic _g) ("utf16" : string) ("1" : string));
       let __assign_370 = _g in (
         tempResult := __assign_370;
         __assign_370

@@ -54,43 +54,43 @@ let normalizeCatchType = fun (typeHint : string) -> (try (
 
 let emitEnumCondition = fun (errRef : string) (enumRef : string) -> (((((((("(" ^ HxString.toStdString errRef) ^ " != null && typeof ") ^ HxString.toStdString errRef) ^ " === \"object\" && $hxEnums[") ^ HxString.toStdString errRef) ^ ".__enum__] === ") ^ HxString.toStdString enumRef) ^ ")" : string)
 
-let emitRuntimeDispatchedNominalCondition = fun (errRef : string) (reference : string) -> (let __string_part_76 = "(typeof " in let __string_part_77 = HxString.toStdString reference in let __string_part_78 = " === \"function\" ? __hx_is_nominal(" in let __string_part_79 = HxString.toStdString errRef in let __string_part_80 = ", " in let __string_part_81 = HxString.toStdString reference in let __string_part_82 = ") : " in let __string_part_83 = HxString.toStdString (let __call_arg_0_74 = errRef in let __call_arg_1_75 = reference in emitEnumCondition __call_arg_0_74 __call_arg_1_75) in let __string_part_84 = ")" in (((((((__string_part_76 ^ __string_part_77) ^ __string_part_78) ^ __string_part_79) ^ __string_part_80) ^ __string_part_81) ^ __string_part_82) ^ __string_part_83) ^ __string_part_84 : string)
+let emitRuntimeDispatchedNominalCondition = fun (errRef : string) (reference : string) -> (let __string_part_78 = "(typeof " in let __string_part_79 = HxString.toStdString reference in let __string_part_80 = " === \"function\" ? __hx_is_nominal(" in let __string_part_81 = HxString.toStdString errRef in let __string_part_82 = ", " in let __string_part_83 = HxString.toStdString reference in let __string_part_84 = ") : " in let __string_part_85 = HxString.toStdString (let __call_arg_0_76 = errRef in let __call_arg_1_77 = reference in emitEnumCondition __call_arg_0_76 __call_arg_1_77) in let __string_part_86 = ")" in (((((((__string_part_78 ^ __string_part_79) ^ __string_part_80) ^ __string_part_81) ^ __string_part_82) ^ __string_part_83) ^ __string_part_84) ^ __string_part_85) ^ __string_part_86 : string)
 
 let tryResolveEnum = fun identity resolve -> let tempResult = ref (Obj.magic (HxRuntime.hx_null) : Obj.t) in (
-  ignore (try let __assign_94 = Obj.magic (let __typed_function_95 = resolve in let __typed_argument_96 = (identity : string) in (let __callable_raw_97 = Obj.repr __typed_function_95 in if Obj.is_block __callable_raw_97 && (Obj.tag __callable_raw_97 = Obj.closure_tag || Obj.tag __callable_raw_97 = Obj.infix_tag) then __typed_function_95 else invalid_arg "Cannot call null") __typed_argument_96) in (
-    tempResult := __assign_94;
-    __assign_94
+  ignore (try let __assign_96 = Obj.magic (let __typed_function_97 = resolve in let __typed_argument_98 = (identity : string) in (let __callable_raw_99 = Obj.repr __typed_function_97 in if Obj.is_block __callable_raw_99 && (Obj.tag __callable_raw_99 = Obj.closure_tag || Obj.tag __callable_raw_99 = Obj.infix_tag) then __typed_function_97 else invalid_arg "Cannot call null") __typed_argument_98) in (
+    tempResult := __assign_96;
+    __assign_96
   ) with
     | HxRuntime.Hx_break -> Stdlib.raise (HxRuntime.Hx_break)
     | HxRuntime.Hx_continue -> Stdlib.raise (HxRuntime.Hx_continue)
-    | HxRuntime.Hx_return __ret_87 -> Stdlib.raise (HxRuntime.Hx_return __ret_87)
+    | HxRuntime.Hx_return __ret_89 -> Stdlib.raise (HxRuntime.Hx_return __ret_89)
     | HxRuntime.Hx_return_void -> Stdlib.raise (HxRuntime.Hx_return_void)
-    | HxRuntime.Hx_exception (__exn_v_88, __exn_tags_89) -> let __exn_is_value_exn_90 = HxRuntime.tags_has __exn_tags_89 "haxe.ValueException" in let __exn_unwrapped_v_91 = if __exn_is_value_exn_90 then (Obj.obj __exn_v_88 : Haxe_ValueException.t).value else __exn_v_88 in let __exn_unwrapped_tags_92 = if __exn_is_value_exn_90 then HxType.tags_for_value __exn_unwrapped_v_91 else __exn_tags_89 in if HxRuntime.tags_has __exn_unwrapped_tags_92 "String" then let _hx = (Obj.obj __exn_unwrapped_v_91 : string) in (
+    | HxRuntime.Hx_exception (__exn_v_90, __exn_tags_91) -> let __exn_is_value_exn_92 = HxRuntime.tags_has __exn_tags_91 "haxe.ValueException" in let __exn_unwrapped_v_93 = if __exn_is_value_exn_92 then (Obj.obj __exn_v_90 : Haxe_ValueException.t).value else __exn_v_90 in let __exn_unwrapped_tags_94 = if __exn_is_value_exn_92 then HxType.tags_for_value __exn_unwrapped_v_93 else __exn_tags_91 in if HxRuntime.tags_has __exn_unwrapped_tags_94 "String" then let _hx = (Obj.obj __exn_unwrapped_v_93 : string) in (
       ignore _hx;
-      let __assign_85 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_85;
-        __assign_85
+      let __assign_87 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_87;
+        __assign_87
       )
-    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_89 "haxe.Exception" then Obj.obj __exn_v_88 else Obj.magic (Haxe_ValueException.create __exn_v_88 (Obj.magic (HxRuntime.hx_null)) __exn_v_88) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has __exn_tags_91 "haxe.Exception" then Obj.obj __exn_v_90 else Obj.magic (Haxe_ValueException.create __exn_v_90 (Obj.magic (HxRuntime.hx_null)) __exn_v_90) : Haxe_Exception.t) in (
       ignore _hx;
-      let __assign_86 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_86;
-        __assign_86
+      let __assign_88 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_88;
+        __assign_88
       )
-    ) else HxRuntime.hx_throw_typed __exn_v_88 __exn_tags_89
-    | __exn_93 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_93) : string) in (
+    ) else HxRuntime.hx_throw_typed __exn_v_90 __exn_tags_91
+    | __exn_95 -> if HxRuntime.tags_has ["OcamlExn"] "String" then let _hx = (Obj.obj (Obj.repr __exn_95) : string) in (
       ignore _hx;
-      let __assign_85 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_85;
-        __assign_85
+      let __assign_87 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_87;
+        __assign_87
       )
-    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_93) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_93) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_93)) : Haxe_Exception.t) in (
+    ) else if true then let _hx = (if HxRuntime.tags_has ["OcamlExn"] "haxe.Exception" then Obj.obj (Obj.repr __exn_95) else Obj.magic (Haxe_ValueException.create (Obj.repr __exn_95) (Obj.magic (HxRuntime.hx_null)) (Obj.repr __exn_95)) : Haxe_Exception.t) in (
       ignore _hx;
-      let __assign_86 = Obj.magic (HxRuntime.hx_null) in (
-        tempResult := __assign_86;
-        __assign_86
+      let __assign_88 = Obj.magic (HxRuntime.hx_null) in (
+        tempResult := __assign_88;
+        __assign_88
       )
-    ) else Stdlib.raise (__exn_93));
+    ) else Stdlib.raise (__exn_95));
   Obj.magic (!tempResult)
 )
 
@@ -129,13 +129,13 @@ let emitNominalCondition = fun normalized exactIdentity errRef scope -> (try let
         ));
         let reference = (!tempMaybeString : string) in (
           ignore (if reference == Obj.magic (HxRuntime.hx_null) then HxType.hx_throw_typed_rtti (Obj.repr ("JavaScript catch requires its resolved class owner: " ^ HxString.toStdString normalized)) ["Dynamic"] else ());
-          emitRuntimeDispatchedNominalCondition (errRef : string) (reference : string)
+          let __call_arg_0_73 = errRef in let __call_arg_1_74 = reference in emitRuntimeDispatchedNominalCondition __call_arg_0_73 __call_arg_1_74
         )
       )
     )
   )
 ) with
-  | HxRuntime.Hx_return __ret_73 -> (Obj.obj __ret_73 : string) : string)
+  | HxRuntime.Hx_return __ret_75 -> (Obj.obj __ret_75 : string) : string)
 
 let emitForNormalized = fun normalized exactIdentity errRef scope -> (try (
   ignore (if (let __string_receiver_49 = normalized in HxString.length __string_receiver_49) = 0 || (let __string_eq_left_50 = normalized in let __string_eq_right_51 = "Dynamic" in HxString.equals __string_eq_left_50 __string_eq_right_51) || (let __string_eq_left_52 = normalized in let __string_eq_right_53 = "StdTypes.Dynamic" in HxString.equals __string_eq_left_52 __string_eq_right_53) || (let __string_eq_left_54 = normalized in let __string_eq_right_55 = "Any" in HxString.equals __string_eq_left_54 __string_eq_right_55) then Stdlib.raise (HxRuntime.Hx_return (Obj.repr "true")) else ());
