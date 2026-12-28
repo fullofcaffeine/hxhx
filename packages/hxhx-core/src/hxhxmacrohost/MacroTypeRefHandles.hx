@@ -32,7 +32,7 @@ class MacroTypeRefHandles<T> {
 
 	/** Register a freshly decoded ref on a cache miss. */
 	public function remember(entryRef:Ref<T>, handle:Int):Ref<T> {
-		#if reflaxe_wire_host
+		#if reflaxe_host
 		// A standalone generation sees one frozen declaration graph. In particular
 		// later passes must observe the same fields and preprocessed bodies.
 		var hasLoaded = false;

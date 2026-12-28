@@ -87,6 +87,7 @@ try {
 		compare('native', 'compiler.exe')
 	}
 	console.log('HOST_EMIT_BYTE_IDENTICAL:PASS')
+	require('./hxhx-probe')
 
 	// Verify relative/absolute class-path ownership normalization under nullSafety("reflaxe.ocaml").
 	run('haxe', ['test/reflaxe_host/class_paths.hxml'], directory)

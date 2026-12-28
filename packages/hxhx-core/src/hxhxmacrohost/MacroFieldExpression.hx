@@ -16,13 +16,13 @@ class MacroFieldExpression {
 		this.handle = handle;
 	}
 
-	#if reflaxe_wire_host
+	#if reflaxe_host
 	var loaded:Bool = false;
 	var body:Null<TypedExpr>;
 	#end
 
 	public function get():Null<TypedExpr> {
-		#if reflaxe_wire_host
+		#if reflaxe_host
 		if (!loaded) {
 			body = read(handle);
 			loaded = true;

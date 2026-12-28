@@ -28,6 +28,9 @@ enum MacroTypeEntry {
 	/** Force a body only when a macro asks for this method's ClassField.expr(). */
 	MethodExpression(info:TyNominalInfo, declaration:TyDeclarationInfo);
 
+	/** The entry call or a typed field initializer in a sealed generation. */
+	GenerationExpression(expression:TypedExpr, at:haxe.macro.Expr.Position, scope:String);
+
 	/** Constant-expression type argument (`Const` / `@:genericBuild` `<Rest>`), exposed as `TInst` with `KExpr`. */
 	ConstExpr(rawLiteral:String);
 }

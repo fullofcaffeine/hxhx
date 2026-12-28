@@ -372,7 +372,7 @@ class MacroTypeWire {
 	function fieldsRef(reader:MacroSyntaxWireReader):Ref<Array<ClassField>> {
 		final handle = reader.int();
 		final label = reader.string();
-		#if reflaxe_wire_host
+		#if reflaxe_host
 		var loaded:Null<Array<ClassField>> = null;
 		return {
 			get: () -> {
@@ -448,13 +448,15 @@ class MacroTypeWire {
 			interfaces.push(classApplication(reader));
 		final fields = fieldsRef(reader);
 		final statics = fieldsRef(reader);
-		#if reflaxe_wire_host
-		// The stock peer sends the additional declaration facts after the common prefix.
+		#if reflaxe_host
 		final constructor = reader.absent() ? null : localClassField(classField(reader));
+		#else
+		final constructor:Null<Ref<ClassField>> = null;
+		#end
+		#if reflaxe_wire_host
 		final init = reader.absent() ? null : methodBody(reader.int());
 		final overrides = [for (field in classFields(reader)) localClassField(field)];
 		#else
-		final constructor:Null<Ref<ClassField>> = null;
 		final init:Null<TypedExpr> = null;
 		final overrides:Array<Ref<ClassField>> = [];
 		#end

@@ -4,6 +4,27 @@ Run from the repository root with the scoped Haxe 4.3.7 shim and the pinned
 Reflaxe sources installed. The small `node test/reflaxe_host/run-probe.js`
 test also runs on Node. Add `--native` to exercise its original baked sample.
 
+## Lower an application from hxhx in memory
+
+Run `node test/reflaxe_host/hxhx-probe.js` for just this comparison. It also
+runs as part of `run-probe.js`. Stock Haxe first compiles the report fixture
+with the packaged target. A separate interpreter process runs the hxhx
+frontend and the standalone compiler together. Only the running frontend
+receives the fixture path. It types the application and externs needed for
+inlining, using SDK declarations for other dependencies. The first class
+path selects the application modules visible to generation and `getModule`.
+
+Both builds must produce identical ML and Dune files and print the expected
+lines from native executables with an empty PATH. Source ranges and derived
+IDs in JSON reports can differ. The probe also exercises a failing request
+before a successful one and checks that neither leaves a bound context.
+
+The isolated frontend and bridge must compile without the Stage3 emitter
+or `reflaxe.ocaml.target`. The shared standalone compiler still uses that
+package for literals, construction and publication. The probe compares its
+imports against the stock build. Removing those dependencies and switching
+the native hxhx CLI are separate steps.
+
 ## Lower a typed program over stdio
 
 The WireHost probe separates the stock frontend from the native OCaml target.

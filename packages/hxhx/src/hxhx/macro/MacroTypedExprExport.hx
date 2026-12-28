@@ -60,6 +60,7 @@ class MacroTypedExprExport {
 	final writer:MacroSyntaxWireWriter;
 	final varIdsByKey:haxe.ds.StringMap<Int>;
 	final generationPhase:Bool;
+	final crossGeneration:Bool;
 	final scopeKey:Null<String>;
 	// Only the root method owns this metadata. Nested functions have their own arguments.
 	var methodParameters:Null<Array<Metadata>>;
@@ -73,6 +74,8 @@ class MacroTypedExprExport {
 		this.writer = writer;
 		this.varIdsByKey = new haxe.ds.StringMap<Int>();
 		this.generationPhase = generationPhase;
+		// Haxe 4.3.7 keeps a returned switch as a value on the cross target.
+		crossGeneration = generationPhase && MacroState.contextDefinedValue("target.name") == "cross";
 		this.scopeKey = scopeKey;
 	}
 
@@ -1086,7 +1089,7 @@ class MacroTypedExprExport {
 	}
 
 	function returnedEnumSwitch(node:TypedExpr):Null<TypedExpr> {
-		if (!generationPhase || node.getTag() != ReturnExpr)
+		if (!generationPhase || crossGeneration || node.getTag() != ReturnExpr)
 			return null;
 		final children = node.getExpressions();
 		return children.length == 1 && enumOwner(children[0]) != null ? children[0] : null;
@@ -1225,9 +1228,22 @@ class MacroTypedExprExport {
 		final body = normalizeBlockChildren(rawBody);
 		final at = nodePosition(arm.body, pos);
 		writer.string("TBlock");
-		writer.count(arm.payload.length + body.length);
-		for (item in arm.payload) {
-			final binding = item.binding;
+		final declarations = new Array<TypedExpr>();
+		final slots = [
+			for (item in arm.payload) {
+				final local = item.binding;
+				if (crossGeneration && local.getKind() != CompilerTemporary) {
+					final slot = enumSwitch.payload(local.getType());
+					final read = TypedExpr.localRead(slot.getSourceName(), slot.getType(), arm.body.getPosition(), slot);
+					declarations.push(TypedExpr.temporary(local.getSourceName(), "", read, TyType.fromHintText("Void"), arm.body.getPosition(), local));
+					slot;
+				} else local;
+			}
+		];
+		writer.count(slots.length + (declarations.length > 0 ? 1 : body.length));
+		for (i in 0...slots.length) {
+			final item = arm.payload[i];
+			final binding = slots[i];
 			writer.string("TVar");
 			writeTVar(binding.getSourceName(), binding.getType(), binding, false);
 			writer.string("TEnumParameter");
@@ -1237,8 +1253,11 @@ class MacroTypedExprExport {
 			writeTrailer(at, binding.getType());
 			writeTrailer(at, TyType.fromHintText("Void"));
 		}
-		for (child in body)
-			writeNode(child, at, false);
+		if (declarations.length > 0)
+			writeBlock(declarations.concat(body), at, arm.body.getType());
+		else
+			for (child in body)
+				writeNode(child, at, false);
 		writeTrailer(at, overrideBlockType != null ? overrideBlockType : arm.body.getType());
 	}
 
@@ -1632,7 +1651,7 @@ class MacroTypedExprExport {
 			allocated;
 		};
 		writer.int(id);
-		writer.string(name == null ? "" : name);
+		writer.string(generationPhase && binding != null && binding.inlineName != null ? binding.inlineName : name == null ? "" : name);
 		host.writeType(writer, type);
 		writer.bool(binding != null && captured.exists(binding.getIdentity().getCanonicalKey()));
 		writer.bool(isStatic);

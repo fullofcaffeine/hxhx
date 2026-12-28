@@ -346,7 +346,7 @@ class TypedRequiredInlineLowering {
 					if (bindings.length != 1 || values.length != 1 || hasUnsupportedMeta)
 						throw "required inline local requires one initialized exact binding";
 					final initial = storedValue(substitute(values[0], receiver, locals), bindings[0].getType());
-					final binding = allocator.allocate("local", initial.getType());
+					final binding = allocator.allocate("local", initial.getType(), bindings[0].getSourceName());
 					locals.set(bindings[0].getIdentity().getCanonicalKey(), binding);
 					output.push(TypedExpr.temporary(binding.getSourceName(), binding.getType().getDisplay(), initial, voidType(), position, binding));
 				case Return:
@@ -547,7 +547,7 @@ class TypedRequiredInlineLowering {
 			};
 			if (value.getType().hasUnknownComponent())
 				throw "required inline argument requires a complete type";
-			final binding = allocator.allocate("argument", value.getType());
+			final binding = allocator.allocate("argument", value.getType(), parameters[index].getName());
 			locals.set(parameters[index].getIdentity().getCanonicalKey(), binding);
 			prefix.push(TypedExpr.temporary(binding.getSourceName(), binding.getType().getDisplay(), value, voidType(), value.getPosition(), binding));
 		}
