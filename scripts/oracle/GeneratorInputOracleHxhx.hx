@@ -26,8 +26,8 @@ class GeneratorInputOracleHxhx {
 		final index = TyperIndex.buildHeaders([module]);
 		final loader = new ModuleLoader(paths, new haxe.ds.StringMap<String>(), index);
 		loader.markResolvedAlready([module]);
-		runHooks(snapshot, paths, () -> {
-			TyperStage.typeResolvedModule(module, index, loader, true);
+		runHooks(snapshot, paths, index, loader, () -> {
+			return [TyperStage.typeResolvedModule(module, index, loader, true)];
 		});
 
 		// A hook can lack a typing context. Probe the same exports with a bound typer
@@ -42,7 +42,8 @@ class GeneratorInputOracleHxhx {
 	}
 
 	/** Substitute the worker transport only. Stage3 chooses the order and Context supplies each callback's arguments. */
-	static function runHooks(snapshot:GeneratorInputSnapshot, paths:Array<String>, typeModule:Void->Void):Void {
+	static function runHooks(snapshot:GeneratorInputSnapshot, paths:Array<String>, index:TyperIndex, loader:ModuleLoader,
+			typeModules:Void->Array<TypedModule>):Void {
 		final dispatch = MacroDeclarationPlugin.HOOK_DISPATCH_KEY;
 		final impl = new InProcMacroSession((_, _) -> {
 			return {
@@ -59,8 +60,8 @@ class GeneratorInputOracleHxhx {
 		}, paths);
 		impl.loadInitNativeModule("eval", "oracle");
 		impl.runInitDeclaration("Oracle.install", []);
-		typeModule();
-		final error = Stage3HookSupport.runStandardMacroHooks({
+		final typedModules = typeModules();
+		final session:hxhx.macro.MacroRuntimeSession = {
 			run: impl.run,
 			runHook: impl.runHook,
 			runTypeNotFoundHook: impl.runTypeNotFoundHook,
@@ -69,8 +70,11 @@ class GeneratorInputOracleHxhx {
 			loadProjectMacroPlugin: impl.loadNativeModule,
 			loadInitMacroPlugin: impl.loadInitNativeModule,
 			runInitDeclaration: impl.runInitDeclaration,
+			bindHookProgram: impl.bindHookProgram,
 			close: impl.close
-		});
+		};
+		final before = Stage3HookSupport.runBeforeGeneration(session, typedModules, index, loader);
+		final error = before.error != null ? before.error : Stage3HookSupport.runAfterGeneration(session);
 		impl.close();
 		if (error != null)
 			throw error;

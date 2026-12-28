@@ -7,7 +7,7 @@ class GeneratorInputHost {
 	/** Load the plugin standard library only for eval. The build macro itself needs stock Context. */
 	public static function install():Void {
 		haxe.macro.Compiler.addClassPath("packages/hxhx-core/macro_plugin_std");
-		haxe.macro.Compiler.addGlobalMetadata("haxe.macro.Context.ContextHost", "@:build(GeneratorInputHost.bind())", false, true, false);
+		haxe.macro.Compiler.addGlobalMetadata("haxe.macro.ContextHost", "@:build(GeneratorInputHost.bind())", false, true, false);
 	}
 
 	/** Inline the host call at the private extern. Leave hook registration, dispatch and decoding intact. */

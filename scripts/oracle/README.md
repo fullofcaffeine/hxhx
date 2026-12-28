@@ -160,22 +160,22 @@ appearance. `Main.crossMethodIds` compares the original declaration IDs in `lift
 before reporting collisions by declaration index. A returned `null`, a missing key, and a
 failed request remain distinct.
 
-The initial baseline has **36 matches and 37 gaps** across 73 observations.
+The current baseline has **42 matches and 31 gaps** across 73 observations.
 
 | Area | Gaps | What differs from stock Haxe |
 | --- | ---: | --- |
-| Hooks | 9 | Typing callbacks run in registration order. Both type lists are empty. Two type lookups fail and four retained class observations are missing. |
-| Classes | 8 | Both constructors and `init` are null. Class flags and overrides differ. The static `__init__` field and body are extra. |
+| Hooks | 6 | Typing callbacks run in registration order. Both type lists still omit fields/types relative to upstream, and retained `onAfterGenerate` class observations differ. |
+| Classes | 6 | `Main.init` is null. Class flags (`Base.isAbstract`, `Main.isFinal`) and `Main.overrides` differ. The static `__init__` field and body are extra. |
 | Fields | 12 | Five initializer requests fail. Five metadata lists are empty. Field metadata mutation fails and the instance final has different write access. |
-| Abstracts | 4 | Both implementation classes and both operator entries are absent. |
-| Method bodies and locals | 4 | The switch, closure and entry point have different trees. Two methods reuse variable IDs. |
+| Abstracts | 4 | Both implementation classes and `Weight` operator entries are absent. |
+| Method bodies and locals | 3 | The switch, closure and entry point have different trees. |
 
 The test checks [each recorded outcome](generator-input-oracle-baseline.json). A lost match
 fails even if another key improves, and a mismatch that regresses into a missing key or error
 also fails. Because the baseline stores outcome categories per key rather than full serialized
 values, inspect `.tmp/generator-input-oracle/mismatches.txt` when investigating drift within an
 existing mismatch, and tighten improved entries in the same pull request. Note also that 6 of
-the 36 initial matches (`Base.init`, `Base.overrides`, `Base.isFinal`, `Main.isAbstract`,
+the 42 baseline matches (`Base.init`, `Base.overrides`, `Base.isFinal`, `Main.isAbstract`,
 `Tint.binops`, `Tint.unops`) currently match via default `null`/`false`/`[]` values on the
-`hxhx` side; each is paired with a failing non-default counterpart in the 37 recorded gaps.
+`hxhx` side; each is paired with a failing non-default counterpart in the 31 recorded gaps.
 A baseline pass means the known gaps remain within that limit.
