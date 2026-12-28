@@ -69,36 +69,18 @@ private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<
 			default:
 		}
 	}
-	function walkExpr(node:Null<HxExpr>, quoted:Bool):Void {
+	function walkExpr(node:Null<HxExpr>):Void {
 		if (node == null)
 			return;
-		if (quoted) {
-			switch node {
-				case ECall(EIdent(marker), arguments) if (StringTools.startsWith(marker, "__hxhx_macro_")
-					&& StringTools.endsWith(marker, "_splice")):
-					for (argument in arguments)
-						walkExpr(argument, false);
-				case ECall(EIdent(marker), [EString(":pos"), EString(argumentText), inner])
-					if (marker == "__hxhx_expr_meta" || marker == HxAuthoredSyntax.META):
-					final text = StringTools.trim(argumentText);
-					if (text.length > 0)
-						try {
-							walkExpr(HxParser.parseCompleteExprText(text), false);
-						} catch (_:HxParseError) {}
-					walkExpr(inner, true);
-				default:
-					TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, true));
-			}
-			return;
-		}
 		switch node {
-			case EMacroExpr(inner, _):
-				walkExpr(inner, true);
+			case EMacroExpr(inner, wrappers):
+				for (payload in new QuotationHoles().collect(inner, wrappers))
+					walkExpr(payload);
 			case ESwitch(subject, patterns, _):
 				record(subject, patterns);
-				TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, false));
+				TypedBackendSourceWalk.expressionChildren(node, walkExpr);
 			default:
-				TypedBackendSourceWalk.expressionChildren(node, child -> walkExpr(child, false));
+				TypedBackendSourceWalk.expressionChildren(node, walkExpr);
 		}
 	}
 	function walkStmt(node:HxStmt):Void {
@@ -107,13 +89,13 @@ private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<
 				record(subject, patterns);
 			default:
 		}
-		TypedBackendSourceWalk.statementChildren(node, child -> walkExpr(child, false), walkStmt);
+		TypedBackendSourceWalk.statementChildren(node, walkExpr, walkStmt);
 	}
 	for (argument in HxFunctionDecl.getArgs(declaration))
 		switch HxFunctionArg.getDefaultValue(argument) {
 			case NoDefault:
 			case Default(value):
-				walkExpr(value, false);
+				walkExpr(value);
 		}
 	for (stmt in HxFunctionDecl.getBody(declaration))
 		walkStmt(stmt);
@@ -145,6 +127,34 @@ private function flatten(pattern:HxSwitchPattern, out:Array<HxSwitchPattern>):Vo
 				flatten(item, out);
 		default:
 			out.push(pattern);
+	}
+}
+
+/** Reuse the quotation lowerer to collect every executable splice payload,
+	including `macro class` / `macro interface`, `@:pos(...)`, and quoted
+	metadata/extractor arguments, while skipping inert quoted switches. */
+private class QuotationHoles extends MacroReificationLowering {
+	public function new() {
+		super(new MacroSyntaxPositions("?"), {file: "?", min: 0, max: 0}, _ -> TyType.unknown(), true, true, false);
+	}
+
+	public function collect(quoted:HxExpr, wrappers:Null<Array<String>>):Array<HxExpr> {
+		if (wrappers != null && wrappers.contains("class"))
+			classConstruction(quoted, wrappers.contains("authored"));
+		else
+			construction(quoted, wrappers);
+		return [
+			for (entry in holes)
+				switch entry {
+					case ExpressionHole(p) | IdentifierHole(p) | BlockHole(p) | ArrayHole(p) | ValueHole(p) | PathHole(p) | TypePathHole(p) |
+						ComplexTypeHole(p) | PositionHole(p):
+						p;
+				}
+		];
+	}
+
+	override function value(payload:HxExpr, at:HxExpr, positionOverridden:Bool):HxExpr {
+		return payload;
 	}
 }
 

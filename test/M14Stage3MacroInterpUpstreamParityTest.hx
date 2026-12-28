@@ -180,6 +180,27 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		final ambiguous = compile("AmbiguousSubject.run()");
 		if (ambiguous.code != 2 || !ambiguous.log.contains("Ambiguous macro switch subject item"))
 			throw 'Expected an ambiguous subject diagnostic\n${ambiguous.log}';
+
+		File.saveContent(root + "/AmbiguousClassSplice.hx", 'import haxe.macro.Expr;
+			class AmbiguousClassSplice {
+				static function inspect(item:Packet):String {
+					final td:TypeDefinition = macro class GeneratedTag {
+						public static var tag = $$v{switch (item) {
+							case Point(1, 1): "A";
+							default: "B";
+						}};
+					};
+					final tail = switch (item) {
+						case Point(9, 9): "C";
+						default: "D";
+					};
+					return td.name + tail;
+				}
+				public static function run():String return inspect(Packet.Point(1, 1));
+			}');
+		final ambiguousClass = compile("AmbiguousClassSplice.run()");
+		if (ambiguousClass.code != 2 || !ambiguousClass.log.contains("Ambiguous macro switch subject item"))
+			throw 'Expected an ambiguous class-splice subject diagnostic\n${ambiguousClass.log}';
 	}
 
 	/** A nested quotation needs actual constructor references and opaque
@@ -218,6 +239,25 @@ class M14Stage3MacroInterpUpstreamParityTest {
 				}
 			}');
 		success("Splices.check()", ["macro_run[0]=EArrayDecl/null"]);
+
+		File.saveContent(root + "/ClassSplice.hx", 'import haxe.macro.Expr;
+			class ClassSplice {
+				static function make(item:Packet):String {
+					final td:TypeDefinition = macro class GeneratedTag {
+						public static var tag = $$v{switch (item) {
+							case Point(1, 1): "hit";
+							default: "miss";
+						}};
+					};
+					final init:Expr = Type.enumParameters(td.fields[0].kind)[1];
+					final literal:Constant = Type.enumParameters(init.expr)[0];
+					return Type.enumParameters(literal)[0];
+				}
+				public static function run():String {
+					return make(Packet.Point(1, 1)) + "/" + make(Packet.Point(9, 9));
+				}
+			}');
+		success("ClassSplice.run()", ["macro_run[0]=hit/miss"]);
 	}
 
 	static function main():Void {
