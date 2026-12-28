@@ -4,4 +4,6 @@ mul=3
 mod=1.5
 addAssign=3
 divAssign=1.5
+initial=2.25
+assigned=7.5
 OK float_ops

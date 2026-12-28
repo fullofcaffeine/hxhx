@@ -431,7 +431,9 @@ class OcamlASTPrinter {
 	function printConst(c:OcamlConst):String {
 		return switch (c) {
 			case CInt(v): Std.string(v);
-			case CFloat(v): v;
+			case CFloat(v): // Haxe can widen an integer literal to TFloat while retaining its
+				// original spelling. OCaml needs a decimal point or an exponent.
+				v.indexOf(".") < 0 && v.indexOf("e") < 0 && v.indexOf("E") < 0 ? v + "." : v;
 			case CString(v): "\"" + escapeString(v) + "\"";
 			case CBool(true): "true";
 			case CBool(false): "false";
