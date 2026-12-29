@@ -72,6 +72,8 @@ test/m14_pattern_capture_coverage_test.hxml
 -main M14CapturedCallbackPublicationTest
 --interp
 --next
+test/m14_projected_callback_inference_test.hxml
+--next
 -cp packages/hxhx-core/src
 -cp test
 -main M14CallableFieldResultTest

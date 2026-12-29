@@ -2177,6 +2177,16 @@ class TyFunctionInference {
 					throw "captured callback argument count differs";
 				if (!solver.isSealed()) {
 					final semanticIndex = index;
+					// A literal can contain a closure whose result shares its input's field
+					// variable. Retain those terms before forking so the returned callable
+					// and the published operand both see constraints from later invocations.
+					final terms = [
+						for (i in 0...arguments.length) {
+							final term = sourceTerm(arguments[i], environment);
+							final openLiteral = term == null && actual[i].isAnonymous() && actual[i].hasUnknownComponent();
+							openLiteral ? literalTerm(arguments[i], actual[i], environment) : term;
+						}
+					];
 					final candidate = solver.fork();
 					for (argIndex in 0...actual.length) {
 						final slot = positions[argIndex];
@@ -2184,7 +2194,7 @@ class TyFunctionInference {
 						if (((slot < optional.length && optional[slot]) || (selectedSlots != null && shapeParams[slot].isOptional))
 							&& actual[argIndex].isNullLiteral())
 							continue;
-						final argument = sourceTerm(arguments[argIndex], environment);
+						final argument = terms[argIndex];
 						if (argument == null && actual[argIndex].isDynamic()) {
 							if (candidate.preview(parameter).hasUnknownComponent())
 								candidate.observeDynamicUse(parameter, false);
@@ -2211,12 +2221,17 @@ class TyFunctionInference {
 						if (!candidate.follow(parameter).match(Variable(_))
 							&& !expected.hasUnknownComponent()
 							&& !supplied.hasUnknownComponent()) {
-							if (!accepts(expected, supplied))
+							if (!TyStructuralArgument.literalFits(arguments[argIndex], expected) || !accepts(expected, supplied))
 								throw localGenericCapture ? (supplied.getDisplay() + " should be " +
 									expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 							continue;
 						}
 						final suppliedTerm = argument == null ? TyInferenceSolver.fromType(actual[argIndex]) : argument;
+						if (expected.isAnonymous()
+							&& !supplied.hasUnknownComponent()
+							&& candidate.constrainProjection(parameter, result, suppliedTerm,
+								(owner, field) -> TyStructuralConstraint.inferredMember(semanticIndex, owner, field)))
+							continue;
 						if (!TyStructuralConstraint.constrainTerms(semanticIndex, candidate, parameter, suppliedTerm)
 							&& !candidate.constrainNullableInput(parameter, suppliedTerm))
 							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
@@ -2236,7 +2251,7 @@ class TyFunctionInference {
 						callable: captured,
 						selectedSlots: selectedSlots,
 						arguments: arguments.copy(),
-						terms: [for (argument in arguments) sourceTerm(argument, environment)],
+						terms: terms,
 						types: actual.copy(),
 						index: index
 					});

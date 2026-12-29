@@ -33,7 +33,14 @@ function literalFits(expression:HxExpr, expected:TyType):Bool {
  */
 function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parameters:Array<TyTypeParameterId>):Null<TyCallArgumentCompatibility> {
 	var target = TyAliasExpansion.revealNonNullable(expected);
-	final source = TyAliasExpansion.revealNonNullable(actual);
+	var source = TyAliasExpansion.revealNonNullable(actual);
+	// Structural checks need the same declared members as inferred field reads.
+	// Keep the operand itself primitive in the published call binding.
+	if (target.isAnonymous() && index != null && source.getSemanticKey() == "primitive:String") {
+		final provider = index.getByFullName("String");
+		if (provider != null)
+			source = TyType.nominal(provider.getIdentity(), []);
+	}
 	if (source.isAnonymous() && TyImplicitConversionPlan.satisfiesParameterizedDynamic(index, target, source))
 		return Compatible;
 	final sourceIdentity = source.getNominalIdentity();

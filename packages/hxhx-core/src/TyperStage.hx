@@ -4610,6 +4610,23 @@ class TyperStage {
 		// type (e.g. `A<Int>`) must be rejected rather than silently returning `Unknown`.
 		if (calleeType != rawCalleeType && !calleeType.isUnknown() && !calleeType.isDynamic() && !calleeType.isFunction())
 			throw new TyperError(ctx.getFilePath(), pos, rawCalleeType.getDisplay() + " cannot be called");
+		// An immediate invocation can acquire a concrete result only after the
+		// inner call constrains its arguments. Do not lose that fact as Unknown.
+		if (callee.match(ECall(_, _))
+			&& !scope.isUntypedContext()
+			&& (calleeType.isPrimitive()
+				|| calleeType.isAnonymous()
+				|| (calleeType.getNominalIdentity() != null
+					&& !TyFunctionConstraint.isFunctionConstraint(calleeType)
+					&& !isCoreAny(calleeType, ctx.getIndex()))))
+			throw new TyperError(ctx.getFilePath(), pos, calleeType.getDisplay() + " cannot be called");
+		// The solver checks open field requirements against the real core declaration.
+		if (calleeType.isFunction() && !scope.getInference().isSealed()) {
+			final inputs = calleeType.getFunctionArguments();
+			for (i in 0...argumentTypes.length)
+				if (i < inputs.length && inputs[i].isAnonymous() && argumentTypes[i].isPrimitive())
+					ensurePrimitiveProviders(argumentTypes[i], ctx);
+		}
 		// Inference owns shared constraints; this source boundary supplies the
 		// diagnostic location and preserves ordinary typed-error handling.
 		final captured = refined != null ? null : try {
@@ -4800,6 +4817,8 @@ class TyperStage {
 			returnTerms.push(evidence.term);
 		}
 		if (facts.getKind() == Arrow && !discardResult && !bodyType.isNoNormalCompletion()) {
+			if (bodyType.isUnknown() && implicitResult != null)
+				TyLambdaResultContract.checkProjection(body, scope, ctx.getFilePath(), pos);
 			TyLambdaResultContract.check(bodyType, implicitResult, ctx.getFilePath(), pos, isStrict());
 			returned.push(bodyType);
 			final bodyTerm = scope.getInference().closureReturn(body, bodyType, scope);
@@ -7138,6 +7157,8 @@ class TyperStage {
 					&& !returns.expected.isUnknown() ? returns.expected : null;
 				final valueType = value == null ? TyType.fromHintText("Void") : inferExprType(value, scope, ctx, pos, expectedReturn);
 				if (returns != null) {
+					if (value != null && valueType.isUnknown() && expectedReturn != null && returns.target != scope.getRootControlTarget())
+						TyLambdaResultContract.checkProjection(value, scope, ctx.getFilePath(), pos);
 					if (refined == null)
 						TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {

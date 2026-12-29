@@ -387,6 +387,42 @@ class TyInferenceSolver {
 		};
 	}
 
+	/**
+		When a function returns a field, the first call constrains that field's
+		type. Keep the input structural so later calls can supply a different
+		receiver with the same readable member. Require the return variable to
+		be the one allocated for the read before committing this narrower view.
+	**/
+	public function constrainProjection(input:TyInferenceTerm, result:TyInferenceTerm, supplied:TyInferenceTerm, resolveMember:TyInferenceMemberResolver):Bool {
+		final fields = switch follow(input) {
+			case Variable(id) if (id.kind == OmittedInput): fieldRequirements[id.ordinal];
+			case _: return false;
+		};
+		if (fields.length != 1 || follow(supplied).match(Variable(_)))
+			return false;
+		switch [follow(fields[0].term), follow(result)] {
+			case [Variable(read), Variable(returned)] if (read == returned):
+			case _:
+				return false;
+		}
+		final name = fields[0].name;
+		final member = field(supplied, name, resolveMember);
+		if (member == null)
+			return false;
+		final view = TyType.declaredAnonymous([
+			{
+				name: name,
+				type: preview(member),
+				kind: Variable(false, "default", "null"),
+				isOptional: false,
+				visibility: Public,
+				metadata: [],
+				position: HxPos.unknown()
+			}
+		]);
+		return constrain(input, Structure([member], view), resolveMember);
+	}
+
 	/** Failure never retains a binding made while checking an earlier component. */
 	public function constrain(left:TyInferenceTerm, right:TyInferenceTerm, ?resolveMember:TyInferenceMemberResolver):Bool {
 		requireMutable();
