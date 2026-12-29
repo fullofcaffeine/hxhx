@@ -294,10 +294,14 @@ class TypedRequiredInlineLowering {
 				expression.getPosition(), application);
 		}
 		final declaration = expression.getDeclaration();
-		if (expression.getTag() == Call && children.length == 1 && declaration == null && receiver != null) {
-			final method = TypedMultiTypeConstruction.providerMethod(semanticIndex, receiver, rewritten[0], children[0]);
-			if (method != null && selected.exists(key(method.declaration)))
-				return expand(TypedExpr.call(method.callee, [], method.declaration, method.result, expression.getPosition()));
+		if (expression.getTag() == Call && children.length > 0 && declaration == null && receiver != null) {
+			final call = expression.withInlineTypes(rewritten, typeBindings);
+			final method = TypedMultiTypeConstruction.providerMethod(semanticIndex, receiver, call, children[0]);
+			if (method != null && selected.exists(key(method.getDeclaration()))) {
+				final result = expand(method);
+				return method.getType().getSemanticKey() == call.getType().getSemanticKey() ? result : storedValue(result, call.getType());
+			}
+			return call;
 		}
 		if (expression.getTag() == Call
 			&& declaration != null

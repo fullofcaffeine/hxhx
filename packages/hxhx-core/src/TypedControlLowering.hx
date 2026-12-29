@@ -28,7 +28,7 @@ typedef LoweredFieldInitializer = {
 	here instead of being hidden inside a newly created closure.
  */
 class TypedControlLowering {
-	static final passIdentity = "source-control-v39";
+	static final passIdentity = "source-control-v40";
 
 	final owner:String;
 	var nextTemporary:Int = 0;
@@ -652,9 +652,11 @@ class TypedControlLowering {
 			if (binding != bodyBinding)
 				entry.push(declaration(bodyBinding, destination, position));
 		}
-		final plan = facts.getKind() == Arrow ? value(body, target) : discard(body, target);
+		final fnReturn = expression.getType().getFunctionReturn();
+		final needsValue = facts.getKind() == Arrow && fnReturn != null && !fnReturn.isVoid();
+		final plan = needsValue ? value(body, target) : discard(body, target);
 		activeLoop = previousLoop;
-		if (facts.getKind() == Arrow && plan.completes && plan.value != null)
+		if (needsValue && plan.completes && plan.value != null)
 			plan.steps.push(TypedExpr.returnExpr(plan.value, TyType.noNormalCompletion(), body.getPosition()).withControlTarget(target));
 		final region = TypedExpr.controlRegion(entry.concat(plan.steps), body.getType(), body.getPosition(), target);
 		return TypedExpr.lambda(facts.getArguments(), region, expression.getType(), expression.getPosition(), incomingBindings, facts.getSignature())

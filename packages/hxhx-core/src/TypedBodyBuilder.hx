@@ -745,8 +745,6 @@ class TypedBodyBuilder {
 			final pattern:HxSwitchPattern;
 			final type:TyType;
 		}>):Array<TyLocalBinding> {
-		if (environment != null && resolver != null)
-			resolver.refineCase(environment, subject.getType(), pattern, diagnosticPosition);
 		// An array-literal subject (`switch [a, b]`) binds each element with its own type.
 		final elements = subject.getTag() == ArrayDecl ? [for (element in subject.getExpressions()) element.getType()] : null;
 		return TySwitchPatternBindings.declare(environment, pattern, subject.getType(),
@@ -776,7 +774,7 @@ class TypedBodyBuilder {
 				extractors.push(TypedSwitchExtractors.pack(inputBinding, typedExtractor, position));
 				extractorTypes.push({pattern: extractorPattern, type: typedExtractor.getType()});
 				return typedExtractor.getType();
-			});
+			}, environment == null || resolver == null ? null : resolver.caseEquations(environment, diagnosticPosition));
 		}
 
 	static function lookupExtractorType(entries:Array<{final pattern:HxSwitchPattern; final type:TyType;}>):HxSwitchPattern->Null<TyType> {
@@ -1437,10 +1435,14 @@ class TypedBodyBuilder {
 					&& environment != null
 					&& !environment.isUntypedContext()
 					&& state.expected != null
-					&& !state.expected.isUnknown() ? environment.caseType(state.expected) : null;
-				final returned = TypedExpr.returnExpr(inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver,
-					callResolver, memberResolver, expectedReturn),
-					nodeType, position);
+					&& !state.expected.isUnknown() ? state.expected : null;
+				final refined = expectedReturn != null
+					&& state.target == environment.getRootControlTarget() ? environment.caseOverride(expectedReturn) : null;
+				final value = inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					refined ?? expectedReturn);
+				final returned = TypedExpr.returnExpr(value == null
+					|| refined == null ? value : conditionalBranch(value, refined, typeResolver), nodeType,
+					position);
 				state == null ? returned : returned.withControlTarget(state.target);
 			case EVars(declarations):
 				final typedDeclarations = new Array<TypedExpr>();
@@ -1565,9 +1567,10 @@ class TypedBodyBuilder {
 						guards.push(typeResolver == null
 							|| guard.getType().isNoNormalCompletion() ? guard : typeResolver.convertValue(guard, TyType.fromHintText("Bool")));
 					}
-					typedBranches.push(buildExpr(expressions[index], null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-						environment == null
-						|| expected == null ? expected : environment.caseType(expected)));
+					final refined = environment == null || expected == null ? null : environment.caseOverride(expected);
+					final arm = buildExpr(expressions[index], null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+						refined ?? expected);
+					typedBranches.push(refined == null ? arm : conditionalBranch(arm, refined, typeResolver));
 					if (environment != null)
 						environment.exitLexicalScope();
 				}

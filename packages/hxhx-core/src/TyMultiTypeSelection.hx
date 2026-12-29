@@ -82,6 +82,34 @@ class TyMultiTypeSelection {
 		return true;
 	}
 
+	/** Static factories take the implicit backing value before the written operands. */
+	public function factoryOperands(sources:Array<HxExpr>, types:Array<TyType>):{sources:Array<HxExpr>, types:Array<TyType>} {
+		return declaration.getIsStatic() ? {
+			sources: [HxExpr.ENull].concat(sources),
+			types: [callable.getFunctionArguments()[0]].concat(types)
+		} : {sources: sources, types: types};
+	}
+
+	/** Check the selected conversion before a type-only request can publish the allocation. */
+	public static function construction(index:TyperIndex, type:TyType, sources:Array<HxExpr>, types:Array<TyType>):TyMultiTypeSelectionResult {
+		final result = select(index, type);
+		switch result {
+			case Selected(plan):
+				final inputs = plan.factoryOperands(sources, types);
+				final signature = TyCallableSignature.fromFunctionValue(plan.getCallableType());
+				switch TyCallbackArgumentContext.align(signature, inputs.sources, inputs.types, index) {
+					case Rejected(failure):
+						return Rejected(TyCallValidation.describeFailure(failure, signature, inputs.types, [
+							for (arg in inputs.sources)
+								arg.match(ECall(EIdent("__hxhx_spread"), [_])) ? Spread : Value
+						]));
+					case Aligned(_):
+				}
+			case Ordinary | Rejected(_):
+		}
+		return result;
+	}
+
 	public static function select(index:TyperIndex, type:TyType):TyMultiTypeSelectionResult {
 		final identity = type.getNominalIdentity();
 		final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());

@@ -539,6 +539,10 @@ class TyFunctionEnv {
 	public function refineCase(bindings:StringMap<TyType>):Void
 		caseBindings.push({depth: scopes.length, bindings: bindings});
 
+	/** Two linked parameters can still be open. They remain rigid until a constructor fixes them. */
+	public function hasCaseEquations():Bool
+		return caseBindings.length != 0;
+
 	/** A changed destination needs a local check before the enclosing join can use its declared type. */
 	public function caseOverride(type:TyType):Null<TyType> {
 		if (caseBindings.length == 0 || !type.hasTypeParameter())

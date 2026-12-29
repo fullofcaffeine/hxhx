@@ -12,11 +12,9 @@ class TypedMultiTypeConstruction {
 		selection.assertCurrent(index, selection.getConstructedType());
 		this.selection = selection;
 		final callable = selection.getCallableType();
-		final isStatic = selection.getDeclaration().getIsStatic();
-		final arguments = isStatic ? [HxExpr.ENull].concat(sources) : sources;
-		final argumentTypes = isStatic ? [callable.getFunctionArguments()[0]].concat(types) : types;
+		final operands = selection.factoryOperands(sources, types);
 		binding = new TypedNamedCallBinding(selection.getDeclaration(), null,
-			TyCallbackArgumentContext.publish(TyCallableSignature.fromFunctionValue(callable), arguments, argumentTypes, index));
+			TyCallbackArgumentContext.publish(TyCallableSignature.fromFunctionValue(callable), operands.sources, operands.types, index));
 	}
 
 	/** A copied construction cannot borrow the selected declaration with changed operands or result type. */
@@ -41,14 +39,10 @@ class TypedMultiTypeConstruction {
 
 	/**
 		A structural call on `this` has no declaration until the abstract's storage is known.
-		Recover only a unique nullary method with the exact checked callable. The saved receiver
+		Recover only a unique method with the same inputs and a compatible result. The saved receiver
 		already holds the provider and evaluating the factory a second time would be wrong.
 	**/
-	public static function providerMethod(index:TyperIndex, receiver:TypedExpr, callee:TypedExpr, source:TypedExpr):Null<{
-		final callee:TypedExpr;
-		final declaration:TyDeclarationInfo;
-		final result:TyType;
-	}> {
+	public static function providerMethod(index:TyperIndex, receiver:TypedExpr, call:TypedExpr, source:TypedExpr):Null<TypedExpr> {
 		if (source.getTag() != FieldRead || source.getExpressions().length != 1 || source.getExpressions()[0].getTag() != ThisValue)
 			return null;
 		final name = source.getTexts()[0];
@@ -64,19 +58,33 @@ class TypedMultiTypeConstruction {
 		if (provider == null || provider.instanceMethodCandidates(name).length != 1)
 			return null;
 		final member = provider.instanceMethod(name);
-		if (member == null || member.getArgs().length != 0)
+		if (member == null)
 			return null;
 		final declaration = provider.declarationForSignature(member);
 		if (declaration == null || !declaration.getIsPublic() || declaration.getTypeParameterIds().length != 0)
 			return null;
 		final applied = TyNominalApplication.signature(index, provider, storage, member);
-		final callable = TyCallableSignature.fromDeclaration(declaration, applied).getFunctionType();
-		if (callable.getSemanticKey() != callee.getType().getSemanticKey())
+		final signature = TyCallableSignature.fromDeclaration(declaration, applied);
+		final callable = signature.getFunctionType();
+		final children = call.getExpressions();
+		final callee = children[0];
+		final expected = callee.getType();
+		if (!expected.isFunction()
+			|| callable.withFunctionTypes(callable.getFunctionArguments(), expected.getFunctionReturn()).getSemanticKey() != expected.getSemanticKey()
+			|| TyAssignmentCompatibility.classify(expected.getFunctionReturn(), applied.getReturnType(), Unchecked) != Compatible)
 			return null;
-		return {
-			callee: TypedExpr.instanceMethodRead(receiver.withType(storage), name, declaration, callable, callee.getPosition()),
-			declaration: declaration,
-			result: applied.getReturnType()
-		};
+		final arguments = children.slice(1);
+		final kinds = TypedExpr.operandKinds(arguments);
+		final types = TypedExpr.operandTypes(arguments, kinds);
+		// Preserve checked omissions. A narrower provider result needs a new
+		// named binding because the signature includes the result type.
+		final retained = call.getArgumentBinding();
+		final binding = retained != null
+			&& retained.getFunctionType()
+				.getSemanticKey() == callable.getSemanticKey() ? retained : TyCallArgumentBinding.require(signature, types, kinds, Unchecked);
+		binding.assertCurrent(callable, types, kinds);
+		final method = TypedExpr.instanceMethodRead(receiver.withType(storage), name, declaration, callable, callee.getPosition());
+		return TypedExpr.call(method, arguments, declaration, applied.getReturnType(), call.getPosition())
+			.withNamedArguments(new TypedNamedCallBinding(declaration, null, binding));
 	}
 }

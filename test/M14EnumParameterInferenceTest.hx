@@ -89,6 +89,7 @@ class M14EnumParameterInferenceTest {
 				"not compatible",
 				"conflict",
 				" should be ",
+				"Call argument compatibility is not yet supported: Float to R",
 				"Constraint check failure"
 			], part -> message.indexOf(part) >= 0))
 				throw error;
@@ -340,7 +341,96 @@ class M14EnumParameterInferenceTest {
 		check('static function bad<R,S>(d:Patch<R,S>):Tray<S> return switch d {case First(v): Full(3.5); case Last(v): Empty;};', '', false, types);
 	}
 
+	/** Constructor equations accumulate in pattern order, including across alternatives and tuple elements. */
+	static function caseEquations():Void {
+		final types = 'enum Dial<R> { Open(item:R); Metric:Dial<Float>; Flag:Dial<Bool>; Carry(item:R):Dial<Float>; }
+			enum Tray<V> { Empty; Full(value:V); }';
+		check('static function test<R>(p:Patch<R,String>):Void switch p {case OnlyIntFloat: trace(1);}', '', false,
+			'enum Patch<A,B> { OnlyIntFloat:Patch<Int,Float>; }');
+		check('static function test(d:Dial<Bool>):Void switch d {case Metric: trace(1); case _:}', '', false, types);
+		check('static function test<T>(d:Part<Crate<T>>):Void switch d {case Seal(_): trace(1);}', '', false,
+			'class Crate<K> {} enum Part<T> { Seal(item:T):Part<Crate<T>>; }');
+		final reader = 'static function read<R>(d:Dial<R>):Tray<R> return switch ';
+		for (pattern in ['Open(_) | Metric', 'Metric | Open(_)'])
+			check(reader + 'd {case ' + pattern + ': Full(3.5); case _: Empty;};', '', true, types);
+		for (pattern in ['Metric | Flag', 'Open(_) | Metric | Flag'])
+			check(reader + 'd {case ' + pattern + ': Empty; case _: Empty;};', '', false, types);
+		final witness = 'enum Eq<A,B> { Refl:Eq<A,A>; }';
+		check('static function read<R,S>(w:Eq<R,S>,s:S):S return switch w {case Refl: s;};', '', true, witness);
+		check('static function read<R,S>(w:Eq<R,S>,s:S):R return switch w {case Refl: s;};', '', false, witness);
+		for (value in ['3.5', 'true']) {
+			final valid = value == '3.5';
+			check('static function read<R>(w:Wrap<Array<R>>):R return switch w {case Bundle: $value;};', '', valid,
+				'enum Wrap<A> { Bundle:Wrap<Array<Float>>; }');
+			check('static function read<R>(w:Eq<R,Float>):R return switch w {case Refl: $value;};', '', valid, witness);
+			check('static function read<R>(d:Tray<Dial<R>>):Tray<R> return switch d {case Full(Metric): Full($value); case _: Empty;};', '', valid, types);
+			check(reader + '[d,true] {case [Metric,true]: Full($value); case _: Empty;};', '', valid, types);
+			final tag = valid ? 'Metric' : 'Flag';
+			check('static function read<R,S>(w:Eq<R,S>,d:Dial<S>,r:R):R return switch [w,d] {case [Refl,$tag]: 3.5; case _: r;};', '', valid, types + witness);
+			for (call in ['accept', 'cb'])
+				check('static function read<R>(d:Dial<R>,cb:R->Void):Void {function accept(r:R):Void cb(r); switch d {case Metric: $call($value); case _:}}',
+					'', valid, types);
+			check('static function read<R>(d:Dial<R>):Tray<R> {var out:Tray<R> = Empty; switch d {case Metric: out = Full($value); case _:} return out;}', '',
+				valid, types);
+		}
+		final extractor = 'static function read<R>(d:Dial<R>,cb:R->Bool):Void switch [d,d] {case ';
+		for (pattern in ['[cb(3.5) => true, Metric]', '[Metric, cb(3.5) => true]', '[Metric, cb(true) => true]'])
+			check(extractor + pattern + ': trace(1); case _:}', '', pattern == '[Metric, cb(3.5) => true]', types);
+		// Stock 4.3.7 refines method locals, but the class receiver still has its declaration type.
+		for (expr in ['this.value', 'value', 'r', '3.5', 'true', 'get()', 'this.get()'])
+			check('', '', expr == 'r' || expr == '3.5', types
+				+ 'class Box<R> {var value:R; function get():R return value;
+				function read(d:Dial<R>,r:R):R return switch d {case Metric: $expr; case _: r;};}');
+		final source = types
+			+ 'class Main {
+			static function read<R>(d:Dial<R>,cb:R->Void):Tray<R> {
+				function accept(r:R):Void cb(r);
+				var out:Tray<R> = Empty;
+				switch d {
+					case Metric:
+						out = Full(3.5); accept(3.5); cb(4.5);
+						var f = function():Array<R> {return [];};
+					case Carry(v): var n:Float = v;
+					case _:
+				}
+				return out;
+			}
+			static function main() read(Metric,(v:Float) -> trace(v));
+		}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final array = new ResolvedModule("Array", "Array.hx", ParserStage.parse("class Array<T> {}", "Array.hx"));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module, array]));
+		var found = false;
+		for (owner in typed.getTypedClasses())
+			for (fn in owner.getFunctions())
+				for (local in fn.getEnvironment().getLocals())
+					if (local.getName() == "v" && local.toBinding().getType().getSemanticKey() == "primitive:Float")
+						found = true;
+		if (!found)
+			throw "constructor payload lost its refined binding";
+		JsRuntimeFixture.assertRuntime(typed, "Main", "3.5\n4.5\n");
+	}
+
+	/** An implicit conversion belongs to the selected arm or the early return, exactly once. */
+	static function convertedResults():Void {
+		final source = 'abstract Wrapped(Int) {
+				public function new(i:Int) this=i;
+				@:from public static function fromInt(i:Int):Wrapped {trace(i); return new Wrapped(i+10);}
+				public function get():Int return this;
+			}
+			enum Mark<T> { Wrap:Mark<Wrapped>; }
+			class Main {
+				static function arm<R>(d:Mark<R>):R return switch d {case Wrap: 7;};
+				static function early<R>(d:Mark<R>):R return switch d {case Wrap: if (true) return 8; 9;};
+				static function main() {trace(arm(Wrap).get()); trace(early(Wrap).get());}
+			}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "7\n17\n8\n18\n");
+	}
+
 	static function main():Void {
+		caseEquations();
+		convertedResults();
 		branchResults();
 		final parts = 'class Crate<K> {} enum Part<Code> { Seal<A>(item:A):Part<Crate<A>>; }';
 		final apply = 'static function apply<B>(p:Part<Crate<B>>, finish:B->Int):Int {

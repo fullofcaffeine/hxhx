@@ -38,13 +38,37 @@ class M14CallbackArgumentContextTest {
 			static function run(job:()->Void):Void job();
 			static function want(job:()->Bool):Bool return job();
 			static function main() {';
-		final source = prefix + 'run(() -> note("gold"));
+		final source = prefix
+			+ 'run(() -> note("gold"));
 			var again:()->Void = () -> note(23);
 			again();
 			run(() -> true ? note(3) : note(1));
+			var flag = false;
+			var x = 1;
+			run(() -> { if (flag) return; note("gold"); });
+			run(() -> switch x { case 1: note("one"); });
+			run(() -> if (flag) note("one") else trace("two"));
 		}}';
 		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
-		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "gold\n23\n3\n");
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		var lambdas = 0;
+		function inspect(node:TypedExpr):Void {
+			if (node.getTag() == Lambda && node.getType().getFunctionReturn().isVoid())
+				lambdas++;
+			if (node.getTag() == ReturnExpr && node.getExpressions().length != 0)
+				throw "Void arrow lowered with a value return";
+			for (child in node.getExpressions())
+				inspect(child);
+		}
+		for (owner in typed.getTypedClasses())
+			for (fn in owner.getFunctions())
+				if (HxFunctionDecl.getName(fn.getSourceDeclaration()) == "main")
+					for (statement in TypedControlLowering.functionBody(fn).getBody().getStatements())
+						for (expression in statement.getExpressions())
+							inspect(expression);
+		if (lambdas != 6)
+			throw "lost discarded arrows including the local initializer: " + lambdas;
+		JsRuntimeFixture.assertRuntime(typed, "Main", "gold\n23\n3\ngold\none\ntwo\n");
 		conflictingArgument(prefix + 'run(() -> {return note(8);});}}', "Int", "Void");
 		conflictingArgument(prefix + 'run(function():Void return note(9));}}', "Int", "Void");
 		conflictingArgument(prefix + 'want(() -> note("gold"));}}', "String", "Bool");

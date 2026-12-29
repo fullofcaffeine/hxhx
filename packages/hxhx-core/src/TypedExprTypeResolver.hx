@@ -50,7 +50,7 @@ typedef TypedExprTypeResolver = {
 	final enumPatternArguments:(input:TyType, name:String, arity:Int, position:HxPos, bareWildcardSuffix:Bool) -> Null<Array<TyType>>;
 
 	/** Replay the same constructor equalities before resolving a guard or body. */
-	final refineCase:(scope:TyFunctionEnv, input:TyType, pattern:HxSwitchPattern, position:HxPos) -> Void;
+	final caseEquations:(scope:TyFunctionEnv, position:HxPos) -> TyEnumCaseRefinement;
 
 	/** Preserve named-pattern declarations for targets without rewriting source syntax. */
 	final switchPatterns:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos,
