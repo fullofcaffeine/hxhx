@@ -27,7 +27,8 @@ typedef Application = {
 
 /** Mirror the source checkout's haxelib classpaths, including the trailing slash of the Lix scope. */
 function targetPaths(sdk:String):Array<String> {
-	final scope = Path.addTrailingSlash(Sys.getEnv("HXHX_REPO_ROOT") ?? Sys.getCwd());
+	final envRoot = Sys.getEnv("HXHX_REPO_ROOT");
+	final scope = Path.addTrailingSlash(envRoot != null && envRoot.length > 0 ? envRoot : Sys.getCwd());
 	final lib = scope + "/packages/reflaxe.ocaml/";
 	return [lib + "std/ocaml/_std", lib + "std", lib + "src", sdk];
 }
@@ -98,6 +99,7 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 		});
 		final live = hxhx.macro.MacroGenerationRetention.select({
 			program: program,
+			index: index,
 			sources: catalog,
 			main: types.mainDeclaration(input.main),
 			mode: mode,

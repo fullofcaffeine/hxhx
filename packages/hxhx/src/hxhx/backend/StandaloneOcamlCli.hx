@@ -11,6 +11,8 @@ import reflaxe.ocaml.runtimegen.DuneProjectEmitter;
 function run(args:Array<String>):Int {
 	final flags = new Array<String>();
 	var output:Null<String> = null;
+	var runMain:Null<String> = null;
+	var runArgs = new Array<String>();
 	var noRun = false;
 	var i = 0;
 	while (i < args.length) {
@@ -29,15 +31,21 @@ function run(args:Array<String>):Int {
 				flags.push(flag);
 				flags.push(args[i++]);
 			case "--run" | "-x":
-				flags.push(flag);
-				while (i < args.length)
-					flags.push(args[i++]);
+				// Stage1 expands HXML before parsing flags. Only the compiler prefix belongs there.
+				if (i == args.length)
+					throw "missing value after " + flag;
+				runMain = args[i++];
+				runArgs = args.slice(i);
+				break;
 			case _:
 				throw "unsupported standalone OCaml option " + flag;
 		}
 	}
 	final parsed = Stage1Args.parse(flags, true);
-	if (parsed == null || parsed.main.length == 0)
+	if (parsed == null)
+		throw "invalid standalone OCaml arguments";
+	final main = runMain ?? parsed.main;
+	if (main.length == 0)
 		throw "standalone OCaml compilation requires -main <class>";
 	final sdk = Stage1Args.getStandardLibraryRoot(parsed);
 	if (sdk.length == 0)
@@ -59,7 +67,7 @@ function run(args:Array<String>):Int {
 	for (path in StandaloneReflaxeOcamlHost.targetPaths(sdk))
 		paths.push(path);
 	StandaloneReflaxeOcamlHost.generate({
-		main: parsed.main,
+		main: main,
 		paths: paths,
 		projectPaths: projectPaths,
 		standardRoot: sdk,
@@ -72,6 +80,6 @@ function run(args:Array<String>):Int {
 	final status = Sys.command("dune", ["build", "--root", dir, "-j", "2", "./" + exe]);
 	if (status != 0 || noRun)
 		return status;
-	return Sys.command(Path.join([dir, "_build/default", exe]), parsed.runArgs);
+	return Sys.command(Path.join([dir, "_build/default", exe]), runArgs);
 }
 #end

@@ -1711,8 +1711,9 @@ class MacroTypeServices {
 			return MacroGenerationArguments.signature(declaration,
 				signature.getName() == "new" ? TyType.fromHintText("Void") : generation.returnType(declaration));
 		if (signature.getName() == "new")
-			return functionOf(signature, owner.getUnderlyingType());
-		final parameters = functionOf(signature, null).getFunctionParameters();
+			return MacroGenerationArguments.signature(declaration, owner.getUnderlyingType());
+		final result = generation.returnType(declaration);
+		final parameters = MacroGenerationArguments.signature(declaration, result).getFunctionParameters();
 		parameters.unshift({
 			name: "this",
 			type: owner.getUnderlyingType(),
@@ -1720,7 +1721,7 @@ class MacroTypeServices {
 			isRest: false,
 			metadata: []
 		});
-		return TyType.functionSignature(parameters, signature.getReturnType());
+		return TyType.functionSignature(parameters, result);
 	}
 
 	/** A forwarding constructor shares visibility and binders, but never copies the parent's extern, inline or metadata flags. */

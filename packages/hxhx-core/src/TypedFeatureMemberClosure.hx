@@ -21,8 +21,12 @@ function discover(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureDisco
 	return new TypedFeatureDiscovery(retain(input));
 }
 
-/** Return exact reachable declarations before feature selection, for discovery and emission policy. */
-function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.TypedFeatureRootSet {
+/**
+	Return exact reachable declarations before feature selection. A consumer that
+	inserts string conversions during emission supplies its resolver here so the
+	conversion and its transitive dependencies survive the same traversal.
+**/
+function retain(input:TypedFeatureRoots.TypedFeatureRootSet, ?stringConversion:TyType->Null<TyDeclarationInfo>):TypedFeatureRoots.TypedFeatureRootSet {
 	final program = input.program;
 	program.assertTypedBodyRevisionsCurrent();
 	final declarations = new haxe.ds.ObjectMap<TyDeclarationInfo, TypedFunction>();
@@ -242,6 +246,16 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 			retainField(field);
 		final children = node.getExpressions();
 		switch node.getTag() {
+			case Binary if (stringConversion != null && node.getTexts()[0] == "+" && node.getType().getDisplay() == "String"):
+				for (operand in children) {
+					final method = stringConversion(operand.getType());
+					if (method != null) {
+						final fn = declarations.get(method);
+						if (fn == null)
+							throw "string conversion has no owned function declaration";
+						retainFunction(fn);
+					}
+				}
 			case ReturnExpr:
 				if (children.length == 1)
 					structural.boundary(returnType, children[0].getType());

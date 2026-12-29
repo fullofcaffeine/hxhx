@@ -103,17 +103,28 @@ function promotedLocal(index:TyperIndex, value:TypedExpr):Null<TypedExpr> {
 	return source;
 }
 
-/** A nullable abstract with its own string conversion evaluates once before the null test. */
-function stringOperand(index:TyperIndex, value:TypedExpr, temps:MacroEnumSwitch):TypedExpr {
-	final identity = value.getType().unwrapNull().getNominalIdentity();
+/** Reachability and export must agree on the exact abstract accepted by the static conversion. */
+function stringMethod(index:TyperIndex, type:TyType):Null<TyDeclarationInfo> {
+	final operand = TyAliasExpansion.revealNonNullable(type);
+	final identity = operand.getNominalIdentity();
 	final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 	final method = owner == null ? null : owner.staticMethod("toString");
-	if (method == null || method.getArgs().length != 1 || method.getReturnType().getDisplay() != "String")
+	if (method == null
+		|| method.getArgs().length != 1
+		|| method.getReturnType().getDisplay() != "String"
+		|| !TyAliasEquivalence.equivalentTypes(TyAliasExpansion.revealNonNullable(method.getArgs()[0]), operand))
+		return null;
+	return owner.declarationForSignature(method);
+}
+
+/** A nullable abstract with its own string conversion evaluates once before the null test. */
+function stringOperand(index:TyperIndex, value:TypedExpr, temps:MacroEnumSwitch):TypedExpr {
+	final decl = stringMethod(index, value.getType());
+	if (decl == null)
 		return value;
-	final decl = owner.declarationForSignature(method);
 	final pos = value.getPosition();
 	final type = value.getType();
-	final text = method.getReturnType();
+	final text = decl.getSignature().getReturnType();
 	final temp = temps.temporary(type, "tmp");
 	final saved = TypedExpr.temporary("tmp", "", value, type, pos, temp);
 	final read = value.getTag() == LocalRead ? value : TypedExpr.localRead("tmp", type, pos, temp);

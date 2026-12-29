@@ -71,6 +71,7 @@ class MacroGenerationInline {
 		final ctor = node.getTag() == NewValue;
 		final offset = ctor ? 0 : 1;
 		if (statements.length != 1
+			|| fn.getDefaults().length != 0
 			|| params.length + offset != args.length
 			|| owner.getTypeParameterIds().length != 0
 			|| decl.getTypeParameterIds().length != 0)
@@ -87,8 +88,15 @@ class MacroGenerationInline {
 		final pos = node.getPosition();
 		final bindings = new haxe.ds.StringMap<TypedExpr>();
 		final prefix = new Array<TypedExpr>();
-		function bind(name:String, type:TyType, value:TypedExpr):TypedExpr {
-			if (value.getTag().match(LocalRead | IntValue | StringValue | BoolValue | FloatValue | ThisValue))
+		// A later saved argument may mutate a local or replace the receiver.
+		// Take those reads at their call-site position, before running that argument.
+		var lastEffect = -1;
+		for (i in offset...args.length)
+			if (!args[i].getTag().match(LocalRead | ThisValue | IntValue | StringValue | BoolValue | FloatValue))
+				lastEffect = i;
+		function bind(name:String, type:TyType, value:TypedExpr, slot:Int):TypedExpr {
+			if (value.getTag().match(IntValue | StringValue | BoolValue | FloatValue)
+				|| (slot > lastEffect && value.getTag().match(LocalRead | ThisValue)))
 				return value.getType().getSemanticKey() == type.getSemanticKey() ? value : TypedExpr.castValue(value, "", type, pos, true);
 			final local = new TyLocalBinding(TyLocalId.forCompilerTemporary(key, "inline", serial++, name), name, type, CompilerTemporary);
 			prefix.push(TypedExpr.temporary(name, "", value, TyType.fromHintText("Void"), pos, local));
@@ -98,7 +106,7 @@ class MacroGenerationInline {
 		if (!decl.getIsStatic() && !ctor) {
 			if (args[0].getTag() != FieldRead || args[0].getExpressions().length != 1)
 				return current;
-			receiver = bind("this1", owner.getUnderlyingType(), args[0].getExpressions()[0]);
+			receiver = bind("this1", owner.getUnderlyingType(), args[0].getExpressions()[0], 0);
 		}
 		// When a factory forwards each parameter to the same constructor slot,
 		// the constructor already preserves argument order and multiplicity.
@@ -117,7 +125,7 @@ class MacroGenerationInline {
 		for (i in 0...params.length) {
 			final param = params[i].toBinding();
 			final arg = args[i + offset];
-			bindings.set(param.getIdentity().getCanonicalKey(), forwards ? arg : bind(param.getSourceName(), param.getType(), arg));
+			bindings.set(param.getIdentity().getCanonicalKey(), forwards ? arg : bind(param.getSourceName(), param.getType(), arg, i + offset));
 		}
 		var supported = true;
 		function substitute(expr:TypedExpr):TypedExpr {

@@ -56,9 +56,66 @@ function probe(buildNative) {
 		const native = buildNative && buildNative({run, framework, root, minimal})
 		for (const mode of ['filtered', 'full', 'std'])
 			compare({root, host, framework, native, forbidden, mode})
+		checkStandaloneCli(root, framework, native)
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
+}
+
+// Use a real executable to observe both the argument boundary and the effects of full DCE.
+function checkStandaloneCli(root, framework, native) {
+	const command = native ? native.exe : interp
+	const prefix = native ? [] : [...framework, ...minimal, 'packages/hxhx/reflaxe-host.hxml', '--run', 'hxhx.Main']
+	const env = {...process.env, HXHX_FORBID_STAGE0: '1', HXHX_REPO_ROOT: ''}
+	function reject(args, reason) {
+		const result = spawnSync(command, [...prefix, ...args], {env, encoding: 'utf8'})
+		if (result.error) throw result.error
+		const text = result.stdout + result.stderr
+		assert.equal(result.status, 1, text)
+		assert(text.includes(reason), text)
+	}
+	reject(['--hxhx-strict-cli', '--hxhx-ocaml-backend=stage3'], 'strict CLI mode rejects non-upstream flag: --hxhx-ocaml-backend=stage3')
+	for (const option of ['--unknown', '--hxhx-unknown'])
+		reject([backend, option, '--', '-main', 'Main'], 'unsupported shim option ' + option)
+	for (const flag of ['--run', '-x'])
+		reject([backend, flag], 'missing value after ' + flag)
+
+	const dir = path.join(root, 'effects')
+	fs.mkdirSync(dir)
+	fs.writeFileSync(path.join(dir, 'Main.hx'), `
+class Main {
+	static function main() {
+		final err = new haxe.Exception("observed", null, null);
+		Sys.println(StringTools.startsWith(err.details(), "Exception: observed"));
+		Sys.println(Effects.render("first", "second"));
+		Sys.println(Effects.choose(3));
+		Sys.println(Effects.receiver(4, 8));
+		Sys.println(Effects.defaults());
+		Sys.println(Effects.loop(true, 4));
+		Sys.println(Sys.args().join("|"));
+	}
+}`)
+	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full', '-D', 'no-inline']
+	for (const flag of ['--run', '-x']) {
+		const shim = flag === '--run' ? [backend] : [backend, '--ocaml', '--']
+		const runtime = flag === '--run' ? ['--', '-D', 'bogus', '--hxhx-strict-cli', 'not-a-file.hxml']
+			: ['-cp', 'missing', '--foo', '-D', 'ocaml_no_build', '--hxhx-ocaml-backend=stage3', '--']
+		const out = path.join(dir, flag === '--run' ? 'long' : 'short', 'app')
+		const output = run(command, [...prefix, ...shim, ...flags, '--ocaml-output', out, flag, 'Main', ...runtime], {env})
+		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n' + runtime.join('|') + '\n')
+	}
+	fs.writeFileSync(path.join(dir, 'Fallback.hx'), `
+class Fallback {
+	static function main() {
+		final input = Sys.args().length;
+		switch input {
+			case 1 if (input > 0): Sys.println(1);
+			case _: final saved = input; Sys.println(saved);
+		}
+	}
+}`)
+	reject([backend, ...flags, '--ocaml-output', path.join(dir, 'invalid'), '-D', 'ocaml_no_build', '-main', 'Fallback'], 'switch fallback')
+	console.log('HXHX_STANDALONE_CLI_EFFECTS_OK --run, -x, full DCE, inline order, defaults and control flow')
 }
 
 function compare({root, host, framework, native, forbidden, mode}) {

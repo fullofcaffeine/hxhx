@@ -825,11 +825,12 @@ class MacroTypeWire {
 		`remove` forward to the compiler over `type.metaAdd` / `type.metaRemove` and update the
 		local snapshot immediately; when `handle < 0` (field records or unbacked test values),
 		reads stay local and mutations fail with an explicit unsupported error.
+		A standalone generation TVar instead owns its metadata for the duration of its tree.
 	**/
-	function metaAccess(reader:MacroSyntaxWireReader, handle:Int):MetaAccess {
+	function metaAccess(reader:MacroSyntaxWireReader, handle:Int, localVariable:Bool = false):MetaAccess {
 		final read = reader.optionalMetadata();
 		final entries:Metadata = read == null ? [] : read;
-		final state = new MacroTypeMetaAccess(call, handle, entries);
+		final state = new MacroTypeMetaAccess(call, handle, entries, localVariable);
 		final access:MetaAccess = {
 			get: () -> state.get(),
 			extract: name -> state.extract(name),

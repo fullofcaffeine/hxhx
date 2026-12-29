@@ -142,4 +142,28 @@ class Main {
 			case _: 0;
 		};
 	}
+
+	static function unbraced(c:Bool, n:Int):Void {
+		if (c)
+			for (i in 0...n)
+				total += i;
+	}
+
+	static function guardedLocal(input:Int):Int {
+		return switch input {
+			case 3 if (total > 0): 1;
+			case _:
+				final saved = total;
+				saved + 2;
+		};
+	}
+
+	static function pairLocal(a:Reading, b:Reading):Int {
+		return switch [a, b] {
+			case [Empty, Empty]: 0;
+			case _:
+				final saved = total;
+				saved + 1;
+		};
+	}
 }

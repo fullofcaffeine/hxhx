@@ -28,6 +28,7 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<TypedExpr> {
 	final last = patterns.length - 1;
 	if (last < 1 || patterns[last] != PWildcard || input.getTag() != LocalRead)
 		throw new MacroTypeUnsupported("guarded switch requires local input and a default");
+	checkSharedFallback(branches[last]);
 	final guards = node.getSwitchGuards();
 	final cases = new Array<{key:Int, body:TypedExpr}>();
 	for (i in 0...last) {
@@ -49,6 +50,15 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<TypedExpr> {
 	return input.getType().isNullable() ? nullBranch(input, branches[last], match, node) : match;
 }
 
+/** Each copy would declare the same TVar id. Reads of an enclosing local can safely share its id. */
+private function checkSharedFallback(node:TypedExpr):Void {
+	if (node.getTag().match(VariableDeclaration | VariableDeclarations | Temporary)
+		|| (node.getTag() != LocalRead && node.getLocalBindings().length != 0))
+		throw new MacroTypeUnsupported("cannot duplicate a switch fallback with local declarations");
+	for (child in node.getExpressions())
+		checkSharedFallback(child);
+}
+
 private function nullBranch(input:TypedExpr, yes:TypedExpr, no:TypedExpr, source:TypedExpr):TypedExpr {
 	final pos = source.getPosition();
 	final check = TypedExpr.binary("==", input, TypedExpr.nullValue(input.getType(), pos), TyType.fromHintText("Bool"), pos);
@@ -66,6 +76,7 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 	if (facts == null || patterns[last] != PWildcard || inputs[0].getTag() != LocalRead || inputs[1].getTag() != LocalRead)
 		throw new MacroTypeUnsupported("pair pattern requires two local inputs and a default");
 	final fallback = branches[last];
+	checkSharedFallback(fallback);
 	final selections = facts.getSelections();
 	final bindings = node.getLocalBindings();
 	var cursor = 0;

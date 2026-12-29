@@ -26,7 +26,7 @@ function featureNames(metadata:Array<String>, file:String):Array<String> {
 }
 
 /** Each target fires at most once. Newly retained members can activate features in other modules. */
-function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
+function retain(roots:TypedFeatureRootSet, index:TyperIndex):TypedFeatureRootSet {
 	final pending = [];
 	for (module in roots.program.getTypedModules()) {
 		final file = module.getParsed().getFilePath();
@@ -51,7 +51,9 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 		functions: roots.functions.copy(),
 		fields: roots.fields.copy()
 	};
-	var live = TypedFeatureMemberClosure.retain(selected);
+	function closure():TypedFeatureRootSet
+		return TypedFeatureMemberClosure.retain(selected, type -> MacroGenerationValues.stringMethod(index, type));
+	var live = closure();
 	while (pending.length > 0) {
 		final active = new TypedFeatureDiscovery(live).namesFor(roots.program);
 		final added = pending.filter(item -> Lambda.exists(item.names, name -> active.indexOf(name) >= 0));
@@ -73,7 +75,7 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 						selected.fields.push(owner.getSemanticInfo().fieldInfo(field.name));
 			}
 		}
-		live = TypedFeatureMemberClosure.retain(selected);
+		live = closure();
 	}
 	return live;
 }
@@ -86,6 +88,7 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 **/
 function select(input:{
 	program:MacroExpandedProgram,
+	index:TyperIndex,
 	sources:TypedFeatureSourceCatalog,
 	main:TyDeclarationInfo,
 	mode:String,
@@ -106,7 +109,7 @@ function select(input:{
 		entryPoint: entryPoint,
 		mode: input.mode,
 		omitExternBodies: true
-	}));
+	}), input.index);
 	for (module in modules)
 		if (module.getSourceOrigin().selectedClassPathIndex >= input.projectPaths)
 			for (cls in module.getTypedClasses())

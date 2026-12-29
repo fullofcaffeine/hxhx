@@ -170,8 +170,45 @@ class M14MacroTypedExprExportParityTest {
 		}
 		checkPreGeneratePhase(file, context, loader);
 		MacroState.reset();
+		checkCrossControl(file, context, loader);
+		MacroState.reset();
 		M14MacroGenerationTest.main();
 		Sys.println("M14_MACRO_TYPED_EXPR_EXPORT_PARITY:PASS");
+	}
+
+	/** An unbraced loop still needs its own index scope. A cloned fallback cannot own the same local twice. */
+	static function checkCrossControl(file:String, context:TyperContext, loader:ModuleLoader):Void {
+		MacroState.setCompilationDefines(["target.name" => "cross"]);
+		final services = MacroContextHostServices.forCall(file, null, {context: context, loader: loader, generationPhase: true});
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
+		final fields = switch wire.getType("Main") {
+			case TInst(c, _): c.get().statics.get();
+			case _: throw "missing cross target Main";
+		};
+		function read(name:String):MacroExpr
+			return fields.filter(f -> f.name == name)[0].expr();
+		final loop = read("unbraced");
+		if (!loop.expr.match(TFunction({
+			expr: {
+				expr: TBlock([
+					{
+						expr: TIf(_, {
+							expr: TBlock([{expr: TVar(_, _)}, {expr: TVar(_, _)}, {expr: TWhile(_, _, _)}])
+						}, _)
+					}
+				])
+			}
+		})))
+			throw "unbraced indexed loop must expose its cursor, bound and while";
+		for (name in ["guardedLocal", "pairLocal"]) {
+			try {
+				read(name);
+				throw "duplicated a switch local in " + name;
+			} catch (error:String) {
+				if (!error.contains("unsupported") || !error.contains("switch fallback"))
+					throw error;
+			}
+		}
 	}
 
 	/** The exporter must preserve the supplied grouping even when stock optimization can remove it. */

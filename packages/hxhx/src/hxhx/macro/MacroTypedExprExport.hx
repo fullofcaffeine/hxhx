@@ -348,7 +348,11 @@ class MacroTypedExprExport {
 			case Lambda:
 				writeLambda(node, pos, nodeType);
 			case SourceFor | ControlFor:
-				writeForLoop(node, pos, nodeType);
+				final loop = crossGeneration ? MacroGenerationLoop.indexed(node, enumSwitch) : null;
+				if (loop != null)
+					writeBlock(loop, pos, TyType.fromHintText("Void"));
+				else
+					writeForLoop(node, pos, nodeType);
 			case SourceIf | Ternary | ControlBranch:
 				writer.string("TIf");
 				writeNode(exprs[0], pos, false);
@@ -435,13 +439,6 @@ class MacroTypedExprExport {
 	function normalizeBlockChildren(children:Array<TypedExpr>):Array<TypedExpr> {
 		final flattened = new Array<TypedExpr>();
 		for (child in children) {
-			if (crossGeneration && child.getTag().match(SourceFor | ControlFor)) {
-				final loop = MacroGenerationLoop.indexed(child, enumSwitch);
-				if (loop != null) {
-					flattened.push(TypedExpr.block(loop, TyType.fromHintText("Void"), child.getPosition()));
-					continue;
-				}
-			}
 			if (child.getTag() == VariableDeclarations) {
 				for (decl in child.getExpressions())
 					flattened.push(decl);
