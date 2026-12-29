@@ -44,6 +44,50 @@ class MacroGenerationExpressions {
 	public function staticInitializer(field:TyFieldInfo):Null<TypedExpr>
 		return staticInitializers.get(field.getCanonicalKey());
 
+	/**
+		Required inlining saves the receiver and arguments before entering the helper.
+		Haxe exposes a direct call when a static function simply receives those locals.
+		Keep the saves for computations, conversions, reordered arguments or extra work.
+	**/
+	public static function forwardedCall(block:TypedExpr):Null<TypedExpr> {
+		final items = block.getExpressions();
+		final count = items.length - 1;
+		if (count < 1 || items[0].getTag() != Temporary || items[count].getTag() != Block)
+			return null;
+		final body = items[count].getExpressions();
+		// A Void helper ends in an empty block for normal completion.
+		final voidTail = body.length == 2 && block.getType().isVoid() && body[1].getTag() == Block && body[1].getExpressions().length == 0;
+		if (body.length != 1 && !voidTail)
+			return null;
+		final call = body[0];
+		final decl = call.getDeclaration();
+		if (call.getTag() != Call || decl == null || !decl.getIsStatic() || call.getExtensionProvider() != null)
+			return null;
+		final args = call.getExpressions();
+		if (args.length != items.length || call.getType().getSemanticKey() != block.getType().getSemanticKey())
+			return null;
+		final direct = [args[0]];
+		for (i in 0...count) {
+			final save = items[i];
+			final read = args[i + 1];
+			if (save.getTag() != Temporary || read.getTag() != LocalRead)
+				return null;
+			final binding = save.getLocalBindings()[0];
+			final use = read.getLocalBindings()[0];
+			final value = save.getExpressions()[0];
+			if (binding == null || use == null || !binding.getIdentity().equals(use.getIdentity()) || value.getTag() != LocalRead)
+				return null;
+			// A saved argument can itself refer to an earlier temporary in this block.
+			final source = value.getLocalBindings()[0];
+			if (source == null
+				|| source.getIdentity().isCompilerTemporary()
+				|| value.getType().getSemanticKey() != read.getType().getSemanticKey())
+				return null;
+			direct.push(value);
+		}
+		return call.withExpressions(direct);
+	}
+
 	/** The nominal lookup table has no iteration order. Targets lay out storage in declaration order. */
 	public static function orderFields(fields:Array<TyFieldInfo>, source:Null<HxClassDecl>):Void {
 		if (source == null)

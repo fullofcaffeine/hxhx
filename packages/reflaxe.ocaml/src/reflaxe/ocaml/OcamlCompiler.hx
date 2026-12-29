@@ -2772,11 +2772,11 @@ class OcamlCompiler extends DirectToStringCompiler {
 					throw "reflaxe.ocaml [ocaml-method-dispatch:missing-program]: allocation registration requires an active program";
 				final markerPlan = OcamlClassIdentityMarkerPlan.seal(classType, fullName, emissionRole, revision.id,
 					OcamlFunctionPlanRegistry.PIPELINE_REVISION);
-				final recordSize = switch (typeDecl.kind) {
-					case Record(fields): fields.length;
+				final recordFields = switch (typeDecl.kind) {
+					case Record(fields): fields;
 					case _: throw "reflaxe.ocaml [ocaml-method-dispatch:missing-record]: allocation registration requires a native record";
 				};
-				final registration = sealClassMethodRegistration(markerPlan, recordSize, methodEntries);
+				final registration = sealClassMethodRegistration(markerPlan, recordFields, methodEntries);
 				functionPlanRegistry.methodDispatch.recordClass(classType, registration);
 				final install = buildClassMethodRegistration(registration, classMarker, ctx,
 					OcamlProfileContract.toDefineValue(OcamlBuildContext.resolve().profile));

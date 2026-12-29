@@ -22,8 +22,8 @@ import reflaxe.ocaml.runtimegen.OcamlRuntimeUseAuthority;
 	registry stores these binders, not an instance or an identity-changing wrapper.
 **/
 function buildClassMethodRegistration(plan:OcamlMethodDispatchClassPlan, classMarker:OcamlExpr, context:CompilationContext, profile:String):OcamlExpr {
-	final checked = sealClassMethodRegistration(plan.marker, plan.recordSize, plan.entries);
-	if (checked.registryRevision != plan.registryRevision)
+	final checked = sealClassMethodRegistration(plan.marker, plan.fields, plan.entries);
+	if (checked.registryRevision != plan.registryRevision || checked.layoutRevision != plan.layoutRevision)
 		throw "reflaxe.ocaml [ocaml-method-dispatch:changed-registration]: class entries changed";
 	final id = plan.marker.id + ":method-registration";
 	final revision = plan.registryRevision + ":" + plan.marker.emissionRole;
@@ -93,8 +93,8 @@ function buildClassMethodRegistration(plan:OcamlMethodDispatchClassPlan, classMa
 	}
 	return EApp(identifier, [
 		classMarker,
-		EConst(CString(plan.registryRevision)),
-		EConst(CInt(plan.recordSize)),
+		EConst(CString(plan.layoutRevision)),
+		EConst(CInt(plan.fields.length)),
 		EFun([PConst(CUnit)], EList(entries))
 	]);
 }

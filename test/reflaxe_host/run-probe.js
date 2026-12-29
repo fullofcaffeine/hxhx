@@ -87,7 +87,7 @@ try {
 		compare('native', 'compiler.exe')
 	}
 	console.log('HOST_EMIT_BYTE_IDENTICAL:PASS')
-	require('./hxhx-probe')
+	require('./hxhx-probe')()
 
 	// Verify relative/absolute class-path ownership normalization under nullSafety("reflaxe.ocaml").
 	run('haxe', ['test/reflaxe_host/class_paths.hxml'], directory)
@@ -140,7 +140,8 @@ try {
 
 	// Build and execute HostMapReaders natively via dune to typecheck and run all 9 NativeHxMapDyn readers + MacroContextMakeExpr.
 	const mapDir = path.join(directory, 'host_map_readers')
-	run('haxe', ['test/reflaxe_host/map_readers.hxml', '-D', 'ocaml_output=' + mapDir], mapDir)
+	run('haxe', ['test/reflaxe_host/map_readers.hxml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + mapDir], mapDir)
+	run('dune', ['build', '-j', '2', './host_map_readers.exe'], mapDir, {cwd: mapDir})
 	const mapExe = path.join(mapDir, '_build', 'default', 'host_map_readers.exe')
 	assert(fs.existsSync(mapExe), 'missing native binary ' + mapExe)
 	const mapRun = spawnSync(mapExe, [], {encoding: 'utf8', env: {PATH: ''}})

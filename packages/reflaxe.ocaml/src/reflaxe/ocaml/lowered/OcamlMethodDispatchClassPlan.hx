@@ -3,6 +3,8 @@ package reflaxe.ocaml.lowered;
 #if (macro || reflaxe_runtime)
 import reflaxe.ocaml.util.OcamlSha256 as Sha256;
 import haxe.macro.Type;
+import reflaxe.ocaml.ast.OcamlASTPrinter;
+import reflaxe.ocaml.ast.OcamlTypeRecordField;
 #if (macro || reflaxe_host)
 import reflaxe.ocaml.util.OcamlTypeTools as TypeTools;
 #else
@@ -26,7 +28,8 @@ typedef OcamlMethodDispatchClassEntry = {
 typedef OcamlMethodDispatchClassPlan = {
 	final marker:OcamlClassIdentityMarkerPlan.OcamlClassIdentityMarkerDecision;
 	final registryRevision:String;
-	final recordSize:Int;
+	final layoutRevision:String;
+	final fields:Array<OcamlTypeRecordField>;
 	final entries:Array<OcamlMethodDispatchClassEntry>;
 }
 
@@ -77,10 +80,10 @@ function selectClassMethodEntries(owner:ClassType, catalog:OcamlInstanceMethodCa
 }
 
 /** Constructor and empty allocation share the same registry identity, but separate runtime uses. */
-function sealClassMethodRegistration(marker:OcamlClassIdentityMarkerPlan.OcamlClassIdentityMarkerDecision, recordSize:Int,
+function sealClassMethodRegistration(marker:OcamlClassIdentityMarkerPlan.OcamlClassIdentityMarkerDecision, fields:Array<OcamlTypeRecordField>,
 		entries:Array<OcamlMethodDispatchClassEntry>):OcamlMethodDispatchClassPlan {
 	OcamlClassIdentityMarkerPlan.requireDecision(marker);
-	if (recordSize < 1 || entries.length == 0)
+	if (fields.length < 1 || entries.length == 0)
 		throw "reflaxe.ocaml [ocaml-method-dispatch:invalid-registration]: class registration requires a native record and methods";
 	final keys:Array<String> = [];
 	for (entry in entries) {
@@ -90,12 +93,14 @@ function sealClassMethodRegistration(marker:OcamlClassIdentityMarkerPlan.OcamlCl
 		keys.push(entry.signature.key);
 	}
 	keys.sort((left, right) -> left < right ? -1 : left > right ? 1 : 0);
-	final revision = "sha256:" + Sha256.encode([
-		"ocaml-method-dispatch-class-v1",
-		marker.programRevision,
+	// Program revisions include host-specific source positions. Only the ordered
+	// native layout and method contracts belong in the runtime registry.
+	final layoutRevision = "sha256:" + Sha256.encode([
+		"ocaml-method-dispatch-class-v2",
+		marker.sourceDeclarationId,
 		marker.pipelineRevision,
 		marker.runtimeClassName,
-		Std.string(recordSize),
+		new OcamlASTPrinter().printType(TRecord(fields)),
 		keys.join("|"),
 		entries.map(entry -> entry.implementationOwner.module
 			+ ":"
@@ -105,8 +110,9 @@ function sealClassMethodRegistration(marker:OcamlClassIdentityMarkerPlan.OcamlCl
 			.join("|")].map(Sha256.frame).join(""));
 	return {
 		marker: marker,
-		registryRevision: revision,
-		recordSize: recordSize,
+		registryRevision: "sha256:" + Sha256.encode(Sha256.frame(marker.programRevision) + Sha256.frame(layoutRevision)),
+		layoutRevision: layoutRevision,
+		fields: fields.copy(),
 		entries: entries.copy()
 	};
 }

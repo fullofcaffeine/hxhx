@@ -953,8 +953,8 @@ class OcamlRuntimeRequirementLedger {
 		decision to `HxRuntime`. An enum clause adds its own `HxEnum` payload-recovery
 		record. Neither reason is inferred from the generated OCaml pattern or call.
 	**/
-	public static function requirementsForCatchChain(chain:OcamlCatchChainDecision):Array<OcamlRuntimeRequirement> {
-		final plan = OcamlCatchRuntimeUseContract.forChain(chain);
+	public static function requirementsForCatchChain(chain:OcamlCatchChainDecision, valueExceptionAvailable:Bool = true):Array<OcamlRuntimeRequirement> {
+		final plan = OcamlCatchRuntimeUseContract.forChain(chain, valueExceptionAvailable);
 		final requirements = [
 			normalize({
 				id: OcamlCatchRuntimeUseContract.requirementId(chain),
@@ -982,8 +982,8 @@ class OcamlRuntimeRequirementLedger {
 	}
 
 	/** Records the runtime dependency selected by one complete Haxe catch chain. */
-	public function recordCatchChain(chain:OcamlCatchChainDecision):Void {
-		for (requirement in requirementsForCatchChain(chain))
+	public function recordCatchChain(chain:OcamlCatchChainDecision, valueExceptionAvailable:Bool = true):Void {
+		for (requirement in requirementsForCatchChain(chain, valueExceptionAvailable))
 			record(requirement);
 	}
 

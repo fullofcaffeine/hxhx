@@ -69,7 +69,7 @@ class OcamlCatchRuntimeUseContract {
 	}
 
 	/** Derives every ordered private-runtime use from a valid catch decision. */
-	public static function forChain(chain:OcamlCatchChainDecision):OcamlCatchRuntimeUsePlan {
+	public static function forChain(chain:OcamlCatchChainDecision, valueExceptionAvailable:Bool = true):OcamlCatchRuntimeUsePlan {
 		OcamlControlPlan.requireCatchChain(chain);
 		final binding:OcamlFunctionPlanBinding = {
 			functionId: chain.functionId,
@@ -99,8 +99,8 @@ class OcamlCatchRuntimeUseContract {
 			OcamlRuntimeUseDomain.ExpressionIdentifier, "HxRuntime.Hx_return_void", order++));
 		occurrences.push(occurrence(chain, chain.source, planRevision, selectedRequirementId, PATTERN_ROLE, OcamlRuntimeUseDomain.PatternConstructor,
 			PATTERN_SYMBOL, order++));
-		if (unwrapsValueException(chain)) {
-			// Any chain with a non-Exception concrete catch unwraps `haxe.ValueException`
+		if (unwrapsValueException(chain, valueExceptionAvailable)) {
+			// A concrete catch in a program with the wrapper unwraps `haxe.ValueException`
 			// once at the entry of the Haxe exception arm so rethrown values match their
 			// underlying runtime tags without changing unmatched rethrow identity.
 			occurrences.push(occurrence(chain, chain.source, planRevision, selectedRequirementId, UNWRAP_VALUE_EXCEPTION_CHECK_ROLE,
@@ -125,8 +125,8 @@ class OcamlCatchRuntimeUseContract {
 	}
 
 	/** Rejects a missing, stale, reordered, or conflicting catch runtime-use plan. */
-	public static function requireForChain(chain:OcamlCatchChainDecision, plan:OcamlCatchRuntimeUsePlan):Void {
-		final expected = forChain(chain);
+	public static function requireForChain(chain:OcamlCatchChainDecision, plan:OcamlCatchRuntimeUsePlan, valueExceptionAvailable:Bool = true):Void {
+		final expected = forChain(chain, valueExceptionAvailable);
 		if (plan == null
 			|| plan.chainId != expected.chainId
 			|| plan.planRevision != expected.planRevision
@@ -145,8 +145,9 @@ class OcamlCatchRuntimeUseContract {
 		Reports whether this catch chain needs once-per-chain `haxe.ValueException`
 		unwrapping before evaluating non-`Exception` concrete catch clauses.
 	**/
-	public static function unwrapsValueException(chain:OcamlCatchChainDecision):Bool {
-		return Lambda.exists(chain.clauses, clause -> clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag);
+	public static function unwrapsValueException(chain:OcamlCatchChainDecision, valueExceptionAvailable:Bool):Bool {
+		return valueExceptionAvailable
+			&& Lambda.exists(chain.clauses, clause -> clause.matchPolicy == OcamlCatchMatchPolicy.ExactRuntimeTag);
 	}
 
 	/** Returns the checked occurrence that checks whether the caught carrier is a `haxe.ValueException`. */

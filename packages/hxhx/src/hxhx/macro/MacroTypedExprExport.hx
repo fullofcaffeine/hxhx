@@ -257,7 +257,11 @@ class MacroTypedExprExport {
 					throw new MacroTypeUnsupported("expected a single operand for " + Std.string(node.getTag()));
 				writeNode(exprs[0], pos, isRoot, nodeType);
 			case Block | SourceGroup | ControlRegion:
-				writeBlock(exprs, pos, nodeType);
+				final call = generationPhase && node.getTag() == Block ? MacroGenerationExpressions.forwardedCall(node) : null;
+				if (call == null)
+					writeBlock(exprs, pos, nodeType);
+				else
+					writeCall(call, pos, nodeType);
 			case VariableDeclaration | Temporary:
 				writeVariableDeclaration(node, pos, nodeType);
 			case VariableDeclarations:
