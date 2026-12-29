@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.io.Bytes;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -48,10 +49,10 @@ function lookup(owner:String, field:String):Value {
 				case ReadString(s): stringValue(vm, s);
 				case ReadNames(names):
 					vm.spend(names.length);
-					VArray([for (name in names) stringValue(vm, name)]);
+					arrayValue([for (name in names) stringValue(vm, name)]);
 				case ReadBytes(bytes):
 					vm.spend(bytes.length);
-					VBytes(bytes.sub(0, bytes.length));
+					bytesValue(bytes.sub(0, bytes.length));
 			};
 		});
 	}

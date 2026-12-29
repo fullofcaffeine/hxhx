@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
@@ -19,6 +20,7 @@ class MacroInterpProgram {
 	final enums = new StringMap<EnumType>();
 	final enumPaths = new StringMap<String>();
 	final bindings = new StringMap<Value>();
+	final staticFunctions = new StringMap<Value>();
 	final classes = new StringMap<MacroInterpClass>();
 
 	public function new() {
@@ -78,10 +80,19 @@ class MacroInterpProgram {
 				default:
 			}
 		final key = name + "." + field;
-		final value = bindings.get(key) ?? find(name)?.statics.get(field);
+		final value = bindings.get(key) ?? find(name)?.statics.get(field) ?? staticFunctions.get(key);
 		return switch value {
 			case VUnsupportedField(reason): throw new Unsupported(reason);
-			default: value ?? MacroInterpStdlib.lookup(name, field);
+			case null:
+				// Repeated reads of a static function denote one value. Keep this
+				// below declared members so a later registration still takes precedence.
+				final builtin = MacroInterpStdlib.lookup(name, field);
+				switch builtin {
+					case VBuiltin(_, _) | VNative(_, _): staticFunctions.set(key, builtin);
+					default:
+				}
+				builtin;
+			default: value;
 		}
 	}
 
@@ -95,9 +106,9 @@ class MacroInterpProgram {
 							default: throw new Unsupported("Expected a macro error message");
 						}
 						final cause = args[2] ?? VNull;
-						if (cause != VNull && !MacroInterpTypes.compatible(cause, VClass("haxe.Exception")))
+						if (!cause.match(VNull) && !MacroInterpTypes.compatible(cause, VClass("haxe.Exception")))
 							throw new Unsupported("Expected a previous exception");
-						final error = new MacroInterpMacroError(message, pos == VNull ? null : MacroInterpExprCodec.unpackPosition(pos), false);
+						final error = new MacroInterpMacroError(message, pos.match(VNull) ? null : MacroInterpExprCodec.unpackPosition(pos), false);
 						error.position = pos;
 						error.cause = cause;
 						VMacroError(error);
@@ -106,7 +117,7 @@ class MacroInterpProgram {
 			// Eval inlines Json.parse through a temporary parser.
 			case "haxe.format.JsonParser": switch args {
 					case [source = VString(_)]:
-						VObject([
+						objectValue([
 							"doParse" => VNative("JsonParser.doParse", (runtime, rest) -> {
 								if (rest.length != 0)
 									throw new Unsupported("JsonParser.doParse expects no arguments");
@@ -130,16 +141,16 @@ class MacroInterpProgram {
 			case "haxe.Unserializer": VUnserializer(MacroInterpUnserializer.create(args));
 			// Xml.iterator inlines the array cursor's field reads and increments.
 			case "haxe.iterators.ArrayIterator": switch args {
-					case [array = VArray(_)]: VObject(["array" => array, "current" => VInt(0)]);
+					case [array = VArray(_, _)]: objectValue(["array" => array, "current" => VInt(0)]);
 					default: throw new Unsupported("Expected array iterator source");
 				}
 			case "haxe.iterators.RestIterator" | "haxe.iterators.RestKeyValueIterator": switch args {
-					case [VRest(items) | VArray(items)]: MacroInterpCollections.restIterator(items, name == "haxe.iterators.RestKeyValueIterator");
+					case [VRest(items, _) | VArray(items, _)]: MacroInterpCollections.restIterator(items, name == "haxe.iterators.RestKeyValueIterator");
 					default: throw new Unsupported("Expected rest iterator source");
 				}
 			case "haxe.iterators.MapKeyValueIterator": switch args {
 					case [VTree(tree)]: tree.invoke(vm, "keyValueIterator", []);
-					case [m = VStringMap(_) | VIntMap(_) | VKeyMap(_)]: MacroInterpCollections.container(vm, m, "keyValueIterator", []);
+					case [m = VStringMap(_, _) | VIntMap(_, _) | VKeyMap(_)]: MacroInterpCollections.container(vm, m, "keyValueIterator", []);
 					default: throw new Unsupported("Expected map");
 				}
 			case "haxe.ds.List" if (args.length == 0): VList(new MacroInterpList());
@@ -158,12 +169,12 @@ class MacroInterpProgram {
 				}
 			case "haxe.io.BytesInput": MacroInterpStreams.input(args);
 			case "haxe.io.Eof" if (args.length == 0): VEof(new haxe.io.Eof());
-			case "StringBuf": VStringBuf(new StringBuf());
-			case "haxe.ds.StringMap": VStringMap(new StringMap());
-			case "haxe.ds.IntMap": VIntMap(new MacroInterpIntMap());
+			case "StringBuf": bufferValue(new StringBuf());
+			case "haxe.ds.StringMap": stringMapValue(new StringMap());
+			case "haxe.ds.IntMap": intMapValue(new MacroInterpIntMap());
 			case "haxe.ds.ObjectMap": VKeyMap(new MacroInterpKeyMap(ObjectKeys));
 			case "haxe.ds.EnumValueMap": VKeyMap(new MacroInterpKeyMap(EnumKeys));
-			case "Array": VArray([]);
+			case "Array": arrayValue([]);
 			default:
 				final cls = find(name);
 				if (cls == null)

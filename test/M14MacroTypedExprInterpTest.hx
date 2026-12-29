@@ -1,4 +1,5 @@
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpEnv;
 import hxhxmacrointerp.MacroTypedExprInterp;
 import hxhxmacrointerp.MacroInterpValue;
@@ -619,7 +620,7 @@ class M14MacroTypedExprInterpTest {
 		check("bare return", node(TReturn(null)), VNull);
 
 		final env = new MacroInterpEnv();
-		env.bind(a.id, VEnum("Parcel", "Pair", 1, [VString("items"), VInt(3)]));
+		env.bind(a.id, enumInstance("Parcel", "Pair", 1, [VString("items"), VInt(3)]));
 		final branch = {values: [int(1)], expr: int(42)};
 		check("enum switch", node(TSwitch(node(TEnumIndex(x)), [branch], int(0))), VInt(42), env);
 

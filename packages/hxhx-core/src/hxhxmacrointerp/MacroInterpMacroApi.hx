@@ -4,6 +4,7 @@ import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.macro.Expr;
 import haxe.macro.ExprTools;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -18,10 +19,10 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 	if (owner == "haxe.macro.MacroStringTools")
 		return MacroInterpMacroStrings.invoke(vm, name, args);
 	if (owner == "haxe.macro.ComplexTypeTools")
-		return switch [name, args] {
-			case ["toString", [ct]]: VString(haxe.macro.ComplexTypeTools.toString(new MacroInterpExprReader(vm).complexType(ct)));
-			case ["toType", [VNull]]: VNull;
-			case ["toType", [ct]]:
+		return switch args {
+			case [ct] if (name == "toString"): VString(haxe.macro.ComplexTypeTools.toString(new MacroInterpExprReader(vm).complexType(ct)));
+			case [VNull] if (name == "toType"): VNull;
+			case [ct] if (name == "toType"):
 				final host = vm.host ?? throw new Unsupported("ComplexTypeTools.toType requires a macro host");
 				new MacroInterpExprReader(vm).complexType(ct);
 				MacroInterpTypeCodec.requireType(queryValue(() -> host.complexTypeToType(ct)));
@@ -32,31 +33,31 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 	if (owner == "haxe.macro.TypeTools")
 		return MacroInterpTypeApi.invoke(vm, name, args, true);
 	if (owner == "haxe.macro.PositionTools")
-		return switch [name, args] {
-			case ["make", [v]]: makePosition(v);
-			case ["getInfos", [v]]: infos(v);
+		return switch args {
+			case [v] if (name == "make"): makePosition(v);
+			case [v] if (name == "getInfos"): infos(v);
 			default: throw new Unsupported('Unsupported PositionTools.$name call');
 		}
 	final host = vm.host ?? throw new Unsupported('$owner.$name requires a macro host');
 	if (owner == "Sys")
-		return switch [name, args] {
-			case ["getEnv", [VString(key)]]: nullable(host.getEnv(key));
-			case ["environment", []]:
+		return switch args {
+			case [VString(key)] if (name == "getEnv"): nullable(host.getEnv(key));
+			case [] if (name == "environment"):
 				final result = new StringMap<Value>();
 				for (key => value in host.environment()) {
 					vm.spend(1);
 					result.set(key, VString(value));
 				}
-				VStringMap(result);
+				stringMapValue(result);
 			default: throw new Unsupported('Unsupported environment query $name');
 		}
 	if (owner == "haxe.macro.Compiler") {
-		switch [name, args] {
-			case ["allowPackage", [VString(path)]]:
+		switch args {
+			case [VString(path)] if (name == "allowPackage"):
 				host.allowPackage(path);
-			case ["getConfiguration", []]:
+			case [] if (name == "getConfiguration"):
 				return queryValue(() -> host.getConfiguration(vm));
-			case ["nullSafety", a] if (a.length >= 1 && a.length <= 3):
+			case a if (name == "nullSafety" && (a.length >= 1 && a.length <= 3)):
 				final mode:haxe.macro.Compiler.NullSafetyMode = switch optionalText(a[1]) {
 					case null | "Loose": Loose;
 					case "Off": Off;
@@ -65,36 +66,36 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 					default: throw new Unsupported("Invalid null safety mode");
 				}
 				host.nullSafety(text(a[0]), mode, flag(a[2], true));
-			case ["define", [VString(flag)] | [VString(flag), VNull | VString(_)]]:
+			case [VString(flag)] | [VString(flag), VNull | VString(_)] if (name == "define"):
 				queryVoid(() -> host.define(flag, optionalText(args[1])));
-			case ["keep", a] if (a.length <= 3):
+			case a if (name == "keep" && (a.length <= 3)):
 				host.keep(optionalText(a[0]), strings(vm, a[1]), flag(a[2], true));
-			case ["exclude", [VString(pack)] | [VString(pack), _]]:
+			case [VString(pack)] | [VString(pack), _] if (name == "exclude"):
 				host.exclude(pack, flag(args[1], true));
-			case ["include", a] if (a.length >= 1 && a.length <= 5):
+			case a if (name == "include" && (a.length >= 1 && a.length <= 5)):
 				host.include(text(a[0]), flag(a[1], true), strings(vm, a[2]), strings(vm, a[3]), flag(a[4], false));
-			case ["addMetadata", a] if (a.length >= 2 && a.length <= 4):
+			case a if (name == "addMetadata" && (a.length >= 2 && a.length <= 4)):
 				final path = text(a[1]);
 				final field = optionalText(a[2]);
 				validateTarget(vm, path, true);
 				if (field != null)
 					validateTarget(vm, field, false);
 				host.addMetadata(text(a[0]), path, field, flag(a[3], false));
-			case ["addClassPath", [VString(path)]]:
+			case [VString(path)] if (name == "addClassPath"):
 				host.addClassPath(path);
-			case ["getOutput", []]:
+			case [] if (name == "getOutput"):
 				return VString(host.getOutput());
-			case ["setOutput", [VString(file)]]:
+			case [VString(file)] if (name == "setOutput"):
 				host.setOutput(file);
-			case ["addGlobalMetadata", a] if (a.length >= 2 && a.length <= 5):
+			case a if (name == "addGlobalMetadata" && (a.length >= 2 && a.length <= 5)):
 				host.addGlobalMetadata(text(a[0]), text(a[1]), flag(a[2], true), flag(a[3], true), flag(a[4], false));
 			default:
 				throw new Unsupported('Unsupported Compiler.$name call');
 		}
 		return VNull;
 	}
-	return switch [name, args] {
-		case ["getCallArguments", []]:
+	return switch args {
+		case [] if (name == "getCallArguments"):
 			queryValue(() -> {
 				final values = host.getCallArguments(vm);
 				if (values == null)
@@ -102,25 +103,25 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 				final reader = new MacroInterpExprReader(vm);
 				for (v in values)
 					reader.expr(v);
-				return VArray(values);
+				return arrayValue(values);
 			});
-		case ["getMessages", []]:
-			queryValue(() -> VArray(host.getMessages(vm)));
-		case ["filterMessages", [fn]]:
+		case [] if (name == "getMessages"):
+			queryValue(() -> arrayValue(host.getMessages(vm)));
+		case [fn] if (name == "filterMessages"):
 			requireCallback(fn);
 			host.filterMessages(m -> boolean(vm.callback(fn, [m])), vm);
 			VNull;
-		case ["withImports", [paths = VArray(_), usings = VArray(_), fn]]:
+		case [paths = VArray(_, _), usings = VArray(_, _), fn] if (name == "withImports"):
 			requireCallback(fn);
 			final imports = strings(vm, paths);
 			final usingPaths = strings(vm, usings);
 			for (path in imports.concat(usingPaths))
 				vm.spend(path.length);
 			queryValue(() -> host.withImports(imports, usingPaths, () -> vm.callback(fn, [])));
-		case ["getTypedExpr", [expr]]:
+		case [expr] if (name == "getTypedExpr"):
 			final reader = new MacroInterpExprReader(vm);
 			final typed = switch expr {
-				case VObject(m): m.get("expr") != null && m.get("expr").match(VEnum("haxe.macro.TypedExprDef", _, _, _));
+				case VObject(m, _): m.get("expr") != null && m.get("expr").match(VEnum("haxe.macro.TypedExprDef", _, _, _, _));
 				default: false;
 			};
 			if (typed) {
@@ -136,21 +137,21 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			final result = queryValue(() -> host.getTypedExpr(expr, vm));
 			MacroInterpTypedTools.definition(result);
 			result;
-		case ["registerModuleReuseCall", [VString(path), VString(call)]]:
+		case [VString(path), VString(call)] if (name == "registerModuleReuseCall"):
 			host.registerModuleReuseCall(path, call);
 			VNull;
-		case ["defined", [VString(key)]]: queryValue(() -> VBool(host.defined(key)));
-		case ["definedValue", [VString(key)]]: queryValue(() -> nullable(host.definedValue(key)));
-		case ["getDefines" | "definedValues", []]:
+		case [VString(key)] if (name == "defined"): queryValue(() -> VBool(host.defined(key)));
+		case [VString(key)] if (name == "definedValue"): queryValue(() -> nullable(host.definedValue(key)));
+		case [] if (name == "getDefines" || name == "definedValues"):
 			queryValue(() -> {
 				final map = new StringMap<Value>();
 				for (key => value in host.getDefines()) {
 					vm.spend(1);
 					map.set(key, VString(value ?? "1"));
 				}
-				return VStringMap(map);
+				return stringMapValue(map);
 			});
-		case ["typeExpr" | "storeExpr" | "storeTypedExpr", [expr]]:
+		case [expr] if (name == "typeExpr" || name == "storeExpr" || name == "storeTypedExpr"):
 			final reader = new MacroInterpExprReader(vm);
 			if (name == "storeTypedExpr")
 				MacroInterpTypedTools.definition(expr);
@@ -166,35 +167,32 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			else
 				reader.expr(result);
 			result;
-		case ["makeMonomorph", []]:
-			final mono = MacroInterpTypeCodec.requireType(host.makeMonomorph());
-			if (!mono.match(VEnum(_, "TMono", _, _)))
+		case [] if (name == "makeMonomorph"):
+			final mono:Value = MacroInterpTypeCodec.requireType(host.makeMonomorph());
+			if (!mono.match(VEnum(_, "TMono", _, _, _)))
 				throw new Unsupported("Expected a monomorph");
 			mono;
-		case ["signature", [value]]: VString(MacroInterpSignature.signature(vm, value));
-		case ["getClassPath", []]:
+		case [value] if (name == "signature"): VString(MacroInterpSignature.signature(vm, value));
+		case [] if (name == "getClassPath"):
 			final paths = host.getClassPath();
 			vm.spend(paths.length);
-			VArray(paths.map(s -> VString(s)));
-		case ["resolvePath", [VString(file)]]: queryValue(() -> VString(host.resolvePath(file)));
-		case ["addResource", [VString(key), VBytes(bytes)]]:
+			arrayValue(paths.map(s -> VString(s)));
+		case [VString(file)] if (name == "resolvePath"): queryValue(() -> VString(host.resolvePath(file)));
+		case [VString(key), VBytes(bytes, _)] if (name == "addResource"):
 			vm.spend(bytes.length);
 			queryVoid(() -> host.addResource(key, bytes));
 			VNull;
-		case ["getResources", []]:
+		case [] if (name == "getResources"):
 			final result = new StringMap<Value>();
 			for (key => bytes in host.getResources(vm)) {
-				result.set(key, VBytes(bytes));
+				result.set(key, bytesValue(bytes));
 			}
-			VStringMap(result);
-		case ["makeExpr", [value, pos]]: encodeExpr(makeExpr(vm, value, decodePosition(pos), 0));
-		case ["currentPos", []]: packPosition(host.currentPos());
-		case ["getPosInfos", [v]]: infos(v);
-		case ["makePosition", [v]]: makePosition(v);
-		case [
-			"warning" | "info" | "error" | "fatalError",
-			[VString(msg), v] | [VString(msg), v, VNull | VInt(0)]
-		]:
+			stringMapValue(result);
+		case [value, pos] if (name == "makeExpr"): encodeExpr(makeExpr(vm, value, decodePosition(pos), 0));
+		case [] if (name == "currentPos"): packPosition(host.currentPos());
+		case [v] if (name == "getPosInfos"): infos(v);
+		case [v] if (name == "makePosition"): makePosition(v);
+		case [VString(msg), v] | [VString(msg), v, VNull | VInt(0)] if (name == "warning" || name == "info" || name == "error" || name == "fatalError"):
 			final p = unpackPosition(v);
 			switch name {
 				case "warning": host.warning(msg, p);
@@ -208,42 +206,42 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 					throw new MacroInterpControl(Diagnostic(new MacroInterpMacroError(msg, p, fatal)));
 			}
 			VNull;
-		case ["registerModuleDependency", [VString(path), VString(file)]]:
+		case [VString(path), VString(file)] if (name == "registerModuleDependency"):
 			host.registerModuleDependency(path, file);
 			VNull;
-		case ["getLocalModule", []]: queryValue(() -> VString(host.getLocalModule()));
-		case ["getLocalMethod", []]: queryValue(() -> nullable(host.getLocalMethod()));
-		case ["getBuildFields", []]:
+		case [] if (name == "getLocalModule"): queryValue(() -> VString(host.getLocalModule()));
+		case [] if (name == "getLocalMethod"): queryValue(() -> nullable(host.getLocalMethod()));
+		case [] if (name == "getBuildFields"):
 			queryValue(() -> {
 				final fields = host.getBuildFields();
 				if (fields == null)
 					return VNull;
 				vm.spend(fields.length);
-				return VArray(fields);
+				return arrayValue(fields);
 			});
-		case ["parse" | "parseInlineString", [VString(source), pos]]:
+		case [VString(source), pos] if (name == "parse" || name == "parseInlineString"):
 			vm.spend(source.length);
 			final p = unpackPosition(pos);
 			final value = queryValue(() -> name == "parse" ? host.parse(source, p) : host.parseInlineString(source, p));
 			new MacroInterpExprReader(vm).expr(value);
 			value;
-		case ["onTypeNotFound", [fn]]:
+		case [fn] if (name == "onTypeNotFound"):
 			requireCallback(fn);
 			host.onTypeNotFound(name -> vm.callback(fn, [VString(name)]));
 			VNull;
-		case ["onAfterInitMacros", [fn]]:
+		case [fn] if (name == "onAfterInitMacros"):
 			requireCallback(fn);
 			host.onAfterInitMacros(() -> vm.callback(fn, []));
 			VNull;
-		case ["onAfterTyping", [fn]]:
+		case [fn] if (name == "onAfterTyping"):
 			requireCallback(fn);
-			host.onAfterTyping(modules -> vm.callback(fn, [VArray(modules)]));
+			host.onAfterTyping(modules -> vm.callback(fn, [arrayValue(modules)]));
 			VNull;
-		case ["onGenerate", [fn] | [fn, _]]:
+		case [fn] | [fn, _] if (name == "onGenerate"):
 			requireCallback(fn);
-			host.onGenerate(types -> vm.callback(fn, [VArray(types)]), flag(args[1], true));
+			host.onGenerate(types -> vm.callback(fn, [arrayValue(types)]), flag(args[1], true));
 			VNull;
-		case ["onAfterGenerate", [fn]]:
+		case [fn] if (name == "onAfterGenerate"):
 			requireCallback(fn);
 			host.onAfterGenerate(() -> vm.callback(fn, []));
 			VNull;
@@ -283,13 +281,13 @@ private function validateTarget(vm:VM, name:String, path:Bool) {
 }
 
 private function optionalText(value:Null<Value>):Null<String>
-	return value == null || value == VNull ? null : text(value);
+	return value == null || value.match(VNull) ? null : text(value);
 
 private function strings(vm:VM, value:Null<Value>):Null<Array<String>> {
-	if (value == null || value == VNull)
+	if (value == null || value.match(VNull))
 		return null;
 	return switch value {
-		case VArray(a):
+		case VArray(a, _):
 			vm.spend(a.length);
 			[for (item in a) text(item)];
 		default: throw new Unsupported("Expected compiler string array");
@@ -298,13 +296,13 @@ private function strings(vm:VM, value:Null<Value>):Null<Array<String>> {
 
 private function infos(value:Value):Value {
 	final p = unpackPosition(value);
-	return VObject(["file" => VString(p.file), "min" => VInt(p.min), "max" => VInt(p.max)]);
+	return objectValue(["file" => VString(p.file), "min" => VInt(p.min), "max" => VInt(p.max)]);
 }
 
 function makePosition(value:Value):Value {
 	return switch value {
-		case VObject(r) if (r.exists("file") && r.exists("min") && r.exists("max")):
-			VPosition(text(r.get("file")), integer(r.get("min")), integer(r.get("max")));
+		case VObject(r, _) if (r.exists("file") && r.exists("min") && r.exists("max")):
+			VPosition({file: text(r.get("file")), min: integer(r.get("min")), max: integer(r.get("max"))});
 		default: throw new Unsupported("Expected {file:String, min:Int, max:Int}");
 	}
 }
@@ -320,7 +318,7 @@ private function nullable(s:Null<String>):Value
 	return s == null ? VNull : VString(s);
 
 private function flag(value:Null<Value>, fallback:Bool):Bool
-	return value == null || value == VNull ? fallback : boolean(value);
+	return value == null || value.match(VNull) ? fallback : boolean(value);
 
 function requireCallback(fn:Value):Void {
 	final ok = switch (fn.getName()) {
@@ -339,13 +337,13 @@ private function expression(vm:VM, name:String, args:Array<Value>):Value {
 		return MacroInterpConstants.evaluate(vm, new MacroInterpExprReader(vm).expr(args[0]));
 	if ((name == "opt" || name == "opt2") && args.length == 2) {
 		requireCallback(args[1]);
-		if (args[0] == VNull)
+		if (args[0].match(VNull))
 			return VNull;
 		new MacroInterpExprReader(vm).expr(args[0]);
 		final result = vm.call(args[1], [args[0]]);
 		if (name == "opt2")
 			return VNull;
-		if (result != VNull)
+		if (!result.match(VNull))
 			new MacroInterpExprReader(vm).expr(result);
 		return result;
 	}
@@ -439,23 +437,23 @@ private function makeExpr(vm:VM, value:Value, pos:Position, depth:Int):Expr {
 		case VFloat(f):
 			final field = Math.isNaN(f) ? "NaN" : f < 0 ? "NEGATIVE_INFINITY" : "POSITIVE_INFINITY";
 			qualified(["std", "Math", field]).expr;
-		case VArray(items) | VRest(items): EArrayDecl([for (item in items) child(item)]);
-		case VStringMap(map): EArrayDecl([
+		case VArray(items, _) | VRest(items, _): EArrayDecl([for (item in items) child(item)]);
+		case VStringMap(map, _): EArrayDecl([
 				for (k in MacroInterpSerializer.stringKeys(vm, map))
 					entry(VString(k), map.get(k))
 			]);
-		case VIntMap(map): EArrayDecl([for (k in MacroInterpSerializer.integerKeys(vm, map)) entry(VInt(k), map.get(k))]);
+		case VIntMap(map, _): EArrayDecl([for (k in MacroInterpSerializer.integerKeys(vm, map)) entry(VInt(k), map.get(k))]);
 		case VKeyMap(map) if (map.kind == ObjectKeys):
 			EArrayDecl([for (pair in map.entries) entry(pair.key, pair.value)]);
 		case VKeyMap(_):
 			// Stock eval rejects enum maps with a catchable string.
 			throw MacroInterpControl.ThrowSignal(VString("Cannot convert " + render(value, vm) + " to expr"));
-		case VEnum(owner, ctor, _, args):
+		case VEnum(owner, ctor, _, args, _):
 			final parts = vm.program.enumPath(owner).split(".");
 			parts.push(ctor);
 			final path = qualified(parts);
 			args.length == 0 ? path.expr : ECall(path, [for (arg in args) child(arg)]);
-		case VObject(fields):
+		case VObject(fields, _):
 			final names = MacroInterpSerializer.fieldNames(vm, fields);
 			EObjectDecl([
 				for (key in names)

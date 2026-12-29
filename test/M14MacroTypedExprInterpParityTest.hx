@@ -1,5 +1,7 @@
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpOps.equal;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroTypedExprInterp;
 import hxhxmacrointerp.MacroInterpEnv;
@@ -42,7 +44,7 @@ class M14MacroTypedExprInterpParityTest {
 		vm.eval(Tree.method(r, "match", [Tree.str("a")]), env);
 		for (i in [-1, 3])
 			caught(vm, env, Tree.method(r, "matched", [Tree.num(i)]), VString("Invalid group"), "group " + i);
-		check(vm.eval(Tree.method(r, "matched", [Tree.num(2)]), env) == VNull, "optional capture");
+		check(vm.eval(Tree.method(r, "matched", [Tree.num(2)]), env).match(VNull), "optional capture");
 		vm.eval(Tree.method(r, "match", [Tree.str("!")]), env);
 		caught(vm, env, Tree.method(r, "matched", [Tree.num(0)]), VString("Invalid regex operation because no match was made"), "failed match");
 		for (pattern in ["(", "[", "*", "[]", "[^]", "[[:alpha:]", "\\Q(\\E("])
@@ -119,8 +121,8 @@ class M14MacroTypedExprInterpParityTest {
 		check(vm.eval(Tree.method(hex("zz"), "toHex", [])).match(VString("33")), "eval even-length non-hex pair");
 		final bounds = tag(haxe.io.Error.OutsideBounds, []);
 		for (i in [-1, 5]) {
-			check(vm.eval(method("get", [i]), env) == VNull, "out of range read");
-			check(vm.eval(method("set", [i, 1]), env) == VNull, "out of range write");
+			check(vm.eval(method("get", [i]), env).match(VNull), "out of range read");
+			check(vm.eval(method("set", [i, 1]), env).match(VNull), "out of range write");
 			for (name in ["sub", "getString"]) {
 				caught(vm, env, method(name, [i, 1]), bounds, name);
 				caught(vm, env, method(name, [0, -1]), bounds, name + " negative length");
@@ -157,7 +159,7 @@ class M14MacroTypedExprInterpParityTest {
 		check(vm.eval(parse('"\\ud800\\u0041"')).match(VString("�")), "consumed invalid surrogate pair");
 		final sub = OpSub;
 		env.bind(1, tag(sub, []));
-		env.bind(2, VObject([
+		env.bind(2, objectValue([
 			"k" => tag(sub, []),
 			"fn" => VNative("ignored", (_, _) -> VNull),
 			"method" => VBuiltin("ignored", _ -> VNull)
@@ -206,9 +208,9 @@ class M14MacroTypedExprInterpParityTest {
 		rejects(() -> predicate([Tree.node(TObjectDecl([]))]));
 		final wrongKind = tag(SingleQuotes, []);
 		final malformed = tag(EConst(CString("x")), [tag(CString("x"), [VString("x"), VString("SingleQuotes")])]);
-		env.bind(++id, VObject(["expr" => malformed, "pos" => encodePosition(pos)]));
+		env.bind(++id, objectValue(["expr" => malformed, "pos" => encodePosition(pos)]));
 		rejects(() -> predicate([Tree.local(id)]));
-		env.bind(++id, VObject(["expr" => wrongKind, "pos" => encodePosition(pos)]));
+		env.bind(++id, objectValue(["expr" => wrongKind, "pos" => encodePosition(pos)]));
 		rejects(() -> predicate([Tree.local(id)]));
 	}
 
@@ -218,8 +220,8 @@ class M14MacroTypedExprInterpParityTest {
 		final env = new MacroInterpEnv();
 		final vm = new MacroTypedExprInterp();
 		final items = [VInt(3), VInt(7)];
-		env.bind(1, VRest(items));
-		env.bind(2, VArray(items.copy()));
+		env.bind(1, restValue(items));
+		env.bind(2, arrayValue(items.copy()));
 		final rest = Tree.local(1);
 		final index = Tree.node(TArray(rest, Tree.num(0)));
 		rejects(() -> vm.eval(Tree.method(Tree.local(2), "toArray", []), env));
@@ -235,12 +237,12 @@ class M14MacroTypedExprInterpParityTest {
 		// static calls directly too, including the receiver at argument zero.
 		function impl(name:String, args:Array<TypedExpr>)
 			return Tree.builtin("haxe._Rest.Rest_Impl_", name, args);
-		check(vm.eval(impl("of", [Tree.local(2)]), env).match(VRest([VInt(3), VInt(7)])), "rest conversion");
+		check(vm.eval(impl("of", [Tree.local(2)]), env).match(VRest([VInt(3), VInt(7)], _)), "rest conversion");
 		check(vm.eval(impl("get_length", [rest]), env).match(VInt(2)), "rest length");
 		check(vm.eval(impl("get", [rest, Tree.num(1)]), env).match(VInt(7)), "rest index");
 		check(vm.eval(impl("toString", [rest]), env).match(VString("[3,7]")), "rest text");
 		final extended = impl("prepend", [impl("append", [rest, Tree.num(9)]), Tree.num(1)]);
-		check(vm.eval(impl("toArray", [extended]), env).match(VArray([VInt(1), VInt(3), VInt(7), VInt(9)])), "rest operations");
+		check(vm.eval(impl("toArray", [extended]), env).match(VArray([VInt(1), VInt(3), VInt(7), VInt(9)], _)), "rest operations");
 		check(vm.eval(Tree.method(impl("iterator", [rest]), "next", []), env).match(VInt(3)), "static iterator");
 		final pair = Tree.method(impl("keyValueIterator", [rest]), "next", []);
 		check(vm.eval(Tree.get(pair, "key"), env).match(VInt(0)) && vm.eval(Tree.get(pair, "value"), env).match(VInt(3)), "static pair");
@@ -248,15 +250,15 @@ class M14MacroTypedExprInterpParityTest {
 		var cycle:Type = null;
 		cycle = TLazy(() -> cycle);
 		rejects(() -> hxhxmacrointerp.MacroInterpTypes.isRest(cycle));
-		final child = VObject(["color" => VString("ochre")]);
-		final saved = hxhxmacrointerp.MacroInterpSnapshot.snapshotValue(VRest([child, child]));
+		final child = objectValue(["color" => VString("ochre")]);
+		final saved = hxhxmacrointerp.MacroInterpSnapshot.snapshotValue(restValue([child, child]));
 		switch saved {
-			case VRest([left, right]):
-				check(left == right && left != child, "rest snapshot lost sharing or leaked a mutable element");
+			case VRest([left, right], _):
+				check(equal(left, right) && !equal(left, child), "rest snapshot lost sharing or leaked a mutable element");
 			default:
 				throw "lost rest snapshot";
 		}
-		env.bind(3, VRest([for (i in 0...80) VInt(i)]));
+		env.bind(3, restValue([for (i in 0...80) VInt(i)]));
 		final bounded = new MacroTypedExprInterp(null, 30);
 		M14MacroTypedExprInterpBridgeTest.limited(() -> bounded.eval(Tree.method(Tree.local(3), "toArray", []), env));
 		function spread(operand:TypedExpr)
@@ -274,11 +276,13 @@ class M14MacroTypedExprInterpParityTest {
 				return encodeExpr({expr: EConst(CIdent("parsed")), pos: p});
 			}
 		}));
-		check(new MacroTypedExprInterp().eval(Tree.builtin("haxe.macro.ComplexTypeTools", "toType", [Tree.node(TConst(TNull))])) == VNull, "null complex type");
+		check(new MacroTypedExprInterp().eval(Tree.builtin("haxe.macro.ComplexTypeTools", "toType", [Tree.node(TConst(TNull))])).match(VNull),
+			"null complex type");
 		final intrinsic = Tree.node(TIdent("$__mk_pos__"));
-		check(vm.eval(Tree.call(intrinsic, [Tree.str("fmt"), Tree.num(12), Tree.num(90)])).match(VPosition("fmt", 12, 90)), "opaque position");
+		check(vm.eval(Tree.call(intrinsic, [Tree.str("fmt"), Tree.num(12), Tree.num(90)])).match(VPosition({file: "fmt", min: 12, max: 90})),
+			"opaque position");
 		rejects(() -> vm.eval(Tree.call(intrinsic, [Tree.str("fmt"), Tree.str("12"), Tree.num(90)])));
-		final p = VPosition("fmt", 12, 90);
+		final p = VPosition({file: "fmt", min: 12, max: 90});
 		env.bind(1, p);
 		function format(s:String)
 			return decodeExpr(vm.eval(Tree.builtin("haxe.macro.MacroStringTools", "formatString", [Tree.str(s), Tree.local(1)]), env));
@@ -327,17 +331,17 @@ class M14MacroTypedExprInterpParityTest {
 			"enum payload");
 		final constructed = vm.eval(M14MacroTypedExprInterpBridgeTest.constructor(CIdent("x"), [Tree.str("x")]));
 		check(haxe.macro.ExprTools.toString(splice(constructed)) == 'haxe.macro.Expr.Constant.CIdent("x")', "declaring module for typed enum");
-		check(haxe.macro.ExprTools.toString(splice(VStringMap(["one" => VInt(1)]))) == '["one" => 1]', "string map");
-		check(haxe.macro.ExprTools.toString(splice(VIntMap(hxhxmacrointerp.MacroInterpIntMap.ofIntMap([2 => VString("x")])))) == '[2 => "x"]', "int map");
+		check(haxe.macro.ExprTools.toString(splice(stringMapValue(["one" => VInt(1)]))) == '["one" => 1]', "string map");
+		check(haxe.macro.ExprTools.toString(splice(intMapValue(hxhxmacrointerp.MacroInterpIntMap.ofIntMap([2 => VString("x")])))) == '[2 => "x"]', "int map");
 		for (key in ["a-b", "if", "3", "ok", "super", "as", "macro", "untyped", "cast", "Int"])
-			switch splice(VObject([key => VInt(1)])).expr {
+			switch splice(objectValue([key => VInt(1)])).expr {
 				case EObjectDecl([f]):
 					check(f.field == key
 						&& f.quotes == (["ok", "super", "as", "Int"].contains(key) ? Unquoted : Quoted), "object key " + key);
 				default:
 					throw "object splice";
 			}
-		rejects(() -> decodePosition(VObject(["min" => VInt(1), "max" => VInt(2), "file" => VBool(false)])));
+		rejects(() -> decodePosition(objectValue(["min" => VInt(1), "max" => VInt(2), "file" => VBool(false)])));
 	}
 
 	static function inlined() {
@@ -352,7 +356,7 @@ class M14MacroTypedExprInterpParityTest {
 		final storage = Tree.node(TField(bytes, FInstance(Tree.cls("haxe.io.Bytes"), [], Tree.ref(Tree.field("b")))));
 		final cell = Tree.node(TArray(storage, Tree.num(5)));
 		vm.eval(Tree.node(TBinop(OpAssign, cell, Tree.num(1))));
-		check(vm.eval(cell) == VNull, "inlined bounds");
+		check(vm.eval(cell).match(VNull), "inlined bounds");
 	}
 
 	/** Eval tests only the left operand. A reached right operand can still be null. */

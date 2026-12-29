@@ -3,6 +3,7 @@ package hxhxmacrointerp;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -27,7 +28,7 @@ class MacroInterpExprWriter {
 		return VString(required(s));
 
 	extern inline function tag(e:EnumValue, args:Array<Value>):Value
-		return VEnum(Type.getEnumName(Type.getEnum(required(e))), e.getName(), e.getIndex(), args);
+		return enumInstance(Type.getEnumName(Type.getEnum(required(e))), e.getName(), e.getIndex(), args);
 
 	extern inline function atom(e:EnumValue):Value
 		return tag(e, []);
@@ -36,7 +37,7 @@ class MacroInterpExprWriter {
 		return v == null ? VNull : write(v);
 
 	extern inline function list<T>(items:Array<T>, write:T->Value):Value
-		return VArray([for (item in required(items)) write(required(item))]);
+		return arrayValue([for (item in required(items)) write(required(item))]);
 
 	extern inline function optionalList<T>(items:Null<Array<T>>, write:T->Value):Value
 		return items == null ? VNull : list(items, write);
@@ -49,11 +50,12 @@ class MacroInterpExprWriter {
 		final fields = new StringMap<Value>();
 		fields.set("pos", encodePosition(e.pos));
 		traversal.schedule(() -> fields.set("expr", exprDef(e.expr)));
-		return VObject(fields);
+		return objectValue(fields);
 	}
 
 	public function exprDef(def:ExprDef):Value {
-		return tag(def, switch required(def) {
+		required(def);
+		return tag(def, switch def {
 			case EConst(c): [constant(c)];
 			case EArray(a, b) | EFor(a, b): [expr(a), expr(b)];
 			case EBinop(op, a, b): [binop(op), expr(a), expr(b)];
@@ -91,7 +93,7 @@ class MacroInterpExprWriter {
 	/** An empty default can retain its source span. A missing default is a
 		separate null enum argument, handled by optional. */
 	function switchDefault(e:Expr):Value
-		return e.expr == null ? VObject(["expr" => VNull, "pos" => optional(e.pos, encodePosition)]) : expr(e);
+		return e.expr == null ? objectValue(["expr" => VNull, "pos" => optional(e.pos, encodePosition)]) : expr(e);
 
 	public function constant(c:Constant):Value {
 		return tag(c, switch required(c) {
@@ -315,7 +317,7 @@ class MacroInterpExprWriter {
 private function record(fields:StringMap<Value>):Value {
 	// Omitted record members stay absent. Optional enum arguments retain
 	// their slots so TEnumParameter can read a trailing null.
-	for (key in [for (k => v in fields) if (v == VNull) k])
+	for (key in [for (k => v in fields) if (v.match(VNull)) k])
 		fields.remove(key);
-	return VObject(fields);
+	return objectValue(fields);
 }

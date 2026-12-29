@@ -18,11 +18,11 @@ class MacroInterpMacroError extends haxe.Exception {
 		super(message);
 		// A host exception may stringify null. Eval returns it unchanged.
 		text = message == null ? VNull : VString(message);
-		position = pos == null ? VNull : VPosition(pos.file, pos.min, pos.max);
+		position = pos == null ? VNull : VPosition({file: pos.file, min: pos.min, max: pos.max});
 		this.fatal = fatal;
 	}
 
 	/** Only an uncaught diagnostic needs concrete reporting offsets. */
 	function get_pos():MacroInterpPosInfos
-		return position == VNull ? {file: "", min: -1, max: -1} : MacroInterpExprCodec.unpackPosition(position);
+		return position.match(VNull) ? {file: "", min: -1, max: -1} : MacroInterpExprCodec.unpackPosition(position);
 }

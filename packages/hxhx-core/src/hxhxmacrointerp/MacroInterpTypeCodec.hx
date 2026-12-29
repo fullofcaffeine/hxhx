@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpCompilerRef.CompilerIdentity;
 import hxhxmacrointerp.MacroInterpExprCodec.encodePosition;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -9,7 +10,7 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 /** Expand the linked enum metadata at each call site so no erased enum crosses the VM module boundary. */
 extern inline function tag(e:EnumValue, args:Array<Value>):Value
-	return VEnum(Type.getEnumName(Type.getEnum(e)), e.getName(), e.getIndex(), args);
+	return enumInstance(Type.getEnumName(Type.getEnum(e)), e.getName(), e.getIndex(), args);
 
 /** Keep the host's capability live across repeated projections. Only decoded
 	syntax crosses back through add, and reads encode fresh syntax trees. */
@@ -97,21 +98,24 @@ class TypeWriter {
 			throw new Unsupported("Missing macro type");
 		return tag(t, switch t {
 			case TMono(r): [reference(r, v -> optional(v, encodeType), MonoRef(r))];
-			case TEnum(r, params): [reference(r, encodeEnum, EnumRef(r)), VArray([for (p in params) child(p)])];
-			case TInst(r, params): [encodeClassRef(r), VArray([for (p in params) child(p)])];
-			case TType(r, params): [reference(r, definition, AliasRef(r)), VArray([for (p in params) child(p)])];
+			case TEnum(r, params): [reference(r, encodeEnum, EnumRef(r)), arrayValue([for (p in params) child(p)])];
+			case TInst(r, params): [encodeClassRef(r), arrayValue([for (p in params) child(p)])];
+			case TType(r, params): [reference(r, definition, AliasRef(r)), arrayValue([for (p in params) child(p)])];
 			case TFun(args, ret):
 				[
-					VArray([
+					arrayValue([
 						for (a in args)
-							VObject(["name" => VString(a.name), "opt" => VBool(a.opt), "t" => child(a.t)])
+							objectValue(["name" => VString(a.name), "opt" => VBool(a.opt), "t" => child(a.t)])
 					]),
 					child(ret)
 				];
 			case TAnonymous(r): [anonymousRef(r)];
 			case TDynamic(inner): [optional(inner, child)];
 			case TLazy(f): [VBuiltin("TLazy", _ -> encodeType(f()))];
-			case TAbstract(r, params): [reference(r, abstractType, AbstractRef(r)), VArray([for (p in params) child(p)])];
+			case TAbstract(r, params): [
+					reference(r, abstractType, AbstractRef(r)),
+					arrayValue([for (p in params) child(p)])
+				];
 		});
 	}
 
@@ -133,12 +137,12 @@ class TypeWriter {
 		return reference(r, encodeClass, ClassRef(r));
 
 	public function types(ts:Array<Type>):Value
-		return VArray([for (t in ts) encodeType(t)]);
+		return arrayValue([for (t in ts) encodeType(t)]);
 
 	public function parameters(params:Array<TypeParameter>):Value
-		return VArray([
+		return arrayValue([
 			for (p in params)
-				VObject([
+				objectValue([
 					"name" => VString(p.name),
 					"t" => encodeType(p.t),
 					"defaultType" => optional(p.defaultType, encodeType)
@@ -148,7 +152,7 @@ class TypeWriter {
 	private function base(t:BaseType):StringMap<Value> {
 		return [
 			"name" => VString(t.name),
-			"pack" => VArray(t.pack.map(s -> VString(s))),
+			"pack" => arrayValue(t.pack.map(s -> VString(s))),
 			"module" => VString(t.module),
 			"isExtern" => VBool(t.isExtern),
 			"isPrivate" => VBool(t.isPrivate),
@@ -163,28 +167,28 @@ class TypeWriter {
 	private function definition(t:DefType):Value {
 		final data = base(t);
 		data.set("type", encodeType(t.type));
-		return VObject(data);
+		return objectValue(data);
 	}
 
 	/** Haxe 4.3.7 pairs each conversion type with its own nullable field.
 		Direct conversions have no implementing class field. */
 	private function conversion(c:{t:Type, field:Null<ClassField>}):Value
-		return VObject(["t" => encodeType(c.t), "field" => optional(c.field, encodeClassField)]);
+		return objectValue(["t" => encodeType(c.t), "field" => optional(c.field, encodeClassField)]);
 
 	private function abstractType(t:AbstractType):Value {
 		final data = base(t);
 		final writer = new MacroInterpExprWriter();
 		data.set("type", encodeType(t.type));
 		data.set("impl", optional(t.impl, encodeClassRef));
-		data.set("from", VArray([for (c in t.from) conversion(c)]));
-		data.set("to", VArray([for (c in t.to) conversion(c)]));
-		data.set("binops", VArray([
+		data.set("from", arrayValue([for (c in t.from) conversion(c)]));
+		data.set("to", arrayValue([for (c in t.to) conversion(c)]));
+		data.set("binops", arrayValue([
 			for (b in t.binops)
-				VObject(["op" => writer.binop(b.op), "field" => encodeClassField(b.field)])
+				objectValue(["op" => writer.binop(b.op), "field" => encodeClassField(b.field)])
 		]));
-		data.set("unops", VArray([
+		data.set("unops", arrayValue([
 			for (u in t.unops)
-				VObject([
+				objectValue([
 					"op" => writer.unop(u.op),
 					"postFix" => VBool(u.postFix),
 					"field" => encodeClassField(u.field)
@@ -193,7 +197,7 @@ class TypeWriter {
 		data.set("array", fields(t.array));
 		data.set("resolve", abstractResolver(t, t.resolve, "AbstractType.resolve"));
 		data.set("resolveWrite", abstractResolver(t, t.resolveWrite, "AbstractType.resolveWrite"));
-		return VObject(data);
+		return objectValue(data);
 	}
 
 	/** Haxe 4.3.7 types `resolve` and `resolveWrite` as `Null<ClassField>`, but
@@ -222,11 +226,11 @@ class TypeWriter {
 			case AEnumStatics(r): [reference(r, encodeEnum, EnumRef(r))];
 			case AAbstractStatics(r): [reference(r, abstractType, AbstractRef(r))];
 		});
-		return VObject(["fields" => fields(t.fields), "status" => status]);
+		return objectValue(["fields" => fields(t.fields), "status" => status]);
 	}
 
 	public function encodeEnumField(f:EnumField):Value
-		return VObject([
+		return objectValue([
 			"name" => VString(f.name),
 			"index" => VInt(f.index),
 			"type" => encodeType(f.type),
@@ -241,16 +245,16 @@ class TypeWriter {
 		final constructs = new StringMap<Value>();
 		for (name => f in t.constructs)
 			constructs.set(name, encodeEnumField(f));
-		data.set("names", VArray(t.names.map(s -> VString(s))));
-		data.set("constructs", VStringMap(constructs));
-		return VObject(data);
+		data.set("names", arrayValue(t.names.map(s -> VString(s))));
+		data.set("constructs", stringMapValue(constructs));
+		return objectValue(data);
 	}
 
 	private function parent(link:{t:Ref<ClassType>, params:Array<Type>}):Value
-		return VObject(["t" => encodeClassRef(link.t), "params" => types(link.params)]);
+		return objectValue(["t" => encodeClassRef(link.t), "params" => types(link.params)]);
 
 	private function fields(fs:Array<ClassField>):Value
-		return VArray([for (f in fs) encodeClassField(f)]);
+		return arrayValue([for (f in fs) encodeClassField(f)]);
 
 	public function fieldRef(r:Ref<ClassField>):Value
 		return reference(r, encodeClassField, FieldRef(r));
@@ -261,7 +265,9 @@ class TypeWriter {
 			case KNormal | KGeneric | KMacroType | KGenericBuild: [];
 			case KTypeParameter(ts): [types(ts)];
 			case KModuleFields(path): [VString(path)];
-			case KExpr(e): [MacroInterpExprCodec.encodeExpr(e)];
+			case KExpr(e):
+				final expr:Value = MacroInterpExprCodec.encodeExpr(e);
+				[expr];
 			case KGenericInstance(r, ts): [encodeClassRef(r), types(ts)];
 			case KAbstractImpl(r): [reference(r, abstractType, AbstractRef(r))];
 		}));
@@ -269,13 +275,13 @@ class TypeWriter {
 		data.set("isFinal", VBool(t.isFinal));
 		data.set("isAbstract", VBool(t.isAbstract));
 		data.set("superClass", optional(t.superClass, parent));
-		data.set("interfaces", VArray([for (link in t.interfaces) parent(link)]));
+		data.set("interfaces", arrayValue([for (link in t.interfaces) parent(link)]));
 		data.set("fields", reference(t.fields, fields));
 		data.set("statics", reference(t.statics, fields));
 		data.set("constructor", optional(t.constructor, fieldRef));
 		data.set("init", optional(t.init, typed));
-		data.set("overrides", VArray([for (ov in t.overrides) fieldRef(ov)]));
-		return VObject(data);
+		data.set("overrides", arrayValue([for (ov in t.overrides) fieldRef(ov)]));
+		return objectValue(data);
 	}
 
 	private function access(a:VarAccess):Value
@@ -289,7 +295,7 @@ class TypeWriter {
 			case FVar(read, write): [access(read), access(write)];
 			case FMethod(k): [tag(k, [])];
 		});
-		return VObject([
+		return objectValue([
 			"name" => VString(f.name),
 			"type" => encodeType(f.type),
 			"params" => parameters(f.params),
@@ -315,18 +321,18 @@ class TypeWriter {
 function requireType(t:Value):Value {
 	if (t != null)
 		switch t {
-			case VEnum("haxe.macro.Type", name, index, payload)
+			case VEnum("haxe.macro.Type", name, index, payload, _)
 				if (name != null
 					&& Type.getEnumConstructs(haxe.macro.Type)[index] == name
 					&& payload != null
 					&& payload.length <= 2
 					&& !payload.contains(null)):
-				switch [name, payload] {
-					case ["TInst" | "TEnum" | "TType" | "TAbstract", [VRef(_), VArray(_)]] | ["TMono" | "TAnonymous", [VRef(_)]] |
-						["TFun", [VArray(_), VEnum(_, _, _, _)]] | ["TDynamic", [VNull | VEnum(_, _, _, _)]] | [
-							"TLazy",
-							[VNative(_, _) | VBuiltin(_, _) | VClosure(_, _, _) | VBoundMethod(_, _, _)]
-						]: return t;
+				switch payload {
+					case [VRef(_), VArray(_, _)] if (name == "TInst" || name == "TEnum" || name == "TType" || name == "TAbstract"): return t;
+					case [VRef(_)] if (name == "TMono" || name == "TAnonymous"): return t;
+					case [VArray(_, _), VEnum(_, _, _, _, _)] if (name == "TFun"): return t;
+					case [VNull | VEnum(_, _, _, _, _)] if (name == "TDynamic"): return t;
+					case [VNative(_, _) | VBuiltin(_, _) | VClosure(_, _, _, _) | VBoundMethod(_, _, _, _)] if (name == "TLazy"): return t;
 					default:
 				}
 			default:

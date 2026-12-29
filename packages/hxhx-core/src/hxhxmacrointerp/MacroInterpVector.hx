@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
@@ -43,21 +44,21 @@ class MacroInterpVector {
 private function data(v:Value):Array<Value>
 	return switch v {
 		case VVector(a): a.items;
-		case VArray(a): a;
+		case VArray(a, _): a;
 		default: throw new Unsupported("Expected vector data");
 	}
 
 function invoke(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
-	switch [name, args] {
-		case ["_new" | "new", [VInt(n)]]:
+	switch args {
+		case [VInt(n)] if (name == "_new" || name == "new"):
 			final values = [];
 			MacroInterpCollections.resize(vm, values, n);
 			return VVector(new MacroInterpVector(values));
-		case ["fromData", [VNull]]:
+		case [VNull] if (name == "fromData"):
 			return VNull;
-		case ["toData" | "fromData", [v = VVector(_) | VArray(_)]]:
+		case [v = VVector(_) | VArray(_, _)] if (name == "toData" || name == "fromData"):
 			return v;
-		case ["blit", [src, VInt(start), dest, VInt(pos), VInt(len)]]:
+		case [src, VInt(start), dest, VInt(pos), VInt(len)] if (name == "blit"):
 			final a = data(src);
 			final b = data(dest);
 			if (len < 0 || start < 0 || pos < 0 || start > a.length - len || pos > b.length - len)
@@ -70,23 +71,23 @@ function invoke(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
 		default:
 	}
 	final a = data(args[0]);
-	return switch [name, args] {
-		case ["length" | "get_length", [_]]: VInt(a.length);
-		case ["get", [VVector(v), VInt(i)]]: v.get(i);
-		case ["get", [VArray(_), VInt(i)]]: a[i] ?? VNull;
-		case ["set", [VVector(v), VInt(i), value]]: v.set(i, value);
-		case ["set", [VArray(_), VInt(i), value]]: vm.write(Index(a, i), value);
-		case ["copy" | "fromArrayCopy", [_]]:
+	return switch args {
+		case [_] if (name == "length" || name == "get_length"): VInt(a.length);
+		case [VVector(v), VInt(i)] if (name == "get"): v.get(i);
+		case [VArray(_, _), VInt(i)] if (name == "get"): a[i] ?? VNull;
+		case [VVector(v), VInt(i), value] if (name == "set"): v.set(i, value);
+		case [VArray(_, _), VInt(i), value] if (name == "set"): vm.write(Index(a, i), value);
+		case [_] if (name == "copy" || name == "fromArrayCopy"):
 			vm.spend(a.length);
 			VVector(new MacroInterpVector(a.copy()));
-		case ["toArray", [_]]:
+		case [_] if (name == "toArray"):
 			vm.spend(a.length);
-			VArray(a.copy());
-		case ["join", [_, sep]]: MacroInterpCollections.array(vm, a, "join", [sep]);
-		case ["map", [_, fn]]:
+			arrayValue(a.copy());
+		case [_, sep] if (name == "join"): MacroInterpCollections.array(vm, a, "join", [sep]);
+		case [_, fn] if (name == "map"):
 			vm.spend(a.length);
 			VVector(new MacroInterpVector([for (i in 0...a.length) vm.call(fn, [a[i]])]));
-		case ["iterator", [_]]:
+		case [_] if (name == "iterator"):
 			final it = a.iterator();
 			MacroInterpCollections.cursor(() -> it.hasNext(), () -> it.next());
 		default: throw new Unsupported('Unsupported Vector.$name');

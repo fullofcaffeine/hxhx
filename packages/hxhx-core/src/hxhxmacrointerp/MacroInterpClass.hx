@@ -2,6 +2,8 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
+import hxhxmacrointerp.MacroInterpValue.MacroInterpIdentity;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
@@ -207,7 +209,7 @@ class MacroInterpClass {
 		if (source == null)
 			return MacroInterpExceptions.member(receiver, field);
 		final fn = methods.get(field);
-		return fn != null ? VBoundMethod(receiver, this, fn) : base?.bind(receiver, field);
+		return fn != null ? VBoundMethod(receiver, this, fn, new MacroInterpIdentity()) : base?.bind(receiver, field);
 	}
 
 	/** At macro typing time Haxe 4.3.7 still exposes initializers on fields.
@@ -229,7 +231,7 @@ class MacroInterpClass {
 				vm.write(Field(receiver, f.name), vm.run(expr, env));
 		}
 		final ctor = methods.get("new");
-		return ctor == null ? base?.prepareConstructor(vm, receiver) : VBoundMethod(receiver, this, ctor);
+		return ctor == null ? base?.prepareConstructor(vm, receiver) : VBoundMethod(receiver, this, ctor, new MacroInterpIdentity());
 	}
 
 	function instantiable(asBase:Bool = false):Bool
@@ -250,7 +252,7 @@ class MacroInterpClass {
 		initialize(vm);
 		final values = storage ?? new StringMap<Value>();
 		slots(vm, values);
-		return VInstance(this, values);
+		return instanceValue(this, values);
 	}
 
 	public function create(vm:MacroTypedExprInterp, args:Array<Value>):Value {

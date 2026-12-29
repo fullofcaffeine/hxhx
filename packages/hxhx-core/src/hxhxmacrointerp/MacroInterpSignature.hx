@@ -5,6 +5,7 @@ import haxe.ds.ObjectMap;
 import haxe.io.Bytes;
 import hxhxmacrointerp.MacroInterpTree.MacroInterpTreeNode;
 import hxhxmacrointerp.MacroInterpValue as Value;
+import hxhxmacrointerp.MacroInterpValue.MacroInterpIdentity;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 /** Eval signs an EnumValueMap's balanced tree, including node heights.
@@ -19,8 +20,8 @@ private function buildSignatureEnumTree(vm:MacroTypedExprInterp, map:MacroInterp
 		if (MacroInterpOps.equal(a, b))
 			return 0;
 		return switch [a, b] {
-			case [VEnum(_, _, i, _), VEnum(_, _, j, _)] if (i != j): i < j ? -1 : 1;
-			case [VEnum(_, _, _, xs), VEnum(_, _, _, ys)] | [VArray(xs) | VRest(xs), VArray(ys) | VRest(ys)]:
+			case [VEnum(_, _, i, _, _), VEnum(_, _, j, _, _)] if (i != j): i < j ? -1 : 1;
+			case [VEnum(_, _, _, xs, _), VEnum(_, _, _, ys, _)] | [VArray(xs, _) | VRest(xs, _), VArray(ys, _) | VRest(ys, _)]:
 				if (xs.length != ys.length)
 					return xs.length - ys.length;
 				for (i in 0...xs.length) {
@@ -54,8 +55,8 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 	final keyMaps = new ObjectMap<MacroInterpKeyMap, Int>();
 	final refs = new ObjectMap<haxe.macro.Type.Ref<Value>, Int>();
 	final singletons = new StringMap<Int>();
-	final enums = new ObjectMap<Array<Value>, Array<{instance:Value, id:Int}>>();
-	final scalars:Array<{value:Value, id:Int}> = [];
+	final enums = new ObjectMap<MacroInterpIdentity, Int>();
+	final dates = new ObjectMap<MacroInterpIdentity, Int>();
 	final wideSeen = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Int>();
 	final bytesSeen = new ObjectMap<Bytes, Int>();
 	var referenceCount = 0;
@@ -92,44 +93,10 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			finish = () -> writeId(assigned);
 			return false;
 		}
-		function stringReference(table:StringMap<Int>, key:String):Bool
-			return recordReference(table.get(key), assigned -> table.set(key, assigned));
 		function reference<K:{}>(table:ObjectMap<K, Int>, key:K):Bool
 			return recordReference(table.get(key), assigned -> table.set(key, assigned));
-		// The argument vector narrows the search but two constructors can
-		// share it. Only a repeated instance is a back-reference.
-		function enumReference(owner:String, index:Int, args:Array<Value>):Bool {
-			if (args.length == 0)
-				return stringReference(singletons, owner + ":" + index);
-			var bucket = enums.get(args);
-			if (bucket == null) {
-				bucket = [];
-				enums.set(args, bucket);
-			}
-			for (entry in bucket) {
-				vm.spend(1);
-				if (entry.instance == value) {
-					backReference(entry.id);
-					return true;
-				}
-			}
-			final entry = {instance: value, id: -1};
-			final assigned = referenceCount++;
-			bucket.push(entry);
-			finish = () -> entry.id = assigned;
-			return false;
-		}
-		function scalarReference():Bool {
-			for (entry in scalars) {
-				vm.spend(1);
-				if (entry.value == value) {
-					backReference(entry.id);
-					return true;
-				}
-			}
-			scalars.push({value: value, id: referenceCount++});
-			return false;
-		}
+		function singleton(key:String):Bool
+			return recordReference(singletons.get(key), assigned -> singletons.set(key, assigned));
 		function child(v:Value)
 			write(v, depth + 1);
 		function entries(fields:StringMap<Value>) {
@@ -142,7 +109,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			// The macro runtime serializes an Expr's opaque position first.
 			final syntax = fields.get("pos") != null
 				&& fields.get("expr") != null
-				&& fields.get("expr").match(VEnum("haxe.macro.ExprDef", _, _, _));
+				&& fields.get("expr").match(VEnum("haxe.macro.ExprDef", _, _, _, _));
 			keys.sort((a, b) -> a == b ? 0 : syntax && a == "pos" ? -1 : syntax && b == "pos" ? 1 : a < b ? -1 : 1);
 			for (key in keys) {
 				text(key);
@@ -160,10 +127,10 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				output.add(Math.isNaN(f) ? "k" : !Math.isFinite(f) ? (f < 0 ? "m" : "p") : "d" + MacroInterpFloat.decimal(f, vm));
 			case VString(s):
 				text(s);
-			case VDate(t):
-				if (scalarReference())
+			case VDate(date, id):
+				if (reference(dates, id))
 					return;
-				output.add("v" + MacroInterpDate.formatLocal(t));
+				output.add("v" + MacroInterpDate.formatLocal(date));
 			case VInt64(c):
 				if (reference(wideSeen, c))
 					return;
@@ -174,24 +141,24 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				text("low");
 				child(VInt(c.low));
 				output.add("g");
-			case VBytes(b):
+			case VBytes(b, _):
 				if (reference(bytesSeen, b))
 					return;
 				vm.spend(b.length);
 				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
 				output.add("s" + data.length + ":" + data);
-			case VArray(values) | VRest(values):
+			case VArray(values, _) | VRest(values, _):
 				if (reference(arrays, values))
 					return;
 				output.add("a");
 				var i = 0;
 				while (i < values.length) {
-					if (values[i] != VNull) {
+					if (!values[i].match(VNull)) {
 						child(values[i++]);
 						continue;
 					}
 					final start = i;
-					while (i < values.length && values[i] == VNull) {
+					while (i < values.length && values[i].match(VNull)) {
 						vm.spend(1);
 						i++;
 					}
@@ -205,14 +172,14 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				for (v in list.toArray())
 					child(v);
 				output.add("h");
-			case VObject(fields) | VStringMap(fields):
+			case VObject(fields, _) | VStringMap(fields, _):
 				if (reference(objects, fields))
 					return;
-				final object = value.match(VObject(_));
+				final object = value.match(VObject(_, _));
 				output.add(object ? "o" : "b");
 				entries(fields);
 				output.add(object ? "g" : "h");
-			case VIntMap(map):
+			case VIntMap(map, _):
 				if (reference(ints, map))
 					return;
 				output.add("q");
@@ -271,15 +238,15 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					node(tree.top(), depth + 1);
 					output.add("g");
 				}
-			case VEnum(owner, _, index, args):
-				if (enumReference(owner, index, args))
+			case VEnum(owner, _, index, args, id):
+				if (args.length == 0 ? singleton(owner + ":" + index) : reference(enums, id))
 					return;
 				output.add("j");
 				text(owner);
 				output.add(":" + index + ":" + args.length);
 				for (arg in args)
 					child(arg);
-			case VInstance(cls, fields, _):
+			case VInstance(cls, fields, _, _):
 				if (reference(objects, fields))
 					return;
 				output.add("c");
@@ -289,7 +256,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					child(fields.get(key));
 				}
 				output.add("g");
-			case VPosition(_, _, _):
+			case VPosition(_):
 				referenceCount++;
 				output.add("c");
 				text("haxe.macro.Position");

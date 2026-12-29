@@ -92,7 +92,7 @@ class MacroInterpMetadataPrinter extends Printer {
 				function arm(header:String, body:Null<Expr>) {
 					out.add("\n" + tabs + "\t" + header + ":");
 					if (body != null && body.expr != null) {
-						final statements = switch body.expr {
+						final statements:Array<Expr> = switch body.expr {
 							case EBlock(items): items;
 							default: [body];
 						}

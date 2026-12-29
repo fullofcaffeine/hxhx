@@ -3,6 +3,7 @@ package hxhxmacrointerp;
 import haxe.Int32;
 import haxe.Int64;
 import haxe.io.FPHelper;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpIntegerDivision;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -11,14 +12,14 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 
 /** Retain NaN payloads and signed zero when crossing the bit conversion boundary. */
 function floating(name:String, args:Array<Value>):Value {
-	return switch [name, args] {
-		case ["i32ToFloat", [VInt(i)]]:
+	return switch args {
+		case [VInt(i)] if (name == "i32ToFloat"):
 			VFloat(FPHelper.i32ToFloat(i));
-		case ["floatToI32", [v]]:
+		case [v] if (name == "floatToI32"):
 			VInt(FPHelper.floatToI32(number(v)));
-		case ["i64ToDouble", [VInt(l), VInt(h)]]:
+		case [VInt(l), VInt(h)] if (name == "i64ToDouble"):
 			VFloat(FPHelper.i64ToDouble(l, h));
-		case ["doubleToI64", [v]]:
+		case [v] if (name == "doubleToI64"):
 			final bits = FPHelper.doubleToI64(number(v));
 			VInt64({high: bits.high, low: bits.low});
 		default: throw new Unsupported('Invalid FPHelper.$name call');
@@ -72,24 +73,21 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		return f < 0 ? -bits : bits;
 	}
 	try {
-		switch [name, args] {
-			case ["make", [VInt(h), VInt(l)]]:
+		switch args {
+			case [VInt(h), VInt(l)] if (name == "make"):
 				return VInt64({high: h | 0, low: l | 0});
-			case [
-				"preIncrement" | "postIncrement" | "preDecrement" | "postDecrement",
-				[VInt64(cell)]
-			]:
+			case [VInt64(cell)] if (name == "preIncrement" || name == "postIncrement" || name == "preDecrement" || name == "postDecrement"):
 				final old = unpack(args[0]);
 				final next = name == "preIncrement" || name == "postIncrement" ? old + 1 : old - 1;
 				cell.high = next.high;
 				cell.low = next.low;
 				return name == "postIncrement" || name == "postDecrement" ? pack(old) : args[0];
-			case ["is" | "isInt64", [x]]:
+			case [x] if (name == "is" || name == "isInt64"):
 				return VBool(x.match(VInt64(_)));
-			case ["parseString", [VString(s)]]:
+			case [VString(s)] if (name == "parseString"):
 				vm.spend(s.length);
 				return pack(parseInt64String(s));
-			case ["fromFloat", [v]]:
+			case [v] if (name == "fromFloat"):
 				return pack(fromFloat(number(v)));
 			default:
 		}
@@ -127,7 +125,7 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			case "mod" | "modInt" | "intMod": pack(divide(a, b).modulus);
 			case "divMod":
 				final result = divide(a, b);
-				VObject(["quotient" => pack(result.quotient), "modulus" => pack(result.modulus)]);
+				objectValue(["quotient" => pack(result.quotient), "modulus" => pack(result.modulus)]);
 			case "and": pack(a & b);
 			case "or": pack(a | b);
 			case "xor": pack(a ^ b);

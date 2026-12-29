@@ -21,17 +21,17 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 				}
 		];
 	}
-	return switch [name, args] {
-		case ["toDotPath", [VArray(pack), VString(type)]]: VString(MacroStringTools.toDotPath(path(pack), type));
-		case ["toFieldExpr", [VArray(parts)] | [VArray(parts), _]]:
+	return switch args {
+		case [VArray(pack, _), VString(type)] if (name == "toDotPath"): VString(MacroStringTools.toDotPath(path(pack), type));
+		case [VArray(parts, _)] | [VArray(parts, _), _] if (name == "toFieldExpr"):
 			final p = args[1] ?? VNull;
-			final e = MacroStringTools.toFieldExpr(path(parts), p == VNull ? null : decodePosition(p));
+			final e = MacroStringTools.toFieldExpr(path(parts), p.match(VNull) ? null : decodePosition(p));
 			e == null ? VNull : encodeExpr(e);
-		case ["isFormatExpr", [value]]:
+		case [value] if (name == "isFormatExpr"):
 			// Quoting belongs to the outer node, even for strings without splices.
 			final expression = new MacroInterpExprReader(vm).expr(value);
 			VBool(expression.expr.match(EConst(CString(_, SingleQuotes))));
-		case ["formatString", [VString(s), p]]: encodeExpr(format(vm, s, unpackPosition(p)));
+		case [VString(s), p] if (name == "formatString"): encodeExpr(format(vm, s, unpackPosition(p)));
 		default: throw new Unsupported('Invalid MacroStringTools.$name call');
 	}
 }
@@ -84,7 +84,7 @@ private function format(vm:VM, s:String, p:MacroInterpPosInfos):Expr {
 			offset += 2;
 			final min = offset + escapedDollars;
 			offset += haxe.io.Bytes.ofString(source).length;
-			final span = VPosition(p.file, min, offset + escapedDollars);
+			final span = VPosition({file: p.file, min: min, max: offset + escapedDollars});
 			final parsed = MacroInterpMacroApi.invoke(vm, "haxe.macro.Context", "parse", [VString(source), span]);
 			append(new MacroInterpExprReader(vm).expr(parsed));
 			offset++;

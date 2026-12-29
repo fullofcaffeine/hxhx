@@ -1,4 +1,5 @@
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpProgram;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroInterpStepLimitError;
@@ -731,12 +732,12 @@ class M14MacroTypedExprInterpObjectsTest {
 		}
 
 		final env = new hxhxmacrointerp.MacroInterpEnv();
-		final identity = VObject(["n" => VInt(1)]);
-		final tag = VEnum("Token", "Id", 0, [VInt(1)]);
+		final identity = objectValue(["n" => VInt(1)]);
+		final tag = enumInstance("Token", "Id", 0, [VInt(1)]);
 		for (name in ["ObjectMap", "EnumValueMap"]) {
 			final objectKeys = name == "ObjectMap";
 			env.bind(5, objectKeys ? identity : tag);
-			env.bind(6, objectKeys ? VObject(["n" => VInt(1)]) : VEnum("Token", "Id", 0, [VInt(1)]));
+			env.bind(6, objectKeys ? objectValue(["n" => VInt(1)]) : enumInstance("Token", "Id", 0, [VInt(1)]));
 			final result = vm.eval(block([
 				let(1, node(TNew(cls("haxe.ds." + name), [], []))),
 				method(local(1), "set", [local(5), str("stored")]),
@@ -747,7 +748,7 @@ class M14MacroTypedExprInterpObjectsTest {
 			if (!result.equals(objectKeys ? VNull : VString("stored")))
 				throw "wrong key equality for " + name;
 		}
-		env.bind(7, VArray([for (i in 0...100) VInt(100 - i)]));
+		env.bind(7, arrayValue([for (i in 0...100) VInt(100 - i)]));
 		function limit(expr:TypedExpr, steps:Int, depth = 64) {
 			try {
 				new MacroTypedExprInterp(program, steps, depth).eval(expr, env);

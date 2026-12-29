@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpByteStreams.decode;
 import hxhxmacrointerp.MacroInterpAccess.optionalInt;
 import hxhxmacrointerp.MacroInterpBinary.range;
@@ -14,7 +15,7 @@ typedef ByteSink = MacroInterpByteStreams.ByteWriter;
 
 function input(args:Array<Value>):Value {
 	return switch args {
-		case [VBytes(b)] | [VBytes(b), _] | [VBytes(b), _, _]:
+		case [VBytes(b, _)] | [VBytes(b, _), _] | [VBytes(b, _), _, _]:
 			final rawStart = optionalInt(args[1]);
 			final start:Int = rawStart != null ? rawStart : 0;
 			final rawLength = optionalInt(args[2]);
@@ -39,19 +40,19 @@ function read(vm:VM, input:ByteSource, name:String, args:Array<Value>):Value {
 				final reader = new haxe.io.BytesInput(input.bytes, input.take(vm.spend, 4), 4);
 				reader.bigEndian = input.bigEndian;
 				VInt(reader.readInt32());
-			case ["readBytes", [VBytes(dest), VInt(pos), VInt(len)]]:
+			case ["readBytes", [VBytes(dest, _), VInt(pos), VInt(len)]]:
 				range(dest.length, pos, len);
 				final start = input.take(vm.spend, len, true);
 				dest.blit(pos, input.bytes, start, input.position - start);
 				VInt(input.position - start);
 			case [
 				"readString",
-				[VInt(len)] | [VInt(len), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [])]
+				[VInt(len)] | [VInt(len), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [], _)]
 			]:
 				VString(decode(input.bytes, input.take(vm.spend, len), len, false));
 			case ["readAll", [] | [VNull] | [VInt(_)]]:
 				final n = input.remaining;
-				VBytes(input.bytes.sub(input.take(vm.spend, n), n));
+				bytesValue(input.bytes.sub(input.take(vm.spend, n), n));
 			default: throw new Unsupported('Invalid BytesInput.$name call');
 		} catch (e:haxe.io.Eof)
 		throw ThrowSignal(VEof(e))
@@ -70,10 +71,10 @@ function write(vm:VM, output:ByteSink, name:String, args:Array<Value>):Value {
 		case [true, "addByte", [VInt(b)]] | [false, "writeByte", [VInt(b)]]:
 			vm.spend(1);
 			data.writeByte(b);
-		case [true, "add", [VBytes(src)]]:
+		case [true, "add", [VBytes(src, _)]]:
 			vm.spend(src.length);
 			data.writeBytes(src, 0, src.length);
-		case [true, "addBytes", [VBytes(src), VInt(pos), VInt(len)]] | [false, "writeBytes", [VBytes(src), VInt(pos), VInt(len)]]:
+		case [true, "addBytes", [VBytes(src, _), VInt(pos), VInt(len)]] | [false, "writeBytes", [VBytes(src, _), VInt(pos), VInt(len)]]:
 			range(src.length, pos, len);
 			vm.spend(len);
 			final written = data.writeBytes(src, pos, len);
@@ -82,11 +83,11 @@ function write(vm:VM, output:ByteSink, name:String, args:Array<Value>):Value {
 		case [
 			true,
 			"addString",
-			[VString(s)] | [VString(s), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [])]
+			[VString(s)] | [VString(s), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [], _)]
 		] | [
 			false,
 			"writeString",
-			[VString(s)] | [VString(s), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [])]
+			[VString(s)] | [VString(s), VNull | VEnum("haxe.io.Encoding", "UTF8", _, [], _)]
 			]:
 			vm.spend(s.length);
 			data.writeString(s);
@@ -101,7 +102,7 @@ function write(vm:VM, output:ByteSink, name:String, args:Array<Value>):Value {
 			data.writeDouble(number(v));
 		case [_, "getBytes", []]:
 			vm.spend(data.length);
-			return VBytes(output.detach());
+			return bytesValue(output.detach());
 		default:
 			throw new Unsupported('Invalid byte writer call $name');
 	}

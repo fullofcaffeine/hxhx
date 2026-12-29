@@ -21,7 +21,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VBool(b): Std.string(b);
 		case VInt(i): Std.string(i);
 		case VInt64(c): MacroInterpIntegerDivision.decimal(haxe.Int64.make(c.high, c.low));
-		case VDate(t): MacroInterpDate.formatLocal(t);
+		case VDate(t, _): MacroInterpDate.formatLocal(t);
 		case VXmlError(e): MacroInterpXml.description(e);
 		case VXml(x): MacroInterpXml.print(vm, x, false);
 		case VCrc32(_): "haxe.crypto.Crc32";
@@ -32,35 +32,42 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 				default: "null";
 			}
 		case VRef(ref): ref.toString();
-		case VPosition(_, -1, _): "#pos((unknown))";
-		case VPosition(file, min, max):
+		case VPosition({min: -1}): "#pos((unknown))";
+		case VPosition({file: file, min: min, max: max}):
 			// The portable host has offsets but no source line table. Use the
 			// compiler's single-line display for a position without source text.
 			final span = min == max ? 'character ${min + 1}' : 'characters ${min + 1}-${max + 1}';
 			'#pos($file:1: $span)';
 		case VClass(name): 'Class<$name>';
 		case VEnumType(name): 'Enum<$name>';
-		case VInstance(cls, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
-		case VStringBuf(buf): buf.toString();
+		case VInstance(cls, _, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
+		case VStringBuf(buf, _): buf.toString();
 		case VVector(vector): "[" + [for (item in vector.items) nested(item)].join(",") + "]";
 		case VStack(s): s.format(nested);
-		case VCell(_): "haxe.ds.GenericCell";
+		case VCell(_, _): "haxe.ds.GenericCell";
 		case VTree(t): t.format(nested, vm);
 		case VSerializer(s): s.toString();
 		case VUnserializer(_): "haxe.Unserializer";
 		case VEof(_): "Eof";
 		case VInput(_) | VOutput(_): MacroInterpTypes.typeLabel(MacroInterpTypes.classOf(value));
 		case VList(list): "{" + [for (v in list.toArray()) nested(v)].join(", ") + "}";
-		case bytes = VBytes(_): MacroInterpBinary.wholeString(bytes, vm);
+		case bytes = VBytes(_, _): MacroInterpBinary.wholeString(bytes, vm);
 		case VEReg(r): MacroInterpRegex.describe(r);
-		case VStringMap(_) | VIntMap(_) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
-		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
-		case VArray(a) | VRest(a): "[" + [for (item in a) nested(item)].join(",") + "]";
-		case VObject(fields):
+		case VStringMap(_, _) | VIntMap(_, _) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
+		case VClosure(_, _, _, _) | VBoundMethod(_, _, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
+		case VArray(a, _) | VRest(a, _): "[" + [for (item in a) nested(item)].join(",") + "]";
+		case VObject(fields, _):
 			final names = MacroInterpSerializer.fieldNames(vm, fields);
 			"{" + [for (k in names) k + ": " + nested(fields.get(k))].join(", ") + "}";
-		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + [for (arg in args) nested(arg)].join(",") + ")";
+		case VEnum(_, name, _, args, _): args.length == 0 ? name : name + "(" + [for (arg in args) nested(arg)].join(",") + ")";
 		default: throw new Unsupported("Cannot format " + value.getName());
+	}
+}
+
+function isCallback(v:Value):Bool {
+	return switch v {
+		case VClosure(_, _, _, _) | VBoundMethod(_, _, _, _) | VNative(_, _) | VBuiltin(_, _): true;
+		default: false;
 	}
 }
 
@@ -99,14 +106,46 @@ function number(v:Value):Float {
 	argument-free enum constructors which denote a single value per enum. */
 function equal(a:Value, b:Value):Bool {
 	return switch [a, b] {
+		case [VNull, VNull]: true;
 		case [VInt(_) | VFloat(_), VInt(_) | VFloat(_)]: number(a) == number(b);
 		case [VClass(x), VClass(y)] | [VEnumType(x), VEnumType(y)] | [VString(x), VString(y)]: x == y;
+		case [VBool(x), VBool(y)]: x == y;
 		case [VInt64(x), VInt64(y)]: x == y;
 		case [VXml(x), VXml(y)]: x == y;
+		case [VXmlError(x), VXmlError(y)]: x == y;
+		case [VCrc32(x), VCrc32(y)]: x == y;
+		case [VAdler32(x), VAdler32(y)]: x == y;
+		case [VPosition(x), VPosition(y)]: x == y;
 		case [VMacroError(x), VMacroError(y)]: x == y;
-		case [VBool(x), VBool(y)]: x == y;
-		case [VEnum(t, _, i, []), VEnum(u, _, j, [])]: t == u && i == j;
-		default: a == b;
+		case [VRef(x), VRef(y)]: x == y;
+		case [VMeta(x), VMeta(y)]: x == y;
+		case [VEReg(x), VEReg(y)]: x == y;
+		case [VList(x), VList(y)]: x == y;
+		case [VVector(x), VVector(y)]: x == y;
+		case [VStack(x), VStack(y)]: x == y;
+		case [VTree(x), VTree(y)]: x == y;
+		case [VSerializer(x), VSerializer(y)]: x == y;
+		case [VUnserializer(x), VUnserializer(y)]: x == y;
+		case [VInput(x), VInput(y)]: x == y;
+		case [VOutput(x), VOutput(y)]: x == y;
+		case [VEof(x), VEof(y)]: x == y;
+		case [VKeyMap(x), VKeyMap(y)]: x == y;
+		case [VDate(_, x), VDate(_, y)]: x == y;
+		case [VArray(_, x) | VRest(_, x), VArray(_, y) | VRest(_, y)]: x == y;
+		case [VInstance(_, _, x, _), VInstance(_, _, y, _)] | [VCell(_, x), VCell(_, y)] | [VObject(_, x), VObject(_, y)] |
+			[VStringMap(_, x), VStringMap(_, y)]:
+			x == y;
+		case [VIntMap(_, x), VIntMap(_, y)]: x == y;
+		case [VBytes(_, x), VBytes(_, y)]: x == y;
+		case [VStringBuf(_, x), VStringBuf(_, y)]: x == y;
+		case [VPrinter(_, x), VPrinter(_, y)]: x == y;
+		case [VClosure(_, _, _, x), VClosure(_, _, _, y)]: x == y;
+		case [VBoundMethod(_, _, _, x), VBoundMethod(_, _, _, y)] | [VSuper(_, _, x), VSuper(_, _, y)]: x == y;
+		case [VBuiltin(x, f), VBuiltin(y, g)]: x == y && f == g;
+		case [VNative(x, f), VNative(y, g)]: x == y && f == g;
+		case [VEnum(t, _, i, xs, x), VEnum(u, _, j, ys, y)]: t == u && i == j && (x == y || (xs.length == 0 && ys.length == 0));
+		case [VUnsupportedField(reason), _] | [_, VUnsupportedField(reason)]: throw new Unsupported(reason);
+		default: false;
 	}
 }
 

@@ -49,7 +49,7 @@ class MacroInterpSession {
 		final result = vm.entry(() -> host.withBuildContext(buildFields, localClass, () -> vm.enterStatic(classPath, methodName, args ?? [])));
 		return switch result {
 			case VNull: null;
-			case VArray(fields):
+			case VArray(fields, _):
 				vm.spend(fields.length);
 				final reader = new MacroInterpExprReader(vm);
 				[for (f in fields) reader.field(f)];
@@ -66,7 +66,7 @@ class MacroInterpSession {
 		if (vm.callDepth == 0)
 			vm.remaining = vm.maxSteps;
 		final result = host.fireTypeNotFound(name);
-		return result == VNull ? null : new MacroInterpExprReader(vm).typeDefinition(result);
+		return result.match(VNull) ? null : new MacroInterpExprReader(vm).typeDefinition(result);
 	}
 
 	public function runAfterInitMacros():Void

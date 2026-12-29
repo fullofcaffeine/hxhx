@@ -1,5 +1,6 @@
 import haxe.ds.Option;
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpTypeCodec.tag;
 import hxhxmacrointerp.MacroTypedExprInterp;
@@ -62,21 +63,21 @@ class M14MacroTypedExprInterpSignatureTest {
 			final actual = Api.invoke(vm, "Context", "signature", [value]);
 			check(actual.equals(VString(digest)), 'signature expected $digest got $actual');
 		}
-		compare(VArray([VNull]), expected.single);
-		compare(VArray([VInt(1), VNull, VInt(2)]), expected.middle);
-		compare(VArray([VNull, VNull, VInt(2), VNull]), expected.runs);
-		final shared = VArray([VInt(1)]);
+		compare(arrayValue([VNull]), expected.single);
+		compare(arrayValue([VInt(1), VNull, VInt(2)]), expected.middle);
+		compare(arrayValue([VNull, VNull, VInt(2), VNull]), expected.runs);
+		final shared = arrayValue([VInt(1)]);
 		function some()
 			return tag(Some([1]), [shared]);
 		final instance = some();
-		compare(VArray([instance, shared]), expected.mixed);
-		compare(VArray([tag(OpAdd, []), tag(OpAdd, [])]), expected.constants);
-		compare(VArray([instance, instance]), expected.repeat);
-		compare(VArray([some(), some()]), expected.distinct);
+		compare(arrayValue([instance, shared]), expected.mixed);
+		compare(arrayValue([tag(OpAdd, []), tag(OpAdd, [])]), expected.constants);
+		compare(arrayValue([instance, instance]), expected.repeat);
+		compare(arrayValue([some(), some()]), expected.distinct);
 		final args = [shared];
-		compare(VArray([tag(Some([1]), args), tag(Some([1]), args)]), expected.distinct);
+		compare(arrayValue([tag(Some([1]), args), tag(Some([1]), args)]), expected.distinct);
 		final ref:haxe.macro.Type.Ref<Value> = {get: () -> throw "forced ref", toString: () -> "String"};
-		compare(VArray([VRef(ref), VRef(ref)]), expected.refs);
+		compare(arrayValue([VRef(ref), VRef(ref)]), expected.refs);
 		final objects = new hxhxmacrointerp.MacroInterpKeyMap(ObjectKeys);
 		final enums = new hxhxmacrointerp.MacroInterpKeyMap(EnumKeys);
 		final options = new hxhxmacrointerp.MacroInterpKeyMap(EnumKeys);
@@ -85,15 +86,15 @@ class M14MacroTypedExprInterpSignatureTest {
 		compare(VKeyMap(options), expected.options);
 		compare(VKeyMap(objects), expected.emptyObjects);
 		compare(VKeyMap(enums), expected.emptyEnums);
-		objects.call(vm, "set", [VObject(["x" => VInt(1)]), VInt(2)]);
+		objects.call(vm, "set", [objectValue(["x" => VInt(1)]), VInt(2)]);
 		enums.call(vm, "set", [tag(OpAdd, []), VInt(2)]);
-		compare(VArray([VKeyMap(objects), VKeyMap(objects)]), expected.objectPair);
-		compare(VArray([VKeyMap(enums), VKeyMap(enums)]), expected.enumPair);
-		objects.call(vm, "set", [VObject(["x" => VInt(3)]), VInt(4)]);
+		compare(arrayValue([VKeyMap(objects), VKeyMap(objects)]), expected.objectPair);
+		compare(arrayValue([VKeyMap(enums), VKeyMap(enums)]), expected.enumPair);
+		objects.call(vm, "set", [objectValue(["x" => VInt(3)]), VInt(4)]);
 		enums.call(vm, "set", [tag(OpSub, []), VInt(4)]);
 		compare(VKeyMap(objects), expected.objects);
 		compare(VKeyMap(enums), expected.enums);
-		objects.call(vm, "set", [VObject(new haxe.ds.StringMap()), VKeyMap(objects)]);
+		objects.call(vm, "set", [objectValue(new haxe.ds.StringMap()), VKeyMap(objects)]);
 		rejects(() -> Api.invoke(vm, "Context", "signature", [VKeyMap(objects)]));
 	}
 	#end

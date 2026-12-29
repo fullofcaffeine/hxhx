@@ -2,6 +2,8 @@ import haxe.macro.Expr;
 import haxe.macro.ExprTools;
 import haxe.macro.PositionTools;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpOps.equal;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroTypedExprInterp;
 import hxhxmacrointerp.MacroInterpUnsupportedError;
@@ -88,8 +90,12 @@ class M14MacroTypedExprInterpBridgeTest {
 		}
 		final original = macro sample(2 + 4);
 		final decoded = decodeExpr(encodeExpr(original));
+		final before = PositionTools.getInfos(original.pos);
+		final after = PositionTools.getInfos(decoded.pos);
 		if (ExprTools.toString(decoded) != ExprTools.toString(original)
-			|| !encodePosition(original.pos).equals(encodePosition(decoded.pos)))
+			|| before.file != after.file
+			|| before.min != after.min
+			|| before.max != after.max)
 			throw "macro position round trip";
 		// Only the eval target exposes Context to the typer. Standalone host
 		// tests below construct the same static calls on both targets.
@@ -179,7 +185,7 @@ class M14MacroTypedExprInterpBridgeTest {
 			check(vm.eval(Tree.method(map, "get", [key])).match(VString("active")), name);
 			vm.eval(Tree.method(map, "clear", []));
 		}
-		check(host.definedValue("bridge_mode") == "active" && other.eval(context("definedValue", [key])) == VNull, "define snapshots");
+		check(host.definedValue("bridge_mode") == "active" && other.eval(context("definedValue", [key])).match(VNull), "define snapshots");
 		vm.eval(compiler("define", [Tree.str("bridge_mode"), Tree.str("updated")]));
 		for (spelling in ["bridge-mode", "bridge_mode"]) {
 			final name = Tree.str(spelling);
@@ -203,21 +209,21 @@ class M14MacroTypedExprInterpBridgeTest {
 		final infos = context("getPosInfos", [pos]);
 		final copy = Tree.builtin("haxe.macro.PositionTools", "make", [infos]);
 		final round = context("makePosition", [Tree.builtin("haxe.macro.PositionTools", "getInfos", [copy])]);
-		check(vm.eval(round).match(VPosition("Bridge.hx", 4, 27)), "position");
+		check(vm.eval(round).match(VPosition({file: "Bridge.hx", min: 4, max: 27})), "position");
 		rejects(() -> vm.eval(context("makePosition", [Tree.node(TObjectDecl([{name: "file", expr: key}]))])));
 		rejects(() -> vm.eval(context("getPosInfos", [infos])));
 		check(vm.eval(context("getLocalModule", [])).match(VString("sample.Box")), "module");
 		check(vm.eval(context("getLocalMethod", [])).match(VString("make")), "method");
-		check(other.eval(context("getLocalMethod", [])) == VNull, "missing method");
+		check(other.eval(context("getLocalMethod", [])).match(VNull), "missing method");
 		for (kind in ["warning", "info"])
 			vm.eval(context(kind, [Tree.str(kind + " text"), round]));
 		check(host.diagnostics.length == 2, "diagnostics");
 		for (i in 0...2) {
 			final d = host.diagnostics[i];
 			final expected = i == 0 ? "warning" : "info";
-			check(d.kind == expected
-				&& d.message == expected + " text"
-				&& (VPosition(d.pos.file, d.pos.min, d.pos.max) : MacroInterpValue).equals(vm.eval(pos)),
+			final location = unpackPosition(vm.eval(pos));
+			check(d.kind == expected && d.message == expected + " text" && d.pos.file == location.file && d.pos.min == location.min
+				&& d.pos.max == location.max,
 				"diagnostic");
 		}
 		final parse = context("parse", [Tree.str("item"), pos]);
@@ -283,7 +289,7 @@ class M14MacroTypedExprInterpBridgeTest {
 			VBool(false),
 			VString("Unexpected +"),
 			VString("#pos(Bridge.hx:1: characters 5-28)")
-		])), "typed parse failure and rethrow");
+		], _)), "typed parse failure and rethrow");
 		final plain = Tree.node(TThrow(Tree.str("plain")));
 		final next = Tree.node(TTry(plain, [
 			{v: error, expr: Tree.str("wrong handler")},
@@ -351,15 +357,16 @@ class M14MacroTypedExprInterpBridgeTest {
 		final fields = Tree.local(1);
 		final first = Tree.node(TArray(fields, Tree.num(0)));
 		final readFields = context("getBuildFields", []);
-		check(new MacroTypedExprInterp(null, 100, 8, new MacroInterpMemoryHost()).eval(readFields) == VNull, "outside a build macro");
-		check(new MacroTypedExprInterp(null, 100, 8, new MacroInterpMemoryHost({buildFields: []})).eval(readFields).match(VArray([])), "build with no fields");
+		check(new MacroTypedExprInterp(null, 100, 8, new MacroInterpMemoryHost()).eval(readFields).match(VNull), "outside a build macro");
+		check(new MacroTypedExprInterp(null, 100, 8, new MacroInterpMemoryHost({buildFields: []})).eval(readFields).match(VArray([], _)),
+			"build with no fields");
 		vm.eval(Tree.block([
 			Tree.let(1, readFields),
 			Tree.node(TBinop(OpAssign, Tree.get(first, "name"), Tree.str("changed"))),
 			Tree.method(Tree.get(first, "access"), "pop", [])
 		]));
 		switch vm.eval(readFields) {
-			case VArray([fresh]):
+			case VArray([fresh], _):
 				for (value in [stored, fresh]) {
 					final field = decodeField(value);
 					check(field.name == "seed" && field.access.length == 1 && field.access[0] == APublic, "isolated build fields");
@@ -386,7 +393,7 @@ class M14MacroTypedExprInterpBridgeTest {
 			fields
 		]);
 		switch vm.eval(Tree.call(Tree.fn([], body), [])) {
-			case VArray([old, f]):
+			case VArray([old, f], _):
 				check(decodeField(old).name == "seed", "original field");
 				final decoded = decodeField(f);
 				check(decoded.name == "seedCount"
@@ -399,7 +406,7 @@ class M14MacroTypedExprInterpBridgeTest {
 				throw "build macro result";
 		}
 		check(host.getBuildFields().length == 1, "build array snapshot");
-		check(vm.eval(Tree.builtin("Type", "enumParameters", [c])).match(VArray([VString("12"), VNull])), "enum padding");
+		check(vm.eval(Tree.builtin("Type", "enumParameters", [c])).match(VArray([VString("12"), VNull], _)), "enum padding");
 		check(vm.eval(Tree.builtin("Type", "enumConstructor", [def])).match(VString("EConst")), "constructor");
 		check(vm.eval(Tree.builtin("Type", "enumIndex", [def])).match(VInt(0)), "enum index");
 		check(vm.eval(Tree.builtin("Type", "enumEq", [def, def])).match(VBool(true)), "recursive enum equality");
@@ -469,7 +476,7 @@ class M14MacroTypedExprInterpBridgeTest {
 			vm.eval(context("onGenerate", [cb, Tree.node(TConst(TBool(i % 2 == 1)))]));
 		}
 		final stored = [VString("seed")];
-		final input = [VObject(["names" => VArray(stored)])];
+		final input = [objectValue(["names" => arrayValue(stored)])];
 		host.fireGenerate(input);
 		check([for (d in host.diagnostics) d.message].join(",") == "1/seed1,3/seed1,0/seed1,2/seed1", "generation order and isolation");
 		check(input.length == 1 && stored[0].match(VString("seed")), "generation storage");
@@ -477,14 +484,18 @@ class M14MacroTypedExprInterpBridgeTest {
 		// A recursive type can occur more than once in a generation event.
 		final recursive = new MacroInterpMemoryHost();
 		final args:Array<MacroInterpValue> = [];
-		final node = VEnum("Type", "Recursive", 0, args);
+		final node = enumInstance("Type", "Recursive", 0, args);
 		args.push(node);
 		var previous:Null<MacroInterpValue> = null;
 		for (i in 0...2)
 			recursive.onGenerate(types -> {
 				switch types {
-					case [first = VEnum(_, _, _, [child]), second]:
-						check(first == second && child == first && first != node && first != previous, "local type references");
+					case [first = VEnum(_, _, _, [child], _), second]:
+						check(equal(first, second)
+							&& equal(child, first)
+							&& !equal(first, node)
+							&& (previous == null || !equal(first, previous)),
+							"local type references");
 						previous = first;
 					default: throw "recursive type snapshot";
 				}

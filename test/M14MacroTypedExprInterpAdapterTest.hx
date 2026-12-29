@@ -2,6 +2,7 @@
 import haxe.io.Bytes;
 import haxe.macro.Type;
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpHostAdapter;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpExprCodec;
@@ -166,11 +167,12 @@ class M14MacroTypedExprInterpAdapterTest {
 			&& p.min == 3
 			&& decodeExpr(host.parseInlineString("", p)).expr.match(EConst(CInt("42", _))), "syntax isolation");
 		check(host.typeToString(v) == "Cell" && host.unify(host.getType("Cell"), host.getModule("m")[0]), "type projection");
-		check(host.follow(v, true).match(VEnum(_, "TInst", _, [_, VArray([])])) && host.typeToString(v) == "Cell", "parameter ownership");
+		check(host.follow(v, true).match(VEnum(_, "TInst", _, [_, VArray([], _)], _))
+			&& host.typeToString(v) == "Cell", "parameter ownership");
 		final complex = host.toComplexType(host.followWithAbstracts(v, false));
 		host.resolveType(complex, p);
 		check(new hxhxmacrointerp.MacroInterpExprReader().complexType(complex).match(TPath({pack: ["demo"]})), "complex type ownership");
-		check(host.makeMonomorph().match(VEnum(_, "TMono", _, _)) && host.getExpectedType() == VNull, "optional types");
+		check(host.makeMonomorph().match(VEnum(_, "TMono", _, _, _)) && host.getExpectedType().match(VNull), "optional types");
 		check(host.typeToString(host.getLocalType()) == "Cell"
 			&& host.typeToString(host.getLocalVars().get("x")) == "Cell"
 			&& host.getLocalModule() == "demo"
@@ -198,7 +200,7 @@ class M14MacroTypedExprInterpAdapterTest {
 		check(decodeField(host.getBuildFields()[0]).name == "sample", "fresh build fields");
 		try
 			host.withBuildContext([], VNull, () -> {
-				check(host.getBuildFields().length == 0 && host.getLocalClass() == VNull, "temporary build");
+				check(host.getBuildFields().length == 0 && host.getLocalClass().match(VNull), "temporary build");
 				throw "leave";
 			})
 		catch (e:String)
@@ -245,7 +247,7 @@ class M14MacroTypedExprInterpAdapterTest {
 		final plain = Tree.node(TNew(Tree.cls("haxe.Exception"), [], [Tree.str("plain")]));
 		function children(e:TypedExpr)
 			return Tree.get(e, "childErrors");
-		check(vm.eval(children(fresh)) == VNull, "missing children");
+		check(vm.eval(children(fresh)).match(VNull), "missing children");
 		final e = Tree.local(1);
 		final absent = Tree.node(TConst(TNull));
 		check(vm.eval(Tree.block([
@@ -258,7 +260,7 @@ class M14MacroTypedExprInterpAdapterTest {
 				children(e),
 				Tree.get(e, "previous")
 			]))
-		])).match(VArray([VNull, VNull, VNull, VString("null"), VNull, VNull])), "explicit null error arguments");
+		])).match(VArray([VNull, VNull, VNull, VString("null"), VNull, VNull], _)), "explicit null error arguments");
 		final caused = Tree.node(TNew(cls, [], [Tree.str("later"), pos, e]));
 		check(vm.eval(Tree.block([Tree.let(1, plain), Tree.node(TBinop(OpEq, Tree.get(caused, "previous"), e))])).match(VBool(true)), "previous identity");
 		// A host exception cannot be silently erased when importing a diagnostic.
@@ -275,7 +277,7 @@ class M14MacroTypedExprInterpAdapterTest {
 			Tree.let(2, items),
 			Tree.node(TBinop(OpAssign, children(e), Tree.local(2))),
 			Tree.node(TArrayDecl([Tree.node(TBinop(OpEq, children(e), Tree.local(2))), children(e)]))
-		])).match(VArray([VBool(true), VArray([VNull, VMacroError(_)])])), "assigned array identity and null child");
+		])).match(VArray([VBool(true), VArray([VNull, VMacroError(_)], _)], _)), "assigned array identity and null child");
 		final env = new hxhxmacrointerp.MacroInterpEnv();
 		env.bind(2, encodeExpr({expr: EConst(CInt("8")), pos: p}));
 		for (name in ["typeof", "typeExpr"]) {
@@ -299,14 +301,14 @@ class M14MacroTypedExprInterpAdapterTest {
 			check(vm.eval(caught, env).match(VArray([
 				VString("roof"),
 				VString("beam"),
-				VPosition("parts.hx", 9, 12),
-				VArray([]),
+				VPosition({file: "parts.hx", min: 9, max: 12}),
+				VArray([], _),
 				VBool(true),
-				VArray([VMacroError(_), VNull, VMacroError(_)]),
+				VArray([VMacroError(_), VNull, VMacroError(_)], _),
 				VBool(true),
 				VBool(true),
 				VBool(true)
-			])), name);
+			], _)), name);
 		}
 	}
 
@@ -393,7 +395,7 @@ class M14MacroTypedExprInterpAdapterTest {
 		vm.eval(Tree.num(0));
 		final original = host.getType("anon");
 		final mapped = hxhxmacrointerp.MacroInterpTypeTraversal.visit(vm, original, VBuiltin("identity", args -> args[0]), true);
-		final applied = hxhxmacrointerp.MacroInterpTypeTraversal.apply(vm, mapped, [VObject(["t" => encodeType(field.type)])], [encodeType(string)]);
+		final applied = hxhxmacrointerp.MacroInterpTypeTraversal.apply(vm, mapped, [objectValue(["t" => encodeType(field.type)])], [encodeType(string)]);
 		check(host.typeToString(mapped) == "T" && host.typeToString(original) == "T", "identity field");
 		for (value in [snapshotValue(applied), host.getType("lazy")]) {
 			check(host.typeToString(host.follow(value, false)) == "String"
@@ -405,13 +407,13 @@ class M14MacroTypedExprInterpAdapterTest {
 		// Both compiler references and plain standalone references must own
 		// the callback's result before control returns to its caller.
 		switch original {
-			case VEnum(owner, "TAnonymous", index, [VRef(ref)]):
-				final plain = VEnum(owner, "TAnonymous", index, [VRef(Tree.ref(ref.get()))]);
+			case VEnum(owner, "TAnonymous", index, [VRef(ref)], _):
+				final plain = enumInstance(owner, "TAnonymous", index, [VRef(Tree.ref(ref.get()))]);
 				for (input in [original, plain]) {
 					final fn = encodeType(TFun([{name: "arg", opt: false, t: string}], string));
 					function args(t:Value)
 						return switch t {
-							case VEnum(_, "TFun", _, [VArray(a), _]): a;
+							case VEnum(_, "TFun", _, [VArray(a, _), _], _): a;
 							default: throw "expected function type";
 						}
 					final sharedArgs = args(fn);
@@ -419,7 +421,7 @@ class M14MacroTypedExprInterpAdapterTest {
 					sharedArgs.resize(0);
 					function readArgs()
 						return switch result {
-							case VEnum(_, "TAnonymous", _, [VRef(r)]): args(member(items(member(r.get(), "fields"))[0], "type"));
+							case VEnum(_, "TAnonymous", _, [VRef(r)], _): args(member(items(member(r.get(), "fields"))[0], "type"));
 							default: throw "expected mapped anonymous type";
 						}
 					check(readArgs().length == 1, "mapped arguments captured before caller mutation");
@@ -563,13 +565,13 @@ class M14MacroTypedExprInterpAdapterTest {
 		});
 		host.onAfterInitMacros(() -> order.push("init"));
 		host.onAfterTyping(batch -> {
-			check(batch[0].match(VEnum(_, "TClassDecl", _, [VRef(_)])), "module callback");
+			check(batch[0].match(VEnum(_, "TClassDecl", _, [VRef(_)], _)), "module callback");
 			batch.resize(0);
 			order.push("typing");
 		});
 		host.onGenerate(batch -> {
 			switch batch[0] {
-				case VEnum(_, "TInst", _, [_, VArray(a)]): a.resize(0);
+				case VEnum(_, "TInst", _, [_, VArray(a, _)], _): a.resize(0);
 				default: throw "type callback";
 			}
 			order.push("generation");

@@ -49,32 +49,32 @@ function typeValue(m:ModuleType):Value {
 
 function classOf(v:Value):Value {
 	return switch v {
-		case VInstance(cls, _, _): VClass(cls.name);
+		case VInstance(cls, _, _, _): VClass(cls.name);
 		case VMacroError(_): VClass("haxe.macro.Error");
 		case VString(_): VClass("String");
-		case VArray(_): VClass("Array");
+		case VArray(_, _) | VRest(_, _): VClass("Array");
 		case VList(_): VClass("haxe.ds.List");
 		case VVector(_): VClass("eval.Vector");
 		case VStack(_): VClass("haxe.ds.GenericStack");
-		case VCell(_): VClass("haxe.ds.GenericCell");
+		case VCell(_, _): VClass("haxe.ds.GenericCell");
 		case VTree(_): VClass("haxe.ds.BalancedTree");
 		case VSerializer(_): VClass("haxe.Serializer");
 		case VUnserializer(_): VClass("haxe.Unserializer");
 		case VInput(i): VClass(i.stringInput ? "haxe.io.StringInput" : "haxe.io.BytesInput");
 		case VInt64(_): VClass("haxe._Int64.___Int64");
-		case VDate(_): VClass("Date");
+		case VDate(_, _): VClass("Date");
 		case VXmlError(_): VClass("haxe.xml.XmlParserException");
 		case VXml(_): VClass("Xml");
 		case VCrc32(_): VClass("haxe.crypto.Crc32");
 		case VAdler32(_): VClass("haxe.crypto.Adler32");
 		case VOutput(out): VClass(out.buffer ? "haxe.io.BytesBuffer" : "haxe.io.BytesOutput");
 		case VEof(_): VClass("haxe.io.Eof");
-		case VBytes(_): VClass("haxe.io.Bytes");
+		case VBytes(_, _): VClass("haxe.io.Bytes");
 		case VEReg(_): VClass("EReg");
-		case VPrinter(_): VClass("haxe.macro.Printer");
-		case VStringBuf(_): VClass("StringBuf");
-		case VIntMap(_): VClass("haxe.ds.IntMap");
-		case VStringMap(_): VClass("haxe.ds.StringMap");
+		case VPrinter(_, _): VClass("haxe.macro.Printer");
+		case VStringBuf(_, _): VClass("StringBuf");
+		case VIntMap(_, _): VClass("haxe.ds.IntMap");
+		case VStringMap(_, _): VClass("haxe.ds.StringMap");
 		case VKeyMap(m): VClass(m.kind);
 		default: VNull;
 	}
@@ -97,12 +97,12 @@ function compatible(v:Value, t:Value):Bool {
 		case [VMacroError(_), VClass("haxe.Exception")]: true;
 		// The typer drops the Constraints module from the runtime interface name.
 		case [
-			VStringMap(_) | VIntMap(_) | VKeyMap(_) | VTree(_),
+			VStringMap(_, _) | VIntMap(_, _) | VKeyMap(_) | VTree(_),
 			VClass("haxe.IMap" | "haxe.Constraints.IMap")
 		]: true;
-		case [VEnum(_, _, _, _), VClass("EnumValue")] | [VClass(_), VClass("Class")] | [VEnumType(_), VClass("Enum")]: true;
-		case [VEnum(n, _, _, _), VEnumType(name)]: n == name;
-		case [VInstance(cls, _, _), VClass(name)]: inherits(cls, name);
+		case [VEnum(_, _, _, _, _), VClass("EnumValue")] | [VClass(_), VClass("Class")] | [VEnumType(_), VClass("Enum")]: true;
+		case [VEnum(n, _, _, _, _), VEnumType(name)]: n == name;
+		case [VInstance(cls, _, _, _), VClass(name)]: inherits(cls, name);
 		case [VInt(_), VClass("Int" | "Float")] | [VFloat(_), VClass("Float")] | [VBool(_), VClass("Bool")]: true;
 		case [VFloat(f), VClass("Int")]: f >= -2147483648. && f <= 2147483647. && f == Std.int(f);
 		case [_, VClass(_)]: MacroInterpOps.equal(classOf(v), t);
@@ -113,7 +113,7 @@ function compatible(v:Value, t:Value):Bool {
 /** Typed conversions and their JS lowering share eval's catchable error
 	and preserve null even though it fails the runtime type predicate. */
 function checked(value:Value, target:Value):Value {
-	if (value != VNull && !compatible(value, target)) {
+	if (!value.match(VNull) && !compatible(value, target)) {
 		final action = TCast(null, null).getName().substr(1).toLowerCase();
 		throw MacroInterpControl.ThrowSignal(VString('Class $action error'));
 	}

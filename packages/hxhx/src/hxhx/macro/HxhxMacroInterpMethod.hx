@@ -1,6 +1,11 @@
 package hxhx.macro;
 
 import haxe.macro.Expr;
+import hxhx.ExprMacroCallRewrite;
+import hxhx.ExprMacroDeclarationSelector;
+import hxhx.ExprMacroExpander;
+import hxhx.ExprMacroLexicalScope;
+import hxhx.ExprMacroSourceContext;
 import MacroReificationLowering.RuntimeQuotation;
 import hxhxmacrohost.MacroContextWire;
 
@@ -18,13 +23,21 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	final positions = new MacroSyntaxPositions(file);
 	final module = context.getIndex().getRegisteredModule(declaration.getModulePath());
 	final exporter = new QuotationExport(positions, ResolvedModule.getParsed(module).getSingleQuotedStrings());
-	final field = @:privateAccess MacroBuildFieldsExport.exportFunctionDecl(source, file, false, exporter);
+	final loader = @:privateAccess types.loader;
+	final isMacro = TyMacroCallSignature.isMacro(declaration);
+	final executable = isMacro ? source : sharedMethod(source, module, context, loader);
+	final field = @:privateAccess MacroBuildFieldsExport.exportFunctionDecl(executable, file, false, exporter);
 	final fn = switch field.kind {
 		case FFun(value): value;
 		default: throw "Expected a macro method";
 	};
 	final metadata:Array<Metadata> = [];
-	for (arg in fn.args) {
+	for (i => arg in fn.args) {
+		// The anonymous wrapper loses the macro modifier. Restore its implicit
+		// syntax inputs before inference so enum patterns see ExprDef.
+		final written = source.args[i];
+		if (isMacro && arg.type == null && !written.isRest && @:privateAccess TyperIndex.macroOmittedHintDefaultsToExpr(written.defaultValue))
+			arg.type = TPath({pack: ["haxe", "macro"], name: "Expr"});
 		metadata.push(arg.meta ?? []);
 		arg.meta = null;
 	}
@@ -33,13 +46,66 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	// implicit receiver. Nested functions still go through normal validation.
 	fn.params = [];
 	final syntax = new QuotationImport(positions, exporter.quotes).result({expr: EFunction(FAnonymous, fn), pos: field.pos});
-	final loader = @:privateAccess types.loader;
 	final built = TyperStage.typeAndBuildMacroMethod(syntax, context, loader, declaration);
 	final writer = MacroContextWire.response();
 	writer.string("method");
 	final host = @:privateAccess types.typedExprExportHost();
 	MacroTypedExprExport.write(host, writer, prepare(built.typed, patterns), built.type, field.pos, metadata, false, null, true);
 	return writer.toString();
+}
+
+/** An ordinary method in a macro module can also be a target-side caller.
+	Eval raises macro-in-macro only if that call runs in the macro context.
+	Select it before visiting the arguments, which belong to the target.
+	Keep shadowed names and unproven receivers on the normal typing path. */
+private function sharedMethod(source:HxFunctionDecl, module:ResolvedModule, context:TyperContext, loader:Null<ModuleLoader>):HxFunctionDecl {
+	final decl = ResolvedModule.getParsed(module).getDecl();
+	final owner = context.currentClass();
+	final cls = Lambda.find(HxModuleDecl.getClasses(decl), c -> context.getIndex().getForSourceClass(c) == owner);
+	if (cls == null)
+		throw "Missing macro source class";
+	final origin:ExprMacroSourceContext = {
+		filePath: context.getFilePath(),
+		modulePath: context.getModulePath(),
+		packagePath: context.getPackagePath(),
+		directives: context.getDirectives(),
+		sourceClass: cls
+	};
+	final scope = new ExprMacroLexicalScope(source.isStatic, [for (arg in source.args) arg.name], [], null, Method(source, cls, true));
+	final rewrite:ExprMacroCallRewriter = (call, _, site) -> {
+		final selected = switch site.visibility {
+			case Known(_): capture(call, context, site, loader);
+			case Unavailable(_): null;
+		};
+		if (selected == null || selected.getDeclaration().getSourceDeclaration() == null)
+			return Recurse(e -> e);
+		var range = switch call {
+			case ECall(_, _, r): r;
+			default: null;
+		};
+		if (range == null || range.isUnknown())
+			range = source.pos.getSourceRange();
+		if (range == null || range.isUnknown())
+			range = new HxSourceRange(origin.filePath, source.pos.index, source.pos.index);
+		// The nested call never returns. Use the unconstrained result of an
+		// unannotated macro so chains remain typable without importing names
+		// or type parameters from the callee into the caller.
+		final failure = HxExpr.EThrow(EString("macro-in-macro", false, range), HxPos.fromSourceRange(range));
+		return Consume(ECheckType(failure, TyMacroTargetView.typeHint(null), range));
+	};
+	var changed = false;
+	final body = [
+		for (statement in source.body) {
+			final next = @:privateAccess ExprMacroExpander.rewriteStmt(statement, rewrite, origin, scope, source.returnTypeHint);
+			scope.appendStatement(next);
+			if (next != statement) changed = true;
+			next;
+		}
+	];
+	if (!changed)
+		return source;
+	return new HxFunctionDecl(source.name, source.visibility, source.isStatic, source.args, source.returnTypeHint, body, source.returnStringLiteral,
+		source.metadata, source.pos, source.endPos, source.bodyText, source.hasBody, source.isModuleLevel, source.bodyBraced);
 }
 
 /** Keep the declaring field's expectation through standalone typing so a

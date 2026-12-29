@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.io.Bytes;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import haxe.macro.Expr;
 import hxhxmacrointerp.MacroInterpSnapshot;
@@ -197,7 +198,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		diagnostics.push({kind: Info, message: msg, pos: pos});
 
 	public function error(msg:String, pos:MacroInterpPosInfos):Void
-		diagnostics.push({kind: Error, message: msg, pos: pos});
+		diagnostics.push({kind: MacroInterpDiagnosticKind.Error, message: msg, pos: pos});
 
 	public function fatalError(msg:String, pos:MacroInterpPosInfos):Void
 		error(msg, pos);
@@ -212,7 +213,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 	}
 
 	static function diagnostic(kind:MacroInterpDiagnosticKind, s:String, p:MacroInterpPosInfos):Value
-		return VEnum("haxe.macro.Message", kind == Info ? "Info" : "Warning", kind == Info ? 0 : 1, [VString(s), packPosition(p)]);
+		return enumInstance("haxe.macro.Message", kind == Info ? "Info" : "Warning", kind == Info ? 0 : 1, [VString(s), packPosition(p)]);
 
 	public function getMessages(?vm:MacroTypedExprInterp):Array<Value> {
 		vm?.spend(diagnostics.length);
@@ -270,8 +271,10 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		return snapshotValue(saved, vm);
 	}
 
-	public function typedToExpr(typed:Value):Value
-		return snapshotValue(require(context.typedToExpr, "getTypedExpr")(snapshotValue(typed)));
+	public function typedToExpr(typed:Value):Value {
+		final copy:Value = snapshotValue(typed);
+		return snapshotValue(require(context.typedToExpr, "getTypedExpr")(copy));
+	}
 
 	public function getConfiguration(?vm:MacroTypedExprInterp):Value
 		return snapshotValue(config, vm);
@@ -281,7 +284,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function allowPackage(path:String):Void {
 		switch MacroInterpTypedTools.member(config, "packageRules") {
-			case VStringMap(rules):
+			case VStringMap(rules, _):
 				rules.remove(path);
 			default:
 				throw new Unsupported("Missing package rules");
@@ -374,8 +377,9 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function getLocalVars():StringMap<Value> {
 		final vars = require(context.localVars, "getLocalVars");
-		return switch snapshotValue(VStringMap(vars)) {
-			case VStringMap(copy): copy;
+		final copy:Value = snapshotValue(stringMapValue(vars));
+		return switch copy {
+			case VStringMap(copy, _): copy;
 			default: throw new Unsupported("Invalid local variable snapshot");
 		}
 	}
@@ -393,7 +397,8 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		final pos = decodePosition(MacroInterpTypedTools.member(typed, "pos"));
 		final index:Expr = {expr: EConst(CInt(Std.string(stored.length))), pos: pos};
 		final metadata:MetadataEntry = {name: ":storedTypedExpr", params: [], pos: haxe.macro.PositionTools.make({file: "?", min: -1, max: -1})};
-		stored.push(snapshotValue(typed, vm));
+		final copy:Value = snapshotValue(typed, vm);
+		stored.push(copy);
 		return encodeExpr({expr: EMeta(metadata, index), pos: pos});
 	}
 
@@ -401,7 +406,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		return storeTypedExpr(typeExpr(expr));
 
 	function storedExpr(expr:Value):Null<Value> {
-		if (!MacroInterpTypedTools.member(expr, "expr").match(VEnum("haxe.macro.ExprDef", "EMeta", _, _)))
+		if (!MacroInterpTypedTools.member(expr, "expr").match(VEnum("haxe.macro.ExprDef", "EMeta", _, _, _)))
 			return null;
 		return switch decodeExpr(expr).expr {
 			case EMeta({name: ":storedTypedExpr", params: null | []}, {expr: EConst(CInt(key, null))}):
@@ -414,12 +419,20 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		}
 	}
 
-	public function typeExpr(expr:Value):Value
-		return snapshotValue(storedExpr(expr) ?? require(context.typeExpr, "typeExpr")(snapshotValue(expr)));
+	public function typeExpr(expr:Value):Value {
+		final saved = storedExpr(expr);
+		if (saved != null)
+			return snapshotValue(saved);
+		final copy:Value = snapshotValue(expr);
+		return snapshotValue(require(context.typeExpr, "typeExpr")(copy));
+	}
 
 	public function typeof(expr:Value):Value {
 		final saved = storedExpr(expr);
-		return snapshotValue(saved == null ? require(context.typeof, "typeof")(snapshotValue(expr)) : MacroInterpTypedTools.member(saved, "t"));
+		if (saved != null)
+			return snapshotValue(MacroInterpTypedTools.member(saved, "t"));
+		final copy:Value = snapshotValue(expr);
+		return snapshotValue(require(context.typeof, "typeof")(copy));
 	}
 
 	public function makeMonomorph():Value
@@ -528,7 +541,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		for (cb in missingTypes.copy()) {
 			beginCallback();
 			final result = cb(name);
-			if (result != VNull)
+			if (!result.match(VNull))
 				return snapshotValue(result);
 		}
 		return VNull;
@@ -563,7 +576,10 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 		typingStarted = true;
 		final batch = afterTyping.copy();
 		batch.reverse();
-		dispatch(batch, cb -> cb(snapshot(moduleTypes)));
+		dispatch(batch, cb -> {
+			final copy:Array<Value> = snapshot(moduleTypes);
+			cb(copy);
+		});
 	}
 
 	public function onGenerate(cb:Array<MacroInterpValue>->Void, persistent:Bool):Void {
@@ -578,7 +594,10 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function fireGenerate(types:Array<MacroInterpValue>):Void {
 		for (phase in [persistentGenerators, generators])
-			dispatch(phase, cb -> cb(snapshot(types)));
+			dispatch(phase, cb -> {
+				final copy:Array<Value> = snapshot(types);
+				cb(copy);
+			});
 	}
 
 	function markFailed():Void
