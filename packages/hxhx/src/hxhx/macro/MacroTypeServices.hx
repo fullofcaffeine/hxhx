@@ -9,6 +9,12 @@ import hxhxmacrohost.MacroContextWire;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader;
 import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 
+/** Constructor lookup uses both the caller's imports and its lexical type parameters. */
+typedef MacroConstructorScope = {
+	final context:TyperContext;
+	final parameters:Array<TyTypeParameterId>;
+}
+
 /**
 	`Context.typeof`, `Context.typeExpr`, `Context.resolveType`, `Context.getType`,
 	`Context.follow`, `Context.followWithAbstracts`, `Context.unify`, `Context.getLocalType`,
@@ -160,6 +166,9 @@ class MacroTypeServices {
 	}
 
 	final variables = new MacroTypeVariables();
+	// Only the exact imported statics token has anonymous presentation. Its
+	// semantic key still matches the typedef for ordinary type comparisons.
+	final followedStatics = new haxe.ds.ObjectMap<TyType, Int>();
 	final baseContext:TyperContext;
 	var activeContext:TyperContext;
 	final importScopeStack:Array<TyperContext>;
@@ -463,7 +472,8 @@ class MacroTypeServices {
 				definition.getCanonicalName();
 			case TypeParameter(_):
 				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
-			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) | GenerationExpression(_, _, _) | ConstExpr(_):
+			case AbstractValue(_) | AbstractStatics(_) | Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) |
+				GenerationExpression(_, _, _) | ConstExpr(_):
 				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
 		};
 	}
@@ -506,6 +516,13 @@ class MacroTypeServices {
 		return respond(type);
 	}
 
+	/** An interpreter frame can diagnose missing source names before export.
+		Other unsupported types remain explicit failures of the type codec. */
+	public var interpreterTypes:Null<{
+		final checkConstructor:(Expr, MacroConstructorScope) -> Void;
+		final abstractValue:TyType->Int;
+	}>;
+
 	public function typeof(expression:Expr):String {
 		final positions = new MacroSyntaxPositions(callFile);
 		final syntax = new MacroSyntaxImport(positions).result(expression);
@@ -513,7 +530,7 @@ class MacroTypeServices {
 		final resolvedAnchor = anchor == null ? HxPos.unknown() : anchor;
 		final type = try {
 			syncPendingDefinedModules();
-			if (useScope != null) {
+			final inferred = if (useScope != null) {
 				TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, useScope);
 			} else {
 				final baseScope = resolveCallSiteScope();
@@ -521,7 +538,12 @@ class MacroTypeServices {
 					TyMacroCallSiteBuilder.typeExpressionInScope(syntax, baseScope, activeContext, loader, resolvedAnchor);
 				else
 					TyperStage.typeStandaloneExpression(syntax, activeContext, loader, resolvedAnchor);
-			}
+			};
+			if (interpreterTypes != null && inferred.hasUnresolvedComponent())
+				interpreterTypes.checkConstructor(expression, {context: activeContext, parameters: currentClassTypeParameters()});
+			inferred;
+		} catch (err:haxe.macro.Expr.Error) {
+			return MacroContextWire.respondError(MacroContextWire.ERROR, err.message, err.pos);
 		} catch (error:Stage3BuildMacroPreparationError) {
 			if (error.cancelled)
 				throw error;
@@ -691,7 +713,7 @@ class MacroTypeServices {
 		final type = importType(reader);
 		reader.finish();
 		final text = try {
-			MacroTypeText.print(type, index, resolveNominalInfo);
+			MacroTypeText.print(type, index, resolveNominalInfo, followedStatics);
 		} catch (error:MacroTypeUnsupported) {
 			return MacroContextWire.respondError(MacroContextWire.UNSUPPORTED, error.message);
 		}
@@ -778,6 +800,8 @@ class MacroTypeServices {
 	}
 
 	function currentClassTypeParameters():Array<TyTypeParameterId> {
+		if (interpreterTypes != null && useScope != null)
+			return useScope.getTypeParameters();
 		if (cachedCallSiteScope != null)
 			return cachedCallSiteScope.getTypeParameters();
 		if (callSite != null)
@@ -1066,6 +1090,18 @@ class MacroTypeServices {
 			writeType(writer, classScheme.preview());
 			return;
 		}
+		if (type.isAbstractMeta() && interpreterTypes != null) {
+			final statics = followedStatics.get(type);
+			if (statics != null) {
+				writer.string("TAnonymous");
+				writeRef(writer, statics, "<anonymous>");
+				return;
+			}
+			writer.string("TType");
+			writeRef(writer, interpreterTypes.abstractValue(type), type.getDisplay());
+			writer.count(0);
+			return;
+		}
 		if (type.isAbstractMeta()) {
 			writer.string("TAbstract");
 			writeRef(writer, MacroTypeHandles.issue("primitive:Abstract", Primitive("Abstract", index.getByFullName("Abstract"))), "Abstract");
@@ -1113,7 +1149,8 @@ class MacroTypeServices {
 			for (parameter in parameters) {
 				writer.string(parameter.name == null ? "" : parameter.name);
 				writer.bool(parameter.isOptional);
-				writeType(writer, TyFunctionParameter.macroType(parameter));
+				final argument:TyType = TyFunctionParameter.macroType(parameter);
+				writeType(writer, argument);
 			}
 			final result = type.getFunctionReturn();
 			writeType(writer, result == null ? TyType.unknown() : result);
@@ -1284,6 +1321,8 @@ class MacroTypeServices {
 					classRecord(writer, info);
 			case AbstractImpl(info):
 				abstractImplClassRecord(writer, info);
+			case AbstractValue(_) | AbstractStatics(_):
+				throw new MacroTypeUnsupported("Abstract statics are local to the issuing interpreter frame");
 			case Primitive(name, info):
 				if (info != null)
 					record(writer, Nominal(info))
@@ -1989,6 +2028,13 @@ class MacroTypeServices {
 			case Nominal(info): TyType.nominal(info.getIdentity(), parameters);
 			case AbstractImpl(info): TyType.nominal(info.getIdentity(), parameters);
 			case Primitive(name, _): TyType.fromHintText(name);
+			case AbstractValue(type):
+				if (parameters.length != 0)
+					throw "An abstract statics typedef takes no type parameters";
+				type;
+			case AbstractStatics(type):
+				followedStatics.set(type, handle);
+				type;
 			case NullAbstract(_):
 				if (parameters.length != 1)
 					throw "Null takes one type parameter";

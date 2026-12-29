@@ -25,16 +25,19 @@ package hxhx.macro;
 class MacroTypeText {
 	final index:TyperIndex;
 	final lookupNominal:String->Null<TyNominalInfo>;
+	final followedStatics:Null<haxe.ds.ObjectMap<TyType, Int>>;
 	final monomorphs:Array<TyType> = [];
 
-	function new(index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>) {
+	function new(index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>, ?followedStatics:haxe.ds.ObjectMap<TyType, Int>) {
 		this.index = index;
+		this.followedStatics = followedStatics;
 		this.lookupNominal = lookupNominal != null ? lookupNominal : name -> index.getByFullName(name);
 	}
 
 	/** Upstream's text for `type`; a type hxhx cannot describe to a macro is `MacroTypeUnsupported`. */
-	public static function print(type:TyType, index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>):String
-		return new MacroTypeText(index, lookupNominal).show(type);
+	public static function print(type:TyType, index:TyperIndex, ?lookupNominal:String->Null<TyNominalInfo>,
+			?followedStatics:haxe.ds.ObjectMap<TyType, Int>):String
+		return new MacroTypeText(index, lookupNominal, followedStatics).show(type);
 
 	function show(type:TyType):String {
 		if (type.isNullable())
@@ -48,6 +51,10 @@ class MacroTypeText {
 			final arguments = type.getTypeArguments();
 			return arguments.length == 1 ? "Dynamic<" + show(arguments[0]) + ">" : "Dynamic";
 		}
+		if (type.isAbstractMeta() && followedStatics != null && followedStatics.exists(type))
+			return "{ AbstractStatics " + show(type.getTypeArguments()[0]) + " }";
+		if (type.isAbstractMeta())
+			return "Abstract" + parameters(type.getTypeArguments());
 		if (type.isPrimitive())
 			return type.getDisplay();
 		final identity = type.getNominalIdentity();
@@ -105,7 +112,7 @@ class MacroTypeText {
 			return "() -> " + shownResult;
 		final parts = new Array<String>();
 		for (parameter in parameters) {
-			final sent = TyFunctionParameter.macroType(parameter);
+			final sent:TyType = TyFunctionParameter.macroType(parameter);
 			final name = parameter.name == null ? "" : parameter.name;
 			parts.push((parameter.isOptional ? "?" : "") + (name.length == 0 ? "" : name + " : ") + argumentOrResult(sent, true));
 		}

@@ -247,6 +247,17 @@ class TyTypeUseResolution {
 			error.message);
 	}
 
+	/** Normalize only core declarations with the right arity. Platform types
+		such as Single and parameterized Dynamic retain their nominal identity. */
+	static function standardType(name:String, args:Array<TyType>, display:Null<String>):Null<TyType> {
+		return switch name {
+			case "StdTypes.Null" if (args.length == 1): TyType.nullable(args[0], display);
+			case "StdTypes.Int" | "StdTypes.Float" | "StdTypes.Bool" | "StdTypes.Void" | "StdTypes.Dynamic" if (args.length == 0):
+				TyType.fromHintText(name.substr("StdTypes.".length));
+			default: null;
+		};
+	}
+
 	function resolvePath(path:String, args:Array<TyType>, context:TyTypeResolutionContext, required:Bool, ?display:String):TyType {
 		if (args.length == 0)
 			for (offset in 0...context.parameters.length) {
@@ -261,6 +272,11 @@ class TyTypeUseResolution {
 				declaration = catalog.resolve(segments.slice(0, segments.length - 1).join("."), context);
 		}
 		if (declaration == null) {
+			// Root-only indexes may lack StdTypes. Imports and local declarations
+			// must have had their chance to shadow the written module first.
+			final standard = standardType(TyTypeDeclarationCatalog.rootQualifiedPath(path) ?? path, args, display);
+			if (standard != null)
+				return standard;
 			if (required)
 				throw new TyperError(context.filePath, context.position, "Type not found : " + path);
 			return TyType.unresolved(path, args, display);
@@ -280,6 +296,12 @@ class TyTypeUseResolution {
 				}
 				if (arity != null && (requireNominalArgs || args.length > 0) && args.length < arity.required)
 					throw new TyperError(context.filePath, context.position, "Not enough type parameters for " + declaration.getShortName());
+				final canonical = identity.getCanonicalName();
+				if (canonical == "String" && args.length == 0)
+					return TyType.fromHintText("String");
+				final standard = standardType(canonical, args, display);
+				if (standard != null)
+					return standard;
 				if (genericBuildExpander != null) {
 					final expanded = genericBuildExpander(identity, args, context);
 					if (expanded != null)
@@ -337,14 +359,11 @@ class TyTypeUseResolution {
 					for (index in 0...arguments.length)
 						resolveSyntax(arguments[index], positioned, scope + "/type-arg:" + index)
 				];
-				if ((path == "Null" || path == "StdTypes.Null") && args.length == 1) {
+				if (path == "Null" && args.length == 1) {
 					TyType.nullable(args[0]);
 				} else if (args.length == 0
 					&& (path == "Int" || path == "Float" || path == "Bool" || path == "String" || path == "Void" || path == "Dynamic")) {
 					TyType.fromHintText(path);
-				} else if (args.length == 0
-					&& (path == "StdTypes.Int" || path == "StdTypes.Float" || path == "StdTypes.Bool" || path == "StdTypes.Void" || path == "StdTypes.Dynamic")) {
-					TyType.fromHintText(segments[1]);
 				} else {
 					resolvePath(path, args, positioned, true);
 				}

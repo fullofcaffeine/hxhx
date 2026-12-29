@@ -1892,7 +1892,9 @@ class TyFunctionInference {
 				if (!solver.isSealed())
 					return solver.preview(entry.callable);
 				try {
-					return solver.requireSolved(entry.callable);
+					// The receiver can contribute an open input to a callback even
+					// after every required variable has been solved at seal.
+					return publishTerm(entry.callable);
 				} catch (message:String) {
 					throw message + " while replaying " + declaration.getIdentity().getCanonicalKey() + " in " + owner;
 				}

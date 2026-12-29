@@ -14,6 +14,13 @@ enum MacroTypeEntry {
 	/** `StdTypes`' `Null<T>`. */
 	NullAbstract(info:Null<TyNominalInfo>);
 
+	/** Private statics typedef issued by an interpreter frame. Its argument
+		belongs to the saved semantic type, not the typedef's parameter list. */
+	AbstractValue(type:TyType);
+
+	/** The followed anonymous view has the same abstract identity as its typedef. */
+	AbstractStatics(type:TyType);
+
 	Alias(definition:TyAliasDefinition);
 	Anonymous(type:TyType);
 	Mono(type:TyType);

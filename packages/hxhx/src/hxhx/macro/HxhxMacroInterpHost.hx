@@ -79,6 +79,7 @@ private typedef Frame = {
 	final site:InterpCallSite;
 	final services:MacroContextServices;
 	final wire:MacroTypeWire;
+	final views:HxhxMacroInterpTypeViews;
 	var diagnostic:Null<TyperError>;
 }
 
@@ -122,15 +123,17 @@ class HxhxMacroInterpHost {
 			registerModuleDependency: (path, file) -> frame.services.registerModuleDependency(path, file),
 			currentPos: () -> frame.services.currentPos(),
 			emitTrace: (message, pos) -> {
-				var table = lines.get(pos.file);
+				final file:String = pos.file;
+				final offset:Int = pos.min;
+				var table = lines.get(file);
 				if (table == null) {
 					// Use only the request's read capability. Generated sources
 					// may have a position without a file on disk.
-					final source = try fileReads?.getContent(pos.file) catch (_:haxe.Exception) null;
+					final source = try fileReads?.getContent(file) catch (_:haxe.Exception) null;
 					table = HxLineTable.fromText(source);
-					lines.set(pos.file, table);
+					lines.set(file, table);
 				}
-				hxhx.CompilationRequestOutput.writeStdoutLine(output, '${pos.file}:${table.line(pos.min)}: $message');
+				hxhx.CompilationRequestOutput.writeStdoutLine(output, '$file:${table.line(offset)}: $message');
 			},
 			warning: (msg, pos) -> frame.services.warning(msg, pos),
 			info: (msg, pos) -> frame.services.info(msg, pos),
@@ -168,11 +171,11 @@ class HxhxMacroInterpHost {
 			typeExpr: typeExpr,
 			getType: name -> frame.wire.getType(name),
 			resolveType: (ct, pos) -> frame.wire.resolveType(expansion().complex(ct), pos),
-			follow: (t, once) -> frame.wire.follow(t, once),
-			followWithAbstracts: (t, once) -> frame.wire.followWithAbstracts(t, once),
+			follow: (t, once) -> frame.views.follow(t, once, false),
+			followWithAbstracts: (t, once) -> frame.views.follow(t, once, true),
 			unify: (a, b) -> frame.wire.unify(a, b),
 			toComplexType: t -> frame.wire.toComplexType(t),
-			typeToString: t -> frame.wire.toString(t),
+			typeToString: t -> frame.views.text(t),
 			makeMonomorph: () -> frame.wire.makeMonomorph(),
 			getExpectedType: () -> frame.wire.getExpectedType(),
 			getLocalType: () -> frame.wire.getLocalType(),
@@ -207,25 +210,36 @@ class HxhxMacroInterpHost {
 	function report(msg:String, pos:Position):Void
 		frame.diagnostic = InProcMacroSession.reportedAt(msg, pos, frame.site.file);
 
+	/** Give the portable offsets their compiler position type before selecting the diagnostic call. */
+	static function reported(error:MacroInterpMacroError, file:String):TyperError {
+		final pos:Position = error.pos;
+		return InProcMacroSession.reportedAt(error.message, pos, file);
+	}
+
 	public function invoke<T>(site:InterpCallSite, run:() -> T):T {
 		return scoped(() -> {
 			final services = MacroContextHostServices.forCall(site.file, site.anchor, site.typer, baseClassPaths, null, site.arguments);
 			final parent = frame;
+			final wire = new MacroTypeWire(req -> MacroContextHostServices.handle(services, req), MacroTypedExprWire.method);
+			final views = new HxhxMacroInterpTypeViews(wire);
+			if (services.types != null)
+				services.types.interpreterTypes = {checkConstructor: (e, ctx) -> views.checkConstructor(e, ctx), abstractValue: t -> views.abstractValue(t)};
 			frame = {
 				site: site,
 				services: services,
-				wire: new MacroTypeWire(req -> MacroContextHostServices.handle(services, req), MacroTypedExprWire.method),
+				wire: wire,
+				views: views,
 				diagnostic: null
 			};
 			return protect(() -> {
 				try
 					return run()
 				catch (error:MacroInterpMacroError) {
-					throw frame.diagnostic ?? InProcMacroSession.reportedAt(error.message, error.pos, site.file);
+					throw frame.diagnostic ?? reported(error, site.file);
 				} catch (signal:MacroInterpControl) {
 					switch signal.kind {
 						case ThrowSignal(VMacroError(error)) | Diagnostic(error):
-							throw InProcMacroSession.reportedAt(error.message, error.pos, site.file);
+							throw reported(error, site.file);
 						case ThrowSignal(value): throw "the macro failed: " + render(value, vm);
 						default: throw "Unexpected macro control transfer " + signal.kind.getName();
 					}
