@@ -2776,7 +2776,7 @@ class TyperStage {
 	}
 
 	static function overloadCandidateScore(sig:TyFunSig, argTypes:Array<TyType>, suppliedArity:Int, methodTypeParameters:Array<TyTypeParameterId>,
-			semanticIndex:TyperIndex):Int {
+			semanticIndex:TyperIndex, openReceiver:Bool = false):Int {
 		if (!sig.acceptsArity(suppliedArity))
 			return -1;
 		var score = 0;
@@ -2787,6 +2787,10 @@ class TyperStage {
 			// Explicit null selects an optional argument's default just like an
 			// omitted value. It supplies no type evidence for overload ranking.
 			if (parameter.isOptional && i < argTypes.length && argTypes[i].isNullLiteral())
+				continue;
+			// Two linked variables can still be open after receiver inference.
+			// A proven structural match gives no concrete overload preference.
+			if (openReceiver && i < argTypes.length && TyStructuralArgument.fitsOpenReceiver(semanticIndex, parameter.type, argTypes[i]))
 				continue;
 			final argScore = overloadArgScore(parameter.type, i < argTypes.length ? argTypes[i] : TyType.unknown(), methodTypeParameters, semanticIndex);
 			if (argScore < 0)
@@ -3837,7 +3841,9 @@ class TyperStage {
 				if (parameter != null && !TyStructuralArgument.literalFits(args[argumentIndex], parameter.type))
 					literalsFit = false;
 			}
-			final score = literalsFit ? overloadCandidateScore(applied, contextualRanked, contextualRanked.length, methodTypeParameters, ctx.getIndex()) : -1;
+			final score = literalsFit ? overloadCandidateScore(applied, contextualRanked, contextualRanked.length, methodTypeParameters, ctx.getIndex(),
+				receiver != null
+				&& postConstraintReceiver.hasUnknownComponent()) : -1;
 			if (score < 0 && applied.acceptsArity(args.length))
 				rejectedArgumentTypes = true;
 			if (score >= 0) {
@@ -6596,9 +6602,9 @@ class TyperStage {
 				inferExprType(value, scope, ctx, sourcePosition);
 				TyType.noNormalCompletion();
 			case ESourceGroup(entries, sourcePosition):
+				var result = entries.length == 0 ? TyType.anonymous([], []) : TyType.fromHintText("Void");
 				final children = TyBlockElements.elements(entries);
 				scope.enterLexicalScope();
-				var result = children.length == 0 ? TyType.anonymous([], []) : TyType.fromHintText("Void");
 				for (index in 0...children.length) {
 					// Only the reachable final value inherits the block's destination.
 					// Discarded effects and dead expressions keep their own types.

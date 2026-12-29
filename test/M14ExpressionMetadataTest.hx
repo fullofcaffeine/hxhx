@@ -37,6 +37,11 @@ class M14ExpressionMetadataTest {
 
 	/** Only a compiler-marked block contributes its elements to the containing lexical scope. */
 	static function mergedBlocks():Void {
+		final context = new TyperContext(TyperIndex.build([]), "Main.hx", "Main", "", [], "Main");
+		function inferred(text:String):TyType
+			return TyperStage.typeStandaloneExpression(HxParser.parseCompleteExprText(text), context, null, HxPos.unknown());
+		if (!inferred("{}").isAnonymous() || !inferred("{ @:mergeBlock {} }").isVoid())
+			throw "an empty merged block must yield Void while authored {} is a record";
 		function typeBody(body:String):TypedModule {
 			final source = 'class Main {
 				static function score<N>(quantity:N, benchmark:N):N return quantity;

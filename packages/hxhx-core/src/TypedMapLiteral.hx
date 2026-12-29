@@ -6,7 +6,7 @@
 function context(expected:Null<TyType>, ?unbound:Array<TyTypeParameterId>):Null<{type:TyType, key:TyType, value:TyType}> {
 	if (expected == null)
 		return null;
-	final type = expected.unwrapNull();
+	final type = TyAliasExpansion.revealNonNullable(expected);
 	final identity = type.getNominalIdentity();
 	final arguments = type.getTypeArguments();
 	if (unbound != null)
@@ -17,7 +17,6 @@ function context(expected:Null<TyType>, ?unbound:Array<TyTypeParameterId>):Null<
 	if (identity == null || type.hasUnknownComponent())
 		return null;
 	// The concrete providers with fixed key types take only a value argument.
-	// Retain the selected provider so literal typing does not grant Map accessors.
 	return switch identity.getCanonicalName() {
 		case "haxe.ds.IntMap" if (arguments.length == 1):
 			{type: type, key: TyType.fromHintText("Int"), value: arguments[0]};
@@ -81,8 +80,14 @@ function infer(input:{
 			case _:
 				throw new TyperError(input.filePath, input.position, "Map literal entries must all contain a key and value");
 		}
-	if (selected != null)
-		return selected.type;
+	// Use the ordinary Map constructor and its declared conversion to the
+	// destination provider. Both must select storage from the same key type.
+	if (selected != null) {
+		if (selected.type.getNominalIdentity().getCanonicalName() == "haxe.ds.Map")
+			return selected.type;
+		keyType = selected.key;
+		valueType = selected.value;
+	}
 	final provider = input.resolveProvider();
 	final arguments = [keyType, valueType];
 	return provider != null

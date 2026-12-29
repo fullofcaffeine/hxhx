@@ -3,6 +3,9 @@ class M14DynamicGenericCallTest {
 	static function main():Void {
 		final helpers = 'class Main{static function fixed<T>(left:T,right:T):Int{return 0;}'
 			+ 'static function mark<U>(first:U,second:U,?label:String){trace("seen");}'
+			+ 'static function markNull<U>(first:Null<U>,second:Null<U>){trace("seen");}'
+			+ 'static function markOpt<U>(?first:U,?second:U){trace("seen");}'
+			+ 'static function markWithOpt<U>(first:U,?second:U){trace("seen");}'
 			+ 'static function echo<T>(value:T):T{return value;}static function choose<T>(left:T,right:T):T{return left;}'
 			+ 'static function bound<T:String>(value:T):Int{return 1;}'
 			+ 'static function boundEcho<T:String>(value:T):T{return value;}'
@@ -11,6 +14,24 @@ class M14DynamicGenericCallTest {
 			+ 'static function optional<T>(value:T,?unused:Int):Int{return 2;}'
 			+ 'static var events:String="";static function next(value:Int):Dynamic{events+=value;return value;}';
 		for (entry in [
+			{
+				name: "nullable_optional",
+				body: 'markNull(null,null);markOpt(null,null);markWithOpt(null);markOpt();',
+				output: "seen\nseen\nseen\nseen\n",
+				accepted: true
+			},
+			{
+				name: "null_first_conflict",
+				body: 'var s:String=choose(null,83);',
+				output: "",
+				accepted: false
+			},
+			{
+				name: "null_last_conflict",
+				body: 'var s:String=choose(83,null);',
+				output: "",
+				accepted: false
+			},
 			{
 				name: "inferred_void",
 				body: 'mark(null,null);',
@@ -187,6 +208,7 @@ class M14DynamicGenericCallTest {
 				throw "local generic Dynamic acceptance differs: " + entry.name;
 			if (typed != null) {
 				final results = switch entry.name {
+					case "nullable_optional": [for (_ in 0...4) "primitive:Void"];
 					case "inferred_void": ["primitive:Void"];
 					case "bound_result" | "bound_rest_result" | "contextual_null": ["primitive:String"];
 					case "echo": ["dynamic"];
@@ -194,7 +216,7 @@ class M14DynamicGenericCallTest {
 					case _: ["primitive:Int"];
 				};
 				final input = switch entry.name {
-					case "inferred_void" | "only_null": "null";
+					case "inferred_void" | "only_null" | "nullable_optional": "null";
 					case "null_then_value": "primitive:Int";
 					case "contextual_null": "primitive:String";
 					default: null;

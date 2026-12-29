@@ -96,7 +96,9 @@ function fitsOpenReceiver(index:TyperIndex, expected:TyType, actual:TyType):Bool
 	if (!source.isAnonymous() && source.getNominalIdentity() == null)
 		return false;
 	final solver = new TyInferenceSolver("open-structural-receiver");
-	return TyStructuralConstraint.constrainTerm(index, solver, TyInferenceSolver.fromType(source), openComponents(solver, target));
+	final sourceTerm = hasOpenComponent(source) ? openComponents(solver, source) : TyInferenceSolver.fromType(source);
+	// Keep recursive applications visible to the structural solver's cycle guard.
+	return TyStructuralConstraint.constrainTerm(index, solver, sourceTerm, openComponents(solver, expected.unwrapNull()));
 }
 
 private function hasMethodParameter(type:TyType, parameters:Array<TyTypeParameterId>):Bool {
@@ -144,6 +146,8 @@ private function openTarget(solver:TyInferenceSolver, type:TyType, parameters:Ar
 private function hasOpenComponent(type:TyType):Bool {
 	if (type.isUnknown() || type.isDynamic() || type.isNullLiteral())
 		return true;
+	if (type.getAliasDefinition() != null && type.getTypeArguments().length > 0)
+		return type.getTypeArguments().filter(hasOpenComponent).length > 0;
 	if (type.isNullable())
 		return hasOpenComponent(type.unwrapNull());
 	if (type.isFunction())
@@ -163,6 +167,9 @@ private function openComponents(solver:TyInferenceSolver, type:TyType):TyInferen
 	// Upstream types a `null` field value as `Null<Unknown>`.
 	if (type.isNullLiteral())
 		return Nullable(solver.fresh());
+	final alias = type.getAliasDefinition();
+	if (alias != null && type.getTypeArguments().length > 0)
+		return Alias(alias, type.getTypeArguments().map(argument -> openComponents(solver, argument)));
 	if (type.isNullable())
 		return Nullable(openComponents(solver, type.unwrapNull()));
 	if (type.isFunction())

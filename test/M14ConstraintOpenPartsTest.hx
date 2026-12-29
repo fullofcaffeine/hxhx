@@ -27,6 +27,7 @@ class M14ConstraintOpenPartsTest {
 	static inline final ROOT = "test/fixtures/constraint_open_parts";
 
 	static function main():Void {
+		recursiveReceiver();
 		iteratorReceiver();
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
@@ -60,6 +61,47 @@ class M14ConstraintOpenPartsTest {
 		Sys.println("M14_CONSTRAINT_OPEN_PARTS:PASS");
 	}
 
+	/** Recursive field checks must terminate even when the payload gives no concrete evidence. */
+	static function recursiveReceiver():Void {
+		final source = 'typedef Link<T> = { var value:T; var next:Link<T>; }
+			class Chain {
+				public var value:Dynamic;
+				public var next:Chain;
+				public function new() { value = null; next = this; }
+			}
+			class Holder<T> {
+				public function new() {}
+				public function read(link:Link<T>):T return link.value;
+				public function accept(v:T) {}
+			}
+			class PairSpool<A,B> {
+				public function new() {}
+				public function pin(first:A) {}
+				public function read(pair:{first:A, second:B}):B return pair.second;
+			}
+			class Main { static function main() {
+				var holder = new Holder();
+				var result = holder.read(new Chain());
+				holder.accept(3);
+				var node:Link<Dynamic> = {value:null, next:null};
+				var other = new Holder();
+				var payload = other.read(node);
+				other.accept(7);
+				var pair = new PairSpool();
+				pair.pin(5);
+				var fields = {first:null, second:7};
+				var n:Int = pair.read(fields);
+			} }';
+		final typed = typeModule("Main", source);
+		final seen = new Array<String>();
+		for (cls in typed.getTypedClasses())
+			for (fn in cls.getFunctions())
+				for (local in fn.getEnvironment().getLocals())
+					if (["result", "payload"].indexOf(local.getName()) >= 0)
+						seen.push(local.getType().getDisplay());
+		require(seen.join(",") == "Int,Int", "recursive payload lost its later Int constraint");
+	}
+
 	/** A method bound can close the receiver through a structural member of a nominal iterator. */
 	static function iteratorReceiver():Void {
 		final spool = 'class Incomplete { public function new() {} public function next():Int return 7; }
@@ -85,7 +127,9 @@ class M14ConstraintOpenPartsTest {
 			for (cls in typed.getTypedClasses())
 				for (fn in cls.getFunctions()) {
 					for (local in fn.getEnvironment().getLocals())
-						if (local.getName() == "spool" || local.getName() == "result")
+						if (local.getName() == "items" && local.getType().getDisplay().indexOf("Array<") == 0)
+							require(local.getType().getDisplay() == "Array<Int>", "unlinked iterator in " + body);
+						else if (local.getName() == "spool" || local.getName() == "result")
 							seen.push(local.getName() + "=" + local.getType().getDisplay());
 					for (statement in fn.getBody().getStatements())
 						if (statement.getNames().indexOf("result") >= 0) {
@@ -118,6 +162,20 @@ class M14ConstraintOpenPartsTest {
 		check(open + 'spool.pull(new Incomplete(), k -> k);', "Constraint check failure for pull.C");
 		check(open + 'spool.direct(new Incomplete(), k -> k);', "member call conflicts with generic constructor constraints");
 		check(open + pull + 'spool.accept("twine");', "member call conflicts with generic constructor constraints");
+		for (method in ["direct", "pull"]) {
+			function call(data:String):String
+				return 'var result = spool.$method($data, k -> k); spool.accept(1);';
+			final empty = open + call("[].iterator()");
+			final items = open + "var items = [];" + call("items.iterator()");
+			final record = open + "var x; var record = {hasNext: () -> true, next: () -> x, extra: 1};" + call("record");
+			check(empty);
+			check(items + "items.push(5);");
+			check(open + 'var items = []; var result = spool.$method(items.iterator(), k -> 1);');
+			check(record + "x = 5;");
+			check(empty + 'spool.accept("no");', "member call conflicts");
+			check(items + 'items.push("no");', "member call conflicts");
+			check(record + 'x = "no";', "conflict");
+		}
 	}
 
 	static function typeModule(name:String, ?source:String):TypedModule {

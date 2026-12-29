@@ -670,6 +670,10 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 		return true;
 	final concrete = solver.preview(actual);
 	if (!concrete.hasUnknownComponent()) {
+		// These field values supply no binding of their own when another
+		// use has fixed the receiver's element type.
+		if (direction == Exact && field != null && (concrete.isDynamic() || concrete.isNullLiteral()))
+			return true;
 		if (direction == Exact)
 			return TyAliasEquivalence.equivalentTypes(concrete, expected)
 				|| (hasStructuralArgument(expected) && assignArguments(index, solver, actual, expected, proof));

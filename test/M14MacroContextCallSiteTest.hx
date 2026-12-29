@@ -506,6 +506,7 @@ class M14MacroContextCallSiteTest {
 			"class ControlCaller {",
 			"\tpublic function run():Void {",
 			"\t\tvar v:Null<Int> = 10;",
+			'\t\tvar merged = { @:mergeBlock { var seed = 70; } ControlMacros.probe("merged", seed); seed; };',
 			"\t\tControlMacros.probe(\"return\", v ?? return);",
 			"\t\tControlMacros.probe(\"throw\", v ?? throw true);",
 			"\t\tfor (i in 0...1) {",
@@ -564,6 +565,8 @@ class M14MacroContextCallSiteTest {
 					case other: throw "expected String arg, got " + other;
 				};
 				final typed = hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, args[1]);
+				if (label == "merged")
+					require(wire.toString(wire.typeof(args[1])) == "Int", "typeof lost the merged local");
 				seen.set(label, wire.toString(typed.t));
 				return ExprMacroDispatchResult.Expanded(HxExpr.ENull);
 			},
@@ -574,7 +577,8 @@ class M14MacroContextCallSiteTest {
 		};
 
 		final expanded = ExprMacroExpander.expandResolvedModules([resolved], session, [], {index: index, loader: loader});
-		require(expanded.expandedCount == 18, "expected 18 expanded calls, got " + expanded.expandedCount);
+		require(expanded.expandedCount == 19, "expected 19 expanded calls, got " + expanded.expandedCount);
+		require(seen.get("merged") == "Int", "typeExpr lost the merged local");
 		for (label in [
 			"return",
 			"throw",

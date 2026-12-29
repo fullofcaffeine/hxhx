@@ -34,7 +34,7 @@ class M14OpenDynamicClosureResultTest {
 
 	/** A read captured before the first assignment must keep the local's type variable. */
 	static function delayedCapture():Void {
-		for (reader in ["() -> ticket", "function() return ticket"])
+		for (reader in ["() -> ticket", "function() return ticket", "() -> @:someMeta ticket"])
 			for (valid in [true, false]) {
 				final assignment = valid ? "47" : '"abc"';
 				final source = 'class Main {
