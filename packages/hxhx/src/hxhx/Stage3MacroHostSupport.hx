@@ -162,8 +162,8 @@ class Stage3MacroHostSupport {
 	}
 
 	public static function runCliMacrosIfNeeded(macroRuntimeMode:String, typeOnly:Bool, hasConfiguredExternalMacroHostExe:Bool, parsedMacros:Array<String>,
-			exprMacros:Array<String>, runHaxelibMacros:Bool, libMacros:Array<String>, macroHostClassPaths:Array<String>,
-			?output:CompilationRequestOutput):Stage3CliMacroRunResult {
+			exprMacros:Array<String>, runHaxelibMacros:Bool, libMacros:Array<String>, macroHostClassPaths:Array<String>, ?output:CompilationRequestOutput,
+			?cwd:String):Stage3CliMacroRunResult {
 		if (typeOnly || !(parsedMacros.length > 0 || exprMacros.length > 0 || (runHaxelibMacros && libMacros.length > 0)))
 			return {session: null, error: null};
 
@@ -182,7 +182,7 @@ class Stage3MacroHostSupport {
 		}
 
 		final session = try {
-			final macroSession = MacroRuntimeMode.openSession(macroRuntimeMode, macroHostClassPaths);
+			final macroSession = MacroRuntimeMode.openSession(macroRuntimeMode, macroHostClassPaths, cwd);
 			if (runHaxelibMacros) {
 				for (i in 0...libMacros.length)
 					CompilationRequestOutput.writeStdoutLine(output, "lib_macro_run[" + i + "]=" + macroSession.run(libMacros[i]));

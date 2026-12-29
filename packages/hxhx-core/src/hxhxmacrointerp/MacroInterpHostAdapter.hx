@@ -164,6 +164,9 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 	public function environment():StringMap<String>
 		return snapshotEnvironment().copy();
 
+	public function fileReads():MacroInterpFileReads
+		return need(api.fileReads, "fileReads");
+
 	public function getDefines():StringMap<String>
 		return MacroInterpMemoryHost.aliases([
 			for (k => v in query(need(api.getDefines, "getDefines")))

@@ -10,6 +10,8 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 typedef MacroInterpMemoryContext = {
 	final ?environment:StringMap<String>;
+	final ?files:StringMap<Bytes>;
+	final ?directories:Array<String>;
 	final ?configuration:MacroInterpCompilerContext.Configuration;
 	final ?callArguments:Array<Value>;
 	final ?localUsings:Array<String>;
@@ -61,6 +63,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 	public final nullSafetyRules:Array<{path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool}> = [];
 
 	final variables:StringMap<String>;
+	final reads:MacroInterpFileReads;
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
 	final config:Value;
@@ -120,6 +123,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 	public function new(?context:MacroInterpMemoryContext) {
 		this.context = context ?? {};
 		variables = this.context.environment?.copy() ?? new StringMap<String>();
+		reads = MacroInterpMemoryFiles.snapshot(this.context.files, this.context.directories);
 		// A standalone request has no command line or filesystem search path
 		// unless the embedding caller supplies one.
 		config = MacroInterpCompilerContext.configuration(this.context.configuration ?? {
@@ -152,6 +156,9 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function environment():StringMap<String>
 		return variables.copy();
+
+	public function fileReads():MacroInterpFileReads
+		return reads;
 
 	public function defined(name:String):Bool
 		return flags.exists(canonical(name));

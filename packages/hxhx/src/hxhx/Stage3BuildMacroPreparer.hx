@@ -25,6 +25,7 @@ class Stage3BuildMacroPreparer {
 	final typeOnly:Bool;
 	final hadConfiguredExternalHost:Bool;
 	final macroHostClassPaths:Array<String>;
+	final cwd:Null<String>;
 	final requestContext:CompilationRequestContext;
 	final output:CompilationRequestOutput;
 	final prepared:StringMap<ResolvedModule>;
@@ -36,8 +37,9 @@ class Stage3BuildMacroPreparer {
 	var closed:Bool;
 
 	public function new(runtimeMode:String, typeOnly:Bool, hadConfiguredExternalHost:Bool, macroHostClassPaths:Array<String>,
-			requestContext:CompilationRequestContext, initialSession:Null<MacroRuntimeSession>, deferProjectBuildMacros:Bool = false) {
+			requestContext:CompilationRequestContext, initialSession:Null<MacroRuntimeSession>, deferProjectBuildMacros:Bool = false, ?cwd:String) {
 		this.runtimeMode = runtimeMode;
+		this.cwd = cwd;
 		this.typeOnly = typeOnly;
 		this.hadConfiguredExternalHost = hadConfiguredExternalHost;
 		this.macroHostClassPaths = macroHostClassPaths == null ? [] : macroHostClassPaths.copy();
@@ -62,7 +64,7 @@ class Stage3BuildMacroPreparer {
 			throw new Stage3BuildMacroPreparationError("build-macro preparation is already closed");
 		if (session == null) {
 			try {
-				session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths);
+				session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths, cwd);
 			} catch (error:String) {
 				throw new Stage3BuildMacroPreparationError("macro runtime required for @:build, but could not be started: " + error);
 			}
@@ -243,7 +245,7 @@ class Stage3BuildMacroPreparer {
 		}
 
 		try {
-			session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths);
+			session = MacroRuntimeMode.openSession(runtimeMode, macroHostClassPaths, cwd);
 		} catch (error:String) {
 			throw new Stage3BuildMacroPreparationError("macro runtime required for @:build, but could not be started: " + error);
 		}

@@ -89,7 +89,13 @@ class HxhxMacroInterpProgramLoader {
 	}
 
 	public function session(host:HxhxMacroInterpHost):MacroInterpSession {
-		final session = new MacroInterpSession(new MacroInterpLoader(types, t -> !builtinException(typeName(t))), {makeHost: () -> host.adapter});
+		// Project generators can read and parse many files and trigger nested
+		// builders. Keep one finite allowance across the entire entry, including
+		// reentrant calls, without changing the standalone VM's default.
+		final session = new MacroInterpSession(new MacroInterpLoader(types, t -> !builtinException(typeName(t))), {
+			makeHost: () -> host.adapter,
+			maxSteps: 2000000
+		});
 		bindCompiler(session, host);
 		return session;
 	}

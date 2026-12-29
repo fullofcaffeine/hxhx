@@ -36,6 +36,7 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
+				case path if (StringTools.startsWith(path, "sys.")): MacroInterpFileReads.lookup(path, field);
 				case "Sys" if (field == "environment" || field == "getEnv"):
 					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
 				case "js.Boot" | "js.Syntax": VNative(key, (vm, a) -> MacroInterpJsIntrinsics.invoke(vm, key, a));

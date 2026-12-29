@@ -29,6 +29,9 @@ typedef MacroInterpCompilerCallbacks = {
 	/** Omission grants no environment access. Called at most once per request. */
 	final ?envSnapshot:() -> haxe.ds.StringMap<String>;
 
+	/** Explicitly granted for this request only. */
+	final ?fileReads:MacroInterpFileReads;
+
 	final ?getDefines:() -> Map<String, String>;
 	final ?define:(String, Null<String>) -> Void;
 	final ?currentPos:() -> Position;

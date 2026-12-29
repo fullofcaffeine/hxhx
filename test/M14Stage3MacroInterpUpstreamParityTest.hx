@@ -2,6 +2,10 @@ using StringTools;
 
 import hxhx.CompilationRequestContext;
 import hxhx.Stage3Compiler;
+import hxhxmacrointerp.MacroInterpMemoryHost;
+import hxhxmacrointerp.MacroInterpUnsupportedError;
+import hxhxmacrointerp.MacroInterpValue;
+import hxhxmacrointerp.MacroTypedExprInterp;
 import sys.FileSystem;
 import sys.io.File;
 
@@ -10,7 +14,7 @@ import sys.io.File;
 class M14Stage3MacroInterpUpstreamParityTest {
 	static final root = ".tmp/m14_stage3_macro_interp_upstream_parity";
 
-	static function compile(start:String):{code:Int, log:String} {
+	static function compile(?start:String):{code:Int, log:String} {
 		final ctx = new CompilationRequestContext(0, true, false);
 		final args = [
 			"--cwd",
@@ -23,10 +27,12 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			"--hxhx-no-emit",
 			"--hxhx-no-run",
 			"--hxhx-out",
-			"out",
-			"--macro",
-			start
+			"out"
 		];
+		if (start != null) {
+			args.push("--macro");
+			args.push(start);
+		}
 		final code = Stage3Compiler.runRequest(args, ctx);
 		final log = [for (event in ctx.output.events()) event.text].join("");
 		if (!ctx.close(code == 0))
@@ -186,6 +192,253 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			}
 		}');
 		success("Palette.read()", ["macro_run[0]=indigo/indigo"]);
+	}
+
+	/** A request's working directory also applies inside a late macro callback.
+		The caller keeps its own directory and the underlying bytes unchanged. */
+	static function filesystem():Void {
+		FileSystem.createDirectory(root + "/swatches");
+		File.saveContent(root + "/swatches/thread", "loom");
+		File.saveContent(root + "/Loom.hx", 'import sys.io.File;
+			import sys.FileSystem;
+			import haxe.macro.Context;
+			class Loom {
+				public static function sample():String {
+					final dir = "swatches";
+					final names = FileSystem.readDirectory(dir);
+					if (names.length != 1) throw "wrong directory";
+					final item = dir + "/" + names.pop();
+					if (!FileSystem.isDirectory(dir) || FileSystem.isDirectory(item)) throw "wrong kind";
+					if (!FileSystem.exists(item) || FileSystem.exists(dir + "/missing")) throw "bad lookup";
+					final path = FileSystem.fullPath(item);
+					if (path == item || FileSystem.fullPath("./" + item) != path) throw "not canonical";
+					final data = File.getBytes(path);
+					data.set(0, 0);
+					Context.onGenerate(function(_) {
+						if (File.getBytes(item).get(0) != 108 || FileSystem.readDirectory(dir).length != 1)
+							throw "shared result";
+					});
+					return File.getContent(item);
+				}
+				public static function missing():String {
+					try {
+						File.getContent("swatches/missing");
+					} catch (message:String) {
+						return "caught";
+					}
+					throw "expected failure";
+				}
+				public static function write():Void {
+					File.saveContent("swatches/thread", "changed");
+				}
+			}');
+		success("Loom.sample()", ["macro_run[0]=loom", "hook_onGenerate[0]=ok"]);
+		success("Loom.missing()", ["macro_run[0]=caught"]);
+		final result = compile("Loom.write()");
+		if (result.code != 2
+			|| !result.log.contains("Unregistered static sys.io.File.saveContent")
+			|| File.getContent(root + "/swatches/thread") != "loom")
+			throw 'Unexpected write access\n${result.log}';
+	}
+
+	/** A project expression without CLI initializers can also read files
+		and retain the computed value for a generation callback. */
+	static function fileExpression():Void {
+		FileSystem.createDirectory(root + "/arithmetic");
+		File.saveContent(root + "/arithmetic/weight", "31");
+		File.saveContent(root + "/Scale.hx", 'import haxe.macro.Context;
+			class Scale {
+				public static macro function read():haxe.macro.Expr {
+					final folder = "arithmetic";
+					final names = sys.FileSystem.readDirectory(folder);
+					var total = 0;
+					for (i in 0...names.length) {
+						final path = folder + "/" + names[i];
+						final value = sys.io.File.getContent(path);
+						total += Std.parseInt(value);
+					}
+					Context.onGenerate(function(_) {
+						if (total != 31) throw "wrong total";
+					});
+					return Context.parseInlineString(Std.string(total), Context.currentPos());
+				}
+			}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static function main() {
+				final result:Int = Scale.read();
+				if (result != 31) throw "incorrect result";
+			}
+		}');
+		success(null, ["macro_interp_expr=loaded", "expr_macros_expanded=1", "hook_onGenerate[0]=ok"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** Reject mutation at lookup, before even evaluating arguments. */
+	static function forbiddenFiles():Void {
+		function reject(owner:String, name:String):Void {
+			try {
+				hxhxmacrointerp.MacroInterpStdlib.lookup(owner, name);
+			} catch (_:MacroInterpUnsupportedError) {
+				return;
+			}
+			throw 'Unexpected registration $owner.$name';
+		}
+		for (name in ["rename", "createDirectory", "deleteFile", "deleteDirectory", "getBytes"])
+			reject("sys.FileSystem", name);
+		for (name in ["saveContent", "saveBytes", "write", "append", "update", "copy", "readDirectory"])
+			reject("sys.io.File", name);
+	}
+
+	static function fileCall(vm:MacroTypedExprInterp, name:String, path:String):MacroInterpValue {
+		final owner = name == "getBytes" || name == "getContent" ? "sys.io.File" : "sys.FileSystem";
+		final fn = hxhxmacrointerp.MacroInterpStdlib.lookup(owner, name);
+		return @:privateAccess vm.callback(fn, [VString(path)]);
+	}
+
+	/** Snapshot both sides of the virtual host boundary. No fallback to
+		the real process directory is permitted, even for an existing path. */
+	static function memoryFiles():Void {
+		final source = haxe.io.Bytes.ofString("thread");
+		final files = ["rack/b" => source, "rack/a" => haxe.io.Bytes.alloc(0)];
+		final directories = ["rack/empty"];
+		final memory = new MacroInterpMemoryHost({files: files, directories: directories});
+		source.set(0, 0);
+		files.clear();
+		directories.resize(0);
+		final view = memory.fileReads();
+		view.readDirectory("rack").resize(0);
+		view.getBytes("/rack/b").set(1, 0);
+		if (view.readDirectory("rack/").join("/") != "a/b/empty"
+			|| view.getContent("./rack/b") != "thread"
+			|| view.fullPath("rack/empty/../b") != "/rack/b"
+			|| !view.isDirectory("rack/empty")
+			|| view.isDirectory("rack/a")
+			|| view.readDirectory("rack/empty").length != 0
+			|| !view.exists("rack/a"))
+			throw "invalid virtual tree";
+		final blank = new MacroInterpMemoryHost().fileReads();
+		if (blank.exists(root + "/Beacon.hx") || blank.readDirectory(".").length != 0)
+			throw "unexpected ambient files";
+
+		final vm = new MacroTypedExprInterp(null, 9, 64, memory);
+		for (op in ["getBytes", "getContent", "fullPath", "readDirectory"]) {
+			try {
+				fileCall(vm, op, op == "readDirectory" ? "rack" : "rack/b");
+			} catch (_:hxhxmacrointerp.MacroInterpStepLimitError) {
+				continue;
+			}
+			throw 'Missing result budget for $op';
+		}
+		if (!fileCall(vm, "exists", "rack/b").match(VBool(true)))
+			throw "failure leaked into next entry";
+	}
+
+	/** A provider can reuse buffers or fail with a host exception. Expose
+		neither its backing storage nor its private diagnostic to macro code. */
+	static function fileProvider():Void {
+		final listing = ["sample"];
+		final data = haxe.io.Bytes.ofHex("ff0081");
+		var calls = 0;
+		final host = new hxhxmacrointerp.MacroInterpHostAdapter({
+			fileReads: {
+				exists: _ -> {
+					calls++;
+					return false;
+				},
+				isDirectory: _ -> false,
+				fullPath: _ -> null,
+				readDirectory: _ -> listing,
+				getBytes: _ -> data,
+				getContent: _ -> throw new haxe.Exception("private detail")
+			}
+		});
+		final limited = new MacroTypedExprInterp(null, 3, 64, host);
+		try {
+			fileCall(limited, "exists", "long");
+			throw "path cost was ignored";
+		} catch (_:hxhxmacrointerp.MacroInterpStepLimitError) {}
+		if (calls != 0)
+			throw "over-budget path reached provider";
+		final vm = new MacroTypedExprInterp(null, 100, 64, host);
+		switch fileCall(vm, "getBytes", "in") {
+			case VBytes(copy) if (copy.toHex() == "ff0081"):
+				copy.set(0, 0);
+			default:
+				throw "invalid binary read";
+		}
+		switch fileCall(vm, "readDirectory", ".") {
+			case VArray(items) if (items[0].match(VString("sample"))):
+				items.pop();
+			default:
+				throw "invalid directory read";
+		}
+		if (data.get(0) != 255 || listing.length != 1)
+			throw "mutable provider state escaped";
+		for (op in ["getContent", "fullPath"]) {
+			try {
+				fileCall(vm, op, "in");
+			} catch (signal:hxhxmacrointerp.MacroInterpControl) {
+				switch signal.kind {
+					case ThrowSignal(VString(msg)) if (msg.contains(op) && !msg.contains("private detail")):
+						continue;
+					default:
+						throw signal;
+				}
+			}
+			throw 'Expected a catchable failure for $op';
+		}
+		final unavailable = new hxhxmacrointerp.MacroInterpHostAdapter({});
+		try {
+			fileCall(new MacroTypedExprInterp(null, 100, 64, unavailable), "exists", ".");
+		} catch (_:MacroInterpUnsupportedError) {
+			return;
+		}
+		throw "missing capability should fail closed";
+	}
+
+	/** A large upper bound must stay lazy. The side effects detect repeated
+		evaluation or reversed endpoints, even when the loop exits early. */
+	static function intervals():Void {
+		File.saveContent(root + "/Stride.hx", 'class Stride {
+			public static function measure():String {
+				var visits = 0;
+				function edge(i:Int):Int {
+					visits = visits * 10 + i;
+					return i;
+				}
+				final seen = [];
+				for (k in edge(2)...edge(5)) seen.push(k);
+				for (k in 4...edge(1)) throw "descending";
+				for (k in 0...100000000) {
+					seen.push(k);
+					break;
+				}
+				return seen.join(",") + "/" + visits;
+			}
+		}');
+		success("Stride.measure()", ["macro_run[0]=2,3,4,0/251"]);
+	}
+
+	/** Multiple reads share one Stage3 entry budget. A macro may process
+		more than a megabyte, but cannot intercept or reset that budget. */
+	static function bulkReads():Void {
+		File.saveBytes(root + "/block.bin", haxe.io.Bytes.alloc(256 * 1024));
+		File.saveContent(root + "/Blocks.hx", 'import sys.io.File;
+			class Blocks {
+				public static function read(count:Int):String {
+					var total = 0;
+					try {
+						for (i in 0...count) total += File.getBytes("block.bin").length;
+					} catch (_:String) {
+						return "caught";
+					}
+					return Std.string(total);
+				}
+			}');
+		success("Blocks.read(5)", ["macro_run[0]=1310720"]);
+		final over = compile("Blocks.read(8)");
+		if (over.code != 2 || !over.log.contains("Exceeded 2000000 interpreter steps"))
+			throw 'Read budget did not hold\n${over.log}';
 	}
 
 	/** The guard sees the case locals. A failed guard falls through, a
@@ -366,6 +619,13 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		forbiddenFiles();
+		memoryFiles();
+		fileProvider();
+		filesystem();
+		fileExpression();
+		intervals();
+		bulkReads();
 		inherited();
 		environment();
 		diagnostics();
