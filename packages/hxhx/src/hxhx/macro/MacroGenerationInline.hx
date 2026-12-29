@@ -12,11 +12,14 @@ class MacroGenerationInline {
 	final index:TyperIndex;
 	final active = new StringMap<Bool>();
 	final optional:Bool;
+	final passIdentity:String;
+	var callerOwner:Null<TyNominalInfo>;
 	var serial = 0;
 
-	public function new(helpers:StringMap<TypedFunction>, index:TyperIndex) {
+	public function new(helpers:StringMap<TypedFunction>, index:TyperIndex, passIdentity:String = "inline") {
 		this.index = index;
 		this.helpers = helpers;
+		this.passIdentity = passIdentity;
 		optional = !MacroState.contextDefined("no-inline");
 	}
 
@@ -33,7 +36,8 @@ class MacroGenerationInline {
 		return [
 			for (module in modules)
 				module.withTypedClasses([
-					for (cls in module.getTypedClasses())
+					for (cls in module.getTypedClasses()) {
+						pass.callerOwner = cls.getSemanticInfo();
 						cls.withMembers({
 							functions: [for (fn in cls.getFunctions()) pass.method(fn)],
 							fields: cls.getFields(),
@@ -41,7 +45,8 @@ class MacroGenerationInline {
 								for (init in cls.getFieldInitializers())
 									new TypedFieldInitializer(init.getField(), pass.visit(init.getExpression()))
 							]
-						})
+						});
+					}
 				])
 		];
 	}
@@ -111,6 +116,11 @@ class MacroGenerationInline {
 				return null;
 			values.push(TypedExpr.nullValue(params[values.length].getType(), null));
 		}
+		// Projection uses one unknown placeholder for every skipped interior slot.
+		// Give each omission its body parameter type before selecting literal defaults.
+		for (i in 0...values.length)
+			if (values[i].getTag() == NullValue && values[i].getType().getSemanticKey() != params[i].getType().getSemanticKey())
+				values[i] = values[i].withType(params[i].getType());
 		for (d in fn.getDefaults()) {
 			final i = d.getParameterIndex();
 			final arg = values[i];
@@ -135,7 +145,7 @@ class MacroGenerationInline {
 			return node;
 		final key = decl.getIdentity().getCanonicalKey();
 		final fn = helpers.get(key);
-		if (fn == null || active.exists(key))
+		if (fn == null || fn.getEnvironment() == null || active.exists(key))
 			return node;
 		final name = decl.getOwner().getCanonicalName();
 		final owner = index.getByFullName(name);
@@ -159,7 +169,7 @@ class MacroGenerationInline {
 		final prefix = new Array<TypedExpr>();
 		final unit = TyType.fromHintText("Void");
 		function fresh(label:String, type:TyType):TyLocalBinding
-			return new TyLocalBinding(TyLocalId.forCompilerTemporary(key, "inline", serial++, label), label, type, CompilerTemporary);
+			return new TyLocalBinding(TyLocalId.forCompilerTemporary(key, passIdentity, serial++, label), label, type, CompilerTemporary);
 
 		// Snapshot every earlier read before a later argument can replace it.
 		var lastEffect = -1;
@@ -179,7 +189,7 @@ class MacroGenerationInline {
 		var receiver:Null<TypedExpr> = null;
 		if (!decl.getIsStatic() && !ctor) {
 			final target = node.getExpressions()[0];
-			final self = target.getTag() == NameRead ? TypedExpr.thisValue(MacroTypeServices.nominalTypeOf(owner),
+			final self = target.getTag() == NameRead ? TypedExpr.thisValue(MacroTypeServices.nominalTypeOf(callerOwner ?? owner),
 				pos) : target.getTag() == FieldRead ? target.getExpressions()[0] : null;
 			if (self == null || self.getTag() == SuperValue)
 				return node;
@@ -204,7 +214,8 @@ class MacroGenerationInline {
 		for (i in 0...params.length) {
 			final param = params[i];
 			final id = param.getIdentity().getCanonicalKey();
-			bindings.set(id, forwards ? actual[i] : bind(param.getName(), param.getType(), actual[i], body.canSubstitute(id, actual[i], i < lastEffect)));
+			bindings.set(id, bind(param.getName(), param.getType(), actual[i], forwards
+				|| body.canSubstitute(id, actual[i], i < lastEffect)));
 		}
 		function substitute(expr:TypedExpr):TypedExpr {
 			final children = expr.getExpressions();
@@ -212,7 +223,9 @@ class MacroGenerationInline {
 			final field = expr.getFieldInfo();
 			final locals = expr.getLocalBindings();
 			if (expr.getTag() == ThisValue && receiver != null)
-				return receiver;
+				return receiver.getType()
+					.getSemanticKey() == expr.getType()
+					.getSemanticKey() ? receiver : TypedExpr.castValue(receiver, "", expr.getType(), at, true);
 			if (expr.getTag() == NameRead && receiver != null && field != null && !field.getIsStatic()) {
 				final access = TypedExpr.fieldRead(receiver, field.getName(), expr.getType(), at, field);
 				return expr.getHasPropertyStorageAccess() ? access.withPropertyStorageAccess() : access;
@@ -239,7 +252,11 @@ class MacroGenerationInline {
 			}
 			if (children.length == 0)
 				return expr;
-			final rewritten = [for (child in children) substitute(child)];
+			// A member lookup still sees the concrete receiver, even for an inherited helper.
+			final rewritten = [
+				for (child in children)
+					if (receiver != null && expr.getTag() == FieldRead && child.getTag() == ThisValue) receiver else substitute(child)
+			];
 			final method = expr.getDeclaration();
 			if (expr.getTag() == Call && method != null && !method.getIsStatic() && receiver != null && children[0].getTag() == NameRead)
 				rewritten[0] = TypedExpr.instanceMethodRead(receiver, method.getSignature().getName(), method, children[0].getType(), at);
@@ -248,8 +265,14 @@ class MacroGenerationInline {
 		active.set(key, true);
 		final value = substitute(body.value);
 		active.remove(key);
-		if (prefix.length == 0)
-			return discarded || node.getType().isVoid() ? value : value.withType(node.getType());
+		if (prefix.length == 0) {
+			if (discarded || node.getType().isVoid() || value.getType().getSemanticKey() == node.getType().getSemanticKey())
+				return value;
+			// Calls and allocations own their checked result, and a throw cannot complete.
+			// Only contextual expressions can take the surrounding type directly.
+			return value.getTag()
+				.match(Block | SourceIf | Ternary | NullValue) ? value.withType(node.getType()) : TypedExpr.castValue(value, "", node.getType(), pos, true);
+		}
 		prefix.push(value);
 		return TypedExpr.block(prefix, node.getType(), pos);
 	}

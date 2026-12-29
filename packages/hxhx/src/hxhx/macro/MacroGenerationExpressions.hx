@@ -17,6 +17,7 @@ class MacroGenerationExpressions {
 	final functions = new haxe.ds.StringMap<TypedFunction>();
 	final staticInitializers = new haxe.ds.StringMap<TypedExpr>();
 	final constructorWrites = new haxe.ds.StringMap<Array<TypedExpr>>();
+	var exceptionInline:Null<MacroGenerationInline>;
 
 	public function new(modules:Array<TypedModule>, ?retention:TypedEmissionRetention, ?paths:Array<String>) {
 		this.retention = retention;
@@ -79,6 +80,13 @@ class MacroGenerationExpressions {
 
 	public function hasMethod(method:TyDeclarationInfo):Bool
 		return functions.exists(method.getIdentity().getCanonicalKey());
+
+	/** All lazy constructor exports share a counter distinct from the pre-DCE pass. */
+	function exceptionPass(index:TyperIndex):MacroGenerationInline {
+		if (exceptionInline == null)
+			exceptionInline = new MacroGenerationInline(functions, index, "exception-inline");
+		return exceptionInline;
+	}
 
 	public function staticInitializer(field:TyFieldInfo):Null<TypedExpr>
 		return staticInitializers.get(field.getCanonicalKey());
@@ -187,8 +195,7 @@ class MacroGenerationExpressions {
 			for (i in 0...args.length)
 				new HxFunctionArg(args[i].name, "", NoDefault, parameters[i].isOptional, parameters[i].isRest)
 		];
-		final block = MacroGenerationValues.exceptionConstructor(index, info, TypedExpr.controlRegion(body, result, pos),
-			new MacroGenerationInline(functions, index));
+		final block = MacroGenerationValues.exceptionConstructor(index, info, TypedExpr.controlRegion(body, result, pos), exceptionPass(index));
 		return {
 			body: TypedExpr.sourceFunctionExpr(functionFacts(forwarded), block, [], TyType.functionSignature(parameters, result), pos, bindings),
 			ancestor: inherited.declaration
@@ -262,7 +269,7 @@ class MacroGenerationExpressions {
 			if (writes != null)
 				body = TypedExpr.controlRegion(writes.concat(body.getExpressions()), body.getType(), pos);
 			final owner = host.index.getByFullName(declaration.getOwner().getCanonicalName());
-			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body, new MacroGenerationInline(functions, host.index));
+			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body, exceptionPass(host.index));
 		}
 		final root = TypedExpr.sourceFunctionExpr(functionFacts(args), body, [for (value in fn.getDefaults()) value.getExpression()], type, pos, parameters);
 		final metadata:Array<Metadata> = [

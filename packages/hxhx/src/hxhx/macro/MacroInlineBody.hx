@@ -77,8 +77,9 @@ class MacroInlineBody {
 					if (children.length == 2 && i + 1 != statements.length)
 						return null;
 					final yes = sequence([children[0]], type);
-					final no = sequence(children.length == 2 ? [children[1]] : statements.slice(i + 1), type);
-					if (yes == null || no == null || (type.isVoid() && i + 1 != statements.length))
+					final singleArm = type.isVoid() && children.length == 1 && i + 1 == statements.length;
+					final no = singleArm ? null : sequence(children.length == 2 ? [children[1]] : statements.slice(i + 1), type);
+					if (yes == null || (!singleArm && no == null) || (type.isVoid() && i + 1 != statements.length))
 						return null;
 					items.push(TypedExpr.sourceIf(values[0], yes, no, type, pos));
 					complete = true;
@@ -113,7 +114,10 @@ class MacroInlineBody {
 		final args = node.getExpressions();
 		final locals = node.getLocalBindings();
 		final field = node.getFieldInfo();
-		if (afterEffect && (node.getTag() == ThisValue || (node.getTag() == NameRead && field != null && !field.getIsStatic())))
+		final method = node.getDeclaration();
+		final implicitCall = node.getTag() == Call && method != null && !method.getIsStatic() && args.length > 0 && args[0].getTag() == NameRead;
+		if (afterEffect
+			&& (node.getTag() == ThisValue || implicitCall || (node.getTag() == NameRead && field != null && !field.getIsStatic())))
 			delayedReceiver = true;
 		if (node.getTag() == LocalRead) {
 			final key = locals[0].getIdentity().getCanonicalKey();
@@ -125,8 +129,9 @@ class MacroInlineBody {
 			|| node.getTag().match(SuperValue | ReturnExpr | BreakExpr | ContinueExpr | SourceFunction | Lambda)
 			|| (node.getTag() == VariableDeclaration && node.getVariableIsStatic()))
 			supported = false;
-		if (node.getTag().match(Assign | CompoundAssign)
-			|| (node.getTag() == Unary && (node.getUnaryOperator() == Increment || node.getUnaryOperator() == Decrement))) {
+		final update = node.getTag().match(Assign | CompoundAssign)
+			|| (node.getTag() == Unary && (node.getUnaryOperator() == Increment || node.getUnaryOperator() == Decrement));
+		if (update) {
 			final target = args[0];
 			if (target.getTag() == ThisValue)
 				supported = false;
@@ -139,7 +144,7 @@ class MacroInlineBody {
 			afterEffect = true;
 		for (arg in args)
 			inspect(arg);
-		if (node.getTag().match(Call | NewValue | Assign | CompoundAssign))
+		if (update || node.getTag().match(Call | NewValue | TraceCall | ArrayAppend | MapInsert))
 			afterEffect = true;
 	}
 

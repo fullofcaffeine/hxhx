@@ -25,24 +25,23 @@ function sources(dir) {
 }
 
 const backend = '--hxhx-ocaml-backend=reflaxe'
-// The lix haxe shim parses -cp even after --run, where it belongs to the application.
-// Prefer the pinned raw Haxe 4.3.7 binary for interpreter runs while keeping the shim for -lib builds.
+// The package shim also parses -cp after --run, where it belongs to the application.
+// Prefer the SDK's own interpreter while keeping the shim for -lib builds.
+const sdk = process.env.HAXE_STD_PATH
 const haxeExe = process.platform === 'win32' ? 'haxe.exe' : 'haxe'
-const haxeRoot = process.env.HAXE_ROOT || path.join(os.homedir(), 'haxe')
-const rawCandidates = [
-	process.env.HAXE_STD_PATH && path.resolve(process.env.HAXE_STD_PATH, '..', haxeExe),
-	path.join(haxeRoot, 'versions', '4.3.7', haxeExe)
-].filter(Boolean)
-const rawInterp = rawCandidates.find(candidate => fs.existsSync(candidate))
-const interp = process.env.HAXE_INTERP || rawInterp || 'haxe'
-const rawStd = !process.env.HAXE_STD_PATH && rawInterp && path.join(path.dirname(rawInterp), 'std')
-const interpEnv = rawStd && fs.existsSync(rawStd) ? {...process.env, HAXE_STD_PATH: rawStd} : process.env
+const raw = [
+	sdk && path.resolve(sdk, '..', haxeExe),
+	path.join(process.env.HAXE_ROOT || path.join(os.homedir(), 'haxe'), 'versions', '4.3.7', haxeExe)
+].find(file => file && fs.existsSync(file))
+const interp = process.env.HAXE_INTERP || raw || 'haxe'
+const interpEnv = {...process.env}
+if (!sdk && path.isAbsolute(interp)) interpEnv.HAXE_STD_PATH = path.join(path.dirname(interp), 'std')
 const minimal = ['-D', 'hxhx_stage0_no_stage3', '-D', 'hxhx_stage0_no_internal_tools', '-D', 'hxhx_stage0_no_external_macro_host']
 
 function checkDisabled() {
 	const args = ['-cp', 'packages/hxhx/src', '-cp', 'packages/hxhx-core/src', '-cp', 'packages/reflaxe.ocaml/src',
 		...minimal, '--run', 'hxhx.Main']
-	const rejected = spawnSync(interp, [...args, backend, '-main', 'report.Full'], {encoding: 'utf8', env: interpEnv})
+	const rejected = spawnSync(interp, [...args, backend, '-main', 'report.Full'], {env: interpEnv, encoding: 'utf8'})
 	if (rejected.error) throw rejected.error
 	assert.equal(rejected.status, 1, rejected.stdout + rejected.stderr)
 	assert.match(rejected.stderr + rejected.stdout, /requires a compiler built with -D reflaxe_host/)
@@ -94,6 +93,22 @@ function checkStandaloneCli(root, framework, native) {
 
 	const dir = path.join(root, 'effects')
 	fs.mkdirSync(dir)
+	// Bind the method before the callback. Stock 4.3.7's direct inline call can
+	// reread the reassigned local, so use the bound call as the receiver oracle.
+	fs.writeFileSync(path.join(dir, 'InlineReference.hx'), `
+class InlineReference {
+	static function main() {
+		var worker = new InlineCases.Worker(1);
+		final bound = worker.runAfter;
+		Sys.println(bound(function() { worker = new InlineCases.Worker(999); }));
+		Sys.println(InlineCases.omitted());
+		Sys.println(InlineCases.assigned(0));
+		Sys.println(InlineCases.conditional(true, 4));
+	}
+}`)
+	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full']
+	const reference = run(interp, [...flags, '-main', 'InlineReference', '--interp'], {env: interpEnv}).toString()
+	assert.equal(reference, '1\nnull\nnull\n5\n')
 	fs.writeFileSync(path.join(dir, 'Main.hx'), `
 class Main {
 	static function main() {
@@ -106,17 +121,26 @@ class Main {
 		Sys.println(Effects.loop(true, 4));
 		Sys.println(InlineCases.ordered(2));
 		Sys.println(InlineCases.repeated(2));
+		Sys.println(InlineCases.rebound());
+		Sys.println(InlineCases.omitted());
+		Sys.println(InlineCases.assigned(0));
+		Sys.println(InlineCases.conditional(true, 4));
 		Sys.println(Sys.args().join("|"));
 	}
 }`)
-	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full']
 	for (const flag of ['--run', '-x']) {
 		const shim = flag === '--run' ? [backend] : [backend, '--ocaml', '--']
 		const runtime = flag === '--run' ? ['--', '-D', 'bogus', '--hxhx-strict-cli', 'not-a-file.hxml']
 			: ['-cp', 'missing', '--foo', '-D', 'ocaml_no_build', '--hxhx-ocaml-backend=stage3', '--']
 		const out = path.join(dir, flag === '--run' ? 'long' : 'short', 'app')
 		const output = run(command, [...prefix, ...shim, ...flags, '--ocaml-output', out, flag, 'Main', ...runtime], {env})
-		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n2\n17\n' + runtime.join('|') + '\n')
+		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n2\n17\n' + reference + runtime.join('|') + '\n')
+		const methods = fs.readFileSync(path.join(out, 'InlineCases.ml'), 'utf8').split(/^let /m)
+		for (const name of ['omitted', 'assigned']) {
+			const body = methods.find(method => method.startsWith(name + ' ='))
+			assert.match(body, /HxString\.hx_null_string/)
+			assert.doesNotMatch(body, /HxRuntime\.hx_null/)
+		}
 	}
 	fs.writeFileSync(path.join(dir, 'Fallback.hx'), `
 class Fallback {
@@ -134,7 +158,7 @@ class Fallback {
 
 function isolatedEnv() {
 	const env = {HXHX_FORBID_STAGE0: '1', HOME: os.homedir(), PATH: ''}
-	if (interpEnv.HAXE_STD_PATH !== undefined) env.HAXE_STD_PATH = interpEnv.HAXE_STD_PATH
+	if (interpEnv.HAXE_STD_PATH) env.HAXE_STD_PATH = interpEnv.HAXE_STD_PATH
 	return env
 }
 

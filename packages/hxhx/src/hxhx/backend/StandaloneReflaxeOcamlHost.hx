@@ -58,7 +58,7 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 	final index = TyperIndex.buildHeaders(resolved);
 	final loader = new ModuleLoader(paths, input.defines, index, null, true, sources);
 	loader.markResolvedAlready(resolved);
-	// Package-only generation still requires extern inline bodies at application call sites.
+	// The filter controls output. Resolved library helpers still supply bodies to callers.
 	function inputs(batch:Array<ResolvedModule>):Array<ResolvedModule> {
 		if (input.applicationOnly != true)
 			return batch;
@@ -68,6 +68,10 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 			for (cls in HxModuleDecl.getClasses(module.parsed.getDecl()))
 				if (HxClassDecl.getIsExtern(cls) && HxClassDecl.getFunctions(cls).exists(HxFunctionDecl.getHasBody))
 					return true;
+			for (owner in index.getDeclaredByModulePath(ResolvedModule.getModulePath(module)))
+				for (method in owner.getDeclarations())
+					if (method.getIsInline() && method.getHasBody())
+						return true;
 			return false;
 		});
 	}
