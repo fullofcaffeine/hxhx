@@ -1370,7 +1370,8 @@ class TypedBodyBuilder {
 						&& callee.match(EField(_, _) | EIdent(_)) ? selected : null;
 					final callable = if (localGenericCall != null) {
 						localGenericCall;
-					} else if (selected != null && (resolution.getExtensionProvider() != null || selected.getTypeParameterIds().length > 0)) {
+					} else if (selected != null
+						&& (resolution.getExtensionProvider() != null || selected.getTypeParameterIds().length > 0)) {
 						TyType.functionType(resolution.getExpectedArguments(), nodeType);
 					} else if (selected != null && selected.getIsEnumConstructor()) {
 						TyCallableSignature.fromDeclaration(selected).getFunctionType();
