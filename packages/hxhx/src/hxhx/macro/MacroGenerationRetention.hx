@@ -54,7 +54,7 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 	var live = TypedFeatureMemberClosure.retain(selected);
 	while (pending.length > 0) {
 		final active = new TypedFeatureDiscovery(live).namesFor(roots.program);
-		final added = pending.filter(item -> Lambda.exists(item.names, active.contains));
+		final added = pending.filter(item -> Lambda.exists(item.names, name -> active.indexOf(name) >= 0));
 		if (added.length == 0)
 			break;
 		for (item in added) {
