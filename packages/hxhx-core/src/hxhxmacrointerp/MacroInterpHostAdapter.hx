@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.io.Bytes;
 import haxe.macro.Expr;
@@ -45,13 +46,46 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 	static function offsets(p:Position):MacroInterpPosInfos
 		return unpackPosition(encodePosition(p));
 
+	/** Error.childErrors is private in 4.3.7. Snapshot it at the compiler
+		boundary, retaining shared diagnostics without recursively following
+		a potentially cyclic graph or exposing a host array to the VM. */
+	static function diagnostic(source:haxe.macro.Error):MacroInterpMacroError {
+		final pending = new Array<haxe.macro.Error>();
+		final seen = new ObjectMap<haxe.macro.Error, MacroInterpMacroError>();
+		function capture(e:haxe.macro.Error):MacroInterpMacroError {
+			final known = seen.get(e);
+			if (known != null)
+				return known;
+			final copy = new MacroInterpMacroError(e.message, e.pos == null ? null : offsets(e.pos), false);
+			seen.set(e, copy);
+			pending.push(e);
+			return copy;
+		}
+		final root = capture(source);
+		while (pending.length > 0) {
+			final e = pending.pop();
+			final copy = seen.get(e);
+			final children = @:privateAccess e.childErrors;
+			if (children != null)
+				copy.childErrors = VArray([for (child in children) child == null ? VNull : VMacroError(capture(child))]);
+			final previous = e.previous;
+			if (previous != null) {
+				final cause = Std.downcast(previous, haxe.macro.Error);
+				if (cause == null)
+					throw new Unsupported("Cannot import a non-macro exception as a diagnostic cause");
+				copy.cause = VMacroError(capture(cause));
+			}
+		}
+		return root;
+	}
+
 	/** Query failures are catchable in the interpreted program. Diagnostics
 		bypass this conversion and abort the current interpreted entry. */
 	static function query<T>(run:() -> T):T {
 		try
 			return run()
 		catch (e:haxe.macro.Error)
-			throw new MacroInterpMacroError(e.message, offsets(e.pos), false)
+			throw diagnostic(e)
 		catch (message:String)
 			throw ThrowSignal(VString(message));
 	}
@@ -229,7 +263,7 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 		final ts = try {
 			need(api.getModule, "getModule")(name);
 		} catch (e:haxe.macro.Error) {
-			throw new MacroInterpMacroError(e.message, offsets(e.pos), false);
+			throw diagnostic(e);
 		} catch (message:String) {
 			throw new MacroInterpMacroError(message, currentPos(), false);
 		}

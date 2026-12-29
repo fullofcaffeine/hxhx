@@ -223,6 +223,93 @@ class M14MacroTypedExprInterpAdapterTest {
 		rejects(() -> new MacroInterpHostAdapter({}).getType("unknown"));
 	}
 
+	/** Stock 4.3.7 uses the third argument for the cause. The private
+		diagnostic list is independently nullable, even on a caught error. */
+	static function macroErrors() {
+		final p = {file: "shed.hx", min: 2, max: 5};
+		final branch = new Error("beam", p);
+		final root = new Error("roof", p, branch);
+		final leaf = new Error("nail", {file: "parts.hx", min: 9, max: 12});
+		@:privateAccess root.childErrors = [branch, null, branch];
+		@:privateAccess branch.childErrors = [leaf, root];
+		@:privateAccess leaf.childErrors = [];
+		final vm = new MacroTypedExprInterp(null, 500, 16, new MacroInterpHostAdapter({
+			currentPos: () -> p,
+			getType: _ -> throw new Error("wrapped", p, new haxe.Exception("cause")),
+			typeof: _ -> throw root,
+			typeExpr: _ -> throw root
+		}));
+		final cls = Tree.cls("haxe.macro.Error");
+		final pos = Tree.builtin("haxe.macro.Context", "currentPos", []);
+		final fresh = Tree.node(TNew(cls, [], [Tree.str("fresh"), pos]));
+		final plain = Tree.node(TNew(Tree.cls("haxe.Exception"), [], [Tree.str("plain")]));
+		function children(e:TypedExpr)
+			return Tree.get(e, "childErrors");
+		check(vm.eval(children(fresh)) == VNull, "missing children");
+		final e = Tree.local(1);
+		final absent = Tree.node(TConst(TNull));
+		check(vm.eval(Tree.block([
+			Tree.let(1, Tree.node(TNew(cls, [], [absent, absent, absent]))),
+			Tree.node(TArrayDecl([
+				Tree.get(e, "message"),
+				Tree.get(e, "pos"),
+				Tree.method(e, "toString", []),
+				Tree.builtin("Std", "string", [e]),
+				children(e),
+				Tree.get(e, "previous")
+			]))
+		])).match(VArray([VNull, VNull, VNull, VString("null"), VNull, VNull])), "explicit null error arguments");
+		final caused = Tree.node(TNew(cls, [], [Tree.str("later"), pos, e]));
+		check(vm.eval(Tree.block([Tree.let(1, plain), Tree.node(TBinop(OpEq, Tree.get(caused, "previous"), e))])).match(VBool(true)), "previous identity");
+		// A host exception cannot be silently erased when importing a diagnostic.
+		rejects(() -> vm.host.getType("Wrapped"));
+		final items = Tree.node(TArrayDecl([absent, fresh]));
+		rejects(() -> vm.eval(Tree.node(TNew(cls, [], [Tree.str("wrong"), pos, items]))));
+		rejects(() -> vm.eval(Tree.get(fresh, "notAField")));
+		rejects(() -> vm.eval(children(plain)));
+		rejects(() -> vm.eval(Tree.get(plain, "notAField")));
+		rejects(() -> vm.eval(Tree.node(TBinop(OpAssign, children(plain), items))));
+		rejects(() -> vm.eval(Tree.node(TBinop(OpAssign, children(fresh), Tree.node(TArrayDecl([plain]))))));
+		check(vm.eval(Tree.block([
+			Tree.let(1, fresh),
+			Tree.let(2, items),
+			Tree.node(TBinop(OpAssign, children(e), Tree.local(2))),
+			Tree.node(TArrayDecl([Tree.node(TBinop(OpEq, children(e), Tree.local(2))), children(e)]))
+		])).match(VArray([VBool(true), VArray([VNull, VMacroError(_)])])), "assigned array identity and null child");
+		final env = new hxhxmacrointerp.MacroInterpEnv();
+		env.bind(2, encodeExpr({expr: EConst(CInt("8")), pos: p}));
+		for (name in ["typeof", "typeExpr"]) {
+			final query = Tree.builtin("haxe.macro.Context", name, [Tree.local(2)]);
+			function first(error:TypedExpr)
+				return Tree.node(TArray(children(error), Tree.num(0)));
+			final child = first(e);
+			final last = first(child);
+			final inspect = Tree.node(TArrayDecl([
+				Tree.get(e, "message"),
+				Tree.method(child, "toString", []),
+				Tree.get(last, "pos"),
+				children(last),
+				Tree.node(TBinop(OpEq, children(e), children(e))),
+				children(e),
+				Tree.node(TBinop(OpEq, e, Tree.node(TArray(children(child), Tree.num(1))))),
+				Tree.node(TBinop(OpEq, child, Tree.node(TArray(children(e), Tree.num(2))))),
+				Tree.node(TBinop(OpEq, child, Tree.get(e, "previous")))
+			]));
+			final caught = Tree.node(TTry(query, [{v: Tree.variable(1, TInst(cls, [])), expr: inspect}]));
+			check(vm.eval(caught, env).match(VArray([
+				VString("roof"),
+				VString("beam"),
+				VPosition("parts.hx", 9, 12),
+				VArray([]),
+				VBool(true),
+				VArray([VMacroError(_), VNull, VMacroError(_)]),
+				VBool(true),
+				VBool(true),
+				VBool(true)
+			])), name);
+		}
+	}
+
 	static function errors() {
 		final p = {file: "call.hx", min: 1, max: 3};
 		final diagnostics = [];
@@ -509,6 +596,7 @@ class M14MacroTypedExprInterpAdapterTest {
 		roundTrip();
 		projections();
 		limits();
+		macroErrors();
 		errors();
 		events();
 		trace("M14 standalone compiler callbacks passed");

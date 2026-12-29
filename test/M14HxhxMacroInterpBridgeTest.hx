@@ -22,7 +22,7 @@ class M14HxhxMacroInterpBridgeTest {
 		check(@:privateAccess MacroTypeHandles.activeDepth == 0, "leaked handle scope");
 
 	static function module(path:String, source:String):ResolvedModule {
-		final file = ".tmp/" + path + ".hx";
+		final file = ".tmp/" + path.split(".").join("/") + ".hx";
 		return new ResolvedModule(path, file, ParserStage.parse(source, file));
 	}
 
@@ -605,6 +605,74 @@ class M14HxhxMacroInterpBridgeTest {
 		probe("duplicate constructor", () -> fails(() -> load([
 			module("Twice", "class Twice { public function new() {} public function new(n:Int) {} }")
 		]), "Ambiguous macro declaration Twice.new"));
+		// Public secondary types share a package namespace. Private types and
+		// generated implementation classes have a module-local runtime name.
+		function shared(pack:String, owner:String, visibility:String, kind:String):ResolvedModule {
+			return module('$pack.$owner', 'package $pack;
+				class $owner {
+					public static function run():String return Stamp.read();
+				}
+				$visibility $kind {
+					public static function read():String return "$owner";
+				}');
+		}
+		for (kind in ["class Stamp", "abstract Stamp(Int)"]) {
+			probe("private " + kind, () -> {
+				final runner = load([
+					shared("grove", "Pine", "private", kind),
+					shared("grove", "Fir", "private", kind)
+				]);
+				for (owner in ["Pine", "Fir"]) {
+					check(runner.runInitDeclaration('grove.$owner.run', []) == owner, "wrong private method");
+					final name = kind == "class Stamp" ? "Stamp" : "Stamp_Impl_";
+					check(@:privateAccess runner.program.classes.exists('grove._$owner.$name'), "missing private owner");
+				}
+			});
+			probe("separate packages " + kind, () -> {
+				final runner = load([shared("ridge", "Ash", "", kind), shared("dale", "Elm", "", kind)]);
+				check(runner.runInitDeclaration("ridge.Ash.run", []) == "Ash"
+					&& runner.runInitDeclaration("dale.Elm.run", []) == "Elm", "wrong public method");
+			});
+			probe("duplicate public " + kind,
+				() -> fails(() -> load([shared("grove", "Pine", "", kind), shared("grove", "Fir", "", kind)]), "Duplicate macro type grove.Stamp"));
+		}
+		probe("private field-only abstracts", () -> {
+			function fields(owner:String)
+				return module('grove.$owner', 'package grove;
+					private abstract Grove(String) { public static var name:String = "$owner"; }
+					private enum abstract Kind(String) to String { var Tag = "tag-$owner"; }
+					class $owner {
+						public static function run():String return Grove.name + "/" + Kind.Tag;
+					}');
+			final runner = load([fields("Pine"), fields("Fir")]);
+			for (owner in ["Pine", "Fir"])
+				check(runner.runInitDeclaration('grove.$owner.run', []) == '$owner/tag-$owner', "wrong abstract fields");
+		});
+		probe("private typedefs", () -> {
+			final runner = load([
+				module("grove.Pine", "package grove; class Pine {} private typedef Stamp = Int;"),
+				module("grove.Fir", "package grove; class Fir {} private typedef Stamp = String;")
+			]);
+			for (owner in ["Pine", "Fir"])
+				check(@:privateAccess runner.program.declaringModules.get('grove._$owner.Stamp') == 'grove.$owner', "missing private typedef");
+		});
+		for (other in ["typedef Stamp = String;", "class Stamp {}"])
+			probe("public typedef vs " + other, () -> fails(() -> load([
+				module("grove.Pine", "package grove; class Pine {} typedef Stamp = Int;"),
+				module("grove.Fir", 'package grove; class Fir {} $other')
+			]), "Duplicate macro type grove.Stamp"));
+		probe("typedef rollback", () -> {
+			final runner = load([module("grove.Pine", "package grove; class Pine {} class Stamp {}")]);
+			final next = module("grove.Fir", "package grove; typedef Leaf = String; typedef Stamp = Int;");
+			final index = TyperIndex.buildHeaders([next]);
+			final loader = new ModuleLoader(paths, new haxe.ds.StringMap<String>(), index, null, false);
+			loader.markResolvedAlready([next]);
+			fails(() -> runner.extend(index, loader, ["grove.Fir"], _ -> true), "Duplicate macro type grove.Stamp");
+			final names = @:privateAccess runner.program.declaringModules;
+			check(!names.exists("grove.Leaf") && names.get("grove.Stamp") == "grove.Pine", "leaked typedef reservation");
+		});
+		probe("repeated private declaration",
+			() -> fails(() -> load([module("Forest", "class Forest {} private class Twig {} private class Twig {}")]), "Duplicate macro type"));
 		probe("duplicate VM name", () -> fails(() -> load([
 			module("First", "class First {} class Overlap {}"),
 			module("Second", "class Second {} enum Overlap { One; }")

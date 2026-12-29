@@ -22,11 +22,11 @@ private function mapConstructor(key:String, storage:String):Value {
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
-		case "haxe.ds.Map_Impl_.toStringMap": mapConstructor(key, "haxe.ds.StringMap");
-		case "haxe.ds.Map_Impl_.toIntMap": mapConstructor(key, "haxe.ds.IntMap");
-		case "haxe.ds.Map_Impl_.toObjectMap": mapConstructor(key, "haxe.ds.ObjectMap");
+		case "haxe.ds._Map.Map_Impl_.toStringMap": mapConstructor(key, "haxe.ds.StringMap");
+		case "haxe.ds._Map.Map_Impl_.toIntMap": mapConstructor(key, "haxe.ds.IntMap");
+		case "haxe.ds._Map.Map_Impl_.toObjectMap": mapConstructor(key, "haxe.ds.ObjectMap");
 		// The 4.3.7 factory name ends in MapMap.
-		case "haxe.ds.Map_Impl_.toEnumValueMapMap": mapConstructor(key, "haxe.ds.EnumValueMap");
+		case "haxe.ds._Map.Map_Impl_.toEnumValueMapMap": mapConstructor(key, "haxe.ds.EnumValueMap");
 		case "haxe.crypto.Base64.CHARS": VString(haxe.crypto.Base64.CHARS);
 		case "haxe.crypto.Base64.URL_CHARS": VString(haxe.crypto.Base64.URL_CHARS);
 		case "haxe.crypto.Base64.BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));

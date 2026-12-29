@@ -6,6 +6,7 @@ import hxhx.macro.MacroContextHostServices.MacroContextServices;
 import hxhx.macro.HxhxMacroInterpScope.protect;
 import hxhx.macro.HxhxMacroInterpScope.scoped;
 import hxhxmacrohost.MacroTypeWire;
+import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireReader;
 import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpLoader;
 import hxhxmacrointerp.MacroInterpSession;
@@ -52,10 +53,9 @@ class HxhxMacroInterpProgramLoader {
 			final module = index.getRegisteredModule(path) ?? throw 'Unknown macro module $path';
 			if (include != null && !include(module))
 				continue;
-			loadedModules.set(path, true);
 			final owners = index.getDeclaredByModulePath(path);
-			if (owners.length == 0 && HxModuleDecl.getTypedefs(ResolvedModule.getParsed(module).getDecl()).length == 0)
-				throw 'No typed declarations in macro module $path';
+			checkDeclarations(module, owners);
+			loadedModules.set(path, true);
 			for (info in owners)
 				scoped(() -> {
 					load(index, loader, module, info);
@@ -84,12 +84,40 @@ class HxhxMacroInterpProgramLoader {
 			default: false;
 		}
 
+	/** The index coalesces repeated headers by identity. Check the original
+		declarations once per module so two source definitions cannot become one.
+		Aliases share the type namespace but never reach load() as runtime owners. */
+	function checkDeclarations(module:ResolvedModule, owners:Array<TyNominalInfo>):Void {
+		final path = ResolvedModule.getModulePath(module);
+		final decl = ResolvedModule.getParsed(module).getDecl();
+		final aliases = HxModuleDecl.getTypedefs(decl);
+		if (owners.length == 0 && aliases.length == 0)
+			throw 'No typed declarations in macro module $path';
+		final names = new Map<String, Bool>();
+		function check(name:String) {
+			if (names.exists(name))
+				throw 'Duplicate macro type $name in $path';
+			names.set(name, true);
+		}
+		for (cls in HxModuleDecl.getClasses(decl))
+			check(HxClassDecl.getName(cls));
+		final pack = HxModuleDecl.getPackagePath(decl);
+		final prefix = pack.length == 0 ? "" : pack + ".";
+		for (alias in aliases) {
+			check(alias.getName());
+			final scope = alias.getVisibility() == HxVisibility.Private ? "_" + path.split(".").pop() + "." : "";
+			reserveName(prefix + scope + alias.getName(), path);
+		}
+	}
+
 	/** The VM erases the module segment from secondary type names. */
-	function reserve(t:BaseType):Void {
-		final name = typeName(t);
+	function reserve(t:BaseType):Void
+		reserveName(typeName(t), t.module);
+
+	function reserveName(name:String, path:String):Void {
 		if (declaringModules.exists(name))
-			throw 'Duplicate macro type $name in ${declaringModules.get(name)} and ${t.module}';
-		declaringModules.set(name, t.module);
+			throw 'Duplicate macro type $name in ${declaringModules.get(name)} and $path';
+		declaringModules.set(name, path);
 	}
 
 	public function session(host:HxhxMacroInterpHost):MacroInterpSession {
@@ -168,7 +196,8 @@ class HxhxMacroInterpProgramLoader {
 		final wire = records.wire;
 		final sourceType = wire.getType(owner);
 		final t = switch sourceType {
-			case TAbstract(_, _) if (info.getDeclarations().length > 0):
+			case TAbstract(abstractRef, _) if (info.getDeclarations().length > 0 || info.getFieldInfos().length > 0):
+				reserve(abstractRef.get());
 				// The public abstract record omits its implementation. Ask
 				// the expression exporter for the same owner as FStatic.
 				final writer = MacroContextWire.response();
@@ -506,6 +535,36 @@ class HxhxMacroInterpProgramLoader {
 	}
 }
 
+/** Each Ref.get() decodes a fresh record. Qualify the executable copy on
+	every read so declaration storage, method bodies and deferred lookups agree.
+	The compiler reports the source package. Eval also includes _Module for
+	private types and for the implementation of every abstract. */
+private class ProgramTypes extends MacroTypeWire {
+	static function qualify(t:BaseType):Void {
+		if (t.module.length == 0)
+			return;
+		final parts = t.module.split(".");
+		if (parts.length == t.pack.length + 1)
+			t.pack.push("_" + parts.pop());
+	}
+
+	override function baseType(reader:MacroSyntaxWireReader, handle:Int):BaseType {
+		final t = super.baseType(reader, handle);
+		if (t.isPrivate)
+			qualify(t);
+		return t;
+	}
+
+	override function classType(reader:MacroSyntaxWireReader, handle:Int):ClassType {
+		final cls = super.classType(reader, handle);
+		if (cls.kind.match(KAbstractImpl(_)) && !cls.isPrivate) {
+			cls.isPrivate = true;
+			qualify(cls);
+		}
+		return cls;
+	}
+}
+
 /** A program outlives the call that typed it. Keep only the immutable
 	declaration records used by the VM, never a live lookup into a later
 	handle epoch. Method bodies and initializers are already materialized. */
@@ -522,7 +581,7 @@ private class ProgramRecords {
 		this.owner = owner;
 		this.services = services;
 		resolveOperand = resolve;
-		wire = new MacroTypeWire(answer,
+		wire = new ProgramTypes(answer,
 			(wire, handle) -> HxhxMacroInterpPatterns.method(wire, handle, patterns, resolveOperand ?? throw "Expired macro operand resolver"));
 	}
 

@@ -101,8 +101,9 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 			VArray([for (n in en.names) VObject(["_hx_name" => VString(n)])]);
 		// The JS typer can inline Type.enumIndex into this field read.
 		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
-		case Field(VMacroError(e), "pos"): VPosition(e.pos.file, e.pos.min, e.pos.max);
-		case Field(receiver = VMacroError(_), name): MacroInterpExceptions.member(receiver, name) ?? throw new Unsupported('Unknown exception field $name');
+		case Field(VMacroError(e), "pos"): e.position;
+		case Field(VMacroError(e), "childErrors"): e.childErrors;
+		case Field(receiver = VMacroError(_), name): MacroInterpExceptions.member(receiver, name);
 		case Field(VArray(items) | VRest(items), "length"): VInt(items.length);
 		case Field(VRest(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.rest(runtime, items, name, args));
 		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));

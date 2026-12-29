@@ -3,12 +3,26 @@ package hxhxmacrointerp;
 /** Recoverable syntax and type query failures become catchable macro values.
 	Both diagnostic reporting calls abort the current macro invocation. */
 class MacroInterpMacroError extends haxe.Exception {
-	public final pos:MacroInterpPosInfos;
+	public var pos(get, never):MacroInterpPosInfos;
 	public final fatal:Bool;
+	public final text:MacroInterpValue;
+	public var position:MacroInterpValue;
 
-	public function new(message:String, pos:MacroInterpPosInfos, fatal:Bool) {
+	/** The VM owns these values. A cause is independent of the nullable
+		diagnostic array, whose identity and mutations survive repeated reads. */
+	public var cause:MacroInterpValue = VNull;
+
+	public var childErrors:MacroInterpValue = VNull;
+
+	public function new(message:Null<String>, pos:Null<MacroInterpPosInfos>, fatal:Bool) {
 		super(message);
-		this.pos = pos;
+		// A host exception may stringify null. Eval returns it unchanged.
+		text = message == null ? VNull : VString(message);
+		position = pos == null ? VNull : VPosition(pos.file, pos.min, pos.max);
 		this.fatal = fatal;
 	}
+
+	/** Only an uncaught diagnostic needs concrete reporting offsets. */
+	function get_pos():MacroInterpPosInfos
+		return position == VNull ? {file: "", min: -1, max: -1} : MacroInterpExprCodec.unpackPosition(position);
 }

@@ -27,7 +27,10 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VCrc32(_): "haxe.crypto.Crc32";
 		case VAdler32(a): a.toString();
 		case VFloat(f): MacroInterpFloat.decimal(f, vm);
-		case VMacroError(error): error.message;
+		case VMacroError(error): switch error.text {
+				case VString(s): s;
+				default: "null";
+			}
 		case VRef(ref): ref.toString();
 		case VPosition(_, -1, _): "#pos((unknown))";
 		case VPosition(file, min, max):
@@ -100,6 +103,7 @@ function equal(a:Value, b:Value):Bool {
 		case [VClass(x), VClass(y)] | [VEnumType(x), VEnumType(y)] | [VString(x), VString(y)]: x == y;
 		case [VInt64(x), VInt64(y)]: x == y;
 		case [VXml(x), VXml(y)]: x == y;
+		case [VMacroError(x), VMacroError(y)]: x == y;
 		case [VBool(x), VBool(y)]: x == y;
 		case [VEnum(t, _, i, []), VEnum(u, _, j, [])]: t == u && i == j;
 		default: a == b;
