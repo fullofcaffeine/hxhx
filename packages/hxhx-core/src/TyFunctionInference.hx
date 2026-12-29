@@ -16,7 +16,6 @@ private typedef InferredOccurrence = {
 	final ?methodSignature:TyFunSig;
 	final ?sourceFingerprint:String;
 	final ?callDeclarationKey:String;
-	final ?enumInput:TyEnumDefault.TyEnumInput;
 	final ?isLocalGenericCapture:Bool;
 }
 
@@ -68,6 +67,7 @@ class TyFunctionInference {
 	final owner:String;
 	var solver:TyInferenceSolver;
 	var occurrences:Array<InferredOccurrence> = [];
+	var enumInputs:Array<TyEnumDefault.TyEnumInput> = [];
 
 	/** The result shared by the method's calls to itself, and whether a use bound it before the first return. */
 	var selfResult:Null<TyInferenceTerm> = null;
@@ -188,6 +188,7 @@ class TyFunctionInference {
 	function unchangedFacts():() -> Bool {
 		final arrays = [
 			unchangedArray(() -> occurrences),
+			unchangedArray(() -> enumInputs),
 			unchangedArray(() -> classValueUses),
 			unchangedArray(() -> directCalls),
 			unchangedArray(() -> receiverCalls),
@@ -316,6 +317,7 @@ class TyFunctionInference {
 		// Every check is complete before any participant publishes state.
 		solver.commit(trial.candidate.solver);
 		occurrences = trial.candidate.occurrences.copy();
+		enumInputs = trial.candidate.enumInputs.copy();
 		classValueUses = trial.candidate.classValueUses.copy();
 		directCalls = trial.candidate.directCalls.copy();
 		receiverCalls = trial.candidate.receiverCalls.copy();
@@ -741,11 +743,13 @@ class TyFunctionInference {
 		if (solver.isSealed())
 			return true;
 		return switch locals.get(symbol.getIdentity().getCanonicalKey()) {
-			case Function(_, pending, _):
+			case Function(arguments, pending, _):
 				final candidate = solver.fork();
 				final accepted = candidate.constrain(pending, resultTerm == null ? TyInferenceSolver.fromType(result) : resultTerm);
-				if (accepted)
+				if (accepted) {
 					solver.commit(candidate);
+					locals.set(symbol.getIdentity().getCanonicalKey(), Function(arguments, pending, symbol.getType()));
+				}
 				accepted;
 			case _: throw "named local function result was not declared";
 		};
@@ -956,93 +960,96 @@ class TyFunctionInference {
 	public function notePendingFieldInput():Void
 		pendingFieldInput = true;
 
-	/** Identify the returned input by its lexical term before sealing, never by an unknown preview. */
-	public function returnedParameter(term:TyInferenceTerm, parameters:Array<TySymbol>):Null<TySymbol> {
-		for (parameter in parameters)
-			if (locals.get(parameter.getIdentity().getCanonicalKey()) == term)
-				return parameter;
+	/** A returned enum parameter and its peers share one result, even across several returns. */
+	public function returnedParameter(terms:Array<TyInferenceTerm>, parameters:Array<TySymbol>, index:TyperIndex):Null<TySymbol> {
+		for (parameter in parameters) {
+			final term = locals.get(parameter.getIdentity().getCanonicalKey());
+			if (term == null || terms.indexOf(term) < 0 || !TyEnumDefault.isOpen(solver.preview(term), index))
+				continue;
+			bindReturnedInputs(terms, term);
+			return parameter;
+		}
 		return null;
 	}
 
-	/** All calls returning one inferred parameter share the same payload within this caller. */
-	public function enumDefaultCall(expression:HxExpr, input:TyEnumDefault.TyEnumInput, operand:Null<{source:HxExpr, type:TyType}>,
-			environment:TyFunctionEnv):Bool {
-		var term = occurrence(expression);
-		if (term == null) {
-			for (entry in occurrences)
-				if (entry.enumInput != null && entry.enumInput.declaration == input.declaration && entry.enumInput.slot == input.slot) {
-					term = entry.term;
-					break;
-				}
-			if (term == null)
-				term = TyEnumDefault.reopen(solver, input);
-			occurrences.push({
-				expression: expression,
-				term: term,
-				enumInput: input,
-				sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)
-			});
-		}
-		if (operand == null || operand.type.isNullLiteral() || operand.type.isDynamic())
+	/** Candidate scoring and sealed publication use the same view of the selected inputs. */
+	public function enumSignature(declaration:TyDeclarationInfo, signature:TyFunSig, index:TyperIndex):TyFunSig
+		return TyEnumDefault.preview(declaration, signature, index, enumInputs, solver);
+
+	function enumInput(declaration:TyDeclarationInfo, slot:Int, type:TyType):TyInferenceTerm {
+		for (input in enumInputs)
+			if (input.declaration == declaration && input.slot == slot)
+				return input.term;
+		final term = TyEnumDefault.reopen(solver, type);
+		enumInputs.push({
+			declaration: declaration,
+			slot: slot,
+			type: type,
+			term: term
+		});
+		return term;
+	}
+
+	/** Only the selected call links supplied operands. Omitted slots still participate in returned values and captures. */
+	public function constrainEnumInputs(declaration:TyDeclarationInfo, signature:TyFunSig, sources:MemberInputSources, actual:Array<TyType>,
+			environment:TyFunctionEnv, index:TyperIndex):Bool {
+		if (solver.isSealed())
 			return true;
-		final supplied = sourceTerm(operand.source, environment);
-		return solver.constrain(term, supplied != null ? supplied : TyInferenceSolver.fromType(operand.type));
-	}
-
-	/** A supplied singleton may become the representative of the shared variable.
-		Publish that exact solution in the selected slot, including when it remains open. */
-	public function applyEnumInput(source:HxExpr, declaration:TyDeclarationInfo, parameters:Array<TyType>):Void {
-		for (entry in occurrences)
-			if (entry.expression == source && entry.enumInput != null) {
-				if (entry.enumInput.declaration != declaration)
-					throw "enum default call changed its selected declaration";
-				parameters[entry.enumInput.slot] = publishTerm(entry.term);
-				return;
-			}
-	}
-
-	/** Feed concrete result constraints back through the usual request-owned input revision. */
-	public function publishEnumInputs(inputs:TyMethodInputState):Void {
-		for (entry in occurrences) {
-			if (entry.enumInput == null)
-				continue;
-			final value = solver.published(entry.term);
-			if (!value.hasUnknownComponent() && !value.hasOpenMethodParameter()) {
-				final declaration = entry.enumInput.declaration;
-				final signature = declaration.getSignature();
-				final evidence = signature.getArgs().copy();
-				evidence[entry.enumInput.slot] = value;
-				inputs.commit(inputs.trial(declaration, signature, evidence));
+		final types = signature.getArgs();
+		for (slot in TyEnumDefault.slots(declaration, types, index)) {
+			final input = enumInput(declaration, slot, types[slot]);
+			switch sources.order.getSlots()[slot] {
+				case Supplied(at) if (!actual[at].isNullLiteral() && !actual[at].isDynamic()):
+					final supplied = sourceTerm(sources.expressions[at], environment) ?? TyInferenceSolver.fromType(actual[at]);
+					if (!solver.constrainNullableInput(input, supplied))
+						return false;
+				case _:
 			}
 		}
+		return true;
 	}
 
-	/** Each read of a singleton instantiates its free enum binders once, including repeated uses of one binder. */
-	public function enumSingleton(source:HxExpr, field:TyFieldInfo, provider:TyNominalInfo, index:TyperIndex):Void {
+	/** Only a result with the same checked identity can feed its destination back into a default. */
+	public function enumDefaultResult(expression:HxExpr, declaration:TyDeclarationInfo, result:TyType):TyType {
+		for (input in enumInputs)
+			if (input.declaration == declaration && input.type.getSemanticKey() == result.getSemanticKey()) {
+				if (!solver.isSealed() && occurrence(expression) == null)
+					occurrences.push({expression: expression, term: input.term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+				return termType(input.term);
+			}
+		return result;
+	}
+
+	public function publishEnumInputs(inputs:TyMethodInputState):Void {
+		for (input in enumInputs)
+			inputs.observeEnumInput(input, solver.published(input.term));
+	}
+
+	/** Context may have solved only some owner arguments. Substitute fresh variables at the remaining binders. */
+	public function enumSingleton(source:HxExpr, field:TyFieldInfo, provider:TyNominalInfo, result:TyType):Void {
 		if (occurrence(source) != null)
 			return;
-		final free = [
-			for (id in TyNominalApplication.parameterIds(provider))
-				if (index.getParameterBounds(id).length == 0) id
-		];
-		final term = instantiateMethod(field.getType(), free);
-		occurrences.push({expression: source, term: term});
+		final ids = TyNominalApplication.parameterIds(provider);
+		final parts = result.getTypeArguments();
+		final bindings = new StringMap<TyInferenceTerm>();
+		for (i in 0...ids.length) {
+			final id = ids[i];
+			final part = i < parts.length ? parts[i] : TyType.unknown();
+			bindings.set(id.getCanonicalKey(), TyInferenceSubstitution.project(part, child -> child.isUnknown() ? solver.freshMethodParameter(id) : null));
+		}
+		occurrences.push({expression: source, term: TyInferenceSubstitution.apply(field.getType(), bindings)});
 	}
 
 	/** Keep the default's variables alive when the unannotated input becomes a local binding. */
-	public function bindEnumDefault(symbol:TySymbol, source:HxExpr, type:TyType, environment:TyFunctionEnv, index:TyperIndex):Bool {
-		if (!TyEnumDefault.isOpen(type, index))
-			return false;
+	public function bindEnumDefault(symbol:TySymbol, source:HxExpr, environment:TyFunctionEnv):Bool {
 		final term = sourceTerm(source, environment);
 		if (term == null)
 			return false;
 		final key = symbol.getIdentity().getCanonicalKey();
 		final input = locals.get(key);
-		if (input != null) {
-			if (!solver.constrain(input, term))
-				throw "enum default conflicts with parameter inference";
-		} else
-			locals.set(key, symbol.getType().isNullable() ? Nullable(term) : term);
+		if (input != null)
+			return solver.constrainNullableInput(input, term);
+		locals.set(key, symbol.getType().isNullable() ? Nullable(term) : term);
 		return true;
 	}
 
@@ -1101,6 +1108,7 @@ class TyFunctionInference {
 		candidate.speculativeReplay = solver.isSealed();
 		candidate.backendRuntimeTypes = backendRuntimeTypes;
 		candidate.occurrences = occurrences.copy();
+		candidate.enumInputs = enumInputs.copy();
 		candidate.classValueUses = classValueUses.copy();
 		candidate.directCalls = directCalls.copy();
 		candidate.receiverCalls = receiverCalls.copy();
@@ -1839,15 +1847,19 @@ class TyFunctionInference {
 	}
 
 	/** Each generic method capture owns fresh variables; aliases keep the same function term. */
-	public function captureMethod(expression:HxExpr, type:TyType, parameters:Array<TyTypeParameterId>, signature:TyFunSig,
-			isLocalGenericCapture:Bool = false):TyType {
-		if (parameters.length == 0)
+	public function captureMethod(expression:HxExpr, type:TyType, parameters:Array<TyTypeParameterId>, signature:TyFunSig, isLocalGenericCapture:Bool = false,
+			?declaration:TyDeclarationInfo, ?index:TyperIndex):TyType {
+		final arguments = type.getFunctionArguments();
+		final slots = TyEnumDefault.slots(declaration, arguments, index);
+		if (parameters.length == 0 && slots.length == 0)
 			return type;
 		var captured = occurrence(expression);
 		if (captured == null) {
 			if (solver.isSealed())
 				throw "method capture is absent from sealed inference in " + owner + " for " + signature.getName();
-			captured = instantiateMethod(type, parameters);
+			for (slot in slots)
+				enumInput(declaration, slot, arguments[slot]);
+			captured = slots.length == 0 ? instantiateMethod(type, parameters) : instantiate(type, parameters, solver.freshMethodParameter, true, true);
 			occurrences.push({
 				expression: expression,
 				term: captured,
@@ -1936,10 +1948,12 @@ class TyFunctionInference {
 		return instantiate(type, parameters, solver.freshMethodParameter, true);
 
 	/** Replace each listed binder with one allocated term shared by all of its occurrences in `type`. */
-	function instantiate(type:TyType, parameters:Array<TyTypeParameterId>, allocate:TyTypeParameterId->TyInferenceTerm,
-			liftUnknowns:Bool = false):TyInferenceTerm {
+	function instantiate(type:TyType, parameters:Array<TyTypeParameterId>, allocate:TyTypeParameterId->TyInferenceTerm, liftUnknowns:Bool = false,
+			reopenDefaults:Bool = false):TyInferenceTerm {
 		final bindings = new StringMap<TyInferenceTerm>();
-		function term(value:TyType):TyInferenceTerm {
+		return TyInferenceSubstitution.project(type, value -> {
+			if (reopenDefaults && value.isOpenMethodParameter())
+				return solver.reopenParameter(value.getOpenMethodParameterIdentity());
 			if (liftUnknowns && value.isUnknown())
 				return solver.freshOpenFunctionResult();
 			final identity = value.getTypeParameterIdentity();
@@ -1951,22 +1965,8 @@ class TyFunctionInference {
 							bindings.set(key, allocate(parameter));
 						return bindings.get(key);
 					}
-			// Keep parameterized typedef applications (such as `Iterable<A>` or recursive
-			// `Node<T>`) as `Alias` terms so every instantiated binder shares one solver variable
-			// without eager unfolding or leaking rigid type parameters on recursive back-edges.
-			final alias = value.getAliasDefinition();
-			if (alias != null && value.getTypeArguments().length > 0)
-				return Alias(alias, value.getTypeArguments().map(term));
-			if (value.isNullable())
-				return Nullable(term(value.unwrapNull()));
-			if (value.isFunction())
-				return Function(value.getFunctionArguments().map(term), term(value.getFunctionReturn()), value);
-			if (value.isAnonymous())
-				return Structure(value.getAnonymousFieldTypes().map(term), value);
-			final owner = value.getNominalIdentity();
-			return owner == null ? Known(value) : Nominal(owner, value.getTypeArguments().map(term));
-		}
-		return term(type);
+			return null;
+		});
 	}
 
 	/** Register a selected call once; result annotations and later local uses constrain its same result term. */
@@ -2097,41 +2097,60 @@ class TyFunctionInference {
 				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
 					return null;
 				final shapeParams = shape.getFunctionParameters();
-				// At full arity a supplied enum default cannot be skipped. Constrain the retained
-				// input itself before alignment, just as an omitted call shares its result term.
-				final suppliesOpenEnum = actual.length == shapeParams.length
-					&& shapeParams.filter(parameter -> parameter.isOptional && TyEnumDefault.isOpen(parameter.type, index)).length > 0;
+				// Resolve optional skips against the current terms before constraining them.
+				// Retain the selected slots so publication checks the very same operands.
+				var selectedSlots:Null<Array<TyCallArgumentSlot>> = null;
+				final positions = [for (i in 0...actual.length) i];
+				if (Lambda.exists(shapeParams, p -> p.isOptional && TyEnumDefault.isOpen(p.type, index))
+					&& !Lambda.exists(shapeParams, p -> p.isRest)) {
+					switch TyCallAlignment.align(shapeParams, [for (_ in actual) Value],
+						(source, slot,
+								_) -> (shapeParams[slot].isOptional && actual[source].isNullLiteral())
+								|| accepts(solver.preview(parameters[slot]), actual[source]) ? Compatible : Incompatible) {
+						case Aligned(slots):
+							selectedSlots = slots;
+							for (slot in 0...slots.length)
+								switch slots[slot] {
+									case Supplied(source): positions[source] = slot;
+									case _:
+								}
+						case Rejected(_): return null;
+					}
+				}
 				final hasUnambiguousTrailingOptionals = signature == null
 					&& actual.length <= shapeParams.length
 					&& shapeParams.filter(parameter -> parameter.isRest).length == 0
-					&& (suppliesOpenEnum || [for (i in 0...actual.length) shapeParams[i].isOptional].indexOf(true) < 0)
+					&& [for (i in 0...actual.length) shapeParams[i].isOptional].indexOf(true) < 0
 					&& [for (i in actual.length...shapeParams.length) shapeParams[i].isOptional].indexOf(false) < 0;
-				if (signature == null
+				if (selectedSlots == null
+					&& signature == null
 					&& shapeParams.filter(parameter -> parameter.isOptional || parameter.isRest).length > 0
 					&& !hasUnambiguousTrailingOptionals)
 					return null;
 				if (actual.length > parameters.length
-					|| (signature == null ? (!hasUnambiguousTrailingOptionals && parameters.length != actual.length) : !signature.acceptsArity(actual.length)))
+					|| (signature == null ? (selectedSlots == null && !hasUnambiguousTrailingOptionals && parameters.length != actual.length) : !signature.acceptsArity(actual.length)))
 					throw "captured callback argument count differs";
 				if (!solver.isSealed()) {
 					final semanticIndex = index;
 					final candidate = solver.fork();
 					for (argIndex in 0...actual.length) {
-						if (((argIndex < optional.length && optional[argIndex]) || (suppliesOpenEnum && shapeParams[argIndex].isOptional))
+						final slot = positions[argIndex];
+						final parameter = parameters[slot];
+						if (((slot < optional.length && optional[slot]) || (selectedSlots != null && shapeParams[slot].isOptional))
 							&& actual[argIndex].isNullLiteral())
 							continue;
 						final argument = sourceTerm(arguments[argIndex], environment);
 						if (argument == null && actual[argIndex].isDynamic()) {
-							if (candidate.preview(parameters[argIndex]).hasUnknownComponent())
-								candidate.observeDynamicUse(parameters[argIndex], false);
+							if (candidate.preview(parameter).hasUnknownComponent())
+								candidate.observeDynamicUse(parameter, false);
 							continue;
 						}
 						if (argument == null && actual[argIndex].hasUnknownComponent())
 							continue;
 						if (actual[argIndex].isNullLiteral()) {
-							switch candidate.follow(parameters[argIndex]) {
+							switch candidate.follow(parameter) {
 								case Variable(_):
-									candidate.constrain(parameters[argIndex], Nullable(candidate.freshWithOrigin(parameters[argIndex])));
+									candidate.constrain(parameter, Nullable(candidate.freshWithOrigin(parameter)));
 									continue;
 								case Nullable(inner) if (candidate.preview(inner).isUnknown()):
 									continue;
@@ -2142,9 +2161,9 @@ class TyFunctionInference {
 						// decides admissible subtypes and conversions without rebinding it.
 						// An unsolved `Variable(_)` whose preview renders field requirements as
 						// a structure is still open and must bind via `constrainTerms`.
-						final expected = candidate.preview(parameters[argIndex]);
+						final expected = candidate.preview(parameter);
 						final supplied = argument == null ? actual[argIndex] : candidate.preview(argument);
-						if (!candidate.follow(parameters[argIndex]).match(Variable(_))
+						if (!candidate.follow(parameter).match(Variable(_))
 							&& !expected.hasUnknownComponent()
 							&& !supplied.hasUnknownComponent()) {
 							if (!accepts(expected, supplied))
@@ -2153,8 +2172,8 @@ class TyFunctionInference {
 							continue;
 						}
 						final suppliedTerm = argument == null ? TyInferenceSolver.fromType(actual[argIndex]) : argument;
-						if (!TyStructuralConstraint.constrainTerms(semanticIndex, candidate, parameters[argIndex], suppliedTerm)
-							&& !candidate.constrainNullableInput(parameters[argIndex], suppliedTerm))
+						if (!TyStructuralConstraint.constrainTerms(semanticIndex, candidate, parameter, suppliedTerm)
+							&& !candidate.constrainNullableInput(parameter, suppliedTerm))
 							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
 								expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 					}
@@ -2170,6 +2189,7 @@ class TyFunctionInference {
 					capturedCalls.push({
 						callee: callee,
 						callable: captured,
+						selectedSlots: selectedSlots,
 						arguments: arguments.copy(),
 						terms: [for (argument in arguments) sourceTerm(argument, environment)],
 						types: actual.copy(),

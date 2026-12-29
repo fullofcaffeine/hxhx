@@ -320,6 +320,7 @@ class TyType {
 		return containsComponent(type -> type.isTypeParameter(), []);
 
 	/** Walk each definition once; application arguments remain separate children. */
+	@:allow(TyEnumDefault)
 	function containsComponent(predicate:TyType->Bool, visited:Array<TyAliasDefinition>):Bool {
 		if (predicate(this))
 			return true;

@@ -243,6 +243,26 @@ class TyMethodInputState {
 		return new TyMethodInputTrial(this, revision, declaration, sourceIdentity(declaration), replaceInputs(effective, inputs), changed);
 	}
 
+	/**
+		A defaulted enum is one monomorph across callers. Its solved leaves can include
+		a caller's rigid binder. Publish only progress from the selected slot, leaving
+		other payloads open for the next body pass and all other input policies intact.
+	**/
+	public function observeEnumInput(input:TyEnumDefault.TyEnumInput, value:TyType):Void {
+		final declaration = input.declaration;
+		final next = TyEnumDefault.previewType(value);
+		final initial = TyEnumDefault.previewType(input.type);
+		if (next.getSemanticKey() == initial.getSemanticKey())
+			return;
+		final current = signature(declaration, declaration.getSignature());
+		final arguments = current.getArgs().copy();
+		final prior = arguments[input.slot];
+		if (!prior.isUnknown() && prior.getSemanticKey() != initial.getSemanticKey())
+			return;
+		arguments[input.slot] = next;
+		commit(new TyMethodInputTrial(this, revision, declaration, sourceIdentity(declaration), replaceInputs(current, arguments), true));
+	}
+
 	/** Only a selected, still-current trial can publish new evidence. Repeated observations are idempotent. */
 	public function commit(trial:TyMethodInputTrial):Bool {
 		validateTrial(trial);

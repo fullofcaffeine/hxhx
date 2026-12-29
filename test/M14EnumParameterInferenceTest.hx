@@ -70,7 +70,139 @@ class M14EnumParameterInferenceTest {
 		}
 	}
 
+	/** Exercise both body inference and sealed call publication. Only a typing diagnostic counts as a rejection. */
+	static function check(methods:String, body:String, valid:Bool, ?types:String):Void {
+		final source = (types ?? 'enum Cargo<P> { Vacant; Loaded(part:P); }')
+			+ ' class Main { '
+			+ methods
+			+ ' static function main() { '
+			+ body
+			+ ' } }';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final index = TyperIndex.build([module]);
+		try {
+			TyperStage.typeResolvedModule(module, index);
+		} catch (error:TyperError) {
+			final message = error.getMessage();
+			if (valid || !Lambda.exists([
+				"No compatible",
+				"not compatible",
+				"conflict",
+				" should be ",
+				"Constraint check failure"
+			], part -> message.indexOf(part) >= 0))
+				throw error;
+			return;
+		}
+		if (!valid)
+			throw "accepted conflicting enum payloads in " + source;
+	}
+
+	static function methodDefaults():Void {
+		final select = 'static function select(piece = Vacant) return piece;';
+		final hint = 'static function select(piece = Vacant):Cargo<Int> return piece;';
+		final branches = 'static function select(b:Bool, piece = Vacant) { if (b) return Vacant; return piece; }';
+		for (entry in [
+			{method: 'static function log(piece = Vacant):Void {}', call: 'log('},
+			{method: 'static function sink(piece = Vacant) {}', call: 'sink('},
+			{method: 'static function isVacant(piece = Vacant):Bool return piece == Vacant;', call: 'isVacant('},
+			{method: 'public function new(piece = Vacant) {}', call: 'new Main('},
+			{method: hint, call: 'select('},
+			{method: branches, call: 'select(true, '}
+		]) {
+			final first = entry.call + 'Loaded(17));';
+			check(entry.method, first, true);
+			check(entry.method, first + entry.call + 'Loaded("wire"));', false);
+		}
+		check(hint, 'select(Loaded("wire"));', false);
+		check(hint, 'var x:Cargo<String> = select();', false);
+		check('public function new(piece = Vacant) {}', 'new Main(17);', false);
+		check(branches, 'var a:Cargo<Int> = select(false); var b:Cargo<Int> = select(false);', true);
+		check(branches, 'var a:Cargo<Int> = select(false); var b:Cargo<String> = select(false);', false);
+		final first = 'static function first(a = Vacant, b = Vacant) return a;';
+		check(first, 'first(Vacant, Loaded(17)); var a:Cargo<String> = first();', true);
+		check(first, 'first(Vacant, Loaded(17)); first(Vacant, Loaded("wire"));', false);
+		check(select, 'var f = select; var a:Cargo<Int> = f(); f(Loaded(17));', true);
+		check(select, 'var f = select; f(Loaded(17)); select(Loaded("wire"));', false);
+		check(select, 'var f = select; var a:Cargo<Int> = f(); f(Loaded("wire"));', false);
+		check(select, 'select(Vacant);', true);
+		check(select, 'select(Loaded(Vacant));', true);
+		check(select, 'select(Loaded(Vacant)); select(Loaded(17));', false);
+		final split = select + 'static function a() {select(Loaded(Vacant));} static function b() {';
+		check(split + 'var x:Cargo<Cargo<Int>> = select();}', 'a(); b();', true);
+		check(split + 'var x:Cargo<Int> = select();}', 'a(); b();', false);
+		for (name in ["P", "Q"])
+			check(select + 'static function make<' + name + '>():Cargo<' + name + '> return Vacant;', 'select(make());', true);
+
+		// Stock rejects a constructor call as a nonconstant default. Isolate the nested
+		// inference contract here and also check the legal local initializer.
+		final nested = 'static function getNested(x = Loaded(Vacant)) return x;';
+		check(nested, 'getNested(Loaded(Loaded(1)));', true);
+		check(nested, 'var a:Cargo<Cargo<Int>> = getNested();', true);
+		check(nested, 'var a:Cargo<Cargo<Int>> = getNested(); getNested(Loaded(Loaded("wire")));', false);
+		check('', 'var x = Loaded(Vacant); x = Loaded(Loaded(1)); var a:Cargo<Cargo<Int>> = x;', true);
+
+		final id = new TyTypeParameterId("owner", 0, "P");
+		final a = TyType.openMethodParameter(new TyOpenMethodParameterId("a", 0, id));
+		final b = TyType.openMethodParameter(new TyOpenMethodParameterId("b", 0, id));
+		if (@:privateAccess TyperStage.overloadArgScore(a, b, [], null) >= 0)
+			throw "separate open parameters matched by spelling";
+	}
+
+	static function sharedDefaults():Void {
+		final either = 'enum Either<L,R> { Neither; Left(l:L); Right(r:R); }';
+		final callers = 'static function select(e = Neither) return e; static function callerA() {select(Left(1));} static function callerB() {select(';
+		check(callers + 'Right("ok"));}', 'callerA(); callerB();', true, either);
+		check(callers + 'Left("bad"));}', 'callerA(); callerB();', false, either);
+		final select = 'static function select(piece = Vacant) return piece;';
+		final generic = select + 'static function callerA<T>(x:T) { select(Loaded(x)); }';
+		check(generic, 'callerA(1); callerA("s");', true);
+		for (type in ["String", "Int"])
+			check(generic, 'callerA(1); var b:Cargo<' + type + '> = select();', false);
+		final pair = 'static function pair<K>(l:K,r:K) return l == r;';
+		final closure = 'var pick = function(piece = Vacant) return piece; ';
+		for (pick in [
+			closure,
+			'var pick = (piece = Vacant) -> piece; ',
+			'var pick = function(?piece = Vacant) return piece; ',
+			'function pick(piece = Vacant) return piece; '
+		]) {
+			check('', pick + 'pick(Loaded(17));', true);
+			check('', pick + 'pick(Loaded(17)); pick(Loaded("wire"));', false);
+			check(pair, pick + StringTools.replace(pick, "pick", "other") + 'pair(pick(),other()); var a:Cargo<Int> = pick(); var b:Cargo<String> = other();',
+				false);
+		}
+		final trailing = 'var pick = function(tag:String, piece = Vacant, flag = true) return piece; pick("a", Loaded(17));';
+		final skip = 'var pick = function(piece = Vacant, n:Int) return piece; pick(10); pick(Loaded(17),10);';
+		check('', trailing, true);
+		check('', trailing + 'pick("a", Loaded("wire"));', false);
+		check('', skip, true);
+		check('', skip + 'pick(Loaded("wire"),10);', false);
+		final alias = 'enum Cargo<P> { Vacant; Loaded(part:P); } typedef Box<P> = Cargo<P>;';
+		for (type in ["Int", "String"]) {
+			final bind = 'var n:Cargo<Int> = select(); var s:Cargo<' + type + '> = pick();';
+			check(select + pair, closure + 'pair({x: select()}, {x: pick()});' + bind, type == "Int", alias);
+			check(select
+				+ pair
+				+ 'static function wrap<P>(x:Cargo<P>):Box<P> return x;', closure
+				+ 'pair(wrap(select()),wrap(pick()));'
+				+ bind,
+				type == "Int", alias);
+		}
+		final mixed = 'class Base {} class SubBase extends Base {} enum Mixed<A, B:Base> { Empty; }';
+		for (value in ['Empty', 'a']) {
+			final local = value == 'a' ? 'var a = Empty;' : '';
+			check('', local + 'var x:Mixed<Int,SubBase> = ' + value + ';', true, mixed);
+			check('', local + 'var x:Mixed<Int,String> = ' + value + ';', false, mixed);
+		}
+		final fixed = 'static function fixed<R>():Either<Int,R> return Neither;';
+		check(fixed, 'var a:Either<Int,String> = fixed();', true, either);
+		check(fixed, 'var a:Either<String,String> = fixed();', false, either);
+	}
+
 	static function main():Void {
+		methodDefaults();
+		sharedDefaults();
 		enumDefaults();
 		for (entry in [
 			{name: "explicit", hint: ":Node", body: "return switch(node) { case Leaf(value): value; case Nest(child): read(child); };"},

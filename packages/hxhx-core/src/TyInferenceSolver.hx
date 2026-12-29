@@ -146,6 +146,9 @@ class TyInferenceSolver {
 
 	/** Reuse a checked declaration's open identity when a caller adds constraints. */
 	public function reopenParameter(identity:TyOpenMethodParameterId):TyInferenceTerm {
+		for (variable in variables)
+			if (variable.openMethodParameter != null && variable.openMethodParameter.getCanonicalKey() == identity.getCanonicalKey())
+				return Variable(variable);
 		return allocate(identity);
 	}
 

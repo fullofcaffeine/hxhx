@@ -1,82 +1,62 @@
-/** A checked method returned this exact unannotated input, including its open payload identities. */
+/** One monomorphic declaration slot. All reads in this caller use the same inference term. */
 typedef TyEnumInput = {
 	final declaration:TyDeclarationInfo;
 	final slot:Int;
-	final owner:TyNominalTypeId;
-	final result:TyType;
+	final type:TyType;
+	final term:TyInferenceTerm;
 }
 
-/** Recognize only an open application of a declared enum. */
+/** Nullable and aliased enum defaults carry the same payload constraints as the underlying enum. */
 function isOpen(type:TyType, index:TyperIndex):Bool {
-	final identity = type.getNominalIdentity();
-	if (index == null || identity == null || !type.hasUnknownComponent())
+	if (type == null || index == null)
 		return false;
-	final owner = index.getByFullName(identity.getCanonicalName());
-	return owner != null && owner.getIsEnum();
+	final value = TyAliasExpansion.revealNonNullable(type);
+	return value.hasUnknownComponent() && TyEnumValueCompatibility.isConcreteEnum(index, value);
 }
 
-/** A sealed open enum payload has an exact binder identity. Only a defaulted input with
-	the same identity as the checked result may receive evidence from an omitted call. */
-function returnedInput(declaration:TyDeclarationInfo, signature:TyFunSig, index:TyperIndex):Null<TyEnumInput> {
-	if (signature == null || declaration == null || index == null)
-		return null;
-	final result = signature.getReturnType();
-	final owner = result.getNominalIdentity();
-	if (owner == null
-		|| !result.hasOpenMethodParameter()
-		|| result.hasUnknownComponent()
-		|| TyperContext.expectedEnumOwner(index, result) == null)
-		return null;
+/** A generic operand can carry a default's variables through a record, alias or another application. */
+function containsOpen(type:TyType, index:TyperIndex):Bool
+	return type != null && type.hasUnknownComponent() && type.containsComponent(part -> isOpen(part, index), []);
+
+/** A written parameter or unrelated open result never makes a declaration an enum default. */
+function slots(declaration:TyDeclarationInfo, types:Array<TyType>, index:TyperIndex, openOnly:Bool = true):Array<Int> {
+	if (declaration == null || index == null || declaration.getSignature().getArgOptional().indexOf(true) < 0)
+		return [];
 	final source = declaration.getSourceDeclaration();
 	if (source == null)
-		return null;
+		return [];
 	final args = HxFunctionDecl.getArgs(source);
-	final inputs = signature.getArgs();
-	for (slot in 0...inputs.length)
-		if (slot < args.length
-			&& declaration.getSignature().getArgs()[slot].isUnknown()
-			&& HxFunctionArg.getDefaultValue(args[slot]).match(Default(_))
-			&& inputs[slot].getSemanticKey() == result.getSemanticKey())
-			return {
-				declaration: declaration,
-				slot: slot,
-				owner: owner,
-				result: result
-			};
-	return null;
+	return [
+		for (slot in 0...types.length)
+			if (slot < args.length
+				&& declaration.getSignature().getArgs()[slot].isUnknown()
+				&& HxFunctionArg.getDefaultValue(args[slot]).match(Default(_))
+				&& (!openOnly || types[slot].hasOpenMethodParameter())
+				&& TyEnumValueCompatibility.isConcreteEnum(index, TyAliasExpansion.revealNonNullable(types[slot]))) slot
+	];
 }
 
-/** Candidate selection sees open payloads. Only the selected call can solve them. */
-function preview(declaration:TyDeclarationInfo, signature:TyFunSig, index:TyperIndex):TyFunSig {
-	final input = returnedInput(declaration, signature, index);
-	if (input == null)
+/** Recursively replace sealed payloads, preserving repeated binders and all known arguments. */
+function reopen(solver:TyInferenceSolver, type:TyType):TyInferenceTerm
+	return TyInferenceSubstitution.project(type, part -> part.isOpenMethodParameter() ? solver.reopenParameter(part.getOpenMethodParameterIdentity()) : null);
+
+/** Ranking cannot allocate variables in the caller or equate unrelated open identities. */
+function previewType(type:TyType):TyType {
+	if (!type.hasOpenMethodParameter())
+		return type;
+	return TyMethodGenericBinding.openPartsUnknown(type);
+}
+
+/** On replay, use the selected caller's solved identity even when the argument supplied it. */
+function preview(declaration:TyDeclarationInfo, signature:TyFunSig, index:TyperIndex, solved:Array<TyEnumInput>, solver:TyInferenceSolver):TyFunSig {
+	final positions = slots(declaration, signature.getArgs(), index);
+	if (positions.length == 0)
 		return signature;
 	final inputs = signature.getArgs().copy();
-	final result = signature.getReturnType();
-	inputs[input.slot] = TyType.nominal(input.owner, [
-		for (part in result.getTypeArguments())
-			part.isOpenMethodParameter() ? TyType.unknown() : part
-	]);
+	for (slot in positions) {
+		final input = solver.isSealed() ? Lambda.find(solved, item -> item.declaration == declaration && item.slot == slot) : null;
+		inputs[slot] = input == null ? previewType(inputs[slot]) : solver.published(input.term);
+	}
 	return new TyFunSig(signature.getName(), signature.getIsStatic(), signature.getArgNames(), inputs, signature.getArgOptional(), signature.getArgRest(),
-		result, signature.getPos());
-}
-
-/** Repeated arguments of the same declaration binder share a single caller variable. */
-function reopen(solver:TyInferenceSolver, input:TyEnumInput):TyInferenceTerm {
-	final terms = new Map<String, TyInferenceTerm>();
-	final arguments = [
-		for (part in input.result.getTypeArguments()) {
-			final id = part.getOpenMethodParameterIdentity();
-			if (id == null) TyInferenceSolver.fromType(part); else {
-				final key = id.getCanonicalKey();
-				var term = terms.get(key);
-				if (term == null) {
-					term = solver.reopenParameter(id);
-					terms.set(key, term);
-				}
-				term;
-			}
-		}
-	];
-	return Nominal(input.owner, arguments);
+		signature.getReturnType(), signature.getPos());
 }
