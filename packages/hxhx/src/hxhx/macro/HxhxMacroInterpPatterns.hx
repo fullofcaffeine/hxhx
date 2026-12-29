@@ -69,9 +69,7 @@ private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<
 			default:
 		}
 	}
-	function walkExpr(node:Null<HxExpr>):Void {
-		if (node == null)
-			return;
+	function walkExpr(node:HxExpr):Void {
 		switch node {
 			case EMacroExpr(inner, wrappers):
 				for (payload in new QuotationHoles().collect(inner, wrappers))
