@@ -16,6 +16,21 @@ class M14ConditionalArrayInferenceTest {
 			{name: "empty_right", body: 'var member=members();var items=member.items!=null?member.items:[];take(items);', accepted: true},
 			{name: "source_if_left", body: 'var member=members();var items=if(false) [] else member.items;take(items);', accepted: true},
 			{name: "source_if_right", body: 'var member=members();var items=if(true) member.items else [];take(items);', accepted: true},
+			{
+				name: "block_value_loop",
+				body: 'var items=if(false){[];}else{var member=members();member.items;};for(item in items)trace(item.value);',
+				accepted: true
+			},
+			{
+				name: "record_value_loop",
+				body: 'var group=true?members():{items:[]};var items=group.items;for(item in items)trace(item.value);',
+				accepted: true
+			},
+			{
+				name: "block_shadowing",
+				body: 'var peer=["outside"];var items=if(false){var peer=[];peer;}else members().items;take(items);peer.push("again");',
+				accepted: true
+			},
 			{name: "written_context", body: 'var member=members();var items:Array<Item>=false?[]:member.items;take(items);', accepted: true},
 			{
 				name: "alias_write",
@@ -151,6 +166,13 @@ class M14ConditionalArrayInferenceTest {
 		final leftType = declined.inferredArray(left, array);
 		final rightType = declined.inferredArray(rightEmpty, array);
 		final leftTerm = declined.sourceTerm(left, declinedScope);
+		final record:HxExpr = EAnon(["items", "tag"], [left, EString("fruit")]);
+		final recordType = TyType.anonymous(["items", "tag"], [leftType, TyType.fromHintText("String")]);
+		final badPeer = TyType.anonymous(["items", "tag"], [intArray, TyType.fromHintText("Int")]);
+		if (declined.joinLiteralBranch(record, recordType, badPeer, declinedScope)
+			|| !declined.expressionType(left, TyType.unknown(), declinedScope).hasUnknownComponent()
+			|| declined.sourceTerm(record, declinedScope) != null)
+			throw "incompatible record field committed the empty array or the literal";
 		if (declined.conditionalArrayResult(ETernary(EBool(true), left, rightEmpty), leftType, leftTerm, rightType,
 			declined.sourceTerm(rightEmpty, declinedScope), index) != null
 			|| declined.conditionalArrayResult(ETernary(EBool(true), left, peer), leftType, leftTerm, TyType.nullable(intArray), null, index) != null)

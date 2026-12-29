@@ -57,8 +57,7 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 				bindings.set(parameter.getCanonicalKey(), TyType.unknown());
 		}
 		final raw = TyTypeSubstitution.apply(signature.getArgs()[slot], bindings);
-		final expected = raw.isFunction()
-			&& raw.getFunctionReturn().hasUnknownComponent() ? raw.withFunctionTypes(raw.getFunctionArguments(), TyType.unknown()) : raw;
+		final expected = argumentContext(raw);
 		final admissible = if (expected.isFunction()) {
 			isClosureLiteral
 			&& expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0;
@@ -188,15 +187,25 @@ function functionValue(signature:TyCallableSignature, arity:Int, declarationInde
 	return agreed([parameters.map(parameter -> parameter.type)], arity, declarationIndex);
 }
 
+/**
+	A function literal is non-null even when its parameter also accepts null.
+	Use the inner signature to type the body, including an arrow that always
+	throws. Argument selection still checks the original nullable parameter.
+**/
+private function argumentContext(parameter:TyType):TyType {
+	final callback = parameter.unwrapNull();
+	if (!callback.isFunction())
+		return parameter;
+	return callback.getFunctionReturn().hasUnknownComponent() ? callback.withFunctionTypes(callback.getFunctionArguments(), TyType.unknown()) : callback;
+}
+
 /** Share the same admission and equality rules after each callable owner supplies its own binder view. */
 private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIndex:TyperIndex):Array<Null<TyType>> {
 	final contexts:Array<Null<TyType>> = [for (_ in 0...arity) null];
 	if (arguments.length == 0)
 		return contexts;
 	for (index in 0...arity) {
-		final first = arguments[0][index];
-		final expected = first.isFunction()
-			&& first.getFunctionReturn().hasUnknownComponent() ? first.withFunctionTypes(first.getFunctionArguments(), TyType.unknown()) : first;
+		final expected = argumentContext(arguments[0][index]);
 		if (expected.isFunction()) {
 			if (expected.getFunctionArguments().filter(type -> type.hasUnknownComponent()).length > 0)
 				continue;
@@ -208,10 +217,7 @@ private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIn
 		}
 		var agreed = true;
 		for (types in arguments) {
-			final candidate = types[index];
-			final comparable = candidate.isFunction()
-				&& candidate.getFunctionReturn()
-					.hasUnknownComponent() ? candidate.withFunctionTypes(candidate.getFunctionArguments(), TyType.unknown()) : candidate;
+			final comparable = argumentContext(types[index]);
 			if (comparable.getSemanticKey() != expected.getSemanticKey())
 				agreed = false;
 		}

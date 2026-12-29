@@ -50,10 +50,32 @@ function generate(input:Application, lower:Array<Type>->Void):Void {
 	MacroState.reset();
 }
 
+/**
+	The standalone frontend has fixed, normalized paths and runs no source-generating
+	hooks during typing. Share exact lookups (including misses) between resolution
+	and type inference for this request only. A new request sees newly added files.
+**/
+private function requestSources(paths:Array<String>):CompilerSourceProvider {
+	final direct = new CompilerSourceProvider();
+	final resolutions = new haxe.ds.StringMap<CompilerModuleResolution>();
+	function resolve(search:Array<String>, name:String):CompilerModuleResolution {
+		if (search != paths || name == null)
+			return direct.resolveModule(search, name);
+		final found = resolutions.get(name);
+		if (found != null)
+			return found;
+		final resolution = direct.resolveModule(paths, name);
+		resolutions.set(name, resolution);
+		return resolution;
+	}
+	return CompilerSourceProvider.fromCallbacks(resolve, direct.readSource, direct.parseFilteredSource, direct.readDirectory, direct.isFile,
+		direct.prepareFinish, direct.finish, direct.report);
+}
+
 private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type>->Void):Void {
 	MacroState.setCompilationDefines(input.defines);
 	final paths = [for (path in input.paths) Path.normalize(sys.FileSystem.absolutePath(path))];
-	final sources = new CompilerSourceProvider();
+	final sources = requestSources(paths);
 	final resolved = ResolverStage.parseProjectRoots(paths, [input.main].concat(input.roots ?? []), input.defines, sources);
 	final index = TyperIndex.buildHeaders(resolved);
 	final loader = new ModuleLoader(paths, input.defines, index, null, true, sources);

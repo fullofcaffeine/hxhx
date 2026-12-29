@@ -34,6 +34,15 @@ class M14ImplicitDependencyCommentsIntegrationTest {
 			"static function main() { new/* gap */ Nearby(); Static/* gap */.run(); } }"
 		].join("\n");
 		final decl = new HxParser("package app; class Main {}").parseModule();
+		final quoted = [
+			'if (target == "foreign.Library") return "new Phantom()";',
+			"var label = 'unused.Type ${real.Factory.make(\"other.Hidden\")} $valid.Text';",
+			"var escaped = '$${escaped.Dollar}';",
+			"var pattern = ~/fake.Pattern/; actual.Module.run();"
+		].join("\n");
+		check("eager literal boundaries", ResolverStage.implicitQualifiedTypeDeps(quoted), "actual.Module,real.Factory");
+		check("lazy literal boundaries", ModuleLoader.implicitQualifiedTypeDeps(quoted), "actual.Module,real.Factory");
+		check("same-package literal boundaries", ResolverStage.implicitSamePackageDeps(quoted, "app.Main", decl), "Factory,Module,app.Factory,app.Module");
 		check("same-package discovery", ResolverStage.implicitSamePackageDeps(samePackage, "app.Main", decl),
 			"Base,Face,Nearby,Static,app.Base,app.Face,app.Nearby,app.Static");
 
