@@ -61,6 +61,7 @@ class MacroTypedExprExport {
 	final varIdsByKey:haxe.ds.StringMap<Int>;
 	final generationPhase:Bool;
 	final crossGeneration:Bool;
+	final preserveRawSwitch:Bool;
 	final scopeKey:Null<String>;
 	// Only the root method owns this metadata. Nested functions have their own arguments.
 	var methodParameters:Null<Array<Metadata>>;
@@ -69,20 +70,21 @@ class MacroTypedExprExport {
 	var untypedDepth:Int = 0;
 	var nextCompId:Int = 0;
 
-	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, generationPhase:Bool, scopeKey:Null<String>) {
+	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, generationPhase:Bool, scopeKey:Null<String>, preserveRawSwitch:Bool = false) {
 		this.host = host;
 		this.writer = writer;
 		this.varIdsByKey = new haxe.ds.StringMap<Int>();
 		this.generationPhase = generationPhase;
 		// Haxe 4.3.7 keeps a returned switch as a value on the cross target.
 		crossGeneration = generationPhase && MacroState.contextDefinedValue("target.name") == "cross";
+		this.preserveRawSwitch = preserveRawSwitch;
 		this.scopeKey = scopeKey;
 	}
 
 	/** Serialize `root` onto `writer`, using `rootPos` and `rootType` as authoritative root facts. */
 	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position,
-			?parameters:Array<Metadata>, generationPhase:Bool = false, ?scopeKey:String):Void {
-		final exporter = new MacroTypedExprExport(host, writer, generationPhase, scopeKey);
+			?parameters:Array<Metadata>, generationPhase:Bool = false, ?scopeKey:String, preserveRawSwitch:Bool = false):Void {
+		final exporter = new MacroTypedExprExport(host, writer, generationPhase, scopeKey, preserveRawSwitch);
 		exporter.methodParameters = parameters;
 		if (generationPhase)
 			exporter.collectCaptures(root, 0, new haxe.ds.StringMap<Int>());
@@ -1096,7 +1098,7 @@ class MacroTypedExprExport {
 	}
 
 	function enumOwner(node:TypedExpr):Null<TyNominalInfo> {
-		if (!node.getTag().match(SwitchExpr | ControlSwitch))
+		if (preserveRawSwitch || !node.getTag().match(SwitchExpr | ControlSwitch))
 			return null;
 		final identity = TyAliasExpansion.revealNonNullable(node.getExpressions()[0].getType()).getNominalIdentity();
 		final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
@@ -1450,6 +1452,31 @@ class MacroTypedExprExport {
 				writer.string("TString");
 				writer.string(value);
 				writeTrailer(pos, TyType.fromHintText("String"));
+			case PEnumValue(name, _) if (preserveRawSwitch):
+				final revealed = TyAliasExpansion.revealNonNullable(scrutineeType);
+				final identity = revealed.getNominalIdentity();
+				final owner = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
+				if (owner != null && owner.getIsEnum()) {
+					final ctorIndex = findEnumConstructorIndex(owner, name);
+					if (ctorIndex >= 0) {
+						writer.string("TField");
+						writeNominalTypeExpr(owner, pos);
+						writeEnumFieldAccess(owner, ctorIndex);
+						writeTrailer(pos, scrutineeType);
+						return;
+					}
+				}
+				writer.string("TIdent");
+				writer.string(name);
+				writeTrailer(pos, scrutineeType);
+			case PBind(name) if (preserveRawSwitch):
+				writer.string("TIdent");
+				writer.string(name);
+				writeTrailer(pos, scrutineeType);
+			case _ if (preserveRawSwitch):
+				writer.string("TIdent");
+				writer.string("_");
+				writeTrailer(pos, scrutineeType);
 			case _:
 				throw new MacroTypeUnsupported("unsupported switch pattern " + Type.enumConstructor(pat));
 		}

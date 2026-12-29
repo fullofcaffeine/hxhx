@@ -429,8 +429,8 @@ private class ProgramRecords {
 		if (query.name != MacroContextWire.REF_GET)
 			return MacroContextHostServices.handle(services, request);
 		switch MacroTypeHandles.get(query.reader.int()) {
-			case MethodExpression(_, declaration):
-				return HxhxMacroInterpMethod.quotedMethod(services.types, declaration) ?? MacroContextHostServices.handle(services, request);
+			case MethodExpression(info, declaration):
+				return HxhxMacroInterpMethod.quotedMethod(services.types, declaration) ?? HxhxMacroInterpMethod.rawMethod(services.types, info, declaration);
 			case Fields(_, _) | Overloads(_, _):
 				return MacroContextHostServices.handle(services, request);
 			default:

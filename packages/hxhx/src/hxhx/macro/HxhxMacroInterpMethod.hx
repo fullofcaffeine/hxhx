@@ -39,7 +39,17 @@ function quotedMethod(types:MacroTypeServices, declaration:TyDeclarationInfo):Nu
 	final writer = MacroContextWire.response();
 	writer.string("method");
 	final host = @:privateAccess types.typedExprExportHost();
-	MacroTypedExprExport.write(host, writer, built.typed, built.type, field.pos, metadata);
+	MacroTypedExprExport.write(host, writer, built.typed, built.type, field.pos, metadata, false, null, true);
+	return writer.toString();
+}
+
+function rawMethod(types:MacroTypeServices, info:TyNominalInfo, declaration:TyDeclarationInfo):String {
+	final writer = MacroContextWire.response();
+	writer.string("method");
+	final at = @:privateAccess types.exportPosition(info, declaration.getPosition(), types.declarationPosition(info));
+	final host = @:privateAccess types.typedExprExportHost();
+	final loader = @:privateAccess types.loader;
+	MacroMethodExpression.write(host, writer, declaration, loader, at, false, true);
 	return writer.toString();
 }
 
