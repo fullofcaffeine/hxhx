@@ -3,6 +3,7 @@ import sys.io.File;
 /** Prove callback context solves the original argument without replaying either operand. */
 class M14CallbackArgumentContextTest {
 	static function main():Void {
+		discardedArrow();
 		omittedMethodCallback();
 		collectionContexts();
 		final root = "test/fixtures/callback_argument_context";
@@ -28,6 +29,25 @@ class M14CallbackArgumentContextTest {
 		conflictingArgument('enum Signal { Ready; } class Main { static function notify(send:Bool->Void) send(Signal.Ready); static function main() {} }',
 			"Signal", "Bool");
 		Sys.println("CALLBACK_ARGUMENT_CONTEXT:PASS");
+	}
+
+	/** A Void callback runs the body for its effects without constraining a generic call to return Void. */
+	static function discardedArrow():Void {
+		final prefix = 'class Main {
+			static function note<T>(v:T):T { trace(v); return v; }
+			static function run(job:()->Void):Void job();
+			static function want(job:()->Bool):Bool return job();
+			static function main() {';
+		final source = prefix + 'run(() -> note("gold"));
+			var again:()->Void = () -> note(23);
+			again();
+			run(() -> true ? note(3) : note(1));
+		}}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "gold\n23\n3\n");
+		conflictingArgument(prefix + 'run(() -> {return note(8);});}}', "Int", "Void");
+		conflictingArgument(prefix + 'run(function():Void return note(9));}}', "Int", "Void");
+		conflictingArgument(prefix + 'want(() -> note("gold"));}}', "String", "Bool");
 	}
 
 	/** All callers constrain one declaration before its immutable parameter facts are published. */

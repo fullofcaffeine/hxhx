@@ -294,6 +294,11 @@ class TypedRequiredInlineLowering {
 				expression.getPosition(), application);
 		}
 		final declaration = expression.getDeclaration();
+		if (expression.getTag() == Call && children.length == 1 && declaration == null && receiver != null) {
+			final method = TypedMultiTypeConstruction.providerMethod(semanticIndex, receiver, rewritten[0], children[0]);
+			if (method != null && selected.exists(key(method.declaration)))
+				return expand(TypedExpr.call(method.callee, [], method.declaration, method.result, expression.getPosition()));
+		}
 		if (expression.getTag() == Call
 			&& declaration != null
 			&& !declaration.getIsStatic()
@@ -500,7 +505,9 @@ class TypedRequiredInlineLowering {
 				prefix.push(TypedExpr.temporary(stored.getSourceName(), stored.getType().getDisplay(), receiver, voidType(), receiver.getPosition(), stored));
 				receiver = reads(stored, receiver.getPosition());
 			} else if (initializerBody == null && multiType && !writers.exists(identity)) {
-				final backing = TyTypeSubstitution.apply(abstractOwner.getUnderlyingType(), ownerBindings);
+				final underlying = TyTypeSubstitution.apply(abstractOwner.getUnderlyingType(), ownerBindings);
+				// A structural view alone loses the provider needed to expand extern methods.
+				final backing = TyAliasExpansion.revealNonNullable(underlying).isAnonymous() ? receiver.getType() : underlying;
 				// This abstract already stores the selected provider. Save the receiver
 				// before arguments so repeated this reads cannot repeat caller effects.
 				final stored = allocator.allocate("receiver", backing);

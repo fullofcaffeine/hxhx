@@ -30,6 +30,7 @@ class TyFunctionEnv {
 	final params:Array<TySymbol>;
 	final locals:Array<TySymbol>;
 	final scopes:Array<Array<TySymbol>>;
+	final caseBindings:Array<{final depth:Int; final bindings:StringMap<TyType>;}> = [];
 	final returnType:TyType;
 	final returnExprType:TyType;
 	final settledOpenFunctionReturn:Bool;
@@ -534,10 +535,29 @@ class TyFunctionEnv {
 	public function enterLexicalScope():Void
 		scopes.push([]);
 
+	/** Keep the method signature immutable. Nested blocks inherit these facts until the case exits. */
+	public function refineCase(bindings:StringMap<TyType>):Void
+		caseBindings.push({depth: scopes.length, bindings: bindings});
+
+	/** A changed destination needs a local check before the enclosing join can use its declared type. */
+	public function caseOverride(type:TyType):Null<TyType> {
+		if (caseBindings.length == 0 || !type.hasTypeParameter())
+			return null;
+		var result = type;
+		for (entry in caseBindings)
+			result = TyTypeSubstitution.apply(result, entry.bindings);
+		return result.getSemanticKey() == type.getSemanticKey() ? null : result;
+	}
+
+	public function caseType(type:TyType):TyType
+		return caseOverride(type) ?? type;
+
 	/** End the nearest source scope without removing its declarations from the catalog. **/
 	public function exitLexicalScope():Void {
 		if (scopes.length <= 1)
 			throw "cannot exit the root function-local scope";
+		if (caseBindings.length > 0 && caseBindings[caseBindings.length - 1].depth == scopes.length)
+			caseBindings.pop();
 		scopes.pop();
 	}
 
@@ -790,6 +810,8 @@ class TyFunctionEnv {
 			controlScope == null ? null : controlScope.copyForInference(), selectedInference, typeParameters, settledOpenFunctionReturn);
 		copied.untypedContext = untypedContext;
 		copied.privateAccess = privateAccess;
+		for (entry in caseBindings)
+			copied.caseBindings.push(entry);
 		copied.speculative = true;
 		for (entry in protocolSources)
 			copied.protocolSources.push(entry);

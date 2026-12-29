@@ -40,7 +40,33 @@ class M14MultiTypeSelectionTest {
 		}
 	}
 
+	/** A parameterless instance conversion receives the initial backing value as its receiver. */
+	static function instanceFactory():Void {
+		final source = 'typedef Whistle = { function pitch():Int; }
+			extern class Tin { public inline function pitch():Int return 73; }
+			@:multiType abstract Pipe(Whistle) {
+				public function new();
+				@:to extern inline function asMetal():Tin return null;
+				public inline function ring():Int return this.pitch();
+			}
+			class Main { static function main() trace(new Pipe().ring()); }';
+		for (invalid in [
+			StringTools.replace(source, "asMetal()", "asMetal(note:Int)"),
+			StringTools.replace(source, "@:to", "")
+		]) {
+			final index = indexSource(invalid);
+			final owner = index.getAbstractByFullName("Main.Pipe");
+			if (owner == null)
+				throw "missing multi-type abstract";
+			require(TyMultiTypeSelection.select(index, TyType.nominal(owner.getIdentity(), [])).match(Rejected(_)), "invalid factory selected");
+		}
+		final resolved = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(resolved, TyperIndex.build([resolved]));
+		JsRuntimeFixture.assertRuntime(typed, "Main", "73\n");
+	}
+
 	static function main():Void {
+		instanceFactory();
 		structuralProvider();
 		final source = File.getContent("test/fixtures/multitype_specialization/Main.hx");
 		final alternate = ' @:to static inline function alternate<T:String>(unused:Storage<T>):TextStorage return new TextStorage();\n';

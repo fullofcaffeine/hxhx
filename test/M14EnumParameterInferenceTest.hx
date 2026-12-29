@@ -263,7 +263,85 @@ class M14EnumParameterInferenceTest {
 		check(fixed, 'var a:Either<String,String> = fixed();', false, either);
 	}
 
+	/** A constructor fixes only its own case's result. Replay keeps concrete arms and a generic join. */
+	static function branchResults():Void {
+		final types = 'enum Dial<R> { Metric:Dial<Float>; Flag:Dial<Bool>; Gauge(scale:Float):Dial<Float>; }
+			enum Tray<V> { Empty; Full(value:V); }
+			enum Patch<A,B> { First(item:B):Patch<Float,B>; Last(item:B):Patch<Bool,B>; }';
+		final source = types
+			+ 'class Main {
+			static function read<R>(d:Dial<R>):Tray<R> return switch d {
+				case Metric: Full(3.5); case Flag: Full(true); case Gauge(k): Full(k * 2.0);
+			};
+			static function rev<R>(d:Dial<R>,p:Bool):Tray<R> return switch d {
+				case Flag: p ? Full(false) : Empty;
+				case Metric: if (p) { Full(5.5); } else Empty;
+				case Gauge(k): Full(k);
+			};
+			static function block<R>(d:Dial<R>,p:Bool):Tray<R> {
+				switch d {
+					case Metric: if (p) {return Full(2.5);} else return Empty;
+					case Flag: return switch p {case true: Full(true); case false: Empty;};
+					case Gauge(k): return Full(k);
+				}
+			}
+			static function pair<R,S>(d:Patch<R,S>,s:S):Tray<R> return switch d {
+				case First(v): var x:S = v; Full(7.5); case Last(v): var y:S = s; Full(false);
+			};
+			static function alt<R>(d:Dial<R>):Tray<R> return switch d {
+				case Metric | Gauge(_): Full(4.5); case Flag: Empty;
+			};
+			static function show<V>(t:Tray<V>):String return switch t {case Empty: "void"; case Full(v): "" + v;};
+			static function main() {
+				trace(show(read(Metric))); trace(show(read(Flag))); trace(show(read(Gauge(3.25))));
+				trace(show(rev(Flag,true))); trace(show(rev(Metric,false))); trace(show(rev(Metric,true)));
+				trace(show(block(Flag,true))); trace(show(block(Metric,true))); trace(show(pair(First("tag"),"ok")));
+				trace(show(alt(Gauge(2.5))));
+			}
+		}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		var checked = false;
+		for (owner in typed.getTypedClasses())
+			for (fn in owner.getFunctions())
+				if (HxFunctionDecl.getName(fn.getSourceDeclaration()) == "read") {
+					final value = fn.getBody().getStatements()[0].getExpressions()[0];
+					final declared = fn.getEnvironment().getReturnType();
+					if (value.getTag() != SwitchExpr
+						|| !declared.hasTypeParameter()
+						|| value.getType().getSemanticKey() != declared.getSemanticKey())
+						throw "lost generic switch result";
+					final arms = value.getExpressions().slice(1);
+					for (i in 0...3)
+						if (arms[i].getType().getSemanticKey() != "nominal:Main.Tray<primitive:" + (i == 1 ? "Bool" : "Float") + ">")
+							throw "wrong replayed case " + arms[i].getType().getSemanticKey();
+					checked = true;
+				}
+		if (!checked)
+			throw "missing reader";
+		JsRuntimeFixture.assertRuntime(typed, "Main", "3.5\ntrue\n6.5\nfalse\nvoid\n5.5\ntrue\n2.5\n7.5\n4.5\n");
+		final reader = 'static function read<R>(d:Dial<R>):Tray<R> ';
+		check(reader + 'return switch d {case Flag: if (true) return Full(true); Empty; case _: Empty;};', '', true, types);
+		check('static function keep<R>(d:Dial<R>,r:R):Tray<R> return switch d {case Flag: Full(r); case _: Empty;};', '', true, types);
+		check('static function drop<R,S>(d:Dial<R>,s:S):Tray<R> return switch d {case Flag: Full(s); case _: Empty;};', '', false, types);
+		for (arms in [
+			'case Flag: if (true) return Full(3.5); Empty; case _: Empty;',
+			'case Flag: true ? Full(42) : Empty; case _: Empty;',
+			'case Metric | Flag: Empty; case _: Empty;',
+			'case Metric: Full(3.5); case Flag: Full(42); case _: Empty;',
+			'case Metric: Full(3.5); case Flag: Full(3.5); case _: Empty;',
+			'case Flag: Full(true); case Metric: Full(true); case _: Empty;',
+			'case Metric | Flag: Full(3.5); case _: Empty;',
+			'case Gauge(_): Empty; default: Full(3.5);',
+			'case Flag: Empty; case _: Full(3.5);'
+		])
+			check(reader + 'return switch d {' + arms + '};', '', false, types);
+		check(reader + '{switch d {case Metric: return Full(3.5); case _: } return Full(3.5);}', '', false, types);
+		check('static function bad<R,S>(d:Patch<R,S>):Tray<S> return switch d {case First(v): Full(3.5); case Last(v): Empty;};', '', false, types);
+	}
+
 	static function main():Void {
+		branchResults();
 		final parts = 'class Crate<K> {} enum Part<Code> { Seal<A>(item:A):Part<Crate<A>>; }';
 		final apply = 'static function apply<B>(p:Part<Crate<B>>, finish:B->Int):Int {
 			return switch p { case Seal(content): finish(content); }

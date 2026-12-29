@@ -745,6 +745,8 @@ class TypedBodyBuilder {
 			final pattern:HxSwitchPattern;
 			final type:TyType;
 		}>):Array<TyLocalBinding> {
+		if (environment != null && resolver != null)
+			resolver.refineCase(environment, subject.getType(), pattern, diagnosticPosition);
 		// An array-literal subject (`switch [a, b]`) binds each element with its own type.
 		final elements = subject.getTag() == ArrayDecl ? [for (element in subject.getExpressions()) element.getType()] : null;
 		return TySwitchPatternBindings.declare(environment, pattern, subject.getType(),
@@ -1432,9 +1434,10 @@ class TypedBodyBuilder {
 			case EReturn(inner):
 				final state = environment == null ? null : environment.currentSourceReturns();
 				final expectedReturn = state != null
+					&& environment != null
 					&& !environment.isUntypedContext()
 					&& state.expected != null
-					&& !state.expected.isUnknown() ? state.expected : null;
+					&& !state.expected.isUnknown() ? environment.caseType(state.expected) : null;
 				final returned = TypedExpr.returnExpr(inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver,
 					callResolver, memberResolver, expectedReturn),
 					nodeType, position);
@@ -1563,7 +1566,8 @@ class TypedBodyBuilder {
 							|| guard.getType().isNoNormalCompletion() ? guard : typeResolver.convertValue(guard, TyType.fromHintText("Bool")));
 					}
 					typedBranches.push(buildExpr(expressions[index], null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-						expected));
+						environment == null
+						|| expected == null ? expected : environment.caseType(expected)));
 					if (environment != null)
 						environment.exitLexicalScope();
 				}
@@ -2046,7 +2050,8 @@ class TypedBodyBuilder {
 			case SReturnVoid(_):
 				TypedStmt.returnVoid(storedPosition);
 			case SReturn(expression, _):
-				final expected = environment == null || environment.getReturnType().isUnknown() ? null : environment.getReturnType();
+				final expected = environment == null
+					|| environment.getReturnType().isUnknown() ? null : environment.caseType(environment.getReturnType());
 				final value = buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
 				TypedStmt.returnValue(typeResolver == null
 					|| expected == null ? value : typeResolver.convertValue(value, expected), storedPosition);

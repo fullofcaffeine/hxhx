@@ -49,6 +49,9 @@ typedef TypedExprTypeResolver = {
 	/** Apply the scrutinee enum's exact generic arguments before declaring payload locals. */
 	final enumPatternArguments:(input:TyType, name:String, arity:Int, position:HxPos, bareWildcardSuffix:Bool) -> Null<Array<TyType>>;
 
+	/** Replay the same constructor equalities before resolving a guard or body. */
+	final refineCase:(scope:TyFunctionEnv, input:TyType, pattern:HxSwitchPattern, position:HxPos) -> Void;
+
 	/** Preserve named-pattern declarations for targets without rewriting source syntax. */
 	final switchPatterns:(input:TyType, patterns:Array<HxSwitchPattern>, position:HxPos,
 		?extractorType:HxSwitchPattern->Null<TyType>) -> Null<TypedSwitchPatterns>;
