@@ -5,6 +5,49 @@ class M14GenericAbstractConversionTest {
 			throw message;
 	}
 
+	/** A literal gets its parameter from the declared callback input. A stored function
+		has already inferred a structural parameter and cannot acquire the same conversion. */
+	static function callbackProperties():Void {
+		function check(body:String, accepted:Bool):Void {
+			final source = 'abstract Meter<A>(A) {
+				public var reading(get, never):A;
+				inline function get_reading():A return this;
+				private var secret(get, never):A;
+				inline function get_secret():A return this;
+				public static var count(get, never):Int;
+				static function get_count():Int return 46;
+				public var limit(never, set):A;
+				inline function set_limit(data:A):A return this = data;
+			}
+			abstract Slot<A>(A->Void) from (A->Void) {}
+			typedef Callback<A> = A->Void;
+			abstract Listener<A>(Callback<A>) from Callback<A> {}
+			abstract OptionalListener<A>(Callback<A>) from Null<Callback<A>> {}
+			class Main {
+				static function report(x:Int):Void {}
+				static function main() { $body }
+			}';
+			try {
+				@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+			} catch (error:TyperError) {
+				if (accepted || error.message.indexOf("generic value conflicts") < 0)
+					throw error;
+				return;
+			}
+			require(accepted, "unexpected callback conversion for " + body);
+		}
+		check("final plan:Slot<Meter<Int>> = node -> report(node.reading);", true);
+		check("final plan:Listener<Meter<Int>> = node -> report(node.reading);", true);
+		check("final plan:Listener<Meter<String>> = node -> report(node.reading);", false);
+		check("final plan:OptionalListener<Meter<Int>> = node -> report(node.reading);", true);
+		check("final plan:Slot<Meter<Int>> = node -> {trace(node.reading);};", true);
+		check("final plan:Slot<Meter<String>> = node -> report(node.reading);", false);
+		check("final plan:Slot<Meter<Int>> = node -> {node.reading = 42;};", false);
+		for (field in ["secret", "count", "limit", "absent"])
+			check('final plan:Slot<Meter<Int>> = node -> report(node.$field);', false);
+		check("final inspect = node -> report(node.reading); final plan:Slot<Meter<Int>> = inspect;", false);
+	}
+
 	/** Compare the authored program with upstream and execute the shared typed result in Node. */
 	static function checkRuntime():Void {
 		final fixture = "test/generic_abstract_inputs";
@@ -21,6 +64,7 @@ class M14GenericAbstractConversionTest {
 	}
 
 	static function main():Void {
+		callbackProperties();
 		final source = "abstract Box<T>(T) from T to T {} abstract Hidden<T>(T) {} abstract Wrong<T>(Bool) from T {}"
 			+ "class Carrier<T> {} abstract Nested<T>(Carrier<T>) from Carrier<T> to Carrier<T> {}";
 		final parsed = ParserStage.parse(source, "Boundary.hx");

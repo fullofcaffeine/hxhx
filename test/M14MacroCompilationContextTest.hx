@@ -69,6 +69,13 @@ class M14MacroCompilationContextTest {
 		require(!context.isMacroModule("StdThing", absolute(nestedStd) + "/StdThing.hx"), "a nested ordinary classpath module was treated as a macro module");
 		require(context.isMacroModule("haxe.macro.Expr", "/std/haxe/macro/Expr.hx"), "haxe.macro modules lost the macro context");
 		require(ordinary.isMacroModule("haxe.macro.Expr", "/std/haxe/macro/Expr.hx"), "the ordinary context lost haxe.macro modules");
+		require(ordinary.isMacroModule(null, "/std/haxe/macro/Expr.hx"), "unnamed library source lost its macro context");
+		require(!ordinary.isMacroModule("", "haxe/macro/Compiler.hx"), "target compiler API selected macro defines");
+		require(!ordinary.isMacroModule("haxe.macro.Compiler.getDefine", "/std/haxe/macro/Compiler.hx"),
+			"target compiler member import selected macro defines");
+		require(!ordinary.isMacroModule("garden.haxe.macro.Seed", "<defined>/garden/haxe/macro/Seed.hx"), "a nested target package selected macro defines");
+		require(!context.isMacroModule("garden.haxe.macro.Seed", absolute(nestedStd) + "/garden/haxe/macro/Seed.hx"),
+			"a package suffix overrode the nested target classpath");
 		require(!ordinary.isMacroModule("Tool", absolute(macroRoot) + "/Tool.hx"), "the ordinary context treated a project module as macro");
 
 		final base = new haxe.ds.StringMap<String>();

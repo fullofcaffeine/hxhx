@@ -16,9 +16,9 @@ import haxe.io.Path;
 	  can widen it to its own macro classpaths.
 
 	What
-	- A module is a macro module when its module path starts with `haxe.macro.` or its source file
-	  lies under `haxe/macro/` (the existing standard-library rule), or when the classpath that
-	  contains its source file is one of the request's macro classpaths.
+	- The standard-library rule uses the `haxe.macro.` module prefix. Only callers without
+	  a module name fall back to the source path. An ordinary package can itself contain
+	  `haxe/macro/`, including in a generated file. Explicit macro classpaths also apply.
 	- When classpaths are nested, the longest containing classpath decides. For example, with the
 	  macro classpath `/work` and the ordinary classpath `/work/std`, `/work/std/Map.hx` stays in the
 	  target context.
@@ -90,8 +90,8 @@ class MacroCompilationContext {
 		eval/neko bindings under `#if (neko || (macro && hl) || (macro && eval))`.
 	**/
 	static function isTargetCompileExcludedMacroModule(modulePath:Null<String>, filePath:Null<String>):Bool {
-		if (modulePath == "haxe.macro.Compiler")
-			return true;
+		if (modulePath != null && modulePath.length > 0)
+			return modulePath == "haxe.macro.Compiler" || StringTools.startsWith(modulePath, "haxe.macro.Compiler.");
 		if (filePath != null && filePath.length > 0) {
 			final file = slashes(Path.normalize(filePath));
 			if (file == "haxe/macro/Compiler.hx" || StringTools.endsWith(file, "/haxe/macro/Compiler.hx"))
@@ -109,7 +109,8 @@ class MacroCompilationContext {
 		if (filePath == null || filePath.length == 0)
 			return false;
 		final file = slashes(Path.normalize(filePath));
-		if (file.indexOf("/haxe/macro/") != -1)
+		if ((modulePath == null || modulePath.length == 0)
+			&& (StringTools.startsWith(file, "haxe/macro/") || file.indexOf("/haxe/macro/") != -1))
 			return true;
 		var best:Null<MacroClassPathRoot> = null;
 		for (root in roots)

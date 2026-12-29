@@ -9,7 +9,14 @@ private typedef TyParsedAbstractOperatorMetadata = {
 	final unaryFixity:Null<HxUnaryFixity>;
 	final binaryOperator:Null<String>;
 	final ?indexed:Bool;
+	final ?call:Bool;
 	final ?fieldAccess:Bool;
+};
+
+/** Share parsed operator metadata between signature inference and registration. */
+private typedef TyAbstractOperatorEntry = {
+	final declaration:TyDeclarationInfo;
+	final operators:Array<TyParsedAbstractOperatorMetadata>;
 };
 
 private typedef TyPendingModuleDeclaration = {
@@ -1123,6 +1130,13 @@ class TyperIndex {
 					binaryOperator: null,
 					fieldAccess: true
 				};
+			case ECall(EIdent(_), []):
+				{
+					unaryOperator: null,
+					unaryFixity: null,
+					binaryOperator: null,
+					call: true
+				};
 			case ECall(_, _):
 				{unaryOperator: null, unaryFixity: null, binaryOperator: null};
 			case EArrayAccess(_, _):
@@ -1141,7 +1155,7 @@ class TyperIndex {
 
 	/**
 		Parse one `@:op` payload through the shared expression parser. Unary and
-		binary forms return canonical semantic descriptors; recognized array/call
+		binary forms return canonical semantic descriptors. Unsupported array/call
 		forms remain deferred, and every other shape fails deterministically.
 	**/
 	static function parseOperatorMetadata(metadata:String, filePath:String, position:HxPos):Null<TyParsedAbstractOperatorMetadata> {
@@ -1215,8 +1229,9 @@ class TyperIndex {
 		return args.length;
 	}
 
-	function catalogOperators(info:TyAbstractInfo, filePath:String):Void {
-		for (declaration in info.getDeclarations()) {
+	function catalogOperators(info:TyAbstractInfo, filePath:String, entries:Array<TyAbstractOperatorEntry>):Void {
+		for (entry in entries) {
+			final declaration = entry.declaration;
 			final seenUnary = new StringMap<Bool>();
 			final seenBinary = new StringMap<Bool>();
 			final explicitArgCount = operatorExplicitArgCount(declaration.getSignature());
@@ -1230,10 +1245,9 @@ class TyperIndex {
 				if (declaration.getMetadata().indexOf("macro") >= 0)
 					resolveMacroSeen = true;
 			}
-			for (metadata in declaration.getMetadata()) {
-				final parsed = parseOperatorMetadata(metadata, filePath, declaration.getPosition());
-				if (parsed == null)
-					continue;
+			for (parsed in entry.operators) {
+				if (parsed.call == true)
+					info.addCallOperator(declaration);
 				if (parsed.indexed == true)
 					info.addIndexedDeclaration(declaration);
 				// `@:op(a.b) function resolve(name:String):T` and `@:op(a.b) static function resolve(lhs:Self, name:String):T`
@@ -1489,12 +1503,27 @@ class TyperIndex {
 		final signatureOccurrences = new StringMap<Int>();
 		final methodOccurrences = new StringMap<Int>();
 
+		final isAbstract = classMetadata.indexOf("__hxhx_abstract") >= 0;
+		final underlyingHint = isAbstract ? metadataValue(classMetadata, "__hxhx_abstract_underlying") : null;
+		final underlying = underlyingHint == null ? TyType.unknown() : semanticType(underlyingHint, packagePath, moduleName, directives, parameterIds);
+		final operatorEntries = new Array<TyAbstractOperatorEntry>();
 		final implementationDeclarations = new haxe.ds.ObjectMap<HxFunctionDecl, TyDeclarationInfo>();
 		for (entry in HxOverloadDeclarations.forClass(classDeclaration, ResolvedModule.getFilePath(module))) {
 			final functionDeclaration = entry.declaration;
 			final functionName = HxFunctionDecl.getName(functionDeclaration);
 			final isStatic = HxFunctionDecl.getIsStatic(functionDeclaration);
 			final functionMetadata = HxFunctionDecl.getMetadata(functionDeclaration);
+			final operators = isAbstract ? new Array<TyParsedAbstractOperatorMetadata>() : null;
+			var hasBinaryOperator = false;
+			if (operators != null)
+				for (metadata in functionMetadata) {
+					final parsed = parseOperatorMetadata(metadata, signatureFilePath, HxFunctionDecl.getPos(functionDeclaration));
+					if (parsed == null)
+						continue;
+					operators.push(parsed);
+					if (parsed.binaryOperator != null)
+						hasBinaryOperator = true;
+				}
 			final methodOccurrenceKey = (isStatic ? "static|" : "instance|") + functionName;
 			final methodOccurrence = methodOccurrences.exists(methodOccurrenceKey) ? methodOccurrences.get(methodOccurrenceKey) : 0;
 			methodOccurrences.set(methodOccurrenceKey, methodOccurrence + 1);
@@ -1579,6 +1608,10 @@ class TyperIndex {
 						&& setter.getIsStatic() == signatureIsStatic
 						&& trimmedHint.length == 0)
 						args.push(setter.getType());
+						// The implicit receiver of an instance operator supplies the
+					// type of an omitted right operand, including in the method body.
+					else if (hasBinaryOperator && !signatureIsStatic && !isMacroMethod && argumentIndex == 0 && trimmedHint.length == 0)
+						args.push(underlying);
 					else
 						args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
 					if (position.getIndex() >= 0)
@@ -1621,13 +1654,13 @@ class TyperIndex {
 			if (entry.implementation != functionDeclaration && declarationInfo.getImplementation() == declarationInfo)
 				throw "overload signature lost its primary implementation declaration";
 			declarations.push(declarationInfo);
+			if (operators != null)
+				operatorEntries.push({declaration: declarationInfo, operators: operators});
 			if (entry.implementation == functionDeclaration)
 				implementationDeclarations.set(functionDeclaration, declarationInfo);
 		}
 
-		if (classMetadata.indexOf("__hxhx_abstract") >= 0) {
-			final underlyingHint = metadataValue(classMetadata, "__hxhx_abstract_underlying");
-			final underlying = semanticType(underlyingHint == null ? "" : underlyingHint, packagePath, moduleName, directives, parameterIds);
+		if (isAbstract) {
 			final implicitFromTypes = [
 				for (hint in metadataValues(classMetadata, "__hxhx_abstract_from"))
 					semanticType(hint, packagePath, moduleName, directives, parameterIds)
@@ -1651,7 +1684,7 @@ class TyperIndex {
 					forwardedStaticFields: forwardStaticsPolicy.forwardedFields,
 					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
-			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module));
+			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module), operatorEntries);
 			final info:TyNominalInfo = abstractInfo;
 			return info;
 		}

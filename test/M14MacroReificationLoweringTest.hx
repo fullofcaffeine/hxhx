@@ -252,6 +252,16 @@ class M14MacroReificationLoweringTest {
 		macro compilations resolve or report the plugin support module.
 	**/
 	static function typedRoots():Void {
+		// A target package can contain the same directory pair as the macro library.
+		// Only a real macro compilation should require an opaque position here.
+		final nested = "terrace.haxe.macro";
+		function located(bound:String):String
+			return 'return {expr: EConst(CIdent("pebble")), pos: {min: 17, file: "bay", max: $bound}};';
+		typeQuotes("", located("29"), false, false, nested);
+		expectTypedFailure("opaque position in a macro root", () -> typeQuotes("", located("29"), true, false, nested),
+			"is not compatible with haxe.macro.Expr.Position");
+		expectTypedFailure("target position bounds", () -> typeQuotes("", located("false"), false, false, nested), "is not compatible with Int");
+
 		final typed = typeQuotes("n:Int, Std:Float, haxe:Int", "return macro $v{n};");
 		var stringCall = false;
 		for (statement in TypedBodySource.statements(typed.getTypedClasses()[0].getFunctions()[0].getBody()))
