@@ -166,8 +166,64 @@ class M14MacroGenerationTest {
 		MacroState.reset();
 		checkExceptionReturns();
 		checkEffects();
+		checkOptionalInline();
 		checkCli();
 		Sys.println("M14_MACRO_GENERATION:PASS");
+	}
+
+	/** A method value survives DCE. Nested calls disappear but still reach the private helper. */
+	static function checkOptionalInline():Void {
+		final dir = sys.FileSystem.absolutePath("test/fixtures/macro_generation");
+		final file = dir + "/InlineCases.hx";
+		final resolved = new ResolvedModule("InlineCases", file, ParserStage.parse(sys.io.File.getContent(file), file));
+		final index = TyperIndex.buildHeaders([resolved]);
+		final loader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([resolved]);
+		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
+		final input = TypedAbstractOperatorLowering.lowerModules([typed], index);
+		for (disabled in [false, true, false]) {
+			MacroState.reset();
+			MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(disabled ? ["no-inline"] : []));
+			final modules = hxhx.macro.MacroGenerationInline.lower(input, index);
+			final functions = modules[0].getTypedClasses()[0].getFunctions();
+			final methods = [for (fn in functions) fn.getDeclaration().getSignature().getName() => fn];
+			final roots = TypedFeatureRoots.full(new MacroExpandedProgram(modules, false), methods["main"]);
+			final live = hxhx.macro.MacroGenerationRetention.retain(roots, index);
+			final names = [for (fn in live.functions) fn.getDeclaration().getSignature().getName()];
+			for (name in ["step", "pair", "select", "next"])
+				require(names.contains(name) == disabled, "wrong inline reachability for " + name + " in " + names);
+			require(names.contains("identity") && names.contains("offset"), "method value and private dependency");
+			if (disabled)
+				continue;
+			final cycle = methods["left"].getBody().getStatements()[0].getExpressions()[0];
+			require(cycle.getTag() == Call && !names.contains("left") && !names.contains("right"), "recursive expansion must stop");
+			MacroTypeHandles.beginHookScope();
+			final types = MacroTypeServices.forHooks(modules, index, loader);
+			types.setGenerationPhase(true);
+			types.bindRetainedGeneration(live);
+			final services = MacroContextHostServices.forCall(file, null, null, [dir], null, null, types);
+			final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
+			final locals = new Array<Int>();
+			function check(node:haxe.macro.Type.TypedExpr):Void {
+				switch node.expr {
+					case TVar(v, _) if (v.name == "adjusted"):
+						require(!locals.contains(v.id), "duplicate inline TVar id " + v.id);
+						locals.push(v.id);
+					default:
+				}
+				haxe.macro.TypedExprTools.iter(node, check);
+			}
+			for (type in wire.hookTypes())
+				switch type {
+					case TInst(c, _):
+						for (field in c.get().statics.get())
+							if (field.name == "repeated")
+								check(field.expr());
+					default:
+				}
+			require(locals.length == 3, "three fresh inline locals");
+		}
+		MacroState.reset();
 	}
 
 	/** Inspect the same post-inline program that supplies full DCE and generation. */
@@ -183,7 +239,15 @@ class M14MacroGenerationTest {
 		loader.markResolvedAlready([resolved]);
 		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
 		final lowered = TypedAbstractOperatorLowering.lowerModules([typed], index);
+		MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(["no-inline"]));
 		final modules = hxhx.macro.MacroGenerationInline.lower(lowered, index);
+		MacroState.reset();
+		for (cls in hxhx.macro.MacroGenerationInline.lower(lowered, index)[0].getTypedClasses())
+			for (fn in cls.getFunctions())
+				if (fn.getDeclaration().getSignature().getName() == "defaults") {
+					final initial = fn.getBody().getStatements()[0].getExpressions()[0];
+					require(initial.getTag() == IntValue && initial.getIntValue() == 7, "explicit null must select the default");
+				}
 		final methods = [
 			for (cls in modules[0].getTypedClasses())
 				if (cls.getSemanticInfo().getFullName() == "Effects") for (fn in cls.getFunctions())

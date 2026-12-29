@@ -83,7 +83,7 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 		expandDiscovered: inputs
 	});
 	final lowered = TypedAbstractOperatorLowering.lowerModules(finished, index);
-	final sealed = input.applicationOnly == true ? lowered : hxhx.macro.MacroGenerationInline.lower(lowered, index);
+	final sealed = hxhx.macro.MacroGenerationInline.lower(lowered, index);
 	final application = input.applicationOnly == true ? sealed.filter(module -> module.getSourceOrigin().selectedClassPathIndex < input.projectPaths) : sealed;
 	MacroTypeHandles.beginHookScope();
 	final types = MacroTypeServices.forHooks(sealed, index, loader);

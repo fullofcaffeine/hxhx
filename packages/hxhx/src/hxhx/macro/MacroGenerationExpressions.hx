@@ -187,7 +187,8 @@ class MacroGenerationExpressions {
 			for (i in 0...args.length)
 				new HxFunctionArg(args[i].name, "", NoDefault, parameters[i].isOptional, parameters[i].isRest)
 		];
-		final block = MacroGenerationValues.exceptionConstructor(index, info, TypedExpr.controlRegion(body, result, pos));
+		final block = MacroGenerationValues.exceptionConstructor(index, info, TypedExpr.controlRegion(body, result, pos),
+			new MacroGenerationInline(functions, index));
 		return {
 			body: TypedExpr.sourceFunctionExpr(functionFacts(forwarded), block, [], TyType.functionSignature(parameters, result), pos, bindings),
 			ancestor: inherited.declaration
@@ -261,7 +262,7 @@ class MacroGenerationExpressions {
 			if (writes != null)
 				body = TypedExpr.controlRegion(writes.concat(body.getExpressions()), body.getType(), pos);
 			final owner = host.index.getByFullName(declaration.getOwner().getCanonicalName());
-			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body);
+			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body, new MacroGenerationInline(functions, host.index));
 		}
 		final root = TypedExpr.sourceFunctionExpr(functionFacts(args), body, [for (value in fn.getDefaults()) value.getExpression()], type, pos, parameters);
 		final metadata:Array<Metadata> = [

@@ -1,33 +1,35 @@
 package hxhx.macro;
 
+import haxe.ds.StringMap;
+
 /**
-	Even with optional inlining off, cross-target generation expands small abstract
-	accessors and factories before computing reachability. Only substitute straight-line
-	values. Keep other calls intact, including methods that write the receiver.
+	Expand from the original typed methods, before discovering live references.
+	Only calls consume a body. A method taken as a value keeps its declaration.
+	All recursion and identity state belongs to this generation request.
 **/
 class MacroGenerationInline {
-	final helpers = new haxe.ds.StringMap<TypedFunction>();
+	final helpers:StringMap<TypedFunction>;
 	final index:TyperIndex;
-	final active = new haxe.ds.StringMap<Bool>();
+	final active = new StringMap<Bool>();
+	final optional:Bool;
 	var serial = 0;
 
-	function new(modules:Array<TypedModule>, index:TyperIndex) {
+	public function new(helpers:StringMap<TypedFunction>, index:TyperIndex) {
 		this.index = index;
+		this.helpers = helpers;
+		optional = !MacroState.contextDefined("no-inline");
+	}
+
+	public static function lower(modules:Array<TypedModule>, index:TyperIndex):Array<TypedModule> {
+		final helpers = new StringMap<TypedFunction>();
 		for (module in modules)
 			for (cls in module.getTypedClasses())
 				for (fn in cls.getFunctions()) {
 					final decl = fn.getDeclaration();
-					if (decl != null
-						&& decl.getIsInline()
-						&& !fn.isBodyOmitted()
-						&& fn.getEnvironment() != null
-						&& index.getAbstractByFullName(decl.getOwner().getCanonicalName()) != null)
+					if (decl != null && decl.getIsInline() && decl.getHasBody() && !fn.isBodyOmitted() && fn.getEnvironment() != null)
 						helpers.set(fn.getStableIdentity(), fn);
 				}
-	}
-
-	public static function lower(modules:Array<TypedModule>, index:TyperIndex):Array<TypedModule> {
-		final pass = new MacroGenerationInline(modules, index);
+		final pass = new MacroGenerationInline(helpers, index);
 		return [
 			for (module in modules)
 				module.withTypedClasses([
@@ -48,109 +50,206 @@ class MacroGenerationInline {
 		if (fn.isBodyOmitted() || fn.getBody() == null)
 			return fn;
 		function statement(s:TypedStmt):TypedStmt
-			return s.withChildren([for (value in s.getExpressions()) visit(value)], [for (child in s.getStatements()) statement(child)]);
+			return s.withChildren([for (value in s.getExpressions()) visit(value, s.getTag() == Expression)],
+				[for (child in s.getStatements()) statement(child)]);
 		final body = fn.getBody();
-		return fn.withBody(new TypedFunctionBody([for (s in body.getStatements()) statement(s)], body.getSourceFingerprint()));
+		final key = fn.getStableIdentity();
+		active.set(key, true);
+		final result = fn.withBody(new TypedFunctionBody([for (s in body.getStatements()) statement(s)], body.getSourceFingerprint()), [
+			for (d in fn.getDefaults())
+				new TypedFunctionDefault(d.getParameterIndex(), visit(d.getExpression()))
+		]);
+		active.remove(key);
+		return result;
 	}
 
-	function visit(node:TypedExpr):TypedExpr {
+	function visit(node:TypedExpr, discarded:Bool = false):TypedExpr {
 		final args = node.getExpressions();
-		for (i in 0...args.length)
-			args[i] = visit(args[i]);
-		final current = args.length > 0 ? node.withExpressions(args) : node;
+		var changed = false;
+		for (i in 0...args.length) {
+			final child = visit(args[i]);
+			if (child != args[i]) {
+				args[i] = child;
+				changed = true;
+			}
+		}
+		return expand(changed ? node.withExpressions(args) : node, discarded);
+	}
+
+	/** Align omissions before substituting. Defer runtime-nullable defaults to the callee. */
+	static function operands(node:TypedExpr, fn:TypedFunction):Null<Array<TypedExpr>> {
+		final decl = fn.getDeclaration();
+		final params = fn.getEnvironment().getParams();
+		final args = node.getExpressions();
+		final ctor = node.getTag() == NewValue;
+		final actual = ctor ? args : args.slice(1);
+		final named = node.getNamedArguments();
+		if (named != null) {
+			final binding = named.getArguments();
+			final slots = binding.getSlots();
+			for (slot in slots)
+				if (slot.match(RestElements(_) | RestSpread(_)))
+					return null;
+			final projected = TyCallArgumentProjection.project(slots, actual, TypedExpr.nullValue(TyType.unknown(), node.getPosition()),
+				binding.getOperandTypes().length);
+			if (node.getExtensionProvider() != null)
+				projected.unshift(args[0].getExpressions()[0]);
+			return defaults(projected, fn);
+		}
+		if (node.getExtensionProvider() != null || actual.length > params.length || decl.getSignature().getArgRest().contains(true))
+			return null;
+		return defaults(actual, fn);
+	}
+
+	static function defaults(values:Array<TypedExpr>, fn:TypedFunction):Null<Array<TypedExpr>> {
+		final params = fn.getEnvironment().getParams();
+		final optionalSlots = fn.getDeclaration().getSignature().getArgOptional();
+		if (values.length > params.length)
+			return null;
+		while (values.length < params.length) {
+			if (!optionalSlots[values.length])
+				return null;
+			values.push(TypedExpr.nullValue(params[values.length].getType(), null));
+		}
+		for (d in fn.getDefaults()) {
+			final i = d.getParameterIndex();
+			final arg = values[i];
+			if (arg.getTag() == NullValue) {
+				final initial = d.getExpression();
+				if (!initial.getTag().match(IntValue | StringValue | FloatValue | BoolValue | NullValue))
+					return null;
+				values[i] = initial;
+			} else if (!arg.getTag().match(IntValue | StringValue | FloatValue | BoolValue))
+				return null;
+		}
+		return values;
+	}
+
+	public function retained(declaration:TyDeclarationInfo):Bool
+		return helpers.exists(declaration.getIdentity().getCanonicalKey());
+
+	/** Also used for calls generated after DCE, where only retained helpers are available. */
+	public function expand(node:TypedExpr, discarded:Bool):TypedExpr {
 		final decl = node.getDeclaration();
-		if (decl == null || !decl.getIsInline() || !node.getTag().match(Call | NewValue))
-			return current;
+		if (decl == null || !decl.getIsInline() || decl.getIsDynamic() || !node.getTag().match(Call | NewValue))
+			return node;
 		final key = decl.getIdentity().getCanonicalKey();
 		final fn = helpers.get(key);
 		if (fn == null || active.exists(key))
-			return current;
-		final owner = index.getAbstractByFullName(decl.getOwner().getCanonicalName());
-		final statements = fn.getBody().getStatements();
-		final params = fn.getEnvironment().getParams();
+			return node;
+		final name = decl.getOwner().getCanonicalName();
+		final owner = index.getByFullName(name);
+		final abstractOwner = index.getAbstractByFullName(name);
 		final ctor = node.getTag() == NewValue;
-		final offset = ctor ? 0 : 1;
-		if (statements.length != 1
-			|| fn.getDefaults().length != 0
-			|| params.length + offset != args.length
-			|| owner.getTypeParameterIds().length != 0
-			|| decl.getTypeParameterIds().length != 0)
-			return current;
-		final statement = statements[0];
-		if (!statement.getTag().match(Return | Expression) || statement.getExpressions().length != 1)
-			return current;
-		var result = statement.getExpressions()[0];
-		if (ctor) {
-			if (result.getTag() != Assign || result.getExpressions()[0].getTag() != ThisValue)
-				return current;
-			result = result.getExpressions()[1];
-		}
+		if (owner == null
+			|| (ctor && abstractOwner == null)
+			|| TyNominalApplication.parameterIds(owner).length != 0
+			|| decl.getTypeParameterIds().length != 0
+			|| (!optional && (abstractOwner == null || fn.getDefaults().length != 0)))
+			return node;
+		final body = MacroInlineBody.prepare(fn, ctor);
+		if (body == null)
+			return node;
+		final params = fn.getEnvironment().getParams();
+		final actual = operands(node, fn);
+		if (actual == null)
+			return node;
 		final pos = node.getPosition();
-		final bindings = new haxe.ds.StringMap<TypedExpr>();
+		final bindings = new StringMap<TypedExpr>();
 		final prefix = new Array<TypedExpr>();
-		// A later saved argument may mutate a local or replace the receiver.
-		// Take those reads at their call-site position, before running that argument.
+		final unit = TyType.fromHintText("Void");
+		function fresh(label:String, type:TyType):TyLocalBinding
+			return new TyLocalBinding(TyLocalId.forCompilerTemporary(key, "inline", serial++, label), label, type, CompilerTemporary);
+
+		// Snapshot every earlier read before a later argument can replace it.
 		var lastEffect = -1;
-		for (i in offset...args.length)
-			if (!args[i].getTag().match(LocalRead | ThisValue | IntValue | StringValue | BoolValue | FloatValue))
+		for (i in 0...actual.length)
+			if (!MacroInlineBody.pure(actual[i]))
 				lastEffect = i;
-		function bind(name:String, type:TyType, value:TypedExpr, slot:Int):TypedExpr {
-			if (value.getTag().match(IntValue | StringValue | BoolValue | FloatValue)
-				|| (slot > lastEffect && value.getTag().match(LocalRead | ThisValue)))
-				return value.getType().getSemanticKey() == type.getSemanticKey() ? value : TypedExpr.castValue(value, "", type, pos, true);
-			final local = new TyLocalBinding(TyLocalId.forCompilerTemporary(key, "inline", serial++, name), name, type, CompilerTemporary);
-			prefix.push(TypedExpr.temporary(name, "", value, TyType.fromHintText("Void"), pos, local));
-			return TypedExpr.localRead(name, type, pos, local);
+		function bind(label:String, type:TyType, value:TypedExpr, direct:Bool):TypedExpr {
+			if (direct) {
+				if (value.getType().getSemanticKey() == type.getSemanticKey())
+					return value;
+				return TypedExpr.castValue(value, "", type, pos, true);
+			}
+			final local = fresh(label, type);
+			prefix.push(TypedExpr.temporary(label, "", value, unit, pos, local));
+			return TypedExpr.localRead(label, type, pos, local);
 		}
 		var receiver:Null<TypedExpr> = null;
 		if (!decl.getIsStatic() && !ctor) {
-			if (args[0].getTag() != FieldRead || args[0].getExpressions().length != 1)
-				return current;
-			receiver = bind("this1", owner.getUnderlyingType(), args[0].getExpressions()[0], 0);
+			final target = node.getExpressions()[0];
+			final self = target.getTag() == NameRead ? TypedExpr.thisValue(MacroTypeServices.nominalTypeOf(owner),
+				pos) : target.getTag() == FieldRead ? target.getExpressions()[0] : null;
+			if (self == null || self.getTag() == SuperValue)
+				return node;
+			// A class instance cannot replace its own this. Abstract storage can be rebound.
+			final stable = (abstractOwner == null && self.getTag() == ThisValue)
+				|| (lastEffect < 0
+					&& !body.delayedReceiver
+					&& self.getTag().match(LocalRead | ThisValue | IntValue | StringValue | FloatValue | BoolValue));
+			receiver = bind("this1", abstractOwner == null ? self.getType() : abstractOwner.getUnderlyingType(), self, stable);
 		}
-		// When a factory forwards each parameter to the same constructor slot,
-		// the constructor already preserves argument order and multiplicity.
-		var factory = result;
+		// A factory passing every operand once, in order, needs no extra saves.
+		var factory = body.value;
 		while (factory.getTag() == NewValue && factory.getExpressions().length == 1 && factory.getExpressions()[0].getTag() == NewValue)
 			factory = factory.getExpressions()[0];
 		var forwards = decl.getIsStatic() && factory.getTag() == NewValue && factory.getExpressions().length == params.length;
 		if (forwards)
 			for (i in 0...params.length) {
 				final item = factory.getExpressions()[i];
-				if (item.getTag() != LocalRead
-					|| item.getLocalBindings().length != 1
-					|| !item.getLocalBindings()[0].getIdentity().equals(params[i].toBinding().getIdentity()))
+				if (item.getTag() != LocalRead || !item.getLocalBindings()[0].getIdentity().equals(params[i].getIdentity()))
 					forwards = false;
 			}
 		for (i in 0...params.length) {
-			final param = params[i].toBinding();
-			final arg = args[i + offset];
-			bindings.set(param.getIdentity().getCanonicalKey(), forwards ? arg : bind(param.getSourceName(), param.getType(), arg, i + offset));
+			final param = params[i];
+			final id = param.getIdentity().getCanonicalKey();
+			bindings.set(id, forwards ? actual[i] : bind(param.getName(), param.getType(), actual[i], body.canSubstitute(id, actual[i], i < lastEffect)));
 		}
-		var supported = true;
 		function substitute(expr:TypedExpr):TypedExpr {
+			final children = expr.getExpressions();
+			final at = expr.getPosition();
+			final field = expr.getFieldInfo();
+			final locals = expr.getLocalBindings();
 			if (expr.getTag() == ThisValue && receiver != null)
 				return receiver;
-			if (expr.getTag() == LocalRead && expr.getLocalBindings().length == 1) {
-				final arg = bindings.get(expr.getLocalBindings()[0].getIdentity().getCanonicalKey());
-				if (arg != null)
-					return arg;
+			if (expr.getTag() == NameRead && receiver != null && field != null && !field.getIsStatic()) {
+				final access = TypedExpr.fieldRead(receiver, field.getName(), expr.getType(), at, field);
+				return expr.getHasPropertyStorageAccess() ? access.withPropertyStorageAccess() : access;
 			}
-			final update = expr.getTag() == Unary && (expr.getUnaryOperator() == Increment || expr.getUnaryOperator() == Decrement);
-			if (update
-				|| expr.getTag().match(Assign | CompoundAssign | Lambda | SourceFunction | ThisValue | ReturnExpr)
-				|| expr.getLocalBindings().length != 0)
-				supported = false;
-			return expr.withExpressions([for (child in expr.getExpressions()) substitute(child)]);
+			if (expr.getTag() == LocalRead) {
+				final read = bindings.get(locals[0].getIdentity().getCanonicalKey());
+				if (read == null)
+					throw new MacroTypeUnsupported("missing inline local in " + key);
+				return read;
+			}
+			if (locals.length == 1) {
+				final source = locals[0];
+				final initial = children.length == 0 ? null : substitute(children[0]);
+				final local = fresh(source.inlineName ?? source.getSourceName(), source.getType());
+				final label = local.getSourceName();
+				bindings.set(source.getIdentity().getCanonicalKey(), TypedExpr.localRead(label, local.getType(), at, local));
+				if (expr.getTag() == VariableDeclaration)
+					return TypedExpr.variableDeclaration(label, "", initial, expr.getVariableIsFinal(), false, expr.getType(), at, local);
+				if (initial == null)
+					throw new MacroTypeUnsupported("missing inline initializer in " + key);
+				if (expr.getTag() == SourceFor)
+					return TypedExpr.sourceFor(HxForBinding.fromNames([label]), initial, substitute(children[1]), unit, at, [local], expr.getControlTarget());
+				return TypedExpr.temporary(label, "", initial, unit, at, local);
+			}
+			if (children.length == 0)
+				return expr;
+			final rewritten = [for (child in children) substitute(child)];
+			final method = expr.getDeclaration();
+			if (expr.getTag() == Call && method != null && !method.getIsStatic() && receiver != null && children[0].getTag() == NameRead)
+				rewritten[0] = TypedExpr.instanceMethodRead(receiver, method.getSignature().getName(), method, children[0].getType(), at);
+			return expand(expr.withExpressions(rewritten), false);
 		}
-		final expanded = substitute(result);
-		if (!supported)
-			return current;
 		active.set(key, true);
-		final value = visit(expanded);
+		final value = substitute(body.value);
 		active.remove(key);
 		if (prefix.length == 0)
-			return value.withType(node.getType());
+			return discarded || node.getType().isVoid() ? value : value.withType(node.getType());
 		prefix.push(value);
 		return TypedExpr.block(prefix, node.getType(), pos);
 	}

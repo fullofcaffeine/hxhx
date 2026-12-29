@@ -52,8 +52,7 @@ class HxhxProbe {
 		final paths = [Sys.getEnv("HOST_SOURCE")].concat(hxhx.backend.StandaloneReflaxeOcamlHost.targetPaths(sdk));
 		final filtered = Sys.getEnv("HOST_FILTERED") == "1";
 		final flags = ["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"];
-		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=" + (Sys.getEnv("HOST_DCE") ?? "full"), "no-inline"]),
-			"ocaml", "ocaml");
+		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=" + (Sys.getEnv("HOST_DCE") ?? "full")]), "ocaml", "ocaml");
 		final request:HxhxStandaloneHost.Application = {
 			paths: paths,
 			standardRoot: paths[paths.length - 1],
