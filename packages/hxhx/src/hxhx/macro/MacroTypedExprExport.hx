@@ -958,6 +958,9 @@ class MacroTypedExprExport {
 		if (binding != null)
 			args = TyCallArgumentProjection.project(binding.getSlots(), args, TypedExpr.nullValue(TyType.unknown(), node.getPosition()),
 				binding.getOperandTypes().length);
+		// PosInfos is supplied by generation, after validating and aligning the authored operands.
+		if (ctor != null && crossGeneration && caller != null)
+			args = MacroGenerationArguments.constructor(node, args, caller, sourceFile, nearest);
 		writer.count(args.length + (receiver == null ? 0 : 1));
 		if (receiver != null)
 			writeNode(receiver, pos, false);
@@ -1022,8 +1025,7 @@ class MacroTypedExprExport {
 	}
 
 	function writeNewValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
-		final exprs = crossGeneration
-			&& caller != null ? MacroGenerationArguments.constructor(node, caller, sourceFile, nearest) : node.getExpressions();
+		final exprs = node.getExpressions();
 		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
 		final identity = revealed.getNominalIdentity();
 		var info = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
