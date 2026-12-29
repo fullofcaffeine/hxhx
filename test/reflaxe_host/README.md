@@ -21,6 +21,19 @@ types the target's implicit roots and the application dependency graph.
 Both builds use `-dce full -D no-inline` to retain reachable members and
 leave optional method calls intact. Required extern inlining still runs.
 
+The full host keeps loaded library type declarations because the stock
+target emits modules for them even when DCE removes every member. In the
+application, a removed class remains available to type lookup as an extern
+with no constructor. A static reference alone does not keep a forwarding
+constructor alive.
+
+The standalone view differs from stock 4.3.7's early `onGenerate` callback.
+That callback still exposes dead classes and reports public constructors
+for a private-parent subclass and an initializer-only class. The standalone
+view preserves the parent's access and treats an initializer-only constructor
+as private. `M14MacroGenerationTest` checks this distinction separately from
+the signatures and forwarded arguments it compares with stock Haxe.
+
 Run `node test/reflaxe_host/hxhx-native-probe.js` for the longer native test.
 It compiles the hxhx frontend and the standalone OCaml target into one
 executable with Haxe 4.3.7 and `dune build -j 2`. The executable reads

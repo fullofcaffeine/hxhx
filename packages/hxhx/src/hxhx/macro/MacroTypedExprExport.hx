@@ -227,7 +227,9 @@ class MacroTypedExprExport {
 				if (negate && operand.getTag() == IntValue) {
 					writer.string("TConst");
 					writer.string("TInt");
-					writer.int(-operand.getIntValue());
+					// A host with wider integers must still wrap the minimum Haxe Int.
+					final v = operand.getIntValue();
+					writer.int(v == -2147483647 - 1 ? v : -v);
 				} else if (negate && operand.getTag() == FloatValue) {
 					writer.string("TConst");
 					writer.string("TFloat");
@@ -238,7 +240,7 @@ class MacroTypedExprExport {
 					writer.string("TUnop");
 					writer.unop(convertUnop(node.getUnaryOperator()));
 					writer.bool(node.getUnaryFixity() == HxUnaryFixity.Postfix);
-					writeNode(operand, pos, false);
+					writeNode(exprs[0], pos, false);
 				}
 				writeTrailer(pos, nodeType);
 			case ArrayAccess:

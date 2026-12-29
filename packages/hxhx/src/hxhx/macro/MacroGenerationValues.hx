@@ -32,7 +32,24 @@ function exceptionConstructor(index:TyperIndex, owner:TyNominalInfo, body:TypedE
 	final signature = TyCallableSignature.fromDeclaration(shift);
 	final callee = TypedExpr.instanceMethodRead(TypedExpr.thisValue(self, pos), shift.getSignature().getName(), shift, signature.getFunctionType(), pos);
 	final call = TypedExpr.call(callee, [], shift, signature.getResultType(), pos);
-	return TypedExpr.controlRegion([body, call], call.getType(), pos);
+	// A bare return bypasses the fallthrough call. Leave nested functions and quoted syntax alone.
+	function beforeReturn(node:TypedExpr):TypedExpr {
+		if (node.getTag().match(Lambda | SourceFunction | MacroExpr | MacroType))
+			return node;
+		final children = node.getExpressions();
+		if (node.getTag() == ReturnExpr && children.length == 0)
+			return TypedExpr.controlRegion([call, node], node.getType(), node.getPosition());
+		var changed = false;
+		for (i in 0...children.length) {
+			final child = beforeReturn(children[i]);
+			if (child != children[i]) {
+				children[i] = child;
+				changed = true;
+			}
+		}
+		return changed ? node.withExpressions(children) : node;
+	}
+	return TypedExpr.controlRegion([beforeReturn(body), call], call.getType(), pos);
 }
 
 /**
@@ -50,9 +67,15 @@ function stringConversion(index:TyperIndex, call:TypedExpr):Null<TypedExpr> {
 	if (block.length != 2 || block[0].getTag() != Temporary || block[1].getTag() != Block)
 		return null;
 	final reads = block[1].getExpressions();
-	final source = block[0].getExpressions()[0];
-	if (reads.length != 1 || reads[0].getTag() != LocalRead || source.getTag() != LocalRead)
+	final values = block[0].getExpressions();
+	if (reads.length != 1
+		|| reads[0].getTag() != LocalRead
+		|| values.length != 1
+		|| values[0].getTag() != LocalRead
+		|| block[0].getLocalBindings().length != 1
+		|| reads[0].getLocalBindings().length != 1)
 		return null;
+	final source = values[0];
 	final binding = block[0].getLocalBindings()[0];
 	final read = reads[0].getLocalBindings()[0];
 	final identity = source.getType().getNominalIdentity();

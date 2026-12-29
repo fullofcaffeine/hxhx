@@ -48,12 +48,9 @@ class HxhxProbe {
 			"packages/reflaxe.ocaml/src",
 			Stage1Args.inferStdRootForCwd(Sys.getCwd())
 		];
-		final defines = Stage3SetupSupport.buildDefinesMap(["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"], "ocaml", "ocaml");
 		final filtered = Sys.getEnv("HOST_FILTERED") == "1";
-		if (!filtered) {
-			defines.set("dce", "full");
-			defines.set("no_inline", "1");
-		}
+		final flags = ["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"];
+		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=full", "no-inline"]), "ocaml", "ocaml");
 		final request:HxhxStandaloneHost.Application = {
 			paths: paths,
 			defines: defines,

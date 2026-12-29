@@ -154,6 +154,7 @@ class M14MacroTypedExprExportParityTest {
 			case _: throw "missing Main";
 		};
 		checkForwarding(index.getByFullName("Main"));
+		checkGenerationNegation(cls);
 		final actual = snapshot(cls);
 		if (actual != expected)
 			throw "stock\n" + expected + "\nhxhx\n" + actual;
@@ -169,7 +170,28 @@ class M14MacroTypedExprExportParityTest {
 		}
 		checkPreGeneratePhase(file, context, loader);
 		MacroState.reset();
+		M14MacroGenerationTest.main();
 		Sys.println("M14_MACRO_TYPED_EXPR_EXPORT_PARITY:PASS");
+	}
+
+	/** The exporter must preserve the supplied grouping even when stock optimization can remove it. */
+	static function checkGenerationNegation(cls:ClassType):Void {
+		final field = cls.statics.get().filter(f -> f.name == "grouped")[0];
+		switch field.expr().expr {
+			case TFunction({
+				expr: {
+					expr: TBlock([
+						{expr: TVar(_, {expr: TUnop(OpNeg, false, {expr: TParenthesis({expr: TLocal(_)})})})},
+						{expr: TVar(_, {expr: TUnop(OpNeg, false, {expr: TParenthesis({expr: TBinop(OpAdd, _, _)})})})},
+						{expr: TVar(_, {expr: TConst(TInt(-17))})},
+						{expr: TVar(_, {expr: TConst(TInt(-17))})},
+						{expr: TVar(_, {expr: TConst(TInt(minimum))})}
+					])
+				}
+			}) if (minimum == -2147483647 - 1):
+			case _:
+				throw "Generation lost unary grouping or Int32 literal folding";
+		}
 	}
 
 	/** Only direct, in-order local arguments can bypass the inliner's saves. */

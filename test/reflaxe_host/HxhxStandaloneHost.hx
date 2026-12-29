@@ -87,7 +87,15 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 		if (entryPoint == null)
 			throw "Missing typed entry " + input.main;
 		final live = hxhx.macro.MacroGenerationRetention.retain(TypedFeatureRoots.full(program, entryPoint));
-		types.bindGeneration(new TypedEmissionRetention({reachable: live, mode: "full"}).apply(program).getTypedModules(), true);
+		// The full target publishes the loaded library declarations even when all
+		// their members were pruned. Add only their type identities after feature
+		// discovery so they cannot activate features or inherited constructors.
+		for (module in application)
+			if (module.getSourceOrigin().selectedClassPathIndex > 0)
+				for (cls in module.getTypedClasses())
+					if (!live.classes.contains(cls))
+						live.classes.push(cls);
+		types.bindRetainedGeneration(live);
 	} else
 		types.bindGeneration(sealed);
 	final services = MacroContextHostServices.forCall(sources.resolveModuleFile(paths, input.main), null, null, paths, null, null, types);

@@ -4,6 +4,9 @@ typedef TypedFeatureRootSet = {
 	final classes:Array<TypedClass>;
 	final functions:Array<TypedFunction>;
 	final fields:Array<TyFieldInfo>;
+
+	/** Classes whose implicit constructor is kept independently of any declared method. */
+	final ?implicitConstructors:Array<TypedClass>;
 }
 
 /**
@@ -51,6 +54,7 @@ private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunc
 			providers.set(info.getIdentity().getCanonicalName(), owner);
 		}
 	final classes = new Array<TypedClass>();
+	final implicitConstructors = new Array<TypedClass>();
 	final functions = new Array<TypedFunction>();
 	final fields = new Array<TyFieldInfo>();
 	// A library request has no entry; its project/keep roots still use the same policy.
@@ -65,6 +69,8 @@ private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunc
 				|| (keepModule != null && inheritsKeepSub(owner, providers));
 			if (retainAll || has(metadata, "keepInit"))
 				classes.push(owner);
+			if (retainAll)
+				implicitConstructors.push(owner);
 			for (fn in owner.getFunctions()) {
 				if (fn == entryPoint)
 					entryFound = true;
@@ -92,20 +98,25 @@ private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunc
 	return {
 		program: program,
 		classes: classes,
+		implicitConstructors: implicitConstructors,
 		functions: functions,
 		fields: fields
 	};
 }
 
-/** Match a parsed metadata name; arguments can select an export name without changing its retention rule. */
+/** Ignore the metadata sigil and whitespace before the argument list when matching retention rules. */
+function metadataName(entry:String):String {
+	final open = entry.indexOf("(");
+	var name = StringTools.trim(open < 0 ? entry : entry.substr(0, open));
+	while (StringTools.startsWith(name, "@") || StringTools.startsWith(name, ":"))
+		name = name.substr(1);
+	return name;
+}
+
 private function has(metadata:Array<String>, expected:String):Bool {
-	for (entry in metadata) {
-		var name = StringTools.trim(entry);
-		while (StringTools.startsWith(name, "@") || StringTools.startsWith(name, ":"))
-			name = name.substr(1);
-		if (name == expected || StringTools.startsWith(name, expected + "("))
+	for (entry in metadata)
+		if (metadataName(entry) == expected)
 			return true;
-	}
 	return false;
 }
 

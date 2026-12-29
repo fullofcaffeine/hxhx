@@ -53,6 +53,7 @@ function compare({root, host, framework, native, forbidden, filtered}) {
 	const interp = process.env.HAXE_INTERP || 'haxe'
 	const flags = filtered ? ['-D', 'reflaxe.only_generate=["report"]'] : ['-dce', 'full', '-D', 'no-inline']
 	assert.equal(run('haxe', ['--version']).toString().trim(), '4.3.7')
+	if (interp !== 'haxe') assert.equal(run(interp, ['--version']).toString().trim(), '4.3.7')
 	const app = ['-cp', fixture, '-main', main]
 	const expected = run(interp, [...app, '--interp'])
 	assert.deepEqual(expected, Buffer.from(filtered ? 'total=17\nempty\n' : 'total=17\nempty\ndata\n'))

@@ -2,31 +2,78 @@ package hxhx.macro;
 
 import TypedFeatureRoots.TypedFeatureRootSet;
 
-/** A newly retained member may activate another @:ifFeature edge, including in a different module. */
+/** A class feature keeps the entire declaration, even when one member was already reachable. */
+private enum FeatureTarget {
+	WholeClass(owner:TypedClass);
+	Method(fn:TypedFunction);
+	Field(field:TyFieldInfo);
+}
+
+/** Only parse arguments after matching the metadata name. Unrelated entries can use other syntax. */
+function featureNames(metadata:Array<String>, file:String):Array<String> {
+	final names = [];
+	for (raw in metadata)
+		if (TypedFeatureRoots.metadataName(raw) == "ifFeature")
+			for (entry in MacroBuildFieldsExport.parseMetadataEntries([raw], {file: file, min: 0, max: 0}))
+				for (arg in entry.params)
+					switch arg.expr {
+						case EConst(CString(feature, _)):
+							names.push(feature);
+						case _:
+							throw new MacroTypeUnsupported("nonliteral @:ifFeature");
+					}
+	return names;
+}
+
+/** Each target fires at most once. Newly retained members can activate features in other modules. */
 function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 	final pending = [];
-	for (module in roots.program.getTypedModules())
-		for (cls in module.getTypedClasses())
+	for (module in roots.program.getTypedModules()) {
+		final file = module.getParsed().getFilePath();
+		function add(metadata:Array<String>, target:FeatureTarget):Void {
+			final names = featureNames(metadata, file);
+			if (names.length > 0)
+				pending.push({names: names, target: target});
+		}
+		for (cls in module.getTypedClasses()) {
+			add(HxClassDecl.getMetadata(cls.getSourceDeclaration()), WholeClass(cls));
 			for (fn in cls.getFunctions())
-				for (raw in fn.getDeclaration().getMetadata())
-					if (StringTools.startsWith(raw, "@:ifFeature("))
-						for (entry in MacroBuildFieldsExport.parseMetadataEntries([raw], {file: module.getParsed().getFilePath(), min: 0, max: 0}))
-							for (arg in entry.params)
-								switch arg.expr {
-									case EConst(CString(feature, _)):
-										pending.push({feature: feature, fn: fn});
-									case _:
-										throw new MacroTypeUnsupported("nonliteral @:ifFeature");
-								}
-	var live = TypedFeatureMemberClosure.retain(roots);
+				add(fn.getDeclaration().getMetadata(), Method(fn));
+			for (field in cls.getFields())
+				add(HxFieldDecl.getMetadata(field), Field(cls.getSemanticInfo().fieldInfo(field.name)));
+		}
+	}
+	final implicit = roots.implicitConstructors ?? [];
+	final selected:TypedFeatureRootSet = {
+		program: roots.program,
+		classes: roots.classes.copy(),
+		implicitConstructors: implicit.copy(),
+		functions: roots.functions.copy(),
+		fields: roots.fields.copy()
+	};
+	var live = TypedFeatureMemberClosure.retain(selected);
 	while (pending.length > 0) {
 		final active = new TypedFeatureDiscovery(live).namesFor(roots.program);
-		final added = pending.filter(item -> active.contains(item.feature) && !live.functions.contains(item.fn));
+		final added = pending.filter(item -> Lambda.exists(item.names, active.contains));
 		if (added.length == 0)
 			break;
-		for (item in added)
-			roots.functions.push(item.fn);
-		live = TypedFeatureMemberClosure.retain(roots);
+		for (item in added) {
+			pending.remove(item);
+			switch item.target {
+				case Method(fn):
+					selected.functions.push(fn);
+				case Field(field):
+					selected.fields.push(field);
+				case WholeClass(owner):
+					selected.classes.push(owner);
+					selected.implicitConstructors.push(owner);
+					for (fn in owner.getFunctions())
+						selected.functions.push(fn);
+					for (field in owner.getFields())
+						selected.fields.push(owner.getSemanticInfo().fieldInfo(field.name));
+			}
+		}
+		live = TypedFeatureMemberClosure.retain(selected);
 	}
 	return live;
 }

@@ -69,9 +69,16 @@ class MacroTypeServices {
 	var pruned:Bool = false;
 
 	/** Bind finalized bodies separately from the possibly narrower set of modules selected for output. */
-	public function bindGeneration(modules:Array<TypedModule>, pruned:Bool = false):Void {
-		this.pruned = pruned;
+	public function bindGeneration(modules:Array<TypedModule>):Void {
+		pruned = false;
 		generation = new MacroGenerationExpressions(modules);
+	}
+
+	/** Bind the same full-DCE decision to emitted members and to constructors without a declared body. */
+	public function bindRetainedGeneration(live:TypedFeatureRoots.TypedFeatureRootSet):Void {
+		final retention = new TypedEmissionRetention({reachable: live, mode: "full"});
+		pruned = true;
+		generation = new MacroGenerationExpressions(retention.apply(live.program).getTypedModules(), retention);
 	}
 
 	/** Use the same declaration for full DCE and Context.getMainExpr. */
@@ -1373,7 +1380,8 @@ class MacroTypeServices {
 	function classRecord(writer:MacroSyntaxWireWriter, info:TyNominalInfo):Void {
 		final cls:Null<TyClassInfo> = Std.isOfType(info, TyClassInfo) ? cast info : null;
 		writer.string("class");
-		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), cls != null && cls.getIsExtern());
+		final removed = pruned && !generation.hasClass(info);
+		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), removed || (cls != null && cls.getIsExtern()));
 		writer.string(index.isGenericBuild(info.getIdentity()) ? "KGenericBuild" : "KNormal");
 		writer.bool(cls != null && cls.getIsInterface());
 		// hxhx's index does not record `final` or `abstract` classes yet.
@@ -1390,6 +1398,10 @@ class MacroTypeServices {
 			classApplication(writer, implemented);
 		writeRef(writer, MacroTypeHandles.issue("fields:" + info.getFullName(), Fields(info, false)), "class fields");
 		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
+		if (removed) {
+			writer.absent();
+			return;
+		}
 		final signature = info.instanceMethod("new");
 		final constructor = info.declarationForSignature(signature);
 		if (constructor != null) {
@@ -1400,13 +1412,14 @@ class MacroTypeServices {
 			writeMethodField(writer, info, constructor, [], declarationPosition(info));
 			return;
 		}
-		final body = generation == null || cls == null ? null : generation.implicitConstructor(index, cls, pruned);
-		if (body == null) {
+		final implicit = generation == null || cls == null ? null : generation.implicitConstructor(index, cls);
+		if (implicit == null) {
 			writer.absent();
 			return;
 		}
 		final at = declarationPosition(info);
-		writeMethodHeader(writer, "new", body.getType(), at);
+		final body = implicit.body;
+		writeMethodHeader(writer, "new", body.getType(), at, null, implicit.ancestor);
 		writer.absent();
 		writer.string("method");
 		writer.int(MacroTypeHandles.issue(null, GenerationExpression(body, at, "constructor:" + info.getFullName())));
@@ -1682,15 +1695,17 @@ class MacroTypeServices {
 		return functionOf(signature, signature.getName() == "new" ? TyType.fromHintText("Void") : null);
 	}
 
-	/** Generated constructors have no source modifiers or type parameters. */
-	function writeMethodHeader(writer:MacroSyntaxWireWriter, name:String, type:TyType, at:Position, ?declaration:TyDeclarationInfo):Void {
+	/** A forwarding constructor shares visibility and binders, but never copies the parent's extern, inline or metadata flags. */
+	function writeMethodHeader(writer:MacroSyntaxWireWriter, name:String, type:TyType, at:Position, ?declaration:TyDeclarationInfo,
+			?ancestor:TyDeclarationInfo):Void {
+		final signatureOwner = declaration ?? ancestor;
 		writer.string(name);
 		writeType(writer, type);
-		writer.bool(declaration == null || declaration.getIsPublic());
+		writer.bool(signatureOwner != null && signatureOwner.getIsPublic());
 		writer.bool(declaration != null && declaration.getIsExtern());
 		writer.bool(false);
 		writer.bool(false);
-		writeTypeParameters(writer, declaration == null ? [] : declaration.getTypeParameterIds());
+		writeTypeParameters(writer, signatureOwner == null ? [] : signatureOwner.getTypeParameterIds());
 		writer.optionalMetadata(declaration == null ? [] : methodMetadataEntries(declaration.getMetadata(), at));
 		writer.string("FMethod");
 		writer.string(declaration == null ? "MethNormal" : declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");

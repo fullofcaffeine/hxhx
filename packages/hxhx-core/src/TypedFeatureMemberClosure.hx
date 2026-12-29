@@ -58,6 +58,7 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 	final seenClasses = new haxe.ds.ObjectMap<TypedClass, Bool>();
 	final seenFunctions = new haxe.ds.ObjectMap<TypedFunction, Bool>();
 	final seenFields = new haxe.ds.ObjectMap<TyFieldInfo, Bool>();
+	final implicitConstructors = new Array<TypedClass>();
 	function retainClass(owner:TypedClass):Void {
 		if (!ownedClasses.exists(owner))
 			throw "feature member closure requires an owned class";
@@ -123,6 +124,13 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 		if (owner == null)
 			throw "feature class reference has no exact program provider: " + identity.getCanonicalName();
 		retainClass(owner);
+	}
+	// Only allocation, a parent call or an explicit keep can require a forwarding
+	// constructor. Merely retaining a static member must not make its class constructible.
+	function retainImplicit(owner:TypedClass):Void {
+		retainClass(owner);
+		if (!implicitConstructors.contains(owner))
+			implicitConstructors.push(owner);
 	}
 	function retainCatchDependencies(bindings:Array<TyLocalBinding>, uses:Array<TypedCatchUse>):Void {
 		for (binding in bindings) {
@@ -199,11 +207,13 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 		if (identity != null)
 			retainNominal(identity);
 		final construction = node.getConstructorApplication();
-		if (node.getTag() == NewValue && construction != null) {
-			// An inherited constructor belongs to its parent. The allocated child
-			// still owns its runtime class and override implementations.
-			construction.assertResult(node.getType());
-			retainNominal(construction.getConstructedType().getNominalIdentity());
+		if (construction != null) {
+			if (node.getTag() == NewValue) {
+				construction.assertResult(node.getType());
+				retainNominal(construction.getConstructedType().getNominalIdentity());
+			}
+			for (type in construction.getForwardedTypes())
+				retainImplicit(nominalClasses.get(type.getNominalIdentity().getCanonicalName()));
 		}
 		final declaration = node.getDeclaration();
 		if (declaration != null) {
@@ -283,6 +293,9 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 	}
 	for (owner in input.classes)
 		retainClass(owner);
+	if (input.implicitConstructors != null)
+		for (owner in input.implicitConstructors)
+			retainImplicit(owner);
 	for (fn in input.functions)
 		retainFunction(fn);
 	for (field in input.fields)
@@ -351,6 +364,7 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet):TypedFeatureRoots.T
 	return {
 		program: program,
 		classes: classes,
+		implicitConstructors: implicitConstructors,
 		functions: functions,
 		fields: fields
 	};
