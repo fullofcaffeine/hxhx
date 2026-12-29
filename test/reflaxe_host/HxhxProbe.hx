@@ -39,20 +39,25 @@ class HxhxProbe {
 	}
 
 	static function main():Void {
+		#if ocaml
+		// The same native executable exercises both the request lifecycle and the real CLI.
+		if (Sys.args().length > 0) {
+			@:privateAccess hxhx.Main.main();
+			return;
+		}
+		#end
 		final output = Sys.getEnv("HOST_EMIT_OUTPUT");
 		final main = Sys.getEnv("HOST_MAIN");
-		final paths = [
-			Sys.getEnv("HOST_SOURCE"),
-			"packages/reflaxe.ocaml/std/ocaml/_std",
-			"packages/reflaxe.ocaml/std",
-			"packages/reflaxe.ocaml/src",
-			Stage1Args.inferStdRootForCwd(Sys.getCwd())
-		];
+		final sdk = Stage1Args.inferStdRootForCwd(Sys.getCwd());
+		final paths = [Sys.getEnv("HOST_SOURCE")].concat(hxhx.backend.StandaloneReflaxeOcamlHost.targetPaths(sdk));
 		final filtered = Sys.getEnv("HOST_FILTERED") == "1";
 		final flags = ["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"];
-		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=full", "no-inline"]), "ocaml", "ocaml");
+		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=" + (Sys.getEnv("HOST_DCE") ?? "full"), "no-inline"]),
+			"ocaml", "ocaml");
 		final request:HxhxStandaloneHost.Application = {
 			paths: paths,
+			standardRoot: paths[paths.length - 1],
+			projectPaths: 1,
 			defines: defines,
 			main: main,
 			applicationOnly: filtered,

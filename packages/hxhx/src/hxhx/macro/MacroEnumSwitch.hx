@@ -13,17 +13,24 @@ private typedef EnumArm = {
 **/
 class MacroEnumSwitch {
 	var nextTemporary = 0;
+	final checked = new haxe.ds.ObjectMap<TypedExpr, Bool>();
+
+	/** A surrounding decision node already diverted null before entering this switch. */
+	public function afterNullTest(node:TypedExpr):TypedExpr {
+		checked.set(node, true);
+		return node;
+	}
 
 	public function new() {}
 
-	function temporary(type:TyType, name:String = "`"):TyLocalBinding {
+	public function temporary(type:TyType, name:String = "`"):TyLocalBinding {
 		final id = TyLocalId.forCompilerTemporary("macro-export", "enum-switch", nextTemporary++, name);
 		return new TyLocalBinding(id, name, type, CompilerTemporary);
 	}
 
 	/** Cross-target generation separates the extracted payload from the user's named binding. */
-	public function payload(type:TyType):TyLocalBinding
-		return temporary(type, "_g");
+	public function payload(type:TyType, slot:Int = 0):TyLocalBinding
+		return temporary(type, slot == 0 ? "_g" : "_g" + slot);
 
 	public static function subject(node:TypedExpr):TypedExpr {
 		var input = node.getExpressions()[0];
@@ -68,7 +75,7 @@ class MacroEnumSwitch {
 	/** Never discard a guard, a nested test or an unresolved binding to produce a simpler switch. */
 	public function arms(node:TypedExpr, owner:TyNominalInfo):{cases:Array<EnumArm>, otherwise:Null<TypedExpr>} {
 		final facts = node.getSwitchPatterns();
-		if (facts == null || node.getExpressions()[0].getType().isNullable())
+		if (facts == null || (node.getExpressions()[0].getType().isNullable() && !checked.exists(node)))
 			throw new MacroTypeUnsupported("enum pattern requires a resolved non-null subject");
 		final selections = facts.getSelections();
 		final patterns = facts.projectPayloads(node.getPatterns());

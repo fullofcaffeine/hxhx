@@ -6,8 +6,8 @@
  */
 class TypedStatementControl {
 	/** An unconditional exit stays abrupt when a statement list becomes an expression region. */
-	public static function region(statements:Array<TypedStmt>, root:Null<TyControlTarget>, position:Null<HxPos>):TypedExpr {
-		final expressions = [for (statement in statements) expression(statement, root)];
+	public static function region(statements:Array<TypedStmt>, root:Null<TyControlTarget>, position:Null<HxPos>, preserveGuards:Bool = false):TypedExpr {
+		final expressions = [for (statement in statements) expression(statement, root, preserveGuards)];
 		var type = TyType.fromHintText("Void");
 		for (entry in expressions)
 			if (entry.getType().isNoNormalCompletion())
@@ -22,7 +22,7 @@ class TypedStatementControl {
 		return target;
 	}
 
-	static function expression(statement:TypedStmt, root:Null<TyControlTarget>):TypedExpr {
+	static function expression(statement:TypedStmt, root:Null<TyControlTarget>, preserveGuards:Bool):TypedExpr {
 		final position = statement.getPosition();
 		final values = statement.getExpressions();
 		final children = statement.getStatements();
@@ -30,10 +30,10 @@ class TypedStatementControl {
 		final bindings = statement.getLocalBindings();
 		final voidType = TyType.fromHintText("Void");
 		function body(child:TypedStmt):TypedExpr
-			return region([child], root, child.getPosition());
+			return region([child], root, child.getPosition(), preserveGuards);
 		return switch statement.getTag() {
 			case Expression: values[0];
-			case Block: region(children, root, position);
+			case Block: region(children, root, position, preserveGuards);
 			case Var:
 				var isFinal = false;
 				var hasOtherMetadata = false;
@@ -70,7 +70,7 @@ class TypedStatementControl {
 				TypedExpr.returnExpr(values.length == 0 ? null : values[0], TyType.noNormalCompletion(), position).withControlTarget(root);
 			case Throw: TypedExpr.throwExpr(values[0], position);
 			case Switch:
-				if (statement.getSwitchGuards().length != 0 || statement.getSwitchExtractors().length != 0)
+				if ((!preserveGuards && statement.getSwitchGuards().length != 0) || statement.getSwitchExtractors().length != 0)
 					throw "statement control requires switch guards and extractors to be lowered first";
 				final branches = [for (child in children) body(child)];
 				var abrupt = statement.getSwitchHasExhaustiveCoverage();
@@ -79,9 +79,13 @@ class TypedStatementControl {
 						abrupt = true;
 				for (branch in branches)
 					abrupt = abrupt && branch.getType().isNoNormalCompletion();
-				TypedExpr.controlSwitch(values[0], statement.getPatterns(), branches, abrupt ? TyType.noNormalCompletion() : voidType, position, bindings,
-					statement.getSwitchHasExhaustiveCoverage())
-					.withSwitchPatterns(statement.getSwitchPatterns());
+				final result = abrupt ? TyType.noNormalCompletion() : voidType;
+				final guards = statement.getSwitchGuards();
+				final tree = guards.length > 0 ? TypedExpr.switchExpr(values[0], statement.getPatterns(), branches, result, position, bindings,
+					statement.getSwitchHasExhaustiveCoverage(),
+					guards) : TypedExpr.controlSwitch(values[0], statement.getPatterns(), branches, result, position, bindings,
+						statement.getSwitchHasExhaustiveCoverage());
+				tree.withSwitchPatterns(statement.getSwitchPatterns());
 			case Try:
 				final catchNames = statement.getCatchNames();
 				final hints = statement.getCatchTypeHints();

@@ -120,7 +120,7 @@ class M14MacroGenerationTest {
 							if (f.getDeclaration() == entry)
 								f
 				][0]);
-				final live = hxhx.macro.MacroGenerationRetention.retain(roots);
+				final live = hxhx.macro.MacroGenerationRetention.retain(roots, index);
 				types.bindRetainedGeneration(live);
 			} else
 				types.bindGeneration([typed]);
@@ -165,7 +165,102 @@ class M14MacroGenerationTest {
 		}
 		MacroState.reset();
 		checkExceptionReturns();
+		checkEffects();
+		checkCli();
 		Sys.println("M14_MACRO_GENERATION:PASS");
+	}
+
+	/** Inspect the same post-inline program that supplies full DCE and generation. */
+	static function checkEffects():Void {
+		final dir = sys.FileSystem.absolutePath("test/fixtures/macro_generation");
+		final source = new CompilerSourceProvider().resolveModule([dir], "Effects");
+		final file = source.filePath;
+		if (file == null)
+			throw "missing effects fixture";
+		final resolved = new ResolvedModule("Effects", file, ParserStage.parse(sys.io.File.getContent(file), file), source.toOrigin("Effects"));
+		final index = TyperIndex.buildHeaders([resolved]);
+		final loader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([resolved]);
+		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
+		final lowered = TypedAbstractOperatorLowering.lowerModules([typed], index);
+		final modules = hxhx.macro.MacroGenerationInline.lower(lowered, index);
+		final methods = [
+			for (cls in modules[0].getTypedClasses())
+				if (cls.getSemanticInfo().getFullName() == "Effects") for (fn in cls.getFunctions())
+					fn.getDeclaration().getSignature().getName() => fn
+		];
+		function result(name:String):TypedExpr
+			return methods[name].getBody().getStatements()[0].getExpressions()[0];
+		for (name in ["choose", "receiver"]) {
+			final expr = result(name);
+			final items = expr.getExpressions();
+			require(expr.getTag() == Block
+				&& items.length == 3
+				&& items[0].getTag() == Temporary
+				&& items[1].getTag() == Temporary
+				&& items[0].getExpressions()[0].getTag() == LocalRead
+				&& items[2].getTag() == LocalRead
+				&& items[0].getLocalBindings()[0].getIdentity().equals(items[2].getLocalBindings()[0].getIdentity()),
+				"save before side effect in "
+				+ name);
+		}
+		final call = result("defaults");
+		require(call.getTag() == Call && call.getDeclaration().getSignature().getName() == "f", "callee must initialize explicit null");
+		// Classify the fixture as an SDK provider so std must discover its conversion too.
+		final program = new MacroExpandedProgram(modules, false);
+		final catalog = new TypedFeatureSourceCatalog({program: program, classPaths: [dir], standardRoot: dir});
+		for (mode in ["full", "std"]) {
+			final live = hxhx.macro.MacroGenerationRetention.select({
+				program: program,
+				index: index,
+				sources: catalog,
+				mode: mode,
+				projectPaths: 0,
+				main: methods["main"].getDeclaration()
+			});
+			final conversions = [
+				for (fn in live.functions)
+					if (fn.getDeclaration().getSignature().getName() == "toString") fn.getDeclaration().getOwner().getCanonicalName()
+			];
+			require(conversions.join(",") == "Effects.Label", mode + " DCE must keep only the applicable conversion, got " + conversions);
+		}
+	}
+
+	/** The default build still owns shim validation before handing off to a configured backend. */
+	static function checkCli():Void {
+		final command = [
+			"-cp",
+			"packages/hxhx/src",
+			"-cp",
+			"packages/hxhx-core/src",
+			"-cp",
+			"packages/reflaxe.ocaml/src",
+			"-D",
+			"hxhx_stage0_no_stage3",
+			"-D",
+			"hxhx_stage0_no_internal_tools",
+			"-D",
+			"hxhx_stage0_no_external_macro_host",
+			"--run",
+			"hxhx.Main"
+		];
+		function rejected(args:Array<String>, message:String):Void {
+			final result = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", command.concat(args));
+			require(result.code == 1
+				&& (result.stdout + result.stderr).indexOf(message) >= 0, result.status() + result.stdout + result.stderr);
+		}
+		rejected(["--hxhx-strict-cli", "--hxhx-ocaml-backend=stage3"], "strict CLI mode rejects non-upstream flag: --hxhx-ocaml-backend=stage3");
+		rejected(["--hxhx-ocaml-backend=stage3", "--unknown", "--", "--version"], "unsupported shim option --unknown");
+		rejected([
+			"--hxhx-ocaml-backend=reflaxe",
+			"--run",
+			"Main",
+			"--",
+			"-D",
+			"bogus",
+			"--hxhx-strict-cli",
+			"not-a-file.hxml"
+		], "requires a compiler built with -D reflaxe_host");
 	}
 
 	/** Only exits belonging to the constructor should adjust its stack frame. */

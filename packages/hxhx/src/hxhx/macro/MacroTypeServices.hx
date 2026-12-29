@@ -74,11 +74,12 @@ class MacroTypeServices {
 		generation = new MacroGenerationExpressions(modules);
 	}
 
-	/** Bind the same full-DCE decision to emitted members and to constructors without a declared body. */
-	public function bindRetainedGeneration(live:TypedFeatureRoots.TypedFeatureRootSet):Void {
-		final retention = new TypedEmissionRetention({reachable: live, mode: "full"});
+	/** Bind the same DCE decision to emitted members and to constructors without a declared body. */
+	public function bindRetainedGeneration(live:TypedFeatureRoots.TypedFeatureRootSet, mode:String = "full", ?sources:TypedFeatureSourceCatalog,
+			?classPaths:Array<String>):Void {
+		final retention = new TypedEmissionRetention({reachable: live, mode: mode, sources: sources});
 		pruned = true;
-		generation = new MacroGenerationExpressions(retention.apply(live.program).getTypedModules(), retention);
+		generation = new MacroGenerationExpressions(retention.apply(live.program).getTypedModules(), retention, classPaths);
 	}
 
 	/** Use the same declaration for full DCE and Context.getMainExpr. */
@@ -133,7 +134,8 @@ class MacroTypeServices {
 		if (generation != null)
 			for (declaration in declarations) {
 				final info = index.getAbstractByFullName(declaration.getCanonicalName());
-				if (info != null && (!info.isCoreType() || info.getDeclarations().length > 0))
+				if (info != null
+					&& ((!info.isCoreType() && !generation.isEmptyProjectAbstract(info)) || info.getDeclarations().length > 0))
 					implementations.push(info);
 			}
 		writer.count(declarations.length + implementations.length);
@@ -1540,7 +1542,15 @@ class MacroTypeServices {
 			writeTypes(writer, [value]);
 			return;
 		}
-		writeBase(writer, [], name, module, position, false, false, [], effectiveMetadata("StdTypes." + name, ["@:coreType"], position));
+		// Runtime primitives have copy semantics. A loop bound saved into a
+		// temporary must not become an alias of the original integer variable.
+		final meta = ["@:coreType"];
+		switch name {
+			case "Int" | "Float" | "Bool" | "Single":
+				meta.push("@:runtimeValue");
+			case _:
+		}
+		writeBase(writer, [], name, module, position, false, false, [], effectiveMetadata("StdTypes." + name, meta, position));
 		writeType(writer, TyType.fromHintText(name));
 		writer.absent();
 		writer.count(0);
@@ -1631,13 +1641,14 @@ class MacroTypeServices {
 		];
 		if (generation != null && variables.length > 1)
 			MacroGenerationExpressions.orderFields(variables, sourceClass(info));
+		final implementation = generation != null && index.getAbstractByFullName(info.getFullName()) != null;
 		final primaries = new Array<TyDeclarationInfo>();
 		final overloadGroups = new Array<Array<TyDeclarationInfo>>();
 		final slotByName = new haxe.ds.StringMap<Int>();
 		for (declaration in info.getDeclarations()) {
 			if ((pruned && !generation.hasMethod(declaration))
-				|| declaration.getIsStatic() != statics
-				|| declaration.getSignature().getName() == "new"
+				|| (implementation ? !statics : declaration.getIsStatic() != statics)
+				|| (!implementation && declaration.getSignature().getName() == "new")
 				|| declaration.getIsEnumConstructor())
 				continue;
 			final name = declaration.getSignature().getName();
@@ -1692,7 +1703,25 @@ class MacroTypeServices {
 	function methodType(declaration:TyDeclarationInfo):TyType {
 		final signature = declaration.getSignature();
 		// A constructor's call produces an instance, but its method body returns Void.
-		return functionOf(signature, signature.getName() == "new" ? TyType.fromHintText("Void") : null);
+		final owner = generation == null
+			|| declaration.getIsStatic() ? null : index.getAbstractByFullName(declaration.getOwner().getCanonicalName());
+		if (generation == null)
+			return functionOf(signature, signature.getName() == "new" ? TyType.fromHintText("Void") : null);
+		if (owner == null)
+			return MacroGenerationArguments.signature(declaration,
+				signature.getName() == "new" ? TyType.fromHintText("Void") : generation.returnType(declaration));
+		if (signature.getName() == "new")
+			return MacroGenerationArguments.signature(declaration, owner.getUnderlyingType());
+		final result = generation.returnType(declaration);
+		final parameters = MacroGenerationArguments.signature(declaration, result).getFunctionParameters();
+		parameters.unshift({
+			name: "this",
+			type: owner.getUnderlyingType(),
+			isOptional: false,
+			isRest: false,
+			metadata: []
+		});
+		return TyType.functionSignature(parameters, result);
 	}
 
 	/** A forwarding constructor shares visibility and binders, but never copies the parent's extern, inline or metadata flags. */
@@ -1716,7 +1745,9 @@ class MacroTypeServices {
 	function writeMethodField(writer:MacroSyntaxWireWriter, info:TyNominalInfo, declaration:TyDeclarationInfo, overloads:Array<TyDeclarationInfo>,
 			fallbackPosition:Position):Void {
 		final at = exportPosition(info, declaration.getPosition(), fallbackPosition);
-		writeMethodHeader(writer, declaration.getSignature().getName(), methodType(declaration), at, declaration);
+		final name = declaration.getSignature().getName();
+		final factory = name == "new" && generation != null && index.getAbstractByFullName(info.getFullName()) != null;
+		writeMethodHeader(writer, factory ? "_new" : name, methodType(declaration), at, declaration);
 		if (overloads == null || overloads.length == 0)
 			writer.absent();
 		else

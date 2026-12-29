@@ -28,9 +28,11 @@ class TypedFeatureDiscovery {
 				throw "retained feature class is not an exact semantic provider in this program";
 			final info = owner.getSemanticInfo();
 			final packagePath = module.getEnv().getPackagePath();
-			// The feature protocol uses package plus declared type name, even for a
-			// secondary type whose exact semantic identity also contains its module.
-			final protocolName = (packagePath.length == 0 ? "" : packagePath + ".") + info.getShortName();
+			// Private secondary declarations live under the module's private package.
+			// Two modules can each define a helper with the same short name.
+			final prefix = packagePath.length == 0 ? "" : packagePath + ".";
+			final scope = info.getVisibility() == HxVisibility.Private ? "_" + info.getModulePath().split(".").pop() + "." : "";
+			final protocolName = prefix + scope + info.getShortName();
 			final previous = featureOwners.get(protocolName);
 			if (previous != null && previous != owner)
 				throw "distinct retained types have an ambiguous feature protocol name: " + protocolName;

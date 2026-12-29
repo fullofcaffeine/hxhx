@@ -1,0 +1,154 @@
+package hxhx.backend;
+
+#if reflaxe_host
+import haxe.io.Path;
+import haxe.macro.Context;
+import haxe.macro.ContextHost;
+import haxe.macro.Type;
+import hxhx.macro.MacroContextHostServices;
+import hxhx.macro.MacroState;
+import hxhx.macro.MacroTypeHandles;
+import hxhx.macro.MacroTypeServices;
+import hxhxmacrohost.MacroTypeWire;
+import hxhxmacrohost.MacroTypedExprWire;
+
+using Lambda;
+
+/** The leading project paths select application modules in a filtered request. */
+typedef Application = {
+	final main:String;
+	final ?applicationOnly:Bool;
+	final ?roots:Array<String>;
+	final standardRoot:String;
+	final projectPaths:Int;
+	final paths:Array<String>;
+	final defines:haxe.ds.StringMap<String>;
+}
+
+/** Mirror the source checkout's haxelib classpaths, including the trailing slash of the Lix scope. */
+function targetPaths(sdk:String):Array<String> {
+	final envRoot = Sys.getEnv("HXHX_REPO_ROOT");
+	final scope = Path.addTrailingSlash(envRoot != null && envRoot.length > 0 ? envRoot : Sys.getCwd());
+	final lib = scope + "/packages/reflaxe.ocaml/";
+	return [lib + "std/ocaml/_std", lib + "std", lib + "src", sdk];
+}
+
+/** Own a top-level frontend request, including failure during typing or a delayed field read. */
+function generate(input:Application, lower:Array<Type>->Void):Void {
+	MacroState.reset();
+	// Use the decoder that also serves Context.getType, so both paths intern the same refs.
+	final wire:MacroTypeWire = @:privateAccess Context.types;
+	wire.resetRefs();
+	try {
+		compile(input, wire, lower);
+	} catch (error:haxe.Exception) {
+		wire.resetRefs();
+		MacroState.reset();
+		throw error;
+	}
+	wire.resetRefs();
+	MacroState.reset();
+}
+
+private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type>->Void):Void {
+	MacroState.setCompilationDefines(input.defines);
+	final paths = [for (path in input.paths) Path.normalize(sys.FileSystem.absolutePath(path))];
+	final sources = new CompilerSourceProvider();
+	final resolved = ResolverStage.parseProjectRoots(paths, [input.main].concat(input.roots ?? []), input.defines, sources);
+	final index = TyperIndex.buildHeaders(resolved);
+	final loader = new ModuleLoader(paths, input.defines, index, null, true, sources);
+	loader.markResolvedAlready(resolved);
+	// Package-only generation still requires extern inline bodies at application call sites.
+	function inputs(batch:Array<ResolvedModule>):Array<ResolvedModule> {
+		if (input.applicationOnly != true)
+			return batch;
+		return batch.filter(module -> {
+			if (module.sourceOrigin.selectedClassPathIndex < input.projectPaths)
+				return true;
+			for (cls in HxModuleDecl.getClasses(module.parsed.getDecl()))
+				if (HxClassDecl.getIsExtern(cls) && HxClassDecl.getFunctions(cls).exists(HxFunctionDecl.getHasBody))
+					return true;
+			return false;
+		});
+	}
+	// finish drains lazy dependencies to a fixed point, including retyping earlier callers.
+	final typed = [
+		for (module in inputs(resolved))
+			TyperStage.typeResolvedModule(module, index, loader, true)
+	];
+	final finished = TyMethodInputPublication.finish({
+		modules: typed,
+		index: index,
+		loader: loader,
+		expandDiscovered: inputs
+	});
+	final lowered = TypedAbstractOperatorLowering.lowerModules(finished, index);
+	final sealed = input.applicationOnly == true ? lowered : hxhx.macro.MacroGenerationInline.lower(lowered, index);
+	final application = input.applicationOnly == true ? sealed.filter(module -> module.getSourceOrigin().selectedClassPathIndex < input.projectPaths) : sealed;
+	MacroTypeHandles.beginHookScope();
+	final types = MacroTypeServices.forHooks(sealed, index, loader);
+	types.setHookModules(application);
+	types.setGenerationPhase(true);
+	if (input.applicationOnly != true) {
+		final mode = input.defines.get("dce") ?? "std";
+		final program = new MacroExpandedProgram(sealed, false);
+		final catalog = new TypedFeatureSourceCatalog({
+			program: program,
+			classPaths: paths,
+			standardRoot: Path.normalize(sys.FileSystem.absolutePath(input.standardRoot))
+		});
+		final live = hxhx.macro.MacroGenerationRetention.select({
+			program: program,
+			index: index,
+			sources: catalog,
+			main: types.mainDeclaration(input.main),
+			mode: mode,
+			projectPaths: input.projectPaths
+		});
+		types.bindRetainedGeneration(live, mode, catalog, input.paths);
+	} else
+		types.bindGeneration(sealed);
+	final services = MacroContextHostServices.forCall(sources.resolveModuleFile(paths, input.main), null, null, paths, null, null, types);
+	final modules:Map<String, Array<Type>> = [];
+	var entry:Null<TypedExpr> = null;
+	ContextHost.withRequest(request -> MacroContextHostServices.handle(services, request), {
+		getClassPath: () -> paths.copy(),
+		resolvePath: file -> {
+			for (path in paths) {
+				final candidate = Path.join([path, file]);
+				if (sources.isFile(candidate))
+					return candidate;
+			}
+			throw "File not found " + file;
+		},
+		getModule: name -> {
+			if (!modules.exists(name))
+				throw "Unknown module " + name;
+			return modules.get(name).copy();
+		},
+		typeToString: wire.toString,
+		follow: wire.follow,
+		followWithAbstracts: wire.followWithAbstracts,
+		toComplexType: wire.toComplexType,
+		getDefines: () -> MacroState.contextDefines(),
+		getResources: () -> [for (r in MacroState.listResourcesPairsSorted()) r.name => r.data],
+		getMainExpr: () -> entry
+	}, () -> {
+		final program = wire.hookTypes();
+		for (type in program) {
+			final name = switch type {
+				case TInst(c, _): c.get().module;
+				case TEnum(e, _): e.get().module;
+				case TAbstract(a, _): a.get().module;
+				case TType(t, _): t.get().module;
+				case _: throw "Expected module declaration";
+			};
+			if (!modules.exists(name))
+				modules.set(name, []);
+			modules.get(name).push(type);
+		}
+		entry = MacroTypedExprWire.method(wire, types.mainHandle(input.main));
+		lower(program);
+	});
+}
+#end

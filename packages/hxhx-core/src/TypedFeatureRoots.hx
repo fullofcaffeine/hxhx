@@ -22,11 +22,13 @@ function select(input:{
 	program:MacroExpandedProgram,
 	sources:TypedFeatureSourceCatalog,
 	entryPoint:Null<TypedFunction>,
-	mode:String
+	mode:String,
+	?omitExternBodies:Bool
 }):TypedFeatureRootSet {
 	return switch (input.mode) {
 		case "full": full(input.program, input.entryPoint);
-		case "std" | "no": collect(input.program, input.entryPoint, module -> !input.sources.isStandardLibrary(input.program, module));
+		case "std" | "no": collect(input.program, input.entryPoint, module -> !input.sources.isStandardLibrary(input.program, module),
+				input.omitExternBodies == true);
 		case _: throw "unsupported feature retention mode: " + input.mode;
 	};
 }
@@ -43,7 +45,8 @@ function full(program:MacroExpandedProgram, entryPoint:Null<TypedFunction>):Type
 function explicit(program:MacroExpandedProgram):TypedFeatureRootSet
 	return collect(program, null, null);
 
-private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunction>, keepModule:Null<TypedModule->Bool>):TypedFeatureRootSet {
+private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunction>, keepModule:Null<TypedModule->Bool>,
+		omitExternBodies:Bool = false):TypedFeatureRootSet {
 	program.assertTypedBodyRevisionsCurrent();
 	final providers = new haxe.ds.StringMap<TypedClass>();
 	for (module in program.getTypedModules())
@@ -63,7 +66,7 @@ private function collect(program:MacroExpandedProgram, entryPoint:Null<TypedFunc
 		final project = keepModule != null && keepModule(module);
 		for (owner in module.getTypedClasses()) {
 			final metadata = HxClassDecl.getMetadata(owner.getSourceDeclaration());
-			final retainAll = project
+			final retainAll = (project && !(omitExternBodies && HxClassDecl.getIsExtern(owner.getSourceDeclaration())))
 				|| has(metadata, "keep")
 				|| has(metadata, "expose")
 				|| (keepModule != null && inheritsKeepSub(owner, providers));

@@ -7,12 +7,13 @@
 class TypedEmissionRetention {
 	final program:MacroExpandedProgram;
 	final keepAll:Bool;
+	final projectRoots = new haxe.ds.ObjectMap<TyNominalInfo, Bool>();
 	final classes:haxe.ds.ObjectMap<TypedClass, Bool>;
 	final implicitConstructors = new haxe.ds.ObjectMap<TyNominalInfo, Bool>();
 	final functions:haxe.ds.ObjectMap<TypedFunction, Bool>;
 	final fields:haxe.ds.ObjectMap<TyFieldInfo, Bool>;
 
-	public function new(input:{reachable:TypedFeatureRoots.TypedFeatureRootSet, mode:String}) {
+	public function new(input:{reachable:TypedFeatureRoots.TypedFeatureRootSet, mode:String, ?sources:TypedFeatureSourceCatalog}) {
 		program = input.reachable.program;
 		program.assertTypedBodyRevisionsCurrent();
 		keepAll = switch (input.mode) {
@@ -25,8 +26,11 @@ class TypedEmissionRetention {
 		fields = new haxe.ds.ObjectMap();
 		final owned = new haxe.ds.ObjectMap<TypedClass, Bool>();
 		for (module in program.getTypedModules())
-			for (owner in module.getTypedClasses())
+			for (owner in module.getTypedClasses()) {
 				owned.set(owner, true);
+				if (input.mode == "std" && input.sources != null && !input.sources.isStandardLibrary(program, module))
+					projectRoots.set(owner.getSemanticInfo(), true);
+			}
 		final functionOwners = new haxe.ds.ObjectMap<TypedFunction, Bool>();
 		final fieldOwners = new haxe.ds.ObjectMap<TyFieldInfo, Bool>();
 		for (owner in input.reachable.classes) {
@@ -59,6 +63,10 @@ class TypedEmissionRetention {
 			fields.set(field, true);
 		}
 	}
+
+	/** A project declaration survives standard DCE even if its member list was empty before filtering. */
+	public function keepsProjectDeclaration(owner:TyNominalInfo):Bool
+		return projectRoots.exists(owner);
 
 	/** Member filtering can copy a class, but its nominal declaration stays identical. */
 	public function retainsImplicitConstructor(owner:TyNominalInfo):Bool

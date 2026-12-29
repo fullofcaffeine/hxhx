@@ -76,6 +76,9 @@ class Main {
 		Sys.println("");
 		Sys.println("Target:");
 		Sys.println("  --ocaml                              compile in native OCaml lane");
+		#if reflaxe_host
+		Sys.println("  --hxhx-ocaml-backend=stage3|reflaxe   select the OCaml backend (default stage3)");
+		#end
 		Sys.println("  --ocaml-eval                         compile in delegated OCaml eval lane");
 		Sys.println("  -js, --js <file>                     emit JavaScript in native lane");
 		Sys.println("  --compat                             delegate to upstream stage0 haxe");
@@ -321,6 +324,33 @@ class Main {
 		}
 	}
 
+	/** Only options consumed by the selected driver may precede an explicit shim separator. */
+	static function validateSeparatedShimArgs(shimArgs:Array<String>, standalone:Bool):Void {
+		var i = 0;
+		while (i < shimArgs.length) {
+			final flag = shimArgs[i++];
+			switch flag {
+				case "--ocaml":
+				case "--hxhx-no-run" if (standalone):
+				case "--hxhx-out" if (standalone):
+					if (i == shimArgs.length)
+						fatal("hxhx: missing value after " + flag);
+					i++;
+				case "--compat" | "--ocaml-eval" | "--hxhx-strict-cli" if (!standalone):
+				case "--hxhx-list-targets" if (!standalone && shimArgs.length == 1):
+				#if !hxhx_stage0_no_internal_tools
+				case "--hxhx-ocaml-interp" if (!standalone):
+				case "--hxhx-ocaml-out" if (!standalone):
+					if (i == shimArgs.length)
+						fatal("hxhx: missing value after " + flag);
+					i++;
+				#end
+				case _:
+					fatal("hxhx: unsupported shim option " + flag);
+			}
+		}
+	}
+
 	static function sanitizeName(name:String):String {
 		final out = new StringBuf();
 		final s = name == null ? "" : name;
@@ -497,6 +527,52 @@ class Main {
 
 	static function main() {
 		final args = Sys.args();
+		final selection = "--hxhx-ocaml-backend=";
+		final options = new Array<String>();
+		final shimArgs = new Array<String>();
+		var sep = -1;
+		for (arg in args) {
+			if (arg == "--") {
+				sep = shimArgs.length;
+				break;
+			}
+			if (arg == "--run" || arg == "-x")
+				break;
+			shimArgs.push(arg);
+			if (StringTools.startsWith(arg, selection))
+				options.push(arg);
+		}
+		final strictCliMode = shimArgs.indexOf("--hxhx-strict-cli") != -1;
+		if (strictCliMode)
+			validateStrictCliShimArgs(shimArgs);
+		if (options.length > 0) {
+			if (options.length > 1)
+				fatal("hxhx: specify only one OCaml backend");
+			final option = options[0];
+			args.remove(option);
+			shimArgs.remove(option);
+			if (sep >= 0)
+				sep--;
+			switch option.substr(selection.length) {
+				case "stage3":
+				case "reflaxe":
+					#if reflaxe_host
+					if (sep >= 0)
+						validateSeparatedShimArgs(shimArgs, true);
+					final status = try {
+						hxhx.backend.StandaloneOcamlCli.run(sep < 0 ? args : shimArgs.concat(args.slice(sep + 1)));
+					} catch (error:haxe.Exception) {
+						fatal("hxhx: " + error.message);
+					};
+					Sys.exit(status);
+					#else
+					fatal("hxhx: --hxhx-ocaml-backend=reflaxe requires a compiler built with -D reflaxe_host (packages/hxhx/reflaxe-host.hxml)");
+					#end
+					return;
+				case _:
+					fatal("hxhx: expected --hxhx-ocaml-backend=stage3 or --hxhx-ocaml-backend=reflaxe");
+			}
+		}
 		if (args.length == 0) {
 			Sys.println("OK hxhx");
 			return;
@@ -504,8 +580,8 @@ class Main {
 
 		// Pass-through: everything after `--` is forwarded; if no `--` exists, forward args as-is.
 		// This lets us use: `hxhx -- compile-macro.hxml` while still allowing direct `hxhx compile.hxml`.
-		final sep = args.indexOf("--");
-		final shimArgs = sep == -1 ? args : args.slice(0, sep);
+		if (sep >= 0)
+			validateSeparatedShimArgs(shimArgs, false);
 		// Always allocate a fresh array for `forwarded` so subsequent splice/rewrite steps
 		// cannot accidentally mutate `args` (which would break shim-flag parsing).
 		//
@@ -513,12 +589,8 @@ class Main {
 		// and early bring-up semantics are intentionally conservative about mutability.
 		var forwarded = sep == -1 ? args.copy() : args.slice(sep + 1);
 
-		final strictCliMode = shimArgs.indexOf("--hxhx-strict-cli") != -1;
-		if (strictCliMode) {
-			validateStrictCliShimArgs(shimArgs);
-			if (sep == -1)
-				forwarded = stripAll(forwarded, "--hxhx-strict-cli");
-		}
+		if (strictCliMode && sep == -1)
+			forwarded = stripAll(shimArgs, "--hxhx-strict-cli").concat(args.slice(shimArgs.length));
 
 		if (args.length >= 1 && args[0] == "plugin") {
 			handlePluginCommand(args.slice(1), strictCliMode);

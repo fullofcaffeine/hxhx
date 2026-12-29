@@ -334,7 +334,8 @@ class MacroTypedExprWire {
 		final varType = wire.readType(reader);
 		final capture = reader.bool();
 		final isStatic = reader.bool();
-		final meta = wire.metaAccess(reader, -1);
+		final localVariable = #if reflaxe_host true #else false #end;
+		final meta = wire.metaAccess(reader, -1, localVariable);
 		#if reflaxe_wire_host
 		final hasExtra = !reader.absent();
 		final extraParams:Null<Array<TypeParameter>> = hasExtra ? wire.typeParameters(reader) : null;

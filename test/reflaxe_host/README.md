@@ -18,8 +18,18 @@ selects the application modules visible to generation and `getModule`.
 The package filter excludes the standard exception wrapper. For
 `report.Full`, neither compiler receives `reflaxe.only_generate`. The host
 types the target's implicit roots and the application dependency graph.
-Both builds use `-dce full -D no-inline` to retain reachable members and
-leave optional method calls intact. Required extern inlining still runs.
+Each host runs the unfiltered case twice with `-D no-inline`. Explicit
+`-dce full` removes the unused `report.Main.main`. Default `-dce std`
+keeps it and the unused methods of the OCaml overrides installed by
+`-lib reflaxe.ocaml`. Both modes prune unused members from the Haxe SDK.
+The probes check these distinctions against the stock output, then compare
+every ML file and both Dune descriptors with that output.
+
+The probes also invoke `hxhx.Main` with `--hxhx-ocaml-backend=reflaxe`
+for both cases. They use `-D ocaml_no_build` to separate generation from
+the Dune build so the native compiler and generated application can each
+run with an empty `PATH`. A separate interpreter invocation verifies the
+diagnostic from a compiler built without `reflaxe_host`.
 
 The full host keeps loaded library type declarations because the stock
 target emits modules for them even when DCE removes every member. In the
@@ -59,16 +69,16 @@ The inherited constructor initializes a negative field before forwarding
 its argument to `super`. The probe checks the argument's identity, live monomorph binding
 and verifies that forced references expire when their request ends.
 
-Slice 4 (`haxe_ocaml-38gsp.1.4`) still needs to cover default DCE and
-optional inlining, including native stack capture and exception accessors.
-Exporting unpruned SDK bodies also requires guarded and extractor switch
-patterns. This fixture does not exercise general file I/O or Int64 arithmetic.
+Optional method inlining remains outside this comparison. Required extern
+expansion and simple abstract accessors and factories still run. Dropping
+`no-inline` changes stack capture, exception accessors and library helpers.
+This fixture does not exercise general file I/O or Int64 arithmetic.
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that
 package for literals, construction and publication. The probe compares its
 imports against the stock build. Removing those dependencies and switching
-the native hxhx CLI are separate steps.
+the default native hxhx backend are separate steps.
 
 ## Lower a typed program over stdio
 

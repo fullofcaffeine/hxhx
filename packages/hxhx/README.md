@@ -163,6 +163,28 @@ List available lanes/backends:
 "$(bash scripts/hxhx/build-hxhx.sh)" --hxhx-list-targets
 ```
 
+### Opting into standalone OCaml generation
+
+The default OCaml backend remains `stage3`. A source-checkout build can
+opt into `--hxhx-ocaml-backend=reflaxe` using the pinned Reflaxe framework
+sources and `packages/hxhx/reflaxe-host.hxml`. A build without
+`-D reflaxe_host` rejects this selection. The regular build stays unchanged.
+
+From the repository root, with `HAXE_STD_PATH` pointing to Haxe 4.3.7's
+standard library and the pinned framework installed, try
+
+```sh
+framework=$(node -p "require('./test/reflaxe_host/framework').source" | tail -1)
+haxe -cp "$framework" -D reflaxe=4.0.0-beta packages/hxhx/reflaxe-host.hxml \
+  --run hxhx.Main --hxhx-ocaml-backend=reflaxe -cp test/reflaxe_host/hxhx_fixture \
+  -main report.Full --ocaml-output out/app -D no-inline
+```
+
+This builds and runs the application with Dune. Use `--hxhx-no-run` to build
+only or `-D ocaml_no_build` to emit sources only. The output directory can
+also be set with `-D ocaml_output=out/app`. The [standalone probes](../../test/reflaxe_host/README.md)
+compare default DCE and `-dce full` with optional inlining disabled.
+
 Direct-flag contract:
 
 - `--ocaml`: linked Stage3 OCaml backend fast-path (`Stage3Compiler`) with no `--library reflaxe.ocaml` requirement.

@@ -107,6 +107,7 @@ try {
 	], directory)
 	run('haxe', [
 		'-cp', 'packages/hxhx-core/macro_plugin_std',
+		'-cp', 'packages/hxhx/src',
 		'-cp', 'packages/hxhx-core/src',
 		'-cp', 'packages/reflaxe.ocaml/src',
 		'-cp', source,

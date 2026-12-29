@@ -26,7 +26,7 @@ function featureNames(metadata:Array<String>, file:String):Array<String> {
 }
 
 /** Each target fires at most once. Newly retained members can activate features in other modules. */
-function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
+function retain(roots:TypedFeatureRootSet, index:TyperIndex):TypedFeatureRootSet {
 	final pending = [];
 	for (module in roots.program.getTypedModules()) {
 		final file = module.getParsed().getFilePath();
@@ -51,7 +51,9 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 		functions: roots.functions.copy(),
 		fields: roots.fields.copy()
 	};
-	var live = TypedFeatureMemberClosure.retain(selected);
+	function closure():TypedFeatureRootSet
+		return TypedFeatureMemberClosure.retain(selected, type -> MacroGenerationValues.stringMethod(index, type));
+	var live = closure();
 	while (pending.length > 0) {
 		final active = new TypedFeatureDiscovery(live).namesFor(roots.program);
 		final added = pending.filter(item -> Lambda.exists(item.names, name -> active.indexOf(name) >= 0));
@@ -73,7 +75,45 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 						selected.fields.push(owner.getSemanticInfo().fieldInfo(field.name));
 			}
 		}
-		live = TypedFeatureMemberClosure.retain(selected);
+		live = closure();
 	}
+	return live;
+}
+
+/**
+	Select the application entry by identity. Standard DCE additionally roots ordinary
+	classpath declarations, including target overrides outside the configured SDK.
+	Publish empty library types only after the feature fixed point so they cannot
+	activate other features or retain an inherited constructor.
+**/
+function select(input:{
+	program:MacroExpandedProgram,
+	index:TyperIndex,
+	sources:TypedFeatureSourceCatalog,
+	main:TyDeclarationInfo,
+	mode:String,
+	projectPaths:Int
+}):TypedFeatureRootSet {
+	final modules = input.program.getTypedModules();
+	var entryPoint:Null<TypedFunction> = null;
+	for (module in modules)
+		for (cls in module.getTypedClasses())
+			for (fn in cls.getFunctions())
+				if (fn.getDeclaration() == input.main)
+					entryPoint = fn;
+	if (entryPoint == null)
+		throw new MacroTypeUnsupported("missing typed entry for " + input.main.getOwner().getCanonicalName());
+	final live = retain(TypedFeatureRoots.select({
+		program: input.program,
+		sources: input.sources,
+		entryPoint: entryPoint,
+		mode: input.mode,
+		omitExternBodies: true
+	}), input.index);
+	for (module in modules)
+		if (module.getSourceOrigin().selectedClassPathIndex >= input.projectPaths)
+			for (cls in module.getTypedClasses())
+				if (live.classes.indexOf(cls) < 0)
+					live.classes.push(cls);
 	return live;
 }
