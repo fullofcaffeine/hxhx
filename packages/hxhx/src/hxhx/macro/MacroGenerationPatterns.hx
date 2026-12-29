@@ -126,10 +126,7 @@ class MacroGenerationPatterns {
 						case ArrayItem(0, index) if (index < elements.length): values.set(id, elements[index]);
 						case ArrayItem(parent, index):
 							final array = value(parent);
-							final element = switch TypedArrayLiteral.elementType(array.getType()) {
-								case null: throw new MacroTypeUnsupported("array pattern requires a known element type");
-								case type: type;
-							};
+							final element = TypedArrayLiteral.elementType(array.getType()) ?? throw new MacroTypeUnsupported("array pattern requires a known element type");
 							final read = TypedExpr.arrayAccess(array, TypedExpr.intLiteral(index, intType, pos), element, pos);
 							final local = temps.payload(element, index);
 							items.push(TypedExpr.temporary(local.getSourceName(), "", read, unit, pos, local));

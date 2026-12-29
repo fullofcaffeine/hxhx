@@ -42,8 +42,11 @@ function arrayPeer(condition:HxExpr, branch:HxExpr, type:TyType, whenTrue:Bool, 
 	return switch [condition, branch] {
 		case [EBinop(op, EField(EIdent(owner), field), ENull), EField(EIdent(other), read)]
 			if (op == (whenTrue ? "!=" : "==") && owner == other && field == read):
-			switch TyStructuralFieldRead.resolveField(scope.resolveLocal(owner), field) {
-				case {kind: Variable(_, "" | "default", _)}: type.unwrapNull();
+			final resolved = TyStructuralFieldRead.resolveField(scope.resolveLocal(owner), field);
+			if (resolved == null)
+				return type;
+			switch resolved.kind {
+				case Variable(_, "" | "default", _): type.unwrapNull();
 				case _: type;
 			}
 		case _: type;

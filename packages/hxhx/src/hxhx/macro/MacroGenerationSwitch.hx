@@ -37,7 +37,7 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch, isEnum:Bool):Null<TypedExp
 	}
 	if (isEnum && (temps.needsNullTest(node) || MacroGenerationPatterns.needsPlan(patterns)))
 		return new MacroGenerationPatterns(node, temps).lower(input);
-	if (!isEnum && patterns.length > 0 && (patterns[patterns.length - 1].match(PBind(_)) || patterns[0].match(PArray(_))))
+	if (!isEnum && needsNonEnumPlan(patterns))
 		return new MacroGenerationPatterns(node, temps).lower(input);
 	if (!TypedSwitchGuards.has(patterns))
 		return null;
@@ -54,6 +54,16 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch, isEnum:Bool):Null<TypedExp
 }
 
 /** Only unbound integer alternatives can share a dispatch key without copying capture scopes. */
+private function needsNonEnumPlan(patterns:Array<HxSwitchPattern>):Bool {
+	for (pattern in patterns)
+		switch TypedSwitchGuards.pattern(pattern) {
+			case PBind(_) | PArray(_) | PCapture(_, _):
+				return true;
+			case _:
+		}
+	return false;
+}
+
 private function literalRows(patterns:Array<HxSwitchPattern>):Bool {
 	for (pattern in patterns)
 		switch TypedSwitchGuards.pattern(pattern) {

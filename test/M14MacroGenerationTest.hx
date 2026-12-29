@@ -263,6 +263,34 @@ class M14MacroGenerationTest {
 		require(payloads.length == 3, "expected one label for each nested alternative");
 		require(ids.length == 3 && ids[0] != ids[1] && ids[1] != ids[2] && ids[0] != ids[2] && ids.join(",") == reads.join(","), "fallback locals " + ids);
 		require(monos.length == 2 && monos[0] != monos[1] && monos[0].get() == null && monos[1].get() == null, "open calls lost their own monomorphs");
+		// A 1-statement Void block switching on a nullable single-constructor enum must route through null handling.
+		final singlePath = dir + "/SingleNullable.hx";
+		final singleSource = 'enum Single { Only(n:Int); } class SingleNullable { static function run(v:Null<Single>):Void { switch v { case Only(n): trace(n); case _: } } }';
+		final singleResolved = new ResolvedModule("SingleNullable", singlePath, ParserStage.parse(singleSource, singlePath));
+		final singleIndex = TyperIndex.buildHeaders([singleResolved]);
+		final singleLoader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), singleIndex);
+		singleLoader.markResolvedAlready([singleResolved]);
+		final singleTyped = TyperStage.typeResolvedModule(singleResolved, singleIndex, singleLoader, true);
+		MacroState.reset();
+		MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(["target.name=cross"]));
+		MacroTypeHandles.beginHookScope();
+		final singleTypes = MacroTypeServices.forHooks([singleTyped], singleIndex, singleLoader);
+		singleTypes.setGenerationPhase(true);
+		singleTypes.bindGeneration([singleTyped]);
+		final singleServices = MacroContextHostServices.forCall(singlePath, null, null, [dir], null, null, singleTypes);
+		final singleWire = new MacroTypeWire(request -> MacroContextHostServices.handle(singleServices, request), hxhxmacrohost.MacroTypedExprWire.method);
+		var singleExported = false;
+		for (type in singleWire.hookTypes())
+			switch type {
+				case TInst(c, _) if (c.get().name == "SingleNullable"):
+					for (field in c.get().statics.get())
+						if (field.name == "run") {
+							require(field.expr() != null, "missing SingleNullable.run generation tree");
+							singleExported = true;
+						}
+				default:
+			}
+		require(singleExported, "SingleNullable.run was not exported");
 		MacroState.reset();
 	}
 
