@@ -134,7 +134,10 @@ class TypedMemberResolution {
 			case EnumConstructorValue(_): throw "enum constructor value must be eta-expanded by TypedBodyBuilder";
 			case UnresolvedAbstractField: TypedExpr.unresolvedAbstractFieldRead(object, name, type, position);
 			case DataField(field, _, _, _): TypedExpr.fieldRead(object, name, type, position, field);
-			case StaticMethod(declaration, _, _): TypedExpr.staticMethodRead(name, declaration, type, position, false, object);
+			case StaticMethod(declaration, _, _):
+				// A private module qualifier can lack a runtime type even when its static member is fully resolved.
+				final signature = type.isUnknown() ? TyCallableSignature.fromDeclaration(declaration).getFunctionType() : type;
+				TypedExpr.staticMethodRead(name, declaration, signature, position, false, object);
 			case InstanceMethod(declaration, _): TypedExpr.instanceMethodRead(object, name, declaration, type, position);
 		};
 	}

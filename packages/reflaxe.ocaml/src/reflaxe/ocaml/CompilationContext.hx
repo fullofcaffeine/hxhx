@@ -861,7 +861,8 @@ class CompilationContext {
 	#if (macro || reflaxe_host)
 	/** Package-filtered builds can throw tagged values without emitting the standard exception wrapper. */
 	public function hasValueException():Bool {
-		return primaryTypeNameByModule.get("haxe.ValueException") == "ValueException";
+		// Only concrete classes in the selected generation set reserve a constructor.
+		return constructorNames.exists(moduleValueNameKey("haxe.ValueException", "ValueException"));
 	}
 
 	/**

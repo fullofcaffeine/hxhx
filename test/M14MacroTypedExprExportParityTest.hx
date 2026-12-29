@@ -1,6 +1,7 @@
 import haxe.macro.Type;
 import haxe.macro.Type.TypedExpr as MacroExpr;
 #if !macro
+import TypedExpr as CoreExpr;
 import hxhx.macro.MacroContextHostServices;
 import hxhx.macro.MacroState;
 import hxhxmacrohost.MacroTypeWire;
@@ -12,6 +13,7 @@ using StringTools;
 class M14MacroTypedExprExportParityTest {
 	static final methods = [
 		"lower",
+		"negative",
 		"lift",
 		"shift",
 		"main",
@@ -77,6 +79,8 @@ class M14MacroTypedExprExportParityTest {
 					case TLocal(v): variable(v, false);
 					case TBinop(op, a, b): Std.string(op) + "(" + shape(a) + "," + shape(b) + ")";
 					case TConst(TInt(n)): Std.string(n);
+					case TConst(TFloat(n)): n;
+					case TUnop(op, postfix, value): Std.string(op) + "(" + postfix + "," + shape(value) + ")";
 					case TConst(TString(s)): '"' + s + '"';
 					case TIdent(name): "ident:" + name;
 					case TIf(cond, thenExpr, elseExpr): "if(" + shape(cond) + "," + shape(thenExpr) + "," + shape(elseExpr) + ")";
@@ -149,6 +153,7 @@ class M14MacroTypedExprExportParityTest {
 			case TInst(c, _): c.get();
 			case _: throw "missing Main";
 		};
+		checkForwarding(index.getByFullName("Main"));
 		final actual = snapshot(cls);
 		if (actual != expected)
 			throw "stock\n" + expected + "\nhxhx\n" + actual;
@@ -165,6 +170,31 @@ class M14MacroTypedExprExportParityTest {
 		checkPreGeneratePhase(file, context, loader);
 		MacroState.reset();
 		Sys.println("M14_MACRO_TYPED_EXPR_EXPORT_PARITY:PASS");
+	}
+
+	/** Only direct, in-order local arguments can bypass the inliner's saves. */
+	static function checkForwarding(owner:TyNominalInfo):Void {
+		final decl = owner.declarationForSignature(owner.staticMethod("difference"));
+		final t = decl.getSignature().getReturnType();
+		final callee = CoreExpr.staticMethodRead("difference", decl, TyCallableSignature.fromDeclaration(decl).getFunctionType(), null, true);
+		final saves = [];
+		final reads = [];
+		for (i in 0...2) {
+			final name = "arg" + i;
+			final arg = new TyLocalBinding(TyLocalId.forSourceDeclaration("caller", i, Parameter, name), name, t, Parameter);
+			final save = new TyLocalBinding(TyLocalId.forCompilerTemporary("caller", "inline", i, name), name, t, CompilerTemporary);
+			saves.push(CoreExpr.temporary(name, "Int", CoreExpr.localRead(name, t, null, arg), t, null, save));
+			reads.push(CoreExpr.localRead(name, t, null, save));
+		}
+		function forwarded(a:CoreExpr, b:CoreExpr):Bool {
+			final call = CoreExpr.call(callee, [a, b], decl, t, null);
+			final block = CoreExpr.block(saves.concat([CoreExpr.block([call], t, null)]), t, null);
+			return hxhx.macro.MacroGenerationExpressions.forwardedCall(block) != null;
+		}
+		if (!forwarded(reads[0], reads[1])
+			|| forwarded(reads[1], reads[0])
+			|| forwarded(CoreExpr.binary("+", reads[0], CoreExpr.intLiteral(1, t, null), t, null), reads[1]))
+			throw "Unsafe inline argument forwarding";
 	}
 
 	/** Repeated `ClassField.expr()` reads must keep identical raw `TVar.id`s (including enum temporaries). */

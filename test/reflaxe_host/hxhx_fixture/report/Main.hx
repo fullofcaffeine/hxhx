@@ -12,8 +12,12 @@ class Main {
 	}
 
 	static function main():Void {
-		final tally = new Tally(Adjustment.initial(new Adjustment(1), {name: "start", amount: 2}));
-		Sys.println(label(tally.measure([1, 2, 3])));
+		run();
+	}
+
+	public static function run():Void {
+		final tally = new Inherited(Adjustment.initial(new Adjustment(1), {name: "start", amount: 2}));
+		Sys.println(label(tally.measure([tally.extra, 2, 3])));
 		Sys.println(label(tally.measure([])));
 	}
 }

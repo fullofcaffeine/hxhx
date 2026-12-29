@@ -21,13 +21,16 @@ function select(input:{
 	entryPoint:Null<TypedFunction>,
 	mode:String
 }):TypedFeatureRootSet {
-	final retainProject = switch (input.mode) {
-		case "full": false;
-		case "std" | "no": true;
+	return switch (input.mode) {
+		case "full": full(input.program, input.entryPoint);
+		case "std" | "no": collect(input.program, input.entryPoint, module -> !input.sources.isStandardLibrary(input.program, module));
 		case _: throw "unsupported feature retention mode: " + input.mode;
 	};
-	return collect(input.program, input.entryPoint, module -> !input.sources.isStandardLibrary(input.program, module) && retainProject);
 }
+
+/** Full DCE still honors inherited keepSub, but never needs to classify project versus SDK files. */
+function full(program:MacroExpandedProgram, entryPoint:Null<TypedFunction>):TypedFeatureRootSet
+	return collect(program, entryPoint, _ -> false);
 
 /**
 	A macro plugin is a library of registered methods. An ancestor's target

@@ -21,6 +21,17 @@ class Main {
 		};
 	}
 
+	static function difference(left:Int, right:Int):Int
+		return left - right;
+
+	static function negative(input:Int):Void {
+		final integer = -17;
+		final decimal = -2.5;
+		final minimum = -2147483648;
+		final zero = -0.0;
+		final expression = -(input);
+	}
+
 	static function lift(input:Int):Reading {
 		var next = input + 1;
 		return Pair(input, next);
