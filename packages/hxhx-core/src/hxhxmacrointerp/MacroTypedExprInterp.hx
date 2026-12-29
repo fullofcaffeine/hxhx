@@ -197,7 +197,22 @@ class MacroTypedExprInterp {
 				if (typeName(owner.get()) == "haxe.ds.ObjectMap" && field.get().name == "h"):
 				MacroInterpCollections.container(this, run(map, env), "clear", []);
 			case TLocal(_) | TArray(_, _) | TField(_, _): read(this, resolve(e, env));
-			case TArrayDecl(items): VArray([for (item in items) run(item, env)]);
+			case TArrayDecl(items):
+				final storage = MacroInterpKeyMap.literalStorage(e.t);
+				if (storage == null) VArray([for (item in items) run(item, env)]); else {
+					final map = program.construct(this, storage, []);
+					for (item in items) {
+						spend(1);
+						switch item.expr {
+							case TBinop(OpArrow, key, value):
+								final k = run(key, env);
+								final v = run(value, env);
+								MacroInterpCollections.container(this, map, "set", [k, v]);
+							default: throw new Unsupported("Expected a map entry");
+						}
+					}
+					map;
+				}
 			case TObjectDecl(fields):
 				final values = new StringMap<Value>();
 				for (field in fields)
@@ -222,6 +237,7 @@ class MacroTypedExprInterp {
 					case OpNegBits: VInt(~integer(run(x, env)));
 					default: throw new Unsupported("Unsupported unary operator " + op.getName());
 				}
+			case TBinop(OpArrow, _, _): throw new Unsupported("OpArrow outside a map literal");
 			case TBinop(OpBoolAnd, a, b): VBool(boolean(run(a, env)) && boolean(run(b, env)));
 			case TBinop(OpBoolOr, a, b): VBool(boolean(run(a, env)) || boolean(run(b, env)));
 			case TBinop(OpAssign, a, b):
@@ -379,6 +395,7 @@ class MacroTypedExprInterp {
 				if (field.get().name == "h" && ["haxe.ds.StringMap", "haxe.ds.IntMap"].contains(typeName(owner.get()))):
 				MapIndex(run(base, env), run(index, env));
 			case TArray(base, index): switch run(base, env) {
+					case map = VIntMap(_) | VStringMap(_) | VKeyMap(_): MapIndex(map, run(index, env));
 					case VArray(items): Index(items, integer(run(index, env)));
 					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");

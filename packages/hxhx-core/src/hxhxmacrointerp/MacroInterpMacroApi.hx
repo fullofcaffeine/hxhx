@@ -445,6 +445,11 @@ private function makeExpr(vm:VM, value:Value, pos:Position, depth:Int):Expr {
 					entry(VString(k), map.get(k))
 			]);
 		case VIntMap(map): EArrayDecl([for (k in MacroInterpSerializer.integerKeys(vm, map)) entry(VInt(k), map.get(k))]);
+		case VKeyMap(map) if (map.kind == ObjectKeys):
+			EArrayDecl([for (pair in map.entries) entry(pair.key, pair.value)]);
+		case VKeyMap(_):
+			// Stock eval rejects enum maps with a catchable string.
+			throw MacroInterpControl.ThrowSignal(VString("Cannot convert " + render(value, vm) + " to expr"));
 		case VEnum(owner, ctor, _, args):
 			final parts = vm.program.enumPath(owner).split(".");
 			parts.push(ctor);

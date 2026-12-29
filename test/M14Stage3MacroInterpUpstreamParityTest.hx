@@ -774,10 +774,171 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("ClassSplice.run()", ["macro_run[0]=hit/miss"]);
 	}
 
+	/** A stray arrow must fail before either operand can run, including
+		when an ordinary array contains the malformed expression. */
+	static function misplacedArrow():Void {
+		function node(expr:haxe.macro.Type.TypedExprDef):haxe.macro.Type.TypedExpr
+			return {expr: expr, t: TMono({get: () -> null, toString: () -> "unknown"}), pos: {file: "arrow", min: 0, max: 1}};
+		final invalid = node(TConst(TThis));
+		final arrow = node(TBinop(OpArrow, invalid, invalid));
+		for (expression in [arrow, node(TArrayDecl([arrow]))]) {
+			try {
+				new MacroTypedExprInterp().eval(expression);
+			} catch (error:MacroInterpUnsupportedError) {
+				if (error.message.contains("OpArrow outside a map literal"))
+					continue;
+				throw error;
+			}
+			throw "Unexpected standalone arrow";
+		}
+	}
+
+	/** Computed keys may repeat. Preserve every effect, identity for object
+		keys and structural equality for enum keys. Only some maps splice. */
+	static function maps():Void {
+		File.saveContent(root + "/Catalog.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			enum Swatch { Tint(n:Int); Bare; }
+			class Catalog {
+				static var trail = "";
+				static function note(n:Int):Int { trail += n; return n; }
+				public static function sample():String {
+					var m = [note(5) => note(2), note(7) => note(4), note(5) => note(9)];
+					var k = {tone: 8};
+					var p = [k => "reef", {tone: 8} => "cloud"];
+					var s = ["reef" => 7, "clay" => 8];
+					var q = [Swatch.Tint(6) => 3, Swatch.Bare => 5];
+					var empty:Map<Int, String> = [];
+					empty.set(11, "orchid");
+					return trail + "/" + m[5] + "/" + s["clay"] + "/" + p[k] + "/" + p.exists({tone: 8})
+						+ "/" + q[Swatch.Tint(6)] + "/" + empty[11];
+				}
+				public static function syntax():String {
+					var pos = Context.currentPos();
+					var paper = Context.makeExpr([{foil: [12 => ["salt" => 3]]} => "sea"], pos);
+					return haxe.macro.ExprTools.toString(paper);
+				}
+				public static function invalid():String {
+					var data = [Swatch.Bare => 8];
+					try Context.makeExpr(data, Context.currentPos()) catch (message:String) return message;
+					return "unexpected success";
+				}
+			}');
+		success("Catalog.sample()", ["macro_run[0]=527459/9/8/reef/false/3/orchid"]);
+		success("Catalog.syntax()", ['[{ foil : [12 => ["salt" => 3]] } => "sea"]']);
+		success("Catalog.invalid()", ["macro_run[0]=Cannot convert [Bare => 8] to expr"]);
+
+		// Constrained generic map keys specialize by Map @:to priority; recursive & parameterized aliases unwrap cleanly.
+		File.saveContent(root + "/GenericMaps.hx", 'import haxe.macro.Context;
+			enum Swatch2 { Tint(n:Int); }
+			typedef Tree = Map<String, Tree>;
+			typedef Table<K, V> = Map<K, V>;
+			abstract TaggedKey<T>(T) from T to T {}
+			class GenericMaps {
+				static function lookupEnum<K:EnumValue>(a:K, b:K):String {
+					var m = [a => 9];
+					var err = try { Context.makeExpr(m, Context.currentPos()); "ok"; } catch (s:String) s;
+					return Std.string(m[b]) + "|" + (err.indexOf("Cannot convert") >= 0);
+				}
+				static function lookupString<K:String>(a:K, b:K):Int {
+					var m = [a => 4];
+					return m[b];
+				}
+				static function lookupInt<K:Int>(a:K, b:K):Int {
+					var m = [a => 7];
+					return m[b];
+				}
+				public static function run():String {
+					var slots:Tree = ["root" => []];
+					slots["root"]["quartz"] = [];
+					var table:Table<String, Int> = [];
+					table["amber"] = 5;
+					var nullable:Null<Map<String, Int>> = [];
+					nullable["opal"] = 6;
+					var tagged:TaggedKey<Int> = 3;
+					var taggedMap = [tagged => "jade"];
+					return lookupEnum(Swatch2.Tint(6), Swatch2.Tint(6))
+						+ "/" + lookupString("sky", "sky")
+						+ "/" + lookupInt(2, 2)
+						+ "/" + Std.string(slots["root"].exists("quartz"))
+						+ "/" + table["amber"]
+						+ "/" + nullable["opal"]
+						+ "/" + taggedMap[3];
+				}
+			}');
+		success("GenericMaps.run()", ["macro_run[0]=9|true/4/7/true/5/6/jade"]);
+
+		// Unconstrained generic map keys fail closed even in uncalled helper methods.
+		File.saveContent(root + "/UnconstrainedMapKey.hx", 'class UnconstrainedMapKey {
+			static function dormant<K>(k:K) return [k => "bad"];
+			public static function sample():String return "entered";
+		}');
+		final unconstrained = compile("UnconstrainedMapKey.sample()");
+		if (unconstrained.code != 2 || !unconstrained.log.contains("Unconstrained map key type parameter"))
+			throw 'Expected unconstrained generic map key rejection\n${unconstrained.log}';
+
+		// Duplicate null and this constant keys fail closed at load time.
+		File.saveContent(root + "/DupNullKey.hx", 'class DupNullKey {
+			public static function sample():String {
+				var m:Map<Null<Int>, String> = [null => "sky", null => "sea"];
+				return Std.string(m.exists(null));
+			}
+		}');
+		final dupNull = compile("DupNullKey.sample()");
+		if (dupNull.code != 2 || !dupNull.log.contains("Duplicate key"))
+			throw 'Expected duplicate null key rejection\n${dupNull.log}';
+
+		File.saveContent(root + "/DupThisKey.hx", 'class DupThisKey {
+			public function new() {}
+			function make():Map<DupThisKey, String> return [this => "sky", this => "sea"];
+			public static function sample():String return Std.string(new DupThisKey().make().exists(null));
+		}');
+		final dupThis = compile("DupThisKey.sample()");
+		if (dupThis.code != 2 || !dupThis.log.contains("Duplicate key"))
+			throw 'Expected duplicate this key rejection\n${dupThis.log}';
+	}
+
+	/** Method binders belong to their declaration, even in a base class.
+		An invalid body must still fail when the entry never calls it. */
+	static function helpers():Void {
+		File.saveContent(root + "/Prism.hx", 'class Prism {
+				public function new() {}
+				public function relay<T>(x:T):T { var stored:T = x; return stored; }
+				public static function pass<T>(x:T):T return x;
+				public static function check():String return pass("pearl");
+			}');
+		success("Prism.check()", ["macro_run[0]=pearl"]);
+		File.saveContent(root + "/Spectrum.hx", 'class Spectrum extends Prism {
+				public function new() { super(); }
+				function say():String return relay("mint") + relay(6);
+				public static function sample():String return new Spectrum().say() + Prism.pass("!");
+			}');
+		success("Spectrum.sample()", ["macro_run[0]=mint6!"]);
+		File.saveContent(root + "/Defect.hx", 'class Defect {
+			static function dormant<T>(item:T):T return missing(item);
+			public static function sample():String return "entered";
+		}');
+		final invalid = compile("Defect.sample()");
+		if (invalid.code != 2 || !invalid.log.contains("Defect.dormant") || !invalid.log.contains("missing"))
+			throw invalid.log;
+		File.saveContent(root + "/Anonymous.hx", 'class Anonymous {
+			public static function sample():String {
+				var duplicate = function<T>(x:T):T return x;
+				return duplicate("plain");
+			}
+		}');
+		final local = compile("Anonymous.sample()");
+		if (local.code != 2 || !local.log.contains("unnamed local functions"))
+			throw local.log;
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		misplacedArrow();
+		maps();
+		helpers();
 		forbiddenFiles();
 		memoryFiles();
 		fileProvider();
