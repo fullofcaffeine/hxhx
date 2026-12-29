@@ -7,7 +7,41 @@ class M14MultiTypeSelectionTest {
 			throw message;
 	}
 
+	/** A generic structural parameter sees the chosen provider, with its value parameter applied. */
+	static function structuralProvider():Void {
+		for (item in ['"moss"', '88']) {
+			final source = 'interface Vessel<Key,Value> {}
+				class Tray<T> implements Vessel<Int,T> {
+					public function new() {}
+					public function refill(seed:T):T return seed;
+				}
+				@:multiType(Key)
+				abstract Stock<Key,Value>(Vessel<Key,Value>) {
+					public function new();
+					@:to static inline function make<K:Int,V>(base:Vessel<K,V>):Tray<V> return new Tray<V>();
+				}
+				typedef Supply<T> = {function refill(seed:T):T;}
+				class Main {
+					static function use<T>(provider:Supply<T>, item:T):T return provider.refill(item);
+					static function main() {
+						var rack = new Stock<Int,String>();
+						var filled:String = use(rack, $item);
+					}
+				}';
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+			try {
+				TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+			} catch (error:TyperError) {
+				if (item != "88" || error.message.indexOf("No compatible method signature") < 0)
+					throw error;
+				continue;
+			}
+			require(item != "88", "provider accepted an incompatible value");
+		}
+	}
+
 	static function main():Void {
+		structuralProvider();
 		final source = File.getContent("test/fixtures/multitype_specialization/Main.hx");
 		final alternate = ' @:to static inline function alternate<T:String>(unused:Storage<T>):TextStorage return new TextStorage();\n';
 		final cases = [

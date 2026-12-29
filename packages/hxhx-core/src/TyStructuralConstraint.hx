@@ -104,7 +104,7 @@ private function revealTerm(input:TyInferenceTerm, solver:TyInferenceSolver):TyI
 }
 
 private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyInferenceTerm, direction:StructuralDirection,
-		proof:Array<StructuralComparison>, seenAbstracts:Array<String>, termProof:Array<TermAliasComparison>):Bool {
+		proof:Array<StructuralComparison>, seenAbstracts:Array<String>, termProof:Array<TermAliasComparison>, ?field:TyAnonymousField):Bool {
 	actual = solver.follow(actual);
 	expected = solver.follow(expected);
 	// Same parameterized alias on both sides (including recursive aliases like `Node<T>`):
@@ -139,7 +139,7 @@ private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:Ty
 	expected = revealTerm(expected, solver);
 	final expectedPreview = solver.preview(expected);
 	if (!expectedPreview.hasUnknownComponent())
-		return value(index, solver, actual, expectedPreview, direction, proof);
+		return value(index, solver, actual, expectedPreview, direction, proof, field);
 	switch expected {
 		case Nullable(expectedInner):
 			if (solver.preview(actual).isNullLiteral())
@@ -226,7 +226,7 @@ private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:Ty
 							case _:
 						}
 						if (!termValue(index, solver, term(supplied.type, memberBindings), expectedFields[wantedIndex], memberDirection(wanted), proof,
-							seenAbstracts, nextTermProof))
+							seenAbstracts, nextTermProof, wanted))
 							return false;
 					}
 					true;
@@ -245,7 +245,7 @@ private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:Ty
 						}
 						if (!memberRules(wanted, supplied[found], false)
 							|| !termValue(index, solver, actualFields[found], expectedFields[wantedIndex], memberDirection(wanted), proof, seenAbstracts,
-								nextTermProof))
+								nextTermProof, wanted))
 							return false;
 					}
 					true;
@@ -313,7 +313,7 @@ function assignsNominalArguments(index:TyperIndex, expected:TyType, actual:TyTyp
 	representation-preserving abstract header conversions (never executable `@:from`/`@:to`
 	methods, `@:coreType` casts without underlying storage, or numeric widening).
  */
-private function nominalArgumentsPreserveStorage(index:TyperIndex, target:TyType, source:TyType, depth:Int = 0):Bool {
+private function nominalArgumentsPreserveStorage(index:TyperIndex, target:TyType, source:TyType, depth:Int = 0, field:Bool = false):Bool {
 	if (depth > 8 || target == null || source == null || index == null)
 		return false;
 	final revealedTarget = TyAliasExpansion.revealNonNullable(target);
@@ -338,10 +338,15 @@ private function nominalArgumentsPreserveStorage(index:TyperIndex, target:TyType
 		if (!seUnwrapped.isDynamic()
 			&& (TyAssignmentCompatibility.sameType(teUnwrapped, seUnwrapped) || TyInferenceSolver.typeEqual(te, se)))
 			continue;
-		final conversion = TyImplicitConversionPlan.select(index, teUnwrapped, seUnwrapped);
-		if (conversion != null && conversion.isRepresentationPreservingAbstractConversion() && !conversion.isCoreTypeCast())
-			continue;
-		if (!seUnwrapped.isDynamic() && nominalArgumentsPreserveStorage(index, teUnwrapped, seUnwrapped, depth + 1))
+		if (field) {
+			if (TyImplicitConversionPlan.storedHeader(index, teUnwrapped, seUnwrapped, false))
+				continue;
+		} else {
+			final conversion = TyImplicitConversionPlan.select(index, teUnwrapped, seUnwrapped);
+			if (conversion != null && conversion.isRepresentationPreservingAbstractConversion() && !conversion.isCoreTypeCast())
+				continue;
+		}
+		if (!seUnwrapped.isDynamic() && nominalArgumentsPreserveStorage(index, teUnwrapped, seUnwrapped, depth + 1, field))
 			continue;
 		return false;
 	}
@@ -493,7 +498,7 @@ function inferredMember(index:TyperIndex, receiver:TyInferenceTerm, name:String)
 }
 
 private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType, direction:StructuralDirection,
-		proof:Array<StructuralComparison>):Bool {
+		proof:Array<StructuralComparison>, ?field:TyAnonymousField):Bool {
 	// Exact template equivalence is sufficient in either assignment direction.
 	// Check before unfolding so growing applications retain their finite binders.
 	switch actual {
@@ -519,11 +524,11 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 			case _: null;
 		};
 		if (actualInner != null && expected.isNullable())
-			return value(index, solver, actualInner, expected.unwrapNull(), direction, proof);
+			return value(index, solver, actualInner, expected.unwrapNull(), direction, proof, field);
 		if (actualInner != null && !expected.isNullable())
-			return value(index, solver, actualInner, expected, direction, proof);
+			return value(index, solver, actualInner, expected, direction, proof, field);
 		if (actualInner == null && expected.isNullable() && !solver.preview(actual).hasUnknownComponent())
-			return value(index, solver, actual, expected.unwrapNull(), direction, proof);
+			return value(index, solver, actual, expected.unwrapNull(), direction, proof, field);
 	}
 	// An omitted callback input that is still a variable (it may carry field requirements, as in
 	// `function(h) return h.name == "x"`) takes the type the selected parameter supplies, as a
@@ -545,6 +550,13 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 			final actualKey = preview.getSemanticKey();
 			if (expectedKey == actualKey || TyAliasEquivalence.equivalentTypes(expected, preview))
 				return true;
+			if (field != null && field.kind.match(Variable(_, _, _))) {
+				final target = TyAliasExpansion.revealNonNullable(direction == Input ? preview : expected);
+				final source = TyAliasExpansion.revealNonNullable(direction == Input ? expected : preview);
+				if (TyImplicitConversionPlan.storedHeader(index, target, source, direction != Exact)
+					|| nominalArgumentsPreserveStorage(index, target, source, 0, true))
+					return true;
+			}
 			for (ancestor in proof)
 				if (ancestor.expected == expectedKey && ancestor.actual == actualKey && ancestor.direction == direction)
 					return true;
@@ -602,7 +614,7 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 								memberBindings.set(parameter.getCanonicalKey(), solver.freshMethodParameter(parameter));
 						case _:
 					}
-					if (!value(index, solver, term(supplied.type, memberBindings), wanted.type, memberDirection(wanted), proof))
+					if (!value(index, solver, term(supplied.type, memberBindings), wanted.type, memberDirection(wanted), proof, wanted))
 						return false;
 				}
 				true;
@@ -619,7 +631,7 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 						return false;
 					}
 					if (!memberRules(wanted, supplied[found], false)
-						|| !value(index, solver, fields[found], wanted.type, memberDirection(wanted), proof))
+						|| !value(index, solver, fields[found], wanted.type, memberDirection(wanted), proof, wanted))
 						return false;
 				}
 				true;
@@ -676,11 +688,12 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 			|| (direction != Input && hasStructuralArgument(expected) && assignArguments(index, solver, projected, expected, proof)));
 }
 
-/** Mutable fields require exact value types; methods and read-only fields provide output values. */
+/** Mutable fields require matching storage. A write-only field reverses the value direction. */
 private function memberDirection(field:TyAnonymousField):StructuralDirection {
 	return switch field.kind {
-		case Method(_): Output;
-		case Variable(finalField, _, setter): finalField || setter == "never" || setter == "null" ? Output : Exact;
+		case Variable(finalField, getter, setter):
+			if (finalField || setter == "never" || setter == "null") Output; else if (getter == "never" || getter == "null") Input; else Exact;
+		default: Output;
 	};
 }
 
@@ -707,11 +720,13 @@ private function memberRules(wanted:TyAnonymousField, supplied:TyAnonymousField,
 		case [
 			Variable(wantedFinal, wantedGet, wantedSet),
 			Variable(suppliedFinal, suppliedGet, suppliedSet)
-		]: access(wantedGet) == access(suppliedGet) && (wantedFinal
-			|| wantedSet == "never"
-			|| wantedSet == "null"
-			|| !suppliedFinal
-			&& access(wantedSet) == access(suppliedSet));
+		]: (wantedGet == "never"
+			|| wantedGet == "null"
+			|| access(wantedGet) == access(suppliedGet)) && (wantedFinal
+				|| wantedSet == "never"
+				|| wantedSet == "null"
+				|| !suppliedFinal
+				&& access(wantedSet) == access(suppliedSet));
 		case _: false;
 	};
 }
@@ -834,7 +849,7 @@ function staticClassSatisfies(index:TyperIndex, owner:Null<TyNominalInfo>, expec
 					memberBindings.set(parameter.getCanonicalKey(), solver.freshMethodParameter(parameter));
 			case _:
 		}
-		if (!value(index, solver, term(supplied.type, memberBindings), wanted.type, memberDirection(wanted), []))
+		if (!value(index, solver, term(supplied.type, memberBindings), wanted.type, memberDirection(wanted), [], wanted))
 			return false;
 	}
 	return true;

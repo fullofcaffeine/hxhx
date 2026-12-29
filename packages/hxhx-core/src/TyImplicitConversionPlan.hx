@@ -83,6 +83,69 @@ class TyImplicitConversionPlan {
 		return leftStorage != null && rightStorage != null && leftStorage.getSemanticKey() == rightStorage.getSemanticKey();
 	}
 
+	/**
+		A structural field aliases existing storage. Only declared headers can change its
+		view, and each edge must keep the same representation. A second edge needs
+		@:transitive on either adjacent declaration. Never ask the general conversion
+		planner here, since it may start another structural proof for a record input.
+	**/
+	public static function storedHeader(index:TyperIndex, expected:TyType, actual:TyType, variant:Bool):Bool {
+		if (index == null || (actual.getNominalIdentity() == null && expected.getNominalIdentity() == null))
+			return false;
+		return followsHeader(index, expected, actual, variant, null, []);
+	}
+
+	/** Re-enter a generic declaration only by peeling a nested application already in the input. */
+	static function nestedArgument(outer:TyType, inner:TyType):Bool {
+		for (argument in outer.getTypeArguments())
+			if (TyAssignmentCompatibility.sameType(TyAliasExpansion.reveal(argument), inner) || nestedArgument(argument, inner))
+				return true;
+		return false;
+	}
+
+	static function followsHeader(index:TyperIndex, expected:TyType, actual:TyType, variant:Bool, previous:Null<TyAbstractInfo>,
+			path:Array<{source:TyType, output:Bool}>):Bool {
+		if (previous != null) {
+			if (TyAssignmentCompatibility.sameType(expected, actual))
+				return true;
+			// A read-only projection can widen the exposed number. An invariant slot cannot.
+			if (variant
+				&& expected.isPrimitive()
+				&& actual.isPrimitive()
+				&& TyAssignmentCompatibility.classify(expected, actual, Unchecked) == Compatible)
+				return true;
+		}
+		for (output in [true, false]) {
+			final source = output ? actual : expected;
+			final identity = source.getNominalIdentity();
+			final info = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+			if (info == null || info.isCoreType() || (previous != null && !previous.isTransitive() && !info.isTransitive()))
+				continue;
+			final bindings = abstractBindings(info, source);
+			if (bindings == null || info.getUnderlyingType() == null)
+				continue;
+			var recursive = false;
+			for (step in path)
+				if (step.output == output
+					&& info.getIdentity().equals(step.source.getNominalIdentity())
+					&& !nestedArgument(step.source, source)) {
+					recursive = true;
+					break;
+				}
+			if (recursive)
+				continue;
+			final backing = TyTypeSubstitution.apply(info.getUnderlyingType(), bindings);
+			for (header in (output ? info.getImplicitToTypes() : info.getImplicitFromTypes())) {
+				final view = TyAliasExpansion.reveal(TyTypeSubstitution.apply(header, bindings));
+				if (view.hasUnknownComponent() || view.hasUnresolvedComponent() || !sameUnderlyingStorage(index, backing, view))
+					continue;
+				if (followsHeader(index, output ? expected : view, output ? view : actual, variant, info, path.concat([{source: source, output: output}])))
+					return true;
+			}
+		}
+		return false;
+	}
+
 	static function nullableCompatible(expected:TyType, actual:TyType):Bool {
 		if (expected == null || actual == null)
 			return false;

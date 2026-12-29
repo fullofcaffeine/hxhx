@@ -1,6 +1,27 @@
 /** Inspect real-provider literal facts before target storage can hide a contextual typing error. */
 class M14ContextualMapEntriesTest {
+	static function functionEntries():Void {
+		for (entry in ["(n:Int) -> n - 1", "39"]) {
+			final source = 'class Main {
+				static function announce() {}
+				static function main() {
+					var jobs:Map<String,haxe.Constraints.Function> = ["pale" => announce, "bright" => $entry];
+				}
+			}';
+			try {
+				@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+			} catch (error:TyperError) {
+				if (entry != "39" || error.message.indexOf("not compatible") < 0)
+					throw error;
+				continue;
+			}
+			if (entry == "39")
+				throw "non-callable value accepted in a function map";
+		}
+	}
+
 	public static function run():Void {
+		functionEntries();
 		final fixture = CppResolvedFixture.load({
 			sourceRoot: "test/oracle/shared_map_literal_typing_seed/entries",
 			mainModule: "Entries",

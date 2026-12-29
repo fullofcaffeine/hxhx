@@ -75,6 +75,9 @@ typedef TypedExprTypeResolver = {
 	/** Return `peerType` when `expression` references an unshadowed bare member of that enum or enum abstract. */
 	final contextualEnumExpected:(expression:HxExpr, peerType:TyType, environment:TyFunctionEnv) -> Null<TyType>;
 
+	/** Validate an instantiated local signature against its final operands with access to declared members. */
+	final publishLocalCall:(callable:TyType, arguments:Array<HxExpr>, types:Array<TyType>) -> TyCallArgumentBinding;
+
 	/** Re-publish a retained callback argument binding on its exact slots after operand conversions run. */
 	final publishConvertedCallback:(binding:TyCallArgumentBinding, arguments:Array<HxExpr>, types:Array<TyType>) -> TyCallArgumentBinding;
 }

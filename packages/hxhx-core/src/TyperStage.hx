@@ -1542,6 +1542,8 @@ class TyperStage {
 			contextualEnumExpected: function(expression, peerType, environment) {
 				return TyContextualEnumContext.comparisonRightExpected(expression, peerType, environment, context);
 			},
+			publishLocalCall: (callable, arguments,
+				types) -> TyCallbackArgumentContext.publish(TyCallableSignature.fromFunctionValue(callable), arguments, types, context.getIndex()),
 			publishConvertedCallback: function(binding, arguments, types) {
 				final signature = TyCallableSignature.fromFunctionValue(binding.getFunctionType());
 				return TyCallbackArgumentContext.publishSlots(signature, arguments, types, context.getIndex(), binding.getSlots());
@@ -7822,6 +7824,7 @@ class TyperStage {
 					typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 					accepts: (expected,
 						actual) -> actual.isDynamic()
+							|| TyFunctionConstraint.accepts(expected, actual)
 							|| TyImplicitConversionPlan.select(ctx.getIndex(), expected.unwrapNull(), actual.unwrapNull()) != null
 							|| TyAbstractMethodConversion.select(ctx.getIndex(), expected, actual) != null
 							|| (actual.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex())),
