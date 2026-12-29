@@ -2,6 +2,8 @@ package hxhxmacrointerp;
 
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
+import hxhxmacrointerp.MacroInterpAlloc;
+import hxhxmacrointerp.MacroInterpValue.MacroInterpIdentity;
 import hxhxmacrointerp.MacroInterpValue as Value;
 
 private inline final ISOLATED_LAZY_PREFIX = "isolated-lazy:";
@@ -37,9 +39,8 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	// The mutable payloads, rather than their enum wrappers, are object keys.
 	final wide = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Value>();
 	final arrays = new ObjectMap<Array<Value>, Value>();
-	final rests = new ObjectMap<Array<Value>, Value>();
 	final references = new ObjectMap<haxe.macro.Type.Ref<Value>, Value>();
-	final enums = new ObjectMap<Array<Value>, Array<Value>>();
+	final enums = new ObjectMap<MacroInterpIdentity, Value>();
 	final objects = new ObjectMap<StringMap<Value>, Value>();
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
@@ -84,14 +85,20 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 		}
 		return switch value {
 			case VInt64(c): remember(wide, c, () -> VInt64({high: c.high, low: c.low}));
-			case VArray(a): remember(arrays, a, () -> VArray(items(a)));
-			case VRest(a): remember(rests, a, () -> VRest(items(a)));
+			case VArray(a, _): remember(arrays, a, () -> arrayValue(items(a)));
+			case VRest(a, _):
+				// An array and its read-only view share one backing store in the copy.
+				final array:Value = remember(arrays, a, () -> arrayValue(items(a)));
+				switch array {
+					case VArray(copied, id): VRest(copied, id);
+					default: throw new MacroInterpUnsupportedError("Invalid array snapshot");
+				}
 			case VVector(a): remember(vectors, a, () -> {
 					final target = new MacroInterpVector([]);
 					pending.push(() -> a.copyInto(target, copy));
 					return VVector(target);
 				});
-			case VCell(m): remember(cells, m, () -> VCell(fields(m)));
+			case VCell(m, _): remember(cells, m, () -> VCell(fields(m), new MacroInterpIdentity()));
 			case VStack(s): remember(stacks, s, () -> {
 					final target = new MacroInterpStack();
 					pending.push(() -> target.head = copy(s.head));
@@ -115,40 +122,34 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 			case VRef(ref):
 				if (Std.isOfType(ref, IsolatedRef)
 					|| Std.isOfType(ref, MacroInterpCompilerRef)) value else remember(references, ref, () -> VRef(new IsolatedRef(ref)));
-			case VEnum(owner, name, index, a):
-				// Several constructors can share an argument array, especially [].
-				var bucket = enums.get(a);
-				if (bucket == null) {
-					bucket = [];
-					enums.set(a, bucket);
-				}
-				for (known in bucket)
-					switch known {
-						case VEnum(o, n, i, _) if (o == owner && n == name && i == index): return known;
-						default:
-					}
-				final args = switch [owner, name, a] {
-					case ["haxe.macro.Type", "TLazy", [VNative(label, fn)]]:
+			case VEnum(owner, name, index, a, key):
+				// Two distinct enum instances can share the same argument vector.
+				final known = enums.get(key);
+				if (known != null)
+					return known;
+				final lazyType = owner == "haxe.macro.Type" && name == "TLazy";
+				final args = switch a {
+					case [VNative(label, fn)] if (lazyType):
 						if (StringTools.startsWith(label, ISOLATED_LAZY_PREFIX)) [VNative(label, fn)] else [
 							VNative(ISOLATED_LAZY_PREFIX + label, (vm, args) -> snapshotValue(fn(vm, args), vm))
 						];
-					case ["haxe.macro.Type", "TLazy", [VBuiltin(label, fn)]]:
+					case [VBuiltin(label, fn)] if (lazyType):
 						if (StringTools.startsWith(label,
 							ISOLATED_LAZY_PREFIX)) [VBuiltin(label, fn)] else [VBuiltin(ISOLATED_LAZY_PREFIX + label, args -> snapshotValue(fn(args)))];
 					default: items(a);
 				}
-				final result = VEnum(owner, name, index, args);
-				bucket.push(result);
+				final result = enumInstance(owner, name, index, args);
+				enums.set(key, result);
 				result;
-			case VObject(m): remember(objects, m, () -> VObject(fields(m)));
-			case VInstance(cls, m, caught): remember(instances, m, () -> VInstance(cls, fields(m), caught));
-			case VStringMap(m): remember(strings, m, () -> VStringMap(fields(m)));
+			case VObject(m, _): remember(objects, m, () -> objectValue(fields(m)));
+			case VInstance(cls, m, _, caught): remember(instances, m, () -> instanceValue(cls, fields(m), caught));
+			case VStringMap(m, _): remember(strings, m, () -> stringMapValue(fields(m)));
 			case VKeyMap(map): remember(keyed, map, () -> {
 					final target = new MacroInterpKeyMap(map.kind);
 					pending.push(() -> map.copyInto(target, copy));
 					return VKeyMap(target);
 				});
-			case VIntMap(map): remember(ints, map, () -> {
+			case VIntMap(map, _): remember(ints, map, () -> {
 					final ks = map.keyList();
 					if (vm != null)
 						vm.spend(ks.length);
@@ -157,7 +158,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 						for (key in ks)
 							target.set(key, copy(map.get(key)));
 					});
-					return VIntMap(target);
+					return intMapValue(target);
 				});
 			case VList(list): remember(lists, list, () -> {
 					final target = new MacroInterpList();
@@ -170,20 +171,20 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 			case VXml(x): remember(nodes, x, () -> VXml(MacroInterpXml.copy(x, xml, vm)));
 			case VCrc32(c): remember(crcs, c, () -> VCrc32(MacroInterpChecksums.copyCrc(c)));
 			case VAdler32(a): remember(adlers, a, () -> VAdler32(MacroInterpChecksums.copyAdler(a)));
-			case VInput(input): remember(inputs, input, () -> switch copy(VBytes(input.bytes)) {
-					case VBytes(b): VInput(input.copy(b));
+			case VInput(input): remember(inputs, input, () -> switch copy(bytesValue(input.bytes)) {
+					case VBytes(b, _): VInput(input.copy(b));
 					default: throw new MacroInterpUnsupportedError("Invalid input snapshot");
 				});
 			case VOutput(out): remember(outputs, out, () -> VOutput(out.copy()));
-			case VBytes(b): remember(bytes, b, () -> {
+			case VBytes(b, _): remember(bytes, b, () -> {
 					vm?.spend(b.length);
-					return VBytes(b.sub(0, b.length));
+					return bytesValue(b.sub(0, b.length));
 				});
 			case VEReg(r): remember(regexes, r, () -> VEReg(MacroInterpRegex.fresh(r)));
-			case VStringBuf(buf): remember(buffers, buf, () -> {
+			case VStringBuf(buf, _): remember(buffers, buf, () -> {
 					final target = new StringBuf();
 					target.add(buf.toString());
-					return VStringBuf(target);
+					return bufferValue(target);
 				});
 			default: value;
 		}

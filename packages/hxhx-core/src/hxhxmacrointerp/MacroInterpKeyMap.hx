@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpCollections.cursor;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpTypes.applyParams;
@@ -181,7 +182,7 @@ class MacroInterpKeyMap {
 					final e = it.next();
 					return switch name {
 						case "keys": e.key;
-						case "keyValueIterator": VObject(["key" => e.key, "value" => e.value]);
+						case "keyValueIterator": objectValue(["key" => e.key, "value" => e.value]);
 						default: e.value;
 					}
 				});

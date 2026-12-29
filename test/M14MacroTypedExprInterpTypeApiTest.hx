@@ -1,5 +1,6 @@
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroInterpMemoryHost;
 import hxhxmacrointerp.MacroTypedExprInterp;
@@ -64,10 +65,10 @@ class M14MacroTypedExprInterpTypeApiTest {
 			typeof: e -> encodeType(Context.typeof(decodeExpr(e))),
 			follow: (t, _) -> t,
 			typeToString: t -> switch t {
-				case VEnum(_, "TInst", _, [VRef(r), _]): r.toString();
+				case VEnum(_, "TInst", _, [VRef(r), _], _): r.toString();
 				default: throw "expected instance";
 			},
-			unify: (a, b) -> a.match(VEnum(_, "TInst", _, _)) && b.match(VEnum(_, "TInst", _, _)),
+			unify: (a, b) -> a.match(VEnum(_, "TInst", _, _, _)) && b.match(VEnum(_, "TInst", _, _, _)),
 			toComplexType: _ -> new hxhxmacrointerp.MacroInterpExprWriter().complexType(Context.toComplexType(string))
 		});
 		final env = new MacroInterpEnv();
@@ -167,7 +168,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 				fields;
 			});
 			switch vm.eval(build) {
-				case VArray([f]) if (decodeField(f).name == "Stringitem"):
+				case VArray([f], _) if (decodeField(f).name == "Stringitem"):
 				default:
 					throw "typed build body";
 			}
@@ -245,10 +246,10 @@ class M14MacroTypedExprInterpTypeApiTest {
 		final shared:Array<MacroInterpValue> = [];
 		final tags = [
 			for (a in [APublic, AStatic])
-				VEnum("haxe.macro.Access", a.getName(), a.getIndex(), shared)
+				enumInstance("haxe.macro.Access", a.getName(), a.getIndex(), shared)
 		];
 		final copy = hxhxmacrointerp.MacroInterpSnapshot.snapshot(tags);
-		check(VArray(copy).match(VArray([VEnum(_, "APublic", _, []), VEnum(_, "AStatic", _, [])])), "shared empty arguments");
+		check(arrayValue(copy).match(VArray([VEnum(_, "APublic", _, [], _), VEnum(_, "AStatic", _, [], _)], _)), "shared empty arguments");
 
 		final id:Expr = {expr: EConst(CIdent("x")), pos: p};
 		final empty:Expr = {expr: ESwitch(id, [], {expr: null, pos: p}), pos: p};
@@ -263,25 +264,25 @@ class M14MacroTypedExprInterpTypeApiTest {
 		final writer = new hxhxmacrointerp.MacroInterpExprWriter();
 		final leaf = writer.complexType(t);
 		function tag(kind:EnumValue, args:Array<MacroInterpValue>)
-			return VEnum(Type.getEnumName(Type.getEnum(kind)), kind.getName(), kind.getIndex(), args);
+			return enumInstance(Type.getEnumName(Type.getEnum(kind)), kind.getName(), kind.getIndex(), args);
 		function nested(shape:Int, depth:Int) {
 			var v = leaf;
 			for (_ in 0...depth)
 				v = switch shape {
-					case 0: tag(ComplexType.TFunction([], t), [VArray([]), v]);
-					case 1: tag(ComplexType.TFunction([], t), [VArray([v]), leaf]);
+					case 0: tag(ComplexType.TFunction([], t), [arrayValue([]), v]);
+					case 1: tag(ComplexType.TFunction([], t), [arrayValue([v]), leaf]);
 					case 2:
-						final f = VObject([
+						final f = objectValue([
 							"name" => VString("x"),
 							"pos" => encodePosition(p),
 							"kind" => tag(haxe.macro.Expr.FieldType.FVar(t), [v, VNull])
 						]);
-						tag(ComplexType.TAnonymous([]), [VArray([f])]);
+						tag(ComplexType.TAnonymous([]), [arrayValue([f])]);
 					default:
-						final path = VObject([
+						final path = objectValue([
 							"name" => VString("Box"),
-							"pack" => VArray([]),
-							"params" => VArray([tag(TPType(t), [v])])
+							"pack" => arrayValue([]),
+							"params" => arrayValue([tag(TPType(t), [v])])
 						]);
 						tag(t, [path]);
 				}
@@ -510,9 +511,9 @@ class M14MacroTypedExprInterpTypeApiTest {
 				log.push("a" + once);
 				value;
 			},
-			unify: (a, b) -> a.match(VEnum(_, "TInst", _, _)) && b.match(VEnum(_, "TInst", _, _)),
+			unify: (a, b) -> a.match(VEnum(_, "TInst", _, _, _)) && b.match(VEnum(_, "TInst", _, _, _)),
 			toComplexType: _ -> ct,
-			typeToString: v -> v.match(VEnum("haxe.macro.Type", "TInst", _, _)) ? "demo.Box" : throw "wrong argument"
+			typeToString: v -> v.match(VEnum("haxe.macro.Type", "TInst", _, _, _)) ? "demo.Box" : throw "wrong argument"
 		});
 		final vm = new MacroTypedExprInterp(null, 10000, 32, host);
 		final env = new MacroInterpEnv();
@@ -559,7 +560,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 			Tree.local(4)
 		]);
 		switch vm.eval(Tree.call(Tree.fn([], build), [])) {
-			case VArray([f]):
+			case VArray([f], _):
 				check(decodeField(f).name == "Box:tag" && decodeField(host.getBuildFields()[0]).name == "item", "modified build field");
 			default:
 				throw "missing build field";
@@ -570,7 +571,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 			add,
 			Tree.get(first(Tree.method(m, "extract", [tag])), "params")
 		]);
-		check(vm.eval(latest).match(VArray([])), "latest metadata first");
+		check(vm.eval(latest).match(VArray([], _)), "latest metadata first");
 		final probe = Tree.str(":probe");
 		final same = Tree.method(Tree.local(5), "get", []);
 		final fresh = Tree.get(get, "meta");
@@ -602,12 +603,12 @@ class M14MacroTypedExprInterpTypeApiTest {
 			VBool(true),
 			VString(":probe"),
 			VInt(1)
-		])), "fresh snapshots share only live metadata");
+		], _)), "fresh snapshots share only live metadata");
 		check(meta[0].name == ":probe" && meta[0].params[0].expr.match(EConst(CIdent("item"))), "host metadata");
 		vm.eval(Tree.method(fresh, "remove", [probe]));
 		check(vm.eval(Tree.method(fresh, "has", [probe])).match(VBool(false)) && meta[0].name == ":tag", "persistent metadata removal");
 		vm.eval(Tree.method(fresh, "remove", [tag]));
-		check(meta.length == 0 && vm.eval(Tree.method(fresh, "extract", [tag])).match(VArray([])), "remove all matching metadata");
+		check(meta.length == 0 && vm.eval(Tree.method(fresh, "extract", [tag])).match(VArray([], _)), "remove all matching metadata");
 		vm.eval(Tree.block([Tree.let(3, get), add]));
 		check(log.length > 0 && Lambda.foreach(log, entry -> entry == "ffalse"), "getClass uses full follow");
 		log.resize(0);
@@ -636,7 +637,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 				args.push(yes);
 			check(vm.eval(Tree.get(tools("findField", args), "name"), env).equals(VString(n)), "field " + n);
 		}
-		check(vm.eval(tools("findField", [get, Tree.str("absent")])) == VNull, "missing field");
+		check(vm.eval(tools("findField", [get, Tree.str("absent")])).match(VNull), "missing field");
 		final localImports = context("getLocalImports", []);
 		vm.eval(Tree.method(localImports, "pop", []));
 		vm.eval(Tree.method(vars, "clear", []));
@@ -670,7 +671,7 @@ class M14MacroTypedExprInterpTypeApiTest {
 				]))
 			}
 		]));
-		check(vm.eval(missingModule).match(VArray([VBool(true), VString("Type not found : Missing")])), "missing module error");
+		check(vm.eval(missingModule).match(VArray([VBool(true), VString("Type not found : Missing")], _)), "missing module error");
 		for (query in [
 			() -> blank.typeof(e),
 			() -> blank.follow(t, false),

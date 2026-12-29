@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -153,7 +154,7 @@ private function capture(regex:MacroInterpRegex, name:String, index:Int):Value {
 	return switch name {
 		case "matchedLeft": VString(r.matchedLeft());
 		case "matchedRight": VString(r.matchedRight());
-		case "matchedPos": VObject(["pos" => VInt(p.pos), "len" => VInt(p.len)]);
+		case "matchedPos": objectValue(["pos" => VInt(p.pos), "len" => VInt(p.len)]);
 		default:
 			final group = try r.matched(index) catch (signal:MacroInterpControl) {
 				throw signal;
@@ -171,15 +172,15 @@ function method(vm:VM, receiver:Value, regex:MacroInterpRegex, name:String, args
 			vm.spend(s.length);
 		default:
 	}
-	return switch [name, args] {
-		case ["match", [VString(s)]]: VBool(r.match(s));
-		case ["matched", [VInt(i)]]: capture(regex, name, i);
-		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(regex, name, 0);
-		case ["matchSub", [VString(s), VInt(pos)] | [VString(s), VInt(pos), VNull]]: VBool(r.matchSub(s, pos));
-		case ["matchSub", [VString(s), VInt(pos), VInt(len)]]: VBool(r.matchSub(s, pos, len));
-		case ["split", [VString(s)]]: VArray(r.split(s).map(part -> VString(part)));
-		case ["replace", [VString(s), VString(by)]]: VString(r.replace(s, by));
-		case ["map", [VString(s), fn]]:
+	return switch args {
+		case [VString(s)] if (name == "match"): VBool(r.match(s));
+		case [VInt(i)] if (name == "matched"): capture(regex, name, i);
+		case [] if (name == "matchedLeft" || name == "matchedRight" || name == "matchedPos"): capture(regex, name, 0);
+		case [VString(s), VInt(pos)] | [VString(s), VInt(pos), VNull] if (name == "matchSub"): VBool(r.matchSub(s, pos));
+		case [VString(s), VInt(pos), VInt(len)] if (name == "matchSub"): VBool(r.matchSub(s, pos, len));
+		case [VString(s)] if (name == "split"): arrayValue(r.split(s).map(part -> VString(part)));
+		case [VString(s), VString(by)] if (name == "replace"): VString(r.replace(s, by));
+		case [VString(s), fn] if (name == "map"):
 			MacroInterpMacroApi.requireCallback(fn);
 			VString(r.map(s, _ -> {
 				vm.spend(1);

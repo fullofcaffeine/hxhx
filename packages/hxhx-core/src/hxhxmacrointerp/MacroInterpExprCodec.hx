@@ -76,17 +76,27 @@ function encodePosition(pos:Position):Value {
 	return packPosition(p);
 }
 
+/** Inlined syntax shares a source span even when each node carries a
+	separate opaque position. Compare coordinates only for this source test. */
+function sameSpan(left:Position, right:Position):Bool {
+	if (left == null || right == null)
+		throw new Unsupported("Missing Position");
+	final a = PositionTools.getInfos(left);
+	final b = PositionTools.getInfos(right);
+	return a.file == b.file && a.min == b.min && a.max == b.max;
+}
+
 function packPosition(p:MacroInterpPosInfos):Value {
 	if (p == null || p.file == null)
 		throw new Unsupported("Invalid position details");
-	return VPosition(p.file, p.min, p.max);
+	return VPosition({file: p.file, min: p.min, max: p.max});
 }
 
 function unpackPosition(v:Value):MacroInterpPosInfos {
 	if (v == null)
 		throw new Unsupported("Missing Position");
 	return switch v {
-		case VPosition(file, min, max) if (file != null): {file: file, min: min, max: max};
+		case VPosition({file: file, min: min, max: max}) if (file != null): {file: file, min: min, max: max};
 		default: throw new Unsupported("Expected Position");
 	}
 }
@@ -94,7 +104,7 @@ function unpackPosition(v:Value):MacroInterpPosInfos {
 /** Standalone quotes store source records in syntax position slots.
 	Keep getPosInfos strict about opaque positions outside syntax decoding. */
 function decodePosition(v:Value):Position
-	return PositionTools.make(unpackPosition(v != null && v.match(VObject(_)) ? MacroInterpMacroApi.makePosition(v) : v));
+	return PositionTools.make(unpackPosition(v != null && v.match(VObject(_, _)) ? MacroInterpMacroApi.makePosition(v) : v));
 
 /** Each conversion owns its recursion limits and optional expression references.
 	The same readers and writers expose the component codecs for standalone use. */

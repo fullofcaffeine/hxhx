@@ -1,5 +1,6 @@
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpEnv;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroTypedExprInterp;
@@ -102,7 +103,7 @@ class M14MacroTypedExprInterpBoundaryTest {
 		}
 		for (cls in [child, error]) {
 			rejects(() -> fields("getInstanceFields", cls));
-			check(fields("getClassFields", cls).match(VArray([VString("count")])), "statics are local to " + cls.get().name);
+			check(fields("getClassFields", cls).match(VArray([VString("count")], _)), "statics are local to " + cls.get().name);
 		}
 	}
 
@@ -147,12 +148,12 @@ class M14MacroTypedExprInterpBoundaryTest {
 		final error = cls("haxe.macro.Error");
 		for (name in ["getInstanceFields", "getClassFields"]) {
 			for (value in [nil, text, Tree.num(1), Tree.node(TObjectDecl([])), Tree.node(TArrayDecl([]))])
-				check(vm.eval(Tree.builtin("Type", name, [value])) == VNull, name + " on a non-class");
+				check(vm.eval(Tree.builtin("Type", name, [value])).match(VNull), name + " on a non-class");
 			for (row in builtinFields()) {
 				final expected = name == "getInstanceFields" ? row.instance : row.statics;
 				final actual = vm.eval(Tree.builtin("Type", name, [cls(row.path)]));
 				switch actual {
-					case VArray(items):
+					case VArray(items, _):
 						check(items.length == expected.length, name + " count for " + row.path);
 						for (i => field in expected)
 							check(items[i].equals(VString(field)), name + " for " + row.path + "." + field);
@@ -171,9 +172,9 @@ class M14MacroTypedExprInterpBoundaryTest {
 			check(vm.eval(Tree.builtin(name, predicate, [text, error])).match(VBool(false)), predicate + " mismatch");
 		}
 		check(vm.eval(Tree.builtin("Std", "instance", [text, string])).match(VString("ok")), "legacy downcast");
-		check(vm.eval(Tree.builtin("Std", "instance", [text, error])) == VNull, "legacy mismatch");
+		check(vm.eval(Tree.builtin("Std", "instance", [text, error])).match(VNull), "legacy mismatch");
 		check(vm.eval(Tree.builtin("js.Boot", "__cast", [text, string])).match(VString("ok")), "checked string");
-		check(vm.eval(Tree.builtin("js.Boot", "__cast", [nil, string])) == VNull, "checked null");
+		check(vm.eval(Tree.builtin("js.Boot", "__cast", [nil, string])).match(VNull), "checked null");
 		final failed = Tree.builtin("js.Boot", "__cast", [text, error]);
 		final handler = {v: Tree.variable(1, TInst(Tree.cls("String"), [])), expr: Tree.local(1)};
 		check(vm.eval(Tree.node(TTry(failed, [handler]))).match(VString("Class cast error")), "catchable checked failure");
@@ -190,12 +191,12 @@ class M14MacroTypedExprInterpBoundaryTest {
 			"haxe.macro.Printer",
 			"haxe.Exception"
 		])
-			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])) == VNull, "VM root " + path);
+			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])).match(VNull), "VM root " + path);
 		check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls("haxe.ds.EnumValueMap")])).match(VClass("haxe.ds.BalancedTree")), "enum map parent");
 		for (path in ["haxe.ValueException", "haxe.macro.Error"])
 			check(vm.eval(Tree.builtin("Type", "getSuperClass", [cls(path)])).match(VClass("haxe.Exception")), "exception parent " + path);
 		for (value in [nil, text, Tree.num(3), string, Tree.array([]), Tree.node(TObjectDecl([]))])
-			check(vm.eval(Tree.builtin("Type", "getEnum", [value])) == VNull, "non-enum");
+			check(vm.eval(Tree.builtin("Type", "getEnum", [value])).match(VNull), "non-enum");
 	}
 
 	static function rounding(vm:MacroTypedExprInterp) {
@@ -258,12 +259,12 @@ class M14MacroTypedExprInterpBoundaryTest {
 
 	static function exceptions(vm:MacroTypedExprInterp) {
 		check(vm.eval(typed(@:privateAccess new haxe.Exception("m", null, "nat").unwrap())).match(VString("nat")), "unwrap native");
-		check(vm.eval(typed(@:privateAccess new haxe.ValueException(null, null, "nat").unwrap())) == VNull, "unwrap null payload");
+		check(vm.eval(typed(@:privateAccess new haxe.ValueException(null, null, "nat").unwrap())).match(VNull), "unwrap null payload");
 		// Eval prioritizes a later String handler in this mixed catch. The VM
 		// keeps source order for boxed values, as observed on JS.
 		check(vm.eval(typed(try throw "x" catch (e:haxe.ValueException) "boxed" catch (s:String) s)).match(VString("boxed")), "value handler first");
 		check(vm.eval(typed(try throw 123 catch (e:haxe.ValueException) e.value)).match(VInt(123)), "boxed integer");
-		check(vm.eval(typed(try throw ExprDef.EBreak catch (e:haxe.ValueException) e.value)).match(VEnum(_, "EBreak", _, [])), "boxed enum");
+		check(vm.eval(typed(try throw ExprDef.EBreak catch (e:haxe.ValueException) e.value)).match(VEnum(_, "EBreak", _, [], _)), "boxed enum");
 		check(vm.eval(typed(try throw new haxe.Exception("ex") catch (e:haxe.ValueException) false catch (e:haxe.Exception) true)).match(VBool(true)),
 			"ordinary exception");
 		check(vm.eval(typed({
@@ -320,7 +321,7 @@ class M14MacroTypedExprInterpBoundaryTest {
 		for (name in ["fold", "foldi"]) {
 			final fn = Tree.fn(name == "fold" ? [1, 2] : [1, 2, 3], Tree.local(2));
 			for (items in [[], [1]])
-				check(vm.eval(Tree.builtin("Lambda", name, [Tree.array(items), fn])) == VNull, "omitted seed " + name);
+				check(vm.eval(Tree.builtin("Lambda", name, [Tree.array(items), fn])).match(VNull), "omitted seed " + name);
 		}
 		check(vm.eval(typed({
 			final a = [1, 2, 3, 4];
@@ -360,7 +361,7 @@ class M14MacroTypedExprInterpBoundaryTest {
 			Tree.let(3, absent),
 			Tree.method(Tree.local(1), "set", [Tree.local(2), Tree.num(5)]),
 			Tree.node(TArrayDecl([Tree.local(3), absent]))
-		])).match(VArray([VBool(true), VBool(false)])), "folded object key absence");
+		])).match(VArray([VBool(true), VBool(false)], _)), "folded object key absence");
 		check(vm.eval(typed({
 			final exprs = new haxe.ds.EnumValueMap<ExprDef, Int>();
 			exprs.set(EBlock([]), 5);
@@ -387,7 +388,7 @@ class M14MacroTypedExprInterpBoundaryTest {
 				Tree.method(Tree.local(1), method, args),
 				Tree.local(1)
 			]));
-			check(result.match(VArray([VNull])), "missing value " + method);
+			check(result.match(VArray([VNull], _)), "missing value " + method);
 		}
 		for (kind in ["IntMap", "StringMap", "ObjectMap", "EnumValueMap"]) {
 			final map = Tree.node(TNew(Tree.cls("haxe.ds." + kind), [], []));
@@ -407,21 +408,21 @@ class M14MacroTypedExprInterpBoundaryTest {
 				Tree.method(m, "set", [k]),
 				Tree.method(m, "get", [k])
 			]));
-			check(result == VNull, "missing map value " + kind);
+			check(result.match(VNull), "missing map value " + kind);
 		}
 	}
 
 	static function cyclic(vm:MacroTypedExprInterp) {
 		final env = new MacroInterpEnv();
 		final args:Array<MacroInterpValue> = [];
-		final key = VEnum("Key", "Node", 0, args);
+		final key = enumInstance("Key", "Node", 0, args);
 		args.push(key);
 		env.bind(1, key);
 		final x = Tree.local(1);
 		limited(() -> vm.eval(Tree.builtin("Type", "enumEq", [x, x]), env));
 		final items:Array<MacroInterpValue> = [];
-		items.push(VArray(items));
-		args[0] = VArray(items);
+		items.push(arrayValue(items));
+		args[0] = arrayValue(items);
 		limited(() -> vm.eval(Tree.block([
 			Tree.let(2, Tree.node(TNew(Tree.cls("haxe.ds.EnumValueMap"), [], []))),
 			Tree.method(Tree.local(2), "set", [x, Tree.num(1)]),

@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpTypedTools;
 import hxhxmacrointerp.MacroInterpTypeCodec.requireType;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -21,7 +22,9 @@ function visit(vm:VM, t:Value, fn:Value, map:Bool):Value {
 private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Value {
 	function child(v:Value):Value {
 		vm.spend(1);
-		return requireType(transform(requireType(v)));
+		requireType(v);
+		final mapped:Value = transform(v);
+		return requireType(mapped);
 	}
 	function record(v:Value, key:String):Value {
 		final next = child(member(v, key));
@@ -29,33 +32,34 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 			return v;
 		final data = fields(v).copy();
 		data.set(key, next);
-		return VObject(data);
+		return objectValue(data);
 	}
-	return switch requireType(t) {
-		case VEnum(owner, name, index, [ref, VArray(params)]):
+	requireType(t);
+	return switch t {
+		case VEnum(owner, name, index, [ref, VArray(params, _)], _):
 			if (params.length == 0 && name != "TAbstract")
 				return t;
 			final next = [for (p in params) child(p)];
-			VEnum(owner, name, index, [ref, VArray(next)]);
-		case VEnum(owner, "TFun", index, [VArray(args), ret]):
+			enumInstance(owner, name, index, [ref, arrayValue(next)]);
+		case VEnum(owner, "TFun", index, [VArray(args, _), ret], _):
 			final next = [for (arg in args) record(arg, "t")];
-			VEnum(owner, "TFun", index, [VArray(next), child(ret)]);
-		case VEnum(owner, "TDynamic", index, [inner]):
-			if (inner == t)
+			enumInstance(owner, "TFun", index, [arrayValue(next), child(ret)]);
+		case VEnum(owner, "TDynamic", index, [inner], _):
+			if (MacroInterpOps.equal(inner, t))
 				return t;
-			if (inner != VNull)
-				return VEnum(owner, "TDynamic", index, [child(inner)]);
+			if (!inner.match(VNull))
+				return enumInstance(owner, "TDynamic", index, [child(inner)]);
 			vm.spend(1);
-			final result = transform(VNull);
-			VEnum(owner, "TDynamic", index, [result == VNull ? VNull : requireType(result)]);
-		case VEnum(_, "TMono", _, [VRef(r)]):
+			final result:Value = transform(VNull);
+			enumInstance(owner, "TDynamic", index, [result.match(VNull) ? VNull : requireType(result)]);
+		case VEnum(_, "TMono", _, [VRef(r)], _):
 			final bound = r.get();
-			bound == VNull ? t : child(bound);
-		case VEnum(_, "TLazy", _, [fn]):
-			final forced = requireType(vm.call(fn, []));
-			final result = child(forced);
-			forced == result ? t : result;
-		case VEnum(owner, "TAnonymous", index, [VRef(r)]):
+			bound.match(VNull) ? t : child(bound);
+		case VEnum(_, "TLazy", _, [fn], _):
+			final forced:Value = requireType(vm.call(fn, []));
+			final result:Value = child(forced);
+			MacroInterpOps.equal(forced, result) ? t : result;
+		case VEnum(owner, "TAnonymous", index, [VRef(r)], _):
 			final source = Std.downcast(r, MacroInterpCompilerRef);
 			if (map && source?.mapFields != null)
 				return source.mapFields(child);
@@ -76,12 +80,12 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 				mapped[i] = record(fs[i], "type");
 			}
 			final data = fields(original).copy();
-			data.set("fields", VArray(mapped));
+			data.set("fields", arrayValue(mapped));
 			final ref = if (source == null) {
-				final isolated = MacroInterpSnapshot.snapshotValue(VObject(data));
+				final isolated = MacroInterpSnapshot.snapshotValue(objectValue(data));
 				VRef({get: () -> MacroInterpSnapshot.snapshotValue(isolated), toString: () -> r.toString()});
-			} else source.mappedAnonymous(VObject(data));
-			VEnum(owner, "TAnonymous", index, [ref]);
+			} else source.mappedAnonymous(objectValue(data));
+			enumInstance(owner, "TAnonymous", index, [ref]);
 		default: throw new Unsupported("Malformed type traversal");
 	}
 }
@@ -94,12 +98,12 @@ private function parameter(vm:VM, t:Value):Null<String> {
 	// layer. Bound the walk independently of the VM's callback budget.
 	for (_ in 0...80) {
 		switch t {
-			case VEnum(_, "TLazy", _, [fn]):
+			case VEnum(_, "TLazy", _, [fn], _):
 				t = requireType(vm.call(fn, []));
-			case VEnum(_, "TMono", _, [VRef(r)]):
+			case VEnum(_, "TMono", _, [VRef(r)], _):
 				vm.spend(1);
 				final bound = r.get();
-				if (bound == VNull)
+				if (bound.match(VNull))
 					return null;
 				t = requireType(bound);
 			default:
@@ -111,10 +115,10 @@ private function parameter(vm:VM, t:Value):Null<String> {
 
 private function nominalParameter(vm:VM, t:Value):Null<String> {
 	return switch t {
-		case VEnum(_, "TInst", _, [VRef(r), VArray([])]):
+		case VEnum(_, "TInst", _, [VRef(r), VArray([], _)], _):
 			vm.spend(1);
 			final info = r.get();
-			if (!member(info, "kind").match(VEnum(_, "KTypeParameter", _, _)))
+			if (!member(info, "kind").match(VEnum(_, "KTypeParameter", _, _, _)))
 				return null;
 			function text(v:Value):String
 				return switch v {
@@ -141,15 +145,16 @@ function apply(vm:VM, t:Value, params:Array<Value>, types:Array<Value>):Value {
 	vm.spend(params.length);
 	final bindings = new haxe.ds.StringMap<Value>();
 	for (i in 0...params.length) {
-		final key = parameter(vm, requireType(member(params[i], "t")));
-		final replacement = requireType(types[i]);
+		final type:Value = requireType(member(params[i], "t"));
+		final key = parameter(vm, type);
+		final replacement:Value = requireType(types[i]);
 		if (key != null)
 			bindings.set(key, replacement);
 	}
 	function replace(v:Value, depth:Int):Value {
 		if (depth > 80)
 			throw new Unsupported("Cyclic or deeply nested type substitution");
-		if (v == VNull)
+		if (v.match(VNull))
 			return v;
 		// The traversal itself follows deferred uses. Forcing them here as
 		// well would run a lazy callback twice for an unrelated parameter.

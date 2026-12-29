@@ -3,6 +3,7 @@ package hxhxmacrointerp;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpTypeCodec;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -54,7 +55,7 @@ private class TypedWriter {
 			throw new Unsupported("Missing typed expression");
 		final fields:StringMap<Value> = ["pos" => encodePosition(e.pos), "t" => writer.encodeType(e.t)];
 		traversal.schedule(() -> fields.set("expr", definition(e.expr)));
-		return VObject(fields);
+		return objectValue(fields);
 	}
 
 	function variable(v:TVar):Value {
@@ -69,18 +70,18 @@ private class TypedWriter {
 			"meta" => encodeMeta(v.meta),
 			"isStatic" => VBool(v.isStatic)
 		];
-		final result = VObject(fields);
+		final result = objectValue(fields);
 		variables.set(v, result);
 		locals?.remember(v);
-		fields.set("extra", writer.optional(v.extra, x -> VObject(["params" => writer.parameters(x.params), "expr" => writer.optional(x.expr, expr)])));
+		fields.set("extra", writer.optional(v.extra, x -> objectValue(["params" => writer.parameters(x.params), "expr" => writer.optional(x.expr, expr)])));
 		return result;
 	}
 
 	function func(f:TFunc):Value
-		return VObject([
-			"args" => VArray([
+		return objectValue([
+			"args" => arrayValue([
 				for (a in f.args)
-					VObject(["v" => variable(a.v), "value" => writer.optional(a.value, expr)])
+					objectValue(["v" => variable(a.v), "value" => writer.optional(a.value, expr)])
 			]),
 			"t" => writer.encodeType(f.t),
 			"expr" => expr(f.expr)
@@ -101,14 +102,14 @@ private class TypedWriter {
 			case FAnon(f): [writer.fieldRef(f)];
 			case FDynamic(name): [VString(name)];
 			case FClosure(c, f): [
-					writer.optional(c, x -> VObject(["c" => writer.encodeClassRef(x.c), "params" => writer.types(x.params)])),
+					writer.optional(c, x -> objectValue(["c" => writer.encodeClassRef(x.c), "params" => writer.types(x.params)])),
 					writer.fieldRef(f)
 				];
 			case FEnum(e, f): [writer.reference(e, writer.encodeEnum, EnumRef(e)), writer.encodeEnumField(f)];
 		});
 
 	function list(es:Array<TypedExpr>):Value
-		return VArray([for (e in es) expr(e)]);
+		return arrayValue([for (e in es) expr(e)]);
 
 	function definition(d:TypedExprDef):Value
 		return tag(d, switch d {
@@ -120,7 +121,7 @@ private class TypedWriter {
 			case TTypeExpr(m): [writer.encodeModuleType(m)];
 			case TParenthesis(e) | TThrow(e) | TEnumIndex(e): [expr(e)];
 			case TObjectDecl(fs): [
-					VArray([for (f in fs) VObject(["name" => VString(f.name), "expr" => expr(f.expr)])])
+					arrayValue([for (f in fs) objectValue(["name" => VString(f.name), "expr" => expr(f.expr)])])
 				];
 			case TArrayDecl(es) | TBlock(es): [list(es)];
 			case TCall(e, args): [expr(e), list(args)];
@@ -133,12 +134,15 @@ private class TypedWriter {
 			case TWhile(test, body, normal): [expr(test), expr(body), VBool(normal)];
 			case TSwitch(e, cases, other): [
 					expr(e),
-					VArray([for (c in cases) VObject(["values" => list(c.values), "expr" => expr(c.expr)])]),
+					arrayValue([
+						for (c in cases)
+							objectValue(["values" => list(c.values), "expr" => expr(c.expr)])
+					]),
 					writer.optional(other, expr)
 				];
 			case TTry(e, catches): [
 					expr(e),
-					VArray([for (c in catches) VObject(["v" => variable(c.v), "expr" => expr(c.expr)])])
+					arrayValue([for (c in catches) objectValue(["v" => variable(c.v), "expr" => expr(c.expr)])])
 				];
 			case TReturn(e): [writer.optional(e, expr)];
 			case TBreak | TContinue: [];

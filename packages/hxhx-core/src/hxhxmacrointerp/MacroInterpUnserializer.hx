@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -151,7 +152,7 @@ class MacroInterpUnserializer {
 					throw ThrowSignal(VString("Invalid operation: " + operation));
 				}
 				final data = StringTools.replace(StringTools.replace(raw, "%", "+"), ":", "/");
-				try remember(VBytes(haxe.crypto.Base64.decode(data, false))) catch (e:String) throw ThrowSignal(VString(e));
+				try remember(bytesValue(haxe.crypto.Base64.decode(data, false))) catch (e:String) throw ThrowSignal(VString(e));
 			case "R":
 				final i = integer(vm);
 				if (i < 0 || i >= strings.length)
@@ -164,7 +165,7 @@ class MacroInterpUnserializer {
 				cache[i];
 			case "a":
 				final a = [];
-				final result = remember(VArray(a));
+				final result = remember(arrayValue(a));
 				while (!take("h")) {
 					if (take("u")) {
 						final n = integer(vm);
@@ -201,7 +202,7 @@ class MacroInterpUnserializer {
 					}
 					final cls = vm.program.find(path) ?? throw ThrowSignal(VString("Class not found " + path));
 					cls.empty(vm, fields);
-				} else tag == "o" ? VObject(fields) : VStringMap(fields);
+				} else tag == "o" ? objectValue(fields) : stringMapValue(fields);
 				remember(v);
 				while (!take(tag == "b" ? "h" : "g")) {
 					if (pos >= source.length && tag != "b")
@@ -212,7 +213,7 @@ class MacroInterpUnserializer {
 				v;
 			case "q":
 				final m = new MacroInterpIntMap();
-				final result = remember(VIntMap(m));
+				final result = remember(intMapValue(m));
 				while (take(":")) {
 					final k = integer(vm);
 					m.set(k, child());
@@ -253,8 +254,8 @@ class MacroInterpUnserializer {
 					throw ThrowSignal(VString("Null Access"));
 				final params = [for (_ in 0...count) child()];
 				if (count > arity)
-					throw ThrowSignal(VString("Unexpected value VArray(" + MacroInterpOps.render(VArray(params), vm) + "), expected array"));
-				remember(VEnum(owner, name, field.index, params));
+					throw ThrowSignal(VString("Unexpected value VArray(" + MacroInterpOps.render(arrayValue(params), vm) + "), expected array"));
+				remember(enumInstance(owner, name, field.index, params));
 			case "x": throw ThrowSignal(child());
 			default: throw ThrowSignal(VString("Invalid char " + tag + " at position " + (pos - 1)));
 		}

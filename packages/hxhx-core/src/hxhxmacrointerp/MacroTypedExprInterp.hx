@@ -2,6 +2,8 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
+import hxhxmacrointerp.MacroInterpValue.MacroInterpIdentity;
 import hxhxmacrointerp.MacroInterpAccess;
 import hxhxmacrointerp.MacroInterpControl;
 import hxhxmacrointerp.MacroInterpOps;
@@ -103,7 +105,7 @@ class MacroTypedExprInterp {
 
 	/** Eval treats null as false only when choosing control flow. */
 	static function condition(value:Value):Bool
-		return value != VNull && boolean(value);
+		return !value.match(VNull) && boolean(value);
 
 	/** A reached right operand is the result itself, including null. */
 	static function logicalResult(value:Value):Value {
@@ -128,7 +130,7 @@ class MacroTypedExprInterp {
 					case TSuper:
 						if (env.owner?.base == null)
 							throw new Unsupported("Missing superclass");
-						VSuper(env.receiver, env.owner.base);
+						VSuper(env.receiver, env.owner.base, new MacroInterpIdentity());
 				}
 			case TMeta({name: ":mergeBlock"}, {expr: TBlock(exprs)}):
 				spend(1); // Account for the inner block without entering a child scope.
@@ -175,9 +177,9 @@ class MacroTypedExprInterp {
 									throw new Unsupported("Missing enum argument for " + field.name);
 								args.push(VNull);
 							}
-							return VEnum(name, field.name, field.index, args);
+							return enumInstance(name, field.name, field.index, args);
 						});
-					default: VEnum(name, field.name, field.index, []);
+					default: enumInstance(name, field.name, field.index, []);
 				}
 			case TField({expr: TArray({expr: TField({expr: TArray({expr: TIdent("$hxEnums")}, tag)}, FAnon(table))}, index)}, FAnon(label))
 				if (table.get().name == "__constructs__" && label.get().name == "_hx_name"):
@@ -187,7 +189,7 @@ class MacroTypedExprInterp {
 					case [TField(owner, FDynamic("__enum__")), TField(item, FDynamic("_hx_index"))]:
 						final first = run(owner, env);
 						switch [first, run(item, env)] {
-							case [VEnum(a, _, _, _), VEnum(b, ctor, _, _)] if (a == b): VString(ctor);
+							case [VEnum(a, _, _, _, _), VEnum(b, ctor, _, _, _)] if (a == b): VString(ctor);
 							default: throw new Unsupported("Mismatched enum constructor lookup");
 						}
 					default: throw new Unsupported("Invalid enum constructor lookup");
@@ -212,7 +214,7 @@ class MacroTypedExprInterp {
 			case TLocal(_) | TArray(_, _) | TField(_, _): read(this, resolve(e, env));
 			case TArrayDecl(items):
 				final storage = MacroInterpKeyMap.literalStorage(e.t);
-				if (storage == null) VArray([for (item in items) run(item, env)]); else {
+				if (storage == null) arrayValue([for (item in items) run(item, env)]); else {
 					final map = program.construct(this, storage, []);
 					for (item in items) {
 						spend(1);
@@ -234,15 +236,15 @@ class MacroTypedExprInterp {
 				// record where macro code expects an opaque Position.
 				if (values.exists("expr") && values.exists("pos"))
 					switch [values.get("expr"), values.get("pos")] {
-						case [VEnum("haxe.macro.ExprDef", _, _, _), pos = VObject(p)] if (p.exists("min") && p.exists("max") && p.exists("file")):
+						case [VEnum("haxe.macro.ExprDef", _, _, _, _), pos = VObject(p, _)] if (p.exists("min") && p.exists("max") && p.exists("file")):
 							values.set("pos", MacroInterpMacroApi.makePosition(pos));
 						default:
 					}
-				VObject(values);
+				objectValue(values);
 			case TUnop(op, post, x): switch op {
 					case OpIncrement | OpDecrement:
 						final target = resolve(x, env);
-						final old = read(this, target);
+						final old:Value = read(this, target);
 						final next = write(target, binary(OpAdd, old, VInt(op == OpIncrement ? 1 : -1)));
 						post ? old : next;
 					case OpNot: VBool(!condition(run(x, env)));
@@ -259,12 +261,12 @@ class MacroTypedExprInterp {
 			case TBinop(OpAssignOp(op), a, b):
 				final target = resolve(a, env);
 				switch target {
-					case Field(VStringBuf(buf), "b") if (op == OpAdd):
+					case Field(VStringBuf(buf, _), "b") if (op == OpAdd):
 						// JavaScript inlines StringBuf.add in vector joins.
 						buf.add(render(run(b, env), this));
 						VNull;
 					default:
-						final old = read(this, target);
+						final old:Value = read(this, target);
 						write(target, binary(op, old, run(b, env), this));
 				}
 			// JS inlines the brackets around the native array method. The VM
@@ -274,10 +276,9 @@ class MacroTypedExprInterp {
 					expr: TCall({expr: TField({expr: TCast(_, null)}, FInstance(owner, _, method))}, [])
 				})
 			},
-				{expr: TConst(TString("]"))})
-				if (typeName(owner.get()) == "Array"
+				{expr: TConst(TString("]"))}) if (typeName(owner.get()) == "Array"
 					&& method.get().name == "toString"
-					&& MacroInterpExprCodec.encodePosition(call.pos).equals(MacroInterpExprCodec.encodePosition(e.pos))):
+					&& MacroInterpExprCodec.sameSpan(call.pos, e.pos)):
 				run(call, env);
 			case TBinop(op, a, b):
 				final left = run(a, env);
@@ -306,7 +307,8 @@ class MacroTypedExprInterp {
 				final values = arguments(args, env);
 				final message = [for (value in values) render(value, this)].join(",");
 				spend(message.length);
-				sink.emitTrace(message, MacroInterpExprCodec.unpackPosition(MacroInterpExprCodec.encodePosition(e.pos)));
+				final position:MacroInterpPosInfos = MacroInterpExprCodec.unpackPosition(MacroInterpExprCodec.encodePosition(e.pos));
+				sink.emitTrace(message, position);
 				VNull;
 			// Accept only the linked JS inliner's code-point intrinsic.
 			case TCall({expr: TIdent("__define_feature__")}, [
@@ -324,16 +326,15 @@ class MacroTypedExprInterp {
 			// Inlined fastCodeAt pairs the host's out-of-range marker with a self-inequality test.
 			case TCall({expr: TField({expr: TCast(s, null)}, FAnon(f))}, [i]) if (f.get().name == "charCodeAt"):
 				switch run(s, env) {
-					case VString(text): switch MacroInterpAccess.charCode(text, run(i, env)) {
-							case VNull: VFloat(Math.NaN);
-							case code: code;
-						}
+					case VString(text):
+						final code:Value = MacroInterpAccess.charCode(text, run(i, env));
+						code.match(VNull) ? VFloat(Math.NaN) : code;
 					default: throw new Unsupported("Expected String");
 				}
 			// Macro-context reification builds opaque positions with this intrinsic.
 			case TCall({expr: TIdent("$__mk_pos__")}, [file, min, max]):
 				switch [run(file, env), run(min, env), run(max, env)] {
-					case [VString(path), VInt(start), VInt(end)]: VPosition(path, start, end);
+					case [VString(path), VInt(start), VInt(end)]: VPosition({file: path, min: start, max: end});
 					default: throw new Unsupported("Invalid position arguments");
 				}
 			// JS lowers regex replacement to a string call on the input. Keep the
@@ -383,12 +384,12 @@ class MacroTypedExprInterp {
 				}
 				fallback == null ? VNull : run(fallback, env);
 			case TEnumIndex(x): switch run(x, env) {
-					case VEnum(_, _, index, _): VInt(index);
+					case VEnum(_, _, index, _, _): VInt(index);
 					case VNull: throw MacroInterpControl.ThrowSignal(VString("Null Access"));
 					default: throw new Unsupported("TEnumIndex requires an enum");
 				}
 			case TEnumParameter(x, field, index): switch run(x, env) {
-					case VEnum(_, name, _, args) if (name == field.name && index >= 0): index < args.length ? args[index] : VNull;
+					case VEnum(_, name, _, args, _) if (name == field.name && index >= 0): index < args.length ? args[index] : VNull;
 					default: throw new Unsupported("Invalid TEnumParameter for " + field.name);
 				}
 			default: throw new Unsupported("Unsupported typed expression " + e.expr.getName());
@@ -399,7 +400,7 @@ class MacroTypedExprInterp {
 		Only the destination type distinguishes that conversion from an array element. */
 	function asDeclared(value:Value, type:Type):Value {
 		return switch value {
-			case VArray(items) if (isRest(type)): VRest(items);
+			case VArray(items, id) if (isRest(type)): VRest(items, id);
 			default: value;
 		}
 	}
@@ -413,7 +414,7 @@ class MacroTypedExprInterp {
 				case TUnop(OpSpread, false, operand):
 					spend(1);
 					switch run(operand, env) {
-						case VArray(items) | VRest(items):
+						case VArray(items, _) | VRest(items, _):
 							spend(items.length);
 							for (item in items)
 								values.push(item);
@@ -448,7 +449,7 @@ class MacroTypedExprInterp {
 			case TArray({expr: TField(base, FInstance(owner, _, field))}, index) if (typeName(owner.get()) == "haxe.io.Bytes"
 				&& field.get().name == "b"):
 				switch run(base, env) {
-					case VBytes(b):
+					case VBytes(b, _):
 						Byte(b, integer(run(index, env)));
 					default: throw new Unsupported("Expected Bytes");
 				}
@@ -457,9 +458,9 @@ class MacroTypedExprInterp {
 				if (field.get().name == "h" && ["haxe.ds.StringMap", "haxe.ds.IntMap"].contains(typeName(owner.get()))):
 				MapIndex(run(base, env), run(index, env));
 			case TArray(base, index): switch run(base, env) {
-					case map = VIntMap(_) | VStringMap(_) | VKeyMap(_): MapIndex(map, run(index, env));
-					case VArray(items): Index(items, integerArgument(run(index, env)));
-					case VRest(items): RestIndex(items, integer(run(index, env)));
+					case map = VIntMap(_, _) | VStringMap(_, _) | VKeyMap(_): MapIndex(map, run(index, env));
+					case VArray(items, _): Index(items, integerArgument(run(index, env)));
+					case VRest(items, _): RestIndex(items, integer(run(index, env)));
 					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");
 				}
@@ -496,7 +497,7 @@ class MacroTypedExprInterp {
 				MacroInterpCollections.container(this, map, "set", [key, value]);
 			case Field(VStack(stack), "head"):
 				stack.head = value;
-			case Field(VCell(fields), name):
+			case Field(VCell(fields, _), name):
 				fields.set(name, value);
 			case Field(VClass("haxe.Serializer"), "USE_CACHE"):
 				program.serializerCache = boolean(value);
@@ -522,19 +523,19 @@ class MacroTypedExprInterp {
 				input.bigEndian = boolean(value);
 			case Field(VOutput(output), "bigEndian") if (!output.buffer):
 				output.data.bigEndian = boolean(value);
-			case Field(VArray(items), "length"):
+			case Field(VArray(items, _), "length"):
 				// The JavaScript typer lowers resize to a length assignment.
 				MacroInterpCollections.resize(this, items, integer(value));
 			case Field(VClass(cls), name) if (program.find(cls)?.statics.exists(name)):
 				program.find(cls).statics.set(name, value);
 			case Field(VMacroError(e), "pos"):
-				if (value != VNull)
+				if (!value.match(VNull))
 					MacroInterpExprCodec.unpackPosition(value);
 				e.position = value;
 			case Field(VMacroError(e), "childErrors"):
 				switch value {
 					case VNull:
-					case VArray(items):
+					case VArray(items, _):
 						spend(items.length);
 						for (child in items)
 							if (!child.match(VMacroError(_) | VNull))
@@ -542,10 +543,10 @@ class MacroTypedExprInterp {
 					default: throw new Unsupported("Expected an error array");
 				}
 				e.childErrors = value;
-			case Field(receiver = VInstance(_, fields, _), name) if (!fields.exists(name)
+			case Field(receiver = VInstance(_, fields, _, _), name) if (!fields.exists(name)
 				&& compatible(receiver, VClass("haxe.Exception"))):
 				throw new Unsupported('Unknown exception field $name');
-			case Field(VInstance(_, fields, _) | VObject(fields), name):
+			case Field(VInstance(_, fields, _, _) | VObject(fields, _), name):
 				fields.set(name, value);
 			default:
 				throw new Unsupported("Invalid write target");
@@ -585,28 +586,28 @@ class MacroTypedExprInterp {
 		return switch fn {
 			case VBuiltin(_, invoke): invoke(args);
 			case VNative(_, impl): impl(this, args);
-			case VSuper(receiver, base):
+			case VSuper(receiver, base, _):
 				final ctor = base.prepareConstructor(this, receiver);
 				ctor == null ? VNull : invoke(ctor, args);
-			case VBoundMethod(receiver, owner, fn):
+			case VBoundMethod(receiver, owner, fn, _):
 				invoke(closure(fn, new MacroInterpEnv(null, receiver, owner)), args);
-			case VClosure(params, body, captured):
+			case VClosure(params, body, captured, _):
 				final frame = new MacroInterpEnv(captured);
 				for (i in 0...params.length) {
 					final p = params[i];
 					if (p.isRest) {
 						// Eval already packed its tail. An ordinary array can itself be one element.
-						if (args.length == i + 1 && args[i].match(VRest(_))) {
+						if (args.length == i + 1 && args[i].match(VRest(_, _))) {
 							frame.bind(p.id, args[i]);
 							continue;
 						}
 						if (args.length > i)
 							spend(args.length - i);
-						frame.bind(p.id, VRest(args.slice(i)));
+						frame.bind(p.id, restValue(args.slice(i)));
 						continue;
 					}
 					var value = args[i] ?? VNull;
-					if (value == VNull && p.defaultValue != null)
+					if (value.match(VNull) && p.defaultValue != null)
 						value = run(p.defaultValue, frame);
 					frame.bind(p.id, value);
 				}
@@ -634,5 +635,5 @@ private function closure(fn:TFunc, env:MacroInterpEnv):Value {
 				isRest: i == fn.args.length - 1 && isRest(a.v.t)
 			}
 	];
-	return VClosure(params, fn.expr, env);
+	return VClosure(params, fn.expr, env, new MacroInterpIdentity());
 }

@@ -4,6 +4,7 @@ import haxe.macro.Compiler;
 import haxe.macro.PlatformConfig;
 import haxe.macro.Expr;
 import haxe.macro.Context.Message;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpTypeCodec.tag;
@@ -58,7 +59,7 @@ private function platformConfig(p:PlatformConfig, vm:Null<MacroTypedExprInterp>)
 	final writer = new MacroInterpExprWriter();
 	function paths(a:Array<TypePath>):Value {
 		vm?.spend(a.length);
-		return VArray([for (item in a) writer.typePath(item)]);
+		return arrayValue([for (item in a) writer.typePath(item)]);
 	}
 	final e = p.exceptions;
 	vm?.spend(p.scoping.flags.length);
@@ -67,11 +68,11 @@ private function platformConfig(p:PlatformConfig, vm:Null<MacroTypedExprInterp>)
 			tag(flag, switch flag {
 				case ReserveNames(names):
 					vm?.spend(names.length);
-					[VArray(names.map(s -> VString(s)))];
+					[arrayValue(names.map(s -> VString(s)))];
 				default: [];
 			})
 	];
-	return VObject([
+	return objectValue([
 		"staticTypeSystem" => VBool(p.staticTypeSystem),
 		"sys" => VBool(p.sys),
 		"capturePolicy" => tag(p.capturePolicy, []),
@@ -86,14 +87,14 @@ private function platformConfig(p:PlatformConfig, vm:Null<MacroTypedExprInterp>)
 		"supportsThreads" => VBool(p.supportsThreads),
 		"supportsUnicode" => VBool(p.supportsUnicode),
 		"supportsRestArgs" => VBool(p.supportsRestArgs),
-		"exceptions" => VObject([
+		"exceptions" => objectValue([
 			"nativeThrows" => paths(e.nativeThrows),
 			"nativeCatches" => paths(e.nativeCatches),
 			"avoidWrapping" => VBool(e.avoidWrapping),
 			"wildcardCatch" => writer.typePath(e.wildcardCatch),
 			"baseThrow" => writer.typePath(e.baseThrow)
 		]),
-		"scoping" => VObject(["scope" => tag(p.scoping.scope, []), "flags" => VArray(flags)]),
+		"scoping" => objectValue(["scope" => tag(p.scoping.scope, []), "flags" => arrayValue(flags)]),
 		"supportsAtomics" => VBool(p.supportsAtomics)
 	]);
 }
@@ -104,24 +105,25 @@ function configuration(c:Null<Configuration>, ?vm:MacroTypedExprInterp):Value {
 	final rules = new haxe.ds.StringMap<Value>();
 	for (k => v in c.packageRules) {
 		vm?.spend(1);
-		rules.set(k, tag(v, switch v {
+		final rule:Value = tag(v, switch v {
 			case Forbidden: [];
 			case Directory(path) | Remap(path): [VString(path)];
-		}));
+		});
+		rules.set(k, rule);
 	}
 	vm?.spend(c.args.length);
 	vm?.spend(c.stdPath.length);
-	return VObject([
+	return objectValue([
 		"version" => VInt(c.version),
 		"debug" => VBool(c.debug),
 		"verbose" => VBool(c.verbose),
 		"foptimize" => VBool(c.foptimize),
-		"args" => VArray(c.args.map(s -> VString(s))),
-		"stdPath" => VArray(c.stdPath.map(s -> VString(s))),
+		"args" => arrayValue(c.args.map(s -> VString(s))),
+		"stdPath" => arrayValue(c.stdPath.map(s -> VString(s))),
 		"platform" => VString(Std.string(c.platform)),
 		"platformConfig" => platformConfig(c.platformConfig ?? evalPlatform(), vm),
 		"mainClass" => c.mainClass == null ? VNull : new MacroInterpExprWriter().typePath(c.mainClass),
-		"packageRules" => VStringMap(rules)
+		"packageRules" => stringMapValue(rules)
 	]);
 }
 

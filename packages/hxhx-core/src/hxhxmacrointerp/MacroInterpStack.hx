@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpValue.MacroInterpIdentity;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroInterpOps;
@@ -12,11 +13,11 @@ class MacroInterpStack {
 	public function new() {}
 
 	public static function cell(elt:Value, next:Value):Value
-		return VCell(["elt" => elt, "next" => next]);
+		return VCell(["elt" => elt, "next" => next], new MacroInterpIdentity());
 
 	static function fields(v:Value)
 		return switch v {
-			case VCell(m): m;
+			case VCell(m, _): m;
 			default: throw new Unsupported("Invalid stack cell");
 		}
 
@@ -24,7 +25,7 @@ class MacroInterpStack {
 		final seen = new haxe.ds.ObjectMap<haxe.ds.StringMap<Value>, Bool>();
 		final parts = [];
 		var node = head;
-		while (node != VNull) {
+		while (!node.match(VNull)) {
 			final m = fields(node);
 			if (seen.exists(m))
 				throw new Unsupported("Cyclic stack");
@@ -41,22 +42,22 @@ class MacroInterpStack {
 				head = cell(v, head);
 				VNull;
 			case ["pop" | "first", []]:
-				if (head == VNull)
+				if (head.match(VNull))
 					return VNull;
 				final m = fields(head);
 				if (name == "pop")
 					head = m.get("next");
 				m.get("elt");
-			case ["isEmpty", []]: VBool(head == VNull);
+			case ["isEmpty", []]: VBool(head.match(VNull));
 			case ["remove", [v]]:
 				var node = head;
 				var prev = VNull;
-				while (node != VNull) {
+				while (!node.match(VNull)) {
 					vm.spend(1);
 					final current = fields(node);
 					final next = current.get("next");
 					if (equal(current.get("elt"), v)) {
-						if (prev == VNull)
+						if (prev.match(VNull))
 							head = next;
 						else
 							fields(prev).set("next", next);

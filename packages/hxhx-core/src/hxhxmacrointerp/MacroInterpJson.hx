@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -9,15 +10,15 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 /** JSON crosses directly between text and the closed set of VM values.
 	Invalid input is catchable by the macro. Resource limits are not. */
 function invoke(vm:VM, name:String, args:Array<Value>):Value {
-	return switch [name, args] {
-		case ["parse", [VString(source)]]:
+	return switch args {
+		case [VString(source)] if (name == "parse"):
 			vm.spend(source.length);
 			new JsonReader(source).parse();
-		case ["stringify", [v] | [v, VNull] | [v, VNull, VNull]]:
+		case [v] | [v, VNull] | [v, VNull, VNull] if (name == "stringify"):
 			VString(new JsonWriter(vm, null).write(v));
-		case ["stringify", [v, VNull, VString(space)]]:
+		case [v, VNull, VString(space)] if (name == "stringify"):
 			VString(new JsonWriter(vm, space).write(v));
-		case ["stringify", _]: throw new Unsupported("Json.stringify expects a null replacer and optional string indentation");
+		case _ if (name == "stringify"): throw new Unsupported("Json.stringify expects a null replacer and optional string indentation");
 		default: throw new Unsupported('Invalid Json.$name call');
 	}
 }
@@ -72,7 +73,7 @@ private class JsonReader {
 				if (!take("]"))
 					invalid();
 			}
-			return VArray(items);
+			return arrayValue(items);
 		}
 		if (take("{")) {
 			final fields = new StringMap<Value>();
@@ -92,7 +93,7 @@ private class JsonReader {
 				if (!take("}"))
 					invalid();
 			}
-			return VObject(fields);
+			return objectValue(fields);
 		}
 		if (take('"'))
 			return VString(string());
@@ -270,19 +271,19 @@ private class JsonWriter {
 		switch v {
 			case VNull | VBool(_) | VInt(_):
 				out.add(MacroInterpOps.render(v));
-			case VEnum(_, _, index, _):
+			case VEnum(_, _, index, _, _):
 				out.add(index);
-			case VDate(t):
+			case VDate(t, _):
 				quote(MacroInterpDate.formatLocal(t));
 			case VInt64({high: hi, low: lo}):
-				emit(VObject(["high" => VInt(hi), "low" => VInt(lo)]), depth);
+				emit(objectValue(["high" => VInt(hi), "low" => VInt(lo)]), depth);
 			case VFloat(n):
 				out.add(Math.isFinite(n) ? MacroInterpFloat.decimal(n, vm) : "null");
 			case VString(s):
 				quote(s);
-			case VClosure(_, _, _) | VBoundMethod(_, _, _) | VNative(_, _) | VBuiltin(_, _):
+			case VClosure(_, _, _, _) | VBoundMethod(_, _, _, _) | VNative(_, _) | VBuiltin(_, _):
 				quote("<fun>");
-			case VArray(items) | VRest(items):
+			case VArray(items, _) | VRest(items, _):
 				out.add("[");
 				for (i => child in items) {
 					if (i > 0)
@@ -293,7 +294,7 @@ private class JsonWriter {
 				if (items.length > 0)
 					indent(depth);
 				out.add("]");
-			case VObject(fields) | VStringMap(fields):
+			case VObject(fields, _) | VStringMap(fields, _):
 				final keys = [
 					for (k in MacroInterpSerializer.fieldNames(vm, fields))
 						if (!switch (fields.get(k).getName()) {

@@ -5,6 +5,7 @@ import haxe.ds.StringMap;
 import haxe.io.Bytes;
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpExprCodec;
 import hxhxmacrointerp.MacroInterpTypeCodec;
@@ -67,7 +68,7 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 			final copy = seen.get(e);
 			final children = @:privateAccess e.childErrors;
 			if (children != null)
-				copy.childErrors = VArray([for (child in children) child == null ? VNull : VMacroError(capture(child))]);
+				copy.childErrors = arrayValue([for (child in children) child == null ? VNull : VMacroError(capture(child))]);
 			final previous = e.previous;
 			if (previous != null) {
 				final cause = Std.downcast(previous, haxe.macro.Error);
@@ -125,7 +126,7 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 		}
 		// Let the compiler leave its import scope normally even on a VM unwind.
 		var result:Value = VNull;
-		var resume:Null<() -> Value> = null;
+		var resume:Null<() -> Void> = null;
 		query(() -> {
 			api.withImports(imports.copy(), usings.copy(), () -> {
 				try {
@@ -140,7 +141,9 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 			});
 			return true;
 		});
-		return resume == null ? result : resume();
+		if (resume != null)
+			resume();
+		return result;
 	}
 
 	public function getTypedExpr(expr:Value, ?vm:MacroTypedExprInterp):Value {
@@ -346,7 +349,11 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
 		final previous = building;
 		building = true;
-		return MacroInterpCompilerContext.scoped(() -> local.withBuildContext(snapshot(fields), snapshotValue(localClass), invoke), () -> building = previous);
+		return MacroInterpCompilerContext.scoped(() -> {
+			final copies:Array<Value> = snapshot(fields);
+			final cls:Value = snapshotValue(localClass);
+			return local.withBuildContext(copies, cls, invoke);
+		}, () -> building = previous);
 	}
 
 	public function defineType(td:Value, moduleDependency:Null<String>):Void {
@@ -476,7 +483,7 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 		api.onTypeNotFound(name -> {
 			local.beginCallback();
 			final v = cb(name);
-			return v == VNull ? null : decodeTypeDefinition(v);
+			return v.match(VNull) ? null : decodeTypeDefinition(v);
 		});
 	}
 

@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -21,7 +22,7 @@ function formatLocal(t:Float):String
 	}
 
 function fromTime(t:Float):Value
-	return VDate(validate(t) / 1000 * 1000);
+	return dateValue(validate(t) / 1000 * 1000);
 
 /** Check the normalized local calendar before invoking the host. A month,
 	day or time carry can move the date across the 1900 mktime boundary. */
@@ -38,12 +39,12 @@ private function calendar(y:Int, m:Int, d:Int, h:Int, i:Int, s:Int):Value {
 	} catch (_:haxe.Exception) {
 		throw ThrowSignal(VString("Invalid date"));
 	}
-	return VDate(validate(timestamp));
+	return dateValue(validate(timestamp));
 }
 
 function parse(s:String):Value {
 	if (s.length == 8 && ~/^[0-9]{2}:[0-9]{2}:[0-9]{2}$/.match(s))
-		return VDate(((Std.parseInt(s.substr(0, 2)) * 60 + Std.parseInt(s.substr(3, 2))) * 60 + Std.parseInt(s.substr(6, 2))) * 1000.);
+		return dateValue(((Std.parseInt(s.substr(0, 2)) * 60 + Std.parseInt(s.substr(3, 2))) * 60 + Std.parseInt(s.substr(6, 2))) * 1000.);
 	if ((s.length != 10 && s.length != 19) || !~/^[0-9]{4}-[0-9]{2}-[0-9]{2}( [0-9]{2}:[0-9]{2}:[0-9]{2})?$/.match(s))
 		throw ThrowSignal(VString("Invalid date format : " + s));
 	function component(offset:Int):Int
@@ -68,38 +69,38 @@ private function utc(y:Int, m0:Int, day:Int, h:Int, m:Int, s:Int):Float {
 }
 
 function invoke(vm:VM, name:String, a:Array<Value>):Value {
-	return switch [name, a] {
-		case ["new", [VInt(y), VInt(m), VInt(d), VInt(h), VInt(i), VInt(s)]]:
+	return switch a {
+		case [VInt(y), VInt(m), VInt(d), VInt(h), VInt(i), VInt(s)] if (name == "new"):
 			calendar(y, m, d, h, i, s);
-		case ["makeUtc", [VInt(y), VInt(m), VInt(d), VInt(h), VInt(i), VInt(s)]]: VFloat(utc(y >= 0 && y < 100 ? y + 1900 : y, m, d, h, i, s));
-		case ["fromTime", [n]]: fromTime(number(n));
-		case ["fromString", [VString(s)]]:
+		case [VInt(y), VInt(m), VInt(d), VInt(h), VInt(i), VInt(s)] if (name == "makeUtc"): VFloat(utc(y >= 0 && y < 100 ? y + 1900 : y, m, d, h, i, s));
+		case [n] if (name == "fromTime"): fromTime(number(n));
+		case [VString(s)] if (name == "fromString"):
 			vm.spend(s.length);
 			parse(s);
-		case ["now", []]: VDate(Date.now().getTime());
-		case ["format", [VDate(t), VString(f)]]:
+		case [] if (name == "now"): dateValue(Date.now().getTime());
+		case [VDate(t, _), VString(f)] if (name == "format"):
 			vm.spend(f.length);
 			try {
 				local(t, Format(f));
 			} catch (e:haxe.exceptions.NotImplementedException) {
 				throw ThrowSignal(vm.program.construct(vm, "haxe.exceptions.NotImplementedException", [VString(e.message)]));
 			}
-		case ["delta", [VDate(t), delta]]: fromTime(t + number(delta));
-		case ["seconds", [n]]: VFloat(DateTools.seconds(number(n)));
-		case ["minutes", [n]]: VFloat(DateTools.minutes(number(n)));
-		case ["hours", [n]]: VFloat(DateTools.hours(number(n)));
-		case ["days", [n]]: VFloat(DateTools.days(number(n)));
-		case ["getMonthDays", [VDate(t)]]: local(t, MonthDays);
-		case ["parse", [n]]:
+		case [VDate(t, _), delta] if (name == "delta"): fromTime(t + number(delta));
+		case [n] if (name == "seconds"): VFloat(DateTools.seconds(number(n)));
+		case [n] if (name == "minutes"): VFloat(DateTools.minutes(number(n)));
+		case [n] if (name == "hours"): VFloat(DateTools.hours(number(n)));
+		case [n] if (name == "days"): VFloat(DateTools.days(number(n)));
+		case [VDate(t, _)] if (name == "getMonthDays"): local(t, MonthDays);
+		case [n] if (name == "parse"):
 			final p = DateTools.parse(number(n));
-			VObject([
+			objectValue([
 				"ms" => VFloat(p.ms),
 				"seconds" => VInt(p.seconds),
 				"minutes" => VInt(p.minutes),
 				"hours" => VInt(p.hours),
 				"days" => VInt(p.days)
 			]);
-		case ["make", [VObject(p)]]:
+		case [VObject(p, _)] if (name == "make"):
 			VFloat(DateTools.make({
 				ms: number(p.get("ms")),
 				seconds: integer(p.get("seconds")),

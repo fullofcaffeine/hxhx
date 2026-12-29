@@ -9,7 +9,7 @@ import hxhxmacrointerp.MacroInterpSnapshot.snapshotValue;
 
 function fields(v:Value):StringMap<Value> {
 	return switch v {
-		case VObject(m): m;
+		case VObject(m, _): m;
 		default: throw new Unsupported("Expected typed record");
 	}
 }
@@ -19,7 +19,7 @@ function member(v:Value, key:String):Value
 
 function items(v:Value):Array<Value> {
 	return switch v {
-		case VArray(a): a;
+		case VArray(a, _): a;
 		default: throw new Unsupported("Expected typed array");
 	}
 }
@@ -30,7 +30,7 @@ function definition(e:Value):{name:String, args:Array<Value>} {
 	MacroInterpTypeCodec.requireType(member(e, "t"));
 	MacroInterpExprCodec.unpackPosition(member(e, "pos"));
 	return switch member(e, "expr") {
-		case VEnum("haxe.macro.TypedExprDef", name, index, args)
+		case VEnum("haxe.macro.TypedExprDef", name, index, args, _)
 			if (name != null
 				&& Type.getEnumConstructs(TypedExprDef)[index] == name
 				&& args != null
@@ -108,12 +108,12 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		case ["TFunction", [f]]:
 			body(f);
 		case ["TVar", [_, init]]:
-			if (init != VNull)
+			if (!init.match(VNull))
 				slot(a, 1);
 		case ["TIf", [_, _, other]]:
 			slot(a, 0);
 			slot(a, 1);
-			if (other != VNull)
+			if (!other.match(VNull))
 				slot(a, 2);
 		case ["TWhile", [_, _, _]]:
 			slot(a, 0);
@@ -124,14 +124,14 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 				list(member(c, "values"));
 				body(c);
 			}
-			if (other != VNull)
+			if (!other.match(VNull))
 				slot(a, 2);
 		case ["TTry", [_, catches]]:
 			slot(a, 0);
 			for (c in items(catches))
 				body(c);
 		case ["TReturn", [v]]:
-			if (v != VNull)
+			if (!v.match(VNull))
 				slot(a, 0);
 		case ["TMeta", [_, _]]:
 			slot(a, 1);

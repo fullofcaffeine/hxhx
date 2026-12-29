@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpOps.render;
 import hxhxmacrointerp.MacroInterpTypes.compatible;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -11,11 +12,11 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 	Only interpreted throws pass through this adapter. */
 function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Value {
 	final fields = switch receiver {
-		case VInstance(_, fields, _): fields;
+		case VInstance(_, fields, _, _): fields;
 		default: throw new Unsupported("Missing exception receiver");
 	}
 	final previous = args[1] ?? VNull;
-	if (previous != VNull && !compatible(previous, VClass("haxe.Exception")))
+	if (!previous.match(VNull) && !compatible(previous, VClass("haxe.Exception")))
 		throw new Unsupported("Expected a previous exception");
 	if (args.length == 0 || args.length > 3)
 		throw new Unsupported("Invalid exception arguments");
@@ -29,7 +30,7 @@ function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Valu
 	fields.set("message", message);
 	fields.set("previous", previous);
 	final nativeValue = args[2] ?? VNull;
-	fields.set("native", nativeValue == VNull ? receiver : nativeValue);
+	fields.set("native", nativeValue.match(VNull) ? receiver : nativeValue);
 	return VNull;
 }
 
@@ -38,7 +39,7 @@ function initialize(vm:VM, receiver:Value, owner:String, args:Array<Value>):Valu
 function box(vm:VM, value:Value):Value {
 	if (compatible(value, VClass("haxe.Exception")))
 		return value;
-	final wrapper = VInstance(vm.program.find("haxe.ValueException"), new haxe.ds.StringMap(), true);
+	final wrapper = instanceValue(vm.program.find("haxe.ValueException"), new haxe.ds.StringMap(), true);
 	initialize(vm, wrapper, "haxe.ValueException", [value, VNull, value]);
 	return wrapper;
 }
@@ -54,7 +55,7 @@ function throwValue(expr:haxe.macro.Type.TypedExpr, value:Value):Value {
 				return value;
 			default:
 				return switch value {
-					case VInstance(_, fields, true): fields.get("value") == VNull ? VNull : nativeValue(value);
+					case VInstance(_, fields, _, true): fields.get("value").match(VNull) ? VNull : nativeValue(value);
 					default: value;
 				}
 		}
@@ -63,7 +64,7 @@ function throwValue(expr:haxe.macro.Type.TypedExpr, value:Value):Value {
 
 function nativeValue(value:Value):Value {
 	return switch value {
-		case VInstance(_, fields, _) if (compatible(value, VClass("haxe.Exception"))): fields.get("native") ?? value;
+		case VInstance(_, fields, _, _) if (compatible(value, VClass("haxe.Exception"))): fields.get("native") ?? value;
 		default: value;
 	}
 }
@@ -72,8 +73,10 @@ function thrown(vm:VM, value:Value):Value {
 	return compatible(value, VClass("haxe.Exception")) ? nativeValue(value) : vm.program.construct(vm, "haxe.ValueException", [value]);
 }
 
-private function invoke(vm:VM, value:Value, name:String):Value
-	return vm.call(MacroInterpAccess.read(vm, Field(value, name)), []);
+private function invoke(vm:VM, value:Value, name:String):Value {
+	final method:Value = MacroInterpAccess.read(vm, Field(value, name));
+	return vm.call(method, []);
+}
 
 function payload(vm:VM, value:Value):Value {
 	return compatible(value, VClass("haxe.ValueException")) ? invoke(vm, value, "unwrap") : value;
@@ -82,7 +85,7 @@ function payload(vm:VM, value:Value):Value {
 private function message(value:Value):Value {
 	return switch value {
 		case VMacroError(error): error.text;
-		case VInstance(_, fields, _): fields.get("message") ?? VNull;
+		case VInstance(_, fields, _, _): fields.get("message") ?? VNull;
 		default: throw new Unsupported("Expected an exception");
 	}
 }
@@ -90,7 +93,7 @@ private function message(value:Value):Value {
 private function previous(value:Value):Value {
 	return switch value {
 		case VMacroError(error): error.cause;
-		case VInstance(_, fields, _): fields.get("previous") ?? VNull;
+		case VInstance(_, fields, _, _): fields.get("previous") ?? VNull;
 		default: VNull;
 	}
 }
@@ -98,10 +101,10 @@ private function previous(value:Value):Value {
 /** Standalone details use the virtual string representation. A causal
 	chain uses each virtual message, oldest first, without leaking host frames. */
 private function details(vm:VM, value:Value):Value {
-	if (previous(value) == VNull)
+	if (previous(value).match(VNull))
 		return VString("Exception: " + render(invoke(vm, value, "toString"), vm));
 	final messages = [];
-	while (value != VNull) {
+	while (!value.match(VNull)) {
 		vm.spend(1);
 		messages.push(render(invoke(vm, value, "get_message"), vm));
 		value = previous(value);
@@ -121,7 +124,7 @@ function member(receiver:Value, field:String):Value {
 		case "get_native": VBuiltin(field, _ -> nativeValue(receiver));
 		case "details": VNative(field, (vm, _) -> details(vm, receiver));
 		case "unwrap": VBuiltin(field, _ -> switch receiver {
-				case VInstance(_, fields, _): fields.exists("value") ? fields.get("value") : nativeValue(receiver);
+				case VInstance(_, fields, _, _): fields.exists("value") ? fields.get("value") : nativeValue(receiver);
 				default: receiver;
 			});
 		default: throw new Unsupported('Unknown exception field $field');

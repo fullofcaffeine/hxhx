@@ -77,7 +77,7 @@ class M14MacroTypedExprInterpPrinterTest {
 		// A mapper can reuse an existing type reference. Its number must be
 		// stable even though a second reference also resolves to null.
 		switch hxhxmacrointerp.MacroInterpTypedTools.member(pair, "t") {
-			case VEnum(_, _, _, [_, VArray(args)]):
+			case VEnum(_, _, _, [_, VArray(args, _)], _):
 				args.push(args[0]);
 			default:
 				throw "missing type parameters";
@@ -89,7 +89,7 @@ class M14MacroTypedExprInterpPrinterTest {
 		check(show(sum, true) == [for (_ in 0...100) '"x"'].join(" + ") && show(sum).split("[Const:").length == 101, "deep concatenation");
 		final cycle = encodeTypedExpr(Tree.node(TParenthesis(Tree.num(1))));
 		switch hxhxmacrointerp.MacroInterpTypedTools.member(cycle, "expr") {
-			case VEnum(_, _, _, args):
+			case VEnum(_, _, _, args, _):
 				args[0] = cycle;
 			default:
 				throw "missing parenthesis";

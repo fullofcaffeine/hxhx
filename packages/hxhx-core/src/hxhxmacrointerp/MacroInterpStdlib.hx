@@ -2,6 +2,7 @@ package hxhxmacrointerp;
 
 import haxe.io.Path;
 import haxe.iterators.StringIteratorUnicode;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
@@ -29,8 +30,8 @@ function lookup(owner:String, field:String):Value {
 		case "haxe.ds._Map.Map_Impl_.toEnumValueMapMap": mapConstructor(key, "haxe.ds.EnumValueMap");
 		case "haxe.crypto.Base64.CHARS": VString(haxe.crypto.Base64.CHARS);
 		case "haxe.crypto.Base64.URL_CHARS": VString(haxe.crypto.Base64.URL_CHARS);
-		case "haxe.crypto.Base64.BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));
-		case "haxe.crypto.Base64.URL_BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.URL_CHARS));
+		case "haxe.crypto.Base64.BYTES": bytesValue(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));
+		case "haxe.crypto.Base64.URL_BYTES": bytesValue(haxe.io.Bytes.ofString(haxe.crypto.Base64.URL_CHARS));
 		case "haxe.Serializer.run": VNative(key, (vm, a) -> new MacroInterpSerializer(vm.program).run(vm, a[0]));
 		case "haxe.Unserializer.run": VNative(key, (vm, a) -> MacroInterpUnserializer.create(a).read(vm));
 		case "String.fromCharCode": VBuiltin(key, a -> VString(String.fromCharCode(integerArgument(a[0]))));
@@ -72,6 +73,8 @@ function lookup(owner:String, field:String):Value {
 				case "Math": VBuiltin(key, a -> math(field, a));
 				case "StringTools": VNative(key, (vm, a) -> strings(vm, field, a));
 				case "Type": VNative(key, (vm, a) -> MacroInterpReflection.invoke(vm, field, a));
+				case "Reflect" if (field == "compare"): VNative(key, MacroInterpReflection.compare);
+				case "Reflect" if (field == "field"): VNative(key, MacroInterpReflection.field);
 				case "Std" | "HxOverrides": VNative(key, (vm, a) -> standard(vm, key, a));
 				default: throw new Unsupported('Unregistered static $key');
 			}
@@ -88,19 +91,19 @@ private function path(vm:VM, field:String, args:Array<Value>):Value {
 			default: throw new Unsupported("Expected a path string");
 		}
 	}
-	return switch [field, args] {
-		case ["join", [VArray(parts)]]:
+	return switch args {
+		case [VArray(parts, _)] if (field == "join"):
 			vm.spend(parts.length);
 			VString(Path.join([for (part in parts) if (!part.match(VNull | VString(""))) text(part)]));
-		case ["directory", [p]]: VString(Path.directory(text(p)));
-		case ["withoutDirectory", [p]]: VString(Path.withoutDirectory(text(p)));
-		case ["withoutExtension", [p]]: VString(Path.withoutExtension(text(p)));
-		case ["extension", [p]]: VString(Path.extension(text(p)));
-		case ["withExtension", [p, ext]]: VString(Path.withExtension(text(p), text(ext)));
-		case ["addTrailingSlash", [p]]: VString(Path.addTrailingSlash(text(p)));
-		case ["removeTrailingSlash" | "removeTrailingSlashes", [p]]: VString(Path.removeTrailingSlashes(text(p)));
-		case ["normalize", [p]]: VString(Path.normalize(text(p)));
-		case ["isAbsolute", [p]]: VBool(Path.isAbsolute(text(p)));
+		case [p] if (field == "directory"): VString(Path.directory(text(p)));
+		case [p] if (field == "withoutDirectory"): VString(Path.withoutDirectory(text(p)));
+		case [p] if (field == "withoutExtension"): VString(Path.withoutExtension(text(p)));
+		case [p] if (field == "extension"): VString(Path.extension(text(p)));
+		case [p, ext] if (field == "withExtension"): VString(Path.withExtension(text(p), text(ext)));
+		case [p] if (field == "addTrailingSlash"): VString(Path.addTrailingSlash(text(p)));
+		case [p] if (field == "removeTrailingSlash" || field == "removeTrailingSlashes"): VString(Path.removeTrailingSlashes(text(p)));
+		case [p] if (field == "normalize"): VString(Path.normalize(text(p)));
+		case [p] if (field == "isAbsolute"): VBool(Path.isAbsolute(text(p)));
 		default: throw new Unsupported('Unsupported Path.$field call');
 	}
 }
@@ -175,12 +178,12 @@ private function standard(vm:VM, key:String, a:Array<Value>):Value {
 		case "HxOverrides.substr": MacroInterpAccess.substr(render(v), a[1], a[2]);
 		case "HxOverrides.cca": MacroInterpAccess.charCode(render(v), a[1]);
 		case "HxOverrides.remove": switch v {
-				case VArray(items): MacroInterpCollections.array(vm, items, "remove", [a[1]]);
+				case VArray(items, _): MacroInterpCollections.array(vm, items, "remove", [a[1]]);
 				default: throw new Unsupported("Expected Array");
 			}
 		case "Std.string": VString(render(v, vm));
 		case "Std.int": VInt(word(number(v)));
-		case "Std.parseInt": v == VNull ? VNull : parseInt(vm, render(v));
+		case "Std.parseInt": v.match(VNull) ? VNull : parseInt(vm, render(v));
 		case "Std.parseFloat": VFloat(parseFloat(vm, render(v)));
 		case "Std.is" | "Std.isOfType": VBool(compatible(v, a[1]));
 		case "Std.instance" | "Std.downcast": compatible(v, a[1]) ? v : VNull;
@@ -203,8 +206,8 @@ function enumEq(vm:VM, x:Value, y:Value, arrayKeys:Bool = false, depth:Int = 0):
 		return true;
 	}
 	return switch [x, y] {
-		case [VEnum(t, _, i, a), VEnum(u, _, j, b)]: t == u && i == j && sameItems(a, b);
-		case [VArray(a), VArray(b)] if (arrayKeys): sameItems(a, b);
+		case [VEnum(t, _, i, a, _), VEnum(u, _, j, b, _)]: t == u && i == j && sameItems(a, b);
+		case [VArray(a, _), VArray(b, _)] if (arrayKeys): sameItems(a, b);
 		default: equal(x, y);
 	}
 }
@@ -237,18 +240,20 @@ private function replace(vm:VM, s:String, needle:String, sub:String):Value {
 
 private function strings(vm:VM, name:String, a:Array<Value>):Value {
 	if (name == "hex") {
-		final digits = MacroInterpAccess.optionalInt(a[1]);
+		final digits:Null<Int> = MacroInterpAccess.optionalInt(a[1]);
 		if (digits != null && digits > 0)
 			vm.spend(digits);
 		return VString(digits == null ? StringTools.hex(integer(a[0])) : StringTools.hex(integer(a[0]), digits));
 	}
 	if (name == "isEof")
-		return VBool(a[0] == VNull || (a[0].match(VFloat(_)) && Math.isNaN(number(a[0]))));
+		return VBool(a[0].match(VNull) || (a[0].match(VFloat(_)) && Math.isNaN(number(a[0]))));
 	final s = render(a[0]);
 	return switch name {
 		case "startsWith": VBool(StringTools.startsWith(s, render(a[1])));
 		case "endsWith": VBool(StringTools.endsWith(s, render(a[1])));
-		case "isSpace": VBool(switch MacroInterpAccess.charCode(s, a[1]) {
+		case "isSpace":
+			final character:Value = MacroInterpAccess.charCode(s, a[1]);
+			VBool(switch character {
 				case VInt(code): code == 32 || (code >= 9 && code <= 13);
 				default: false;
 			});
@@ -256,7 +261,7 @@ private function strings(vm:VM, name:String, a:Array<Value>):Value {
 		default:
 			vm.spend(s.length);
 			switch name {
-				case "htmlEscape": VString(StringTools.htmlEscape(s, a[1] == null || a[1] == VNull ? false : boolean(a[1])));
+				case "htmlEscape": VString(StringTools.htmlEscape(s, a[1] == null || a[1].match(VNull) ? false : boolean(a[1])));
 				case "htmlUnescape": VString(StringTools.htmlUnescape(s));
 				case "urlEncode": VString(StringTools.urlEncode(s));
 				case "urlDecode": VString(StringTools.urlDecode(s));

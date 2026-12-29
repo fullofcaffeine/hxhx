@@ -1,12 +1,72 @@
 package hxhxmacrointerp;
 
 import Type.ValueType;
+import haxe.iterators.StringIteratorUnicode;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpTypes;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroTypedExprInterp as VM;
+
+/** Eval orders strings by Unicode scalar, including across the surrogate
+	range on UTF-16 hosts. Charge only the prefix we actually inspect. */
+private function compareText(vm:VM, left:String, right:String):Int {
+	final a = new StringIteratorUnicode(left);
+	final b = new StringIteratorUnicode(right);
+	while (a.hasNext() && b.hasNext()) {
+		vm.spend(1);
+		final x = a.next();
+		final y = b.next();
+		if (x != y)
+			return x < y ? -1 : 1;
+	}
+	return a.hasNext() ? 1 : b.hasNext() ? -1 : 0;
+}
+
+/** This is eval's three-valued result, not a total ordering. Unordered
+	pairs (including NaN) return -1 in either direction. Enum indices order
+	different tags, but a tie still requires equality, never payload ordering. */
+function compare(vm:VM, args:Array<Value>):Value {
+	if (args.length != 2 || args[0] == null || args[1] == null)
+		throw new Unsupported("Comparison requires two operands");
+	final a = args[0];
+	final b = args[1];
+	final result = switch [a, b] {
+		case [VUnsupportedField(reason), _] | [_, VUnsupportedField(reason)]: throw new Unsupported(reason);
+		case [VString(x), VString(y)]: compareText(vm, x, y);
+		case [VInt(_) | VFloat(_), VInt(_) | VFloat(_)]:
+			final x = number(a);
+			final y = number(b);
+			x == y ? 0 : x > y ? 1 : -1;
+		case [VBool(true), VBool(false)]: 1;
+		case [VEnum(_, _, i, _, _), VEnum(_, _, j, _, _)] if (i > j): 1;
+		// Unlike ordinary equality, reflection recognizes repeated bindings.
+		case [VBoundMethod(x, owner, fn, _), VBoundMethod(y, other, method, _)]: owner == other && fn == method && equal(x, y) ? 0 : -1;
+		// Two opaque callbacks may wrap the same bound receiver. Their
+		// display names alone cannot establish or disprove that identity.
+		case [VBuiltin(x, f), VBuiltin(y, g)]:
+			x != y ? -1 : f == g ? 0 : throw new Unsupported("Opaque callback identity is unavailable");
+		case [VNative(x, f), VNative(y, g)]:
+			x != y ? -1 : f == g ? 0 : throw new Unsupported("Opaque callback identity is unavailable");
+		default: equal(a, b) ? 0 : -1;
+	}
+	return VInt(result);
+}
+
+/** Constant object arguments use the same storage and delayed errors as
+	direct field reads. Never consult host properties or invoke a getter. */
+function field(vm:VM, args:Array<Value>):Value {
+	return switch args {
+		case [VNull, VNull | VString(_)]: VNull;
+		case [_, VNull]: throw ThrowSignal(VString("Null Access"));
+		case [VBool(_) | VInt(_) | VFloat(_), VString(_)]: VNull;
+		case [receiver = VObject(_, _) | VInstance(_, _, _, _), VString(name)]:
+			MacroInterpAccess.read(vm, Field(receiver, name));
+		default: throw new Unsupported("Expected a record and a field name");
+	}
+}
 
 /** Class and enum operations resolve against the request's declarations.
 	No name supplied by a macro can cause a lookup in the host runtime. */
@@ -32,13 +92,13 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			}
 		case ["getSuperClass", _]: VNull;
 		case ["getClassName" | "getEnumName", _]:
-			v == VNull ? VNull : VString(typeLabel(v));
+			v.match(VNull) ? VNull : VString(typeLabel(v));
 		case ["resolveClass", VString(path)]:
 			if (program.find(path) != null || isBuiltin(path)) VClass(path) else if (program.findEnum(path) != null) VEnumType(path) else VNull;
 		case ["resolveEnum", VString(path)]: program.findEnum(path) == null ? VNull : VEnumType(path);
 		case ["createInstance", VClass(path)]:
 			switch args[1] {
-				case VArray(params): program.construct(vm, path, params);
+				case VArray(params, _): program.construct(vm, path, params);
 				default: throw new Unsupported("Expected constructor arguments");
 			}
 		case ["createEmptyInstance", VClass(path)]:
@@ -50,16 +110,16 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			final fields = cls == null ? builtinFields(path, statics) : cls.names(statics);
 			vm.spend(fields.length);
 			MacroInterpSerializer.sortFieldNames(vm, fields);
-			VArray([for (field in fields) VString(field)]);
+			arrayValue([for (field in fields) VString(field)]);
 		case ["getInstanceFields", VEnumType(path)]: throw new Unsupported('Missing instance prototype for enum $path');
 		case ["getClassFields" | "getInstanceFields", _] if (args.length == 1): VNull;
 		case ["enumEq", _]: VBool(MacroInterpStdlib.enumEq(vm, v, args[1]));
-		case ["enumIndex", VEnum(_, _, index, _)]: VInt(index);
-		case ["enumConstructor", VEnum(_, ctor, _, _)]: VString(ctor);
-		case ["enumParameters", VEnum(_, _, _, params)]:
+		case ["enumIndex", VEnum(_, _, index, _, _)]: VInt(index);
+		case ["enumConstructor", VEnum(_, ctor, _, _, _)]: VString(ctor);
+		case ["enumParameters", VEnum(_, _, _, params, _)]:
 			vm.spend(params.length);
-			VArray(params.copy());
-		case ["getEnum", VEnum(path, _, _, _)]: VEnumType(path);
+			arrayValue(params.copy());
+		case ["getEnum", VEnum(path, _, _, _, _)]: VEnumType(path);
 		case ["getEnum", _]: VNull;
 		case [
 			"allEnums" | "getEnumConstructs" | "createEnum" | "createEnumIndex",
@@ -194,8 +254,8 @@ private function kind(v:Value):Value {
 		case VInt(_): TInt;
 		case VFloat(_): TFloat;
 		case VBool(_): TBool;
-		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): TFunction;
-		case VEnum(path, _, _, _):
+		case VClosure(_, _, _, _) | VBoundMethod(_, _, _, _) | VBuiltin(_, _) | VNative(_, _): TFunction;
+		case VEnum(path, _, _, _, _):
 			args.push(VEnumType(path));
 			TEnum(null);
 		default: switch classOf(v) {
@@ -205,7 +265,7 @@ private function kind(v:Value):Value {
 				default: TObject;
 			}
 	}
-	return VEnum(Type.getEnumName(ValueType), tag.getName(), tag.getIndex(), args);
+	return enumInstance(Type.getEnumName(ValueType), tag.getName(), tag.getIndex(), args);
 }
 
 /** Reflective creation in eval keeps exactly the supplied parameter vector,
@@ -215,11 +275,11 @@ private function enumOperation(vm:VM, name:String, path:String, args:Array<Value
 	if (name == "allEnums" || name == "getEnumConstructs") {
 		vm.spend(en.names.length);
 		if (name == "getEnumConstructs")
-			return VArray(en.names.map(s -> VString(s)));
-		return VArray([
+			return arrayValue(en.names.map(s -> VString(s)));
+		return arrayValue([
 			for (n in en.names) {
 				final f = en.constructs[n];
-				if (!f.type.match(TFun(_, _))) VEnum(path, n, f.index, []);
+				if (!f.type.match(TFun(_, _))) enumInstance(path, n, f.index, []);
 			}
 		]);
 	}
@@ -230,15 +290,15 @@ private function enumOperation(vm:VM, name:String, path:String, args:Array<Value
 	}
 	final params = switch (args[2] ?? VNull) {
 		case VNull: null;
-		case VArray(a):
+		case VArray(a, _):
 			vm.spend(a.length);
 			a.copy();
 		default: throw new Unsupported("Expected enum parameters");
 	}
 	final field = ctor == null ? null : en.constructs[ctor];
 	if ((field == null || !field.type.match(TFun(_, _))) && params != null && params.length > 0)
-		throw ThrowSignal(VString("Unexpected value VArray(" + render(VArray(params), vm) + "), expected array"));
+		throw ThrowSignal(VString("Unexpected value VArray(" + render(arrayValue(params), vm) + "), expected array"));
 	if (field == null || (params == null && field.type.match(TFun(_, _))))
 		throw ThrowSignal(VString("Null Access"));
-	return VEnum(path, field.name, field.index, params ?? []);
+	return enumInstance(path, field.name, field.index, params ?? []);
 }

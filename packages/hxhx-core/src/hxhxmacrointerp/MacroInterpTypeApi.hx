@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpAccess;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
 import hxhxmacrointerp.MacroInterpExprCodec.unpackPosition;
@@ -12,78 +13,86 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 /** The host owns type resolution, including substitution in applied aliases. */
 function invoke(vm:VM, name:String, args:Array<Value>, tools:Bool):Value {
 	if (tools)
-		switch [name, args] {
-			case ["iter" | "map", [t, fn]]:
+		switch args {
+			case [t, fn] if (name == "iter" || name == "map"):
 				return MacroInterpTypeTraversal.visit(vm, t, fn, name == "map");
-			case ["applyTypeParameters", [t, VArray(params), VArray(types)]]:
+			case [t, VArray(params, _), VArray(types, _)] if (name == "applyTypeParameters"):
 				return MacroInterpTypeTraversal.apply(vm, t, params, types);
-			case ["getClass" | "getEnum", [VNull]]:
+			case [VNull] if (name == "getClass" || name == "getEnum"):
 				return VNull;
-			case ["findField", [cls, VString(key)] | [cls, VString(key), _]]:
+			case [cls, VString(key)] | [cls, VString(key), _] if (name == "findField"):
 				return findField(vm, cls, key, flag(args[2]));
-			case [
-				"getClass" | "getEnum" | "follow" | "followWithAbstracts" | "unify" | "toComplexType" | "toString",
-				_
-			]:
+			case _
+				if (name == "getClass" || name == "getEnum" || name == "follow" || name == "followWithAbstracts" || name == "unify"
+					|| name == "toComplexType" || name == "toString"):
 			default:
 				throw new Unsupported('Unsupported TypeTools.$name call');
 		}
 	final host = vm.host ?? throw new Unsupported('$name requires a macro host');
 	final reader = new MacroInterpExprReader(vm);
 	try {
-		return switch [name, args] {
-			case ["getClass" | "getEnum", [t]] if (tools):
-				final followed = requireType(host.follow(requireType(t), false));
-				switch [name, followed] {
-					case ["getClass", VEnum(_, "TInst", _, [ref, _])] | ["getEnum", VEnum(_, "TEnum", _, [ref, _])]:
+		return switch args {
+			case [t] if (tools && (name == "getClass" || name == "getEnum")):
+				requireType(t);
+				final followed:Value = requireType(host.follow(t, false));
+				switch followed {
+					case VEnum(_, kind, _, [ref, _], _) if (kind == (name == "getClass" ? "TInst" : "TEnum")):
 						dereference(vm, ref);
 					default: throw ThrowSignal(VString(name == "getClass" ? "Class instance expected" : "Enum instance expected"));
 				}
-			case ["getType", [VString(path)]]: requireType(host.getType(path));
-			case ["getModule", [VString(path)]]:
+			case [VString(path)] if (name == "getType"): requireType(host.getType(path));
+			case [VString(path)] if (name == "getModule"):
 				final ts = host.getModule(path);
 				vm.spend(ts.length);
 				for (t in ts)
 					requireType(t);
-				VArray(ts);
-			case ["resolveType", [ct, pos]]:
+				arrayValue(ts);
+			case [ct, pos] if (name == "resolveType"):
 				reader.complexType(ct);
-				requireType(host.resolveType(ct, unpackPosition(pos)));
-			case ["typeof", [e]]:
+				final position:MacroInterpPosInfos = unpackPosition(pos);
+				requireType(host.resolveType(ct, position));
+			case [e] if (name == "typeof"):
 				reader.expr(e);
 				requireType(host.typeof(e));
-			case ["follow" | "followWithAbstracts", [t] | [t, _]]:
+			case [t] | [t, _] if (name == "follow" || name == "followWithAbstracts"):
 				final once = flag(args[1]);
-				requireType(name == "follow" ? host.follow(requireType(t), once) : host.followWithAbstracts(requireType(t), once));
-			case ["unify", [a, b]]: VBool(host.unify(requireType(a), requireType(b)));
-			case ["toComplexType", [t]]:
-				final ct = host.toComplexType(requireType(t));
-				if (ct != VNull)
+				requireType(t);
+				requireType(name == "follow" ? host.follow(t, once) : host.followWithAbstracts(t, once));
+			case [a, b] if (name == "unify"):
+				requireType(a);
+				requireType(b);
+				VBool(host.unify(a, b));
+			case [t] if (name == "toComplexType"):
+				requireType(t);
+				final ct = host.toComplexType(t);
+				if (!ct.match(VNull))
 					reader.complexType(ct);
 				ct;
-			case ["toString", [t]] if (tools): VString(host.typeToString(requireType(t)));
-			case ["getLocalClass", []]:
+			case [t] if (name == "toString" && tools):
+				requireType(t);
+				VString(host.typeToString(t));
+			case [] if (name == "getLocalClass"):
 				final ref = host.getLocalClass();
 				if (!ref.match(VNull | VRef(_)))
 					throw new Unsupported("Invalid local class reference");
 				ref;
-			case ["getLocalType" | "getExpectedType", []]:
+			case [] if (name == "getLocalType" || name == "getExpectedType"):
 				final t = name == "getLocalType" ? host.getLocalType() : host.getExpectedType();
-				t == VNull ? VNull : requireType(t);
-			case ["getLocalImports", []]:
+				t.match(VNull) ? VNull : requireType(t);
+			case [] if (name == "getLocalImports"):
 				final imports = host.getLocalImports();
 				vm.spend(imports.length);
 				for (i in imports)
 					reader.importExpr(i);
-				VArray(imports);
-			case ["getLocalVars", []]:
+				arrayValue(imports);
+			case [] if (name == "getLocalVars"):
 				final vars = host.getLocalVars();
 				for (v in vars) {
 					vm.spend(1);
 					requireType(v);
 				}
-				VStringMap(vars);
-			case ["defineType", [td] | [td, VNull | VString(_)]]:
+				stringMapValue(vars);
+			case [td] | [td, VNull | VString(_)] if (name == "defineType"):
 				final dependency = switch (args[1] ?? VNull) {
 					case VString(s): s;
 					default: null;
@@ -91,10 +100,7 @@ function invoke(vm:VM, name:String, args:Array<Value>, tools:Bool):Value {
 				reader.typeDefinition(td);
 				host.defineType(td, dependency);
 				VNull;
-			case [
-				"defineModule",
-				[VString(path), VArray(ts)] | [VString(path), VArray(ts), _] | [VString(path), VArray(ts), _, _]
-			]:
+			case [VString(path), VArray(ts, _)] | [VString(path), VArray(ts, _), _] | [VString(path), VArray(ts, _), _, _] if (name == "defineModule"):
 				final imports = array(args[2]);
 				final usings = array(args[3]);
 				vm.spend(ts.length);
@@ -122,13 +128,13 @@ function invoke(vm:VM, name:String, args:Array<Value>, tools:Bool):Value {
 }
 
 private function flag(v:Null<Value>):Bool
-	return v != null && v != VNull && boolean(v);
+	return v != null && !v.match(VNull) && boolean(v);
 
 private function array(v:Null<Value>):Null<Array<Value>> {
-	if (v == null || v == VNull)
+	if (v == null || v.match(VNull))
 		return null;
 	return switch v {
-		case VArray(items): items;
+		case VArray(items, _): items;
 		default: throw new Unsupported("Expected declaration array");
 	}
 }
@@ -136,28 +142,34 @@ private function array(v:Null<Value>):Null<Array<Value>> {
 private function dereference(vm:VM, ref:Value):Value {
 	if (!ref.match(VRef(_)))
 		throw new Unsupported("Expected type reference");
-	return vm.call(read(vm, Field(ref, "get")), []);
+	final get:Value = read(vm, Field(ref, "get"));
+	return vm.call(get, []);
 }
 
 /** Search the nearest declaration first. Count each edge and field even for
 	a malformed cyclic superclass chain, without recursing on the host stack. */
 private function findField(vm:VM, cls:Value, name:String, isStatic:Bool):Value {
 	var current = cls;
-	while (current != VNull) {
+	while (!current.match(VNull)) {
 		vm.spend(1);
-		final list = dereference(vm, read(vm, Field(current, isStatic ? "statics" : "fields")));
+		final ref:Value = read(vm, Field(current, isStatic ? "statics" : "fields"));
+		final list:Value = dereference(vm, ref);
 		switch list {
-			case VArray(fields):
+			case VArray(fields, _):
 				for (f in fields) {
 					vm.spend(1);
-					if (MacroInterpOps.equal(read(vm, Field(f, "name")), VString(name)))
+					final fieldName:Value = read(vm, Field(f, "name"));
+					if (MacroInterpOps.equal(fieldName, VString(name)))
 						return f;
 				}
 			default:
 				throw new Unsupported("Expected class fields");
 		}
-		final parent = read(vm, Field(current, "superClass"));
-		current = parent == VNull ? VNull : dereference(vm, read(vm, Field(parent, "t")));
+		final parent:Value = read(vm, Field(current, "superClass"));
+		if (parent.match(VNull))
+			return VNull;
+		final next:Value = read(vm, Field(parent, "t"));
+		current = dereference(vm, next);
 	}
 	return VNull;
 }
@@ -168,20 +180,20 @@ function metadata(vm:VM, access:haxe.macro.Type.MetaAccess, name:String, args:Ar
 	function entries(items:haxe.macro.Expr.Metadata):Value {
 		vm.spend(items.length);
 		final writer = new MacroInterpExprWriter();
-		return VArray([for (item in items) writer.metadataEntry(item)]);
+		return arrayValue([for (item in items) writer.metadataEntry(item)]);
 	}
 	vm.spend(1);
-	return switch [name, args] {
-		case ["get", []]: entries(access.get());
-		case ["add", [VString(key), VArray(params), pos]]:
+	return switch args {
+		case [] if (name == "get"): entries(access.get());
+		case [VString(key), VArray(params, _), pos] if (name == "add"):
 			vm.spend(params.length);
 			final reader = new MacroInterpExprReader(vm);
 			final expressions = [for (p in params) reader.expr(p)];
 			access.add(key, expressions, MacroInterpExprCodec.decodePosition(pos));
 			VNull;
-		case ["has", [VString(key)]]: VBool(access.has(key));
-		case ["extract", [VString(key)]]: entries(access.extract(key));
-		case ["remove", [VString(key)]]:
+		case [VString(key)] if (name == "has"): VBool(access.has(key));
+		case [VString(key)] if (name == "extract"): entries(access.extract(key));
+		case [VString(key)] if (name == "remove"):
 			access.remove(key);
 			VNull;
 		default: throw new Unsupported('Unsupported MetaAccess.$name call');

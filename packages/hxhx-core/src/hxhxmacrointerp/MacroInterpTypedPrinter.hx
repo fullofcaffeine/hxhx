@@ -59,15 +59,15 @@ class MacroInterpTypedPrinter {
 		if (!StringTools.startsWith(label, "Class<"))
 			return label;
 		final status = switch member(deref(ref), "type") {
-			case VEnum(_, "TAnonymous", _, [anon]): member(deref(anon), "status");
+			case VEnum(_, "TAnonymous", _, [anon], _): member(deref(anon), "status");
 			default: return label;
 		}
 		final kind = switch status {
-			case VEnum(_, "AClassStatics", _, [cls]): member(deref(cls), "kind");
+			case VEnum(_, "AClassStatics", _, [cls], _): member(deref(cls), "kind");
 			default: return label;
 		}
 		return switch kind {
-			case VEnum(_, "KAbstractImpl", _, [owner]): "Abstract<" + text(owner) + ">";
+			case VEnum(_, "KAbstractImpl", _, [owner], _): "Abstract<" + text(owner) + ">";
 			default: label;
 		}
 	}
@@ -86,10 +86,11 @@ class MacroInterpTypedPrinter {
 		vm.spend(1);
 		if (++typeDepth > 80)
 			throw new Unsupported("Cyclic or deeply nested printed type");
-		final result = switch MacroInterpTypeCodec.requireType(t) {
-			case VEnum(_, "TType", _, [r, VArray([])]): aliasName(r);
-			case VEnum(_, _, _, [r = VRef(_), VArray(params)]): applied(r, params);
-			case VEnum(_, "TFun", _, [VArray(args), ret]):
+		MacroInterpTypeCodec.requireType(t);
+		final result = switch t {
+			case VEnum(_, "TType", _, [r, VArray([], _)], _): aliasName(r);
+			case VEnum(_, _, _, [r = VRef(_), VArray(params, _)], _): applied(r, params);
+			case VEnum(_, "TFun", _, [VArray(args, _), ret], _):
 				final parts = [
 					for (arg in args) {
 						final label = name(arg);
@@ -99,19 +100,19 @@ class MacroInterpTypedPrinter {
 				final input = args.length == 1 && name(args[0]) == "" ? parts[0] : "(" + parts.join(", ") + ")";
 				final signature = input + " -> " + functionPart(ret);
 				nested ? "(" + signature + ")" : signature;
-			case VEnum(_, "TMono", _, [VRef(r)]):
+			case VEnum(_, "TMono", _, [VRef(r)], _):
 				final resolved = r.get();
-				if (resolved == VNull) {
+				if (resolved.match(VNull)) {
 					if (!monos.exists(r))
 						monos.set(r, nextMono++);
 					"Unknown<" + monos.get(r) + ">";
 				} else printType(resolved, nested);
-			case VEnum(_, "TAnonymous", _, [ref]):
+			case VEnum(_, "TAnonymous", _, [ref], _):
 				final a = deref(ref);
 				switch member(a, "status") {
-					case VEnum(_, "AClassStatics", _, [r]): "{ Statics " + text(r) + " }";
-					case VEnum(_, "AEnumStatics", _, [r]): "{ EnumStatics " + text(r) + " }";
-					case VEnum(_, "AAbstractStatics", _, [r]): "{ AbstractStatics " + text(r) + " }";
+					case VEnum(_, "AClassStatics", _, [r], _): "{ Statics " + text(r) + " }";
+					case VEnum(_, "AEnumStatics", _, [r], _): "{ EnumStatics " + text(r) + " }";
+					case VEnum(_, "AAbstractStatics", _, [r], _): "{ AbstractStatics " + text(r) + " }";
 					default:
 						final fs = items(member(a, "fields")).copy();
 						fs.reverse();
@@ -126,8 +127,8 @@ class MacroInterpTypedPrinter {
 						];
 						parts.length == 0 ? "{ }" : "{ " + parts.join(", ") + " }";
 				}
-			case VEnum(_, "TLazy", _, [fn]): printType(vm.call(fn, []), nested);
-			case VEnum(_, tag, _, [inner]): tag.substr(1) + (inner == VNull ? "" : "<" + type(inner) + ">");
+			case VEnum(_, "TLazy", _, [fn], _): printType(vm.call(fn, []), nested);
+			case VEnum(_, tag, _, [inner], _): tag.substr(1) + (inner.match(VNull) ? "" : "<" + type(inner) + ">");
 			default: throw new Unsupported("Invalid printed type");
 		}
 		typeDepth--;
@@ -143,16 +144,16 @@ class MacroInterpTypedPrinter {
 
 	function module(v:Value):String {
 		return switch v {
-			case VEnum("haxe.macro.ModuleType", _, _, [ref]): text(ref);
+			case VEnum("haxe.macro.ModuleType", _, _, [ref], _): text(ref);
 			default: throw new Unsupported("Invalid module type");
 		}
 	}
 
 	function constant(v:Value):String {
 		return switch v {
-			case VEnum("haxe.macro.TConstant", "TString", _, [VString(s)]): MacroInterpMetadataPrinter.quoted(s);
-			case VEnum("haxe.macro.TConstant", "TInt" | "TBool" | "TFloat", _, [n]): render(n);
-			case VEnum("haxe.macro.TConstant", tag, _, []): tag.substr(1).toLowerCase();
+			case VEnum("haxe.macro.TConstant", "TString", _, [VString(s)], _): MacroInterpMetadataPrinter.quoted(s);
+			case VEnum("haxe.macro.TConstant", "TInt" | "TBool" | "TFloat", _, [n], _): render(n);
+			case VEnum("haxe.macro.TConstant", tag, _, [], _): tag.substr(1).toLowerCase();
 			default: throw new Unsupported("Invalid typed constant");
 		}
 	}
@@ -171,7 +172,7 @@ class MacroInterpTypedPrinter {
 
 	function field(access:Value, actual:Value):String {
 		return switch access {
-			case VEnum("haxe.macro.FieldAccess", kind, _, args):
+			case VEnum("haxe.macro.FieldAccess", kind, _, args, _):
 				final parts = [];
 				var declared:Null<Value> = null;
 				function memberName(ref:Value):String {
@@ -179,24 +180,24 @@ class MacroInterpTypedPrinter {
 					declared = member(f, "type");
 					return name(f);
 				}
-				final key = switch [kind, args] {
-					case ["FEnum", [r, f]]:
+				final key = switch args {
+					case [r, f] if (kind == "FEnum"):
 						parts.push(text(r));
 						name(f);
-					case ["FAnon", [r]]:
+					case [r] if (kind == "FAnon"):
 						memberName(r);
-					case ["FInstance", [r, VArray(params), f]]:
+					case [r, VArray(params, _), f] if (kind == "FInstance"):
 						if (!pretty)
 							parts.push(applied(r, params));
 						memberName(f);
-					case ["FStatic", [r, f]]:
+					case [r, f] if (kind == "FStatic"):
 						parts.push(text(r));
 						memberName(f);
-					case ["FClosure", [owner, f]]:
+					case [owner, f] if (kind == "FClosure"):
 						if (!pretty)
-							parts.push(owner == VNull ? "None" : applied(member(owner, "c"), items(member(owner, "params"))));
+							parts.push(owner.match(VNull) ? "None" : applied(member(owner, "c"), items(member(owner, "params"))));
 						memberName(f);
-					case [_, [VString(s)]]: s;
+					case [VString(s)]: s;
 					default: throw new Unsupported("Invalid field access");
 				}
 				if (pretty) key else {
@@ -231,55 +232,56 @@ class MacroInterpTypedPrinter {
 			final rendered = print(v);
 			return pretty ? rendered : "[" + tag + ":" + type(member(v, "t")) + "] " + rendered;
 		}
-		final result = switch [d.name, d.args] {
-			case ["TConst", [c]]:
+		final result = switch d.args {
+			case [c] if (d.name == "TConst"):
 				final s = constant(c);
 				pretty ? s : node([s]);
-			case ["TIdent", [v]]: pretty ? text(v) : node([text(v)]);
-			case ["TLocal", [v]]:
+			case [v] if (d.name == "TIdent"): pretty ? text(v) : node([text(v)]);
+			case [v] if (d.name == "TLocal"):
 				if (pretty) name(v) else {
 					final t = type(actual);
 					dump("Local " + local(v), t, []);
 				}
-			case ["TTypeExpr", [m]]: pretty ? module(m) : dump("TypeExpr " + module(m), type(actual), []);
-			case ["TArray", [a, i]]:
+			case [m] if (d.name == "TTypeExpr"): pretty ? module(m) : dump("TypeExpr " + module(m), type(actual), []);
+			case [a, i] if (d.name == "TArray"):
 				final index = print(i);
 				pretty ? print(a) + "[" + index + "]" : node([print(a), index]);
-			case ["TBinop", [op, a, b]]:
+			case [op, a, b] if (d.name == "TBinop"):
 				final symbol = syntax.printBinop(reader.binop(op));
 				final right = print(b);
 				pretty ? print(a) + " " + symbol + " " + right : node([print(a), symbol, right]);
-			case ["TField", [e, access]]:
+			case [e, access] if (d.name == "TField"):
 				final description = field(access, actual);
 				pretty ? print(e) + "." + description : node([print(e), description]);
-			case ["TParenthesis", [e]]: pretty ? "(" + print(e) + ")" : node([print(e)]);
-			case ["TObjectDecl", [VArray(fs)]]:
+			case [e] if (d.name == "TParenthesis"): pretty ? "(" + print(e) + ")" : node([print(e)]);
+			case [VArray(fs, _)] if (d.name == "TObjectDecl"):
 				final parts = [for (f in fs) name(f) + (pretty ? " : " : ": ") + print(member(f, "expr"))];
 				pretty ? "{" + parts.join(", ") + "}" : node(parts);
-			case ["TArrayDecl", [VArray(xs)]]:
+			case [VArray(xs, _)] if (d.name == "TArrayDecl"):
 				final parts = [for (x in xs) print(x)];
 				pretty ? "[" + parts.join(", ") + "]" : node(parts);
-			case ["TCall", [fn, VArray(args)]]:
+			case [fn, VArray(args, _)] if (d.name == "TCall"):
 				final values = [for (arg in args) print(arg)];
 				pretty ? print(fn) + "(" + values.join(", ") + ")" : node([print(fn)].concat(values));
-			case ["TNew", [r, VArray(params), VArray(args)]]:
+			case [r, VArray(params, _), VArray(args, _)] if (d.name == "TNew"):
 				final values = [for (arg in args) print(arg)];
 				pretty ? "new " + text(r) + "(" + values.join(", ") + ")" : node([applied(r, params)].concat(values));
-			case ["TUnop", [op, VBool(post), e]]:
+			case [op, VBool(post), e] if (d.name == "TUnop"):
 				final symbol = syntax.printUnop(reader.unop(op));
 				pretty ? (post ? print(e) + " " + symbol : symbol + " " + print(e)) : node([symbol, post ? "Postfix" : "Prefix", print(e)]);
-			case ["TVar", [v, init]]:
-				final value = init == VNull ? "" : print(init);
-				if (pretty) "var " + name(v) + (init == VNull ? "" : " = " + value) else "[Var " + local(v) + "]" + (init == VNull ? "" : suffix(value));
-			case ["TFunction", [f]]:
+			case [v, init] if (d.name == "TVar"):
+				final value = init.match(VNull) ? "" : print(init);
+				if (pretty) "var " + name(v) + (init.match(VNull) ? "" : " = " + value) else "[Var " + local(v) + "]"
+					+ (init.match(VNull) ? "" : suffix(value));
+			case [f] if (d.name == "TFunction"):
 				final args = [
 					for (a in items(member(f, "args"))) {
 						final v = member(a, "v");
 						final initial = member(a, "value");
 						final argType = type(member(v, "t"));
-						if (pretty) name(v) + ":" + argType + (initial == VNull ? "" : " = " + print(initial)) else {
+						if (pretty) name(v) + ":" + argType + (initial.match(VNull) ? "" : " = " + print(initial)) else {
 							final parts = ["[Local " + local(v) + "]"];
-							if (initial != VNull)
+							if (!initial.match(VNull))
 								parts.push(print(initial));
 							dump("Arg", argType, parts);
 						}
@@ -287,21 +289,25 @@ class MacroInterpTypedPrinter {
 				];
 				final body = print(member(f, "expr"));
 				pretty ? "function(" + args.join(", ") + ") " + body : node(args.concat([body]));
-			case ["TBlock", [VArray(xs)]]:
+			case [VArray(xs, _)] if (d.name == "TBlock"):
 				final parts = [for (x in xs) print(x)];
 				pretty ? (parts.length == 0 ? "{}" : "{" + indent(parts.join(";\n") + ";") + "\n}") : node(parts);
-			case ["TFor", [v, it, body]]:
+			case [v, it, body] if (d.name == "TFor"):
 				final loop = print(body);
 				final iterator = print(it);
 				pretty ? "for (" + name(v) + " in " + iterator + ") " + loop : node(["[Local " + local(v) + "]", iterator, loop]);
-			case ["TIf", [cond, yes, no]]:
-				final otherwise = no == VNull ? null : branch("Else", no);
+			case [cond, yes, no] if (d.name == "TIf"):
+				final otherwise = no.match(VNull) ? null : branch("Else", no);
 				final then = branch("Then", yes);
 				final parts = [print(cond), then];
 				if (otherwise != null)
 					parts.push(otherwise);
-				pretty ? "if (" + parts[0] + ") " + parts[1] + (no == VNull ? "" : " else " + parts[2]) : node(parts);
-			case ["TWhile", [test, body, VBool(normal)]]:
+				pretty ? "if ("
+				+ parts[0]
+				+ ") "
+				+ parts[1]
+				+ (no.match(VNull) ? "" : " else " + parts[2]) : node(parts);
+			case [test, body, VBool(normal)] if (d.name == "TWhile"):
 				final loop = print(body);
 				final condition = print(test);
 				if (!pretty) {
@@ -309,7 +315,7 @@ class MacroInterpTypedPrinter {
 				} else {
 					normal ? 'while ($condition) $loop' : 'do ($loop) while($condition)';
 				}
-			case ["TSwitch", [e, VArray(cases), other]]:
+			case [e, VArray(cases, _), other] if (d.name == "TSwitch"):
 				final parts = [
 					for (c in cases) {
 						final body = member(c, "expr");
@@ -318,12 +324,16 @@ class MacroInterpTypedPrinter {
 						pretty ? "case " + values.join(", ") + ": " + rendered + ";" : dump("Case", type(member(body, "t")), values.concat([rendered]));
 					}
 				];
-				if (other != VNull) {
+				if (!other.match(VNull)) {
 					final rendered = print(other);
 					parts.push(pretty ? "default: " + rendered : dump("Default", type(member(other, "t")), [rendered]));
 				}
-				pretty ? "switch (" + print(e) + ") {" + indent(parts.join("\n")) + "\n}" : node([print(e)].concat(parts));
-			case ["TTry", [e, VArray(catches)]]:
+				pretty ? "switch ("
+				+ print(e)
+				+ ") {"
+				+ indent(parts.join("\n"))
+				+ "\n}" : node([print(e)].concat(parts));
+			case [e, VArray(catches, _)] if (d.name == "TTry"):
 				final parts:Array<String> = [];
 				for (c in catches) {
 					final v = member(c, "v");
@@ -335,20 +345,21 @@ class MacroInterpTypedPrinter {
 				}
 				final body = print(e);
 				pretty ? "try " + body + " " + parts.join(",  ") : node([body].concat(parts));
-			case ["TReturn", [VNull]] | ["TBreak" | "TContinue", []]: pretty ? label.toLowerCase() : node([]);
-			case ["TReturn" | "TThrow", [e]]: pretty ? label.toLowerCase() + " " + print(e) : node([print(e)]);
-			case ["TCast", [e, m]]:
+			case [VNull] if (d.name == "TReturn"): pretty ? label.toLowerCase() : node([]);
+			case [] if (d.name == "TBreak" || d.name == "TContinue"): pretty ? label.toLowerCase() : node([]);
+			case [e] if (d.name == "TReturn" || d.name == "TThrow"): pretty ? label.toLowerCase() + " " + print(e) : node([print(e)]);
+			case [e, m] if (d.name == "TCast"):
 				final value = print(e);
 				if (pretty) {
-					label.toLowerCase() + (m == VNull ? " " + value : " (" + value + "," + module(m) + ")");
+					label.toLowerCase() + (m.match(VNull) ? " " + value : " (" + value + "," + module(m) + ")");
 				} else {
-					node(m == VNull ? [value] : [value, dump("TypeExpr " + module(m), type(actual), [])]);
+					node(m.match(VNull) ? [value] : [value, dump("TypeExpr " + module(m), type(actual), [])]);
 				}
-			case ["TMeta", [meta, e]]:
+			case [meta, e] if (d.name == "TMeta"):
 				final m = syntax.printMetadata(reader.metadataEntry(meta));
 				pretty ? m + " " + print(e) : node([m.substr(1), print(e)]);
-			case ["TEnumIndex", [e]]: pretty ? "enumIndex " + print(e) : node([print(e)]);
-			case ["TEnumParameter", [e, f, VInt(i)]]:
+			case [e] if (d.name == "TEnumIndex"): pretty ? "enumIndex " + print(e) : node([print(e)]);
+			case [e, f, VInt(i)] if (d.name == "TEnumParameter"):
 				pretty ? print(e) + "[" + i + "]" : node([print(e), name(f), Std.string(i)]);
 			default: throw new Unsupported("Invalid typed expression " + d.name);
 		}

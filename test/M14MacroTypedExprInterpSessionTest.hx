@@ -17,6 +17,7 @@ class M14MacroTypedExprInterpSessionTest {
 }
 #else
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroInterpControl;
 import hxhxmacrointerp.MacroInterpMacroError;
@@ -34,7 +35,7 @@ class M14MacroTypedExprInterpSessionTest {
 	static final pos = {file: "Job.hx", min: 1, max: 8};
 
 	static function local(name:String):MacroInterpValue
-		return VRef({get: () -> VObject(["name" => VString(name)]), toString: () -> name});
+		return VRef({get: () -> objectValue(["name" => VString(name)]), toString: () -> name});
 
 	static function fields(name:String)
 		return [encodeField({name: name, kind: FVar(null), pos: pos})];

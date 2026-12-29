@@ -1,5 +1,7 @@
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpOps.equal;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroTypedExprInterp;
 import hxhxmacrointerp.MacroInterpEnv;
@@ -86,7 +88,7 @@ class M14MacroTypedExprInterpReifyTest {
 			VInt(19),
 			VString("entry"),
 			encodeExpr(macro 7),
-			VArray([encodeExpr(macro first), encodeExpr(macro second)])
+			arrayValue([encodeExpr(macro first), encodeExpr(macro second)])
 		];
 		switch typed.expr {
 			case TFunction(fn):
@@ -428,7 +430,7 @@ class M14MacroTypedExprInterpReifyTest {
 		function syntax(c:Constant)
 			return encodeExpr({pos: p, expr: EConst(c)});
 		env.bind(1, syntax(CInt("7")));
-		env.bind(2, VArray([syntax(CIdent("first")), syntax(CIdent("second"))]));
+		env.bind(2, arrayValue([syntax(CIdent("first")), syntax(CIdent("second"))]));
 		final call = Tree.call(fn, [Tree.num(19), Tree.str("entry"), Tree.local(1), Tree.local(2)]);
 		verify(new MacroTypedExprInterp(null, 10000, 32, new MacroInterpMemoryHost()).eval(call, env));
 	}
@@ -446,7 +448,7 @@ class M14MacroTypedExprInterpReifyTest {
 		check(vm.eval(parse(" -42 ")).match(VInt(-42))
 			&& vm.eval(parse("2e-1")).match(VFloat(0.2))
 			&& vm.eval(parse("1e3")).match(VInt(1000)), "JSON numbers");
-		check(vm.eval(parse("false")).match(VBool(false)) && vm.eval(parse("null")) == VNull, "JSON atoms");
+		check(vm.eval(parse("false")).match(VBool(false)) && vm.eval(parse("null")).match(VNull), "JSON atoms");
 		check(vm.eval(parse('"a\\/b\\\\c\\"d\\b\\f\\r"')).match(VString('a/b\\c"d\x08\x0c\r')), "JSON quoted characters");
 		final nested = parse('{"z":{},"a":[-1,{"b":false}]}');
 		final pretty = json("stringify", [nested, Tree.node(TConst(TNull)), Tree.str("  ")]);
@@ -479,7 +481,7 @@ class M14MacroTypedExprInterpReifyTest {
 		env.bind(1, input);
 		final host = new MacroInterpMemoryHost({
 			typeExpr: e -> {
-				check(e != input && decodeExpr(e).expr.match(EConst(CInt("3", null))), "typeExpr input");
+				check(!equal(e, input) && decodeExpr(e).expr.match(EConst(CInt("3", null))), "typeExpr input");
 				return raw;
 			}
 		});
@@ -494,11 +496,12 @@ class M14MacroTypedExprInterpReifyTest {
 		function pretty(x:TypedExpr)
 			return tools("toString", [x, Tree.node(TConst(TBool(true)))]);
 		final seen = Tree.local(3);
-		env.bind(3, VArray([]));
+		env.bind(3, arrayValue([]));
 		final child = Tree.local(4);
 		final callback = Tree.fn([4], Tree.method(seen, "push", [pretty(child)]));
 		final iter = tools("iter", [root, callback]);
-		check(vm.eval(iter, env) == VNull && vm.eval(seen, env).match(VArray([VString("1"), VString("2")])), "direct children in order");
+		check(vm.eval(iter, env).match(VNull)
+			&& vm.eval(seen, env).match(VArray([VString("1"), VString("2")], _)), "direct children in order");
 		final replacement = hxhxmacrointerp.MacroInterpTypedExprCodec.encodeTypedExpr(Tree.num(9));
 		env.bind(5, replacement);
 		function replace(target:TypedExpr)
@@ -507,7 +510,7 @@ class M14MacroTypedExprInterpReifyTest {
 		final mapped = tools("map", [root, mapper]);
 		final modified = vm.eval(mapped, env);
 		env.bind(6, modified);
-		check(vm.eval(pretty(Tree.local(6)), env).match(VString("9 + 9")) && modified != first, "mapper output");
+		check(vm.eval(pretty(Tree.local(6)), env).match(VString("9 + 9")) && !equal(modified, first), "mapper output");
 		check(vm.eval(pretty(root), env).match(VString("1 + 2")), "mapper did not mutate input");
 		check(vm.eval(tools("toString", [root]), env).match(VString("[Binop:Dynamic]\n\t[Const:Dynamic] 1\n\t+\n\t[Const:Dynamic] 2")), "typed dump");
 		for (call in [iter, mapped]) {
@@ -523,7 +526,7 @@ class M14MacroTypedExprInterpReifyTest {
 		check(new MacroTypedExprInterp(program).eval(pretty(copy), env).match(VString("1 + 2")), "bound mapper");
 		limited(() -> new MacroTypedExprInterp(program, 100, 1).eval(copy, env));
 		vm.eval(replace(root), env);
-		check(vm.eval(pretty(query), env).match(VString("1 + 2")) && first != vm.eval(query, env), "typeExpr snapshot");
+		check(vm.eval(pretty(query), env).match(VString("1 + 2")) && !equal(first, vm.eval(query, env)), "typeExpr snapshot");
 		final cycle = Tree.num(0);
 		cycle.expr = TParenthesis(cycle);
 		rejects(() -> hxhxmacrointerp.MacroInterpTypedExprCodec.encodeTypedExpr(cycle));
@@ -541,7 +544,7 @@ class M14MacroTypedExprInterpReifyTest {
 		final host = new MacroInterpMemoryHost({
 			pos: pos,
 			resolveType: (t, p) -> {
-				check(t == encoded && p.file == pos.file && p.min == pos.min && p.max == pos.max, "current position for toType");
+				check(equal(t, encoded) && p.file == pos.file && p.min == pos.min && p.max == pos.max, "current position for toType");
 				return expected;
 			},
 			parser: (source, p) -> {
@@ -556,7 +559,7 @@ class M14MacroTypedExprInterpReifyTest {
 		function complex(name:String)
 			return Tree.builtin("haxe.macro.ComplexTypeTools", name, [Tree.local(1)]);
 		check(vm.eval(complex("toString"), env).equals(VString(haxe.macro.ComplexTypeTools.toString(ct))), "complex type printer");
-		check(vm.eval(complex("toType"), env).match(VEnum(_, "TInst", _, _)), "complex type resolution");
+		check(vm.eval(complex("toType"), env).match(VEnum(_, "TInst", _, _, _)), "complex type resolution");
 		rejects(() -> new MacroTypedExprInterp().eval(complex("toType"), env));
 		function strings(name:String, args:Array<TypedExpr>)
 			return Tree.builtin("haxe.macro.MacroStringTools", name, args);
@@ -566,7 +569,7 @@ class M14MacroTypedExprInterpReifyTest {
 			check(vm.eval(dot, env).equals(VString(haxe.macro.MacroStringTools.toDotPath(pack, "Foo"))), "dot path");
 			final field = vm.eval(strings("toFieldExpr", [parts, Tree.local(2)]), env);
 			final ref = haxe.macro.MacroStringTools.toFieldExpr(pack, pos);
-			check(ref == null ? field == VNull : haxe.macro.ExprTools.toString(decodeExpr(field)) == haxe.macro.ExprTools.toString(ref), "field path");
+			check(ref == null ? field.match(VNull) : haxe.macro.ExprTools.toString(decodeExpr(field)) == haxe.macro.ExprTools.toString(ref), "field path");
 		}
 		for (pair in [
 			{s: "$x", out: '"" + x'},
@@ -631,7 +634,7 @@ class M14MacroTypedExprInterpReifyTest {
 			"matched boundaries");
 		for (key in ["pos", "len"])
 			check(vm.eval(Tree.get(call("matchedPos", []), key), env).match(VInt(2)), "matched " + key);
-		check(vm.eval(call("split", [s]), env).match(VArray([VString("ab"), VString("cd"), VString("")])), "split");
+		check(vm.eval(call("split", [s]), env).match(VArray([VString("ab"), VString("cd"), VString("")], _)), "split");
 		check(vm.eval(call("replace", [s, Tree.str("<$1>")]), env).match(VString("ab<12>cd<34>")), "replace");
 		final cb = Tree.fn([4], Tree.node(TBinop(OpAdd, Tree.str("#"), Tree.method(Tree.local(4), "matched", [Tree.num(0)]))));
 		final mapped = call("map", [s, cb]);

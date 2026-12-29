@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.macro.Printer;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
@@ -8,8 +9,8 @@ import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 	or print cannot leave a later call inside an unfinished indentation scope. */
 function create(args:Array<Value>):Value {
 	return switch args {
-		case [] | [VNull]: VPrinter("\t");
-		case [VString(tab)]: VPrinter(tab);
+		case [] | [VNull]: printerValue("\t");
+		case [VString(tab)]: printerValue(tab);
 		default: throw new Unsupported("Expected a printer indentation string");
 	}
 }
@@ -19,7 +20,7 @@ function print(vm:MacroTypedExprInterp, tab:String, name:String, args:Array<Valu
 	final reader = new MacroInterpExprReader(vm);
 	final printer = new Printer(tab);
 	function expr(value:Value)
-		return value == VNull ? null : reader.expr(value);
+		return value.match(VNull) ? null : reader.expr(value);
 	// The JS printer leaves literal NUL bytes intact. Escape only printed
 	// syntax, preserving an arbitrary separator supplied by the caller.
 	function printed(text:String) {
@@ -27,15 +28,15 @@ function print(vm:MacroTypedExprInterp, tab:String, name:String, args:Array<Valu
 		vm.spend(result.length);
 		return result;
 	}
-	final text = switch [name, args] {
-		case ["printExpr", [value]]: printer.printExpr(expr(value));
-		case ["printComplexType", [ct]]: printer.printComplexType(reader.complexType(ct));
-		case ["printField", [f]]: printer.printField(reader.field(f));
-		case ["printTypeDefinition", [td] | [td, VNull]]: printer.printTypeDefinition(td == VNull ? null : reader.typeDefinition(td));
-		case ["printTypeDefinition", [td, VBool(pack)]]: printer.printTypeDefinition(td == VNull ? null : reader.typeDefinition(td), pack);
-		case ["printTypePath", [path]]: printer.printTypePath(reader.typePath(path));
-		case ["printMetadata", [meta]]: printer.printMetadata(reader.metadataEntry(meta));
-		case ["printExprs", [VArray(exprs), VString(sep)]]:
+	final text = switch args {
+		case [value] if (name == "printExpr"): printer.printExpr(expr(value));
+		case [ct] if (name == "printComplexType"): printer.printComplexType(reader.complexType(ct));
+		case [f] if (name == "printField"): printer.printField(reader.field(f));
+		case [td] | [td, VNull] if (name == "printTypeDefinition"): printer.printTypeDefinition(td.match(VNull) ? null : reader.typeDefinition(td));
+		case [td, VBool(pack)] if (name == "printTypeDefinition"): printer.printTypeDefinition(td.match(VNull) ? null : reader.typeDefinition(td), pack);
+		case [path] if (name == "printTypePath"): printer.printTypePath(reader.typePath(path));
+		case [meta] if (name == "printMetadata"): printer.printMetadata(reader.metadataEntry(meta));
+		case [VArray(exprs, _), VString(sep)] if (name == "printExprs"):
 			vm.spend(exprs.length);
 			for (_ in 1...exprs.length)
 				vm.spend(sep.length);

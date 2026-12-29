@@ -361,13 +361,13 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			throw "over-budget path reached provider";
 		final vm = new MacroTypedExprInterp(null, 100, 64, host);
 		switch fileCall(vm, "getBytes", "in") {
-			case VBytes(copy) if (copy.toHex() == "ff0081"):
+			case VBytes(copy, _) if (copy.toHex() == "ff0081"):
 				copy.set(0, 0);
 			default:
 				throw "invalid binary read";
 		}
 		switch fileCall(vm, "readDirectory", ".") {
-			case VArray(items) if (items[0].match(VString("sample"))):
+			case VArray(items, _) if (items[0].match(VString("sample"))):
 				items.pop();
 			default:
 				throw "invalid directory read";
@@ -1258,10 +1258,173 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		]);
 	}
 
+	/** Both views of a shared module see the caller. Only the target expands
+		the calls, consuming the literal spelling before interpolation. */
+	static function sharedLiterals():Void {
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static function main() {
+				inspect(\'rose$$shade\', [\'rose$$shade\'], {\'leaf$$shade\': \'rose$$shade\'});
+				fold(\'rose$$shade\', [\'rose$$shade\'], {\'leaf$$shade\': \'rose$$shade\'});
+			}
+			static macro function inspect(x, parts, palette) {
+				if (!x.expr.match(EConst(CString("rose$$shade", SingleQuotes)))) throw "scalar syntax";
+				if (!parts.expr.match(EArrayDecl([{expr:EConst(CString("rose$$shade", SingleQuotes))}]))) throw "array syntax";
+				if (!palette.expr.match(EObjectDecl([{field:"leaf$$shade",expr:{expr:EConst(CString("rose$$shade", SingleQuotes))}}]))) throw "object syntax";
+				return macro true;
+			}
+			static macro function fold(x:String, parts:Array<String>, palette:{}) {
+				if (x != "rose$$shade" || parts[0] != x || Reflect.field(palette, "leaf$$shade") != x) throw "literal values";
+				return macro true;
+			}
+		}');
+		success(null, ["expr_macros_expanded=2"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** A typed consumer needs the expansion's result, even though the
+		interpreter indexes the instance macro as a static entry point. */
+	static function sharedReceiver():Void {
+		File.saveContent(root + "/Beacon.hx", 'abstract Ticket<T>(Int) {
+			public function new(n:Int) this = n;
+			public macro function label(receiver) {
+				var kind = haxe.macro.Context.typeof(receiver);
+				var text = haxe.macro.TypeTools.toString(kind);
+				if (text != "Ticket<Bool>") throw text;
+				return macro $$v{text};
+			}
+		}
+		class Beacon {
+			static function accept(text:String):String return text;
+			static function main() {
+				var item = new Ticket<Bool>(18);
+				accept(item.label());
+			}
+		}');
+		success(null, ["expr_macros_expanded=1"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** A nested call fails only if reached. Its type must still allow a
+		consumer to use the result as a record or a callable in target code. */
+	static function sharedResults():Void {
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static macro function produce() return macro {stamp:() -> "etched"};
+			static macro function provide() return macro (i:Int) -> i * 2;
+			static function read(s:String) return s;
+			static function twice(n:Int) return n;
+			static function main() {
+				final row = produce();
+				read(row.stamp());
+				twice(provide()(6));
+			}
+		}');
+		success(null, ["expr_macros_expanded=2"]);
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** Only the declaring module knows the result names. The executable
+		copy must type the call as an unconstrained failure in both callers. */
+	static function sharedResultScopes():Void {
+		File.saveContent(root + "/ParcelMaker.hx", 'private typedef Parcel = { code:Int };
+			class ParcelMaker {
+				public static macro function pack():haxe.macro.Expr.ExprOf<Parcel> return macro {code: 4};
+			}');
+		File.saveContent(root + "/Dispatch.hx", 'class Dispatch {
+			static macro function echo<T>(arg:haxe.macro.Expr.ExprOf<T>):haxe.macro.Expr.ExprOf<T> return arg;
+			static function local():Int {
+				final item = echo({code: 3});
+				return item.code;
+			}
+			static function remote():Int {
+				final item = ParcelMaker.pack();
+				return item.code;
+			}
+			public static function check():String {
+				var a = "missed";
+				var b = "missed";
+				try local() catch (e:String) a = e;
+				try remote() catch (e:String) b = e;
+				return a + "/" + b;
+			}
+		}');
+		success("Dispatch.check()", ["macro_run[0]=macro-in-macro/macro-in-macro"]);
+	}
+
+	/** Aliases and repeated method reads keep identity even when the
+		receiver has the same fields as a second, independent allocation. */
+	static function referenceComparison():Void {
+		File.saveContent(root + "/Badge.hx", "enum Badge { Marked(n:Int); }");
+		File.saveContent(root + "/Ledger.hx", 'class Ledger {
+			final code:Int;
+			public function new(n:Int) code = n;
+			public function read():Int return code;
+			static function first():Int return 1;
+			static function second():Int return 1;
+			public static function check():String {
+				final row = new Ledger(2);
+				final other = new Ledger(2);
+				final obj = {code: 2};
+				final items = [1];
+				final tag = Badge.Marked(6);
+				final charAt = "a".charAt;
+				return [
+					Reflect.compare(row, other), Reflect.compare(row, row),
+					Reflect.compare(row.read, other.read), Reflect.compare(row.read, row.read),
+					Reflect.compare(obj, {code: 2}), Reflect.compare(obj, obj),
+					Reflect.compare(items, [1]), Reflect.compare(items, items),
+					Reflect.compare(tag, Badge.Marked(6)), Reflect.compare(tag, tag),
+					Reflect.compare(first, second), Reflect.compare(first, first),
+					Reflect.compare(Math.round, Math.round), Reflect.compare(charAt, charAt)
+				].join("/");
+			}
+			public static function opaque():String return Std.string(Reflect.compare("a".charAt, "b".charAt));
+		}');
+		success("Ledger.check()", ["macro_run[0]=-1/0/-1/0/-1/0/-1/0/-1/0/-1/0/0/0"]);
+		final result = compile("Ledger.opaque()");
+		if (result.code != 2 || !result.log.contains("Opaque callback identity is unavailable"))
+			throw 'Expected opaque callback diagnostic\n${result.log}';
+	}
+
+	static function sharedFailures():Void {
+		for (body in [
+			"var take = function(s:String) return s; take('snow$absent')" => "unresolved name `absent`",
+			"take(unknown); trace('snow$absent')" => "unresolved name `absent`",
+			"accept(73)" => "No compatible method signature for accept",
+			"accept(other.label())" => "retained parameter"
+		].keyValueIterator()) {
+			File.saveContent(root
+				+ "/Dual.hx", 'class Dual {
+				static macro function take(x) return macro "ok";
+				static function accept(s:String):String return s;
+				static function unused() { '
+				+ body.key
+				+ '; }
+				public static function enter():String return "entered";
+			}');
+			final invalid = compile("Dual.enter()");
+			if (invalid.code != 2 || !invalid.log.contains("Dual.unused") || !invalid.log.contains(body.value))
+				throw "Expected rejection of " + body.key + "\n" + invalid.log;
+		}
+		File.saveContent(root + "/Dual.hx", 'class Dual {
+			static macro function take(x) return macro "ok";
+			public static function enter():String {
+				try take(throw "argument evaluated") catch (e:String) return e;
+				return "missed";
+			}
+		}');
+		success("Dual.enter()", ["macro_run[0]=macro-in-macro"]);
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		referenceComparison();
+		sharedResultScopes();
+		sharedLiterals();
+		sharedReceiver();
+		sharedResults();
+		sharedFailures();
 		catchFilters();
 		fieldLists();
 		languageTrace();

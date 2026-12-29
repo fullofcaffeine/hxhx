@@ -2,6 +2,8 @@ import haxe.macro.Expr;
 import haxe.macro.Type;
 import haxe.macro.ExprTools;
 import haxe.io.Bytes;
+import hxhxmacrointerp.MacroInterpOps.equal;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpSession;
 import hxhxmacrointerp.MacroInterpMemoryHost;
@@ -214,7 +216,7 @@ class M14MacroTypedExprInterpApisTest {
 		final apply = hxhxmacrointerp.MacroInterpStdlib.lookup("haxe.macro.TypeTools", "applyTypeParameters");
 		final actual = @:privateAccess vm.callback(apply, [encodeType(field), parameters(cls.params), types([string])]);
 		if (switch actual {
-				case VEnum(_, "TInst", _, [VRef(r), _]): r.toString() != expected;
+				case VEnum(_, "TInst", _, [VRef(r), _], _): r.toString() != expected;
 				default: true;
 			})
 			throw "compiled constrained substitution";
@@ -280,7 +282,7 @@ class M14MacroTypedExprInterpApisTest {
 		final pos = (macro 1).pos;
 		check(value(macro 0xffffffff).equals(VInt(expected.full)), "full hex word");
 		check(value(macro 0x80000000).equals(VInt(expected.high)), "signed hex word");
-		check(value({expr: EConst(CInt("9999999999")), pos: pos}) == VNull, "decimal overflow");
+		check(value({expr: EConst(CInt("9999999999")), pos: pos}).match(VNull), "decimal overflow");
 		check(switch value({expr: EConst(CFloat("1e")), pos: pos}) {
 			case VFloat(f): Math.isNaN(f);
 			default: false;
@@ -329,8 +331,8 @@ class M14MacroTypedExprInterpApisTest {
 		final obj = macro {x: [false, true], y: "ok"};
 		final native:{x:Array<Bool>, y:String} = ExprTools.getValue(obj);
 		check(switch value(obj) {
-			case VObject(m):
-				m.get("x").match(VArray([VBool(false), VBool(true)]))
+			case VObject(m, _):
+				m.get("x").match(VArray([VBool(false), VBool(true)], _))
 				&& !native.x[0]
 				&& native.x[1]
 				&& m.get("y").equals(VString(native.y));
@@ -359,13 +361,14 @@ class M14MacroTypedExprInterpApisTest {
 		final expr = encodeExpr(macro 4);
 		for (name in ["opt", "opt2"]) {
 			rejects(() -> invoke(vm, "ExprTools", name, [VNull, VInt(0)]));
-			check(invoke(vm, "ExprTools", name, [VNull, cb]) == VNull, name);
-			check(invoke(vm, "ExprTools", name, [expr, cb]) == (name == "opt" ? expr : VNull), name);
+			check(invoke(vm, "ExprTools", name, [VNull, cb]).match(VNull), name);
+			check(equal(invoke(vm, "ExprTools", name, [expr, cb]), (name == "opt" ? expr : VNull)), name);
 		}
 		var nativeCalls = 0;
 		final input = macro 4;
 		final absent = @:privateAccess ExprTools.opt(input, _ -> null);
-		check(absent == null && invoke(vm, "ExprTools", "opt", [expr, VBuiltin("drop", _ -> VNull)]) == VNull, "nullable callback result");
+		check(absent == null
+			&& invoke(vm, "ExprTools", "opt", [expr, VBuiltin("drop", _ -> VNull)]).match(VNull), "nullable callback result");
 		rejects(() -> invoke(vm, "ExprTools", "opt", [expr, VBuiltin("bad", _ -> VInt(1))]));
 		for (item in [null, input]) {
 			@:privateAccess ExprTools.opt(item, e -> {
@@ -422,7 +425,7 @@ class M14MacroTypedExprInterpApisTest {
 		check(ctx("getLocalModule").equals(VString(expected.module))
 			&& ctx("getLocalMethod").equals(expected.method == null ? VNull : VString(expected.method)),
 			"local context");
-		final parsed = ctx("parseInlineString", [VString("1 + 2"), VPosition("Api.hx", 12, 40)]);
+		final parsed = ctx("parseInlineString", [VString("1 + 2"), VPosition({file: "Api.hx", min: 12, max: 40})]);
 		check(haxe.macro.PositionTools.getInfos(decodeExpr(parsed).pos).max == expected.max, "inline positions");
 		final a = ctx("storeExpr", [parsed]);
 		final b = ctx("storeTypedExpr", [typed]);
@@ -433,7 +436,7 @@ class M14MacroTypedExprInterpApisTest {
 			default:
 				throw "stored handle";
 		}
-		check(ctx("typeof", [encodeExpr(noParams)]).match(VEnum(_, "TAbstract", _, _)), "stored expression without parameters");
+		check(ctx("typeof", [encodeExpr(noParams)]).match(VEnum(_, "TAbstract", _, _, _)), "stored expression without parameters");
 		check(ExprTools.toString(decodeExpr(a)) != ExprTools.toString(decodeExpr(b)), "fresh handles");
 		hxhxmacrointerp.MacroInterpTypedTools.fields(typed).set("expr", VNull);
 		for (handle in [a, b]) {
@@ -441,32 +444,32 @@ class M14MacroTypedExprInterpApisTest {
 			final data = ctx("typeExpr", [encodeExpr(decodeExpr(handle))]);
 			hxhxmacrointerp.MacroInterpTypedTools.fields(data).set("expr", VNull);
 			check(hxhxmacrointerp.MacroInterpTypedTools.definition(ctx("typeExpr", [handle])).name == "TConst", "fresh stored expression");
-			check(ctx("typeof", [handle]).match(VEnum(_, "TAbstract", _, _)), "stored expression type");
+			check(ctx("typeof", [handle]).match(VEnum(_, "TAbstract", _, _, _)), "stored expression type");
 		}
 		switch [ctx("makeMonomorph"), ctx("makeMonomorph")] {
-			case [VEnum(_, "TMono", _, [VRef(x)]), VEnum(_, "TMono", _, [VRef(y)])]:
-				check(x != y && x.get() == VNull && y.get() == VNull, "fresh mono");
+			case [VEnum(_, "TMono", _, [VRef(x)], _), VEnum(_, "TMono", _, [VRef(y)], _)]:
+				check(x != y && x.get().match(VNull) && y.get().match(VNull), "fresh mono");
 			default:
 				throw "unbound mono";
 		}
-		final shared = VArray([VInt(1)]);
+		final shared = arrayValue([VInt(1)]);
 		final values:Array<Value> = [
 			VInt(1),
-			VArray([VInt(1), VInt(2)]),
-			VObject(["b" => VString("two"), "a" => VInt(1)]),
-			VArray([VString("é"), VString("é")]),
-			VBytes(resource),
+			arrayValue([VInt(1), VInt(2)]),
+			objectValue(["b" => VString("two"), "a" => VInt(1)]),
+			arrayValue([VString("é"), VString("é")]),
+			bytesValue(resource),
 			tag(OpAdd, []),
-			VArray([shared, shared]),
+			arrayValue([shared, shared]),
 			encodeExpr(macro 1)
 		];
 		for (i in 0...values.length)
 			check(ctx("signature", [values[i]]).equals(VString(expected.sigs[i])), "native signature " + i);
 		final cycle:Array<Value> = [];
-		cycle.push(VArray(cycle));
-		rejects(() -> ctx("signature", [VArray(cycle)]));
+		cycle.push(arrayValue(cycle));
+		rejects(() -> ctx("signature", [arrayValue(cycle)]));
 		M14MacroTypedExprInterpSignatureTest.run(vm);
-		check(thrown(() -> ctx("addResource", [VString(""), VBytes(resource)])) == expected.empty
+		check(thrown(() -> ctx("addResource", [VString(""), bytesValue(resource)])) == expected.empty
 			&& !host.getResources().exists(""), "empty resource");
 		check(thrown(() -> compiler("addMetadata", [VString("@:tag"), VString("bad-name.X")])) == expected.badClass, "invalid metadata class");
 		check(thrown(() -> compiler("addMetadata", [VString("@:tag"), VString("1Bad")])) == expected.badStart, "metadata leading digit");
@@ -474,12 +477,12 @@ class M14MacroTypedExprInterpApisTest {
 		check(thrown(() -> compiler("addMetadata", [VString("@:tag"), VString(selected), VString("a.b")])) == expected.badField
 			&& host.addedMetadata.length == 0,
 			"invalid metadata field");
-		ctx("addResource", [VString("m14_api"), VBytes(resource)]);
+		ctx("addResource", [VString("m14_api"), bytesValue(resource)]);
 		resource.set(0, 0);
 		function resourceBytes()
 			return switch ctx("getResources") {
-				case VStringMap(m): switch m.get("m14_api") {
-						case VBytes(b): b;
+				case VStringMap(m, _): switch m.get("m14_api") {
+						case VBytes(b, _): b;
 						default: throw "resource bytes";
 					}
 				default: throw "resources";
@@ -492,7 +495,7 @@ class M14MacroTypedExprInterpApisTest {
 		compiler("addClassPath", [VString("test")]);
 		function paths()
 			return switch ctx("getClassPath") {
-				case VArray(xs): xs;
+				case VArray(xs, _): xs;
 				default: throw "paths";
 			}
 		paths().resize(0);
@@ -501,10 +504,16 @@ class M14MacroTypedExprInterpApisTest {
 		compiler("setOutput", [VString("out.js")]);
 		check(compiler("getOutput").match(VString("out.js")), "changed output");
 		final pathsArg = [VString(selected)];
-		compiler("keep", [VNull, VArray(pathsArg), VBool(false)]);
+		compiler("keep", [VNull, arrayValue(pathsArg), VBool(false)]);
 		compiler("keep", [VString("demo.B")]);
 		compiler("exclude", [VString(pack), VBool(false)]);
-		compiler("include", [VString(pack), VBool(true), VArray([]), VArray([VString("test")]), VBool(true)]);
+		compiler("include", [
+			VString(pack),
+			VBool(true),
+			arrayValue([]),
+			arrayValue([VString("test")]),
+			VBool(true)
+		]);
 		compiler("addMetadata", [VString("@:tag"), VString(selected), VString("name"), VBool(true)]);
 		pathsArg.resize(0);
 		check(host.keeps[0].paths[0] == selected && !host.keeps[0].recursive && host.keeps[1].path == "demo.B", "keep");
@@ -523,12 +532,12 @@ class M14MacroTypedExprInterpApisTest {
 			rejects(() -> invoke(missing, "Context", name, switch name {
 				case "resolvePath": [VString("missing")];
 				case "storeExpr": [parsed];
-				default: [VString("x"), VPosition("a", 0, 1)];
+				default: [VString("x"), VPosition({file: "a", min: 0, max: 1})];
 			}));
 		rejects(() -> invoke(new MacroTypedExprInterp(), "Compiler", "getOutput", []));
 		rejects(() -> invoke(missing, "Context", "getLocalModule", []));
 		rejects(() -> ctx("onTypeNotFound", [VInt(1)]));
-		rejects(() -> compiler("include", [VString("pkg"), VNull, VArray([VBool(true)])]));
+		rejects(() -> compiler("include", [VString("pkg"), VNull, arrayValue([VBool(true)])]));
 		final calls = [];
 		final td = encodeTypeDefinition(macro class M14ApiProvided {});
 		ctx("onTypeNotFound", [
@@ -580,19 +589,19 @@ class M14MacroTypedExprInterpApisTest {
 		final seen = [];
 		final visit = VBuiltin("visit", a -> {
 			seen.push(switch a[0] {
-				case VEnum(_, name, _, _): name;
+				case VEnum(_, name, _, _, _): name;
 				default: "nil";
 			});
 			return string;
 		});
 		function describe(t:Value):String {
 			return switch t {
-				case VEnum(_, "TInst", _, [VRef(r), _]): switch r.get() {
-						case VObject(m): hxhxmacrointerp.MacroInterpOps.render(m.get("name"));
+				case VEnum(_, "TInst", _, [VRef(r), _], _): switch r.get() {
+						case VObject(m, _): hxhxmacrointerp.MacroInterpOps.render(m.get("name"));
 						default: throw "bad type";
 					};
-				case VEnum(_, "TDynamic", _, [inner]): "Dynamic<" + describe(inner) + ">";
-				case VEnum(_, "TFun", _, [VArray([VObject(m)]), ret]):
+				case VEnum(_, "TDynamic", _, [inner], _): "Dynamic<" + describe(inner) + ">";
+				case VEnum(_, "TFun", _, [VArray([VObject(m, _)], _), ret], _):
 					check(m.get("opt").match(VBool(true)) && m.get("name").match(VString("x")), "function argument");
 					"(?x : " + describe(m.get("t")) + ") -> " + describe(ret);
 				default: throw "unexpected type";
@@ -601,38 +610,38 @@ class M14MacroTypedExprInterpApisTest {
 		tools("iter", [f, visit]);
 		check(seen.join("/") == order, "type children");
 		check(describe(tools("map", [f, visit])) == mapText, "type map");
-		final sub = tools("applyTypeParameters", [f, params, VArray([string])]);
+		final sub = tools("applyTypeParameters", [f, params, arrayValue([string])]);
 		check(describe(sub) == subText && describe(f) == "(?x : T) -> Dynamic<T>", "type substitution " + describe(sub));
-		check(thrown(() -> tools("applyTypeParameters", [f, params, VArray([])])) == arity, "parameter arity");
+		check(thrown(() -> tools("applyTypeParameters", [f, params, arrayValue([])])) == arity, "parameter arity");
 		final lazy = encodeType(TLazy(() -> param));
-		check(tools("map", [lazy, visit]) == string, "lazy child");
+		check(equal(tools("map", [lazy, visit]), string), "lazy child");
 		final mono = encodeType(TMono(Tree.ref(param)));
-		check(tools("map", [mono, visit]) == string, "bound mono");
+		check(equal(tools("map", [mono, visit]), string), "bound mono");
 		final open = encodeType(TMono(Tree.ref(null)));
-		check(tools("map", [open, visit]) == open, "unbound mono");
+		check(equal(tools("map", [open, visit]), open), "unbound mono");
 		final constrainedParam = constrained();
 		final bound = TMono(Tree.ref(constrainedParam));
 		for (wrapped in [constrainedParam, TLazy(() -> constrainedParam), bound, TLazy(() -> bound)]) {
 			final ps = parameters([{name: "T", t: wrapped}]);
-			check(tools("applyTypeParameters", [encodeType(constrainedParam), ps, VArray([string])]) == string, "wrapped constrained parameter");
+			check(equal(tools("applyTypeParameters", [encodeType(constrainedParam), ps, arrayValue([string])]), string), "wrapped constrained parameter");
 		}
 		final deferred:Array<Value> = [];
 		final loop = tag(TLazy(null), deferred);
 		deferred.push(VBuiltin("cycle", _ -> loop));
-		final cyclic = VArray([VObject(["name" => VString("T"), "t" => loop])]);
-		rejects(() -> tools("applyTypeParameters", [string, cyclic, VArray([string])]));
+		final cyclic = arrayValue([objectValue(["name" => VString("T"), "t" => loop])]);
+		rejects(() -> tools("applyTypeParameters", [string, cyclic, arrayValue([string])]));
 		final args:Array<Value> = [];
 		final self = tag(TDynamic(null), args);
 		args.push(self);
 		seen.resize(0);
 		tools("iter", [self, visit]);
-		check(tools("map", [self, visit]) == self && seen.length == 0, "recursive dynamic has no children");
-		check(tools("applyTypeParameters", [self, params, VArray([string])]) == self, "recursive dynamic substitution");
+		check(equal(tools("map", [self, visit]), self) && seen.length == 0, "recursive dynamic has no children");
+		check(equal(tools("applyTypeParameters", [self, params, arrayValue([string])]), self), "recursive dynamic substitution");
 		final other = Tree.cls("T");
 		other.get().kind = KTypeParameter([]);
 		other.get().pack = ["Elsewhere"];
 		final shadow = encodeType(TInst(other, []));
-		check(tools("applyTypeParameters", [shadow, params, VArray([string])]) == shadow, "parameter shadowing");
+		check(equal(tools("applyTypeParameters", [shadow, params, arrayValue([string])]), shadow), "parameter shadowing");
 		final first = Tree.field("x");
 		final second = Tree.field("y");
 		final third = Tree.field("z");
@@ -648,7 +657,7 @@ class M14MacroTypedExprInterpApisTest {
 		check(seen.join("/") == mapOrder, "anonymous mapping order");
 		function fieldTypes(t:Value):Array<Value> {
 			final data = switch t {
-				case VEnum(_, "TAnonymous", _, [VRef(r)]): r.get();
+				case VEnum(_, "TAnonymous", _, [VRef(r)], _): r.get();
 				default: throw "anonymous type";
 			};
 			final fs = hxhxmacrointerp.MacroInterpTypedTools.member(data, "fields");
@@ -660,13 +669,14 @@ class M14MacroTypedExprInterpApisTest {
 		check(fieldTypes(mapped).map(describe).join("/") == "String/String/String"
 			&& describe(fieldTypes(anon)[2]) == "T", "anonymous fields");
 		final abstractType = encodeType(first.type);
-		check(tools("map", [abstractType, visit]) != abstractType && tools("map", [string, visit]) == string, "empty parameters");
+		check(!equal(tools("map", [abstractType, visit]), abstractType)
+			&& equal(tools("map", [string, visit]), string), "empty parameters");
 		seen.resize(0);
 		tools("iter", [encodeType(TDynamic(null)), visit]);
 		check(seen.join("/") == "nil", "null child");
 		final nested = encodeType(TInst(Tree.cls("Container"), [param]));
-		check(switch tools("applyTypeParameters", [nested, params, VArray([string])]) {
-			case VEnum(_, "TInst", _, [_, VArray([v])]): v == string;
+		check(switch tools("applyTypeParameters", [nested, params, arrayValue([string])]) {
+			case VEnum(_, "TInst", _, [_, VArray([v], _)], _): equal(v, string);
 			default: false;
 		}, "nominal type substitution");
 		limited(() -> invoke(new MacroTypedExprInterp(null, 100, 1), "TypeTools", "map", [f, visit]));
@@ -687,7 +697,7 @@ class M14MacroTypedExprInterpApisTest {
 		}
 		final list = new hxhxmacrointerp.MacroInterpList();
 		final data = Bytes.ofString("abc");
-		list.add(VBytes(data));
+		list.add(bytesValue(data));
 		final input = new hxhxmacrointerp.MacroInterpStreams.ByteSource(data, 1, 2);
 		final out = new hxhxmacrointerp.MacroInterpStreams.ByteSink(false);
 		out.data.writeByte(42);
@@ -695,9 +705,9 @@ class M14MacroTypedExprInterpApisTest {
 		switch copy {
 			case [VInput(i), VList(l), VOutput(o)]:
 				i.bytes.set(1, 42);
-				check(data.get(1) == 98 && l.first().match(VBytes(_)), "independent input");
+				check(data.get(1) == 98 && l.first().match(VBytes(_, _)), "independent input");
 				switch l.first() {
-					case VBytes(b): check(b.get(1) == 42, "shared storage within snapshot");
+					case VBytes(b, _): check(b.get(1) == 42, "shared storage within snapshot");
 					default: throw "bytes";
 				}
 				o.data.writeByte(5);

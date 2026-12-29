@@ -113,13 +113,13 @@ class MacroInterpSerializer {
 					return;
 				}
 			}
-			if (!v.match(VEnum(_, _, _, _)))
+			if (!v.match(VEnum(_, _, _, _, _)))
 				cache.push(v);
 		}
 		function child(item:Value)
 			write(vm, item, depth + 1);
 		switch v {
-			case VDate(t):
+			case VDate(t, _):
 				buffer.add("v" + MacroInterpFloat.decimal(t, vm));
 			case VInt64({high: hi, low: lo}):
 				buffer.add("c");
@@ -129,20 +129,20 @@ class MacroInterpSerializer {
 				text(vm, "low");
 				child(VInt(lo));
 				buffer.add("g");
-			case VBytes(b):
+			case VBytes(b, _):
 				vm.spend(b.length);
 				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
 				buffer.add("s" + data.length + ":" + data);
-			case VArray(a) | VRest(a):
+			case VArray(a, _) | VRest(a, _):
 				buffer.add("a");
 				var i = 0;
 				while (i < a.length) {
-					if (a[i] != VNull) {
+					if (!a[i].match(VNull)) {
 						child(a[i++]);
 						continue;
 					}
 					final start = i;
-					while (i < a.length && a[i] == VNull) {
+					while (i < a.length && a[i].match(VNull)) {
 						vm.spend(1);
 						i++;
 					}
@@ -154,21 +154,21 @@ class MacroInterpSerializer {
 				for (item in list.toArray())
 					child(item);
 				buffer.add("h");
-			case VObject(m):
+			case VObject(m, _):
 				buffer.add("o");
 				fields(vm, m, depth);
-			case VInstance(cls, m, _):
+			case VInstance(cls, m, _, _):
 				buffer.add("c");
 				text(vm, cls.name);
 				fields(vm, m, depth);
-			case VStringMap(m):
+			case VStringMap(m, _):
 				buffer.add("b");
 				for (key in stringKeys(vm, m)) {
 					text(vm, key);
 					child(m.get(key));
 				}
 				buffer.add("h");
-			case VIntMap(m):
+			case VIntMap(m, _):
 				buffer.add("q");
 				for (key in integerKeys(vm, m)) {
 					buffer.add(":" + key);
@@ -182,7 +182,7 @@ class MacroInterpSerializer {
 					child(e.value);
 				}
 				buffer.add("h");
-			case VEnum(owner, name, index, args):
+			case VEnum(owner, name, index, args, _):
 				buffer.add(useEnumIndex ? "j" : "w");
 				text(vm, owner);
 				if (useEnumIndex)

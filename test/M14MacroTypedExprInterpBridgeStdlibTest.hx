@@ -1,10 +1,12 @@
 import haxe.crypto.Base64;
 import haxe.ds.*;
 import haxe.io.Bytes;
+import haxe.Rest;
 import haxe.Serializer;
 import haxe.Unserializer;
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpLoader;
 import hxhxmacrointerp.MacroInterpSession;
@@ -63,6 +65,9 @@ private class Record extends RecordBase {
 	static function get_size()
 		return constant;
 
+	public function read():Int
+		return count;
+
 	public function new(count:Int) {
 		super();
 		this.count = count;
@@ -71,6 +76,38 @@ private class Record extends RecordBase {
 
 /** Each case supplies both the executable typed input and the independent native result. */
 private class BridgeCases {
+	/** Run the stock eval probe and replay its typed calls and answers on both hosts. */
+	public static function ordering():String {
+		final row = new Record(7);
+		final other = new Record(7);
+		final ref = {code: 2};
+		final copy = {code: 2};
+		final tag = Marker.Row([2]);
+		return [
+			Reflect.compare(-8, 12),
+			Reflect.compare(7.5, 7.25),
+			Reflect.compare(2.0, 2),
+			Reflect.compare(-0.0, 0.0),
+			Reflect.compare(Math.NaN, Math.NaN),
+			Reflect.compare(0.0, Math.NaN),
+			Reflect.compare(Math.POSITIVE_INFINITY, Math.NEGATIVE_INFINITY),
+			Reflect.compare("\u{10000}", "\ue0ff"),
+			Reflect.compare(false, true),
+			Reflect.compare(null, null),
+			Reflect.compare(null, ref),
+			Reflect.compare(ref, null),
+			Reflect.compare(tag, Marker.Stop),
+			Reflect.compare(tag, Marker.Row([2])),
+			Reflect.compare(tag, tag),
+			Reflect.compare(ref, copy),
+			Reflect.compare(ref, ref),
+			Reflect.compare(row, other),
+			Reflect.compare(row.read, row.read),
+			Reflect.compare(row.read, other.read),
+			Reflect.compare(Reflect.compare, Reflect.compare)
+		].join("|");
+	}
+
 	public static function binary():String {
 		final b = Bytes.ofHex("fbffffee");
 		final err = try Base64.decode("!!").toHex() catch (e:String) e;
@@ -336,7 +373,12 @@ private class BridgeCases {
 		final t = try throw "other" catch (e:Serializer) "wrong" catch (e:Unserializer) "wrong" catch (e:String) e;
 		final hit = try throw u catch (e:Unserializer) Std.string(m);
 		final w = new Serializer();
+		final arr = [1, 2];
+		// Widen Rest at the call boundary so inference cannot copy it to an Array.
+		final rest = Rest.of(arr);
 		final more = [
+			Std.string(Reflect.compare(arr, (rest : Dynamic)) == 0 && (arr : Dynamic) == (rest : Dynamic)),
+			Std.string(Type.getClass((rest : Dynamic)) == Array),
 			Std.string(Std.isOfType(s, GenericStack)),
 			Std.string(Std.isOfType(m, BalancedTree)),
 			Std.string(Std.isOfType(w, Serializer)),
@@ -422,6 +464,7 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 				default:
 			}
 		final methods = [
+			"ordering",
 			"binary",
 			"portable",
 			"pairs",
@@ -492,6 +535,111 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		throw "Missing wire error " + expected;
 	}
 
+	/** Eval's unordered result is negative in both directions. In particular
+		neither a missing value nor a NaN belongs to a total ordering. */
+	static function comparisons() {
+		final vm = new MacroTypedExprInterp();
+		final compare = vm.program.lookup("Reflect", "compare");
+		function pair(left:Value, right:Value, forward:Int, reverse:Int) {
+			function expect(a:Value, b:Value, expected:Int) {
+				final result = vm.callback(compare, [a, b]);
+				check(equal(result, VInt(expected)), 'compare ${a.getName()}/${b.getName()} expected $expected, got $result');
+			}
+			expect(left, right, forward);
+			expect(right, left, reverse);
+		}
+		pair(VInt(0x80000000), VInt(0x7fffffff), -1, 1);
+		pair(VInt(7), VInt(7), 0, 0);
+		pair(VFloat(0.25), VFloat(0.125), 1, -1);
+		pair(VInt(5), VFloat(4.99), 1, -1);
+		pair(VInt(5), VFloat(5.0), 0, 0);
+		pair(VFloat(0.0), VFloat(-0.0), 0, 0);
+		final inf = VFloat(Math.POSITIVE_INFINITY);
+		pair(VFloat(Math.NEGATIVE_INFINITY), inf, -1, 1);
+		pair(inf, inf, 0, 0);
+		final nan = VFloat(Math.NaN);
+		for (other in [nan, VInt(0), inf])
+			pair(nan, other, -1, -1);
+		pair(VString(""), VString(""), 0, 0);
+		pair(VString("sun"), VString("sunset"), -1, 1);
+		pair(VString("Z"), VString("aa"), -1, 1);
+		pair(VString("a\x00z"), VString("a\x00x"), 1, -1);
+		pair(VString("\u{10000}"), VString("\ue0ff"), 1, -1);
+		pair(VBool(false), VBool(true), -1, 1);
+		pair(VBool(false), VBool(false), 0, 0);
+		pair(VNull, VNull, 0, 0);
+		for (other in [VInt(1), VBool(false), VString(""), objectValue(new StringMap())])
+			pair(VNull, other, -1, -1);
+		pair(VString("3"), VInt(3), -1, -1);
+		pair(VBool(true), VInt(1), -1, -1);
+		final tag = enumInstance("Badge", "Plain", 0, []);
+		final marked = enumInstance("Badge", "Marked", 1, [VInt(6)]);
+		pair(tag, enumInstance("Badge", "Plain", 0, []), 0, 0);
+		pair(tag, enumInstance("Color", "Blue", 0, []), -1, -1);
+		pair(tag, marked, -1, 1);
+		pair(marked, enumInstance("Color", "Blue", 0, []), 1, -1);
+		pair(marked, enumInstance("Badge", "Marked", 1, [VInt(6)]), -1, -1);
+		function distinct(a:Value, b:Value) {
+			check(equal(a, a) && !equal(a, b), 'reference identity for ${a.getName()}');
+			pair(a, a, 0, 0);
+			pair(a, b, -1, -1);
+		}
+		final args = [VInt(6)];
+		final first = enumInstance("Badge", "Marked", 1, args);
+		final second = enumInstance("Badge", "Marked", 1, args);
+		distinct(first, second);
+		final copies = snapshot([first, first, second]);
+		pair(copies[0], copies[1], 0, 0);
+		distinct(copies[0], copies[2]);
+		distinct(dateValue(1.0), dateValue(1.0));
+		distinct(VPosition({file: "a", min: 1, max: 2}), VPosition({file: "a", min: 1, max: 2}));
+		distinct(printerValue("  "), printerValue("  "));
+		distinct(bytesValue(Bytes.ofString("a")), bytesValue(Bytes.ofString("a")));
+		distinct(VEReg(new hxhxmacrointerp.MacroInterpRegex("a", "")), VEReg(new hxhxmacrointerp.MacroInterpRegex("a", "")));
+		distinct(stringMapValue(new StringMap()), stringMapValue(new StringMap()));
+		distinct(intMapValue(new hxhxmacrointerp.MacroInterpIntMap()), intMapValue(new hxhxmacrointerp.MacroInterpIntMap()));
+		distinct(arrayValue([compare]), arrayValue([compare]));
+		distinct(objectValue(["fn" => compare]), objectValue(["fn" => compare]));
+		final cls = vm.program.find("haxe.Exception");
+		final instance = instanceValue(cls, new StringMap());
+		final obj = objectValue(["row" => VInt(1)]);
+		final items = arrayValue([VInt(1)]);
+		final view = vm.callback(vm.program.lookup("haxe._Rest.Rest_Impl_", "of"), [items]);
+		pair(items, view, 0, 0);
+		distinct(items, restValue([VInt(1)]));
+		final views = snapshot([items, view]);
+		pair(views[0], views[1], 0, 0);
+		for (alias in [marked, instance, obj, items, compare])
+			pair(alias, alias, 0, 0);
+		pair(instance, instanceValue(cls, new StringMap()), -1, -1);
+		pair(obj, objectValue(["row" => VInt(1)]), -1, -1);
+		pair(items, arrayValue([VInt(1)]), -1, -1);
+		pair(VClass("Port"), VClass("Port"), 0, 0);
+		pair(VClass("Port"), VClass("Dock"), -1, -1);
+		pair(compare, vm.program.lookup("Reflect", "compare"), 0, 0);
+		pair(vm.program.lookup("Math", "round"), vm.program.lookup("Math", "round"), 0, 0);
+		final field = vm.program.lookup("Reflect", "field");
+		pair(field, compare, -1, -1);
+		final callback = VBuiltin("next", _ -> VInt(1));
+		rejects(() -> vm.callback(compare, [callback, VBuiltin("next", _ -> VInt(1))]));
+		final get = (_:Array<Value>) -> VInt(1);
+		pair(VBuiltin("get", get), VBuiltin("get", get), 0, 0);
+		final read = (_:MacroTypedExprInterp, _:Array<Value>) -> VInt(2);
+		pair(VNative("read", read), VNative("read", read), 0, 0);
+		rejects(() -> vm.callback(compare, [VNative("read", read), VNative("read", (_, _) -> VInt(2))]));
+		check(vm.callback(field, [obj, VString("row")]).match(VInt(1)), "read stored field");
+		check(vm.callback(field, [obj, VString("absent")]).match(VNull), "absent field");
+		check(vm.callback(field, [VNull, VString("row")]).match(VNull), "absent receiver");
+		check(vm.callback(field, [VNull, VNull]).match(VNull), "null receiver and field");
+		rejects(() -> vm.callback(field, [objectValue(["row" => VUnsupportedField("hidden")]), VString("row")]));
+		rejects(() -> vm.callback(field, [obj, VInt(0)]));
+		rejects(() -> vm.callback(compare, [VNull]));
+		rejects(() -> vm.callback(compare, [VNull, VNull, VNull]));
+		rejects(() -> vm.callback(compare, [null, VNull]));
+		rejects(() -> vm.callback(compare, [VUnsupportedField("hidden"), VNull]));
+		limited(() -> new MacroTypedExprInterp(null, 3).callback(compare, [VString("harbor"), VString("harvest")]));
+	}
+
 	static function malformed() {
 		final marker = M14MacroTypedExprInterpSessionFixture.enumDeclaration("Marker", [], "Marker", [
 			M14MacroTypedExprInterpSessionFixture.enumField("Stop", 0, []),
@@ -533,7 +681,7 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 			default: false;
 		}, "incomplete exponent");
 		check(switch readWire("s6:%:::7g") {
-			case VBytes(b): b.toHex() == "fbffffee";
+			case VBytes(b, _): b.toHex() == "fbffffee";
 			default: false;
 		}, "wire alphabet");
 	}
@@ -552,13 +700,13 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		final next = session.program.construct(vm, "haxe.Serializer", []);
 		for (key in ["useCache", "useEnumIndex"])
 			check(read(vm, Field(old, key)).match(VBool(false)) && read(vm, Field(next, key)).match(VBool(true)), "seed " + key);
-		final a = VArray([]);
+		final a = arrayValue([]);
 		final encoded = vm.call(read(vm, Field(owner, "run")), [
-			VArray([
+			arrayValue([
 				VClass("String"),
 				VClass("String"),
 				VEnumType("Marker"),
-				VEnum("Marker", "Stop", 0, []),
+				enumInstance("Marker", "Stop", 0, []),
 				a,
 				a
 			])
@@ -574,14 +722,14 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 			check(equal(constant("CHARS"), VString(alphabet)), prefix + "CHARS");
 			for (_ in 0...2)
 				switch constant("BYTES") {
-					case VBytes(b):
+					case VBytes(b, _):
 						check(b.toString() == alphabet, prefix + "BYTES copy");
 						b.set(0, 0);
 					default:
 						throw "expected alphabet bytes";
 				}
 		}
-		check(vm.call(session.program.lookup("haxe.ds.Vector", "fromData"), [VNull]) == VNull, "null vector data");
+		check(vm.call(session.program.lookup("haxe.ds.Vector", "fromData"), [VNull]).match(VNull), "null vector data");
 	}
 
 	static function iterators() {
@@ -592,13 +740,13 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 			final m = vm.program.construct(vm, "haxe.ds." + kind, []);
 			final key = switch kind {
 				case "StringMap": VString("k");
-				case "ObjectMap": VObject(new StringMap());
-				case "EnumValueMap": VEnum("Marker", "Stop", 0, []);
+				case "ObjectMap": objectValue(new StringMap());
+				case "EnumValueMap": enumInstance("Marker", "Stop", 0, []);
 				default: VInt(2);
 			};
 			if (kind == "EnumValueMap") {
-				check(hxhxmacrointerp.MacroInterpTypes.checked(m, base) == m, "checked tree");
-				check(hxhxmacrointerp.MacroInterpTypes.catchValue(vm, TInst(Tree.cls("haxe.ds.BalancedTree"), []), m) == m, "catch tree");
+				check(equal(hxhxmacrointerp.MacroInterpTypes.checked(m, base), m), "checked tree");
+				check(equal(hxhxmacrointerp.MacroInterpTypes.catchValue(vm, TInst(Tree.cls("haxe.ds.BalancedTree"), []), m), m), "catch tree");
 			}
 			vm.call(read(vm, Field(m, "set")), [key, VInt(7)]);
 			for (it in [
@@ -642,7 +790,8 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		final cell = read(vm, Field(stack, "head"));
 		final isolated = snapshot([vec, stack, cell, tree]);
 		final it = call(isolated[0], "iterator");
-		check(call(it, "next") == isolated[3] && call(isolated[3], "get", [VString("s")]) == isolated[1], "snapshot container identity");
+		check(equal(call(it, "next"), isolated[3])
+			&& equal(call(isolated[3], "get", [VString("s")]), isolated[1]), "snapshot container identity");
 		vm.write(Field(isolated[2], "elt"), VInt(2));
 		check(call(isolated[1], "pop").match(VInt(2)) && call(stack, "first").match(VInt(8)), "cell aliases");
 		call(isolated[3], "clear");
@@ -658,13 +807,13 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 			{v: VUnserializer(new MacroInterpUnserializer("n")), path: "haxe.Unserializer"}
 		]) {
 			final cls = Tree.cls(pair.path);
-			check(hxhxmacrointerp.MacroInterpTypes.catchValue(vm, TInst(cls, []), pair.v) == pair.v
+			check(equal(hxhxmacrointerp.MacroInterpTypes.catchValue(vm, TInst(cls, []), pair.v), pair.v)
 				&& hxhxmacrointerp.MacroInterpTypes.catchValue(vm, TInst(cls, []), VString("no")) == null,
 				"nominal catch "
 				+ pair.path);
 		}
 		final arr:Array<Value> = [];
-		final graph = VArray(arr);
+		final graph = arrayValue(arr);
 		arr.push(graph);
 		final s = new MacroInterpSerializer();
 		s.useCache = true;
@@ -673,13 +822,14 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		final u = new MacroInterpUnserializer("ar0hr0");
 		final first = u.read(vm);
 		check(switch first {
-			case VArray([v]): v == first;
+			case VArray([v], _): equal(v, first);
 			default: false;
 		}, "decoder cycle");
 		final isolatedStreams = snapshot([VSerializer(s), graph, VUnserializer(u), first]);
-		check(call(isolatedStreams[2], "unserialize") == isolatedStreams[3]
-			&& u.read(vm) == first
-			&& isolatedStreams[3] != first, "isolated read cache");
+		check(equal(call(isolatedStreams[2], "unserialize"), isolatedStreams[3])
+			&& equal(u.read(vm), first)
+			&& !equal(isolatedStreams[3], first),
+			"isolated read cache");
 		call(isolatedStreams[0], "serialize", [isolatedStreams[1]]);
 		check(render(isolatedStreams[0]) == "ar0hr0" && s.toString() == "ar0h", "isolated write cache");
 		rejects(() -> new MacroInterpSerializer().run(vm, graph));
@@ -706,6 +856,7 @@ class M14MacroTypedExprInterpBridgeStdlibTest {
 		trace("M14 live macro bridge passed " + answer);
 		#end
 		cases();
+		comparisons();
 		malformed();
 		defaults();
 		iterators();

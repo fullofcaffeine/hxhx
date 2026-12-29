@@ -1,6 +1,8 @@
 #if !macro
 import haxe.io.Bytes;
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpOps.equal;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpAccess;
 import hxhxmacrointerp.MacroInterpControl;
 import hxhxmacrointerp.MacroInterpEnv;
@@ -61,7 +63,7 @@ class M14MacroTypedExprInterpCompilerContracts {
 			});
 		});
 		restored();
-		final scope = [VArray([VString("demo.Row")]), VArray([VString("Extra")])];
+		final scope = [arrayValue([VString("demo.Row")]), arrayValue([VString("Extra")])];
 		function inside():Void {
 			check(host.getLocalUsings().join(",") == "Base,Extra" && host.getLocalImports().length == 1, "active using/import");
 		}
@@ -106,13 +108,13 @@ class M14MacroTypedExprInterpCompilerContracts {
 		host.info("two", pos);
 		final messages = host.getMessages();
 		switch messages[0] {
-			case VEnum(_, _, _, a):
+			case VEnum(_, _, _, a, _):
 				a.resize(0);
 			default:
 				throw "message";
 		}
 		messages.pop();
-		check(host.getMessages()[0].match(VEnum("haxe.macro.Message", "Warning", 1, [VString("one"), VPosition(_, _, _)])), "message ownership");
+		check(host.getMessages()[0].match(VEnum("haxe.macro.Message", "Warning", 1, [VString("one"), VPosition(_)], _)), "message ownership");
 		var n = 0;
 		try {
 			call(vm, context, "filterMessages", [
@@ -128,7 +130,7 @@ class M14MacroTypedExprInterpCompilerContracts {
 		check(host.getMessages().length == 2, "partial filter");
 		limited(() -> call(new VM(null, 1, 32, host), context, "filterMessages", [VBuiltin("keep", _ -> VBool(true))]));
 		check(host.getMessages().length == 2, "filter step limit");
-		call(vm, context, "filterMessages", [VBuiltin("keep", m -> VBool(m[0].match(VEnum(_, "Info", _, _))))]);
+		call(vm, context, "filterMessages", [VBuiltin("keep", m -> VBool(m[0].match(VEnum(_, "Info", _, _, _))))]);
 		check(host.getMessages().length == 1 && host.diagnostics.length == 2, "errors survive filtering");
 
 		var active = false;
@@ -198,14 +200,14 @@ class M14MacroTypedExprInterpCompilerContracts {
 				throw "snapshot shape";
 		}
 		final numbers = new hxhxmacrointerp.MacroInterpIntMap();
-		final table = VIntMap(numbers);
+		final table = intMapValue(numbers);
 		numbers.set(19, table);
 		numbers.set(18, VInt(1));
 		switch vm.entry(() -> snapshotValue(table, vm)) {
-			case v = VIntMap(copy):
-				check(copy != numbers && copy.get(19) == v, "map cycle");
+			case v = VIntMap(copy, _):
+				check(copy != numbers && equal(copy.get(19), v), "map cycle");
 				numbers.remove(19);
-				check(vm.entry(() -> VArray(hxhxmacrointerp.MacroInterpSerializer.integerKeys(vm, copy).map(VInt))).match(VArray([VInt(19), VInt(18)])),
+				check(vm.entry(() -> arrayValue(hxhxmacrointerp.MacroInterpSerializer.integerKeys(vm, copy).map(VInt))).match(VArray([VInt(19), VInt(18)], _)),
 					"map rank snapshot");
 			default:
 				throw "map";
@@ -225,9 +227,9 @@ class M14MacroTypedExprInterpCompilerContracts {
 		final resources = new VM(null, 3, 32, new MacroInterpMemoryHost({resources: ["data" => Bytes.ofString("large")]}));
 		limited(() -> call(resources, "haxe.Resource", "getBytes", [VString("data")]));
 		limited(() -> call(small, "Xml", "parse", [VString("<root/>")]));
-		limited(() -> call(small, "haxe.crypto.Sha1", "make", [VBytes(Bytes.alloc(10))]));
+		limited(() -> call(small, "haxe.crypto.Sha1", "make", [bytesValue(Bytes.alloc(10))]));
 		limited(() -> call(small, wide, "parseString", [VString("12345")]));
-		limited(() -> call(small, "DateTools", "format", [VDate(0), VString("%Y-%m-%d")]));
+		limited(() -> call(small, "DateTools", "format", [dateValue(0.), VString("%Y-%m-%d")]));
 	}
 
 	static function throwsString(f:() -> Void, expected:String) {
@@ -291,10 +293,10 @@ class M14MacroTypedExprInterpCompilerContracts {
 				member(exceptions, "nativeCatches")
 			]) {
 				final entry = items(list).pop();
-				check(member(entry, "pack").match(VArray([VString("app")])), "platform path ownership");
+				check(member(entry, "pack").match(VArray([VString("app")], _)), "platform path ownership");
 			}
 			switch items(member(member(result, "scoping"), "flags")).pop() {
-				case VEnum("haxe.macro.VarScopingFlags", "ReserveNames", _, [VArray(values)]):
+				case VEnum("haxe.macro.VarScopingFlags", "ReserveNames", _, [VArray(values, _)], _):
 					check(values.pop().match(VString("global")), "reserved name snapshot");
 				default:
 					throw "missing platform flag";
@@ -314,12 +316,12 @@ class M14MacroTypedExprInterpCompilerContracts {
 			function get(method:String, name:String)
 				return call(vm, "haxe.Resource", method, [VString(name)]);
 			switch get("getBytes", "one") {
-				case VBytes(b):
+				case VBytes(b, _):
 					b.set(0, 0);
 				default:
 					throw "resource missing";
 			}
-			check(get("getString", "one").match(VString("x")) && get("getBytes", "missing") == VNull, "single resource isolation");
+			check(get("getString", "one").match(VString("x")) && get("getBytes", "missing").match(VNull), "single resource isolation");
 			limited(() -> get("getBytes", "other"));
 		}
 	}
@@ -361,7 +363,7 @@ class M14MacroTypedExprInterpCompilerContracts {
 			final wire = haxe.Serializer.run(input);
 			check(wire == 'av${t}i-1i-1h' && haxe.Serializer.run(haxe.Unserializer.run(wire)) == wire, "native date round trip");
 			check(switch call(vm, "haxe.Unserializer", "run", [VString(wire)]) {
-				case VArray([VDate(ms), VInt(-1), VInt(-1)]): ms == t;
+				case VArray([VDate(ms, _), VInt(-1), VInt(-1)], _): ms == t;
 				default: false;
 			}, "short date and negative integers");
 		}
@@ -374,7 +376,10 @@ class M14MacroTypedExprInterpCompilerContracts {
 		])
 			throwsString(() -> call(vm, "Date", "fromTime", [VFloat(t)]), "Invalid date");
 		for (t in [8640000000000000., -8640000000000000.])
-			check(call(vm, "Date", "fromTime", [VFloat(t)]).equals(VDate(t)), "timestamp endpoint");
+			check(switch call(vm, "Date", "fromTime", [VFloat(t)]) {
+				case VDate(ms, _): ms == t;
+				default: false;
+			}, "timestamp endpoint");
 		function offset(t:Float):Value {
 			final date = call(vm, "Date", "fromTime", [VFloat(t)]);
 			return vm.entry(() -> vm.call(read(vm, Field(date, "getTimezoneOffset")), []));
@@ -458,13 +463,14 @@ class M14MacroTypedExprInterpCompilerContracts {
 			final actual = call(vm, owner, name, args);
 			check(switch [actual, want] {
 				case [VInt64(a), VInt64(b)]: a.high == b.high && a.low == b.low;
+				case [VDate(a, _), VDate(b, _)]: a == b;
 				default: actual.equals(want);
 			}, owner + "." + name + " expected " + want + " got " + actual);
 		}
 		final i32 = "haxe.Int32";
 		final now = call(vm, "Date", "now", []);
 		check(switch now {
-			case VDate(ms): Math.isFinite(ms) && ms > 0;
+			case VDate(ms, _): Math.isFinite(ms) && ms > 0;
 			default: false;
 		}, "wall clock");
 		final compiler = "haxe.macro.Compiler";
@@ -511,7 +517,7 @@ class M14MacroTypedExprInterpCompilerContracts {
 		expect("DateTools", "makeUtc", [1970, 0, 1, 0, 0, 0].map(VInt), VFloat(0));
 		expect("DateTools", "makeUtc", [2024, 1, 29, 12, 30, 0].map(VInt), VFloat(1709209800000.));
 		final date = Date.fromString("2026-12-27 08:30:45");
-		final v = VDate(date.getTime());
+		final v = dateValue(date.getTime());
 		expect("haxe.Unserializer", "run", [VString("v" + date.toString())], v);
 		expect("haxe.Unserializer", "run", [VString("cy20:haxe._Int64.___Int64y4:highi1y3:lowi-1g")], x);
 		expect(context, "signature", [x], VString(haxe.crypto.Md5.encode("cy20:haxe._Int64.___Int64y4:highi1y3:lowi-1g")));

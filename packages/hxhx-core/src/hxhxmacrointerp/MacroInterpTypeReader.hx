@@ -14,18 +14,19 @@ function decodeType(value:Value, depth:Int = 0):Type {
 		throw new Unsupported("Cyclic or deeply nested macro type");
 	function child(v:Value):Type
 		return decodeType(v, depth + 1);
-	return switch MacroInterpTypeCodec.requireType(value) {
-		case VEnum(_, "TFun", _, [VArray(args), result]):
+	MacroInterpTypeCodec.requireType(value);
+	return switch value {
+		case VEnum(_, "TFun", _, [VArray(args, _), result], _):
 			TFun([
 				for (a in args)
 					{name: text(member(a, "name")), opt: boolean(member(a, "opt")), t: child(member(a, "t"))}
 			], child(result));
-		case VEnum(_, "TDynamic", _, [inner]): TDynamic(inner == VNull ? null : child(inner));
-		case VEnum(_, "TLazy", _, [VBuiltin("TLazy" | "isolated-lazy:TLazy", force)]):
+		case VEnum(_, "TDynamic", _, [inner], _): TDynamic(inner.match(VNull) ? null : child(inner));
+		case VEnum(_, "TLazy", _, [VBuiltin("TLazy" | "isolated-lazy:TLazy", force)], _):
 			// A forced type is ordinary data. Only the compiler can supply
 			// an unforced lazy handle to its native decoder.
 			child(force([]));
-		case VEnum(_, name, _, [ref, VArray(params)]):
+		case VEnum(_, name, _, [ref, VArray(params, _)], _):
 			final ts = [for (p in params) child(p)];
 			switch [name, MacroInterpCompilerRef.resolve(ref)] {
 				case ["TInst", ClassRef(c)]: TInst(c, ts);
@@ -34,7 +35,7 @@ function decodeType(value:Value, depth:Int = 0):Type {
 				case ["TAbstract", AbstractRef(a)]: TAbstract(a, ts);
 				default: throw new Unsupported("Mismatched type declaration");
 			}
-		case VEnum(_, name, _, [ref = VRef(projected)]):
+		case VEnum(_, name, _, [ref = VRef(projected)], _):
 			switch [name, MacroInterpCompilerRef.resolve(ref)] {
 				case ["TAnonymous", AnonRef(r)]: TAnonymous(r);
 				case ["TAnonymous", MappedAnonRef(r)]:
@@ -103,7 +104,7 @@ function enumRef(v:Value):Ref<EnumType>
 
 function decodeModule(v:Value):ModuleType
 	return switch v {
-		case VEnum("haxe.macro.ModuleType", name, i, [ref]) if (Type.getEnumConstructs(ModuleType)[i] == name):
+		case VEnum("haxe.macro.ModuleType", name, i, [ref], _) if (Type.getEnumConstructs(ModuleType)[i] == name):
 			switch [name, MacroInterpCompilerRef.resolve(ref)] {
 				case ["TClassDecl", ClassRef(c)]: TClassDecl(c);
 				case ["TEnumDecl", EnumRef(e)]: TEnumDecl(e);

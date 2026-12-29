@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpTypedTools.member;
 import hxhxmacrointerp.MacroInterpTypedTools.fields;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -17,8 +18,8 @@ class MacroInterpList {
 	public function new() {}
 
 	public function add(item:Value) {
-		final node = VObject(["item" => item, "next" => VNull]);
-		if (tail == VNull)
+		final node = objectValue(["item" => item, "next" => VNull]);
+		if (tail.match(VNull))
 			head = node;
 		else
 			fields(tail).set("next", node);
@@ -27,21 +28,21 @@ class MacroInterpList {
 	}
 
 	public function push(item:Value) {
-		head = VObject(["item" => item, "next" => head]);
-		if (tail == VNull)
+		head = objectValue(["item" => item, "next" => head]);
+		if (tail.match(VNull))
 			tail = head;
 		length++;
 	}
 
 	public function first():Value
-		return head == VNull ? VNull : member(head, "item");
+		return head.match(VNull) ? VNull : member(head, "item");
 
 	public function last():Value
-		return tail == VNull ? VNull : member(tail, "item");
+		return tail.match(VNull) ? VNull : member(tail, "item");
 
 	public function pop():Value {
 		final result = first();
-		if (head != VNull) {
+		if (!head.match(VNull)) {
 			head = member(head, "next");
 			if (--length == 0)
 				tail = VNull;
@@ -57,15 +58,15 @@ class MacroInterpList {
 	public function remove(vm:MacroTypedExprInterp, value:Value):Bool {
 		var prev = VNull;
 		var node = head;
-		while (node != VNull) {
+		while (!node.match(VNull)) {
 			vm.spend(1);
 			final next = member(node, "next");
 			if (MacroInterpOps.equal(value, member(node, "item"))) {
-				if (prev == VNull)
+				if (prev.match(VNull))
 					head = next;
 				else
 					fields(prev).set("next", next);
-				if (node == tail)
+				if (MacroInterpOps.equal(node, tail))
 					tail = prev;
 				length--;
 				return true;
@@ -93,14 +94,14 @@ class MacroInterpList {
 
 	public static function cursor(head:Value):Value {
 		final state:StringMap<Value> = ["head" => head];
-		state.set("hasNext", VBuiltin("hasNext", _ -> VBool(state.get("head") != VNull)));
+		state.set("hasNext", VBuiltin("hasNext", _ -> VBool(!state.get("head").match(VNull))));
 		state.set("next", VBuiltin("next", _ -> {
 			final node = state.get("head");
-			if (node == VNull)
+			if (node.match(VNull))
 				return VNull;
 			state.set("head", member(node, "next"));
 			return member(node, "item");
 		}));
-		return VObject(state);
+		return objectValue(state);
 	}
 }

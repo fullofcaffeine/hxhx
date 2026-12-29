@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpEnv.MacroInterpCell;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
@@ -34,9 +35,9 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(receiver = VVector(_), name): VNative(name, (runtime, args) -> MacroInterpVector.invoke(runtime, name, prepend(receiver, args)));
 		case Field(VStack(stack), "head"): stack.head;
 		case Field(VStack(stack), name): VNative(name, (runtime, args) -> stack.invoke(runtime, name, args));
-		case Field(VCell(fields), name): fields.get(name) ?? VNull;
+		case Field(VCell(fields, _), name): fields.get(name) ?? VNull;
 		case Field(VTree(tree), name): VNative(name, (runtime, args) -> tree.invoke(runtime, name, args));
-		case Field(VStringBuf(buf), "b"): VString(buf.toString());
+		case Field(VStringBuf(buf, _), "b"): VString(buf.toString());
 		case Field(VSerializer(s), "useCache"): VBool(s.useCache);
 		case Field(VSerializer(s), "useEnumIndex"): VBool(s.useEnumIndex);
 		case Field(VSerializer(s), name): VNative(name, (runtime, args) -> s.invoke(runtime, name, args));
@@ -45,14 +46,14 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 			// A class passed as an argument need not have gone through TTypeExpr.
 			vm.program.find(cls)?.initialize(vm);
 			vm.program.lookup(cls, name);
-		case Field(receiver = VInstance(cls, fields, _), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
-		case Field(VSuper(receiver, base), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
+		case Field(receiver = VInstance(cls, fields, _, _), name): fields.get(name) ?? cls.bind(receiver, name) ?? VNull;
+		case Field(VSuper(receiver, base, _), name): base.bind(receiver, name) ?? throw new Unsupported('Missing super method $name');
 		case Field(VList(list), "h"): list.head;
 		case Field(VList(list), "length"): VInt(list.length);
 		case Field(VList(list), name): VNative(name, (runtime, args) -> MacroInterpCollections.listMethod(runtime, list, name, args));
 		case Field(VXmlError(e), name): MacroInterpXml.errorField(e, name);
 		case Field(VXml(x), name): MacroInterpXml.field(vm, x, name);
-		case Field(VDate(t), name): VNative(name, (runtime, args) -> MacroInterpDate.method(t, name, args));
+		case Field(VDate(t, _), name): VNative(name, (runtime, args) -> MacroInterpDate.method(t, name, args));
 		case Field(VInt64(c), "high"): VInt(c.high);
 		case Field(VInt64(c), "low"): VInt(c.low);
 		case Field(v = VInt64(_), name): VNative(name, (runtime, args) -> MacroInterpInt64.invoke(runtime, name, prepend(v, args)));
@@ -68,14 +69,14 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VOutput(out), "bigEndian") if (!out.buffer): VBool(out.data.bigEndian);
 		case Field(VOutput(out), name): VNative(name, (runtime, args) -> MacroInterpStreams.write(runtime, out, name, args));
 		case Field(VEof(_), "toString"): VBuiltin("toString", _ -> VString("Eof"));
-		case Field(VBytes(b), "length"): VInt(b.length);
-		case Field(receiver = VBytes(_), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, receiver, name, args));
+		case Field(VBytes(b, _), "length"): VInt(b.length);
+		case Field(receiver = VBytes(_, _), name): VNative(name, (runtime, args) -> MacroInterpBinary.method(runtime, receiver, name, args));
 		case Field(receiver = VEReg(r), name): VNative(name, (runtime, args) -> MacroInterpRegex.method(runtime, receiver, r, name, args));
-		case Field(VPrinter(tab), name): VNative(name, (runtime, args) -> MacroInterpPrinter.print(runtime, tab, name, args));
-		case Field(VStringBuf(buf), "length"): VInt(buf.length);
-		case Field(receiver = VStringBuf(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_), name):
+		case Field(VPrinter(tab, _), name): VNative(name, (runtime, args) -> MacroInterpPrinter.print(runtime, tab, name, args));
+		case Field(VStringBuf(buf, _), "length"): VInt(buf.length);
+		case Field(receiver = VStringBuf(_, _) | VIntMap(_, _) | VStringMap(_, _) | VKeyMap(_), name):
 			VNative(name, (runtime, args) -> MacroInterpCollections.container(runtime, receiver, name, args));
-		case Field(VObject(fields), name): switch fields.get(name) {
+		case Field(VObject(fields, _), name): switch fields.get(name) {
 				case null: VNull;
 				case VUnsupportedField(reason): throw new Unsupported(reason);
 				case value: value;
@@ -87,7 +88,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 				runtime.spend(1);
 				final value = ref.get();
 				switch value {
-					case VArray(items): runtime.spend(items.length);
+					case VArray(items, _): runtime.spend(items.length);
 					default:
 				}
 				return value;
@@ -98,15 +99,15 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 		case Field(VEnumType(path), "__constructs__"):
 			final en = vm.program.findEnum(path) ?? throw new Unsupported('Missing enum $path');
 			vm.spend(en.names.length);
-			VArray([for (n in en.names) VObject(["_hx_name" => VString(n)])]);
+			arrayValue([for (n in en.names) objectValue(["_hx_name" => VString(n)])]);
 		// The JS typer can inline Type.enumIndex into this field read.
-		case Field(VEnum(_, _, index, _), "_hx_index"): VInt(index);
+		case Field(VEnum(_, _, index, _, _), "_hx_index"): VInt(index);
 		case Field(VMacroError(e), "pos"): e.position;
 		case Field(VMacroError(e), "childErrors"): e.childErrors;
 		case Field(receiver = VMacroError(_), name): MacroInterpExceptions.member(receiver, name);
-		case Field(VArray(items) | VRest(items), "length"): VInt(items.length);
-		case Field(VRest(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.rest(runtime, items, name, args));
-		case Field(VArray(items), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
+		case Field(VArray(items, _) | VRest(items, _), "length"): VInt(items.length);
+		case Field(VRest(items, _), name): VNative(name, (runtime, args) -> MacroInterpCollections.rest(runtime, items, name, args));
+		case Field(VArray(items, _), name): VNative(name, (runtime, args) -> MacroInterpCollections.array(runtime, items, name, args));
 		case Field(VString(s), "length"): VInt((s : UnicodeString).length);
 		case Field(VString(s), name): stringMethod(s, name);
 		case Field(_, name): throw new Unsupported('Cannot read field $name');
@@ -116,7 +117,7 @@ function read(vm:MacroTypedExprInterp, target:MacroInterpAccess):Value {
 /** Both missing and typer-padded arguments mean omission. Use the shorter host
 	call in that case because JavaScript can coerce an explicit null to zero. */
 function optionalInt(v:Null<Value>):Null<Int> {
-	return v == null || v == VNull ? null : integer(v);
+	return v == null || v.match(VNull) ? null : integer(v);
 }
 
 /** Eval indexes strings by code point. Its negative lengths count back
@@ -208,10 +209,10 @@ private function stringMethod(s:UnicodeString, name:String):Value {
 		case "split": VNative(name, (vm, a) -> {
 				vm.spend(s.length);
 				final delimiter = render(a[0]);
-				return delimiter == "" ? VArray([
+				return delimiter == "" ? arrayValue([
 					for (code in new haxe.iterators.StringIteratorUnicode(s))
 						VString(String.fromCharCode(code))
-				]) : VArray(s.split(delimiter).map(part -> VString(part)));
+				]) : arrayValue(s.split(delimiter).map(part -> VString(part)));
 			});
 		default: throw new Unsupported('Unsupported String.$name');
 	}

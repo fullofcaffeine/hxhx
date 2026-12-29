@@ -4,6 +4,7 @@ import haxe.macro.Expr;
 import hxhx.macro.ExprMacroDispatch;
 import hxhx.macro.MacroRuntimeSession.BuildMacroCallContext;
 import hxhx.macro.ProjectMacroArguments.ProjectMacroArgument;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpExprCodec.encodeExpr;
 import hxhxmacrointerp.MacroInterpExprCodec.decodeField;
 import hxhx.macro.HxhxMacroInterpScope.atCall;
@@ -63,8 +64,8 @@ class HxhxMacroInterpRunner {
 			case EConst(CIdent("null")): VNull;
 			case EArrayDecl(items):
 				final element = type == "Array<Float>" || type == "Null<Array<Float>>" ? "Float" : null;
-				VArray([for (e in items) constant(e.expr, element)]);
-			case EObjectDecl(fields): VObject([for (f in fields) f.field => constant(f.expr.expr)]);
+				arrayValue([for (e in items) constant(e.expr, element)]);
+			case EObjectDecl(fields): objectValue([for (f in fields) f.field => constant(f.expr.expr)]);
 			default: throw "Expected a macro constant";
 		}
 
@@ -123,7 +124,7 @@ class HxhxMacroInterpRunner {
 				case Syntax(e):
 					result.push(encodeExpr(export(e, i)));
 				case SyntaxArray(items):
-					result.push(VArray([for (offset => e in items) encodeExpr(export(e, i + offset))]));
+					result.push(arrayValue([for (offset => e in items) encodeExpr(export(e, i + offset))]));
 				case Constant(EConst(CIdent(name))) if (name == MacroDeclarationPlugin.OMITTED_DEFAULT_SENTINEL):
 					result.push(VNull);
 				// The binder uses a null literal for both omitted constants and
@@ -154,7 +155,7 @@ class HxhxMacroInterpRunner {
 				// Build queries must always reach the innermost compiler frame.
 				return switch session.runInitMacro(decl.owner, decl.name, args) {
 					case VNull: null;
-					case VArray(fields): [for (field in fields) host.expandField(decodeField(field))];
+					case VArray(fields, _): [for (field in fields) host.expandField(decodeField(field))];
 					default: throw "Expected build fields or null";
 				};
 			});

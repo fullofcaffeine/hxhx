@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroInterpOps;
@@ -11,24 +12,24 @@ function cursor(hasNext:() -> Bool, next:() -> Value):Value {
 	final fields = new haxe.ds.StringMap<Value>();
 	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(hasNext())));
 	fields.set("next", VBuiltin("next", _ -> hasNext() ? next() : VNull));
-	return VObject(fields);
+	return objectValue(fields);
 }
 
 /** All consumers charge per element, even with a host-provided infinite iterator.
 	Resolve iterator() only once and never materialize input before short-circuiting. */
 function iterate(vm:VM, source:Value):ValueIterator {
 	final factory = switch source {
-		case VObject(fields): fields.get("iterator");
-		case VInstance(cls, fields, _): fields.get("iterator") ?? cls.bind(source, "iterator");
-		case VXml(_) | VVector(_) | VStack(_) | VTree(_) | VList(_) | VIntMap(_) | VStringMap(_) | VKeyMap(_): read(vm, Field(source, "iterator"));
+		case VObject(fields, _): fields.get("iterator");
+		case VInstance(cls, fields, _, _): fields.get("iterator") ?? cls.bind(source, "iterator");
+		case VXml(_) | VVector(_) | VStack(_) | VTree(_) | VList(_) | VIntMap(_, _) | VStringMap(_, _) | VKeyMap(_): read(vm, Field(source, "iterator"));
 		default: null;
 	}
 	final it = factory == null ? source : vm.call(factory, []);
 	final input:Iterator<Value> = switch it {
-		case VArray(items) | VRest(items): items.iterator();
+		case VArray(items, _) | VRest(items, _): items.iterator();
 		default:
-			final has = read(vm, Field(it, "hasNext"));
-			final next = read(vm, Field(it, "next"));
+			final has:Value = read(vm, Field(it, "hasNext"));
+			final next:Value = read(vm, Field(it, "next"));
 			{hasNext: () -> boolean(vm.call(has, [])), next: () -> vm.call(next, [])};
 	}
 	return new ValueIterator(() -> input.hasNext(), () -> {
@@ -57,28 +58,28 @@ class ValueIterator {
 /** Keep linked-list cursors live across mutations. Membership uses
 	VM equality so two separately boxed copies of an integer still match. */
 function listMethod(vm:VM, list:MacroInterpList, name:String, args:Array<Value>):Value {
-	return switch [name, args] {
-		case ["add", [x]]:
+	return switch args {
+		case [x] if (name == "add"):
 			list.add(x);
 			VNull;
-		case ["push", [x]]:
+		case [x] if (name == "push"):
 			list.push(x);
 			VNull;
-		case ["first", []]: list.first() ?? VNull;
-		case ["last", []]: list.last() ?? VNull;
-		case ["pop", []]: list.pop() ?? VNull;
-		case ["clear", []]:
+		case [] if (name == "first"): list.first() ?? VNull;
+		case [] if (name == "last"): list.last() ?? VNull;
+		case [] if (name == "pop"): list.pop() ?? VNull;
+		case [] if (name == "clear"):
 			list.clear();
 			VNull;
-		case ["isEmpty", []]: VBool(list.length == 0);
-		case ["remove", [x]]:
+		case [] if (name == "isEmpty"): VBool(list.length == 0);
+		case [x] if (name == "remove"):
 			VBool(list.remove(vm, x));
-		case ["iterator", []]: MacroInterpList.cursor(list.head);
-		case ["toString", []]: VString(render(VList(list), vm));
-		case ["join", [VString(_) | VNull]]:
+		case [] if (name == "iterator"): MacroInterpList.cursor(list.head);
+		case [] if (name == "toString"): VString(render(VList(list), vm));
+		case [VString(_) | VNull] if (name == "join"):
 			vm.spend(list.length);
 			VString([for (item in list.toArray()) render(item, vm)].join(render(args[0], vm)));
-		case ["filter" | "map", [fn]]:
+		case [fn] if (name == "filter" || name == "map"):
 			MacroInterpMacroApi.requireCallback(fn);
 			final result = new MacroInterpList();
 			list.forEach(item -> {
@@ -102,12 +103,12 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 	return switch name {
 		case "mapi":
 			var index = 0;
-			VArray([for (x in input) vm.call(fn, [VInt(index++), x])]);
+			arrayValue([for (x in input) vm.call(fn, [VInt(index++), x])]);
 		case "iter":
 			for (x in input)
 				vm.call(fn, [x]);
 			VNull;
-		case "flatten": VArray([for (row in input) for (x in iterate(vm, row)) x]);
+		case "flatten": arrayValue([for (row in input) for (x in iterate(vm, row)) x]);
 		case "indexOf" | "find" | "findIndex":
 			var index = 0;
 			for (x in input) {
@@ -116,8 +117,8 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 				index++;
 			}
 			name == "find" ? VNull : VInt(-1);
-		case "map": VArray([for (x in input) vm.call(fn, [x])]);
-		case "filter": VArray([for (x in input) if (test(x)) x]);
+		case "map": arrayValue([for (x in input) vm.call(fn, [x])]);
+		case "filter": arrayValue([for (x in input) if (test(x)) x]);
 		case "exists" | "foreach" | "has":
 			final all = name == "foreach";
 			for (x in input) {
@@ -135,7 +136,7 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 		case "count":
 			var n = 0;
 			for (x in input)
-				if (fn == VNull || test(x))
+				if (fn.match(VNull) || test(x))
 					n++;
 			VInt(n);
 		case "array" | "concat":
@@ -143,7 +144,7 @@ function lambda(vm:VM, name:String, args:Array<Value>):Value {
 			if (name == "concat")
 				for (x in iterate(vm, fn))
 					result.push(x);
-			VArray(result);
+			arrayValue(result);
 		default: throw new Unsupported('Unsupported Lambda.$name');
 	}
 }
@@ -165,7 +166,7 @@ function resize(vm:VM, items:Array<Value>, length:Int):Void {
 /** The inliner reads args/current directly. Calls that survive inlining
 	share the same cursor, including when the two forms are interleaved. */
 function restIterator(items:Array<Value>, pairs:Bool):Value {
-	final fields = ["args" => VRest(items), "current" => VInt(0)];
+	final fields = ["args" => restValue(items), "current" => VInt(0)];
 	function index()
 		return integer(fields.get("current"));
 	fields.set("hasNext", VBuiltin("hasNext", _ -> VBool(index() < items.length)));
@@ -173,18 +174,18 @@ function restIterator(items:Array<Value>, pairs:Bool):Value {
 		final i = index();
 		fields.set("current", VInt(i + 1));
 		final value = items[i] ?? VNull;
-		return pairs ? VObject(["key" => VInt(i), "value" => value]) : value;
+		return pairs ? objectValue(["key" => VInt(i), "value" => value]) : value;
 	}));
-	return VObject(fields);
+	return objectValue(fields);
 }
 
 /** Static abstract implementation methods take their receiver as argument zero. */
 function restStatic(vm:VM, name:String, args:Array<Value>):Value {
 	return switch args {
-		case [VArray(items)] if (name == "of"): VRest(items);
+		case [VArray(items, id)] if (name == "of"): VRest(items, id);
 		case _ if (args.length == 1 || args.length == 2):
 			switch args[0] {
-				case VRest(items): rest(vm, items, name, args.slice(1));
+				case VRest(items, _): rest(vm, items, name, args.slice(1));
 				default: throw new Unsupported('Invalid Rest.$name receiver');
 			}
 		default: throw new Unsupported('Invalid Rest.$name call');
@@ -194,24 +195,24 @@ function restStatic(vm:VM, name:String, args:Array<Value>):Value {
 /** Expose only the read-only Rest surface. Charge for every copied slot
 	before allocating, and never lend the backing array to interpreted code. */
 function rest(vm:VM, items:Array<Value>, name:String, args:Array<Value>):Value {
-	return switch [name, args] {
+	return switch args {
 		// The project typer lowers indexed reads through the abstract getter.
-		case ["get", [VInt(index)]]: items[index] ?? VNull;
-		case ["get_length", []]: VInt(items.length);
-		case ["iterator" | "keyValueIterator", []]: restIterator(items, name == "keyValueIterator");
-		case ["toString", []]: VString(render(VRest(items), vm));
+		case [VInt(index)] if (name == "get"): items[index] ?? VNull;
+		case [] if (name == "get_length"): VInt(items.length);
+		case [] if (name == "iterator" || name == "keyValueIterator"): restIterator(items, name == "keyValueIterator");
+		case [] if (name == "toString"): VString(render(restValue(items), vm));
 		// Eval uses Array.copy and JS lowers it to a zero-argument slice.
-		case ["toArray" | "copy" | "slice", []]:
+		case [] if (name == "toArray" || name == "copy" || name == "slice"):
 			vm.spend(items.length);
-			VArray(items.copy());
-		case ["append" | "prepend", [item]]:
+			arrayValue(items.copy());
+		case [item] if (name == "append" || name == "prepend"):
 			vm.spend(items.length + 1);
 			final next = items.copy();
 			if (name == "append")
 				next.push(item);
 			else
 				next.unshift(item);
-			VRest(next);
+			restValue(next);
 		default: throw new Unsupported('Invalid Rest.$name call');
 	}
 }
@@ -229,7 +230,7 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 			final it = items.iterator();
 			return cursor(() -> it.hasNext(), () -> it.next());
 		case "map" | "filter":
-			return lambda(vm, name, [VArray(items), a[0]]);
+			return lambda(vm, name, [arrayValue(items), a[0]]);
 		case "indexOf" | "lastIndexOf" | "contains" | "remove":
 			final reverse = name == "lastIndexOf";
 			final len = items.length;
@@ -256,30 +257,30 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 	vm.spend(items.length);
 	switch name {
 		case "toString":
-			return VString(render(VArray(items), vm));
+			return VString(render(arrayValue(items), vm));
 		case "join":
 			return VString(items.map(v -> render(v, vm)).join(render(a[0])));
 		case "slice":
 			final start = integer(a[0]);
 			final end = optionalInt(a[1]);
-			return VArray(if (end == null) {
+			return arrayValue(if (end == null) {
 				items.slice(start);
 			} else {
 				final endIndex:Int = end;
 				items.slice(start, endIndex);
 			});
 		case "copy":
-			return VArray(items.copy());
+			return arrayValue(items.copy());
 		case "concat":
 			final other = switch a[0] {
-				case VArray(values): values;
+				case VArray(values, _): values;
 				default: throw new Unsupported("Expected Array");
 			}
 			vm.spend(other.length);
 			final joined = items.copy();
 			for (item in other)
 				joined.push(item);
-			return VArray(joined);
+			return arrayValue(joined);
 		case "shift":
 			return items.shift() ?? VNull;
 		case "unshift":
@@ -289,7 +290,7 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 		case "insert":
 			items.insert(integer(a[0]), a[1] ?? VNull);
 		case "splice":
-			return VArray(items.splice(integer(a[0]), integer(a[1])));
+			return arrayValue(items.splice(integer(a[0]), integer(a[1])));
 		case "sort":
 			// The comparator can shrink the receiver, even during a comparison.
 			// Isolate the sort and publish dense values through the original array.
@@ -310,12 +311,12 @@ function array(vm:VM, items:Array<Value>, name:String, a:Array<Value>):Value {
 function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 	// The abstract index setter returns the assigned value. Its backing
 	// map's set method is void, and both operands have already run.
-	if (name == "arrayWrite" && a.length == 2 && v.match(VStringMap(_) | VIntMap(_) | VKeyMap(_))) {
+	if (name == "arrayWrite" && a.length == 2 && v.match(VStringMap(_, _) | VIntMap(_, _) | VKeyMap(_))) {
 		container(vm, v, "set", a);
 		return a[1];
 	}
 	return switch v {
-		case VStringBuf(b):
+		case VStringBuf(b, _):
 			switch name {
 				case "get_length": return VInt(b.length);
 				case "toString": return VString(b.toString());
@@ -324,22 +325,21 @@ function container(vm:VM, v:Value, name:String, a:Array<Value>):Value {
 				case "addSub":
 					final s = render(a[0]);
 					final pos = integer(a[1]);
-					final len = optionalInt(a[2]);
-					if (len == null) b.addSub(s, pos); else b.addSub(s, pos, len);
+					if (a[2] == null || a[2].match(VNull)) b.addSub(s, pos); else b.addSub(s, pos, integer(a[2]));
 				default: throw new Unsupported('Unsupported StringBuf.$name');
 			}
 			VNull;
-		case VStringMap(m): mapCall(vm, name, a, v -> render(v), s -> VString(s), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k),
-				k -> m.remove(k), () -> {
-					for (_ in m.keys())
-						vm.spend(1);
-				}, () -> m.clear(), () -> MacroInterpSerializer.stringKeys(vm, m),
-				() -> VStringMap(m.copy()));
-		case VIntMap(m): mapCall(vm, name, a, integer, i -> VInt(i), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k), k -> m.remove(k), () -> {
+		case VStringMap(m,
+			_): mapCall(vm, name, a, v -> render(v), s -> VString(s), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k), k -> m.remove(k), () -> {
+				for (_ in m.keys())
+					vm.spend(1);
+			}, () -> m.clear(),
+				() -> MacroInterpSerializer.stringKeys(vm, m), () -> stringMapValue(m.copy()));
+		case VIntMap(m, _): mapCall(vm, name, a, integer, i -> VInt(i), k -> m.get(k), (k, val) -> m.set(k, val), k -> m.exists(k), k -> m.remove(k), () -> {
 				for (_ in m.keyList())
 					vm.spend(1);
 			}, () -> m.clear(), () -> MacroInterpSerializer.integerKeys(vm, m),
-				() -> VIntMap(m.copy()));
+				() -> intMapValue(m.copy()));
 		case VKeyMap(m): m.call(vm, name, a);
 		default: throw new Unsupported('Unsupported container $name');
 	}
@@ -369,7 +369,7 @@ private extern inline function mapCall<K>(vm:VM, name:String, a:Array<Value>, ke
 				final k = it.next();
 				return switch name {
 					case "keys": wrap(k);
-					case "keyValueIterator": VObject(["key" => wrap(k), "value" => get(k) ?? VNull]);
+					case "keyValueIterator": objectValue(["key" => wrap(k), "value" => get(k) ?? VNull]);
 					default: get(k) ?? VNull;
 				}
 			});

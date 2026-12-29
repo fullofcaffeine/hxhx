@@ -1,5 +1,6 @@
 package hxhxmacrointerp;
 
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 import hxhxmacrointerp.MacroInterpOps;
@@ -200,7 +201,7 @@ class MacroInterpTree {
 				final it = items.iterator();
 				cursor(() -> it.hasNext(), () -> {
 					final k = it.next();
-					return name == "keyValueIterator" ? VObject(["key" => k, "value" => get(k) ?? VNull]) : k;
+					return name == "keyValueIterator" ? objectValue(["key" => k, "value" => get(k) ?? VNull]) : k;
 				});
 			case ["copy", []]:
 				final result = new MacroInterpTree();

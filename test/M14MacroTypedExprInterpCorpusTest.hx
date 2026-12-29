@@ -1,5 +1,6 @@
 import haxe.macro.Expr;
 import haxe.macro.Type;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpLoader;
 import hxhxmacrointerp.MacroInterpSession;
 import hxhxmacrointerp.MacroInterpMemoryHost;
@@ -93,8 +94,8 @@ class M14MacroTypedExprInterpCorpusTest {
 		final expected = Macros.expectedEval();
 		final actualEval = session.runInitMacro(model, "evalCases", []);
 		check(actualEval.equals(VString(expected)), 'eval expected $expected got $actualEval');
-		check(session.runInitMacro(model, "missingParameter", []) == VNull, "short enum payload");
-		check(hxhxmacrointerp.MacroInterpTypes.compatible(VEnum("CorpusToken", "Empty", 0, []), VClass("EnumValue")), "enum value predicate");
+		check(session.runInitMacro(model, "missingParameter", []).match(VNull), "short enum payload");
+		check(hxhxmacrointerp.MacroInterpTypes.compatible(enumInstance("CorpusToken", "Empty", 0, []), VClass("EnumValue")), "enum value predicate");
 		check(!hxhxmacrointerp.MacroInterpTypes.compatible(VEnumType("CorpusToken"), VClass("EnumValue")), "enum declaration predicate");
 		session.runInitMacro(macros, "configure", [VClass("haxe.macro.Compiler")]);
 		check(host.metadata.length == 1 && host.metadata[0].meta == "@:keep" && !host.metadata[0].recursive, "global metadata");
@@ -145,8 +146,8 @@ class M14MacroTypedExprInterpCorpusTest {
 		} catch (e:hxhxmacrointerp.MacroInterpUnsupportedError) {
 			check(e.message == "Cannot construct CorpusBase", e.message);
 		}
-		final small = [VArray([VInt(2), VInt(3)])];
-		final large = [VArray([for (i in 0...100) VInt(i)])];
+		final small = [arrayValue([VInt(2), VInt(3)])];
+		final large = [arrayValue([for (i in 0...100) VInt(i)])];
 		final bounded = new MacroInterpSession(loader, {maxSteps: 100});
 		check(bounded.runInitMacro(model, "callbacks", small).equals(VInt(Model.callbacks([2, 3]))), "budget permits short fold");
 		limited(() -> bounded.runInitMacro(model, "callbacks", large));

@@ -1,5 +1,6 @@
 #if !macro
 import haxe.macro.Expr;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue;
 import hxhxmacrointerp.MacroInterpEnv;
 import hxhxmacrointerp.MacroTypedExprInterp;
@@ -30,7 +31,7 @@ class M14MacroTypedExprInterpSyntaxTest {
 		visitor.get().fields.get().push(Tree.field("replace", Tree.fn([3], Tree.get(Tree.node(TConst(TThis)), "replacement"))));
 		final cls = program.registerClass(visitor.get());
 		final replacement = encodeExpr({expr: EConst(CString("new")), pos: pos});
-		final receiver = VInstance(cls, ["replacement" => replacement]);
+		final receiver = instanceValue(cls, ["replacement" => replacement]);
 		env.bind(4, cls.bind(receiver, "replace"));
 		final vm = new MacroTypedExprInterp(program);
 		final iter = tools("iter", [Tree.local(1), Tree.fn([3], append)]);
@@ -39,7 +40,7 @@ class M14MacroTypedExprInterpSyntaxTest {
 		final mapped = vm.eval(tools("map", [Tree.local(1), Tree.local(4)]), env);
 		check(decodeExpr(mapped).expr.match(ECall({expr: EConst(CString("new"))}, [{expr: EConst(CString("new"))}])), "bound map callback");
 		final change = Tree.node(TBinop(OpAssign, Tree.get(Tree.local(3), "pos"), Tree.local(5)));
-		env.bind(5, VPosition("changed", 10, 12));
+		env.bind(5, VPosition({file: "changed", min: 10, max: 12}));
 		vm.eval(tools("iter", [Tree.local(1), Tree.fn([3], change)]), env);
 		check(decodeExpr(input).expr.match(ECall({pos: {file: "changed"}}, [{pos: {min: 10}}])), "iter reference identity");
 		final identity = tools("map", [Tree.local(1), Tree.fn([3], Tree.local(3))]);
@@ -266,22 +267,22 @@ class M14MacroTypedExprInterpSyntaxTest {
 		final host = new hxhxmacrointerp.MacroInterpMemoryHost({buildFields: [encodeField(deepField)]});
 		check(decodeField(host.getBuildFields()[0]).kind.match(FVar(null, {expr: EParenthesis(_)})), "deep field snapshot");
 		rejects(() -> encodeExpr({expr: EParenthesis(nested), pos: p}));
-		final wrapper = VEnum("haxe.macro.ExprDef", "EParenthesis", EParenthesis(x).getIndex(), [full]);
-		rejects(() -> decodeExpr(VObject(["expr" => wrapper, "pos" => encodePosition(p)])));
+		final wrapper = enumInstance("haxe.macro.ExprDef", "EParenthesis", EParenthesis(x).getIndex(), [full]);
+		rejects(() -> decodeExpr(objectValue(["expr" => wrapper, "pos" => encodePosition(p)])));
 		final pos = encodePosition(p);
 		rejects(() -> encodeExpr({expr: null, pos: null}));
-		rejects(() -> decodeExpr(VObject(["expr" => VNull, "pos" => VNull])));
+		rejects(() -> decodeExpr(objectValue(["expr" => VNull, "pos" => VNull])));
 		for (bad in [
-			VEnum("wrong", "EBreak", EBreak.getIndex(), []),      VEnum("haxe.macro.ExprDef", "EBreak", 0, []),
-			   VEnum("haxe.macro.ExprDef", "EConst", 0, []), VEnum("haxe.macro.ExprDef", "EConst", 0, [VInt(1)])
+			enumInstance("wrong", "EBreak", EBreak.getIndex(), []),      enumInstance("haxe.macro.ExprDef", "EBreak", 0, []),
+			   enumInstance("haxe.macro.ExprDef", "EConst", 0, []), enumInstance("haxe.macro.ExprDef", "EConst", 0, [VInt(1)])
 		])
-			rejects(() -> decodeExpr(VObject(["expr" => bad, "pos" => pos])));
-		rejects(() -> decodeExpr(VObject(["pos" => pos])));
-		rejects(() -> decodeField(VObject(["name" => VString("bad"), "pos" => pos])));
-		rejects(() -> decodeExpr(VObject(["expr" => VNull, "pos" => pos, "unknown" => VInt(5)])));
+			rejects(() -> decodeExpr(objectValue(["expr" => bad, "pos" => pos])));
+		rejects(() -> decodeExpr(objectValue(["pos" => pos])));
+		rejects(() -> decodeField(objectValue(["name" => VString("bad"), "pos" => pos])));
+		rejects(() -> decodeExpr(objectValue(["expr" => VNull, "pos" => pos, "unknown" => VInt(5)])));
 		final children:Array<MacroInterpValue> = [];
-		final block = VEnum("haxe.macro.ExprDef", "EBlock", EBlock([]).getIndex(), [VArray(children)]);
-		final cycle = VObject(["expr" => block, "pos" => pos]);
+		final block = enumInstance("haxe.macro.ExprDef", "EBlock", EBlock([]).getIndex(), [arrayValue(children)]);
+		final cycle = objectValue(["expr" => block, "pos" => pos]);
 		children.push(cycle);
 		rejects(() -> decodeExpr(cycle));
 		final expressions:Array<Expr> = [];

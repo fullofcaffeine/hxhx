@@ -1,6 +1,7 @@
 package hxhxmacrointerp;
 
 import haxe.ds.ObjectMap;
+import hxhxmacrointerp.MacroInterpAlloc;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpCollections.cursor;
 import hxhxmacrointerp.MacroInterpControl.ThrowSignal;
@@ -153,7 +154,7 @@ function field(vm:VM, x:Xml, name:String):Value {
 			case "nodeValue": VString(x.nodeValue);
 			case "parent": node(x.parent);
 			// The eval typer inlines firstChild and iterator through this array.
-			case "children": VArray([
+			case "children": arrayValue([
 					for (c in x) {
 						vm.spend(1);
 						VXml(c);
@@ -167,11 +168,11 @@ function field(vm:VM, x:Xml, name:String):Value {
 function write(x:Xml, name:String, v:Value):Value {
 	validate(x, name);
 	try
-		return switch [name, v] {
-			case ["nodeName", VString(s)]:
+		return switch v {
+			case VString(s) if (name == "nodeName"):
 				x.nodeName = s;
 				v;
-			case ["nodeValue", VString(s)]:
+			case VString(s) if (name == "nodeValue"):
 				x.nodeValue = s;
 				v;
 			default: throw new Unsupported('Invalid Xml.$name assignment');
@@ -182,26 +183,26 @@ function write(x:Xml, name:String, v:Value):Value {
 private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 	validate(x, name);
 	try
-		return switch [name, args] {
-			case ["get_nodeName" | "get_nodeValue", []]: field(vm, x, name.substr(4));
-			case ["set_nodeName" | "set_nodeValue", [v]]: write(x, name.substr(4), v);
-			case ["get", [VString(k)]]:
+		return switch args {
+			case [] if (name == "get_nodeName" || name == "get_nodeValue"): field(vm, x, name.substr(4));
+			case [v] if (name == "set_nodeName" || name == "set_nodeValue"): write(x, name.substr(4), v);
+			case [VString(k)] if (name == "get"):
 				final s = x.get(k);
 				s == null ? VNull : VString(s);
-			case ["set", [VString(k), VString(s)]]:
+			case [VString(k), VString(s)] if (name == "set"):
 				x.set(k, s);
 				VNull;
-			case ["exists", [VString(k)]]: VBool(x.exists(k));
-			case ["remove", [VString(k)]]:
+			case [VString(k)] if (name == "exists"): VBool(x.exists(k));
+			case [VString(k)] if (name == "remove"):
 				x.remove(k);
 				VNull;
-			case ["attributes", []]:
+			case [] if (name == "attributes"):
 				final it = attributes(x, vm).iterator();
 				cursor(() -> it.hasNext(), () -> VString(it.next()));
-			case ["iterator", []]:
+			case [] if (name == "iterator"):
 				final it = x.iterator();
 				cursor(() -> it.hasNext(), () -> node(it.next()));
-			case ["elements", []] | ["elementsNamed", [VString(_)]]:
+			case [] | [VString(_)] if ((name == "elements" && args.length == 0) || (name == "elementsNamed" && args.length == 1)):
 				final items = [];
 				for (child in x) {
 					vm.spend(1);
@@ -210,15 +211,16 @@ private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 				}
 				final it = items.iterator();
 				cursor(() -> it.hasNext(), () -> node(it.next()));
-			case ["firstChild", []]: node(x.firstChild());
-			case ["firstElement", []]:
+			case [] if (name == "firstChild"): node(x.firstChild());
+			case [] if (name == "firstElement"):
 				for (c in x) {
 					vm.spend(1);
 					if (c.nodeType == Xml.Element)
 						return VXml(c);
 				}
 				VNull;
-			case ["addChild", [VXml(c)]] | ["insertChild", [VXml(c), VInt(_)]]:
+			case [VXml(c)] | [VXml(c), VInt(_)] if ((name == "addChild" && args.length == 1)
+				|| (name == "insertChild" && args.length == 2)):
 				if (c.parent != null)
 					for (_ in c.parent)
 						vm.spend(1);
@@ -230,11 +232,11 @@ private function method(vm:VM, x:Xml, name:String, args:Array<Value>):Value {
 					x.insertChild(c, MacroInterpOps.integer(args[1]));
 				}
 				VNull;
-			case ["removeChild", [VXml(c)]]:
+			case [VXml(c)] if (name == "removeChild"):
 				for (_ in x)
 					vm.spend(1);
 				VBool(x.removeChild(c));
-			case ["toString", []]: VString(print(vm, x, false));
+			case [] if (name == "toString"): VString(print(vm, x, false));
 			default: throw new Unsupported('Invalid Xml.$name call');
 		} catch (s:String)
 		throw ThrowSignal(VString(s));

@@ -37,7 +37,7 @@ class MacroInterpExprReader {
 		if (v == null)
 			throw new Unsupported("Missing " + expected);
 		return switch v {
-			case VEnum(owner, name, index, args) if (owner == expected && name != null && constructors[index] == name && args != null):
+			case VEnum(owner, name, index, args, _) if (owner == expected && name != null && constructors[index] == name && args != null):
 				// TDClass has the widest payload in the syntax vocabulary. Bound the
 				// raw-null scan before matching the exact arity of each constructor.
 				if (args.length > 5 || args.contains(null))
@@ -60,7 +60,7 @@ class MacroInterpExprReader {
 
 	function list<T>(v:Value, read:Value->T):Array<T> {
 		return switch v {
-			case VArray(items) if (items != null):
+			case VArray(items, _) if (items != null):
 				vm?.spend(items.length);
 				[
 					for (item in items)
@@ -394,7 +394,7 @@ private function record(v:Value, names:Array<String>):StringMap<Value> {
 	if (v == null)
 		throw new Unsupported("Missing syntax object");
 	return switch v {
-		case VObject(fields) if (fields != null):
+		case VObject(fields, _) if (fields != null):
 			for (name => value in fields)
 				if (!names.contains(name) || value == null)
 					throw new Unsupported("Unexpected syntax member " + name);
