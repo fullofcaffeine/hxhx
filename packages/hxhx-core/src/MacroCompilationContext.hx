@@ -91,7 +91,7 @@ class MacroCompilationContext {
 	**/
 	static function isTargetCompileExcludedMacroModule(modulePath:Null<String>, filePath:Null<String>):Bool {
 		if (modulePath != null && modulePath.length > 0)
-			return modulePath == "haxe.macro.Compiler";
+			return modulePath == "haxe.macro.Compiler" || StringTools.startsWith(modulePath, "haxe.macro.Compiler.");
 		if (filePath != null && filePath.length > 0) {
 			final file = slashes(Path.normalize(filePath));
 			if (file == "haxe/macro/Compiler.hx" || StringTools.endsWith(file, "/haxe/macro/Compiler.hx"))
