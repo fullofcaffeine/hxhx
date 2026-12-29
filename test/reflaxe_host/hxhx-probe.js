@@ -25,24 +25,23 @@ function sources(dir) {
 }
 
 const backend = '--hxhx-ocaml-backend=reflaxe'
-// The lix haxe shim parses -cp even after --run, where it belongs to the application.
-// Prefer the pinned raw Haxe 4.3.7 binary for interpreter runs while keeping the shim for -lib builds.
+// The package shim also parses -cp after --run, where it belongs to the application.
+// Prefer the SDK's own interpreter while keeping the shim for -lib builds.
+const sdk = process.env.HAXE_STD_PATH
 const haxeExe = process.platform === 'win32' ? 'haxe.exe' : 'haxe'
-const haxeRoot = process.env.HAXE_ROOT || path.join(os.homedir(), 'haxe')
-const rawCandidates = [
-	process.env.HAXE_STD_PATH && path.resolve(process.env.HAXE_STD_PATH, '..', haxeExe),
-	path.join(haxeRoot, 'versions', '4.3.7', haxeExe)
-].filter(Boolean)
-const rawInterp = rawCandidates.find(candidate => fs.existsSync(candidate))
-const interp = process.env.HAXE_INTERP || rawInterp || 'haxe'
-const rawStd = !process.env.HAXE_STD_PATH && rawInterp && path.join(path.dirname(rawInterp), 'std')
-const interpEnv = rawStd && fs.existsSync(rawStd) ? {...process.env, HAXE_STD_PATH: rawStd} : process.env
+const raw = [
+	sdk && path.resolve(sdk, '..', haxeExe),
+	path.join(process.env.HAXE_ROOT || path.join(os.homedir(), 'haxe'), 'versions', '4.3.7', haxeExe)
+].find(file => file && fs.existsSync(file))
+const interp = process.env.HAXE_INTERP || raw || 'haxe'
+const interpEnv = {...process.env}
+if (!sdk && path.isAbsolute(interp)) interpEnv.HAXE_STD_PATH = path.join(path.dirname(interp), 'std')
 const minimal = ['-D', 'hxhx_stage0_no_stage3', '-D', 'hxhx_stage0_no_internal_tools', '-D', 'hxhx_stage0_no_external_macro_host']
 
 function checkDisabled() {
 	const args = ['-cp', 'packages/hxhx/src', '-cp', 'packages/hxhx-core/src', '-cp', 'packages/reflaxe.ocaml/src',
 		...minimal, '--run', 'hxhx.Main']
-	const rejected = spawnSync(interp, [...args, backend, '-main', 'report.Full'], {encoding: 'utf8', env: interpEnv})
+	const rejected = spawnSync(interp, [...args, backend, '-main', 'report.Full'], {env: interpEnv, encoding: 'utf8'})
 	if (rejected.error) throw rejected.error
 	assert.equal(rejected.status, 1, rejected.stdout + rejected.stderr)
 	assert.match(rejected.stderr + rejected.stdout, /requires a compiler built with -D reflaxe_host/)
@@ -68,6 +67,7 @@ function probe(buildNative) {
 		for (const mode of ['filtered', 'full', 'std'])
 			compare({root, host, framework, native, forbidden, mode})
 		checkStandaloneCli(root, framework, native)
+		checkComponent(root, framework, native)
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
@@ -93,6 +93,22 @@ function checkStandaloneCli(root, framework, native) {
 
 	const dir = path.join(root, 'effects')
 	fs.mkdirSync(dir)
+	// Bind the method before the callback. Stock 4.3.7's direct inline call can
+	// reread the reassigned local, so use the bound call as the receiver oracle.
+	fs.writeFileSync(path.join(dir, 'InlineReference.hx'), `
+class InlineReference {
+	static function main() {
+		var worker = new InlineCases.Worker(1);
+		final bound = worker.runAfter;
+		Sys.println(bound(function() { worker = new InlineCases.Worker(999); }));
+		Sys.println(InlineCases.omitted());
+		Sys.println(InlineCases.assigned(0));
+		Sys.println(InlineCases.conditional(true, 4));
+	}
+}`)
+	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full']
+	const reference = run(interp, [...flags, '-main', 'InlineReference', '--interp'], {env: interpEnv}).toString()
+	assert.equal(reference, '1\nnull\nnull\n5\n')
 	fs.writeFileSync(path.join(dir, 'Main.hx'), `
 class Main {
 	static function main() {
@@ -103,17 +119,28 @@ class Main {
 		Sys.println(Effects.receiver(4, 8));
 		Sys.println(Effects.defaults());
 		Sys.println(Effects.loop(true, 4));
+		Sys.println(InlineCases.ordered(2));
+		Sys.println(InlineCases.repeated(2));
+		Sys.println(InlineCases.rebound());
+		Sys.println(InlineCases.omitted());
+		Sys.println(InlineCases.assigned(0));
+		Sys.println(InlineCases.conditional(true, 4));
 		Sys.println(Sys.args().join("|"));
 	}
 }`)
-	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full', '-D', 'no-inline']
 	for (const flag of ['--run', '-x']) {
 		const shim = flag === '--run' ? [backend] : [backend, '--ocaml', '--']
 		const runtime = flag === '--run' ? ['--', '-D', 'bogus', '--hxhx-strict-cli', 'not-a-file.hxml']
 			: ['-cp', 'missing', '--foo', '-D', 'ocaml_no_build', '--hxhx-ocaml-backend=stage3', '--']
 		const out = path.join(dir, flag === '--run' ? 'long' : 'short', 'app')
 		const output = run(command, [...prefix, ...shim, ...flags, '--ocaml-output', out, flag, 'Main', ...runtime], {env})
-		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n' + runtime.join('|') + '\n')
+		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n2\n17\n' + reference + runtime.join('|') + '\n')
+		const methods = fs.readFileSync(path.join(out, 'InlineCases.ml'), 'utf8').split(/^let /m)
+		for (const name of ['omitted', 'assigned']) {
+			const body = methods.find(method => method.startsWith(name + ' ='))
+			assert.match(body, /HxString\.hx_null_string/)
+			assert.doesNotMatch(body, /HxRuntime\.hx_null/)
+		}
 	}
 	fs.writeFileSync(path.join(dir, 'Fallback.hx'), `
 class Fallback {
@@ -129,6 +156,47 @@ class Fallback {
 	console.log('HXHX_STANDALONE_CLI_EFFECTS_OK --run, -x, full DCE, inline order, defaults and control flow')
 }
 
+function isolatedEnv() {
+	const env = {HXHX_FORBID_STAGE0: '1', HOME: os.homedir(), PATH: ''}
+	if (interpEnv.HAXE_STD_PATH) env.HAXE_STD_PATH = interpEnv.HAXE_STD_PATH
+	return env
+}
+
+function emitCli(framework, native, args) {
+	if (native)
+		run(native.exe, [backend, ...args, '-D', 'ocaml_no_build'], {env: isolatedEnv()})
+	else
+		run(interp, [...framework, ...minimal, 'packages/hxhx/reflaxe-host.hxml', '--run', 'hxhx.Main', backend, ...args, '-D', 'ocaml_no_build'],
+			{env: {...interpEnv, HXHX_FORBID_STAGE0: '1'}})
+}
+
+function verify(stock, files, dir, expected, mode) {
+	assert.deepEqual(sources(dir), files)
+	for (const file of files) {
+		const bytes = fs.readFileSync(path.join(stock, file))
+		assert(bytes.length && bytes.equals(fs.readFileSync(path.join(dir, file))), mode + ' byte mismatch in ' + file)
+	}
+	assert.deepEqual(execute(dir), expected)
+}
+
+// Compile the parser's real Unicode offset cursor and source range, including the rewind diagnostic.
+function checkComponent(root, framework, native) {
+	const stock = path.join(root, 'component/stock/app')
+	const actual = path.join(root, 'component/cli/app')
+	const app = ['-cp', 'packages/hxhx-core/src', '-cp', 'test/reflaxe_host/component', '-main', 'SourceProbe']
+	const expected = run(interp, [...app, '--interp'], {env: interpEnv})
+	assert.equal(expected.toString(), 'Demo.hx:8-13 end=21\nsource offset cursor requires increasing boundaries within its source\n')
+	run('haxe', [...app, '-lib', 'reflaxe.ocaml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock])
+	const files = sources(stock)
+	for (const name of ['HxSourceOffsetCursor.ml', 'HxSourceRange.ml', 'SourceProbe.ml', 'dune', 'dune-project'])
+		assert(files.includes(name), 'missing ' + name)
+	assert.deepEqual(execute(stock), expected)
+	emitCli(framework, native, [...app, '--ocaml-output', actual])
+	verify(stock, files, actual, expected, 'component')
+	console.log('HXHX_REFLAXE_COMPONENT_OK', native ? 'compiler.exe PATH=""' : 'interpreter', files.filter(f => f.endsWith('.ml')).length,
+		'.ml files + Dune byte-identical, stdout =', JSON.stringify(expected.toString()))
+}
+
 function compare({root, host, framework, native, forbidden, mode}) {
 	const filtered = mode === 'filtered'
 	const main = filtered ? 'report.Main' : 'report.Full'
@@ -136,7 +204,7 @@ function compare({root, host, framework, native, forbidden, mode}) {
 	const actual = path.join(root, mode, 'hxhx/app')
 	const fixture = 'test/reflaxe_host/hxhx_fixture'
 	const flags = filtered ? ['-D', 'reflaxe.only_generate=["report"]']
-		: [...(mode === 'full' ? ['-dce', 'full'] : []), '-D', 'no-inline']
+		: mode === 'full' ? ['-dce', 'full'] : []
 	assert.equal(run('haxe', ['--version']).toString().trim(), '4.3.7')
 	if (interp !== 'haxe') assert.equal(run(interp, ['--version'], {env: interpEnv}).toString().trim(), '4.3.7')
 	const app = ['-cp', fixture, '-main', main]
@@ -167,33 +235,19 @@ function compare({root, host, framework, native, forbidden, mode}) {
 	const inherited = shared(baseline)
 	assert.deepEqual(shared(graph), inherited, 'standalone compiler dependencies')
 	console.log('HXHX_HOST_GRAPH_OK no Stage3 emitter or target/ in bridge, inherited target/ modules =', inherited.size)
-	const env = {HXHX_FORBID_STAGE0: '1', HOME: os.homedir(), PATH: ''}
-	if (interpEnv.HAXE_STD_PATH !== undefined) env.HAXE_STD_PATH = interpEnv.HAXE_STD_PATH
+	const env = isolatedEnv()
 	const stdout = native ? run(native.exe, [], {env: {...env, ...request}}).toString() : graph
 	assert(stdout.includes('HXHX_HOST_TEARDOWN_OK'), 'missing host teardown marker')
 	for (const name of ['app.ml', 'report_Main.ml', 'report_Tally.ml', 'report_Inherited.ml', 'report_Adjustment.ml', 'dune', 'dune-project'])
 		assert(files.includes(name), 'missing ' + name)
 	for (const name of ['report_Full.ml', 'StringTools.ml', 'haxe_Exception.ml', 'haxe_ValueException.ml'])
 		assert.equal(files.includes(name), !filtered, main + ' generation scope for ' + name)
-	function verify(dir) {
-		assert.deepEqual(sources(dir), files)
-		for (const file of files) {
-			const bytes = fs.readFileSync(path.join(stock, file))
-			assert(bytes.length && bytes.equals(fs.readFileSync(path.join(dir, file))), mode + ' byte mismatch in ' + file)
-		}
-		assert.deepEqual(execute(dir), expected)
-	}
-	verify(actual)
+	verify(stock, files, actual, expected, mode)
 	if (!filtered) {
 		const cli = path.join(root, mode, 'cli/app')
 		const out = mode === 'std' ? ['--ocaml-output', cli] : ['-D', 'ocaml_output=' + cli]
-		const args = [backend, ...app, ...flags, ...out, '-D', 'ocaml_no_build']
-		if (native)
-			run(native.exe, args, {env})
-		else
-			run(interp, [...framework, ...minimal, 'packages/hxhx/reflaxe-host.hxml', '--run', 'hxhx.Main', ...args],
-				{env: {...interpEnv, HXHX_FORBID_STAGE0: '1'}})
-		verify(cli)
+		emitCli(framework, native, [...app, ...flags, ...out])
+		verify(stock, files, cli, expected, mode)
 		console.log('HXHX_REFLAXE_CLI_OK', mode, native ? 'compiler.exe PATH=""' : 'interpreter')
 	}
 	console.log(native ? 'HXHX_NATIVE_STANDALONE_REFLAXE_OK' : 'HXHX_STANDALONE_REFLAXE_OK', mode, files.filter(f => f.endsWith('.ml')).length,

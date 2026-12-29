@@ -18,7 +18,7 @@ function inlineConstant(node:TypedExpr):Null<TypedExpr> {
 }
 
 /** Each subclass constructor contributes one frame above the stack captured by haxe.Exception. */
-function exceptionConstructor(index:TyperIndex, owner:TyNominalInfo, body:TypedExpr):TypedExpr {
+function exceptionConstructor(index:TyperIndex, owner:TyNominalInfo, body:TypedExpr, ?generation:MacroGenerationInline):TypedExpr {
 	final base = index.getByFullName("haxe.Exception");
 	if (base == null || owner == base)
 		return body;
@@ -26,19 +26,21 @@ function exceptionConstructor(index:TyperIndex, owner:TyNominalInfo, body:TypedE
 	if (TyNominalAncestor.view(index, self, base.getIdentity()) == null)
 		return body;
 	final shift = base.declarationForSignature(base.instanceMethod("__shiftStack"));
-	if (shift == null)
+	if (shift == null || (generation != null && !generation.retained(shift)))
 		return body;
 	final pos = body.getPosition();
 	final signature = TyCallableSignature.fromDeclaration(shift);
 	final callee = TypedExpr.instanceMethodRead(TypedExpr.thisValue(self, pos), shift.getSignature().getName(), shift, signature.getFunctionType(), pos);
 	final call = TypedExpr.call(callee, [], shift, signature.getResultType(), pos);
+	function adjustment():TypedExpr
+		return generation == null ? call : generation.expand(call, true);
 	// A bare return bypasses the fallthrough call. Leave nested functions and quoted syntax alone.
 	function beforeReturn(node:TypedExpr):TypedExpr {
 		if (node.getTag().match(Lambda | SourceFunction | MacroExpr | MacroType))
 			return node;
 		final children = node.getExpressions();
 		if (node.getTag() == ReturnExpr && children.length == 0)
-			return TypedExpr.controlRegion([call, node], node.getType(), node.getPosition());
+			return TypedExpr.controlRegion([adjustment(), node], node.getType(), node.getPosition());
 		var changed = false;
 		for (i in 0...children.length) {
 			final child = beforeReturn(children[i]);
@@ -49,7 +51,7 @@ function exceptionConstructor(index:TyperIndex, owner:TyNominalInfo, body:TypedE
 		}
 		return changed ? node.withExpressions(children) : node;
 	}
-	return TypedExpr.controlRegion([beforeReturn(body), call], call.getType(), pos);
+	return TypedExpr.controlRegion([beforeReturn(body), adjustment()], call.getType(), pos);
 }
 
 /**

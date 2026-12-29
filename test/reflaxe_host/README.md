@@ -10,15 +10,20 @@ Run `node test/reflaxe_host/hxhx-probe.js` for just this comparison. It also
 runs as part of `run-probe.js`. Stock Haxe first compiles the report fixture
 with the packaged target. A separate interpreter process runs the hxhx
 frontend and the standalone compiler together. Only the running frontend
-receives the fixture path. Set `HAXE_INTERP` to select a raw Haxe 4.3.7
-binary for interpreter runs when the packaged target requires a shim.
+receives the fixture path. Set `HAXE_INTERP` to select the raw compiler
+explicitly. Otherwise the probe looks beside `HAXE_STD_PATH`, then in
+`$HAXE_ROOT/versions/4.3.7` (default `~/haxe/versions/4.3.7`). When the
+standard library is unset it uses the compiler's sibling `std` directory.
+This keeps the package shim from consuming application arguments.
 
-Each probe checks two programs. For `report.Main`, the first class path
+Each probe checks two report programs. For `report.Main`, the first class path
 selects the application modules visible to generation and `getModule`.
-The package filter excludes the standard exception wrapper. For
+The package filter excludes the standard exception wrapper. The report's
+inline loop calls `StringTools.contains` to select lines. The host needs
+the library method body even though it emits no `StringTools.ml`. For
 `report.Full`, neither compiler receives `reflaxe.only_generate`. The host
 types the target's implicit roots and the application dependency graph.
-Each host runs the unfiltered case twice with `-D no-inline`. Explicit
+Each host runs the unfiltered case twice with default inlining. Explicit
 `-dce full` removes the unused `report.Main.main`. Default `-dce std`
 keeps it and the unused methods of the OCaml overrides installed by
 `-lib reflaxe.ocaml`. Both modes prune unused members from the Haxe SDK.
@@ -69,10 +74,25 @@ The inherited constructor initializes a negative field before forwarding
 its argument to `super`. The probe checks the argument's identity, live monomorph binding
 and verifies that forced references expire when their request ends.
 
-Optional method inlining remains outside this comparison. Required extern
-expansion and simple abstract accessors and factories still run. Dropping
-`no-inline` changes stack capture, exception accessors and library helpers.
-This fixture does not exercise general file I/O or Int64 arithmetic.
+The frontend expands optional calls before DCE, so a copied method body can
+keep a private helper alive. A method used as a value still needs its own
+declaration. `M14MacroGenerationTest` checks both cases, fresh local IDs,
+recursive calls and the explicit `-D no-inline` opt-out. The host keeps calls
+it cannot safely expand, including generic methods and helpers with nested
+functions. The reports do not exercise general file I/O or Int64 arithmetic.
+
+The CLI effects test also checks two cases where the stock inline
+optimization differs from the requested behavior. Stock 4.3.7 can reread a
+reassigned receiver, so the reference binds the method before the callback.
+The standalone call must return the original worker's ID. Both hosts print
+`null` for a skipped string. The test checks the standalone output directly
+for `HxString.hx_null_string` because stock can emit a generic null temporary.
+
+The component probe compiles `HxSourceOffsetCursor` and `HxSourceRange`
+from the parser sources with default DCE. A multibyte comment precedes the
+first token. The application prints its Unicode range and the final offset,
+then reports the cursor's diagnostic for a rewind. Both compilers must
+produce identical ML and Dune files and match the interpreter's output.
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that

@@ -165,9 +165,133 @@ class M14MacroGenerationTest {
 		}
 		MacroState.reset();
 		checkExceptionReturns();
+		checkExceptionInlineLocals();
 		checkEffects();
+		checkOptionalInline();
 		checkCli();
 		Sys.println("M14_MACRO_GENERATION:PASS");
+	}
+
+	/** A method value survives DCE. Nested calls disappear but still reach the private helper. */
+	static function checkOptionalInline():Void {
+		final dir = sys.FileSystem.absolutePath("test/fixtures/macro_generation");
+		final file = dir + "/InlineCases.hx";
+		final resolved = new ResolvedModule("InlineCases", file, ParserStage.parse(sys.io.File.getContent(file), file));
+		final index = TyperIndex.buildHeaders([resolved]);
+		final loader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([resolved]);
+		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
+		final input = TypedAbstractOperatorLowering.lowerModules([typed], index);
+		for (disabled in [false, true, false]) {
+			MacroState.reset();
+			MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(disabled ? ["no-inline"] : []));
+			final modules = hxhx.macro.MacroGenerationInline.lower(input, index);
+			final functions = modules[0].getTypedClasses()[0].getFunctions();
+			final methods = [for (fn in functions) fn.getDeclaration().getSignature().getName() => fn];
+			final roots = TypedFeatureRoots.full(new MacroExpandedProgram(modules, false), methods["main"]);
+			final live = hxhx.macro.MacroGenerationRetention.retain(roots, index);
+			final names = [for (fn in live.functions) fn.getDeclaration().getSignature().getName()];
+			for (name in [
+				"step",
+				"pair",
+				"select",
+				"next",
+				"runAfter",
+				"maybeBox",
+				"make",
+				"create",
+				"self",
+				"invoke",
+				"fail",
+				"pick",
+				"addIf",
+				"addOdd"
+			])
+				require(names.contains(name) == disabled, "wrong inline reachability for " + name + " in " + names);
+			require(names.contains("identity") && names.contains("offset"), "method value and private dependency");
+			require(names.contains("countdown"), "the recursive call must keep its target");
+			if (disabled)
+				continue;
+			final cycle = methods["left"].getBody().getStatements()[0].getExpressions()[0];
+			require(cycle.getTag() == Call && !names.contains("left") && !names.contains("right"), "recursive expansion must stop");
+			for (statement in methods["constructions"].getBody().getStatements()) {
+				final value = statement.getExpressions()[0];
+				if (value.getTag() == NewValue && value.getExpressions().length == 1)
+					value.getConstructorApplication().requireArgumentBinding([value.getExpressions()[0].getType()], [Value]);
+			}
+			MacroTypeHandles.beginHookScope();
+			final types = MacroTypeServices.forHooks(modules, index, loader);
+			types.setGenerationPhase(true);
+			types.bindRetainedGeneration(live);
+			final services = MacroContextHostServices.forCall(file, null, null, [dir], null, null, types);
+			final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
+			checkInlineExport(wire);
+		}
+		MacroState.reset();
+	}
+
+	/** Inspect the actual target-facing tree, including the inner types beneath implicit conversions. */
+	static function checkInlineExport(wire:MacroTypeWire):Void {
+		final locals = new Array<Int>();
+		final seen = new Map<String, Int>();
+		function found(key:String):Void
+			seen.set(key, (seen.get(key) ?? 0) + 1);
+		function check(node:haxe.macro.Type.TypedExpr):Void {
+			switch node.expr {
+				case TVar(v, _) if (v.name == "adjusted"):
+					require(!locals.contains(v.id), "duplicate inline TVar id " + v.id);
+					locals.push(v.id);
+				case TCall({expr: TField(_, FStatic(_, f))}, _) if (f.get().name == "countdown"):
+					found("recursive");
+				case TIf(_, _, null):
+					found("single arm");
+				case TCast({expr: TNew(c, _, []), t: TInst(t, _)}, _):
+					require(c.get().name == t.get().name, "allocation lost its constructed type");
+					found("new " + c.get().name);
+				case TNew(c, _, [_]) if (c.get().name == "Box"):
+					found("forwarded");
+				case TCast({expr: TCall({expr: TLocal(_)}, []), t: TAbstract(t, [])}, _) if (t.get().name == "Int"):
+					found("invoke");
+				case TCast({expr: TThrow(_)}, _):
+					found("fail");
+				case TCast({expr: TConst(TThis), t: TInst(t, _)}, _) if (t.get().name == "Sub"):
+					found("implicit");
+				case TCast({expr: TLocal(v), t: TInst(t, _)}, _) if (v.name == "child" && t.get().name == "Sub"):
+					found("explicit");
+				case TConst(TNull):
+					switch node.t {
+						case TInst(t, []) if (t.get().name == "String"): found("label");
+						case TAbstract(_, [TInst(t, [])]) if (t.get().name == "String"): found("label");
+						default:
+					}
+				default:
+			}
+			haxe.macro.TypedExprTools.iter(node, check);
+		}
+		for (type in wire.hookTypes())
+			switch type {
+				case TInst(c, _):
+					for (field in c.get().statics.get().concat(c.get().fields.get()))
+						if ([
+							"repeated",
+							"main",
+							"countdown",
+							"conditional",
+							"constructions",
+							"implicit",
+							"result",
+							"failure",
+							"omitted",
+							"assigned"
+						].contains(field.name))
+							check(field.expr());
+				default:
+			}
+		require(locals.length == 3, "three fresh inline locals");
+		for (key in ["recursive", "single arm", "forwarded", "label", "new Sub"])
+			require(seen.get(key) == 2, "expected two occurrences of " + key + " in " + seen);
+		for (key in ["new Box", "invoke", "fail", "implicit", "explicit"])
+			require(seen.get(key) == 1, "missing or duplicate " + key + " in " + seen);
 	}
 
 	/** Inspect the same post-inline program that supplies full DCE and generation. */
@@ -183,7 +307,15 @@ class M14MacroGenerationTest {
 		loader.markResolvedAlready([resolved]);
 		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
 		final lowered = TypedAbstractOperatorLowering.lowerModules([typed], index);
+		MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(["no-inline"]));
 		final modules = hxhx.macro.MacroGenerationInline.lower(lowered, index);
+		MacroState.reset();
+		for (cls in hxhx.macro.MacroGenerationInline.lower(lowered, index)[0].getTypedClasses())
+			for (fn in cls.getFunctions())
+				if (fn.getDeclaration().getSignature().getName() == "defaults") {
+					final initial = fn.getBody().getStatements()[0].getExpressions()[0];
+					require(initial.getTag() == IntValue && initial.getIntValue() == 7, "explicit null must select the default");
+				}
 		final methods = [
 			for (cls in modules[0].getTypedClasses())
 				if (cls.getSemanticInfo().getFullName() == "Effects") for (fn in cls.getFunctions())
@@ -284,6 +416,48 @@ class M14MacroGenerationTest {
 			|| early[0].getDeclaration() != generated[1].getDeclaration()
 			|| generated[1].getDeclaration().getSignature().getName() != "__shiftStack")
 			throw "Expected stack adjustment on constructor return and fallthrough only";
+	}
+
+	/** Explicit and generated calls to the same helper must declare distinct locals in one constructor. */
+	static function checkExceptionInlineLocals():Void {
+		final file = "haxe/Exception.hx";
+		final source = 'package haxe;
+			class Exception {
+				public function new() {}
+				public inline function __shiftStack():Void { final frame = 1; }
+			}
+			class Problem extends Exception {
+				public function new() { super(); __shiftStack(); }
+			}';
+		final resolved = new ResolvedModule("haxe.Exception", file, ParserStage.parse(source, file));
+		final index = TyperIndex.buildHeaders([resolved]);
+		final loader = new ModuleLoader([], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([resolved]);
+		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
+		final modules = hxhx.macro.MacroGenerationInline.lower([typed], index);
+		MacroTypeHandles.beginHookScope();
+		final types = MacroTypeServices.forHooks(modules, index, loader);
+		types.setGenerationPhase(true);
+		types.bindGeneration(modules);
+		final services = MacroContextHostServices.forCall(file, null, null, [], null, null, types);
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
+		final ids = new Array<Int>();
+		function inspect(node:haxe.macro.Type.TypedExpr):Void {
+			switch node.expr {
+				case TVar(v, _) if (v.name == "frame"):
+					ids.push(v.id);
+				default:
+			}
+			haxe.macro.TypedExprTools.iter(node, inspect);
+		}
+		for (type in wire.hookTypes())
+			switch type {
+				case TInst(c, _) if (c.get().name == "Problem"):
+					inspect(c.get().constructor.get().expr());
+				default:
+			}
+		require(ids.length == 2 && ids[0] != ids[1], "exception adjustment reused an inline local " + ids);
+		MacroState.reset();
 	}
 	#end
 }
