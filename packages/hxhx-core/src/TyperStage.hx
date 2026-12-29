@@ -1796,6 +1796,8 @@ class TyperStage {
 				} else {
 					TypedNamedCallPlan.closeDynamicMethodParameters(declaration, signature, selection.order.getSlots(), actual, parameters, context.getIndex());
 				}
+				if (signature.getReturnType().getNominalIdentity() != null && signature.getReturnType().hasOpenMethodParameter())
+					lexicalEnvironment.getInference().applyEnumInput(callExpression, declaration, parameters);
 				named = new TypedNamedCallPlan({
 					declaration: declaration,
 					signature: signature,
@@ -1998,7 +2000,8 @@ class TyperStage {
 						final expected = scope.getInference().localType(parameter);
 						final actual = inferExprType(expression, scope, ctx, HxFunctionDecl.getPos(fn), expected);
 						if (expected.hasUnknownComponent()) {
-							if (!scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex()))
+							if (!scope.getInference().bindEnumDefault(parameter, expression, actual, scope, ctx.getIndex())
+								&& !scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex()))
 								throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default conflicts with parameter inference");
 						} else if (isStrict() && overloadArgScore(expected, actual, [], ctx.getIndex()) < 0) {
 							throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default is not compatible with its parameter");
@@ -2022,12 +2025,15 @@ class TyperStage {
 		var completeReturnEvidence = true;
 		var settledOpenFunctionReturn = false;
 		var selfBound = false;
-		final returnExprTy = inferReturnType(semanticBody, scope, ctx, complete ->
+		var returnedParameter:Null<TySymbol> = null;
+		var returnExprTy = inferReturnType(semanticBody, scope, ctx, complete ->
 			completeReturnEvidence = complete, retHintText != null && retHintText.length > 0 ? null : () -> {
 			final candidate = semanticDeclaration == null ? null : ctx.getIndex().getMethodBodyResults().selfBoundCandidate(semanticDeclaration);
 			candidate != null ? candidate : scope.getInference().selfBoundResult();
-		}, () -> selfBound = true, () -> settledOpenFunctionReturn = true);
-		final retTy = if (constructorBody && Std.isOfType(ctx.currentClass(), TyAbstractInfo)) {
+		},
+			() -> selfBound = true, () -> settledOpenFunctionReturn = true,
+			term -> returnedParameter = scope.getInference().returnedParameter(term, scope.getParams()));
+		var retTy = if (constructorBody && Std.isOfType(ctx.currentClass(), TyAbstractInfo)) {
 			// An abstract constructor initializes its backing value and completes with
 			// Void. Haxe permits a written result annotation, but that annotation does
 			// not describe body completion. The indexed signature independently owns
@@ -2072,6 +2078,17 @@ class TyperStage {
 			for (entry in scope.getInference().solvedActiveMethodResults())
 				ctx.getIndex().getMethodBodyResults().observeActiveResult(entry.declaration, entry.type);
 		scope.sealInference();
+		if (ctx.getIndex() != null && !scope.isSpeculative())
+			scope.getInference().publishEnumInputs(ctx.getIndex().getMethodInputs());
+		// The body's preview predates sealing. Only a returned parameter carries the
+		// same proven binder from its default into the checked method result.
+		if (returnedParameter != null && scope.getReturnType().isUnknown() && TyEnumDefault.isOpen(retTy, ctx.getIndex())) {
+			final sealed = returnedParameter.getType();
+			if (sealed.hasOpenMethodParameter() && !sealed.hasUnknownComponent() && sealed.getNominalIdentity() != null) {
+				retTy = returnExprTy = sealed;
+				completeReturnEvidence = true;
+			}
+		}
 		final settledOpen = settledOpenFunctionReturn && retTy.hasUnknownComponent();
 		if (onResult != null)
 			onResult({
@@ -2294,7 +2311,7 @@ class TyperStage {
 		exit. Missing evidence still prevents publication of a checked method result.
 	 */
 	static function inferReturnType(statements:Array<HxStmt>, scope:TyFunctionEnv, ctx:TyperContext, ?onEvidence:Bool->Void, ?boundResult:Void->Null<TyType>,
-			?onBound:Void->Void, ?onSettledOpenFunction:Void->Void):TyType {
+			?onBound:Void->Void, ?onSettledOpenFunction:Void->Void, ?onSingleReturn:TyInferenceTerm->Void):TyType {
 		var out:Null<TyType> = null;
 		var sawUnresolvedValueReturn = false;
 		var sawIncompleteReturnType = false;
@@ -2341,6 +2358,8 @@ class TyperStage {
 		for (s in statements)
 			typeStatementInScope(s, scope, ctx);
 		final finished = controls.finishReturns(rootTarget);
+		if (finished.length == 1 && onSingleReturn != null && scope.getParams().length > 0)
+			onSingleReturn(finished[0].term);
 		// A result the method's own call bound before any return is Haxe 4.3.7's bound result
 		// monomorph: each return unifies with it, through `Null`, instead of joining.
 		final bound = boundResult == null ? null : boundResult();
@@ -3411,8 +3430,9 @@ class TyperStage {
 		// its Expr positions; every other declaration keeps its resolved signature.
 		function callableFor(owner:TyNominalInfo, candidate:TyFunSig, receiverType:Null<TyType>):TyFunSig {
 			final declaration = owner.declarationForSignature(candidate);
-			return macroCallSignature(declaration,
+			final applied = macroCallSignature(declaration,
 				TyNominalApplication.signature(ctx.getIndex(), owner, receiverType, TyMacroCallSignature.written(declaration, candidate)), ctx, scope, pos);
+			return scope.getInference().isSealed() ? applied : TyEnumDefault.preview(declaration, applied, ctx.getIndex());
 		}
 		function inputTrial(declaration:TyDeclarationInfo, signature:TyFunSig, actual:Array<TyType>):Null<TyMethodInputState.TyMethodInputTrial> {
 			// Positional evidence is unambiguous only after every fixed slot is supplied.
@@ -4616,6 +4636,7 @@ class TyperStage {
 				final selected = parameterType.isNullable() && !valueType.isNullable() ? TyType.nullable(valueType) : valueType;
 				argumentTypes[parameterIndex] = selected;
 				parameterSymbols[parameterIndex].setType(selected);
+				scope.getInference().bindEnumDefault(parameterSymbols[parameterIndex], defaults[index], valueType, scope, ctx.getIndex());
 			} else if (valueType.isNullLiteral() && !parameterType.isNullable()) {
 				// An explicit null default supplies null even without question-mark syntax.
 				final selected = TyType.nullable(parameterType);
@@ -5547,6 +5568,20 @@ class TyperStage {
 			return scope.getInference().expressionType(expr, protocolSourceType, scope);
 		final capture:Null<TyMethodCallCapture> = expr.match(ECall(_, _)) ? {selection: null} : null;
 		var result = inferExprValueType(expr, scope, ctx, pos, expectedResult, capture);
+		if (result.getNominalIdentity() != null && !scope.getInference().isSealed() && result.hasUnknownComponent())
+			switch expr {
+				case EIdent(_) | EEnumValue(_) | EField(_, _):
+					final owner = ctx.getIndex() == null ? null : ctx.getIndex().getByFullName(result.getNominalIdentity().getCanonicalName());
+					if (owner != null && owner.getIsEnum()) {
+						final field = resolveFieldDeclaration(expr, scope, ctx, pos, expectedResult);
+						if (field != null
+							&& field.getIsStatic()
+							&& field.getOwner().equals(owner.getIdentity())
+							&& isDeclaredEnumConstructor(owner, field.getName()))
+							scope.getInference().enumSingleton(expr, field, owner, ctx.getIndex());
+					}
+				default:
+			}
 		final classScheme = result.getClassValueScheme();
 		if (classScheme != null
 			&& expectedResult != null
@@ -5585,6 +5620,20 @@ class TyperStage {
 			case ECall(callee, arguments):
 				final selection = capture.selection;
 				final declaration = selection == null ? null : selection.declaration;
+				if (declaration != null && !scope.getInference().isSealed() && result.getNominalIdentity() != null && result.hasOpenMethodParameter()) {
+					final index = ctx.getIndex();
+					final input = TyEnumDefault.returnedInput(declaration, index.getMethodBodyResults().signature(declaration), index);
+					if (input != null && selection.order != null) {
+						final operand = switch selection.order.getSlots()[input.slot] {
+							case Supplied(at): {source: arguments[at], type: selection.actual[at]};
+							case Omitted: null;
+							default: throw "enum default cannot be a rest slot";
+						};
+						if (!scope.getInference().enumDefaultCall(expr, input, operand, scope))
+							throw new TyperError(ctx.getFilePath(), pos, "argument conflicts with inferred enum default");
+						result = scope.getInference().expressionType(expr, result, scope);
+					}
+				}
 				if (declaration != null)
 					switch callee {
 						case EField(receiver, _) | ENullSafeField(receiver, _):
@@ -5597,8 +5646,8 @@ class TyperStage {
 				// An omitted result annotation belongs to body inference. Once body inference
 				// refines that result to a type mentioning a method type parameter (e.g.
 				// `Lambda.filter<A>` -> `Array<A>`), instantiate it through `inferDirectCall`
-				// just like a written generic return type; concrete non-generic refined returns
-				// (such as `eq<T>` -> `Void`) stay on the ordinary path.
+				// just like a written generic return type. Even a concrete result needs that
+				// path when the operands share an open enum payload through a generic slot.
 				final declaredReturn = declaration == null ? TyType.unknown() : declaration.getSignature().getReturnType();
 				final refinedGenericReturn = declaration == null
 					|| declaration.getTypeParameterIds().length == 0 ? TyType.unknown() : ctx.refinedMethodReturnType(declaration, declaredReturn);
@@ -5607,7 +5656,11 @@ class TyperStage {
 					&& TyTypeSubstitution.parameterIdentities(refinedGenericReturn)
 						.filter(id -> declaration.getTypeParameterIds().filter(owned -> owned.equals(id)).length > 0)
 						.length > 0;
-				final usesRefinedGenericReturn = refinedMentionsMethodParam
+				final openEnumOperand = declaredReturn.isUnknown()
+					&& !refinedGenericReturn.hasUnknownComponent()
+					&& selection.actual != null
+					&& selection.actual.filter(type -> TyEnumDefault.isOpen(type, ctx.getIndex())).length > 0;
+				final usesRefinedGenericReturn = (refinedMentionsMethodParam || openEnumOperand)
 					&& (!scope.getInference().isSealed() || scope.getInference().directCallType(expr, declaration) != null);
 				selectedGenericResult = declaration != null
 					&& declaration.getTypeParameterIds().length > 0

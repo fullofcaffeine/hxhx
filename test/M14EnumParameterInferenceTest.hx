@@ -1,6 +1,77 @@
-/** Constructor patterns must supply the same input type as an explicit enum annotation. */
+/** Enum defaults and constructor patterns retain their declared enum and shared payload constraints. */
 class M14EnumParameterInferenceTest {
+	/** Each callable shares one payload between its default, omitted results and later arguments. */
+	static function enumDefaults():Void {
+		final prefix = 'enum Cargo<P> { Vacant; Loaded(part:P); }
+			class Main {
+				static function select(piece = Vacant) return piece;
+				static function pair<K>(left:K, right:K) return left == right;
+				static function main() {
+					var pick = function(piece = Vacant) return piece;
+				';
+		final checks = 'trace(pair(select(), Vacant)); trace(pair(Vacant, pick()));';
+		final bind = 'var n:Cargo<Int> = select(); var s:Cargo<String> = pick();';
+		final specialized = checks + bind + 'select(Loaded(17)); pick(Loaded("wire"));';
+		final forms = [
+			checks + 'pair(pick(), Vacant); pair(Vacant, select());',
+			'select(Vacant); pick(Vacant);' + checks,
+			specialized
+		];
+		final conflicts = [
+			'pair(select(), 81);',
+			'pair(pick(), true);',
+			bind + 'select(Loaded("wire"));',
+			bind + 'pick(Loaded(17));',
+			bind + 'var other:Cargo<String> = select();',
+			bind + 'var other:Cargo<Int> = pick();',
+			'pair(select(), pick());' + bind,
+			'var copy = select(); var fixed:Cargo<Int> = copy; select(Loaded("wire"));',
+			'pick(Loaded(17)); var wrong:Cargo<String> = pick();'
+		];
+		for (tail in forms.concat(conflicts)) {
+			final valid = forms.indexOf(tail) >= 0;
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(prefix + (valid ? tail : checks + tail) + '}}', "Main.hx"));
+			final index = TyperIndex.build([module]);
+			final typed = try {
+				TyperStage.typeResolvedModule(module, index);
+			} catch (error:TyperError) {
+				final text = error.getMessage();
+				if (valid || (text.indexOf("No compatible") < 0 && text.indexOf("not compatible") < 0 && text.indexOf("conflict") < 0))
+					throw error;
+				continue;
+			}
+			if (!valid)
+				throw "enum default lost its payload constraint: " + tail;
+			final owner = index.getByFullName("Main");
+			final method = index.getMethodBodyResults().signature(owner.declarationForSignature(owner.staticMethod("select")));
+			var closure:Null<TyType> = null;
+			for (cls in typed.getTypedClasses())
+				for (fn in cls.getFunctions())
+					for (local in fn.getEnvironment().getLocals())
+						if (local.getName() == "pick")
+							closure = local.getType();
+			final left = method.getReturnType();
+			if (closure == null)
+				throw "missing local callable";
+			final right = closure.getFunctionReturn();
+			if (left.hasUnknownComponent()
+				|| right.hasUnknownComponent()
+				|| left.getSemanticKey() != method.getArgs()[0].getSemanticKey()
+				|| right.getSemanticKey() != closure.getFunctionArguments()[0].getSemanticKey()
+				|| left.getSemanticKey() == right.getSemanticKey())
+				throw "enum input and return identities were lost or shared between callables";
+			if (tail == specialized) {
+				if (left.getSemanticKey() != "nominal:Main.Cargo<primitive:Int>"
+					|| right.getSemanticKey() != "nominal:Main.Cargo<primitive:String>")
+					throw "later uses failed to specialize both signatures";
+			} else if (!left.hasOpenMethodParameter() || !right.hasOpenMethodParameter())
+				throw "comparison prematurely fixed an enum payload";
+			JsRuntimeFixture.assertRuntime(typed, "Main", "true\ntrue\n");
+		}
+	}
+
 	static function main():Void {
+		enumDefaults();
 		for (entry in [
 			{name: "explicit", hint: ":Node", body: "return switch(node) { case Leaf(value): value; case Nest(child): read(child); };"},
 			{name: "inferred", hint: "", body: "return switch(node) { case Leaf(value): value; case Nest(child): read(child); };"},

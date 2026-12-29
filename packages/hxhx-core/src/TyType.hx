@@ -305,6 +305,9 @@ class TyType {
 		return new TyType({display: "Open<" + identity.getName() + ">", kind: KIND_OPEN_METHOD_PARAMETER, openMethodParameterIdentity: identity});
 	}
 
+	public function getOpenMethodParameterIdentity():Null<TyOpenMethodParameterId>
+		return openMethodParameterIdentity;
+
 	public function isOpenMethodParameter():Bool
 		return kind == KIND_OPEN_METHOD_PARAMETER;
 

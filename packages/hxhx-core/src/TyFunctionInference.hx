@@ -16,6 +16,7 @@ private typedef InferredOccurrence = {
 	final ?methodSignature:TyFunSig;
 	final ?sourceFingerprint:String;
 	final ?callDeclarationKey:String;
+	final ?enumInput:TyEnumDefault.TyEnumInput;
 	final ?isLocalGenericCapture:Bool;
 }
 
@@ -955,8 +956,100 @@ class TyFunctionInference {
 	public function notePendingFieldInput():Void
 		pendingFieldInput = true;
 
+	/** Identify the returned input by its lexical term before sealing, never by an unknown preview. */
+	public function returnedParameter(term:TyInferenceTerm, parameters:Array<TySymbol>):Null<TySymbol> {
+		for (parameter in parameters)
+			if (locals.get(parameter.getIdentity().getCanonicalKey()) == term)
+				return parameter;
+		return null;
+	}
+
+	/** All calls returning one inferred parameter share the same payload within this caller. */
+	public function enumDefaultCall(expression:HxExpr, input:TyEnumDefault.TyEnumInput, operand:Null<{source:HxExpr, type:TyType}>,
+			environment:TyFunctionEnv):Bool {
+		var term = occurrence(expression);
+		if (term == null) {
+			for (entry in occurrences)
+				if (entry.enumInput != null && entry.enumInput.declaration == input.declaration && entry.enumInput.slot == input.slot) {
+					term = entry.term;
+					break;
+				}
+			if (term == null)
+				term = TyEnumDefault.reopen(solver, input);
+			occurrences.push({
+				expression: expression,
+				term: term,
+				enumInput: input,
+				sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)
+			});
+		}
+		if (operand == null || operand.type.isNullLiteral() || operand.type.isDynamic())
+			return true;
+		final supplied = sourceTerm(operand.source, environment);
+		return solver.constrain(term, supplied != null ? supplied : TyInferenceSolver.fromType(operand.type));
+	}
+
+	/** A supplied singleton may become the representative of the shared variable.
+		Publish that exact solution in the selected slot, including when it remains open. */
+	public function applyEnumInput(source:HxExpr, declaration:TyDeclarationInfo, parameters:Array<TyType>):Void {
+		for (entry in occurrences)
+			if (entry.expression == source && entry.enumInput != null) {
+				if (entry.enumInput.declaration != declaration)
+					throw "enum default call changed its selected declaration";
+				parameters[entry.enumInput.slot] = publishTerm(entry.term);
+				return;
+			}
+	}
+
+	/** Feed concrete result constraints back through the usual request-owned input revision. */
+	public function publishEnumInputs(inputs:TyMethodInputState):Void {
+		for (entry in occurrences) {
+			if (entry.enumInput == null)
+				continue;
+			final value = solver.published(entry.term);
+			if (!value.hasUnknownComponent() && !value.hasOpenMethodParameter()) {
+				final declaration = entry.enumInput.declaration;
+				final signature = declaration.getSignature();
+				final evidence = signature.getArgs().copy();
+				evidence[entry.enumInput.slot] = value;
+				inputs.commit(inputs.trial(declaration, signature, evidence));
+			}
+		}
+	}
+
+	/** Each read of a singleton instantiates its free enum binders once, including repeated uses of one binder. */
+	public function enumSingleton(source:HxExpr, field:TyFieldInfo, provider:TyNominalInfo, index:TyperIndex):Void {
+		if (occurrence(source) != null)
+			return;
+		final free = [
+			for (id in TyNominalApplication.parameterIds(provider))
+				if (index.getParameterBounds(id).length == 0) id
+		];
+		final term = instantiateMethod(field.getType(), free);
+		occurrences.push({expression: source, term: term});
+	}
+
+	/** Keep the default's variables alive when the unannotated input becomes a local binding. */
+	public function bindEnumDefault(symbol:TySymbol, source:HxExpr, type:TyType, environment:TyFunctionEnv, index:TyperIndex):Bool {
+		if (!TyEnumDefault.isOpen(type, index))
+			return false;
+		final term = sourceTerm(source, environment);
+		if (term == null)
+			return false;
+		final key = symbol.getIdentity().getCanonicalKey();
+		final input = locals.get(key);
+		if (input != null) {
+			if (!solver.constrain(input, term))
+				throw "enum default conflicts with parameter inference";
+		} else
+			locals.set(key, symbol.getType().isNullable() ? Nullable(term) : term);
+		return true;
+	}
+
 	/** A rest parameter has a known container. Only its omitted element needs a fresh variable. */
 	public function registerSourceParameter(symbol:TySymbol, rest:Bool):Void {
+		if (locals.exists(symbol.getIdentity().getCanonicalKey()))
+			return;
 		final fullType = symbol.getType();
 		final type = fullType.unwrapNull();
 		if (type.isUnknown())
@@ -2004,10 +2097,14 @@ class TyFunctionInference {
 				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
 					return null;
 				final shapeParams = shape.getFunctionParameters();
+				// At full arity a supplied enum default cannot be skipped. Constrain the retained
+				// input itself before alignment, just as an omitted call shares its result term.
+				final suppliesOpenEnum = actual.length == shapeParams.length
+					&& shapeParams.filter(parameter -> parameter.isOptional && TyEnumDefault.isOpen(parameter.type, index)).length > 0;
 				final hasUnambiguousTrailingOptionals = signature == null
 					&& actual.length <= shapeParams.length
 					&& shapeParams.filter(parameter -> parameter.isRest).length == 0
-					&& [for (i in 0...actual.length) shapeParams[i].isOptional].indexOf(true) < 0
+					&& (suppliesOpenEnum || [for (i in 0...actual.length) shapeParams[i].isOptional].indexOf(true) < 0)
 					&& [for (i in actual.length...shapeParams.length) shapeParams[i].isOptional].indexOf(false) < 0;
 				if (signature == null
 					&& shapeParams.filter(parameter -> parameter.isOptional || parameter.isRest).length > 0
@@ -2020,7 +2117,8 @@ class TyFunctionInference {
 					final semanticIndex = index;
 					final candidate = solver.fork();
 					for (argIndex in 0...actual.length) {
-						if (argIndex < optional.length && optional[argIndex] && actual[argIndex].isNullLiteral())
+						if (((argIndex < optional.length && optional[argIndex]) || (suppliesOpenEnum && shapeParams[argIndex].isOptional))
+							&& actual[argIndex].isNullLiteral())
 							continue;
 						final argument = sourceTerm(arguments[argIndex], environment);
 						if (argument == null && actual[argIndex].isDynamic()) {

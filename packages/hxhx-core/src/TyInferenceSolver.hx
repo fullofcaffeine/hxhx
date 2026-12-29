@@ -144,6 +144,11 @@ class TyInferenceSolver {
 		return allocate(new TyOpenMethodParameterId(owner, variables.length, parameter));
 	}
 
+	/** Reuse a checked declaration's open identity when a caller adds constraints. */
+	public function reopenParameter(identity:TyOpenMethodParameterId):TyInferenceTerm {
+		return allocate(identity);
+	}
+
 	/** An omitted input may stay unknown; this is missing evidence, never an inferred Dynamic value. */
 	public function freshOmittedParameter():TyInferenceTerm {
 		return allocate(null, OmittedInput);
