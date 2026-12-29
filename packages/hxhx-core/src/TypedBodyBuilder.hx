@@ -1334,7 +1334,12 @@ class TypedBodyBuilder {
 					// applies. Its open generic signature is not a function-value binding.
 					if (resolution.getDeclaration() == null && typedCallee.getDeclaration() == null && isFunctionValue) {
 						var effectiveCallback = callback;
-						if (localGenericCall == null && callback != null && typeResolver != null) {
+						// A local generic call retains its instantiated signature without a captured binding.
+						// Its class operands can satisfy structural parameters only with the declaration index.
+						if (localGenericCall != null && typeResolver != null) {
+							final kinds = TypedExpr.operandKinds(typedArguments);
+							effectiveCallback = typeResolver.publishLocalCall(localGenericCall, arguments, TypedExpr.operandTypes(typedArguments, kinds));
+						} else if (callback != null && typeResolver != null) {
 							final callbackExpected = callback.getExpectedArguments();
 							final callbackOperands = callback.getOperandTypes();
 							var convertedAny = false;

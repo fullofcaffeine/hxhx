@@ -12,8 +12,8 @@
 	  parameters are rigid, so none of these matched.
 
 	What
-	- `outputs(actual)`: the declared `to` types and the results of instance `@:to` methods, with
-	  the abstract's arguments applied.
+	- `outputs(actual)` includes the declared `to` types, selected multi-type storage and
+	  instance `@:to` results with the abstract's arguments applied.
 	- `inputs(expected)`: the declared `from` types, and the parameter type of each static `@:from`
 	  method, after its own type parameters are bound by matching its result against `expected`
 	  (`ofConst<T>(c:T):Lazy<T>` for `Lazy<A>` gives `A`).
@@ -48,11 +48,23 @@ final class TyAbstractConversionViews {
 	}
 
 	public static function outputs(index:Null<TyperIndex>, actual:TyType):Array<TyType> {
+		if (index == null)
+			return [];
 		final info = abstractInfo(index, actual);
 		if (info == null)
 			return [];
 		final bindings = TyTypeSubstitution.bind(info.getTypeParameterIds(), actual.getTypeArguments(), info.getIdentity().getCanonicalName());
 		final views = [for (type in info.getImplicitToTypes()) TyTypeSubstitution.apply(type, bindings)];
+		// Only the selected multi-type provider can supply generic member evidence.
+		// Its static factory fixes the stored type at construction and must not run again.
+		if (info.getMultiTypePolicy() != null)
+			switch TyMultiTypeSelection.select(index, actual) {
+				case Selected(plan):
+					final storage = plan.getStorageType();
+					if (!storage.hasUnknownComponent() && storage.getSemanticKey() != actual.getSemanticKey())
+						views.push(storage);
+				default:
+			}
 		for (declaration in info.getDeclarations()) {
 			if (declaration.getIsStatic() || !hasConversion(declaration.getMetadata(), "to"))
 				continue;

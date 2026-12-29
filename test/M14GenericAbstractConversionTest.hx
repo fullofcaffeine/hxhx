@@ -63,7 +63,30 @@ class M14GenericAbstractConversionTest {
 		Sys.println("GENERIC_ABSTRACT_CONVERSION_RUNTIME:PASS");
 	}
 
+	/** A write through the mutable view must be visible to the read-only view of the same object. */
+	static function sharedStorage():Void {
+		final source = 'abstract Pace(Int) to Int { public function new(n:Int) this = n; }
+			class Lap {
+				public var ticks:Pace;
+				public function new() ticks = new Pace(31);
+			}
+			class Main {
+				static function main() {
+					var lap = new Lap();
+					var read:{var ticks(default,never):Int;} = lap;
+					var edit:{var ticks:Int;} = lap;
+					Sys.println(read.ticks);
+					edit.ticks = 82;
+					Sys.println(read.ticks);
+				}
+			}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "31\n82\n");
+	}
+
 	static function main():Void {
+		M14StructuralAbstractFields.verify();
+		sharedStorage();
 		transitiveInputs();
 		callbackProperties();
 		final source = "abstract Box<T>(T) from T to T {} abstract Hidden<T>(T) {} abstract Wrong<T>(Bool) from T {}"

@@ -22,6 +22,7 @@ class TyImplicitConversionPlan {
 	static inline final DYNAMIC = "dynamic";
 	static inline final ABSTRACT_TO = "abstract-to";
 	static inline final ABSTRACT_FROM = "abstract-from";
+	static inline final MAX_HEADER_DEPTH = 16;
 
 	final kind:String;
 	final actualType:TyType;
@@ -51,7 +52,7 @@ class TyImplicitConversionPlan {
 		Returns `null` for `Unknown`, unresolved, or cyclic types so incomplete declarations
 		never compare storage-equal.
 	**/
-	static function underlyingStorageType(index:Null<TyperIndex>, type:TyType, ?visited:haxe.ds.StringMap<Bool>):Null<TyType> {
+	static function underlyingStorageType(index:Null<TyperIndex>, type:TyType, ?visited:haxe.ds.StringMap<TyType>):Null<TyType> {
 		if (type == null)
 			return null;
 		final current = TyAliasExpansion.reveal(type);
@@ -66,14 +67,19 @@ class TyImplicitConversionPlan {
 		if (info == null || info.isCoreType())
 			return current;
 		final bindings = abstractBindings(info, current);
-		if (bindings == null)
+		final underlying = info.getUnderlyingType();
+		if (bindings == null || underlying == null)
 			return current;
-		final seen = visited == null ? new haxe.ds.StringMap<Bool>() : visited;
-		final key = current.getSemanticKey();
-		if (seen.exists(key))
+		// A recursive alias can grow a fresh storage key before the next header step.
+		// Revisit its definition only through a smaller, already supplied application.
+		final seen = visited == null ? new haxe.ds.StringMap<TyType>() : visited;
+		final alias = type.getAliasDefinition();
+		final key = alias == null ? current.getSemanticKey() : "alias:" + alias.getCanonicalName();
+		final previous = seen.get(key);
+		if (previous != null && !nestedArgument(previous, type))
 			return null;
-		seen.set(key, true);
-		return underlyingStorageType(index, TyTypeSubstitution.apply(info.getUnderlyingType(), bindings), seen);
+		seen.set(key, type);
+		return underlyingStorageType(index, TyTypeSubstitution.apply(underlying, bindings), seen);
 	}
 
 	/** Whether two storage types are complete, acyclic, and share the exact same semantic key. */
@@ -81,6 +87,78 @@ class TyImplicitConversionPlan {
 		final leftStorage = underlyingStorageType(index, left);
 		final rightStorage = underlyingStorageType(index, right);
 		return leftStorage != null && rightStorage != null && leftStorage.getSemanticKey() == rightStorage.getSemanticKey();
+	}
+
+	/**
+		A structural field aliases existing storage. Only declared headers can change its
+		view, and each edge must keep the same representation. At most one header
+		in the entire path may lack @:transitive. Never ask the general conversion
+		planner here, since it may start another structural proof for a record input.
+	**/
+	public static function storedHeader(index:TyperIndex, expected:TyType, actual:TyType, variant:Bool):Bool {
+		if (index == null || (actual.getNominalIdentity() == null && expected.getNominalIdentity() == null))
+			return false;
+		try {
+			return followsHeader(index, expected, actual, variant, false, true, []);
+		} catch (error:TyperError) {
+			// During recovery, revealing or comparing an alias-only cycle cannot prove storage.
+			return false;
+		}
+	}
+
+	/** Only the finite argument tree can prove descent. Unfolding a typedef can recreate its parent. */
+	static function nestedArgument(outer:TyType, inner:TyType):Bool {
+		for (argument in outer.getTypeArguments())
+			if (argument.getSemanticKey() == inner.getSemanticKey() || nestedArgument(argument, inner))
+				return true;
+		return false;
+	}
+
+	static function followsHeader(index:TyperIndex, expected:TyType, actual:TyType, variant:Bool, converted:Bool, allowNonTransitive:Bool,
+			path:Array<{identity:TyNominalTypeId, source:TyType, output:Bool}>):Bool {
+		if (converted) {
+			if (TyAssignmentCompatibility.sameType(expected, actual))
+				return true;
+			// A read-only projection can widen the exposed number. An invariant slot cannot.
+			if (variant
+				&& expected.isPrimitive()
+				&& actual.isPrimitive()
+				&& TyAssignmentCompatibility.classify(expected, actual, Unchecked) == Compatible)
+				return true;
+		}
+		if (path.length >= MAX_HEADER_DEPTH)
+			return false;
+		for (output in [true, false]) {
+			final source = output ? actual : expected;
+			final identity = source.getNominalIdentity();
+			final info = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+			if (info == null || info.isCoreType() || (!allowNonTransitive && !info.isTransitive()))
+				continue;
+			final bindings = abstractBindings(info, source);
+			final underlying = info.getUnderlyingType();
+			if (bindings == null || underlying == null)
+				continue;
+			var recursive = false;
+			for (step in path)
+				if (step.output == output
+					&& info.getIdentity().equals(step.identity)
+					&& (TyAssignmentCompatibility.sameType(step.source, source) || !nestedArgument(step.source, source))) {
+					recursive = true;
+					break;
+				}
+			if (recursive)
+				continue;
+			final backing = TyTypeSubstitution.apply(underlying, bindings);
+			for (header in (output ? info.getImplicitToTypes() : info.getImplicitFromTypes())) {
+				final view = TyAliasExpansion.reveal(TyTypeSubstitution.apply(header, bindings));
+				if (view.hasUnknownComponent() || view.hasUnresolvedComponent() || !sameUnderlyingStorage(index, backing, view))
+					continue;
+				final next = path.concat([{identity: info.getIdentity(), source: source, output: output}]);
+				if (followsHeader(index, output ? expected : view, output ? view : actual, variant, true, allowNonTransitive && info.isTransitive(), next))
+					return true;
+			}
+		}
+		return false;
 	}
 
 	static function nullableCompatible(expected:TyType, actual:TyType):Bool {

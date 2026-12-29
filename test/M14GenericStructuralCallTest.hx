@@ -12,8 +12,49 @@ class M14GenericStructuralCallTest {
 		return declarations + " class Main {" + method + " static function main():Void {" + statements + "}}";
 	}
 
+	/** A local generic call must retain the class operand after proving its structural method. */
+	static function localCalls():Void {
+		for (input in ["Int", "String"]) {
+			final source = 'class Forest {
+				public function new() {}
+				public function convert<Out>(take:Int->Out):Out return take(65);
+			}
+			typedef Stream = {function convert<Out>(take:$input->Out):Out;}
+			class Main {
+				static function main() {
+					function offer<Note>(items:Stream, label:Note):Note return label;
+					var text:String = offer(new Forest(), "birch");
+				}
+			}';
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+			try {
+				final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+				require(input == "Int", "wrong structural callback input accepted");
+				var checked = false;
+				for (owner in typed.getTypedClasses())
+					for (fn in owner.getFunctions())
+						if (fn.getDeclaration().getSignature().getName() == "main") {
+							final call = fn.getBody().getStatements()[1].getExpressions()[0];
+							final binding = call.getArgumentBinding();
+							require(binding != null
+								&& binding.getOperandTypes()[0].getNominalIdentity() != null
+								&& binding.getExpectedArguments()[0].isAnonymous()
+								&& call.getType().getDisplay() == "String",
+								"local call lost structural alignment or its instantiated result");
+							call.assertArgumentBinding();
+							checked = true;
+						}
+				require(checked, "missing typed local call");
+			} catch (error:TyperError) {
+				if (input != "String" || error.message.indexOf("should be") < 0)
+					throw error;
+			}
+		}
+	}
+
 	/** Expectations are authored independently and checked against upstream before candidate typing. */
 	static function main():Void {
+		localCalls();
 		final reader = 'class Reader { public function new() {} public function read():String return "read"; } ';
 		final cases = [
 			{name: "concrete_class",
