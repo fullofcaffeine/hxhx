@@ -1,7 +1,7 @@
 package hxhx.macro;
 
 /** Cross targets receive a decision tree. Evaluate the subject once and preserve case-local identities. */
-function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<TypedExpr> {
+function lower(node:TypedExpr, temps:MacroEnumSwitch, isEnum:Bool):Null<TypedExpr> {
 	final patterns = node.getPatterns();
 	final branches = node.getSwitchBranches();
 	final input = MacroEnumSwitch.subject(node);
@@ -20,43 +20,91 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<TypedExpr> {
 		], result, pos);
 		return TypedExpr.metadata(":ast", "", tree, pos);
 	}
-	if (input.getTag() == ArrayDecl && input.getExpressions().length == 2 && patterns.length > 1 && patterns[0].match(PArray(_)))
-		return pair(node, temps, input.getExpressions());
+	if (input.getTag() == ArrayDecl && input.getExpressions().length == 2 && patterns.length > 1) {
+		final parts = input.getExpressions();
+		if (parts[0].getTag() == LocalRead
+			&& parts[1].getTag() == LocalRead
+			&& patterns[0].match(PArray(_))
+			&& patterns[patterns.length - 1] == PWildcard
+			&& !TypedSwitchGuards.has(patterns))
+			return pair(node, temps, parts);
+		return new MacroGenerationPatterns(node, temps).lower(input);
+	}
+	if (isEnum && MacroGenerationPatterns.needsPlan(patterns))
+		return new MacroGenerationPatterns(node, temps).lower(input);
+	if (!isEnum && patterns.length > 0 && patterns[patterns.length - 1].match(PBind(_)))
+		return new MacroGenerationPatterns(node, temps).lower(input);
 	if (!TypedSwitchGuards.has(patterns))
 		return null;
-	// Distinct literal cases can fall straight through to the final wildcard when their guard fails.
-	final last = patterns.length - 1;
-	if (last < 1 || patterns[last] != PWildcard || input.getTag() != LocalRead)
-		throw new MacroTypeUnsupported("guarded switch requires local input and a default");
-	checkSharedFallback(branches[last]);
-	final guards = node.getSwitchGuards();
-	final cases = new Array<{key:Int, body:TypedExpr}>();
-	for (i in 0...last) {
-		final key = switch TypedSwitchGuards.pattern(patterns[i]) {
-			case PInt(value, _): value;
-			case _: throw new MacroTypeUnsupported("expected integer guard pattern");
-		};
-		if (Lambda.exists(cases, entry -> entry.key == key))
-			throw new MacroTypeUnsupported("overlapping guarded patterns");
-		final body = patterns[i].match(PGuard(_, _)) ? TypedExpr.controlBranch(guards[i], branches[i], branches[last], result, pos) : branches[i];
-		cases.push({key: key, body: body});
-	}
-	cases.sort((a, b) -> a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
-	final keys:Array<HxSwitchPattern> = [for (entry in cases) PInt(entry.key)];
-	final bodies = [for (entry in cases) entry.body];
-	keys.push(PWildcard);
-	bodies.push(branches[last]);
-	final match = TypedExpr.switchExpr(input, keys, bodies, result, pos);
-	return input.getType().isNullable() ? nullBranch(input, branches[last], match, node) : match;
+	if (input.getType().unwrapNull().getDisplay() != "Int")
+		return new MacroGenerationPatterns(node, temps).lower(input);
+	// A guard can introduce side effects, including mutations of the original subject.
+	// Evaluate a computed subject once, before splitting it into independent literal paths.
+	if (input.getTag() == LocalRead)
+		return literals(node, input);
+	final temp = temps.payload(input.getType());
+	final save = TypedExpr.temporary("_g", "", input, TyType.fromHintText("Void"), pos, temp);
+	final read = TypedExpr.localRead("_g", temp.getType(), pos, temp);
+	return TypedExpr.block([save, literals(node, read)], result, pos);
 }
 
-/** Each copy would declare the same TVar id. Reads of an enclosing local can safely share its id. */
-private function checkSharedFallback(node:TypedExpr):Void {
-	if (node.getTag().match(VariableDeclaration | VariableDeclarations | Temporary)
-		|| (node.getTag() != LocalRead && node.getLocalBindings().length != 0))
-		throw new MacroTypeUnsupported("cannot duplicate a switch fallback with local declarations");
-	for (child in node.getExpressions())
-		checkSharedFallback(child);
+/**
+	For each possible key, retain matching rows and wildcards in source order.
+	Fold from the end so a failed guard resumes at the next eligible row and an
+	unguarded row cuts off all later tests. The wildcard path also handles null.
+**/
+private function literals(node:TypedExpr, input:TypedExpr):TypedExpr {
+	final patterns = node.getPatterns();
+	final branches = node.getSwitchBranches();
+	final guards = node.getSwitchGuards();
+	final result = node.getType();
+	final pos = node.getPosition();
+	final keys = new Array<Int>();
+	function collect(pattern:HxSwitchPattern, row:Array<Int>):Void {
+		switch pattern {
+			case PInt(value, _):
+				row.push(value);
+				if (!keys.contains(value))
+					keys.push(value);
+			case POr(parts, _):
+				for (part in parts)
+					collect(part, row);
+			case _:
+				throw new MacroTypeUnsupported("unsupported guarded pattern " + Type.enumConstructor(pattern));
+		}
+	}
+	final rows = [
+		for (pattern in patterns) {
+			final row = new Array<Int>();
+			final inner = TypedSwitchGuards.pattern(pattern);
+			if (inner != PWildcard) collect(inner, row);
+			row;
+		}
+	];
+	function path(key:Null<Int>):TypedExpr {
+		var next:Null<TypedExpr> = null;
+		for (offset in 0...rows.length) {
+			final i = rows.length - 1 - offset;
+			if (rows[i].length != 0 && (key == null || !rows[i].contains(key)))
+				continue;
+			next = patterns[i].match(PGuard(_, _)) ? TypedExpr.controlBranch(guards[i], branches[i], next, result, pos) : branches[i];
+		}
+		if (next != null)
+			return next;
+		if (result.isVoid())
+			return TypedExpr.block([], result, pos);
+		throw new MacroTypeUnsupported("guarded value switch requires a default");
+	}
+	keys.sort((a, b) -> a < b ? -1 : a > b ? 1 : 0);
+	final fallback = path(null);
+	if (keys.length == 0)
+		return fallback;
+	final cases:Array<HxSwitchPattern> = [for (key in keys) PInt(key)];
+	final bodies = [for (key in keys) path(key)];
+	cases.push(PWildcard);
+	bodies.push(fallback);
+	final match = TypedExpr.switchExpr(input, cases, bodies, result, pos);
+	return input.getType().isNullable() ? nullBranch(input, fallback, match, node) : match;
 }
 
 private function nullBranch(input:TypedExpr, yes:TypedExpr, no:TypedExpr, source:TypedExpr):TypedExpr {
@@ -76,7 +124,6 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 	if (facts == null || patterns[last] != PWildcard || inputs[0].getTag() != LocalRead || inputs[1].getTag() != LocalRead)
 		throw new MacroTypeUnsupported("pair pattern requires two local inputs and a default");
 	final fallback = branches[last];
-	checkSharedFallback(fallback);
 	final selections = facts.getSelections();
 	final bindings = node.getLocalBindings();
 	var cursor = 0;

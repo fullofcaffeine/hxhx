@@ -81,6 +81,7 @@ class M14MacroGenerationTest {
 	#else
 	public static function main():Void {
 		checkArgumentContexts();
+		checkPatterns();
 		final dir = "test/fixtures/macro_generation";
 		final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", [
 			"-cp",
@@ -171,6 +172,54 @@ class M14MacroGenerationTest {
 		checkOptionalInline();
 		checkCli();
 		Sys.println("M14_MACRO_GENERATION:PASS");
+	}
+
+	/** Different guard paths may copy a declaration. Each read must use the ID of its own copy. */
+	static function checkPatterns():Void {
+		final dir = "test/fixtures/macro_generation";
+		final file = dir + "/Patterns.hx";
+		final resolved = new ResolvedModule("Patterns", file, ParserStage.parse(sys.io.File.getContent(file), file));
+		final index = TyperIndex.buildHeaders([resolved]);
+		final loader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([resolved]);
+		final typed = TyperStage.typeResolvedModule(resolved, index, loader, true);
+		MacroState.reset();
+		MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(["target.name=cross"]));
+		MacroTypeHandles.beginHookScope();
+		final types = MacroTypeServices.forHooks([typed], index, loader);
+		types.setGenerationPhase(true);
+		types.bindGeneration([typed]);
+		final services = MacroContextHostServices.forCall(file, null, null, [dir], null, null, types);
+		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
+		final ids = new Array<Int>();
+		final reads = new Array<Int>();
+		final monos = new Array<haxe.macro.Type.Ref<Null<haxe.macro.Type>>>();
+		function inspect(node:haxe.macro.Type.TypedExpr):Void {
+			switch node.expr {
+				case TVar(v, _) if (v.name == "saved"):
+					ids.push(v.id);
+				case TLocal(v) if (v.name == "saved"):
+					reads.push(v.id);
+				case TCall(_, []):
+					switch node.t {
+						case TMono(ref): monos.push(ref);
+						default:
+					}
+				default:
+			}
+			haxe.macro.TypedExprTools.iter(node, inspect);
+		}
+		for (type in wire.hookTypes())
+			switch type {
+				case TInst(c, _) if (c.get().name == "Patterns"):
+					for (field in c.get().statics.get())
+						if (["unpack", "guarded", "discard"].contains(field.name))
+							inspect(field.expr());
+				default:
+			}
+		require(ids.length == 3 && ids[0] != ids[1] && ids[1] != ids[2] && ids[0] != ids[2] && ids.join(",") == reads.join(","), "fallback locals " + ids);
+		require(monos.length == 2 && monos[0] != monos[1] && monos[0].get() == null && monos[1].get() == null, "open calls lost their own monomorphs");
+		MacroState.reset();
 	}
 
 	/** Use declared contexts before sealing a literal or a callback that only throws. Never start a process. */

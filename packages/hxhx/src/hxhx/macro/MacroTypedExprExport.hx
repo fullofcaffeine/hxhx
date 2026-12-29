@@ -66,6 +66,7 @@ class MacroTypedExprExport {
 	// Only the root method owns this metadata. Nested functions have their own arguments.
 	var methodParameters:Null<Array<Metadata>>;
 	final captured = new haxe.ds.StringMap<Bool>();
+	final declarationCopies = new haxe.ds.StringMap<Int>();
 	final enumSwitch = new MacroEnumSwitch();
 	var untypedDepth:Int = 0;
 	var nextCompId:Int = 0;
@@ -186,7 +187,7 @@ class MacroTypedExprExport {
 				final binding = bindings.length > 0 ? bindings[0] : null;
 				final varType = binding != null ? binding.getType() : nodeType;
 				writer.string("TLocal");
-				writeTVar(name, varType, binding, false);
+				writeTVar(name, varType, binding, false, null, true);
 				writeTrailer(pos, nodeType);
 			case NameRead:
 				writeNameRead(node, pos, nodeType);
@@ -374,7 +375,7 @@ class MacroTypedExprExport {
 				writer.bool(node.getWhileKind() == HxWhileKind.Normal);
 				writeTrailer(pos, nodeType);
 			case SwitchExpr | ControlSwitch:
-				final lowered = crossGeneration ? MacroGenerationSwitch.lower(node, enumSwitch) : null;
+				final lowered = crossGeneration ? MacroGenerationSwitch.lower(node, enumSwitch, enumOwner(node) != null) : null;
 				if (lowered == null)
 					writeSwitch(node, pos, nodeType);
 				else
@@ -459,10 +460,19 @@ class MacroTypedExprExport {
 
 	function writeBlock(children:Array<TypedExpr>, pos:Position, nodeType:TyType):Void {
 		final flattened = normalizeBlockChildren(children);
+		// Only a block's last expression can supply a value. In statement position
+		// an assignment in one arm must not require a value from the other arm.
+		if (crossGeneration)
+			for (i in 0...flattened.length) {
+				final item = flattened[i];
+				if ((i + 1 < flattened.length || nodeType.isVoid()) && item.getTag().match(SourceIf | ControlBranch | Ternary))
+					flattened[i] = item.withType(TyType.fromHintText("Void"));
+			}
 		if (generationPhase && flattened.length == 1) {
 			final singleOwner = enumOwner(flattened[0]);
 			if (singleOwner != null
 				&& MacroEnumSwitch.subject(flattened[0]).getTag() == LocalRead
+				&& (!crossGeneration || !MacroGenerationPatterns.needsPlan(flattened[0].getPatterns()))
 				&& isSingleConstructorEnum(singleOwner)) {
 				writeEnumSwitch(flattened[0], singleOwner, pos, nodeType, true);
 				return;
@@ -1804,8 +1814,18 @@ class MacroTypedExprExport {
 		writeTrailer(pos, type);
 	}
 
-	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool, ?metadata:Metadata):Void {
-		final localKey = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
+	function writeTVar(name:String, type:TyType, binding:Null<TyLocalBinding>, isStatic:Bool, ?metadata:Metadata, read:Bool = false):Void {
+		var localKey = binding != null ? "binding:" + binding.getIdentity().getCanonicalKey() : "name:" + name;
+		// A decision tree may copy a case into several disjoint arms. Each declaration
+		// starts a fresh TVar. Its reads, including closure captures, use the current
+		// copy. References to bindings declared outside the arm keep their original ID.
+		if (crossGeneration && binding != null) {
+			var copy = declarationCopies.get(localKey) ?? 0;
+			if (!read)
+				declarationCopies.set(localKey, ++copy);
+			if (copy > 1)
+				localKey = "copy:" + copy + ":" + localKey;
+		}
 		final id = if (scopeKey != null) {
 			MacroState.internLocalTVarId(scopeKey + "::" + localKey);
 		} else if (varIdsByKey.exists(localKey)) {

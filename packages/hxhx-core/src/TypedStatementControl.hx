@@ -59,6 +59,17 @@ class TypedStatementControl {
 			case While | DoWhile:
 				TypedExpr.controlWhile(values[0], body(children[0]), position, loopTarget(statement), statement.getTag() == DoWhile ? DoWhile : Normal);
 			case ForIn | ForKeyValue:
+				// Generation requests source guards before the usual control pass.
+				// Materialize the already selected protocol with its original loop target.
+				if (preserveGuards && values.length == 2 && root != null)
+					return expression(TypedIteratorProtocol.lower({
+						protocol: values[1],
+						body: children[0],
+						bindings: bindings,
+						target: loopTarget(statement),
+						position: position,
+						owner: root.getOwnerIdentity()
+					}), root, true);
 				if (values.length != 1)
 					throw "statement control requires iterator protocols to be lowered first";
 				TypedExpr.controlFor(HxForBinding.fromNames(names), values[0], body(children[0]), position, bindings, loopTarget(statement));

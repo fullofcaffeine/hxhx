@@ -339,7 +339,19 @@ class M14MacroReificationLoweringTest {
 			"final td:haxe.macro.Expr.TypeDefinition = macro class Box { function f() return (null : $ct); }; return macro null;");
 	}
 
+	/** Compile the lowering itself. Bare syntax constructors share names with the macro API. */
+	static function typeLowering():Void {
+		final root = "packages/hxhx-core/src";
+		final path = root + "/MacroReificationLowering.hx";
+		final module = new ResolvedModule("MacroReificationLowering", path, ParserStage.parse(sys.io.File.getContent(path), path));
+		final index = TyperIndex.buildHeaders([module]);
+		final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+		loader.markResolvedAlready([module]);
+		TyperStage.typeResolvedModule(module, index, loader, true);
+	}
+
 	static function main():Void {
+		typeLowering();
 		types = [
 			"n" => "Int",
 			"f" => "Float",

@@ -2872,8 +2872,15 @@ class TyperStage {
 				conversions.push(null);
 				continue;
 			}
-			final actualType = inferExprType(arguments[argumentIndex], scope, ctx, pos);
 			final expectedType = expectedTypes[parameterIndex];
+			// Keep enum and collection contexts when inspecting call arguments so
+			// a shadowed enum constructor resolves against the selected parameter type.
+			final inferExpected = !expectedType.hasTypeParameter()
+				&& (TypedCollectionExpectation.context(expectedType) != null
+					|| (!expectedType.hasUnknownComponent()
+						&& (TyperContext.expectedEnumOwner(ctx.getIndex(), expectedType) != null
+							|| TyperContext.expectedEnumAbstract(ctx.getIndex(), expectedType) != null))) ? expectedType : null;
+			final actualType = inferExprType(arguments[argumentIndex], scope, ctx, pos, inferExpected);
 			final conversion = TyImplicitConversionPlan.select(ctx.getIndex(), expectedType, actualType);
 			final representationSafe = conversion != null && conversion.isRepresentationPreservingAbstractConversion();
 			conversions.push(representationSafe ? conversion : null);
@@ -2900,8 +2907,12 @@ class TyperStage {
 				case _:
 					return [];
 			}
-		final actual = [for (argument in supplied) inferExprType(argument, scope, ctx, pos)];
 		final signature = appliedCallSignature(declaration, callee, scope, ctx, pos);
+		final sharedContexts = TyCallArgumentContext.shared([signature], supplied.length, [declaration.getTypeParameterIds()], ctx.getIndex());
+		final actual = [
+			for (index in 0...supplied.length)
+				inferExprType(supplied[index], scope, ctx, pos, sharedContexts[index])
+		];
 		final expected = TyMethodGenericBinding.specializeParameters(declaration, signature, actual, ctx.getIndex());
 		return extensionProvider == null ? expected : expected.slice(1);
 	}
@@ -3679,6 +3690,12 @@ class TyperStage {
 			final candidateReceiverType = receiver == null ? (isStatic ? expectedEnum : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
 				receiver.type, pass1Scope);
 			var initial = callableFor(candidateOwner, candidate, candidateReceiverType);
+			// An enum constructor is selected by its owner before argument checking.
+			// An invalid arity must not escape as an unresolved function-value call.
+			if (declaration != null && declaration.getIsEnumConstructor() && !initial.acceptsArity(args.length)) {
+				rejectedArgumentTypes = true;
+				continue;
+			}
 			final initialTrial = inputTrial(declaration, initial, argTypes);
 			if (initialTrial != null)
 				initial = initialTrial.getSignature();

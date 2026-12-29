@@ -114,6 +114,9 @@ class MacroEnumSwitch {
 							throw new MacroTypeUnsupported("missing enum pattern binding " + name);
 						local;
 					case PWildcard if (types != null && slot < types.length): temporary(types[slot]);
+					// Projection pads a validated omitted suffix. It has neither
+					// a written binding nor an observed value to export.
+					case PWildcard if (types != null): continue;
 					case _: throw new MacroTypeUnsupported("unsupported nested enum pattern");
 				};
 				final group = args[slot] == PWildcard ? ignored : named;
