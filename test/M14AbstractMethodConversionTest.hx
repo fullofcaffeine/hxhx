@@ -81,54 +81,25 @@ class M14AbstractMethodConversionTest {
 		Sys.println("ABSTRACT_METHOD_CONVERSION_SELECTION:PASS order=6 header=1 inference=1 rollback=1 negatives=3");
 	}
 
-	/** A bound can provide the only evidence for the receiver. A later failing
-		bound must discard that evidence along with the candidate's method variables. */
+	/** A bound can provide the only evidence for the receiver; a later failing bound must discard it. */
 	static function boundedReceiver():Void {
 		final callback = TyType.functionType([TyType.fromHintText("Float")], TyType.fromHintText("String"));
 		final record = TyType.anonymous(["draw"], [callback]);
 		final stamped = TyType.anonymous(["draw", "stamp"], [callback, TyType.fromHintText("Int")]);
-		for (entry in [
-			{
-				owner: "Element:Bool",
-				extra: "",
-				supplied: record,
-				accepts: false
-			},
-			{
-				owner: "Element",
-				extra: " & {stamp:Int}",
-				supplied: record,
-				accepts: false
-			},
-			{
-				owner: "Element",
-				extra: " & {stamp:Int}",
-				supplied: stamped,
-				accepts: true
-			},
-			{
-				owner: "Element",
-				extra: "",
-				supplied: record,
-				accepts: true
-			}
-		]) {
-			final expected = TyType.nominal(new TyNominalTypeId("Main.Labelled"), [entry.supplied]);
-			final types = index('abstract Labelled<T>(Int) {}
-				abstract Meter<${entry.owner}>(Int) {
-					@:to public function make<Layout:{draw:Element->String}${entry.extra}>():Labelled<Layout> return null;
-				}');
+		function check(owner:String, extra:String, supplied:TyType, accepts:Bool):Void {
+			final expected = TyType.nominal(new TyNominalTypeId("Main.Labelled"), [supplied]);
+			final types = index('abstract Labelled<T>(Int) {} abstract Meter<$owner>(Int) { @:to public function make<Layout:{draw:Element->String}$extra>():Labelled<Layout> return null; }');
 			final solver = new TyInferenceSolver("bounded-receiver");
 			final element = solver.fresh();
 			final actual = TyInferenceTerm.Nominal(new TyNominalTypeId("Main.Meter"), [element]);
 			final plan = TyAbstractMethodConversion.constrain(types, solver, actual, expected);
-			if (!entry.accepts) {
+			if (!accepts) {
 				if (plan != null
 					|| !solver.preview(element).isUnknown()
 					|| !solver.constrain(element, TyInferenceSolver.fromType(TyType.fromHintText("Bool"))))
 					throw "failed conversion retained a receiver binding";
 				solver.seal();
-				continue;
+				return;
 			}
 			if (plan == null || solver.requireSolved(element).getSemanticKey() != "primitive:Float")
 				throw "callback input did not solve the abstract receiver";
@@ -141,15 +112,15 @@ class M14AbstractMethodConversionTest {
 				throw "inference disagrees with the selected conversion";
 			solver.seal();
 		}
+		check("Element:Bool", "", record, false);
+		check("Element", " & {stamp:Int}", record, false);
+		check("Element", " & {stamp:Int}", stamped, true);
+		check("Element", "", record, true);
 	}
 
-	/** A sealed factory result carries an immutable open identity. The selected
-		call must still consume that exact operand, even for a record input. */
+	/** A sealed factory result carries an immutable open identity; the selected call must consume that exact operand. */
 	static function storedReceiver():Void {
-		final types = index('abstract Labelled<T>(Int) {}
-			@:forward abstract Meter<Element>(Int) {
-				@:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return null;
-			}');
+		final types = index('abstract Labelled<T>(Int) {} @:forward abstract Meter<Element>(Int) { @:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return null; }');
 		final factory = new TyInferenceSolver("factory");
 		final element = factory.freshMethodParameter(new TyTypeParameterId("factory", 0, "Payload"));
 		factory.seal();
@@ -180,8 +151,7 @@ class M14AbstractMethodConversionTest {
 		}
 	}
 
-	/** Exercise the field boundary with and without forwarding, including a
-		stored factory result whose element type is still open at the write. */
+	/** Exercise the field boundary with and without forwarding, including an open stored factory result. */
 	static function receiverAssignments():Void {
 		for (prefix in ["", "@:forward"])
 			for (entry in [
@@ -191,21 +161,8 @@ class M14AbstractMethodConversionTest {
 				{field: "draw:Float->Bool", hint: "", accepts: false},
 				{field: "draw:Float->String", hint: ":Meter<Bool>", accepts: false}
 			]) {
-				final source = 'abstract Labelled<T>(Int) {
-					public function new() this = 27;
-				}
-				$prefix abstract Meter<Element>(Int) {
-					public function new() this = 9;
-					@:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return new Labelled<Layout>();
-				}
-				class Main {
-					static function empty<A>():Meter<A> return new Meter<A>();
-					static var output:Labelled<{${entry.field}}>;
-					static function main() {
-						var readings${entry.hint} = empty();
-						Main.output = readings;
-					}
-				}';
+				final abs = 'abstract Labelled<T>(Int) { public function new() this = 27; } $prefix abstract Meter<Element>(Int) { public function new() this = 9; @:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return new Labelled<Layout>(); }';
+				final source = '$abs class Main { static function empty<A>():Meter<A> return new Meter<A>(); static var output:Labelled<{${entry.field}}>; static function main() { var readings${entry.hint} = empty(); Main.output = readings; } }';
 				final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
 				try {
 					TyperStage.typeResolvedModule(module, TyperIndex.build([module]));

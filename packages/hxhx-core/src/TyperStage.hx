@@ -3985,7 +3985,8 @@ class TyperStage {
 			return null;
 		final inferenceScope = knownReceiverType == null ? scope.copyForInference() : scope;
 		final receiverType = knownReceiverType != null ? knownReceiverType : inferExprType(receiver, inferenceScope, ctx, pos);
-		if (receiverType.isDynamic() || receiverType.hasUnknownComponent())
+		final revealedReceiver = TyAliasExpansion.revealNonNullable(receiverType);
+		if (revealedReceiver.isUnknown())
 			return null;
 		// Body replay can revisit a callable field without a method declaration.
 		// Preserve the same member precedence as the original call.
@@ -4005,7 +4006,7 @@ class TyperStage {
 		for (extension in candidates) {
 			// A callback can still be inferring its own result. Do not give it the
 			// signature of a provider already ruled out by the concrete receiver.
-			if (!extensionAcceptsReceiver(extension, receiverType, ctx)) {
+			if (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx)) {
 				rejected = true;
 				continue;
 			}
@@ -4040,18 +4041,24 @@ class TyperStage {
 				};
 			}
 		}
-		if (rejected && ctx.extensionFields(field, receiverType).length == 0)
-			throw new TyperError(ctx.getFilePath(), pos, TyAliasExpansion.revealNonNullable(receiverType).getDisplay() + " has no field " + field);
+		if (rejected && !revealedReceiver.isDynamic() && ctx.extensionFields(field, receiverType).length == 0)
+			throw new TyperError(ctx.getFilePath(), pos, revealedReceiver.getDisplay() + " has no field " + field);
 		return null;
 	}
 
 	/** Whether some candidate of `extension` takes `receiver` as its first argument. **/
 	static function extensionAcceptsReceiver(extension:TyExtensionMethod, receiver:TyType, ctx:TyperContext):Bool {
+		final dynamicReceiver = TyAliasExpansion.revealNonNullable(receiver).isDynamic();
 		for (candidate in extension.getCandidates()) {
 			final declaration = extension.getDeclaringProvider().declarationForSignature(candidate);
 			final arguments = candidate.getArgs();
 			if (arguments.length == 0)
 				continue;
+			if (dynamicReceiver) {
+				if (TyAliasExpansion.reveal(arguments[0]).isDynamic())
+					return true;
+				continue;
+			}
 			if (overloadArgScore(arguments[0], receiver, TyMethodGenericBinding.inferableTypeParameters(declaration), ctx.getIndex()) >= 0)
 				return true;
 		}

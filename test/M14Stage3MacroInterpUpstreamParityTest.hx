@@ -1649,29 +1649,13 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
-	/** Select by the receiver's target type and pass its syntax to the macro.
-		A later ordinary provider must keep its normal priority. */
+	/** Select by the receiver's target type and pass its syntax to the macro; ordinary later providers keep priority. */
 	static function primitiveExtensions():Void {
 		function program(directive:String, body:String, metadata:String = ""):Void {
-			File.saveContent(root + "/Beacon.hx", 'using Beacon.Device;
-				$directive
-				private class Device {
-					$metadata public static macro function amplify(level:ExprOf<Int>) {
-						return macro ($$level * 7);
-					}
-				}
-				class Other {
-					public static function amplify(level:Int) return "ordinary";
-				}
-				class Beacon {
-					static function main() {
-						#if !macro
-						$body
-						#end
-					}
-					function amplify() return 95;
-				}
-				function amplify() return 37;');
+			final dev = 'private class Device { $metadata public static macro function amplify(level:ExprOf<Int>) return macro ($$level * 7); }';
+			final other = 'class Other { public static function amplify(level:Int) return "ordinary"; }';
+			final mainCls = 'class Beacon { static function main() { #if !macro $body #end } function amplify() return 95; } function amplify() return 37;';
+			File.saveContent(root + "/Beacon.hx", 'using Beacon.Device;\n$directive\n$dev\n$other\n$mainCls');
 		}
 		program("", "final volume:Int = 6.amplify();");
 		success(null, ["expr_macros_expanded=1", "macro_interp_expr=loaded"]);
@@ -1690,31 +1674,15 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
-	/** Check both an opted-out method (isEof) and a visible extension for a different receiver (trim) through body replay. */
+	/** Check opted-out methods, visible extensions, open/partial generic receivers, Dynamic extensions, and callable fields through body replay. */
 	static function ordinaryReceiverCalls():Void {
-		File.saveContent(root + "/Beacon.hx", 'using StringTools;
-			class Reader {
-				public var isEof:() -> Bool;
-				public var trim:() -> String;
-				public function new() {
-					isEof = () -> true;
-					trim = () -> "kept";
-				}
-			}
-			class Beacon {
-				static function read(cursor) return cursor.isEof();
-				static function unchecked() {
-					untyped 6.isEof();
-					untyped 6.trim();
-				}
-				static function main() {
-					final inferred:Bool = read({isEof: () -> true});
-					final late:Dynamic = {isEof: () -> true};
-					late.isEof();
-					final declared:Bool = new Reader().isEof();
-					final text:String = new Reader().trim();
-				}
-			}');
+		final dynExt = 'class DynExt { public static function inspect(d:Dynamic):Int return 1; }';
+		final reader = 'class Reader { public var isEof:()->Bool; public var trim:()->String; public function new() { isEof = () -> true; trim = () -> "kept"; } }';
+		final main = 'class Beacon { static function read(c) return c.isEof(); static function unchecked() { untyped 6.isEof(); untyped 6.trim(); } '
+			+ 'static function main() { final inferred:Bool = read({isEof: () -> true}); final hasOne:Bool = [].has(1); '
+			+ 'final late:Dynamic = {isEof: () -> true, trim: () -> "dyn"}; late.isEof(); late.trim(); final tag:Int = late.inspect(); '
+			+ 'final declared:Bool = new Reader().isEof(); final text:String = new Reader().trim(); } }';
+		File.saveContent(root + "/Beacon.hx", 'using StringTools;\nusing Lambda;\nusing Beacon.DynExt;\n$dynExt\n$reader\n$main');
 		final result = compile();
 		if (result.code != 0 || !result.log.contains("stage3=no_emit_ok"))
 			throw "ordinary calls under using\n" + result.log;
