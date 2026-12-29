@@ -4312,6 +4312,9 @@ class TyperStage {
 			&& TypedRuntimeTypeResolver.resolve(expression, scope, ctx, ValueExpression) != null)
 			throw new TyperError(ctx.getFilePath(), pos, "Invalid assign");
 		switch (expression) {
+			case EIdent("abstract") if (Std.isOfType(ctx.currentClass(), TyAbstractInfo)):
+				// Only `this` names writable storage. Both views become ThisValue after typing.
+				throw new TyperError(ctx.getFilePath(), pos, "Property 'abstract' is read-only");
 			case EIdent(name):
 				final symbol = scope.resolveSymbol(name);
 				if (symbol != null && symbol.getKind() == NamedFunction)
@@ -6251,6 +6254,21 @@ class TyperStage {
 		return TyType.unknown();
 	}
 
+	/** A call operator uses the field value as its receiver. Rewriting a null-safe
+		field to an ordinary method call would lose the guard, even through parentheses. */
+	static function isCallableField(type:TyType, callee:HxExpr, ctx:TyperContext, pos:HxPos):Bool {
+		if (type.isFunction() || type.isDynamic())
+			return true;
+		final identity = type.getNominalIdentity();
+		final index = ctx.getIndex();
+		final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+		if (owner == null || owner.instanceCallOperator() == null)
+			return false;
+		if (callee.match(ENullSafeField(_, _)))
+			throw new TyperError(ctx.getFilePath(), pos, type.getDisplay() + " cannot be called through a null-safe field");
+		return true;
+	}
+
 	static function inferFieldCallType(callExpr:HxExpr, callee:HxExpr, sourceCallee:HxExpr, obj:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv,
 			ctx:TyperContext, pos:HxPos, expectedResult:Null<TyType>, ?capture:TyMethodCallCapture):TyType {
 		// Static call through a type name, qualified path, or statics-alias local
@@ -6270,9 +6288,9 @@ class TyperStage {
 			final staticField = staticOwner.fieldInfo(field);
 			if (staticField != null && staticField.getIsStatic()) {
 				final candidate = TyReceiverMemberLookup.callableTarget(inferExprType(callee, scope.copyForInference(), ctx, pos), ctx.getIndex());
-				if (candidate.isFunction() || candidate.isDynamic()) {
+				if (isCallableField(candidate, callee, ctx, pos)) {
 					final callable = TyReceiverMemberLookup.callableTarget(inferExprType(callee, scope, ctx, pos), ctx.getIndex());
-					return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
+					return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable, callExpr);
 				}
 			}
 			// `@:using` / `using` extensions on `Class<T>` / `Enum<T>` static receivers
@@ -6299,14 +6317,13 @@ class TyperStage {
 		final structuralView = TyReceiverMemberLookup.structuralView(objTy, field, ctx);
 		final structuralField = TyStructuralFieldRead.resolveField(structuralView, field);
 		final structural = TyStructuralFieldRead.resolve(structuralView, field);
-		// A declared data field can contain a function. Its argument and
-		// result contract belongs to callback typing, not method lookup.
+		// A declared data field can hold a function or an abstract with a call operator.
 		if (declaredField != null) {
 			final memberType = structural != null ? structural : declaredMemberReadType(c2, field, false, ctx, effectiveObjTy);
 			final callable = memberType == null ? null : TyReceiverMemberLookup.callableTarget(scope.getInference().expressionType(callee, memberType, scope),
 				ctx.getIndex());
-			if (callable != null && (callable.isFunction() || callable.isDynamic()))
-				return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable);
+			if (callable != null && isCallableField(callable, callee, ctx, pos))
+				return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable, callExpr);
 		}
 		if (scope.getInference().isUncheckedCallable(callee, scope))
 			return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural == null ? TyType.unknown() : structural);
@@ -6319,8 +6336,8 @@ class TyperStage {
 		}
 		if (structural != null) {
 			final structuralCallable = TyReceiverMemberLookup.callableTarget(structural, ctx.getIndex());
-			if (structuralCallable.isFunction() || structuralCallable.isDynamic())
-				return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structuralCallable);
+			if (isCallableField(structuralCallable, callee, ctx, pos))
+				return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structuralCallable, callExpr);
 		}
 		if (c2 != null && ctx.instanceMethodOwner(field, c2) != null)
 			return selectedCallType(resolveMethodCall(c2, field, false, args, scope, ctx, pos, null, {expression: obj, type: effectiveObjTy}, null, false,

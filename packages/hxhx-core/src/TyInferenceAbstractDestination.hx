@@ -14,11 +14,12 @@ function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenc
 	for (header in owner.getImplicitFromTypes()) {
 		final candidate = solver.fork();
 		final declared = TyTypeSubstitution.apply(header, bindings);
+		final callback = TyAliasExpansion.revealNonNullable(declared);
 		if (declared.isDynamic()) {
 			candidate.observeDynamicUse(actual, true);
-		} else if (declared.isFunction() && isFunctionLiteral(expression)) {
-			if (!candidate.constrain(actual, TyInferenceSolver.fromType(declared),
-				(receiver, name) -> callbackMember(index, candidate, declared, receiver, name)))
+		} else if (callback.isFunction() && isFunctionLiteral(expression)) {
+			if (!candidate.constrain(actual, TyInferenceSolver.fromType(callback),
+				(receiver, name) -> callbackMember(index, candidate, callback, receiver, name)))
 				continue;
 		} else {
 			final projected = TyInferenceNominalContext.view(index, actual, declared);
@@ -55,7 +56,7 @@ private function isFunctionLiteral(expression:Null<HxExpr>):Bool {
 	checking this header on its own fork. A stored function has no such context, and
 	the abstract still cannot satisfy an arbitrary anonymous record by its fields.
  */
-private function callbackMember(index:TyperIndex, solver:TyInferenceSolver, declared:TyType, receiver:TyInferenceTerm, name:String):Null<TyInferenceTerm> {
+private function callbackMember(index:TyperIndex, solver:TyInferenceSolver, callback:TyType, receiver:TyInferenceTerm, name:String):Null<TyInferenceTerm> {
 	final ordinary = TyStructuralConstraint.inferredMember(index, receiver, name);
 	if (ordinary != null)
 		return ordinary;
@@ -67,7 +68,7 @@ private function callbackMember(index:TyperIndex, solver:TyInferenceSolver, decl
 	final field = owner.fieldInfo(name);
 	if (field == null || field.getIsStatic() || !field.getIsPublic() || field.getPropertyGet() == "never" || field.getPropertyGet() == "null")
 		return null;
-	for (parameter in declared.getFunctionArguments())
+	for (parameter in callback.getFunctionArguments())
 		if (parameter.unwrapNull().getSemanticKey() == type.getSemanticKey())
 			return TyInferenceSolver.fromType(TyNominalApplication.fieldType(index, field, type));
 	return null;

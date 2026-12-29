@@ -20,6 +20,9 @@ class M14GenericAbstractConversionTest {
 				inline function set_limit(data:A):A return this = data;
 			}
 			abstract Slot<A>(A->Void) from (A->Void) {}
+			typedef Callback<A> = A->Void;
+			abstract Listener<A>(Callback<A>) from Callback<A> {}
+			abstract OptionalListener<A>(Callback<A>) from Null<Callback<A>> {}
 			class Main {
 				static function report(x:Int):Void {}
 				static function main() { $body }
@@ -34,6 +37,9 @@ class M14GenericAbstractConversionTest {
 			require(accepted, "unexpected callback conversion for " + body);
 		}
 		check("final plan:Slot<Meter<Int>> = node -> report(node.reading);", true);
+		check("final plan:Listener<Meter<Int>> = node -> report(node.reading);", true);
+		check("final plan:Listener<Meter<String>> = node -> report(node.reading);", false);
+		check("final plan:OptionalListener<Meter<Int>> = node -> report(node.reading);", true);
 		check("final plan:Slot<Meter<Int>> = node -> {trace(node.reading);};", true);
 		check("final plan:Slot<Meter<String>> = node -> report(node.reading);", false);
 		check("final plan:Slot<Meter<Int>> = node -> {node.reading = 42;};", false);

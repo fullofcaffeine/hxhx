@@ -19,12 +19,16 @@ class M14TypedAbstractBinaryIntegrationTest {
 	}
 
 	static function mainFunction(module:TypedModule):TypedFunction {
+		return method(module, "Main", "main");
+	}
+
+	static function method(module:TypedModule, owner:String, name:String):TypedFunction {
 		for (typedClass in module.getTypedClasses())
-			if (HxClassDecl.getName(typedClass.getSourceDeclaration()) == "Main")
+			if (HxClassDecl.getName(typedClass.getSourceDeclaration()) == owner)
 				for (typedFunction in typedClass.getFunctions())
-					if (HxFunctionDecl.getName(typedFunction.getSourceDeclaration()) == "main")
+					if (HxFunctionDecl.getName(typedFunction.getSourceDeclaration()) == name)
 						return typedFunction;
-		throw "missing Main.main";
+		throw "missing " + owner + "." + name;
 	}
 
 	static function initializer(typedFunction:TypedFunction, name:String):TypedExpr {
@@ -187,16 +191,34 @@ class M14TypedAbstractBinaryIntegrationTest {
 		typingFailure(header + "final bad = cord * 12; }}", "No applicable abstract binary operator *");
 	}
 
-	/** Calling a value invokes its instance operator, including inside a generic argument. */
+	/** A field read supplies the operator receiver once, even inside a generic argument. */
 	static function callOperator():Void {
-		final header = "abstract Bell(Int) {" + "  public function new(volume:Int) this = volume;" + "  @:op(F()) function ring() return 'ting';"
-			+ "} class Main {" + "  static function label<T>(a:T, b:T):T return b;" + "  static function main() { final hall = new Bell(78); ";
-		final main = mainFunction(typedModule(header + "final sound = label('ping', hall()); }}", "Main.hx"));
-		final sound = initializer(main, "sound");
-		assertTrue(sound.getType().getSemanticKey() == "primitive:String", "call lost its inferred return type");
-		assertTrue(declarationExpression(sound, "ring") != null, "call omitted the selected instance operator");
+		final header = "abstract Bell(Int) {"
+			+ "  public function new(volume:Int) this = volume;"
+			+ "  @:op(F()) function ring() return 'ting';"
+			+ "} class Holder { public static var hall:Bell = new Bell(52); }"
+			+ "class Rack { public var hall:Bell; public function new(b:Bell) this.hall = b;"
+			+ "  public function play() { final inside = this.hall(); return inside; }"
+			+ "} class Main {"
+			+ "  static function label<T>(a:T, b:T):T return b;"
+			+ "  static function fetch(r:Rack):Rack return r;"
+			+ "  static function main() { final hall = new Bell(78); final holder = new Rack(hall); ";
+		final module = typedModule(header
+			+ "final sound = label('ping', hall()); final direct = holder.hall(); final grouped = (holder.hall)();"
+			+ "final shared = Holder.hall(); final record = {hall: hall}.hall(); final once = fetch(holder).hall(); }}",
+			"Main.hx");
+		final main = mainFunction(module);
+		for (name in ["sound", "inside", "direct", "grouped", "shared", "record", "once"]) {
+			final result = initializer(name == "inside" ? method(module, "Rack", "play") : main, name);
+			assertTrue(result.getType().getSemanticKey() == "primitive:String", name + " lost its inferred return type");
+			assertTrue(declarationExpression(result, "ring") != null, name + " omitted the selected instance operator");
+		}
+		assertTrue(namedCallCount(initializer(main, "once"), "fetch") == 1, "operator receiver must be evaluated once");
 		typingFailure(header + "final volume:Int = hall(); }}", "Int");
 		typingFailure(header + "final loud = hall(47); }}", "No matching call operator");
+		typingFailure(header + "final loud = holder.hall(47); }}", "No matching call operator");
+		typingFailure(header + "final guarded = holder?.hall(); }}", "cannot be called through a null-safe field");
+		typingFailure(header + "final empty:Null<Rack> = null; final guarded = (empty?.hall)(); }}", "cannot be called through a null-safe field");
 	}
 
 	/** Inside an abstract, `abstract` retains the applied receiver while `this` reads its storage. */
@@ -212,6 +234,17 @@ class M14TypedAbstractBinaryIntegrationTest {
 		typingFailure(header + "final invalid:Bool = store.relay(); }}", "Bool");
 		typingFailure("abstract Coat(Int) { public static function self() return abstract; }", "static");
 		typingFailure("class Coat { public function self() return abstract; }", "only available in abstracts");
+		typingFailure("class Coat { public function reset() { abstract = 1; } }", "only available in abstracts");
+		final writable = "abstract Dial(Int) from Int to Int { public inline function reset(other:Dial):Void { ";
+		typedModule(writable + "this = other; }}", "Main.hx");
+		for (write in [
+			"abstract = other",
+			"abstract += 1",
+			"abstract ??= other",
+			"abstract++",
+			"--abstract"
+		])
+			typingFailure(writable + write + "; }}", "Property 'abstract' is read-only");
 	}
 
 	static function main():Void {
