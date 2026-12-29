@@ -267,6 +267,7 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	];
 	final plan = TypedGuardedPatternPlan.fromSelected(projected, selections, !mapped.getType().isNoNormalCompletion(),
 		mapped.getSwitchHasExhaustiveCoverage(), [for (body in branches) !body.getType().isNoNormalCompletion()], extractors);
+	// Map exposes a key iterator on every host, including the OCaml standard library.
 	var count = 0;
 	for (_ in patterns.keys())
 		count++;

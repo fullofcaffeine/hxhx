@@ -963,6 +963,11 @@ class TyperStage {
 		// A qualified class such as custom.String remains an ordinary class below.
 		if (current.getIdentity().getCanonicalName() == "String")
 			return TyType.fromHintText("String");
+		return appliedReceiver(current);
+	}
+
+	/** The nominal view keeps the receiver's own type parameters for member lookup. */
+	static function appliedReceiver(current:TyNominalInfo):TyType {
 		return TyType.nominal(current.getIdentity(), [
 			for (parameter in TyNominalApplication.parameterIds(current))
 				TyType.typeParameter(parameter)
@@ -1467,7 +1472,7 @@ class TyperStage {
 		final typeResolver:TypedExprTypeResolver = {
 			tracesDisabled: context.hasDefine("no-traces"),
 			enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
-			functionBind: (expression, position, environment) -> functionBindRewrite(expression, environment, context, position),
+			callRewrite: (expression, position, environment) -> callRewrite(expression, environment, context, position),
 			// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
 			abstractFieldReader: (object, field, position,
 				environment) -> abstractFieldReader(object, inferExprType(object, environment.copyForInference(), context, position), field, context),
@@ -4330,7 +4335,7 @@ class TyperStage {
 		repeating receiver inference could allocate another generic occurrence.
 	**/
 	static function inferFunctionValueCall(callee:HxExpr, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, ?expectedResult:TyType,
-			?selectedCallable:TyType):TyType {
+			?selectedCallable:TyType, ?sourceCall:HxExpr):TyType {
 		switch (callee) {
 			case ELambda(names, body, signature) if (names.length == args.length):
 				final argumentTypes = [for (argument in args) inferExprType(argument, scope, ctx, pos)];
@@ -4343,6 +4348,28 @@ class TyperStage {
 		}
 		var calleeType = selectedCallable == null ? inferExprType(callee, scope, ctx, pos) : selectedCallable;
 		final contextType = TyReceiverMemberLookup.callableTarget(scope.getInference().expressionType(callee, calleeType, scope), ctx.getIndex());
+		// Calling an abstract value dispatches to its operator even if the
+		// implementation method is private. Reuse the inferred receiver and
+		// preserve the exact method syntax for typed-body replay.
+		if (sourceCall != null && contextType.getNominalIdentity() != null && ctx.getIndex() != null) {
+			final owner = ctx.getIndex().getAbstractByFullName(contextType.getNominalIdentity().getCanonicalName());
+			final callOperator = owner == null ? null : owner.instanceCallOperator();
+			if (callOperator != null) {
+				final name = callOperator.getSignature().getName();
+				final result = resolveMethodCall(owner, name, false, args, scope, ctx, pos, [callOperator.getSignature()],
+					{expression: callee, type: contextType}, null, false, false, null, expectedResult);
+				if (result.declaration == null)
+					throw new TyperError(ctx.getFilePath(), pos,
+						"No matching call operator for "
+						+ contextType.getDisplay()
+						+ " with "
+						+ args.length
+						+ " arguments");
+				if (!scope.getInference().isSealed())
+					scope.getInference().recordLoweredCall(sourceCall, ECall(EField(callee, name), args));
+				return result.type;
+			}
+		}
 		final hasSpread = args.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0;
 		final contexts:Array<Null<TyType>> = contextType.isFunction()
 			&& !hasSpread ? TyCallArgumentContext.functionValue(TyCallableSignature.fromFunctionValue(contextType), args.length,
@@ -5905,24 +5932,21 @@ class TyperStage {
 	}
 
 	/**
-		The locals and closure that `callee.bind(...)` stands for when `callee` is a function value
-		(`TyFunctionBind`), or null for an ordinary call or declined bind.
+		Reuse a recorded abstract operator call or lower a function bind.
 
 		Rewrites are recorded per exact call occurrence on `TyFunctionInference` before sealing;
 		during sealed typed-body replay, only already-recorded rewrites are returned so replay never
 		re-infers or allocates fresh syntax nodes. Field-name matching stays in the case body to
 		preserve OCaml self-compile payload bindings (`haxe_ocaml-yuymr`).
 	**/
-	static function functionBindRewrite(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<HxExpr> {
+	static function callRewrite(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Null<HxExpr> {
+		final inference = scope.getInference();
+		final existing = inference.findLoweredCall(expr);
+		if (existing != null || inference.isSealed())
+			return existing;
 		switch expr {
 			case ECall(EField(callee, field), arguments):
 				if (field != "bind")
-					return null;
-				final inference = scope.getInference();
-				final existing = inference.findLoweredBind(expr);
-				if (existing != null)
-					return existing;
-				if (inference.isSealed())
 					return null;
 				if (isSuperMethodCallee(callee))
 					throw new TyperError(ctx.getFilePath(), pos, "Cannot create closure on super method");
@@ -5935,7 +5959,7 @@ class TyperStage {
 					(argument, parameter) -> checkBindArgument(argument, parameter, scope, ctx, pos), () -> {
 						throw new TyperError(ctx.getFilePath(), pos, "Too many callback arguments");
 					});
-				return lowered == null ? null : inference.recordLoweredBind(expr, lowered);
+				return lowered == null ? null : inference.recordLoweredCall(expr, lowered);
 			case _:
 				return null;
 		}
@@ -6538,6 +6562,13 @@ class TyperStage {
 				TyType.fromHintText("Float");
 			case EThis:
 				currentThisType(ctx);
+			case EIdent("abstract"):
+				final current = ctx.currentClass();
+				if (current == null || !Std.isOfType(current, TyAbstractInfo))
+					throw new TyperError(ctx.getFilePath(), pos, "Property 'abstract' is reserved and only available in abstracts");
+				if (scope.isStaticContext())
+					throw new TyperError(ctx.getFilePath(), pos, "Cannot access this from a static function");
+				appliedReceiver(current);
 			case ESuper:
 				TySuperType.resolve(ctx.currentClass(), scope.isStaticContext());
 			case EIdent(name) | EEnumValue(name):
@@ -6621,7 +6652,7 @@ class TyperStage {
 				final matchSwitch = enumMatchSwitch(expr, scope, ctx, pos);
 				if (matchSwitch != null)
 					return inferExprType(matchSwitch, scope, ctx, pos, TyType.fromHintText("Bool"));
-				final bound = functionBindRewrite(expr, scope, ctx, pos);
+				final bound = callRewrite(expr, scope, ctx, pos);
 				if (bound != null)
 					return inferExprType(bound, scope, ctx, pos, expectedResult);
 				if (TyTraceCall.isDisabled(expr, ctx.hasDefine("no-traces")))
@@ -6784,7 +6815,7 @@ class TyperStage {
 									if (localScheme != null) {
 										inferLocalGenericCall(expr, localScheme, args, scope, ctx, pos);
 									} else {
-										inferFunctionValueCall(callee, args, scope, ctx, pos);
+										inferFunctionValueCall(callee, args, scope, ctx, pos, null, null, expr);
 									}
 								}
 							}
@@ -6795,7 +6826,7 @@ class TyperStage {
 						final callResult = inferFieldCallType(expr, callee, sourceCallee, obj, field, args, scope, ctx, pos, null, capture);
 						callResult.isNullable() ? callResult : TyType.nullable(callResult);
 					case _:
-						inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult);
+						inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, null, expr);
 				}
 			case EReturn(value):
 				if (scope.getRootControlTarget() != null)

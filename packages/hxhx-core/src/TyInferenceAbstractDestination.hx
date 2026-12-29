@@ -5,7 +5,7 @@
 	conversion planner must prove that the selected route preserves representation.
 	A Dynamic input records a deferred fallback, so later concrete uses still win.
  */
-function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType):Bool {
+function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType, ?expression:HxExpr):Bool {
 	final identity = expected.getNominalIdentity();
 	final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 	if (owner == null || owner.getTypeParameterIds().length != expected.getTypeArguments().length)
@@ -16,6 +16,10 @@ function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenc
 		final declared = TyTypeSubstitution.apply(header, bindings);
 		if (declared.isDynamic()) {
 			candidate.observeDynamicUse(actual, true);
+		} else if (declared.isFunction() && isFunctionLiteral(expression)) {
+			if (!candidate.constrain(actual, TyInferenceSolver.fromType(declared),
+				(receiver, name) -> callbackMember(index, candidate, declared, receiver, name)))
+				continue;
 		} else {
 			final projected = TyInferenceNominalContext.view(index, actual, declared);
 			if (projected == null
@@ -33,4 +37,38 @@ function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenc
 		return true;
 	}
 	return false;
+}
+
+private function isFunctionLiteral(expression:Null<HxExpr>):Bool {
+	if (expression == null)
+		return false;
+	return switch expression {
+		case ESourceFunction(_, _, _, _) | ELambda(_, _, _): true;
+		case EParenthesized(inner, _) | EPrivateAccess(inner, _): isFunctionLiteral(inner);
+		default: false;
+	};
+}
+
+/**
+	A function literal can read a property of its contextual parameter even when that
+	parameter is an abstract. Resolve the read against the applied parameter while
+	checking this header on its own fork. A stored function has no such context, and
+	the abstract still cannot satisfy an arbitrary anonymous record by its fields.
+ */
+private function callbackMember(index:TyperIndex, solver:TyInferenceSolver, declared:TyType, receiver:TyInferenceTerm, name:String):Null<TyInferenceTerm> {
+	final ordinary = TyStructuralConstraint.inferredMember(index, receiver, name);
+	if (ordinary != null)
+		return ordinary;
+	final type = solver.preview(receiver);
+	final identity = type.getNominalIdentity();
+	final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+	if (owner == null || type.hasUnknownComponent())
+		return null;
+	final field = owner.fieldInfo(name);
+	if (field == null || field.getIsStatic() || !field.getIsPublic() || field.getPropertyGet() == "never" || field.getPropertyGet() == "null")
+		return null;
+	for (parameter in declared.getFunctionArguments())
+		if (parameter.unwrapNull().getSemanticKey() == type.getSemanticKey())
+			return TyInferenceSolver.fromType(TyNominalApplication.fieldType(index, field, type));
+	return null;
 }

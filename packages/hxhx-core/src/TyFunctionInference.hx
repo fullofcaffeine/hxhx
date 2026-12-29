@@ -143,11 +143,11 @@ class TyFunctionInference {
 	var extractorResults = new StringMap<TyType>();
 
 	/**
-		Lowered `f.bind(...)` syntax trees keyed by exact call occurrence so inference and
+		Lowered function binds and abstract calls keyed by exact call occurrence so inference and
 		sealed typed-body replay share the same expression identities. Only non-null rewrites
-		are recorded; declined or unresolved binds are never cached.
+		are recorded; declined or unresolved calls are never cached.
 	 */
-	var loweredBinds:Array<{
+	var loweredCalls:Array<{
 		final call:HxExpr;
 		final lowered:HxExpr;
 	}> = [];
@@ -197,7 +197,7 @@ class TyFunctionInference {
 			unchangedArray(() -> sourceFunctions),
 			unchangedArray(() -> iteratorProtocols),
 			unchangedArray(() -> extractorExpressions),
-			unchangedArray(() -> loweredBinds),
+			unchangedArray(() -> loweredCalls),
 			unchangedArray(() -> genericBuildConstructors),
 			unchangedArray(() -> indexedAccesses),
 			unchangedArray(() -> indexedUpdates),
@@ -324,7 +324,7 @@ class TyFunctionInference {
 		sourceFunctions = trial.candidate.sourceFunctions.copy();
 		iteratorProtocols = trial.candidate.iteratorProtocols.copy();
 		extractorExpressions = trial.candidate.extractorExpressions.copy();
-		loweredBinds = trial.candidate.loweredBinds.copy();
+		loweredCalls = trial.candidate.loweredCalls.copy();
 		genericBuildConstructors = trial.candidate.genericBuildConstructors.copy();
 		bindOrdinal = trial.candidate.bindOrdinal;
 		indexedAccesses = trial.candidate.indexedAccesses.copy();
@@ -418,27 +418,27 @@ class TyFunctionInference {
 	public function recordExtractorResult(key:String, type:TyType):Void
 		extractorResults.set(key, type);
 
-	/** Return the recorded lowered tree for this exact `f.bind(...)` call occurrence, or null. */
-	public function findLoweredBind(call:HxExpr):Null<HxExpr> {
-		for (entry in loweredBinds)
+	/** Return the recorded lowered tree for this exact call occurrence, or null. */
+	public function findLoweredCall(call:HxExpr):Null<HxExpr> {
+		for (entry in loweredCalls)
 			if (entry.call == call)
 				return entry.lowered;
 		return null;
 	}
 
 	/**
-		Record a non-null lowered `f.bind(...)` tree before sealing so typed-body replay uses
+		Record a non-null lowered call tree before sealing so typed-body replay uses
 		the exact syntax nodes whose inference facts were collected during typing.
 	 */
-	public function recordLoweredBind(call:HxExpr, lowered:HxExpr):HxExpr {
+	public function recordLoweredCall(call:HxExpr, lowered:HxExpr):HxExpr {
 		if (lowered == null)
-			throw "lowered function bind requires a non-null syntax tree";
+			throw "lowered call requires a non-null syntax tree";
 		if (solver.isSealed())
-			throw "cannot record a new function bind rewrite after inference is sealed";
-		for (entry in loweredBinds)
+			throw "cannot record a new call rewrite after inference is sealed";
+		for (entry in loweredCalls)
 			if (entry.call == call)
 				return entry.lowered;
-		loweredBinds.push({call: call, lowered: lowered});
+		loweredCalls.push({call: call, lowered: lowered});
 		return lowered;
 	}
 
@@ -992,7 +992,7 @@ class TyFunctionInference {
 		candidate.iteratorProtocols = iteratorProtocols.copy();
 		candidate.extractorExpressions = extractorExpressions.copy();
 		candidate.extractorResults = extractorResults;
-		candidate.loweredBinds = loweredBinds.copy();
+		candidate.loweredCalls = loweredCalls.copy();
 		candidate.genericBuildConstructors = genericBuildConstructors.copy();
 		candidate.bindOrdinal = bindOrdinal;
 		candidate.indexedAccesses = indexedAccesses.copy();
@@ -2279,7 +2279,7 @@ class TyFunctionInference {
 					}
 				}
 			}
-			if (term != null && !constrainSingleTerm(candidate, term, expectedType, semanticIndex))
+			if (term != null && !constrainSingleTerm(candidate, term, expectedType, semanticIndex, expression))
 				return false;
 		}
 		for (partial in partialNominals) {
@@ -2347,7 +2347,8 @@ class TyFunctionInference {
 		return true;
 	}
 
-	static function constrainSingleTerm(candidate:TyInferenceSolver, term:TyInferenceTerm, expectedType:TyType, semanticIndex:TyperIndex):Bool {
+	static function constrainSingleTerm(candidate:TyInferenceSolver, term:TyInferenceTerm, expectedType:TyType, semanticIndex:TyperIndex,
+			?expression:HxExpr):Bool {
 		final context = expectedType.unwrapNull();
 		// Haxe 4.3.7 `unify` binds an unbound monomorph to the whole destination, wrapper
 		// included (tUnification.ml:637-644): `s.ext = ext` with `ext:Null<String>` gives the
@@ -2383,7 +2384,7 @@ class TyFunctionInference {
 				context) : projected != null
 				&& TyStructuralConstraint.constrainNominalAssignment(semanticIndex, candidate, projected, context);
 		return direct
-			|| TyInferenceAbstractDestination.constrain(semanticIndex, candidate, value, context)
+			|| TyInferenceAbstractDestination.constrain(semanticIndex, candidate, value, context, expression)
 			|| TyAbstractMethodConversion.constrain(semanticIndex, candidate, value, context) != null;
 	}
 

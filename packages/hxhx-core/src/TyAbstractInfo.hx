@@ -26,6 +26,7 @@ class TyAbstractInfo extends TyNominalInfo {
 	final forwardingStatics:Bool;
 	final forwardedStaticFields:Null<Array<String>>;
 	var fieldReader:Null<TyDeclarationInfo>;
+	final callOperators:Array<TyDeclarationInfo> = [];
 
 	public function new(identity:TyNominalTypeId, shortName:String, modulePath:String, fields:haxe.ds.StringMap<TyFieldInfo>,
 			properties:haxe.ds.StringMap<TyPropertyInfo>, staticMethods:haxe.ds.StringMap<TyFunSig>, instanceMethods:haxe.ds.StringMap<TyFunSig>,
@@ -150,6 +151,20 @@ class TyAbstractInfo extends TyNominalInfo {
 
 	public function setFieldReader(declaration:TyDeclarationInfo):Void
 		fieldReader = declaration;
+
+	public function addCallOperator(declaration:TyDeclarationInfo):Void
+		callOperators.push(declaration);
+
+	/** A single instance call operator can use ordinary method selection. Static
+		operators and competing declarations need their own receiver and overload rules. */
+	public function instanceCallOperator():Null<TyDeclarationInfo> {
+		if (callOperators.length != 1)
+			return null;
+		final declaration = callOperators[0];
+		return declaration.getIsStatic()
+			|| declaration.getMetadata().indexOf("macro") >= 0
+			|| instanceMethodCandidates(declaration.getSignature().getName()).length != 1 ? null : declaration;
+	}
 
 	/** Ordered enum members before backing-value erasure; null for ordinary abstracts. */
 	public function getEnumDomain():Null<TyEnumAbstractDomain>

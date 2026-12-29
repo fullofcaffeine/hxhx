@@ -6,8 +6,8 @@ typedef TypedExprTypeResolver = {
 	/** The switch that `subject.match(pattern)` stands for on an enum value (`TyEnumMatch`); null for an ordinary call. */
 	final enumMatch:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
-	/** The locals and closure that `f.bind(...)` stands for on a function value (`TyFunctionBind`); null otherwise. */
-	final functionBind:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
+	/** The recorded syntax for a function bind or an abstract call operator, if any. */
+	final callRewrite:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
 	/** The `@:resolve` / `@:op(a.b)` call that `object.field` stands for when `field` is no member of its abstract. */
 	final abstractFieldReader:(object:HxExpr, field:String, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;

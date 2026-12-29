@@ -171,7 +171,53 @@ class M14TypedAbstractBinaryIntegrationTest {
 			"read after the nested helper block did not return to the exact parameter binding");
 	}
 
+	/** An omitted instance operand shares the receiver's underlying type even if
+		the body alone would have inferred String from concatenation. */
+	static function omittedOperand():Void {
+		final header = "abstract Ink(Int) {"
+			+ "  @:op(A + B) public function mix(tint) return 'swatch' + tint;"
+			+ "  @:op(A * B) public function tag(label:String) return label;"
+			+ "} class Main { static function main() { final cord:Ink = null; ";
+		final typed = typedModule(header + "final a = cord + 12; final b = cord.mix(63); final c = cord * 'bay'; }}", "Main.hx");
+		final main = mainFunction(typed);
+		for (name in ["a", "b", "c"])
+			assertTrue(initializer(main, name).getType().getSemanticKey() == "primitive:String", "lost result of " + name);
+		typingFailure(header + "final bad = cord + false; }}", "No applicable abstract binary operator +");
+		typingFailure(header + "final bad = cord + 2.75; }}", "No applicable abstract binary operator +");
+		typingFailure(header + "final bad = cord * 12; }}", "No applicable abstract binary operator *");
+	}
+
+	/** Calling a value invokes its instance operator, including inside a generic argument. */
+	static function callOperator():Void {
+		final header = "abstract Bell(Int) {" + "  public function new(volume:Int) this = volume;" + "  @:op(F()) function ring() return 'ting';"
+			+ "} class Main {" + "  static function label<T>(a:T, b:T):T return b;" + "  static function main() { final hall = new Bell(78); ";
+		final main = mainFunction(typedModule(header + "final sound = label('ping', hall()); }}", "Main.hx"));
+		final sound = initializer(main, "sound");
+		assertTrue(sound.getType().getSemanticKey() == "primitive:String", "call lost its inferred return type");
+		assertTrue(declarationExpression(sound, "ring") != null, "call omitted the selected instance operator");
+		typingFailure(header + "final volume:Int = hall(); }}", "Int");
+		typingFailure(header + "final loud = hall(47); }}", "No matching call operator");
+	}
+
+	/** Inside an abstract, `abstract` retains the applied receiver while `this` reads its storage. */
+	static function abstractReceiver():Void {
+		final header = "abstract Parcel<A>(A) {"
+			+ "  public function new(value:A) this = value;"
+			+ "  public function unpack():A return this;"
+			+ "  public function relay() return abstract.unpack();"
+			+ "} class Main { static function label<C>(a:C, b:C):C return b;"
+			+ "  static function main() { final store = new Parcel(2.375); ";
+		final main = mainFunction(typedModule(header + "final item = label(4.125, store.relay()); }}", "Main.hx"));
+		assertTrue(initializer(main, "item").getType().getSemanticKey() == "primitive:Float", "abstract receiver lost its applied type");
+		typingFailure(header + "final invalid:Bool = store.relay(); }}", "Bool");
+		typingFailure("abstract Coat(Int) { public static function self() return abstract; }", "static");
+		typingFailure("class Coat { public function self() return abstract; }", "only available in abstracts");
+	}
+
 	static function main():Void {
+		abstractReceiver();
+		callOperator();
+		omittedOperand();
 		inlineHelperShadowingTest();
 		final source = [
 			"abstract Score(Int) from Int to Int {",

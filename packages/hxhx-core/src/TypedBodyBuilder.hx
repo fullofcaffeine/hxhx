@@ -1141,7 +1141,9 @@ class TypedBodyBuilder {
 						memberResolution == null ? TypedExpr.enumValue(name, nodeType, position) : memberResolution.nameRead(name, nodeType, position);
 					}
 				}
-			case EThis:
+			// Both views read the same value. The typer preserves the nominal
+			// receiver for `abstract` and the storage type for `this`.
+			case EThis | EIdent("abstract"):
 				TypedExpr.thisValue(nodeType, position);
 			case ESuper:
 				TypedExpr.superValue(nodeType, position);
@@ -1194,7 +1196,7 @@ class TypedBodyBuilder {
 				if (matchSwitch != null)
 					return buildExpr(matchSwitch, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
 				final bound = typeResolver == null
-					|| environment == null ? null : typeResolver.functionBind(expression, diagnosticPosition, environment);
+					|| environment == null ? null : typeResolver.callRewrite(expression, diagnosticPosition, environment);
 				if (bound != null)
 					return buildExpr(bound, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
 				if (typeResolver != null && TyTraceCall.isLanguageCall(expression)) {
