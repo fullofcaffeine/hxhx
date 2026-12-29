@@ -134,7 +134,7 @@ class M14TypedefParserTest {
 		require(integrity("typedef Alias={var x:Int;};") != integrity("typedef Alias={public var x:Int;};"),
 			"written field visibility is absent from integrity");
 		require(integrity("typedef Alias=?Int->Void;") != integrity("typedef Alias=Int->Void;"), "optional arrow type is absent from integrity");
-		final pos = haxe.macro.Context.makePosition({file: "Alias.hx", min: 0, max: 0});
+		final pos = haxe.macro.PositionTools.make({file: "Alias.hx", min: 0, max: 0});
 		final optArrow = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("?Int -> Void"), pos, null);
 		require(optArrow.match(TFunction([TOptional(TPath({name: "Int"}))], TPath({name: "Void"}))), "unparenthesized optional arrow");
 		final groupedOptArrow = HxMacroTypeSyntax.convert(HxTypedefParser.parseTypeHint("(?Int -> Void)"), pos, null);

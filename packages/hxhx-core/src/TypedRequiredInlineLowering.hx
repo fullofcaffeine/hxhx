@@ -39,19 +39,35 @@ class TypedRequiredInlineLowering {
 	final allocator:TyCompilerTemporaryAllocator;
 	final active:Array<String> = [];
 	final semanticIndex:TyperIndex;
+	final initializerBody:Null<TyDeclarationInfo->Null<TypedFunction>>;
 	final ownerIdentity:String;
 	var controlOrdinal:Int = 0;
 	var controlTargets:StringMap<TyControlTarget> = new StringMap();
 	var typeBindings:StringMap<TyType> = new StringMap();
 	var receiverPlace:Null<TypedInlineUnaryPlace> = null;
 
-	function new(helpers:StringMap<TypedFunction>, selected:RequiredInlineSelection, owner:String, index:TyperIndex) {
+	function new(helpers:StringMap<TypedFunction>, selected:RequiredInlineSelection, owner:String, index:TyperIndex,
+			?initializerBody:TyDeclarationInfo->Null<TypedFunction>) {
 		this.helpers = helpers;
 		this.selected = selected.calls;
 		this.writers = selected.writers;
 		semanticIndex = index;
 		ownerIdentity = owner;
-		allocator = new TyCompilerTemporaryAllocator(owner, "abstract-receiver-v1", "__hxhx_inline_receiver_");
+		this.initializerBody = initializerBody;
+		allocator = initializerBody == null ? new TyCompilerTemporaryAllocator(owner, "abstract-receiver-v1",
+			"__hxhx_inline_receiver_") : new TyCompilerTemporaryAllocator(owner, "initializer-inline", "__hxhx_initializer_");
+	}
+
+	/**
+		Before the initializer receiver check, expand only calls on the future instance.
+		Keep its typed receiver as a substitution, without evaluating it. Any actual
+		use in the body, arguments or a captured expression remains visible to the
+		check. The ordinary program pass still owns calls on other objects.
+	**/
+	public static function initializer(input:TypedExpr, field:TyFieldInfo, index:TyperIndex, resolve:TyDeclarationInfo->Null<TypedFunction>):TypedExpr {
+		final pass = new TypedRequiredInlineLowering(new StringMap(), {calls: new StringMap(), writers: new StringMap()}, field.getCanonicalKey(), index,
+			resolve);
+		return pass.expression(input, null);
 	}
 
 	static function key(declaration:TyDeclarationInfo):String
@@ -416,15 +432,33 @@ class TypedRequiredInlineLowering {
 	/** Static extern calls have no runtime receiver; abstract writers retain their caller's storage. */
 	function expand(expression:TypedExpr):TypedExpr {
 		final declaration = expression.getDeclaration();
-		if (expression.getTag() != Call || declaration == null || !selected.exists(key(declaration)))
+		if (expression.getTag() != Call || declaration == null)
 			return expression;
 		final identity = key(declaration);
-		if (active.contains(identity) || active.length >= 64)
-			throw "recursive required inline expansion: " + identity;
-		final helper = helpers.get(identity);
-		final environment = helper.getEnvironment();
 		final children = expression.getExpressions();
 		final callee = children[0];
+		if (initializerBody != null) {
+			if (declaration.getIsStatic() || !declaration.getIsInline() || !declaration.getHasBody() || callee.getTag() != FieldRead)
+				return expression;
+			final target = callee.getExpressions()[0];
+			if (target.getTag() != ThisValue && target.getTag() != SuperValue)
+				return expression;
+			if (!helpers.exists(identity)) {
+				final fn = initializerBody(declaration);
+				if (fn == null)
+					return expression;
+				helpers.set(identity, fn);
+			}
+		} else if (!selected.exists(identity))
+			return expression;
+		if (active.contains(identity) || active.length >= 64) {
+			// An unexpanded cycle still carries the illegal initializer receiver.
+			if (initializerBody != null)
+				return expression;
+			throw "recursive required inline expansion: " + identity;
+		}
+		final helper = helpers.get(identity);
+		final environment = helper.getEnvironment();
 		if (environment == null)
 			throw "required inline call requires its exact environment: " + identity;
 		var receiver:Null<TypedExpr> = null;
@@ -448,7 +482,7 @@ class TypedRequiredInlineLowering {
 					throw "multi-type inline receiver belongs to another applied owner";
 				ownerBindings = TyTypeSubstitution.bind(abstractOwner.getTypeParameterIds(), receiver.getType().getTypeArguments(), identity);
 			}
-			if (abstractOwner == null || (!multiType && !writers.exists(identity))) {
+			if (initializerBody == null && (abstractOwner == null || (!multiType && !writers.exists(identity)))) {
 				// Saving the value preserves null-safe bodies and exactly-once effects.
 				// Arguments may mutate the source local after receiver evaluation.
 				// Read-only ordinary abstracts also accept computed receiver values;
@@ -456,7 +490,7 @@ class TypedRequiredInlineLowering {
 				final stored = allocator.allocate("receiver", receiver.getType());
 				prefix.push(TypedExpr.temporary(stored.getSourceName(), stored.getType().getDisplay(), receiver, voidType(), receiver.getPosition(), stored));
 				receiver = reads(stored, receiver.getPosition());
-			} else if (multiType && !writers.exists(identity)) {
+			} else if (initializerBody == null && multiType && !writers.exists(identity)) {
 				final backing = TyTypeSubstitution.apply(abstractOwner.getUnderlyingType(), ownerBindings);
 				// This abstract already stores the selected provider. Save the receiver
 				// before arguments so repeated this reads cannot repeat caller effects.
@@ -464,7 +498,7 @@ class TypedRequiredInlineLowering {
 				prefix.push(TypedExpr.temporary(stored.getSourceName(), backing.getDisplay(),
 					TypedExpr.castValue(receiver, "", backing, receiver.getPosition(), true), voidType(), receiver.getPosition(), stored));
 				receiver = reads(stored, receiver.getPosition());
-			} else
+			} else if (initializerBody == null)
 				switch receiver.getTag() {
 					case LocalRead | NameRead | FieldRead | ArrayAccess | ThisValue:
 					case _:

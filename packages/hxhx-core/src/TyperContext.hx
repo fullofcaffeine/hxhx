@@ -842,6 +842,20 @@ class TyperContext {
 	static function asClass(info:Null<TyNominalInfo>):Null<TyClassInfo>
 		return info != null && Std.isOfType(info, TyClassInfo) ? cast info : null;
 
+	/** A parent inline method has no virtual dispatch point, even without an explicit final modifier. */
+	public function requireOverridable(method:TyDeclarationInfo):Void {
+		final parent = superclass(currentClass());
+		if (parent == null)
+			return;
+		final name = method.getSignature().getName();
+		final owner = instanceMethodOwner(name, parent);
+		if (owner != null) {
+			final base = owner.declarationForSignature(owner.instanceMethod(name));
+			if (base != null && base.getIsInline())
+				throw new TyperError(getFilePath(), method.getPosition(), "Field " + name + " is inlined and cannot be overridden");
+		}
+	}
+
 	function superclass(info:Null<TyNominalInfo>):Null<TyClassInfo> {
 		final cls = asClass(info);
 		if (cls == null || index == null)

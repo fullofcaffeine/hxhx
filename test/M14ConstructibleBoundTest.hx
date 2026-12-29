@@ -20,6 +20,7 @@ class M14ConstructibleBoundTest {
 	static inline final ROOT = "test/fixtures/constructible_bound";
 
 	static function main():Void {
+		classHeader();
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
 		requireUpstreamError("WrongArgument", "Parent should be Child");
@@ -31,15 +32,37 @@ class M14ConstructibleBoundTest {
 		Sys.println("M14_CONSTRUCTIBLE_BOUND:PASS");
 	}
 
-	static function typeModule(name:String):Void {
+	/** A bound alone must load its module before the class signature is indexed. */
+	static function classHeader():Void {
+		final root = ".tmp/constructor-header";
+		sys.FileSystem.createDirectory(root);
+		for (input in ["Int", "String"]) {
+			final source = 'class Socket<T:haxe.Constraints.Constructible<$input->Void>> { public function new() {} }
+				class Adapter { public function new(pin:Int) {} }
+				class Main { static function main() { var device = new Socket<Adapter>(); } }';
+			File.saveContent(root + "/Main.hx", source);
+			final stock = ObservedProcess.run("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--interp"]);
+			require(input == "Int" ? stock.succeeded() : !stock.succeeded()
+				&& stock.stderr.indexOf("String should be Int") >= 0, stock.stderr);
+			try {
+				typeModule("Main", root);
+				require(input == "Int", "incompatible constructor satisfied a class bound");
+			} catch (error:TyperError) {
+				if (input == "Int" || error.message.indexOf("Constraint check failure") < 0)
+					throw error;
+			}
+		}
+	}
+
+	static function typeModule(name:String, root:String = ROOT):Void {
 		final std = stdRoot();
 		final defines = new haxe.ds.StringMap<String>();
 		for (define in ["eval", "interp", "sys", "haxe4"])
 			defines.set(define, "1");
-		final path = ROOT + "/" + name + ".hx";
+		final path = root + "/" + name + ".hx";
 		final module = new ResolvedModule(name, path, ParserStage.parse(HxConditionalCompilation.filterSource(File.getContent(path), defines), path));
 		final index = TyperIndex.buildHeaders([module]);
-		final loader = new ModuleLoader([ROOT, std + "/eval/_std", std], defines, index);
+		final loader = new ModuleLoader([root, std + "/eval/_std", std], defines, index);
 		loader.markResolvedAlready([module]);
 		TyperStage.typeResolvedModule(module, index, loader, true);
 	}

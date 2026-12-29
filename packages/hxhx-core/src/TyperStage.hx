@@ -1098,7 +1098,8 @@ class TyperStage {
 				final typedInitializer = TypedBodyBuilder.buildExpression(initializer, HxFieldDecl.getPos(field), fieldReplay, typeResolver, callResolver,
 					memberResolver, initializerType);
 				typedFieldInitializers.push(new TypedFieldInitializer(fieldInfo,
-					TypedFieldInitialization.adapt(context.getIndex(), fieldInfo, typedInitializer, context.getFilePath())));
+					TypedFieldInitialization.adapt(context.getIndex(), fieldInfo, typedInitializer, context.getFilePath(),
+						method -> initializerBody(method, index, loader))));
 				fieldReplay.assertReplayComplete();
 			}
 			final authoredFunctions = HxClassDecl.getFunctions(classDeclaration);
@@ -1113,6 +1114,10 @@ class TyperStage {
 			for (functionIndex in 0...authoredFunctions.length) {
 				final authoredFunction = authoredFunctions[functionIndex];
 				final semanticDeclaration = semanticInfo == null ? null : semanticInfo.declarationForSource(authoredFunction);
+				if (semanticDeclaration != null
+					&& !semanticDeclaration.getIsStatic()
+					&& semanticDeclaration.getMetadata().contains("override"))
+					context.requireOverridable(semanticDeclaration);
 				// A secondary signature keeps its own argument types in the index for overload
 				// lookup; omitting it from `typedFunctions` avoids duplicating the primary field.
 				final key = (HxFunctionDecl.getIsStatic(authoredFunction) ? "static|" : "instance|") + HxFunctionDecl.getName(authoredFunction);
@@ -1821,8 +1826,9 @@ class TyperStage {
 					]
 				});
 			}
-			final expectedArguments = named != null ? named.getExpectedArguments() : inferredCall == null ? callArgumentExpectedTypes(declaration,
-				extensionProvider, callee, arguments, lexicalEnvironment.copyForInference(), context, position) : inferredCall.getFunctionArguments();
+			final expectedArguments = named != null ? named.getExpectedArguments(lexicalEnvironment) : inferredCall == null ? callArgumentExpectedTypes(declaration,
+				extensionProvider, callee, arguments, lexicalEnvironment.copyForInference(), context,
+				position) : inferredCall.getFunctionArguments();
 			final argumentConversions = callArgumentConversions(declaration, extensionProvider, arguments, lexicalEnvironment.copyForInference(), context,
 				position, named == null ? null : expectedArguments);
 			return new TypedCallResolution(declaration, requiresOwnerQualification, extensionProvider, argumentConversions, expectedArguments, named);
@@ -1885,18 +1891,36 @@ class TyperStage {
 		return {typeResolver: typeResolver, callResolver: callResolver, memberResolver: memberResolver};
 	}
 
-	/** Infer in the declaring module, never under the imports or binders of its consumer. */
-	static function inferDeclaredMethodResult(declaration:TyDeclarationInfo, index:TyperIndex, loader:ModuleLoader):TyMethodBodyResults.TyMethodBodyResult {
+	/** Both inferred results and inline bodies need the declaring module's imports and binders. */
+	static function methodContext(declaration:TyDeclarationInfo, index:TyperIndex, loader:ModuleLoader):Null<TyperContext> {
 		final module = index.getRegisteredModule(declaration.getModulePath());
 		if (module == null)
-			return {type: TyType.unknown(), complete: false, parameters: declaration.getSignature().getArgs()};
+			return null;
 		final parsed = ResolvedModule.getParsed(module);
 		final owner = parsed.getDecl();
 		final packagePath = HxModuleDecl.getPackagePath(owner);
 		final directives = HxModuleDecl.getDirectives(owner);
 		final resolved = resolveModuleDirectives(directives, packagePath, declaration.getModulePath(), index, loader);
-		final context = new TyperContext(index, parsed.getFilePath(), declaration.getModulePath(), packagePath, directives,
-			declaration.getOwner().getCanonicalName(), loader, resolved);
+		return new TyperContext(index, parsed.getFilePath(), declaration.getModulePath(), packagePath, directives, declaration.getOwner().getCanonicalName(),
+			loader, resolved);
+	}
+
+	/** Initializers precede method replay, including when a helper belongs to a different module. */
+	static function initializerBody(declaration:TyDeclarationInfo, index:TyperIndex, loader:ModuleLoader):Null<TypedFunction> {
+		final context = methodContext(declaration, index, loader);
+		if (context == null || declaration.hasMacroTargetView())
+			return null;
+		final source = declaration.getSourceDeclaration();
+		final environment = typeFunction(source, context, declaration.getIdentity().getCanonicalKey(), declaration);
+		final resolvers = buildTypedBodyResolvers(context);
+		return TypedBodyBuilder.buildFunction(declaration.getOwner().getCanonicalName(), 0, source, declaration, environment, resolvers.typeResolver,
+			resolvers.callResolver, resolvers.memberResolver);
+	}
+
+	static function inferDeclaredMethodResult(declaration:TyDeclarationInfo, index:TyperIndex, loader:ModuleLoader):TyMethodBodyResults.TyMethodBodyResult {
+		final context = methodContext(declaration, index, loader);
+		if (context == null)
+			return {type: TyType.unknown(), complete: false, parameters: declaration.getSignature().getArgs()};
 		var result:TyMethodBodyResults.TyMethodBodyResult = {type: TyType.unknown(), complete: false, parameters: declaration.getSignature().getArgs()};
 		typeFunction(declaration.getSourceDeclaration(), context, declaration.getIdentity().getCanonicalKey(), declaration, value -> result = value);
 		return result;
