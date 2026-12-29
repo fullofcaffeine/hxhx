@@ -122,6 +122,10 @@ class MacroTypedExprInterp {
 				spend(1); // Account for the inner block without entering a child scope.
 				sequence(exprs, env);
 			case TParenthesis(x) | TMeta(_, x) | TCast(x, null): run(x, env);
+			// Reified source positions enter the VM as a checked record.
+			case TCast(x = {expr: TObjectDecl(_)}, TAbstract(a)) if (typeName(a.get()) == "haxe.macro.Position"
+				&& a.get().module == "haxe.macro.Expr"):
+				MacroInterpMacroApi.makePosition(run(x, env));
 			case TCast(x, target): checked(run(x, env), typeValue(target));
 			case TTypeExpr(m):
 				final value = typeValue(m);
@@ -332,6 +336,7 @@ class MacroTypedExprInterp {
 				fallback == null ? VNull : run(fallback, env);
 			case TEnumIndex(x): switch run(x, env) {
 					case VEnum(_, _, index, _): VInt(index);
+					case VNull: throw MacroInterpControl.ThrowSignal(VString("Null Access"));
 					default: throw new Unsupported("TEnumIndex requires an enum");
 				}
 			case TEnumParameter(x, field, index): switch run(x, env) {

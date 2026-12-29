@@ -11,7 +11,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	variables, so carry them separately from the anonymous function syntax.
 **/
 function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, declaration:TyDeclarationInfo, loader:Null<ModuleLoader>, at:Position,
-		generationPhase:Bool = false):Void {
+		generationPhase:Bool = false, preserveRawSwitch:Bool = false):Void {
 	final modulePath = declaration.getModulePath();
 	final registered = host.index.getRegisteredModule(modulePath);
 	if (registered == null)
@@ -38,5 +38,5 @@ function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, decl
 	final syntax = new MacroSyntaxImport(positions).result(expression);
 	final built = TyperStage.typeAndBuildStandaloneExpression(syntax, context, loader, declaration.getPosition());
 	final scopeKey = "method:" + declaration.getIdentity().getCanonicalKey();
-	MacroTypedExprExport.write(host, writer, built.typed, built.type, at, parameters, generationPhase, scopeKey);
+	MacroTypedExprExport.write(host, writer, built.typed, built.type, at, parameters, generationPhase, scopeKey, preserveRawSwitch);
 }
