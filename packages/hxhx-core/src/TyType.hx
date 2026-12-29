@@ -903,6 +903,10 @@ class TyType {
 		final parsedFunction = parseFunctionType(text);
 		if (parsedFunction != null)
 			return parsedFunction;
+		// Keep both sides intact for the structural grammar, even when a
+		// generic base would otherwise look like the outer type application.
+		if (text.indexOf("&") >= 0 && splitTopLevel(text, "&").length > 1)
+			return unresolved(text, [], text);
 		if (StringTools.startsWith(text, "{")) {
 			final parsedAnonymous = parseAnonymousType(text);
 			return parsedAnonymous == null ? unresolved(text, [], text) : parsedAnonymous;

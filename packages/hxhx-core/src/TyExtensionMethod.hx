@@ -24,7 +24,12 @@ class TyExtensionMethod {
 		this.usingProvider = usingProvider;
 		this.declaringProvider = declaringProvider;
 		this.memberName = memberName;
-		this.candidates = candidates.copy();
+		// Retain the group even if all declarations opt out. This distinguishes
+		// a rejected extension from a name with no known provider.
+		this.candidates = [
+			for (candidate in candidates)
+				if (!TyperIndex.hasMetadataWithOrWithoutArguments(declaringProvider.declarationForSignature(candidate).getMetadata(), "noUsing")) candidate
+		];
 	}
 
 	public function getUsingProvider():TyNominalTypeId

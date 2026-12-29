@@ -10,7 +10,8 @@
 	repeating abstract-conversion lookup.
 
 	The current bounded model supports exact types, `Int` to `Float`, `Dynamic`,
-	and one compatible conversion declared directly in an abstract header.
+	and direct abstract headers. Two storage-preserving input headers can
+	compose when one explicitly declares `@:transitive`.
 	Unsupported routes, or multiple different compatible declarations on the same
 	side, remain inapplicable rather than being guessed from the type used by a
 	target language to store the value.
@@ -162,6 +163,10 @@ class TyImplicitConversionPlan {
 
 	/** Choose one bounded implicit conversion, or return null when none is proven. **/
 	public static function select(index:TyperIndex, expected:TyType, actual:TyType):Null<TyImplicitConversionPlan> {
+		return selectHeader(index, expected, actual, true);
+	}
+
+	static function selectHeader(index:TyperIndex, expected:TyType, actual:TyType, allowTransitive:Bool):Null<TyImplicitConversionPlan> {
 		if (expected == null || actual == null || expected.isUnknown() || actual.isUnknown())
 			return null;
 		if (expected.getSemanticKey() == actual.getSemanticKey())
@@ -231,11 +236,42 @@ class TyImplicitConversionPlan {
 			}
 			if (structuralVia != null && !structuralAmbiguous)
 				return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, structuralVia, 2, backing, expectedAbstract.isCoreType(), true);
+			if (allowTransitive && !actual.hasUnknownComponent() && !expected.hasUnknownComponent()) {
+				final leaf = transitiveInput(index, expectedAbstract, backing, instantiatedFromTypes, actual);
+				if (leaf != null)
+					return new TyImplicitConversionPlan(ABSTRACT_FROM, actual, expected, leaf, 2, backing, expectedAbstract.isCoreType(), true);
+			}
 		}
 
 		if (expected.isDynamic() || satisfiesParameterizedDynamic(index, expected, actual))
 			return new TyImplicitConversionPlan(DYNAMIC, actual, expected, null, 1);
 		return null;
+	}
+
+	/**
+		Try a second declared input only after direct matches. Keep the leaf
+		contract for literal checking. Neither edge may invoke a method, and
+		the inner lookup cannot follow another edge, even on a cyclic header.
+	**/
+	static function transitiveInput(index:TyperIndex, outer:TyAbstractInfo, backing:TyType, inputs:Array<TyType>, actual:TyType):Null<TyType> {
+		var selected:Null<TyType> = null;
+		for (input in inputs) {
+			final intermediate = TyAliasExpansion.reveal(input);
+			final identity = intermediate.getNominalIdentity();
+			final inner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+			if (inner == null || (!outer.isTransitive() && !inner.isTransitive()))
+				continue;
+			if (!backing.isDynamic() && !sameUnderlyingStorage(index, backing, intermediate))
+				continue;
+			final step = selectHeader(index, intermediate, actual, false);
+			if (step == null || step.kind != ABSTRACT_FROM || !step.isRepresentationPreservingAbstractConversion())
+				continue;
+			final leaf = step.getViaType();
+			if (leaf == null || (selected != null && selected.getSemanticKey() != leaf.getSemanticKey()))
+				return null;
+			selected = leaf;
+		}
+		return selected;
 	}
 
 	public function getScore():Int

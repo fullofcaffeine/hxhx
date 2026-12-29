@@ -33,10 +33,12 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	};
 	final metadata:Array<Metadata> = [];
 	for (i => arg in fn.args) {
-		// The anonymous wrapper loses the macro modifier. Restore its implicit
-		// syntax inputs before inference so enum patterns see ExprDef.
+		// The anonymous wrapper loses the macro modifier. Restore both
+		// implicit syntax inputs and ExprOf inputs using the index's rules.
 		final written = source.args[i];
-		if (isMacro && arg.type == null && !written.isRest && @:privateAccess TyperIndex.macroOmittedHintDefaultsToExpr(written.defaultValue))
+		if (isMacro
+			&& ((arg.type == null && !written.isRest && @:privateAccess TyperIndex.macroOmittedHintDefaultsToExpr(written.defaultValue))
+				|| TyperIndex.rewriteMacroContextExprOfHint(written.typeHint) == "haxe.macro.Expr"))
 			arg.type = TPath({pack: ["haxe", "macro"], name: "Expr"});
 		metadata.push(arg.meta ?? []);
 		arg.meta = null;

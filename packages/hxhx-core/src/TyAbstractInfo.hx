@@ -19,6 +19,7 @@ class TyAbstractInfo extends TyNominalInfo {
 	final enumDomain:Null<TyEnumAbstractDomain>;
 	final multiTypePolicy:Null<TyMultiTypePolicy>;
 	final coreType:Bool;
+	final transitive:Bool;
 	final callable:Bool;
 	final arrayAccessForwarded:Bool;
 	final forwarding:Bool;
@@ -36,6 +37,7 @@ class TyAbstractInfo extends TyNominalInfo {
 			enumDomain:Null<TyEnumAbstractDomain>,
 			multiType:Null<TyMultiTypePolicy>,
 			?coreType:Bool,
+			?transitive:Bool,
 			?callable:Bool,
 			?arrayAccessForwarded:Bool,
 			?forwarding:Bool,
@@ -56,6 +58,7 @@ class TyAbstractInfo extends TyNominalInfo {
 		this.enumDomain = policies.enumDomain;
 		this.multiTypePolicy = policies.multiType;
 		this.coreType = policies.coreType == true;
+		this.transitive = policies.transitive == true;
 		this.callable = policies.callable == true;
 		this.arrayAccessForwarded = policies.arrayAccessForwarded == true;
 		this.forwarding = policies.forwarding == true;
@@ -74,6 +77,10 @@ class TyAbstractInfo extends TyNominalInfo {
 	**/
 	public function isCoreType():Bool
 		return coreType;
+
+	/** An adjacent abstract header may participate in the same implicit conversion. */
+	public function isTransitive():Bool
+		return transitive;
 
 	/** Whether the abstract is declared `@:callable` so values may be invoked as their underlying callable type. */
 	public function isCallable():Bool

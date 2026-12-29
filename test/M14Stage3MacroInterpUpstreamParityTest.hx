@@ -1649,10 +1649,48 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
+	/** Select by the receiver's target type and pass its syntax to the macro.
+		A later ordinary provider must keep its normal priority. */
+	static function primitiveExtensions():Void {
+		function program(directive:String, body:String, metadata:String = ""):Void {
+			File.saveContent(root + "/Beacon.hx", 'using Beacon.Device;
+				$directive
+				private class Device {
+					$metadata public static macro function amplify(level:ExprOf<Int>) {
+						return macro ($$level * 7);
+					}
+				}
+				class Other {
+					public static function amplify(level:Int) return "ordinary";
+				}
+				class Beacon {
+					static function main() {
+						#if !macro
+						$body
+						#end
+					}
+					function amplify() return 95;
+				}
+				function amplify() return 37;');
+		}
+		program("", "final volume:Int = 6.amplify();");
+		success(null, ["expr_macros_expanded=1", "macro_interp_expr=loaded"]);
+		program("using Beacon.Other;", "final label:String = 6.amplify();");
+		success(null, ["expr_macros_expanded=0"]);
+		for (hidden in [false, true]) {
+			program("", hidden ? "6.amplify();" : "false.amplify();", hidden ? "@:noUsing" : "");
+			final rejected = compile();
+			if (rejected.code == 0 || !rejected.log.contains("expr_macros_expanded=0") || !rejected.log.contains("amplify"))
+				throw "ineligible macro extension\n" + rejected.log;
+		}
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		primitiveExtensions();
 		abstractConstructors();
 		expandedCalls();
 		standardArguments();

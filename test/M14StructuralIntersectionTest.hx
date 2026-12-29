@@ -16,7 +16,35 @@ class M14StructuralIntersectionTest {
 		return {code: code, stdout: stdout, stderr: stderr};
 	}
 
+	/** Inline intersections under Null keep both the applied base and the added fields. */
+	static function nullableIntersection():Void {
+		function parse(extra:String):ResolvedModule {
+			final source = 'typedef Basket<T> = {price:T};
+				class Main {
+					var stock:Null<Basket<Int> & {$extra}>;
+					static function accept<T>(a:T, b:T) {}
+					function load() {
+						accept(16, stock?.price);
+						accept(78, stock?.serial);
+					}
+					static function main() {}
+				}';
+			return new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		}
+		final module = parse("serial:Int");
+		TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		try {
+			TyperIndex.build([parse("price:Bool")]);
+		} catch (error:TyperError) {
+			if (error.message.indexOf("price") < 0)
+				throw error;
+			return;
+		}
+		throw "incompatible inline intersection accepted";
+	}
+
 	static function main():Void {
+		nullableIntersection();
 		final root = ".tmp/structural_intersection";
 		sys.FileSystem.createDirectory(root);
 		final path = root + "/Main.hx";

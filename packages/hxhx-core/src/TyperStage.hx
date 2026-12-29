@@ -4012,7 +4012,8 @@ class TyperStage {
 		for (extension in candidates) {
 			// A callback can still be inferring its own result. Do not give it the
 			// signature of a provider already ruled out by the concrete receiver.
-			if (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx)) {
+			if (extension.getCandidates().length == 0
+				|| (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx))) {
 				rejected = true;
 				continue;
 			}
