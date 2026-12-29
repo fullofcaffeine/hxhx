@@ -80,6 +80,7 @@ class M14MacroGenerationTest {
 
 	#else
 	public static function main():Void {
+		checkArgumentContexts();
 		final dir = "test/fixtures/macro_generation";
 		final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", [
 			"-cp",
@@ -170,6 +171,24 @@ class M14MacroGenerationTest {
 		checkOptionalInline();
 		checkCli();
 		Sys.println("M14_MACRO_GENERATION:PASS");
+	}
+
+	/** Use declared contexts before sealing a literal or a callback that only throws. Never start a process. */
+	static function checkArgumentContexts():Void {
+		final root = "test/fixtures/macro_generation";
+		for (body in ['return Sys.command(name, []);', 'return collect(name, _ -> throw "unused");']) {
+			final source = 'class Sample { static function collect(name:String, read:Null<Array<String>->Array<Int>>):Int return name.length;'
+				+ 'static function run(name:String):Int {'
+				+ body
+				+ '}}';
+			final path = root + "/Sample.hx";
+			final module = new ResolvedModule("Sample", path, ParserStage.parse(source, path));
+			final index = TyperIndex.buildHeaders([module]);
+			final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+			loader.markResolvedAlready([module]);
+			final typed = TyperStage.typeResolvedModule(module, index, loader, true);
+			require(typed.getTypedClasses()[0].getFunctions().length == 2, "argument context dropped a method");
+		}
 	}
 
 	/** A method value survives DCE. Nested calls disappear but still reach the private helper. */

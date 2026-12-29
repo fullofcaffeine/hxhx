@@ -94,6 +94,17 @@ first token. The application prints its Unicode range and the final offset,
 then reports the cursor's diagnostic for a rewind. Both compilers must
 produce identical ML and Dune files and match the interpreter's output.
 
+`TokenProbe` also runs in the regular suite. It iterates over the result
+of a conditional block containing either an empty array or a real `HxToken`.
+Both branches execute. The nonempty one reports the token's source position.
+
+Run `node test/reflaxe_host/hxhx-probe.js --parser` separately to compare
+the full `ParserStage.parse` path. It reads a method declaration and counts
+its arguments and statements. The stock build includes the typer and macro
+reification and takes several minutes. This diagnostic tries standalone
+generation first and fails on any compiler error, file difference or runtime
+mismatch. Standalone generation for this graph is still incomplete.
+
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that
 package for literals, construction and publication. The probe compares its

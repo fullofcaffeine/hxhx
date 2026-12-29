@@ -5831,14 +5831,15 @@ class TyperStage {
 		the open branch now has that type.
 	**/
 	static function joinOpenConditionalBranch(open:HxExpr, openType:TyType, other:TyType, scope:TyFunctionEnv, ctx:TyperContext):Bool {
-		// Only a plain name such as an open parameter or local. A branch block can declare
-		// locals that are out of scope here, so it keeps its ordinary join.
+		if (openType == null || other == null)
+			return false;
+		if (open.match(EAnon(_, _)))
+			return scope.getInference().joinLiteralBranch(open, openType, other, scope);
+		// Resolve only plain names here. Block results retain their own terms before scope exit.
 		if (!open.match(EIdent(_)))
 			return false;
-		final isOpenBranch = openType != null
-			&& (openType.isUnknown() || scope.getInference().isOpenStructuralVariable(open, openType, scope));
-		if (!isOpenBranch || other == null || other.hasUnknownComponent() || other.isDynamic() || other.isNullLiteral() || other.isNoNormalCompletion()
-			|| other.isVoid())
+		final isOpenBranch = openType.isUnknown() || scope.getInference().isOpenStructuralVariable(open, openType, scope);
+		if (!isOpenBranch || other.hasUnknownComponent() || other.isDynamic() || other.isNullLiteral() || other.isNoNormalCompletion() || other.isVoid())
 			return false;
 		return scope.getInference().constrain([open], [other], scope, ctx.getIndex());
 	}
@@ -6504,6 +6505,8 @@ class TyperStage {
 					if (!result.isNoNormalCompletion())
 						result = childType;
 				}
+				if (children.length > 0)
+					scope.getInference().retainBlockResult(expr, children[children.length - 1], result, scope);
 				scope.exitLexicalScope();
 				result;
 			case ENull:
@@ -6693,7 +6696,10 @@ class TyperStage {
 				// - This is *not* a complete stdlib typing story.
 				// - It is a targeted bring-up bridge so the bootstrap emitter can produce runnable OCaml.
 				switch (callee) {
-					case EField(EIdent("Sys"), "command"):
+					// An available declaration supplies the argument types before
+					// inference seals an empty argument list. Only bootstrap inputs
+					// without the module need a synthetic return type.
+					case EField(EIdent("Sys"), "command") if (ctx.resolveType("Sys") == null):
 						for (a in args)
 							inferExprType(a, scope, ctx, pos);
 						return TyType.fromHintText("Int");

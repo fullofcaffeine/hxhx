@@ -1448,6 +1448,43 @@ class TyFunctionInference {
 	}
 
 	/**
+		An expression block returns the last reachable value. Keep its open
+		element variable while the block's locals still refer to their own
+		declarations. Looking up an identifier after scope exit can select an
+		unrelated outer local. Replay reads the recorded term without rebinding.
+	 */
+	public function retainBlockResult(block:HxExpr, value:HxExpr, type:TyType, environment:TyFunctionEnv):Void {
+		if (solver.isSealed() || !type.hasUnknownComponent() || type.isNoNormalCompletion() || occurrence(block) != null)
+			return;
+		final term = sourceTerm(value, environment);
+		if (term != null && solver.preview(term).getSemanticKey() == type.getSemanticKey())
+			occurrences.push({expression: block, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(block)});
+	}
+
+	/**
+		An object literal can contain open elements, as in `{items: []}`.
+		Only commit their solutions if every field agrees with the complete
+		branch. A width join or incompatible sibling leaves the original terms
+		for ordinary conditional typing.
+	 */
+	public function joinLiteralBranch(expression:HxExpr, type:TyType, peer:TyType, environment:TyFunctionEnv):Bool {
+		if (solver.isSealed() || !type.isAnonymous() || type.isNullable() || !type.hasUnknownComponent() || !peer.isAnonymous() || peer.isNullable()
+			|| peer.hasUnknownComponent())
+			return false;
+		final candidate = solver.fork();
+		final existing = occurrence(expression);
+		final term = existing == null ? buildLiteralTerm(expression, type, environment, candidate) : existing;
+		if (term == null
+			|| !candidate.constrain(term, TyInferenceSolver.fromType(peer))
+			|| !TyAliasEquivalence.equivalentTypes(candidate.preview(term), peer))
+			return false;
+		solver.commit(candidate);
+		if (existing == null)
+			occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+		return true;
+	}
+
+	/**
 		Join a retained incomplete Array with a checked complete Array branch.
 		The conditional and its aliases keep the original element variable. A failed
 		constraint changes neither branch; replay only reads an earlier occurrence.

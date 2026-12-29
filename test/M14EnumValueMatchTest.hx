@@ -32,6 +32,8 @@ class M14EnumValueMatchTest {
 	static inline final ROOT = "test/fixtures/enum_value_match";
 
 	static function main():Void {
+		final mark = HxMatchPattern.fromExpr(HxParser.parseExprText('Mark("!".code)'));
+		require(mark != null && mark.match(PEnumExtract("Mark", [PInt(33, _)], _)), "literal code in a constructor pattern");
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
 		requireUpstreamError("WrongCapture", "WrongCapture.hx:6: characters 34-40 : Pattern variables are not allowed in .match patterns");

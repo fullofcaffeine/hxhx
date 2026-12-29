@@ -64,10 +64,28 @@ function probe(buildNative) {
 		const framework = ['-cp', source, '-D', 'reflaxe=' + version]
 		checkDisabled()
 		const native = buildNative && buildNative({run, framework, root, minimal})
-		for (const mode of ['filtered', 'full', 'std'])
+		// The full parser pulls in the typer and macro reification. Keep its
+		// slow differential explicit until both compilers can build it in CI.
+		if (process.argv.includes('--parser')) {
+			return checkComponent(root, framework, native, {
+				name: 'parser', main: 'ParserProbe', modules: ['ParserStage', 'HxParser', 'HxLexer'],
+				stdout: 'orchard.Pear.count\nargs=1 statements=2\n'
+			})
+		}
+		for (const mode of ['filtered', 'full', 'std']) {
+			const start = Date.now()
 			compare({root, host, framework, native, forbidden, mode})
+			console.log('HXHX_REFLAXE_ELAPSED_MS', mode, Date.now() - start)
+		}
 		checkStandaloneCli(root, framework, native)
-		checkComponent(root, framework, native)
+		checkComponent(root, framework, native, {
+			name: 'component', main: 'SourceProbe', modules: ['HxSourceOffsetCursor', 'HxSourceRange'],
+			stdout: 'Demo.hx:8-13 end=21\nsource offset cursor requires increasing boundaries within its source\n'
+		})
+		checkComponent(root, framework, native, {
+			name: 'tokens', main: 'TokenProbe', modules: ['HxToken', 'HxPos', 'HxTokenKind'],
+			stdout: 'line 1, col 7\n0\n'
+		})
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
@@ -179,22 +197,23 @@ function verify(stock, files, dir, expected, mode) {
 	assert.deepEqual(execute(dir), expected)
 }
 
-// Compile the parser's real Unicode offset cursor and source range, including the rewind diagnostic.
-function checkComponent(root, framework, native) {
-	const stock = path.join(root, 'component/stock/app')
-	const actual = path.join(root, 'component/cli/app')
-	const app = ['-cp', 'packages/hxhx-core/src', '-cp', 'test/reflaxe_host/component', '-main', 'SourceProbe']
+// Run each compiler component with ordinary inlining and default DCE.
+function checkComponent(root, framework, native, {name, main, modules, stdout}) {
+	const start = Date.now()
+	const stock = path.join(root, name, 'stock/app')
+	const actual = path.join(root, name, 'cli/app')
+	const app = ['-cp', 'packages/hxhx-core/src', '-cp', 'test/reflaxe_host/component', '-main', main]
 	const expected = run(interp, [...app, '--interp'], {env: interpEnv})
-	assert.equal(expected.toString(), 'Demo.hx:8-13 end=21\nsource offset cursor requires increasing boundaries within its source\n')
+	assert.equal(expected.toString(), stdout)
+	emitCli(framework, native, [...app, '--ocaml-output', actual])
 	run('haxe', [...app, '-lib', 'reflaxe.ocaml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock])
 	const files = sources(stock)
-	for (const name of ['HxSourceOffsetCursor.ml', 'HxSourceRange.ml', 'SourceProbe.ml', 'dune', 'dune-project'])
-		assert(files.includes(name), 'missing ' + name)
+	for (const file of [...modules, main].map(module => module + '.ml').concat(['dune', 'dune-project']))
+		assert(files.includes(file), 'missing ' + file)
 	assert.deepEqual(execute(stock), expected)
-	emitCli(framework, native, [...app, '--ocaml-output', actual])
-	verify(stock, files, actual, expected, 'component')
-	console.log('HXHX_REFLAXE_COMPONENT_OK', native ? 'compiler.exe PATH=""' : 'interpreter', files.filter(f => f.endsWith('.ml')).length,
-		'.ml files + Dune byte-identical, stdout =', JSON.stringify(expected.toString()))
+	verify(stock, files, actual, expected, name)
+	console.log('HXHX_REFLAXE_' + name.toUpperCase() + '_OK', native ? 'compiler.exe PATH=""' : 'interpreter',
+		files.filter(f => f.endsWith('.ml')).length, '.ml files + Dune byte-identical, stdout =', JSON.stringify(stdout), Date.now() - start, 'ms')
 }
 
 function compare({root, host, framework, native, forbidden, mode}) {

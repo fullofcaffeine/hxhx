@@ -25,7 +25,48 @@ function writeMaskedSpan(out:StringBuf, source:String, from:Int, to:Int, emitSep
 }
 
 /**
-	Mask comments and `@:` metadata spans at token level before heuristic dependency scanning.
+	Only braced interpolation contains expressions. A bare $name ends at the
+	identifier, so a following dot is literal text. Use token boundaries for
+	nested braces and strings, and scan each payload as an independent expression.
+**/
+private function appendInterpolations(out:StringBuf, text:String):Void {
+	var offset = 0;
+	while (offset < text.length) {
+		final dollar = text.indexOf("$", offset);
+		if (dollar < 0)
+			return;
+		offset = dollar + 1;
+		if (text.charAt(offset) == "$") {
+			offset++;
+			continue;
+		}
+		if (text.charAt(offset) != "{")
+			continue;
+		final payload = text.substr(offset + 1);
+		final lexer = new HxLexer(payload);
+		var depth = 1;
+		while (depth > 0) {
+			final token = lexer.next();
+			switch token.kind {
+				case TEof:
+					return;
+				case TLBrace:
+					depth++;
+				case TRBrace:
+					depth--;
+					if (depth == 0) {
+						out.add(maskCommentsAndMetadata(payload.substr(0, token.pos.index)));
+						out.add(";");
+						offset += token.pos.index + 2;
+					}
+				default:
+			}
+		}
+	}
+}
+
+/**
+	Mask comments, literal text and `@:` metadata before heuristic dependency scanning.
 
 	Macro-entrypoint metadata (`@:build(...)`, `@:autoBuild(...)`, `@:genericBuild(...)`) names
 	compile-time macro classes that do not belong to the ordinary target compilation graph.
@@ -94,7 +135,16 @@ function maskCommentsAndMetadata(source:String):String {
 			continue;
 		}
 
-		out.add(source.substring(start, end));
+		switch token.kind {
+			case TString(text, interpolate):
+				out.add(";");
+				if (interpolate)
+					appendInterpolations(out, text);
+			case TRegex(_, _):
+				out.add(";");
+			default:
+				out.add(source.substring(start, end));
+		}
 		copied = end;
 		idx++;
 	}
@@ -104,9 +154,7 @@ function maskCommentsAndMetadata(source:String):String {
 /**
 	Find qualified type candidates when module loading cannot yet rely on typed references.
 
-	Both eager resolution and lazy loading use this heuristic. Comments cannot add candidates,
-	and whitespace between path tokens is allowed. String contents can still over-approximate
-	dependencies; this helper does not claim full type-driven module resolution.
+	Eager and lazy loading share this scan. Whitespace between path tokens is allowed.
 **/
 function qualifiedTypePaths(source:String, ?defines:haxe.ds.StringMap<String>):Array<String> {
 	if (source == null || source.length == 0)

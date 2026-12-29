@@ -22,6 +22,12 @@ final class HxMatchPattern {
 			case EEnumValue(name):
 				HxSwitchPatternName.isConstructor(name, false) ? PEnumValue(name) : PBind(name);
 			case EField(_, _):
+				// The literal .code operation is an integer pattern, even inside
+				// constructor payloads. Other field paths retain their owner.
+				switch HxLiteralCharacterCode.resolve(expression) {
+					case Character(code): return PInt(code);
+					default:
+				}
 				final path = qualifiedPath(expression);
 				path == null ? null : PEnumValue(path);
 			case ECall(callee, arguments):
