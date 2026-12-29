@@ -149,7 +149,7 @@ class TypedNamedCallPlan {
 	public function publish(values:Array<TypedExpr>, result:TyType):TypedNamedCallBinding {
 		final offset = extensionProvider == null ? 0 : 1;
 		final declared = TyCallableSignature.fromDeclaration(declaration, signature).getParameters().slice(offset);
-		final slots = order.getSlots();
+		var slots = order.getSlots();
 		if (declared.length != parameterTypes.length)
 			throw "named call parameter contexts changed after selection";
 		final closedParameters = parameterTypes.copy();
@@ -190,6 +190,7 @@ class TypedNamedCallPlan {
 		// omitted final position without realigning any earlier argument.
 		var written = sources;
 		if (declaration.hasCallerPosition && values.length == sources.length + 1 && slots[slots.length - 1].match(Omitted)) {
+			slots = slots.copy();
 			slots[slots.length - 1] = Supplied(sources.length);
 			written = sources.concat([TypedSourceSyntax.expression(values[sources.length])]);
 		}

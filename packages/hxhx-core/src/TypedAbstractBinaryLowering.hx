@@ -34,6 +34,11 @@ private typedef TypedBinaryInlineBodyState = {
 	and ordinary binary operations.
 **/
 class TypedAbstractBinaryLowering {
+	final at:Null<HxPos>->TypedExpr;
+
+	function new(at:Null<HxPos>->TypedExpr)
+		this.at = at;
+
 	static function voidType():TyType
 		return TyType.fromHintText("Void");
 
@@ -61,7 +66,10 @@ class TypedAbstractBinaryLowering {
 			expression.getPosition(), preservesNativeStorage || expression.getType().getSemanticKey() == resultType.getSemanticKey());
 	}
 
-	static function orderedValues(left:TypedExpr, right:TypedExpr, allocator:TyCompilerTemporaryAllocator):TypedOrderedBinaryValues {
+	static function orderedValues(binding:TyBoundAbstractBinaryOperator, sourceLeft:TypedExpr, sourceRight:TypedExpr, allocator:TyCompilerTemporaryAllocator,
+			caller:Void->TypedExpr):TypedOrderedBinaryValues {
+		final left = binding.getSourceLeftArgument().requireConversion().apply(sourceLeft, caller);
+		final right = binding.getSourceRightArgument().requireConversion().apply(sourceRight, caller);
 		final leftBinding = allocator.allocate("left", left.getType());
 		final rightBinding = allocator.allocate("right", right.getType());
 		final leftName = leftBinding.getSourceName();
@@ -206,11 +214,10 @@ class TypedAbstractBinaryLowering {
 	}
 
 	static function staticCall(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, index:TyperIndex, filePath:String,
-			allocator:TyCompilerTemporaryAllocator):TypedExpr {
+			allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
-		final ordered = orderedValues(binding.getSourceLeftArgument().requireConversion().apply(left),
-			binding.getSourceRightArgument().requireConversion().apply(right), allocator);
+		final ordered = orderedValues(binding, left, right, allocator, caller);
 		final owner = index.getByFullName(declaration.getOwner().getCanonicalName());
 		final ownerName = owner == null ? declaration.getOwner().getCanonicalName() : owner.getShortName();
 		final calleeOwner = TypedExpr.nameRead(ownerName, TyType.nominal(declaration.getOwner(), [], ownerName), left.getPosition());
@@ -222,11 +229,10 @@ class TypedAbstractBinaryLowering {
 	}
 
 	static function instanceCall(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, filePath:String,
-			allocator:TyCompilerTemporaryAllocator):TypedExpr {
+			allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
-		final ordered = orderedValues(binding.getSourceLeftArgument().requireConversion().apply(left),
-			binding.getSourceRightArgument().requireConversion().apply(right), allocator);
+		final ordered = orderedValues(binding, left, right, allocator, caller);
 		final callArgs = callArguments(binding, ordered.left, ordered.right);
 		// callArguments has already restored declaration order after any
 		// commutative source reversal. An instance declaration always receives its
@@ -275,11 +281,10 @@ class TypedAbstractBinaryLowering {
 	}
 
 	static function nativeBodylessValue(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, index:TyperIndex, filePath:String,
-			allocator:TyCompilerTemporaryAllocator):TypedExpr {
+			allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
-		final ordered = orderedValues(binding.getSourceLeftArgument().requireConversion().apply(left),
-			binding.getSourceRightArgument().requireConversion().apply(right), allocator);
+		final ordered = orderedValues(binding, left, right, allocator, caller);
 		final arguments = callArguments(binding, ordered.left, ordered.right);
 		final carrierLeft = carrierValue(arguments[0], info.getLeftType(), index);
 		final carrierRight = carrierValue(arguments[1], info.getRightType(), index);
@@ -293,13 +298,12 @@ class TypedAbstractBinaryLowering {
 	}
 
 	static function fallbackWriteback(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, index:TyperIndex, filePath:String,
-			allocator:TyCompilerTemporaryAllocator):TypedExpr {
+			allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
 		final place = placeFor(left, index, filePath, left.getPosition() == null ? HxPos.unknown() : left.getPosition(), allocator);
 		final expressions = place.prefix.copy();
-		final ordered = orderedValues(binding.getSourceLeftArgument().requireConversion().apply(place.read(left.getType())),
-			binding.getSourceRightArgument().requireConversion().apply(right), allocator);
+		final ordered = orderedValues(binding, place.read(left.getType()), right, allocator, caller);
 		for (entry in ordered.prefix)
 			expressions.push(entry);
 		final owner = index.getByFullName(declaration.getOwner().getCanonicalName());
@@ -320,7 +324,7 @@ class TypedAbstractBinaryLowering {
 		final resultConversion = binding.getResultConversion();
 		if (resultConversion == null)
 			throw "abstract compound fallback lost its selected result conversion";
-		final resultValue = resultConversion.apply(semanticResult(call, info.getResultType()));
+		final resultValue = resultConversion.apply(semanticResult(call, info.getResultType()), caller);
 		expressions.push(TypedExpr.temporary(resultName, left.getType().getDisplay(), resultValue, voidType(), left.getPosition(), resultBinding));
 		final resultRead = TypedExpr.localRead(resultName, left.getType(), left.getPosition(), resultBinding);
 		expressions.push(place.write(resultRead));
@@ -329,16 +333,15 @@ class TypedAbstractBinaryLowering {
 	}
 
 	static function nativeBodylessCompound(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, index:TyperIndex, filePath:String,
-			allocator:TyCompilerTemporaryAllocator):TypedExpr {
+			allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
 		final baseOp = HxBinaryOperatorTools.baseOperator(binding.getSourceOperator());
 		if (baseOp == null)
-			return nativeBodylessValue(binding, left, right, index, filePath, allocator);
+			return nativeBodylessValue(binding, left, right, index, filePath, allocator, caller);
 		final place = placeFor(left, index, filePath, left.getPosition() == null ? HxPos.unknown() : left.getPosition(), allocator);
 		final expressions = place.prefix.copy();
-		final ordered = orderedValues(binding.getSourceLeftArgument().requireConversion().apply(place.read(left.getType())),
-			binding.getSourceRightArgument().requireConversion().apply(right), allocator);
+		final ordered = orderedValues(binding, place.read(left.getType()), right, allocator, caller);
 		for (entry in ordered.prefix)
 			expressions.push(entry);
 		final callArgs = callArguments(binding, ordered.left, ordered.right);
@@ -350,7 +353,7 @@ class TypedAbstractBinaryLowering {
 		final resultConversion = binding.getResultConversion();
 		if (resultConversion == null)
 			throw "bodyless abstract compound fallback lost its selected result conversion";
-		final semanticValue = resultConversion.apply(nativeResult(operation, info.getResultType(), index, filePath, declaration));
+		final semanticValue = resultConversion.apply(nativeResult(operation, info.getResultType(), index, filePath, declaration), caller);
 		final resultBinding = allocator.allocate("native_result", left.getType());
 		final resultName = resultBinding.getSourceName();
 		expressions.push(TypedExpr.temporary(resultName, left.getType().getDisplay(), semanticValue, voidType(), left.getPosition(), resultBinding));
@@ -399,7 +402,7 @@ class TypedAbstractBinaryLowering {
 		};
 	}
 
-	static function lowerInlineStatements(statements:Array<TypedStmt>, place:TypedInlineUnaryPlace, parameters:StringMap<TypedExpr>,
+	function lowerInlineStatements(statements:Array<TypedStmt>, place:TypedInlineUnaryPlace, parameters:StringMap<TypedExpr>,
 			renamedLocals:StringMap<TyLocalBinding>, state:TypedBinaryInlineBodyState, helpers:StringMap<TypedFunction>, index:TyperIndex, filePath:String,
 			allocator:TyCompilerTemporaryAllocator, declaration:TyDeclarationInfo):Void {
 		for (statement in statements) {
@@ -441,8 +444,8 @@ class TypedAbstractBinaryLowering {
 		}
 	}
 
-	static function inlineCall(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, helpers:StringMap<TypedFunction>, index:TyperIndex,
-			filePath:String, allocator:TyCompilerTemporaryAllocator):TypedExpr {
+	function inlineCall(binding:TyBoundAbstractBinaryOperator, left:TypedExpr, right:TypedExpr, helpers:StringMap<TypedFunction>, index:TyperIndex,
+			filePath:String, allocator:TyCompilerTemporaryAllocator, caller:Void->TypedExpr):TypedExpr {
 		final info = binding.getOperatorInfo();
 		final declaration = info.getDeclaration();
 		final helper = helpers.get(helperKey(declaration));
@@ -476,7 +479,7 @@ class TypedAbstractBinaryLowering {
 		final prefix = new Array<TypedExpr>();
 		final argumentConversion = (binding.getReverseArguments() ? binding.getSourceLeftArgument() : binding.getSourceRightArgument()).requireConversion();
 		final expectedArgumentType = argumentConversion.getExpectedType();
-		final convertedArgument = argumentConversion.apply(argument);
+		final convertedArgument = argumentConversion.apply(argument, caller);
 		final argumentBinding = allocator.allocate("argument", expectedArgumentType);
 		final argumentName = argumentBinding.getSourceName();
 		if (binding.getReverseArguments()) {
@@ -510,7 +513,7 @@ class TypedAbstractBinaryLowering {
 		return semanticResult(block, resultType);
 	}
 
-	static function lowerExpression(expression:TypedExpr, helpers:StringMap<TypedFunction>, index:TyperIndex, filePath:String,
+	function lowerExpression(expression:TypedExpr, helpers:StringMap<TypedFunction>, index:TyperIndex, filePath:String,
 			allocator:TyCompilerTemporaryAllocator):TypedExpr {
 		final loweredChildren = [
 			for (child in expression.getExpressions())
@@ -544,21 +547,22 @@ class TypedAbstractBinaryLowering {
 			]);
 		}
 		final declaration = selected.getOperatorInfo().getDeclaration();
+		final caller = () -> at(rebuilt.getPosition());
 		// A bodyless fallback still owns a primitive operation plus writeback;
 		// it cannot become a call to a helper with no implementation.
 		if (selected.getRequiresWriteback() && declaration.getHasBody())
-			return fallbackWriteback(selected, left, right, index, filePath, allocator);
+			return fallbackWriteback(selected, left, right, index, filePath, allocator, caller);
 		if (!declaration.getHasBody())
 			return HxBinaryOperatorTools.isCompoundAssignment(selected.getSourceOperator()) ? nativeBodylessCompound(selected, left, right, index, filePath,
-				allocator) : nativeBodylessValue(selected, left, right, index, filePath, allocator);
+				allocator, caller) : nativeBodylessValue(selected, left, right, index, filePath, allocator, caller);
 		if (declaration.getIsStatic())
-			return staticCall(selected, left, right, index, filePath, allocator);
+			return staticCall(selected, left, right, index, filePath, allocator, caller);
 		if (!declaration.getIsInline())
-			return instanceCall(selected, left, right, filePath, allocator);
-		return inlineCall(selected, left, right, helpers, index, filePath, allocator);
+			return instanceCall(selected, left, right, filePath, allocator, caller);
+		return inlineCall(selected, left, right, helpers, index, filePath, allocator, caller);
 	}
 
-	static function lowerStatement(statement:TypedStmt, helpers:StringMap<TypedFunction>, index:TyperIndex, filePath:String,
+	function lowerStatement(statement:TypedStmt, helpers:StringMap<TypedFunction>, index:TyperIndex, filePath:String,
 			allocator:TyCompilerTemporaryAllocator):TypedStmt {
 		final expressions = [
 			for (expression in statement.getExpressions())
@@ -645,22 +649,36 @@ class TypedAbstractBinaryLowering {
 		if (classes == null || index == null)
 			return classes == null ? [] : classes.copy();
 		final lowered = [
-			for (typedClass in classes)
-				typedClass.withFunctions([
+			for (typedClass in classes) {
+				function passFor(name:String)
+					return new TypedAbstractBinaryLowering(pos -> TyConversionPosition.member(typedClass.getSemanticInfo(), name, pos));
+				final functions = [
 					for (typedFunction in typedClass.getFunctions()) {
 						final body = typedFunction.getBody();
+						final pass = passFor(HxFunctionDecl.getName(typedFunction.getSourceDeclaration()));
 						final allocator = new TyCompilerTemporaryAllocator(typedFunction.getStableIdentity(), "typed-abstract-binary-v3",
 							"__hxhx_abstract_binary_");
 						final statements = [
 							for (statement in body.getStatements())
-								lowerStatement(statement, helpers, index, filePath, allocator)
+								pass.lowerStatement(statement, helpers, index, filePath, allocator)
 						];
 						typedFunction.withBody(new TypedFunctionBody(statements, body.getSourceFingerprint()), [
 							for (value in typedFunction.getDefaults())
-								new TypedFunctionDefault(value.getParameterIndex(), lowerExpression(value.getExpression(), helpers, index, filePath, allocator))
+								new TypedFunctionDefault(value.getParameterIndex(),
+									pass.lowerExpression(value.getExpression(), helpers, index, filePath, allocator))
 						]);
 					}
-				])
+				];
+				final initializers = [
+					for (initializer in typedClass.getFieldInitializers()) {
+						final field = initializer.getField();
+						final allocator = new TyCompilerTemporaryAllocator(field.getCanonicalKey(), "typed-abstract-binary-v3", "__hxhx_abstract_binary_");
+						final value = passFor(field.getName()).lowerExpression(initializer.getExpression(), helpers, index, filePath, allocator);
+						new TypedFieldInitializer(field, value);
+					}
+				];
+				typedClass.withMembers({functions: functions, fields: typedClass.getFields(), initializers: initializers});
+			}
 		];
 		assertNoAbstractBinary(lowered, index);
 		return lowered;

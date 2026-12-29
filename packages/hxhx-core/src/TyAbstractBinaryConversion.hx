@@ -116,15 +116,15 @@ class TyAbstractBinaryConversion {
 		return actual;
 
 	/** Existing plans validate the exact source type before publishing a cast or method call. */
-	public function apply(expression:TypedExpr):TypedExpr
+	public function apply(expression:TypedExpr, caller:Void->TypedExpr):TypedExpr
 		return switch evidence {
 			case Implicit(plan): plan.apply(expression);
 			case NullableComparison:
 				if (!TyAssignmentCompatibility.sameType(expression.getType(), actual))
 					throw "equality operand changed after overload selection";
 				actual.isNullLiteral() ? expression.withType(expected) : expression;
-			case NullableMethod(plan): plan.apply(expression);
-			case Method(plan, result): result.apply(plan.apply(expression));
+			case NullableMethod(plan): plan.apply(expression, plan.getDeclaration().hasCallerPosition ? caller() : null);
+			case Method(plan, result): result.apply(plan.apply(expression, plan.getDeclaration().hasCallerPosition ? caller() : null));
 			case Structural:
 				TypedExpr.castValue(expression, expected.getDisplay(), expected, expression.getPosition(), false);
 			case ViaHeader(via, headerPlan):

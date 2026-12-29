@@ -11,7 +11,10 @@ class TypedMapProviderLowering {
 	final index:TyperIndex;
 	final allocator:TyCompilerTemporaryAllocator;
 
-	public function new(index:TyperIndex, owner:String) {
+	final caller:Null<Null<HxPos>->TypedExpr>;
+
+	public function new(index:TyperIndex, owner:String, ?caller:Null<HxPos>->TypedExpr) {
+		this.caller = caller;
 		this.index = index;
 		allocator = new TyCompilerTemporaryAllocator(owner, "map-providers-v1", "__hxhx_map_");
 	}
@@ -51,23 +54,25 @@ class TypedMapProviderLowering {
 		final callable = TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType();
 		final converted = [
 			for (ordinal in 0...arguments.length)
-				convert(arguments[ordinal], signature.getArgs()[ordinal])
+				convert(arguments[ordinal], signature.getArgs()[ordinal], position)
 		];
 		final callee = TypedExpr.instanceMethodRead(receiver, name, declaration, callable, position);
 		final value = TypedExpr.call(callee, converted, declaration, signature.getReturnType(), position);
-		return convert(value, result);
+		return convert(value, result, position);
 	}
 
 	/** Declared abstract conversions execute once at their original operand position. */
-	function convert(value:TypedExpr, expected:TyType):TypedExpr {
+	function convert(value:TypedExpr, expected:TyType, position:Null<HxPos>):TypedExpr {
 		if (value.getType().getSemanticKey() == expected.getSemanticKey())
 			return value;
 		final header = TyImplicitConversionPlan.select(index, expected, value.getType());
 		if (header != null)
 			return header.apply(value);
 		final conversion = TyAbstractMethodConversion.select(index, expected, value.getType());
-		if (conversion != null)
-			return conversion.apply(value);
+		if (conversion != null) {
+			final site = caller;
+			return conversion.apply(value, conversion.getDeclaration().hasCallerPosition && site != null ? site(position) : null);
+		}
 		if (TyAssignmentCompatibility.classify(expected, value.getType(), Unchecked) != Compatible)
 			throw "Map syntax operand differs from its selected method type";
 		return TypedExpr.castValue(value, "", expected, value.getPosition());
@@ -153,7 +158,7 @@ class TypedMapProviderLowering {
 		final sourceKey = lower(address[1]);
 		// Compound access converts its saved key once before the receiver. Unary
 		// access instead performs the conversion separately at get and arrayWrite.
-		final key = save(unary ? sourceKey : convert(sourceKey, context.key), "key", steps);
+		final key = save(unary ? sourceKey : convert(sourceKey, context.key, expression.getPosition()), "key", steps);
 		final receiver = save(lower(address[0]), "receiver", steps);
 		final before = save(call(receiver, "get", [key], valueType, place.getPosition()), "before", steps);
 		// Keep += intact so shared abstract-operator selection can distinguish it
@@ -211,7 +216,8 @@ class TypedMapProviderLowering {
 			for (owner in classes) {
 				final functions = [
 					for (fn in owner.getFunctions()) {
-						final pass = new TypedMapProviderLowering(index, fn.getStableIdentity());
+						final pass = new TypedMapProviderLowering(index, fn.getStableIdentity(),
+							pos -> TyConversionPosition.member(owner.getSemanticInfo(), HxFunctionDecl.getName(fn.getSourceDeclaration()), pos));
 						final statements = [for (stmt in fn.getBody().getStatements()) pass.statement(stmt)];
 						final defaults = [
 							for (value in fn.getDefaults()) {
@@ -225,7 +231,8 @@ class TypedMapProviderLowering {
 				];
 				final initializers = [
 					for (initializer in owner.getFieldInitializers()) {
-						final pass = new TypedMapProviderLowering(index, initializer.getField().getCanonicalKey());
+						final pass = new TypedMapProviderLowering(index, initializer.getField().getCanonicalKey(),
+							pos -> TyConversionPosition.member(owner.getSemanticInfo(), initializer.getField().getName(), pos));
 						final expression = pass.lower(initializer.getExpression());
 						expression == initializer.getExpression() ? initializer : new TypedFieldInitializer(initializer.getField(), expression);
 					}

@@ -107,7 +107,7 @@ class TypedBodyBuilder {
 		var arguments = buildExpressions(sources, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
 			resolution.getExpectedArguments());
 		arguments = applyCallArgumentConversions(arguments, resolution.getArgumentConversions());
-		arguments = convertCallValues(arguments, resolution, typeResolver, sources, environment, diagnosticPosition);
+		arguments = convertCallValues(arguments, resolution, typeResolver, sources, environment, diagnosticPosition, binding.receiver);
 		if (declaration.hasCallerPosition)
 			arguments.push(typeResolver.callerPosition({source: binding.receiver, environment: environment, fallback: diagnosticPosition}));
 		final call = TypedExpr.call(callee, arguments, declaration, type, position, declaration.getIsStatic());
@@ -144,13 +144,13 @@ class TypedBodyBuilder {
 		at the call boundary. Extension receivers are excluded from this argument list.
 	**/
 	static function convertCallValues(arguments:Array<TypedExpr>, resolution:TypedCallResolution, typeResolver:Null<TypedExprTypeResolver>,
-			sources:Array<HxExpr>, environment:Null<TyFunctionEnv>, diagnosticPosition:HxPos):Array<TypedExpr> {
+			sources:Array<HxExpr>, environment:Null<TyFunctionEnv>, diagnosticPosition:HxPos, ?indexedReceiver:HxExpr):Array<TypedExpr> {
 		final declaration = resolution.getDeclaration();
 		if (declaration == null || typeResolver == null)
 			return arguments;
 		final expected = resolution.getExpectedArguments();
 		function convert(index:Int, target:TyType):TypedExpr
-			return typeResolver.convertValue(arguments[index], target, site(sources[index], environment, diagnosticPosition));
+			return typeResolver.convertValue(arguments[index], target, site(indexedReceiver ?? sources[index], environment, diagnosticPosition));
 		if (resolution.getNamedArguments() != null) {
 			if (expected.length != arguments.length)
 				throw "named call contexts do not cover authored operands";
@@ -179,8 +179,31 @@ class TypedBodyBuilder {
 		];
 	}
 
+	/** Convert in source order, retaining the selected overload, omissions and spread shape. */
+	static function convertConstructor(type:TyType, values:Array<TypedExpr>, sources:Array<HxExpr>, resolver:Null<TypedExprTypeResolver>,
+			environment:Null<TyFunctionEnv>, fallback:HxPos):Null<TypedConstructorApplication> {
+		if (resolver == null)
+			return null;
+		final kinds = TypedExpr.operandKinds(values);
+		final types = TypedExpr.operandTypes(values, kinds);
+		final selected = resolver.constructorApplication(type, types, sources, environment);
+		if (selected == null || selected.getMultiTypeConstruction() != null || values.length == 0)
+			return selected;
+		final binding = selected.requireArgumentBinding(types, kinds);
+		final expected = binding.getExpectedArguments();
+		var changed = false;
+		for (i in 0...values.length)
+			if (!expected[i].isUnknown() && !values[i].getType().isNoNormalCompletion()) {
+				values[i] = resolver.convertValue(values[i], expected[i], site(sources[i], environment, fallback));
+				if (values[i].getType().getSemanticKey() != types[i].getSemanticKey())
+					changed = true;
+			}
+		return changed ? resolver.constructorApplication(type, TypedExpr.operandTypes(values, kinds), sources, environment,
+			{declaration: selected.getDeclaration(), slots: binding.getSlots()}) : selected;
+	}
+
 	static function site(source:Null<HxExpr>, environment:Null<TyFunctionEnv>, fallback:HxPos):Null<TyConversionPosition.Site>
-		return environment == null || source == null ? null : {source: source, environment: environment, fallback: fallback};
+		return environment == null ? null : {source: source, environment: environment, fallback: fallback};
 
 	/** Apply exact call conversions after every argument has its source type. **/
 	static function applyCallArgumentConversions(arguments:Array<TypedExpr>, conversions:Array<Null<TyImplicitConversionPlan>>):Array<TypedExpr> {
@@ -1010,9 +1033,13 @@ class TypedBodyBuilder {
 			final target = typeResolver.runtimeTypeTarget(expression, environment, ValueExpression);
 			if (target != null) {
 				final literal = TypedExpr.runtimeTypeValue(target, position);
-				return typeResolver.convertValue(literal, nodeType);
+				return typeResolver.convertValue(literal, nodeType, site(expression, environment, diagnosticPosition));
 			}
 		}
+		// Later passes convert operands at the operation, even when it is nested in a call.
+		if (typeResolver != null
+			&& (expression.match(EBinop(_, _, _)) || expression.match(EArrayAccess(_, _)) || expression.match(EUnop(_, _, _))))
+			position = typeResolver.operationPosition(expression, diagnosticPosition);
 		final value = switch (expression) {
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(name), EString(arguments), inner]):
 				TypedExpr.metadata(name, arguments,
@@ -1141,9 +1168,12 @@ class TypedBodyBuilder {
 					final typedDefaults = buildExpressions(defaults, sourcePosition, environment, typeResolver, callResolver, memberResolver);
 					if (controls != null)
 						controls.beginReturns(target, nodeType.getFunctionReturn());
-					final builtBody = buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
+					final result = facts.getKind() == Arrow && nodeType.isFunction() ? nodeType.getFunctionReturn() : null;
+					final builtBody = buildExpr(body, null, sourcePosition, environment, typeResolver, callResolver,
+						memberResolver, result != null && !result.isVoid() ? result : null);
 					final typedBody = typeResolver != null
-						&& TyEmptySourceGroup.isEmpty(body) ? TyEmptySourceGroup.functionBody(builtBody) : builtBody;
+						&& TyEmptySourceGroup.isEmpty(body) ? TyEmptySourceGroup.functionBody(builtBody) : result == null ? builtBody : conditionalBranch(builtBody,
+							result, typeResolver, site(body, environment, sourcePosition));
 					if (controls != null) {
 						controls.finishReturns(target);
 						environment.exitLexicalScope();
@@ -1168,7 +1198,8 @@ class TypedBodyBuilder {
 				if (local != null) {
 					local.getType()
 						.getClassValueScheme() == null ? TypedExpr.localRead(name, nodeType, position,
-							local.toBinding()) : typeResolver.convertValue(TypedExpr.localRead(name, local.getType(), position, local.toBinding()), nodeType);
+							local.toBinding()) : typeResolver.convertValue(TypedExpr.localRead(name, local.getType(), position, local.toBinding()), nodeType,
+							site(expression, environment, diagnosticPosition));
 				} else {
 					final memberResolution = memberResolver == null
 						|| environment == null ? null : memberResolver(expression, diagnosticPosition, environment, expected);
@@ -1193,7 +1224,8 @@ class TypedBodyBuilder {
 				if (local != null) {
 					local.getType()
 						.getClassValueScheme() == null ? TypedExpr.localRead(name, nodeType, position,
-							local.toBinding()) : typeResolver.convertValue(TypedExpr.localRead(name, local.getType(), position, local.toBinding()), nodeType);
+							local.toBinding()) : typeResolver.convertValue(TypedExpr.localRead(name, local.getType(), position, local.toBinding()), nodeType,
+							site(expression, environment, diagnosticPosition));
 				} else {
 					final memberResolution = memberResolver == null
 						|| environment == null ? null : memberResolver(expression, diagnosticPosition, environment, expected);
@@ -1253,8 +1285,7 @@ class TypedBodyBuilder {
 					case ESuper:
 						final receiver = buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 						final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-						final application = typeResolver == null ? null : typeResolver.constructorApplication(receiver.getType(),
-							TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments, environment);
+						final application = convertConstructor(receiver.getType(), typedArguments, arguments, typeResolver, environment, diagnosticPosition);
 						return TypedExpr.superConstructorCall(receiver, typedArguments, position, application);
 					case ELambda(names, body, signature) if (names.length == arguments.length):
 						final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
@@ -1455,10 +1486,11 @@ class TypedBodyBuilder {
 					&& !state.expected.isUnknown() ? state.expected : null;
 				final refined = expectedReturn != null
 					&& state.target == environment.getRootControlTarget() ? environment.caseOverride(expectedReturn) : null;
+				final target = refined ?? expectedReturn;
 				final value = inner == null ? null : buildExpr(inner, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
-					refined ?? expectedReturn);
+					target);
 				final returned = TypedExpr.returnExpr(value == null
-					|| refined == null ? value : conditionalBranch(value, refined, typeResolver, site(inner, environment, diagnosticPosition)),
+					|| target == null ? value : conditionalBranch(value, target, typeResolver, site(expression, environment, diagnosticPosition)),
 					nodeType, position);
 				state == null ? returned : returned.withControlTarget(state.target);
 			case EVars(declarations):
@@ -1482,6 +1514,8 @@ class TypedBodyBuilder {
 						&& typedInitializer != null
 						&& typedInitializer.getType().getSemanticKey() != declarationType.getSemanticKey())
 						typedInitializer = TypedExpr.untypedValue(typedInitializer, declarationType, declarationPosition);
+					else if (typedInitializer != null && expected != null && typeResolver != null && !unchecked)
+						typedInitializer = typeResolver.convertValue(typedInitializer, expected, site(expression, environment, diagnosticPosition));
 					final effectiveHint = rawExpected != null && rawExpected.isUnknown() ? "" : HxExprVarDecl.getTypeHint(declaration);
 					final binding = environment == null ? null : environment.declareLocal(HxExprVarDecl.getName(declaration), declarationType, Variable)
 						.toBinding();
@@ -1610,8 +1644,7 @@ class TypedBodyBuilder {
 					|| environment == null ? null : typeResolver.constructorArgumentContexts(expression, typePath, arguments, environment);
 				final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, contexts);
 				// A spread contributes its checked container type, as it does for calls.
-				final constructor = typeResolver == null ? null : typeResolver.constructorApplication(nodeType,
-					TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments, environment);
+				final constructor = convertConstructor(nodeType, typedArguments, arguments, typeResolver, environment, diagnosticPosition);
 				final multiType = constructor == null ? null : constructor.getMultiTypeConstruction();
 				multiType == null ? TypedExpr.newValue(typePath, typedArguments, nodeType, position,
 					constructor) : multiType.apply(typedArguments, nodeType, position);
@@ -1659,7 +1692,7 @@ class TypedBodyBuilder {
 					|| typeResolver == null
 					|| (environment != null && environment.isUntypedContext())
 					|| TyFieldAssignment.explicitlyUntyped(right) ? typedRight : typeResolver.convertValue(typedRight, typedLeft.getType(),
-						site(right, environment, diagnosticPosition));
+						site(expression, environment, diagnosticPosition));
 				TypedExpr.assign(typedLeft, converted, nodeType, position);
 			case EBinop(op, left, right) if (isCompoundAssignment(op)):
 				final update = buildIndexedUpdate(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
@@ -1814,7 +1847,8 @@ class TypedBodyBuilder {
 			case ECheckType(inner, typeHint):
 				final operand = buildExpr(inner, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, nodeType);
 				// Quotation preserves syntax without applying executable conversions.
-				final converted = typeResolver == null ? operand : typeResolver.convertValue(operand, nodeType, site(inner, environment, diagnosticPosition));
+				final converted = typeResolver == null ? operand : typeResolver.convertValue(operand, nodeType,
+					site(expression, environment, diagnosticPosition));
 				TypedExpr.checkType(converted, typeHint, nodeType, position);
 			case ECast(inner, typeHint):
 				final typedInner = switch (inner) {
@@ -1898,7 +1932,7 @@ class TypedBodyBuilder {
 						// Preserve both the known operand and the authored unchecked destination.
 						typedInitializer = TypedExpr.untypedValue(typedInitializer, expected, storedPosition);
 					else
-						typedInitializer = typeResolver.convertValue(typedInitializer, expected, site(initializer, environment, diagnosticPosition));
+						typedInitializer = typeResolver.convertValue(typedInitializer, expected, site(null, environment, diagnosticPosition));
 				}
 				final writtenType = StringTools.trim(typeHint == null ? "" : typeHint);
 				final localType = if (expected != null) {
@@ -2090,7 +2124,7 @@ class TypedBodyBuilder {
 					|| environment.getReturnType().isUnknown() ? null : environment.caseType(environment.getReturnType());
 				final value = buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
 				TypedStmt.returnValue(typeResolver == null
-					|| expected == null ? value : typeResolver.convertValue(value, expected, site(expression, environment, diagnosticPosition)),
+					|| expected == null ? value : typeResolver.convertValue(value, expected, site(null, environment, diagnosticPosition)),
 					storedPosition);
 			case SExpr(expression, _):
 				TypedStmt.expressionStmt(buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
