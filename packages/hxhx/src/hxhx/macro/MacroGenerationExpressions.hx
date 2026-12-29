@@ -10,6 +10,7 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	Re-typing the parsed method as a fresh anonymous function would lose both.
 **/
 class MacroGenerationExpressions {
+	final sourceFiles = new haxe.ds.StringMap<String>();
 	final classes = new haxe.ds.ObjectMap<TyNominalInfo, Bool>();
 	final retention:Null<TypedEmissionRetention>;
 	final fields = new haxe.ds.StringMap<Bool>();
@@ -17,9 +18,15 @@ class MacroGenerationExpressions {
 	final staticInitializers = new haxe.ds.StringMap<TypedExpr>();
 	final constructorWrites = new haxe.ds.StringMap<Array<TypedExpr>>();
 
-	public function new(modules:Array<TypedModule>, ?retention:TypedEmissionRetention) {
+	public function new(modules:Array<TypedModule>, ?retention:TypedEmissionRetention, ?paths:Array<String>) {
 		this.retention = retention;
-		for (module in modules)
+		for (module in modules) {
+			// PosInfos preserves the configured class path spelling, even when
+			// the resolver canonicalized the file for module lookup.
+			final origin = module.getSourceOrigin();
+			if (paths != null && !origin.isSynthetic)
+				sourceFiles.set(origin.sourceModulePath,
+					haxe.io.Path.addTrailingSlash(paths[origin.selectedClassPathIndex]) + origin.sourceModulePath.split(".").join("/") + ".hx");
 			for (cls in module.getTypedClasses()) {
 				classes.set(cls.getSemanticInfo(), true);
 				for (field in cls.getFields())
@@ -41,18 +48,34 @@ class MacroGenerationExpressions {
 							TyType.typeParameter(id)
 					]);
 					final target = TypedExpr.fieldRead(TypedExpr.thisValue(owner, pos), field.getName(), field.getType(), pos, field);
-					writes.push(TypedExpr.assign(target, value, field.getType(), pos));
+					writes.unshift(TypedExpr.assign(target, value, field.getType(), pos));
 				}
 				if (writes.length > 0)
 					constructorWrites.set(cls.getSemanticInfo().getFullName(), writes);
 			}
+		}
 	}
+
+	public function isEmptyProjectAbstract(info:TyAbstractInfo):Bool
+		return retention != null
+			&& retention.keepsProjectDeclaration(info)
+			&& info.getFieldInfos().length == 0
+			&& info.getDeclarations().length == 0;
 
 	public function hasClass(info:TyNominalInfo):Bool
 		return classes.exists(info);
 
 	public function hasField(field:TyFieldInfo):Bool
 		return fields.exists(field.getCanonicalKey());
+
+	/** Unannotated methods publish the result inferred while typing the sealed body. */
+	public function returnType(declaration:TyDeclarationInfo):TyType {
+		final type = declaration.getSignature().getReturnType();
+		final fn = functions.get(declaration.getIdentity().getCanonicalKey());
+		if (!type.isUnknown() || fn == null || fn.getEnvironment() == null)
+			return type;
+		return fn.getEnvironment().getReturnExprType() ?? type;
+	}
 
 	public function hasMethod(method:TyDeclarationInfo):Bool
 		return functions.exists(method.getIdentity().getCanonicalKey());
@@ -199,23 +222,53 @@ class MacroGenerationExpressions {
 			at:Position):Void {
 		final fn = method(declaration);
 		final env = fn.getEnvironment();
-		final args = HxFunctionDecl.getArgs(fn.getSourceDeclaration());
-		final facts = functionFacts(args);
+		final args = HxFunctionDecl.getArgs(fn.getSourceDeclaration()).copy();
+		final parameters = [for (parameter in env.getParams()) parameter.toBinding()];
 		final pos = declaration.getPosition();
-		var body = TypedStatementControl.region(fn.getBody().getStatements(), env.getRootControlTarget(), pos);
-		if (declaration.getSignature().getName() == "new") {
+		var body = TypedStatementControl.region(fn.getBody().getStatements(), env.getRootControlTarget(), pos, true);
+		final abstractOwner = declaration.getIsStatic() ? null : host.index.getAbstractByFullName(declaration.getOwner().getCanonicalName());
+		if (abstractOwner != null) {
+			if (declaration.getSignature().getName() == "new") {
+				final exprs = body.getExpressions();
+				if (exprs.length != 1 || exprs[0].getTag() != Assign || exprs[0].getExpressions()[0].getTag() != ThisValue)
+					throw new MacroTypeUnsupported("abstract constructor needs a single underlying value");
+				body = TypedExpr.controlRegion([
+					TypedExpr.returnExpr(exprs[0].getExpressions()[1], TyType.noNormalCompletion(), pos)
+				], TyType.noNormalCompletion(), pos);
+			} else {
+				final parameter = new TyLocalBinding(TyLocalId.forCompilerTemporary(fn.getStableIdentity(), "receiver", 0, "this1"), "this1",
+					abstractOwner.getUnderlyingType(), CompilerTemporary);
+				args.unshift(new HxFunctionArg("this1", "", NoDefault, false, false));
+				parameters.unshift(parameter);
+				function receiver(node:TypedExpr):TypedExpr {
+					if (node.getTag() == ThisValue)
+						return TypedExpr.localRead("this1", parameter.getType(), node.getPosition(), parameter);
+					final children = node.getExpressions();
+					var changed = false;
+					for (i in 0...children.length) {
+						final child = receiver(children[i]);
+						if (children[i] != child) {
+							children[i] = child;
+							changed = true;
+						}
+					}
+					return changed ? node.withExpressions(children) : node;
+				}
+				body = receiver(body);
+			}
+		} else if (declaration.getSignature().getName() == "new") {
 			final writes = constructorWrites.get(declaration.getOwner().getCanonicalName());
 			if (writes != null)
 				body = TypedExpr.controlRegion(writes.concat(body.getExpressions()), body.getType(), pos);
 			final owner = host.index.getByFullName(declaration.getOwner().getCanonicalName());
 			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body);
 		}
-		final root = TypedExpr.sourceFunctionExpr(facts, body, [for (value in fn.getDefaults()) value.getExpression()], type, pos,
-			[for (parameter in env.getParams()) parameter.toBinding()]);
+		final root = TypedExpr.sourceFunctionExpr(functionFacts(args), body, [for (value in fn.getDefaults()) value.getExpression()], type, pos, parameters);
 		final metadata:Array<Metadata> = [
 			for (arg in args)
 				MacroBuildFieldsExport.parseMetadataEntries(HxFunctionArg.getMetadata(arg), at)
 		];
-		MacroTypedExprExport.write(host, writer, root, type, at, metadata, true, "method:" + fn.getStableIdentity());
+		MacroTypedExprExport.write(host, writer, root, type, at, metadata, true, "method:" + fn.getStableIdentity(), false, declaration,
+			sourceFiles.get(declaration.getModulePath()));
 	}
 }

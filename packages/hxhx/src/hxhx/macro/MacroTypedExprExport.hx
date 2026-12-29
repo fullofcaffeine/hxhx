@@ -69,6 +69,10 @@ class MacroTypedExprExport {
 	final enumSwitch = new MacroEnumSwitch();
 	var untypedDepth:Int = 0;
 	var nextCompId:Int = 0;
+	var sourceFile:String;
+	var nearest:Null<HxPos>;
+	var caller:Null<TyDeclarationInfo>;
+	var returnType:Null<TyType>;
 
 	function new(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, generationPhase:Bool, scopeKey:Null<String>, preserveRawSwitch:Bool = false) {
 		this.host = host;
@@ -83,9 +87,12 @@ class MacroTypedExprExport {
 
 	/** Serialize `root` onto `writer`, using `rootPos` and `rootType` as authoritative root facts. */
 	public static function write(host:MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, root:TypedExpr, rootType:TyType, rootPos:Position,
-			?parameters:Array<Metadata>, generationPhase:Bool = false, ?scopeKey:String, preserveRawSwitch:Bool = false):Void {
+			?parameters:Array<Metadata>, generationPhase:Bool = false, ?scopeKey:String, preserveRawSwitch:Bool = false, ?caller:TyDeclarationInfo,
+			?sourceFile:String):Void {
 		final exporter = new MacroTypedExprExport(host, writer, generationPhase, scopeKey, preserveRawSwitch);
 		exporter.methodParameters = parameters;
+		exporter.caller = caller;
+		exporter.sourceFile = sourceFile ?? host.callFile;
 		if (generationPhase)
 			exporter.collectCaptures(root, 0, new haxe.ds.StringMap<Int>());
 		final effectiveRootType = rootType != null && !rootType.isUnknown() ? rootType : root.getType();
@@ -115,7 +122,21 @@ class MacroTypedExprExport {
 	}
 
 	function writeNode(node:TypedExpr, fallbackPos:Position, isRoot:Bool, ?overrideType:TyType):Void {
+		final previousPosition = nearest;
+		nearest = node.getPosition() ?? nearest;
+		writePositioned(node, fallbackPos, isRoot, overrideType);
+		nearest = previousPosition;
+	}
+
+	function writePositioned(node:TypedExpr, fallbackPos:Position, isRoot:Bool, overrideType:Null<TyType>):Void {
 		final pos = isRoot ? fallbackPos : nodePosition(node, fallbackPos);
+		if (crossGeneration && node.getTag() == Binary && node.getTexts()[0] == "<<") {
+			final operands = node.getExpressions();
+			if (operands[0].getTag() == IntValue && operands[1].getTag() == IntValue) {
+				writeNode(TypedExpr.intLiteral(operands[0].getIntValue() << operands[1].getIntValue(), node.getType(), node.getPosition()), pos, true);
+				return;
+			}
+		}
 		final nodeType = overrideType != null ? overrideType : node.getType();
 		final exprs = node.getExpressions();
 		final texts = node.getTexts();
@@ -194,8 +215,12 @@ class MacroTypedExprExport {
 				final op = parseBinop(texts.length > 0 ? texts[0] : "");
 				writer.string("TBinop");
 				writer.binop(op);
-				writeNode(exprs[0], pos, false);
-				writeNode(exprs[1], pos, false);
+				if (crossGeneration && op == OpAdd && nodeType.getDisplay() == "String")
+					for (i in 0...exprs.length)
+						exprs[i] = MacroGenerationValues.stringOperand(host.index, exprs[i], enumSwitch);
+				final compare = crossGeneration && (op == OpEq || op == OpNotEq);
+				writeNode(exprs[0], pos, false, compare && exprs[0].getTag() == NullValue ? exprs[1].getType() : null);
+				writeNode(exprs[1], pos, false, compare && exprs[1].getTag() == NullValue ? exprs[0].getType() : null);
 				writeTrailer(pos, nodeType);
 			case Assign:
 				writer.string("TBinop");
@@ -268,7 +293,7 @@ class MacroTypedExprExport {
 				writeTrailer(pos, nodeType);
 			case Parenthesized | CheckType:
 				writer.string("TParenthesis");
-				writeNode(exprs[0], pos, false);
+				writeNode(exprs[0], pos, false, crossGeneration && exprs[0].getType().isUnknown() ? nodeType : null);
 				writeTrailer(pos, nodeType);
 			case PrivateAccess:
 				writer.string("TMeta");
@@ -291,6 +316,17 @@ class MacroTypedExprExport {
 					throw new MacroTypeUnsupported("expected a single operand for " + Std.string(node.getTag()));
 				writeNode(exprs[0], pos, isRoot, nodeType);
 			case Block | SourceGroup | ControlRegion:
+				final promoted = crossGeneration ? MacroGenerationValues.promotedLocal(host.index, node) : null;
+				if (promoted != null) {
+					if (nodeType.isDynamic())
+						writeNode(promoted, pos, true);
+					else {
+						final raw = TypedExpr.castValue(promoted, "", exprs[1].getExpressions()[0].getType(), node.getPosition(), true);
+						final converted = TypedExpr.castValue(raw, "", nodeType, node.getPosition(), true);
+						writeNode(TypedExpr.metadata(":implicitCast", "", converted, node.getPosition()), pos, true);
+					}
+					return;
+				}
 				final call = generationPhase && node.getTag() == Block ? MacroGenerationExpressions.forwardedCall(node) : null;
 				if (call == null)
 					writeBlock(exprs, pos, nodeType);
@@ -305,7 +341,10 @@ class MacroTypedExprExport {
 					writeBlock(exprs, pos, nodeType);
 				}
 			case SourceFunction:
+				final previous = returnType;
+				returnType = nodeType.getFunctionReturn();
 				writeSourceFunction(node, pos, nodeType, isRoot);
+				returnType = previous;
 			case Lambda:
 				writeLambda(node, pos, nodeType);
 			case SourceFor | ControlFor:
@@ -313,9 +352,10 @@ class MacroTypedExprExport {
 			case SourceIf | Ternary | ControlBranch:
 				writer.string("TIf");
 				writeNode(exprs[0], pos, false);
-				writeNode(exprs[1], pos, false);
+				final contextual = crossGeneration && node.getTag() == Ternary;
+				writeNode(exprs[1], pos, false, contextual && exprs[1].getType().isUnknown() ? nodeType : null);
 				if (exprs.length >= 3)
-					writeNode(exprs[2], pos, false);
+					writeNode(exprs[2], pos, false, contextual && exprs[2].getType().isUnknown() ? nodeType : null);
 				else
 					writer.absent();
 				writeTrailer(pos, nodeType);
@@ -330,7 +370,11 @@ class MacroTypedExprExport {
 				writer.bool(node.getWhileKind() == HxWhileKind.Normal);
 				writeTrailer(pos, nodeType);
 			case SwitchExpr | ControlSwitch:
-				writeSwitch(node, pos, nodeType);
+				final lowered = crossGeneration ? MacroGenerationSwitch.lower(node, enumSwitch) : null;
+				if (lowered == null)
+					writeSwitch(node, pos, nodeType);
+				else
+					writeNode(lowered, pos, true, nodeType);
 			case SourceTry | ControlTry:
 				writeTry(node, pos, nodeType);
 			case ReturnExpr:
@@ -339,9 +383,11 @@ class MacroTypedExprExport {
 					return;
 				}
 				writer.string("TReturn");
-				if (exprs.length > 0)
-					writeNode(exprs[0], pos, false);
-				else
+				if (exprs.length > 0) {
+					final value = exprs[0];
+					final contextual = crossGeneration && value.getTag().match(NullValue | ThrowExpr | Ternary | SwitchExpr);
+					writeNode(value, pos, false, contextual ? returnType : null);
+				} else
 					writer.absent();
 				writeTrailer(pos, nodeType);
 			case BreakExpr:
@@ -355,7 +401,10 @@ class MacroTypedExprExport {
 				writeNode(exprs[0], pos, false);
 				writeTrailer(pos, nodeType);
 			case Cast:
-				writeCast(node, pos, nodeType);
+				if (crossGeneration && node.isRepresentationPreservingCast() && exprs[0].getTag() == Ternary)
+					writeNode(exprs[0], pos, true, nodeType);
+				else
+					writeCast(node, pos, nodeType);
 			case Metadata:
 				writeMetadata(node, pos, nodeType);
 			case ArrayComprehension:
@@ -386,6 +435,13 @@ class MacroTypedExprExport {
 	function normalizeBlockChildren(children:Array<TypedExpr>):Array<TypedExpr> {
 		final flattened = new Array<TypedExpr>();
 		for (child in children) {
+			if (crossGeneration && child.getTag().match(SourceFor | ControlFor)) {
+				final loop = MacroGenerationLoop.indexed(child, enumSwitch);
+				if (loop != null) {
+					flattened.push(TypedExpr.block(loop, TyType.fromHintText("Void"), child.getPosition()));
+					continue;
+				}
+			}
 			if (child.getTag() == VariableDeclarations) {
 				for (decl in child.getExpressions())
 					flattened.push(decl);
@@ -927,8 +983,18 @@ class MacroTypedExprExport {
 		final exprs = node.getExpressions();
 		final callee = exprs[0];
 		final args = exprs.slice(1);
-		final extensionProvider = node.getExtensionProvider();
 		final decl = node.getDeclaration();
+		if (crossGeneration && decl != null && decl.getIsEnumConstructor()) {
+			final params = decl.getSignature().getArgs();
+			for (i in 0...args.length)
+				if (args[i].getTag() == NullValue && i < params.length)
+					args[i] = args[i].withType(TyFunctionParameter.macroType(TyCallableSignature.argumentParameter(decl.getSignature(), i)));
+		}
+		final abstractMethod = crossGeneration
+			&& decl != null
+			&& !decl.getIsStatic()
+			&& host.index.getAbstractByFullName(decl.getOwner().getCanonicalName()) != null;
+		final extensionProvider = abstractMethod ? decl.getOwner() : node.getExtensionProvider();
 		// Static extension call (`using StringTools; "foo".endsWith("o")`): lower callee to
 		// `FStatic(provider, method)` and prepend the receiver expression as the first argument.
 		if (extensionProvider != null && decl != null && callee.getTag() == FieldRead && callee.getExpressions().length == 1) {
@@ -959,7 +1025,8 @@ class MacroTypedExprExport {
 	}
 
 	function writeNewValue(node:TypedExpr, pos:Position, nodeType:TyType):Void {
-		final exprs = node.getExpressions();
+		final exprs = crossGeneration
+			&& caller != null ? MacroGenerationArguments.constructor(node, caller, sourceFile, nearest) : node.getExpressions();
 		final revealed = TyAliasExpansion.revealNonNullable(nodeType);
 		final identity = revealed.getNominalIdentity();
 		var info = identity == null ? null : host.resolveNominalInfo(identity.getCanonicalName());
@@ -1307,7 +1374,7 @@ class MacroTypedExprExport {
 			for (item in arm.payload) {
 				final local = item.binding;
 				if (crossGeneration && local.getKind() != CompilerTemporary) {
-					final slot = enumSwitch.payload(local.getType());
+					final slot = enumSwitch.payload(local.getType(), declarations.length);
 					final read = TypedExpr.localRead(slot.getSourceName(), slot.getType(), arm.body.getPosition(), slot);
 					declarations.push(TypedExpr.temporary(local.getSourceName(), "", read, TyType.fromHintText("Void"), arm.body.getPosition(), local));
 					slot;

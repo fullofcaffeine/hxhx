@@ -1,7 +1,2 @@
--cp packages/reflaxe.ocaml/src
--cp packages/hxhx-core/src
+packages/hxhx/reflaxe-host.hxml
 -cp test/reflaxe_host
---macro addClassPath("packages/hxhx-core/macro_plugin_std")
---macro addClassPath("test/reflaxe_host/host_std")
--D reflaxe_host
--D reflaxe_runtime

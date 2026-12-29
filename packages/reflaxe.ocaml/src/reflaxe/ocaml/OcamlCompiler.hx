@@ -1081,8 +1081,16 @@ class OcamlCompiler extends DirectToStringCompiler {
 			final base = OcamlNameTools.moduleBaseName(moduleId);
 			var primary:Null<String> = null;
 			for (c in list) {
-				if (c.name == base) {
-					primary = c.name;
+				// The macro VM has already applied native renaming at this point.
+				// Standalone externs still carry their source name and metadata.
+				#if (reflaxe_host && !macro)
+				final native = c.isExtern ? extractNativeString(c.meta) : null;
+				final name = native == null ? c.name : OcamlNameTools.moduleBaseName(native);
+				#else
+				final name = c.name;
+				#end
+				if (name == base) {
+					primary = name;
 					break;
 				}
 			}
@@ -1646,6 +1654,12 @@ class OcamlCompiler extends DirectToStringCompiler {
 		staticMainCandidateFileIdByModule.set(moduleId, moduleFileId);
 		staticMainCandidateClassNameByModule.set(moduleId, className);
 	}
+
+	#if (reflaxe_host && !macro)
+	/** The framework's runtime default returns null. Resolve the actual entry even when std DCE keeps other main methods. */
+	override public function getMainExpr():Null<TypedExpr>
+		return Context.getMainExpr();
+	#end
 
 	function resolveMainModuleFromMainExpr():Null<String> {
 		final mainModule = getMainModule();

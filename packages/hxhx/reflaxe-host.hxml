@@ -1,0 +1,8 @@
+# Supply the pinned framework source and version without registering stock macro hooks.
+-cp packages/hxhx/src
+-cp packages/hxhx-core/src
+-cp packages/reflaxe.ocaml/src
+--macro addClassPath("packages/hxhx-core/macro_plugin_std")
+--macro addClassPath("packages/hxhx/reflaxe_host_std")
+-D reflaxe_host
+-D reflaxe_runtime

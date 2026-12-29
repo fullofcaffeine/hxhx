@@ -63,7 +63,20 @@ function stringConversion(index:TyperIndex, call:TypedExpr):Null<TypedExpr> {
 	final args = call.getExpressions();
 	if (args.length != 2 || args[1].getTag() != Block || !args[1].getType().isDynamic())
 		return null;
-	final block = args[1].getExpressions();
+	final source = promotedLocal(index, args[1]);
+	if (source == null)
+		return null;
+	final pos = call.getPosition();
+	final test = TypedExpr.binary("==", source, TypedExpr.nullValue(source.getType(), pos), TyType.fromHintText("Bool"), pos);
+	final converted = call.withExpressions([args[0], TypedExpr.castValue(source, "", args[1].getType(), pos, true)]);
+	return TypedExpr.ternary(TypedExpr.parenthesized(test, pos), TypedExpr.stringLiteral("null", call.getType(), pos), converted, call.getType(), pos);
+}
+
+/** Elide a saved abstract receiver only if the body reads that exact local once. */
+function promotedLocal(index:TyperIndex, value:TypedExpr):Null<TypedExpr> {
+	if (value.getTag() != Block)
+		return null;
+	final block = value.getExpressions();
 	if (block.length != 2 || block[0].getTag() != Temporary || block[1].getTag() != Block)
 		return null;
 	final reads = block[1].getExpressions();
@@ -87,8 +100,26 @@ function stringConversion(index:TyperIndex, call:TypedExpr):Null<TypedExpr> {
 		|| !binding.getIdentity().isCompilerTemporary()
 		|| !binding.getIdentity().equals(read.getIdentity()))
 		return null;
-	final pos = call.getPosition();
-	final test = TypedExpr.binary("==", source, TypedExpr.nullValue(source.getType(), pos), TyType.fromHintText("Bool"), pos);
-	final converted = call.withExpressions([args[0], TypedExpr.castValue(source, "", args[1].getType(), pos, true)]);
-	return TypedExpr.ternary(TypedExpr.parenthesized(test, pos), TypedExpr.stringLiteral("null", call.getType(), pos), converted, call.getType(), pos);
+	return source;
+}
+
+/** A nullable abstract with its own string conversion evaluates once before the null test. */
+function stringOperand(index:TyperIndex, value:TypedExpr, temps:MacroEnumSwitch):TypedExpr {
+	final identity = value.getType().unwrapNull().getNominalIdentity();
+	final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+	final method = owner == null ? null : owner.staticMethod("toString");
+	if (method == null || method.getArgs().length != 1 || method.getReturnType().getDisplay() != "String")
+		return value;
+	final decl = owner.declarationForSignature(method);
+	final pos = value.getPosition();
+	final type = value.getType();
+	final text = method.getReturnType();
+	final temp = temps.temporary(type, "tmp");
+	final saved = TypedExpr.temporary("tmp", "", value, type, pos, temp);
+	final read = value.getTag() == LocalRead ? value : TypedExpr.localRead("tmp", type, pos, temp);
+	final check = TypedExpr.binary("==", read, TypedExpr.nullValue(type, pos), TyType.fromHintText("Bool"), pos);
+	final callee = TypedExpr.staticMethodRead("toString", decl, TyCallableSignature.fromDeclaration(decl).getFunctionType(), pos, true);
+	final converted = TypedExpr.call(callee, [read], decl, text, pos);
+	final result = TypedExpr.ternary(TypedExpr.parenthesized(check, pos), TypedExpr.stringLiteral("null", text, pos), converted, text, pos);
+	return read == value ? TypedExpr.parenthesized(result, pos) : TypedExpr.block([saved, result], text, pos);
 }

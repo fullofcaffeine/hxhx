@@ -77,3 +77,40 @@ function retain(roots:TypedFeatureRootSet):TypedFeatureRootSet {
 	}
 	return live;
 }
+
+/**
+	Select the application entry by identity. Standard DCE additionally roots ordinary
+	classpath declarations, including target overrides outside the configured SDK.
+	Publish empty library types only after the feature fixed point so they cannot
+	activate other features or retain an inherited constructor.
+**/
+function select(input:{
+	program:MacroExpandedProgram,
+	sources:TypedFeatureSourceCatalog,
+	main:TyDeclarationInfo,
+	mode:String,
+	projectPaths:Int
+}):TypedFeatureRootSet {
+	final modules = input.program.getTypedModules();
+	var entryPoint:Null<TypedFunction> = null;
+	for (module in modules)
+		for (cls in module.getTypedClasses())
+			for (fn in cls.getFunctions())
+				if (fn.getDeclaration() == input.main)
+					entryPoint = fn;
+	if (entryPoint == null)
+		throw new MacroTypeUnsupported("missing typed entry for " + input.main.getOwner().getCanonicalName());
+	final live = retain(TypedFeatureRoots.select({
+		program: input.program,
+		sources: input.sources,
+		entryPoint: entryPoint,
+		mode: input.mode,
+		omitExternBodies: true
+	}));
+	for (module in modules)
+		if (module.getSourceOrigin().selectedClassPathIndex >= input.projectPaths)
+			for (cls in module.getTypedClasses())
+				if (live.classes.indexOf(cls) < 0)
+					live.classes.push(cls);
+	return live;
+}

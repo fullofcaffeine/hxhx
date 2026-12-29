@@ -76,6 +76,9 @@ class Main {
 		Sys.println("");
 		Sys.println("Target:");
 		Sys.println("  --ocaml                              compile in native OCaml lane");
+		#if reflaxe_host
+		Sys.println("  --hxhx-ocaml-backend=stage3|reflaxe   select the OCaml backend (default stage3)");
+		#end
 		Sys.println("  --ocaml-eval                         compile in delegated OCaml eval lane");
 		Sys.println("  -js, --js <file>                     emit JavaScript in native lane");
 		Sys.println("  --compat                             delegate to upstream stage0 haxe");
@@ -497,6 +500,40 @@ class Main {
 
 	static function main() {
 		final args = Sys.args();
+		final selection = "--hxhx-ocaml-backend=";
+		final options = new Array<String>();
+		for (arg in args) {
+			if (arg == "--" || arg == "--run" || arg == "-x")
+				break;
+			if (StringTools.startsWith(arg, selection))
+				options.push(arg);
+		}
+		if (options.length > 0) {
+			if (options.length > 1)
+				fatal("hxhx: specify only one OCaml backend");
+			final option = options[0];
+			args.remove(option);
+			switch option.substr(selection.length) {
+				case "stage3":
+				case "reflaxe":
+					#if reflaxe_host
+					if (args.indexOf("--hxhx-strict-cli") >= 0)
+						fatal("hxhx: standalone backend selection requires non-strict CLI mode");
+					final separator = args.indexOf("--");
+					final status = try {
+						hxhx.backend.StandaloneOcamlCli.run(separator < 0 ? args : args.slice(separator + 1));
+					} catch (error:haxe.Exception) {
+						fatal("hxhx: " + error.message);
+					};
+					Sys.exit(status);
+					#else
+					fatal("hxhx: --hxhx-ocaml-backend=reflaxe requires a compiler built with -D reflaxe_host (packages/hxhx/reflaxe-host.hxml)");
+					#end
+					return;
+				case _:
+					fatal("hxhx: expected --hxhx-ocaml-backend=stage3 or --hxhx-ocaml-backend=reflaxe");
+			}
+		}
 		if (args.length == 0) {
 			Sys.println("OK hxhx");
 			return;
