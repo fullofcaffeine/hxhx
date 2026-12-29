@@ -101,6 +101,8 @@ class ExprMacroExpander {
 		final typerContexts = new haxe.ds.ObjectMap<HxClassDecl, TyperContext>();
 		function expand(selected:SelectedExprMacroCall, context:ExprMacroSourceContext, scope:ExprMacroSelectionScope, ?expectedType:TyType,
 				?variables:hxhx.macro.MacroTypeVariables):Null<HxExpr> {
+			if (selection == null)
+				return null;
 			final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
 			final typerContext = typerContextFor(context, selection, typerContexts);
 			final currentNominal = typerContext.currentClass();

@@ -271,6 +271,7 @@ class M14EnumParameterInferenceTest {
 		final part = 'final part:Part<Crate<String>> = Seal("aloe");';
 		check(apply, part + 'trace(apply(part, (word:String) -> word.length));', true, parts);
 		check(apply, part + 'trace(apply(part, (amount:Int) -> amount + 9));', false, parts);
+		check(apply, "", true, 'class Crate<K> {} enum Part<T> { Seal(item:T):Part<Crate<T>>; }');
 		constructorDefaults();
 		nullableDefaultResult();
 		restDefault();

@@ -65,9 +65,10 @@ class M14ConstraintOpenPartsTest {
 	/** A result-only method parameter defaults to its bound on the actual receiver. */
 	static function resultReceiver():Void {
 		function check(first:String):Void {
-			typeModule("Main", 'class Rack<Product> {
+			final typed = typeModule("Main", 'class Rack<Product> {
 				public function new() {}
 				public function empty<Made:Product>():Made return null;
+				public function fill<Made:Array<Product>>(xs:Made):Made return xs;
 			}
 			class Cup { public function new() {} }
 			class Main {
@@ -75,9 +76,18 @@ class M14ConstraintOpenPartsTest {
 				static function main() {
 					var source = new Rack<Cup>();
 					var piece = source.empty();
+					var cups = new Rack<Cup>().fill([]);
 					together($first, piece);
 				}
 			}');
+			final types = [
+				for (cls in typed.getTypedClasses())
+					for (fn in cls.getFunctions())
+						for (local in fn.getEnvironment().getLocals())
+							if (local.getName() == "cups")
+								local.getType().getDisplay()
+			];
+			require(types.join(",") == "Array<Main.Cup>", "empty array kept the receiver binder " + types);
 		}
 		check("new Cup()");
 		try {

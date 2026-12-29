@@ -160,11 +160,10 @@ class TyMethodBodyResults {
 	/**
 		Track a direct top-level `typeFunction` call on the active stack so a mutually recursive
 		callee can observe and constrain this method's open return just as when typed on demand.
-		Because `trackDirect` runs only for open-return declarations (`frame.type == Unknown`), any
-		dependent cached during a mutual cycle assumed `Unknown` for this method and is discarded
-		on exit (matching `checkedResult`) before caching this method's own settled result.
+		Discard dependents that assumed an open result or input during a cycle. A speculative
+		macro probe can return its own value without reporting a settled body to cache.
 	**/
-	public function trackDirect(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->TyFunctionEnv, ?onSettledRecursive:Void->Void):TyFunctionEnv {
+	public function trackDirect<T>(declaration:TyDeclarationInfo, run:(TyMethodBodyResult->Void)->T, ?onSettledRecursive:Void->Void):T {
 		final key = declaration.getIdentity().getCanonicalKey();
 		final beforeRevision = currentRevision();
 		final prior = [for (name in checked.keys()) name];

@@ -322,8 +322,7 @@ class TyAbstractMethodConversion {
 	}
 
 	/** Bounds require semantic proof; equal display names and an abstract's backing storage are insufficient. */
-	@:allow(TyMultiTypeSelection)
-	static function acceptsBound(index:TyperIndex, expected:TyType, actual:TyType):Bool {
+	public static function acceptsBound(index:TyperIndex, expected:TyType, actual:TyType):Bool {
 		if (!complete(expected) || !complete(actual))
 			return false;
 		if (expected.isAnonymous() && expected.getAnonymousFields().length == 0)

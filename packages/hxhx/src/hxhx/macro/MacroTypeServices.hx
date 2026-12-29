@@ -565,7 +565,8 @@ class MacroTypeServices {
 		final built = try {
 			syncPendingDefinedModules();
 			final baseScope = useScope != null ? useScope : resolveCallSiteScope();
-			TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope);
+			TyMacroCallSiteBuilder.probe(baseScope, activeContext,
+				() -> TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope));
 		} catch (error:Stage3BuildMacroPreparationError) {
 			if (error.cancelled)
 				throw error;
@@ -1950,7 +1951,7 @@ class MacroTypeServices {
 					final optional = reader.bool();
 					final type = importType(reader);
 					parameters.push({
-						name: name,
+						name: name.length == 0 ? null : name,
 						type: type,
 						isOptional: optional,
 						preserveOptionalType: true,

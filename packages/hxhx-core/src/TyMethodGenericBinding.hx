@@ -1063,7 +1063,7 @@ class TyMethodGenericBinding {
 		final apply = applyBound == null ? bound->bound : applyBound;
 		closeFromDependentBoundsForParameters(parameters, constraints, signature, arguments, apply, inferred, index);
 		closeUnreachedForParameters(parameters, constraints, signature, arguments, apply, inferred);
-		fillOpenBindingsForParameters(parameters, constraints, inferred);
+		fillOpenBindingsForParameters(parameters, constraints, inferred, apply);
 	}
 
 	static function fillOpenBindings(declaration:TyDeclarationInfo, inferred:haxe.ds.StringMap<TyType>):Void {
@@ -1071,7 +1071,7 @@ class TyMethodGenericBinding {
 	}
 
 	static function fillOpenBindingsForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>,
-			inferred:haxe.ds.StringMap<TyType>):Void {
+			inferred:haxe.ds.StringMap<TyType>, ?applyBound:TyType->TyType):Void {
 		if (constraints == null)
 			return;
 		for (parameter in parameters) {
@@ -1081,9 +1081,10 @@ class TyMethodGenericBinding {
 			if (supplied == null || !supplied.hasUnknownComponent() || bounds == null)
 				continue;
 			for (constraint in bounds) {
-				if (hasUnbound(constraint, parameters, inferred))
+				final applied = applyBound == null ? constraint : applyBound(constraint);
+				if (hasUnbound(applied, parameters, inferred))
 					continue;
-				final bound = substitute(constraint, parameters, inferred);
+				final bound = substitute(applied, parameters, inferred);
 				if (bound.hasUnknownComponent() || !sameTypeConstructor(bound, supplied))
 					continue;
 				final filled = fillOpen(bound, supplied);
@@ -1216,11 +1217,12 @@ class TyMethodGenericBinding {
 		parameter identity: a method inside Box<T> can consume that exact T without
 		turning it into an unconstrained Unknown context.
 	 */
-	public static function specializeParameters(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, index:TyperIndex):Array<TyType> {
+	public static function specializeParameters(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, index:TyperIndex,
+			?applyBound:TyType->TyType):Array<TyType> {
 		final parameters = declaration.getTypeParameterIds();
 		final inferred = bindings(signature, argTypes, argTypes.length, inferableTypeParameters(declaration), index);
 		if (inferred != null)
-			closeFromBounds(declaration, signature, argTypes, inferred, index);
+			closeFromBounds(declaration, signature, argTypes, inferred, index, applyBound);
 		return [
 			for (type in signature.getArgs())
 				inferred == null || hasUnbound(type, parameters, inferred) ? TyType.unknown() : substitute(type, parameters, inferred)
