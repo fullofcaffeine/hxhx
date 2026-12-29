@@ -671,7 +671,7 @@ class TyperIndex {
 	}
 
 	/** `@:name` or `@:name(arguments)`: Haxe 4.3.7's `Meta.has` ignores the arguments. */
-	@:allow(TyExtensionMethod)
+	@:allow(TyperContext)
 	static function hasMetadataWithOrWithoutArguments(metadata:Array<String>, name:String):Bool {
 		if (hasMetadata(metadata, name) || metadata == null)
 			return metadata != null;

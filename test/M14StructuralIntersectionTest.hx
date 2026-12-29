@@ -43,7 +43,20 @@ class M14StructuralIntersectionTest {
 		throw "incompatible inline intersection accepted";
 	}
 
+	/** Prepare external declarations in source order, excluding the class parameter and repeated paths. */
+	static function signatureDependencies():Void {
+		final source = 'class Stock<T> {
+			var item:Null<inventory.Tray<inventory.Label> & {serial:inventory.Code}>;
+			var tag:inventory.Tag & inventory.Tray<T>;
+			var extra:{var code:inventory.Part;};
+		}';
+		final paths = TySignatureDependencies.declared(ParserStage.parse(source, "Stock.hx").getDecl());
+		check(paths.join(",") == "inventory.Tray,inventory.Label,inventory.Code,inventory.Tag,inventory.Part",
+			"unexpected structural signature dependencies: " + paths.join(","));
+	}
+
 	static function main():Void {
+		signatureDependencies();
 		nullableIntersection();
 		final root = ".tmp/structural_intersection";
 		sys.FileSystem.createDirectory(root);

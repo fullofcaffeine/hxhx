@@ -1677,12 +1677,47 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success(null, ["expr_macros_expanded=1", "macro_interp_expr=loaded"]);
 		program("using Beacon.Other;", "final label:String = 6.amplify();");
 		success(null, ["expr_macros_expanded=0"]);
-		for (hidden in [false, true]) {
-			program("", hidden ? "6.amplify();" : "false.amplify();", hidden ? "@:noUsing" : "");
+		for (entry in [
+			{call: "false.amplify()", metadata: "", error: "Bool has no field amplify"},
+			{call: "6.amplify()", metadata: "@:noUsing", error: "Int has no field amplify"},
+			{call: "6.noSuchMethod()", metadata: "", error: "Int has no field noSuchMethod"}
+		]) {
+			program("", entry.call + ";", entry.metadata);
 			final rejected = compile();
-			if (rejected.code == 0 || !rejected.log.contains("expr_macros_expanded=0") || !rejected.log.contains("amplify"))
+			if (rejected.code == 0 || !rejected.log.contains("expr_macros_expanded=0") || !rejected.log.contains(entry.error))
 				throw "ineligible macro extension\n" + rejected.log;
 		}
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** Check both an opted-out method (isEof) and a visible extension for a different receiver (trim) through body replay. */
+	static function ordinaryReceiverCalls():Void {
+		File.saveContent(root + "/Beacon.hx", 'using StringTools;
+			class Reader {
+				public var isEof:() -> Bool;
+				public var trim:() -> String;
+				public function new() {
+					isEof = () -> true;
+					trim = () -> "kept";
+				}
+			}
+			class Beacon {
+				static function read(cursor) return cursor.isEof();
+				static function unchecked() {
+					untyped 6.isEof();
+					untyped 6.trim();
+				}
+				static function main() {
+					final inferred:Bool = read({isEof: () -> true});
+					final late:Dynamic = {isEof: () -> true};
+					late.isEof();
+					final declared:Bool = new Reader().isEof();
+					final text:String = new Reader().trim();
+				}
+			}');
+		final result = compile();
+		if (result.code != 0 || !result.log.contains("stage3=no_emit_ok"))
+			throw "ordinary calls under using\n" + result.log;
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
@@ -1690,6 +1725,7 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		ordinaryReceiverCalls();
 		primitiveExtensions();
 		abstractConstructors();
 		expandedCalls();

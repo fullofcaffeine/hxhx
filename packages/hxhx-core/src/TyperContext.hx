@@ -955,7 +955,9 @@ class TyperContext {
 				final eligible = new Array<TyFunSig>();
 				for (candidate in declaring.staticMethodCandidates(name)) {
 					final declaration = declaring.declarationForSignature(candidate);
-					if (declaration == null || candidate.getArgs().length == 0)
+					if (declaration == null
+						|| candidate.getArgs().length == 0
+						|| TyperIndex.hasMetadataWithOrWithoutArguments(declaration.getMetadata(), "noUsing"))
 						continue;
 					if (declaration.getIsPublic() || classIsOrExtends(current, declaring))
 						eligible.push(candidate);

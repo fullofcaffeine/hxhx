@@ -203,7 +203,7 @@ private function selectInstanceCall(call:HxExpr, callee:HxExpr, arguments:Array<
 	typer, which can rank them with the full argument list.
 **/
 private function primitiveExtension(context:TyperContext, name:String):Null<TyDeclarationInfo> {
-	final groups = context.extensionMethods(name).filter(group -> group.getCandidates().length > 0);
+	final groups = context.extensionMethods(name);
 	if (groups.length == 0)
 		return null;
 	final group = groups[0];

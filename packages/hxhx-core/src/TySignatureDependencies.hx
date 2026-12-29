@@ -28,6 +28,13 @@ function declared(module:HxModuleDecl, filePath:String = "", typesMacroBodies:Bo
 	function visitType(type:Null<TyType>, bound:Array<String>):Void {
 		if (type == null)
 			return;
+		if (type.isUnresolvedStructuralHint()) {
+			final syntax = try HxTypedefParser.parseTypeHint(type.getUnresolvedPath()) catch (_:HxParseError) null;
+			// Resolution reports malformed annotations at the declaration's source position.
+			if (syntax != null)
+				visitSyntax(syntax, bound, paths);
+			return;
+		}
 		if (type.isUnresolved())
 			add(type.getUnresolvedPath(), bound);
 		visitType(type.getNullableInner(), bound);

@@ -407,6 +407,12 @@ class TyType {
 	public function isUnresolved():Bool
 		return kind == KIND_UNRESOLVED;
 
+	/** Dependency discovery and resolution must use the same grammar for these whole annotations. */
+	public function isUnresolvedStructuralHint():Bool
+		return isUnresolved()
+			&& typeArguments.length == 0
+			&& (StringTools.startsWith(unresolvedPath, "{") || unresolvedPath.indexOf("&") >= 0);
+
 	/** A complete, non-Dynamic value type that a Dynamic branch or return does not widen in a join. */
 	public static function isConcreteJoinPeer(type:TyType):Bool {
 		return !type.isDynamic() && !type.isNullLiteral() && !type.hasUnknownComponent() && !type.isNoNormalCompletion();

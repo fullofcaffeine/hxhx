@@ -3981,39 +3981,31 @@ class TyperStage {
 	**/
 	static function resolveExtensionCall(receiver:HxExpr, field:String, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
 			applyContext:Bool = false, ?knownReceiverType:TyType):Null<TyExtensionCallResolution> {
-		var extensions:Null<Array<TyExtensionMethod>> = null;
-		if (knownReceiverType != null) {
-			final knownOwner = nominalInfoForType(ctx.getIndex(), knownReceiverType);
-			if (knownOwner != null && knownOwner.instanceMethodCandidates(field).length > 0)
-				return null;
-			if (TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(knownReceiverType, field, ctx), field) != null)
-				return null;
-			extensions = ctx.extensionMethods(field, knownReceiverType);
-			if (extensions.length == 0)
-				return null;
-		}
-		final inferenceScope = scope.copyForInference();
+		if (scope.isUntypedContext())
+			return null;
+		final inferenceScope = knownReceiverType == null ? scope.copyForInference() : scope;
 		final receiverType = knownReceiverType != null ? knownReceiverType : inferExprType(receiver, inferenceScope, ctx, pos);
-		if (knownReceiverType == null) {
-			final receiverOwner = nominalInfoForType(ctx.getIndex(), receiverType);
-			if (receiverOwner != null && receiverOwner.instanceMethodCandidates(field).length > 0)
-				return null;
-			// A structure's own field wins over a static extension of the same name, as in Haxe 4.3.7:
-			// with `using Lambda;`, `access.has("x")` calls `{function has(name:String):Bool;}`.
-			if (TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(receiverType, field, ctx), field) != null)
-				return null;
-		}
+		if (receiverType.isDynamic() || receiverType.hasUnknownComponent())
+			return null;
+		// Body replay can revisit a callable field without a method declaration.
+		// Preserve the same member precedence as the original call.
+		final owner = nominalInfoForType(ctx.getIndex(), receiverType);
+		if (owner != null && (owner.instanceMethodCandidates(field).length > 0 || ctx.instanceField(field, owner) != null))
+			return null;
+		if (TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(receiverType, field, ctx), field) != null)
+			return null;
+		final candidates = ctx.extensionMethods(field, receiverType);
+		if (candidates.length == 0)
+			return null;
 		final extensionArguments = [receiver].concat(args == null ? [] : args);
 		// Haxe 4.3.7 skips a `using` candidate whose receiver fails to unify, including a failed
 		// type-parameter constraint, and tries the next one (haxe_ocaml-5l9ut). When every candidate
 		// was skipped that way, the receiver has no such field.
 		var rejected = false;
-		final candidates = extensions != null ? extensions : ctx.extensionMethods(field, receiverType);
 		for (extension in candidates) {
 			// A callback can still be inferring its own result. Do not give it the
 			// signature of a provider already ruled out by the concrete receiver.
-			if (extension.getCandidates().length == 0
-				|| (!receiverType.hasUnknownComponent() && !extensionAcceptsReceiver(extension, receiverType, ctx))) {
+			if (!extensionAcceptsReceiver(extension, receiverType, ctx)) {
 				rejected = true;
 				continue;
 			}
