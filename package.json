@@ -539,7 +539,7 @@
     "test:full1:plugin:upstream-to-hxhx": "bash scripts/ci/run-full1-plugin-upstream-to-hxhx-proof.sh",
     "test:full1:plugin:hxhx-to-hxhx": "bash scripts/ci/run-full1-plugin-hxhx-to-hxhx-proof.sh",
     "test:full1:plugin:upstream-host-adapter": "bash scripts/ci/run-full1-plugin-upstream-host-adapter-proof.sh",
-    "test:full1:plugin:evidence": "node scripts/ci/full1-plugin-parity-evidence-fixture-test.js",
+    "test:full1:plugin:evidence": "node scripts/ci/full1-plugin-parity-evidence-fixture-test.js && node scripts/ci/rpmx-smoke-fixture-test.js",
     "test:reflaxe-ocaml:haxe-matrix": "node scripts/ci/run-reflaxe-ocaml-haxe-matrix.js",
     "test:reflaxe-ocaml:place-oracle": "bash scripts/reflaxe-ocaml/run-place-evaluation-oracle.sh",
     "test:reflaxe-ocaml:preprocessor-lifecycle": "bash scripts/reflaxe-ocaml/test-preprocessor-lifecycle.sh",

@@ -33,15 +33,17 @@ pilot_status="$?"
 set -e
 pilot_end_ms="$(now_ms)"
 
-printf '%s\n' "$pilot_output"
 printf '%s\n' "$pilot_output" >"$artifact_dir/rpmx-hxhx-plugin.stdout.log"
 
 if [ "$pilot_status" -ne 0 ]; then
-  echo "rpmx hxhx plugin proof: pilot failed with exit $pilot_status" >&2
+  echo "rpmx harness failed with exit $pilot_status. See $artifact_dir/rpmx-hxhx-plugin.stdout.log" >&2
   exit "$pilot_status"
 fi
 
-printf '%s\n' "$pilot_output" | grep -q '^REFLAXE_ELIXIR_PROMOTION_NATIVE:PASS$'
+if ! grep -qx 'HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS' "$artifact_dir/rpmx-hxhx-plugin.stdout.log"; then
+  echo "Missing JS harness success marker in $artifact_dir/rpmx-hxhx-plugin.stdout.log" >&2
+  exit 1
+fi
 
 summary="$artifact_dir/rpmx-hxhx-plugin.summary.json"
 total_end_ms="$(now_ms)"
@@ -49,29 +51,36 @@ node - "$artifact_dir" "$summary" "$total_start_ms" "$total_end_ms" "$pilot_star
 const fs = require('fs')
 const [artifactDir, summaryPath, totalStartMs, totalEndMs, pilotStartMs, pilotEndMs] = process.argv.slice(2)
 const seconds = (start, end) => Number(((Number(end) - Number(start)) / 1000).toFixed(3))
-const pilotSummaryPath = `${artifactDir}/reflaxe-elixir-promotion-native.summary.json`
-const pilotSummary = fs.existsSync(pilotSummaryPath)
-  ? JSON.parse(fs.readFileSync(pilotSummaryPath, 'utf8'))
-  : null
+const pilotSummaryPath = `${artifactDir}/hxhx-backend-plugin-harness-smoke.summary.json`
+const pilotSummary = JSON.parse(fs.readFileSync(pilotSummaryPath, 'utf8'))
+if (pilotSummary.status !== 'pass' || pilotSummary.marker !== 'HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS'
+    || pilotSummary.compiler_under_test !== 'hxhx_builtin_js_backend_harness_only'
+    || pilotSummary.reflaxe_elixir_executed !== false) {
+  throw new Error('expected a successful built-in JS backend harness smoke')
+}
 
 fs.writeFileSync(summaryPath, JSON.stringify({
-  workload: 'reflaxe-elixir-todo-promotion-pilot',
+  workload: 'hxhx-backend-plugin-harness-smoke',
+  compiler_under_test: pilotSummary.compiler_under_test,
+  reflaxe_elixir_executed: pilotSummary.reflaxe_elixir_executed,
   proof: {
     host: 'hxhx',
-    mode: 'native-plugin-host-adapter',
+    mode: 'builtin-js-backend-plugin-harness',
+    pilotMarker: pilotSummary.marker,
     pilotSummary: pilotSummaryPath,
-    sourceCommit: pilotSummary ? pilotSummary.sourceCommit : null,
-    hxhxBin: pilotSummary ? pilotSummary.hxhxBin : null,
+    sourceCommit: pilotSummary.sourceCommit,
+    hxhxBin: pilotSummary.hxhxBin,
   },
   timings: {
     totalSeconds: seconds(totalStartMs, totalEndMs),
     pilotSeconds: seconds(pilotStartMs, pilotEndMs),
-    pilotBreakdown: pilotSummary ? pilotSummary.timings || null : null,
+    pilotBreakdown: pilotSummary.timings,
   },
-  result: 'RPMX_HXHX_PLUGIN:PASS',
+  result: 'RPMX_HXHX_HARNESS_SMOKE:PASS',
 }, null, 2) + '\n')
 NODE
 
+printf '%s\n' "$pilot_output"
 echo "rpmx_hxhx_plugin_artifact_dir=$artifact_dir"
 echo "rpmx_hxhx_plugin_summary=$summary"
-echo "RPMX_HXHX_PLUGIN:PASS"
+echo "RPMX_HXHX_HARNESS_SMOKE:PASS"

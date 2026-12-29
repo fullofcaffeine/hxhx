@@ -36,7 +36,6 @@ source_repo="${REFLAXE_ELIXIR_DIR:-}"
 source_commit=""
 if [ -z "$source_repo" ]; then
   fetch_output="$(bash "$FETCH_SCRIPT")"
-  printf '%s\n' "$fetch_output"
   source_repo="$(printf '%s\n' "$fetch_output" | awk -F= '/^reflaxe_elixir_dir=/{print $2}' | tail -n1)"
   source_commit="$(printf '%s\n' "$fetch_output" | awk -F= '/^reflaxe_elixir_commit=/{print $2}' | tail -n1)"
 else
@@ -91,6 +90,7 @@ case "$toolchain_mode" in
     ;;
 esac
 
+# Run builds the project generator CLI. ElixirCompiler requires reflaxe_runtime.
 compile_args=(
   -cp "$source_repo/src"
   -cp "$source_repo/vendor/reflaxe/src"
@@ -222,22 +222,14 @@ for artifact in "$byte_artifact" "$native_artifact"; do
 
   if printf '%s\n' "$output" | grep -Eq 'Dynlink\.(Not_a_bytecode_file|Cannot_open_dll)|error loading shared library|inconsistent assumptions'; then
     load_status="skip_host_abi"
-    load_artifact="$artifact"
     continue
   fi
 
   load_status="fail"
-  load_artifact="$artifact"
   printf '%s\n' "$output" >"$load_stderr"
   break
 done
 load_end_ms="$(now_ms)"
-
-if [ "$load_status" = "fail" ]; then
-  echo "rpmx haxe plugin proof: eval host load failed for reasons other than host ABI mismatch" >&2
-  cat "$load_stderr" >&2
-  exit 1
-fi
 
 artifact_root_abs="$(cd "$artifact_root" && pwd -P)"
 out_dir_abs="$(cd "$out_dir" && pwd -P)"
@@ -286,7 +278,9 @@ const fs = require('fs');
 const seconds = (start, end) => Number(((Number(end) - Number(start)) / 1000).toFixed(3));
 const summary = {
   runId: process.env.RUN_ID,
-  workload: 'reflaxe-elixir-run-generator',
+  workload: 'reflaxe-elixir-run-cli',
+  scope: 'cli_run_without_reflaxe_runtime',
+  elixir_compiler_included: false,
   host: {
     compilerPath: process.env.HOST_COMPILER_PATH,
     compilerVersion: process.env.HOST_COMPILER_VERSION,
@@ -332,12 +326,14 @@ const summary = {
     loadStdout: 'load.stdout.log',
     loadStderr: 'load.stderr.log',
   },
-  result: 'RPMX_HAXE_PLUGIN:PASS',
+  result: process.env.LOAD_STATUS === 'pass' ? 'RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS' : 'RPMX_CLI_PLUGIN_LOAD_SMOKE:FAIL',
 };
 fs.writeFileSync(process.env.SUMMARY_JSON, JSON.stringify(summary, null, 2) + '\n');
 NODE
 
-echo "rpmx_haxe_plugin_workload=reflaxe-elixir-run-generator"
+echo "rpmx_haxe_plugin_workload=reflaxe-elixir-run-cli"
+echo "rpmx_haxe_plugin_scope=cli_run_without_reflaxe_runtime"
+echo "rpmx_haxe_plugin_elixir_compiler_included=false"
 echo "rpmx_haxe_plugin_repo=$source_repo_abs"
 echo "rpmx_haxe_plugin_commit=$source_commit"
 echo "rpmx_haxe_plugin_host=$host_compiler_path"
@@ -350,9 +346,9 @@ if [ -n "$load_artifact_abs" ]; then
   echo "rpmx_haxe_plugin_load_artifact=$load_artifact_abs"
 fi
 echo "rpmx_haxe_plugin_summary=$summary_json"
-if [ "$load_status" = "skip_host_abi" ]; then
-  echo "RPMX_HAXE_PLUGIN_LOAD:SKIP_HOST_ABI"
-elif [ "$load_status" = "pass" ]; then
-  echo "RPMX_HAXE_PLUGIN_LOAD:PASS"
+if [ "$load_status" != "pass" ]; then
+  echo "RPMX_CLI_PLUGIN_LOAD_SMOKE:FAIL ($load_status)" >&2
+  echo "See $load_stdout for the host diagnostics." >&2
+  exit 1
 fi
-echo "RPMX_HAXE_PLUGIN:PASS"
+echo "RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS"

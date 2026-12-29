@@ -10,7 +10,7 @@ ARTIFACT_DIR="${HXHX_PILOT_ARTIFACT_DIR:-}"
 
 require_cmd() {
   if ! command -v "$1" >/dev/null 2>&1; then
-    echo "reflaxe-elixir todo pilot: missing required command: $1" >&2
+    echo "hxhx backend plugin harness: missing required command: $1" >&2
     exit 1
   fi
 }
@@ -28,11 +28,11 @@ now_ms() {
 total_start_ms="$(now_ms)"
 
 if [ ! -x "$FETCH_SCRIPT" ]; then
-  echo "reflaxe-elixir todo pilot: missing fetch script: $FETCH_SCRIPT" >&2
+  echo "hxhx backend plugin harness: missing fetch script: $FETCH_SCRIPT" >&2
   exit 1
 fi
 if [ ! -x "$PROMOTE_SCRIPT" ]; then
-  echo "reflaxe-elixir todo pilot: missing promotion script: $PROMOTE_SCRIPT" >&2
+  echo "hxhx backend plugin harness: missing promotion script: $PROMOTE_SCRIPT" >&2
   exit 1
 fi
 
@@ -54,7 +54,7 @@ if [ -z "$source_repo" ]; then
   source_commit="$(printf '%s\n' "$fetch_output" | awk -F= '/^reflaxe_elixir_commit=/{print $2}' | tail -n1)"
 else
   if [ ! -d "$source_repo/.git" ]; then
-    echo "reflaxe-elixir todo pilot: REFLAXE_ELIXIR_DIR is not a git repo: $source_repo" >&2
+    echo "hxhx backend plugin harness: REFLAXE_ELIXIR_DIR is not a git repo: $source_repo" >&2
     exit 2
   fi
   source_commit="$(git -C "$source_repo" rev-parse HEAD)"
@@ -63,7 +63,7 @@ source_end_ms="$(now_ms)"
 
 todo_src="$source_repo/examples/todo-app/src_haxe"
 if [ ! -d "$todo_src" ]; then
-  echo "reflaxe-elixir todo pilot: missing todo source dir: $todo_src" >&2
+  echo "hxhx backend plugin harness: missing todo source dir: $todo_src" >&2
   exit 2
 fi
 
@@ -72,7 +72,7 @@ if [ -z "$HXHX_BIN_RESOLVED" ] || { [ ! -x "$HXHX_BIN_RESOLVED" ] && [[ "$HXHX_B
   HXHX_BIN_RESOLVED="$(bash "$ROOT/scripts/hxhx/build-hxhx.sh" | tail -n 1)"
 fi
 if [ ! -x "$HXHX_BIN_RESOLVED" ] && [[ "$HXHX_BIN_RESOLVED" != *.bc ]]; then
-  echo "reflaxe-elixir todo pilot: failed to resolve executable hxhx binary: $HXHX_BIN_RESOLVED" >&2
+  echo "hxhx backend plugin harness: failed to resolve executable hxhx binary: $HXHX_BIN_RESOLVED" >&2
   exit 2
 fi
 if [[ "$HXHX_BIN_RESOLVED" == *.bc ]]; then
@@ -98,7 +98,7 @@ fi
 
 promote_start_ms="$(now_ms)"
 bash "$PROMOTE_SCRIPT" \
-  --plugin-id pilot.reflaxe.elixir.todo.plugin \
+  --plugin-id pilot.hxhx.js.harness \
   --plugin-version 0.1.0 \
   --provider-type backend.js.JsBackend \
   --target-id js-native \
@@ -107,9 +107,9 @@ bash "$PROMOTE_SCRIPT" \
 promote_end_ms="$(now_ms)"
 
 manifest="$promoted_out/backend-plugin.json"
-artifact="$promoted_out/plugins/pilot_reflaxe_elixir_todo_plugin.${artifact_ext}"
+artifact="$promoted_out/plugins/pilot_hxhx_js_harness.${artifact_ext}"
 if [ ! -f "$manifest" ] || [ ! -f "$artifact" ]; then
-  echo "reflaxe-elixir todo pilot: missing promoted artifacts" >&2
+  echo "hxhx backend plugin harness: missing promoted artifacts" >&2
   exit 2
 fi
 manifest_sha256="$(shasum -a 256 "$manifest" | awk '{print $1}')"
@@ -168,14 +168,14 @@ fi
 if [ "$compile_code" -ne 0 ]; then
   if printf '%s\n' "$compile_output" | grep -q 'js-native:unsupported_expr.*detail=function'; then
     echo "pilot_blocker=js-native function-expression lowering is not yet available in this Stage3 lane"
-    echo "PILOT_REFLAXE_ELIXIR_TODO:BLOCKED"
+    echo "HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:BLOCKED"
     if [ "$PILOT_STRICT" = "1" ]; then
       echo "pilot_mode=strict (default). Set HXHX_PILOT_STRICT=0 for report-only blocker mode." >&2
       exit 4
     fi
     exit 0
   fi
-  echo "reflaxe-elixir todo pilot: stage3 compile failed" >&2
+  echo "hxhx backend plugin harness: stage3 compile failed" >&2
   exit "$compile_code"
 fi
 printf '%s\n' "$compile_output" | grep -q '^backend_selected_impl=provider/js-native-wrapper$'
@@ -192,13 +192,13 @@ fi
 
 sample_module="$todo_src/server/services/MockOAuthIdentity.hx"
 if [ ! -f "$sample_module" ]; then
-  echo "reflaxe-elixir todo pilot: expected sample module missing: $sample_module" >&2
+  echo "hxhx backend plugin harness: expected sample module missing: $sample_module" >&2
   exit 2
 fi
 sample_hash="$(shasum -a 256 "$sample_module" | awk '{print $1}' | cut -c1-16)"
 total_end_ms="$(now_ms)"
 if [ -n "$ARTIFACT_DIR" ]; then
-  node - "$ARTIFACT_DIR/reflaxe-elixir-promotion-native.summary.json" "$source_repo" "$source_commit" "$todo_src" "$sample_module" "$sample_hash" "$HXHX_BIN_RESOLVED" "$HXHX_MODE" "$manifest_sha256" "$artifact_sha256" "$total_start_ms" "$total_end_ms" "$source_start_ms" "$source_end_ms" "$promote_start_ms" "$promote_end_ms" "$compile_start_ms" "$compile_end_ms" "$node_start_ms" "$node_end_ms" <<'NODE'
+  node - "$ARTIFACT_DIR/hxhx-backend-plugin-harness-smoke.summary.json" "$source_repo" "$source_commit" "$todo_src" "$sample_module" "$sample_hash" "$HXHX_BIN_RESOLVED" "$HXHX_MODE" "$manifest_sha256" "$artifact_sha256" "$total_start_ms" "$total_end_ms" "$source_start_ms" "$source_end_ms" "$promote_start_ms" "$promote_end_ms" "$compile_start_ms" "$compile_end_ms" "$node_start_ms" "$node_end_ms" <<'NODE'
 const fs = require('fs')
 const [
   summaryPath,
@@ -225,7 +225,11 @@ const [
 const seconds = (start, end) => Number(((Number(end) - Number(start)) / 1000).toFixed(3))
 fs.writeFileSync(summaryPath, JSON.stringify({
   status: 'pass',
-  marker: 'REFLAXE_ELIXIR_PROMOTION_NATIVE:PASS',
+  marker: 'HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS',
+  compiler_under_test: 'hxhx_builtin_js_backend_harness_only',
+  reflaxe_elixir_executed: false,
+  provider: 'backend.js.JsBackend',
+  target: 'js-native',
   sourceRepo,
   sourceCommit,
   todoSrc,
@@ -257,5 +261,6 @@ echo "pilot_plugin_artifact=$artifact"
 if [ -n "$ARTIFACT_DIR" ]; then
   echo "pilot_artifact_dir=$ARTIFACT_DIR"
 fi
-echo "PILOT_REFLAXE_ELIXIR_TODO:PASS"
-echo "REFLAXE_ELIXIR_PROMOTION_NATIVE:PASS"
+echo "compiler_under_test=hxhx_builtin_js_backend_harness_only"
+echo "reflaxe_elixir_executed=false"
+echo "HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS"

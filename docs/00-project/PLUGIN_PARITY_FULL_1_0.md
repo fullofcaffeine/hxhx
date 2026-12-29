@@ -50,6 +50,9 @@ Runtime/evidence markers:
   `hxhx` matrix row.
 - `REFLAXE_OCAML_PLUGIN_UPSTREAM_HOST_ADAPTER:PASS` proves the explicit
   upstream Haxe eval host-adapter row through `eval.vm.Context.loadPlugin`.
+  It requires `RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS` for the pinned `Run` CLI.
+  The build omits `-D reflaxe_runtime`, so it excludes `ElixirCompiler`.
+  A skipped load fails the row, including `skip_host_abi`.
 - `FULL1_PLUGIN_PARITY:PASS` is the Full 1.0 aggregate plugin parity marker.
 
 `FULL1_PLUGIN_PARITY:PASS` must not be emitted until all blocking
@@ -79,8 +82,8 @@ bad-checksum, bad-output, and synthetic examples are covered by
 
 ## Non-Goals
 
-- `reflaxe.elixir` is example-only and non-blocking for the Full 1.0 plugin
-  parity claim in this repository.
+- Running the compiler from `reflaxe.elixir` is example-only and non-blocking
+  for plugin parity. The upstream row still requires its CLI plugin to load.
 - Broader Reflaxe compiler promotion is tracked by the promotion matrix, not by
   this Full 1.0 plugin parity contract.
 - A successful `--compat` plugin path is not native `hxhx` plugin parity.

@@ -52,16 +52,21 @@ function main() {
   const pkgText = read(files.packageJson)
   const pkg = pkgText ? JSON.parse(pkgText) : { scripts: {} }
 
-  requireIncludes(files.contract, contract, 'RO_PROMOTION_MATRIX:PASS')
-  requireIncludes(files.tradeoffs, tradeoffs, 'Aggregate status: current evidence satisfies `RO_PROMOTION_MATRIX:PASS`')
+  for (const [file, text] of [[files.contract, contract], [files.tradeoffs, tradeoffs], [files.choose, choose]]) {
+    for (const marker of ['RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS', 'RPMX_HXHX_HARNESS_SMOKE:PASS', 'RPMX_SMOKE_MATRIX:PASS']) {
+      requireIncludes(file, text, marker)
+    }
+    requireIncludes(file, text, 'Native Reflaxe compiler promotion remains unverified')
+    if (/RPMX_(HAXE|HXHX)_PLUGIN:PASS|REFLAXE_ELIXIR_PROMOTION_NATIVE:PASS|RO_PROMOTION_MATRIX:PASS/.test(text)) {
+      fail(`${file} still advertises a retired promotion marker`)
+    }
+  }
   requireIncludes(files.tradeoffs, tradeoffs, '.artifacts/rpmx/haxe-plugin/')
   requireIncludes(files.tradeoffs, tradeoffs, '.artifacts/rpmx/hxhx-builtin/')
   requireIncludes(files.tradeoffs, tradeoffs, '.artifacts/rpmx/hxhx-plugin/')
   requireIncludes(files.tradeoffs, tradeoffs, 'RPMX_HXHX_BUILTIN:PASS')
-  requireIncludes(files.tradeoffs, tradeoffs, 'RPMX_HXHX_PLUGIN:PASS')
-  requireIncludes(files.choose, choose, 'RO_PROMOTION_MATRIX:PASS')
   requireIncludes(files.choose, choose, 'Default recommendation')
-  requireIncludes(files.choose, choose, 'official external native path')
+  requireIncludes(files.choose, choose, 'upstream Haxe 4.3.7')
   requireIncludes(files.startHere, startHere, 'CHOOSE_A_REFLAXE_PROMOTION_PATH.md')
   requireIncludes(files.docsReadme, docsReadme, 'CHOOSE_A_REFLAXE_PROMOTION_PATH.md')
   requireIncludes(files.docsReadme, docsReadme, 'REFLAXE_PROMOTION_MATRIX_TRADEOFFS.md')

@@ -86,9 +86,8 @@ Evidence still required before calling `hxhx + reflaxe.ocaml` production-ready:
 - performance parity or better must remain auditable under
   `haxe_ocaml-u6esu`
 
-The closed promotion and plugin proofs are necessary evidence, but they are not
-enough by themselves. They prove important host/plugin seams; they do not prove
-that `hxhx` is ready to replace upstream Haxe for general `reflaxe.ocaml` users.
+The plugin and build checks below leave native Reflaxe compiler promotion
+unverified. They cannot establish that `hxhx` can replace upstream Haxe.
 
 ## Practical commands
 
@@ -105,7 +104,8 @@ Run a strict native lane with upstream-Haxe fallback disabled:
 HXHX_FORBID_STAGE0=1 "$HXHX_BIN" --ocaml --hxhx-no-emit -cp src -main Main
 ```
 
-Run the promotion-path evidence when you are working on native hosting:
+The first command checks the built-in JS provider with a sum. The second
+builds the `Run` command-line executable. Neither runs the Elixir compiler.
 
 ```bash
 npm run test:rpmx:hxhx-plugin

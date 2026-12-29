@@ -41,19 +41,23 @@ function parseArgs(argv) {
   return out
 }
 
-function readOfficial(artifactDir) {
-  const pilotSummary = path.join(artifactDir, 'official-native-path', 'reflaxe-elixir-promotion-native.summary.json')
-  const resultEnv = readEnvFile(path.join(artifactDir, 'official-native-path.result.env'))
-  let pilot = null
-  if (fs.existsSync(pilotSummary)) {
-    pilot = JSON.parse(fs.readFileSync(pilotSummary, 'utf8'))
-  }
+function readHarness(artifactDir) {
+  const dir = path.join(artifactDir, 'backend-plugin-harness')
+  const summaryPath = path.join(dir, 'hxhx-backend-plugin-harness-smoke.summary.json')
+  const result = readEnvFile(dir + '.result.env')
+  const pilot = fs.existsSync(summaryPath) ? JSON.parse(fs.readFileSync(summaryPath, 'utf8')) : null
+  const passed = result.status === 'pass' && result.exit_code === '0'
+    && pilot?.status === 'pass' && pilot.marker === 'HXHX_BACKEND_PLUGIN_HARNESS_SMOKE:PASS'
+    && pilot.compiler_under_test === 'hxhx_builtin_js_backend_harness_only'
+    && pilot.reflaxe_elixir_executed === false
   return {
-    status: resultEnv.status || (pilot && pilot.status) || 'skipped',
-    marker: pilot && pilot.marker ? pilot.marker : '',
-    artifactDir: fs.existsSync(path.dirname(pilotSummary)) ? path.dirname(pilotSummary) : '',
-    exitCode: resultEnv.exit_code ? Number(resultEnv.exit_code) : null,
-    summaryPath: fs.existsSync(pilotSummary) ? pilotSummary : '',
+    status: passed ? 'pass' : 'fail',
+    marker: passed ? pilot.marker : '',
+    compiler_under_test: pilot?.compiler_under_test,
+    reflaxe_elixir_executed: pilot?.reflaxe_elixir_executed,
+    artifactDir: dir,
+    exitCode: result.exit_code ? Number(result.exit_code) : null,
+    summaryPath: pilot ? summaryPath : '',
   }
 }
 
@@ -74,26 +78,27 @@ function readDiagnosticLane(artifactDir, lane) {
 function main() {
   const args = parseArgs(process.argv.slice(2))
   const lanes = args.lanes.split(',').map((s) => s.trim()).filter(Boolean)
-  const diagnosticLaneNames = lanes.filter((lane) => lane !== 'official-native-path')
+  const diagnosticLaneNames = lanes.filter((lane) => lane !== 'backend-plugin-harness')
   const diagnostics = {}
   for (const lane of diagnosticLaneNames) diagnostics[lane] = readDiagnosticLane(args.artifactDir, lane)
 
-  const official = readOfficial(args.artifactDir)
+  const harness = lanes.includes('backend-plugin-harness') ? readHarness(args.artifactDir) : { status: 'skipped' }
   const diagnosticStatuses = Object.values(diagnostics).map((lane) => lane.status)
   const diagnosticStatus = diagnosticStatuses.length === 0
     ? 'skipped'
     : (diagnosticStatuses.every((s) => s === 'pass') ? 'pass' : 'diagnostic_fail')
-  const status = official.status === 'pass' ? 'pass' : official.status === 'skipped' ? diagnosticStatus : 'fail'
+  // Neither a JavaScript harness nor the source-host diagnostics verify a native Elixir compiler.
+  const failed = harness.status === 'fail' || diagnosticStatus === 'diagnostic_fail'
 
   const summary = {
-    schema: 'reflaxe-elixir-native-verification.v1',
-    status,
-    marker: status === 'pass' ? 'REFLAXE_ELIXIR_NATIVE_VERIFY:PASS' : '',
+    schema: 'reflaxe-elixir-native-verification.v2',
+    status: failed ? 'fail' : 'unverified',
+    marker: '',
     sourceRepo: args.sourceRepo,
     sourceCommit: args.sourceCommit,
     lanesRequested: lanes,
     proof: {
-      officialNativePath: official,
+      backendPluginHarness: harness,
       diagnosticSourceHostBaseline: {
         status: diagnosticStatus,
         contractRole: 'diagnostic-only',
@@ -105,7 +110,7 @@ function main() {
   fs.mkdirSync(path.dirname(args.jsonOut), { recursive: true })
   fs.writeFileSync(args.jsonOut, `${JSON.stringify(summary, null, 2)}\n`)
   console.log(`reflaxe_elixir_native_verify_summary=${args.jsonOut}`)
-  if (summary.marker) console.log(summary.marker)
+  if (failed) process.exitCode = harness.exitCode || 1
 }
 
 main()

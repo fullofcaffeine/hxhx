@@ -65,10 +65,13 @@ Current repo contracts already reflect this:
 
 The proven upstream-host path today is the explicit host-adapter/plugin workflow:
 
-- `RPMX_HAXE_PLUGIN:PASS`
+- `RPMX_CLI_PLUGIN_LOAD_SMOKE:PASS`
 - `REFLAXE_OCAML_PLUGIN_UPSTREAM_HOST_ADAPTER:PASS`
 
-That proof builds a real Reflaxe workload through upstream Haxe and `reflaxe.ocaml`, then records host/compiler/artifact provenance explicitly. It does not claim that upstream Haxe has a true compiler-target plugin surface.
+Upstream Haxe and `reflaxe.ocaml` build the `Run` command-line entry point
+without `-D reflaxe_runtime`. The summary records
+`scope: "cli_run_without_reflaxe_runtime"` and `elixir_compiler_included: false`.
+The eval host must load a built plugin. This leaves the Elixir compiler untested.
 
 ### 3. It keeps the repo honest about ABI and packaging
 
@@ -164,7 +167,7 @@ falling back to the system OCaml stack. The proof script supports that via:
 Success criteria for the supported path:
 
 - the build proof records exact host/compiler/artifact provenance
-- eval-host load either passes on a supported ABI-aligned host, or reports ABI-sensitive skip/failure explicitly
+- the eval host must load one built artifact. A final `skip_host_abi` or any other failed load exits nonzero without a pass marker
 - no workflow or doc claims a true upstream compiler-target plugin path
 
 For matched-host proofs, the lane now supports explicit environment selection instead of relying on whatever
