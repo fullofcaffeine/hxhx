@@ -634,6 +634,34 @@ class TyFunctionInference {
 	}
 
 	/**
+		Keep a closure's return tied to the variable it reads. An uninitialized
+		local has no initializer term yet, so share the open result with that
+		exact symbol before a later assignment supplies its type.
+	**/
+	public function closureReturn(value:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
+		final retained = sourceTerm(value, environment);
+		if (retained != null || solver.isSealed())
+			return retained;
+		if (type.isAnonymous())
+			return literalTerm(value, type, environment);
+		if (!type.isUnknown())
+			return null;
+		switch value {
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _):
+				return closureReturn(inner, type, environment);
+			case EIdent(name):
+				final symbol = environment.resolveSymbol(name);
+				if (symbol != null && symbol.getKind() == Variable && symbol.getType().isUnknown()) {
+					final result = solver.freshOpenFunctionResult();
+					recordLocal(symbol, result);
+					return result;
+				}
+			default:
+		}
+		return null;
+	}
+
+	/**
 		Unresolved returns share the function's result constraints. Keep each
 		return's lexical term so a later callback annotation reaches every path.
 		Commit together: a conflicting return must not partially bind its peers.
@@ -2475,6 +2503,12 @@ class TyFunctionInference {
 			// may accept a conversion such as Int to Float without rebinding T.
 			if (!candidate.preview(expectedTerm).hasUnknownComponent())
 				continue;
+			// A nominal argument may implement a structural input through its
+			// members. Keep the receiver variables in the expected term.
+			if (!actual[argumentIndex].hasUnknownComponent()
+				&& TyAliasExpansion.revealNonNullable(expected[argumentIndex]).isAnonymous()
+				&& TyStructuralConstraint.constrainTerm(index, candidate, TyInferenceSolver.fromType(actual[argumentIndex]), expectedTerm))
+				continue;
 			if (actual[argumentIndex].hasUnknownComponent()) {
 				var original = argumentIndex < sourceTerms.length ? sourceTerms[argumentIndex] : null;
 				if (original == null && actual[argumentIndex].isAnonymous() && supplied != null) {
@@ -2575,7 +2609,11 @@ class TyFunctionInference {
 							function boundTerm(type:TyType):TyInferenceTerm
 								return TyInferenceSubstitution.apply(type, combinedBindings);
 							final expectedTerm = boundTerm(rawBound.unwrapNull());
-							final matched = if (suppliedType.hasUnknownComponent()) {
+							// A nominal iterator supplies its element through next(), not
+							// through an inheritance edge to the structural bound.
+							final matched = if (TyAliasExpansion.revealNonNullable(rawBound).isAnonymous()) {
+								TyStructuralConstraint.constrainTerm(index, boundCandidate, fromTypePreservingOpen(boundCandidate, suppliedType), expectedTerm);
+							} else if (suppliedType.hasUnknownComponent()) {
 								final openTerm = fromTypePreservingOpen(boundCandidate, suppliedType);
 								final projected = TyInferenceNominalContext.view(index, openTerm, boundCandidate.preview(expectedTerm));
 								projected != null

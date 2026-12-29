@@ -85,6 +85,20 @@ function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parame
 	return TyStructuralConstraint.constrain(index, solver, sourceTerm, target) ? Compatible : Incompatible;
 }
 
+/** During alignment the receiver's unknowns have no solver identity yet.
+	Check the shape privately. The candidate must still solve the shared
+	receiver variables and score the resulting signature before selection. */
+function fitsOpenReceiver(index:TyperIndex, expected:TyType, actual:TyType):Bool {
+	final target = TyAliasExpansion.revealNonNullable(expected);
+	if (!target.isAnonymous() || !target.hasUnknownComponent())
+		return false;
+	final source = TyAliasExpansion.revealNonNullable(actual);
+	if (!source.isAnonymous() && source.getNominalIdentity() == null)
+		return false;
+	final solver = new TyInferenceSolver("open-structural-receiver");
+	return TyStructuralConstraint.constrainTerm(index, solver, TyInferenceSolver.fromType(source), openComponents(solver, target));
+}
+
 private function hasMethodParameter(type:TyType, parameters:Array<TyTypeParameterId>):Bool {
 	for (identity in TyTypeSubstitution.parameterIdentities(type))
 		for (owned in parameters)

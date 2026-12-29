@@ -2807,7 +2807,7 @@ class TyperStage {
 
 	/** Align a candidate with the same structural and conversion rules used for its overload score. */
 	static function methodArgumentOrder(signature:TyFunSig, sources:Array<HxExpr>, types:Array<TyType>, parameters:Array<TyTypeParameterId>, ctx:TyperContext,
-			literalType:(Int, TyType) -> Null<TyType>, ?staticClassOwner:(Int) -> Null<TyNominalInfo>):Null<TyMethodArgumentOrder> {
+			literalType:(Int, TyType) -> Null<TyType>, openReceiver:Bool, ?staticClassOwner:(Int) -> Null<TyNominalInfo>):Null<TyMethodArgumentOrder> {
 		final index = ctx.getIndex();
 		return TyMethodArgumentOrder.select(signature, sources, (source, slot, spread) -> {
 			final parameter = TyCallableSignature.argumentParameter(signature, slot);
@@ -2819,6 +2819,8 @@ class TyperStage {
 				return Compatible;
 			if (!TyStructuralArgument.literalFits(sources[source], parameter.type))
 				return Incompatible;
+			if (openReceiver && TyStructuralArgument.fitsOpenReceiver(index, parameter.type, types[source]))
+				return Compatible;
 			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && acceptsRecordLiteral(parameter.type, ctx))
 				|| (TypedMapLiteral.isLiteral(sources[source]) && TypedMapLiteral.context(parameter.type, parameters) != null)) {
 				// Infer from the original field values before a generic destination
@@ -3730,8 +3732,8 @@ class TyperStage {
 					orderTypes[index] = orderTypes[index].isNullable() ? TyType.nullable(TyType.unknown()) : TyType.unknown();
 				}
 			}
-			final order = methodArgumentOrder(initial, args, orderTypes, methodTypeParameters, ctx, literalType,
-				index -> staticClassValueOwner(args[index], pass1Scope, ctx));
+			final order = methodArgumentOrder(initial, args, orderTypes, methodTypeParameters, ctx,
+				literalType, receiver != null && candidateReceiverType.hasUnknownComponent(), index -> staticClassValueOwner(args[index], pass1Scope, ctx));
 			if (order == null) {
 				if (initial.acceptsArity(args.length))
 					rejectedArgumentTypes = true;
@@ -4639,9 +4641,7 @@ class TyperStage {
 		if (facts.getKind() == Arrow && !bodyType.isNoNormalCompletion()) {
 			TyLambdaResultContract.check(bodyType, expected, ctx.getFilePath(), pos, isStrict());
 			returned.push(bodyType);
-			final retained = scope.getInference().sourceTerm(body, scope);
-			final bodyTerm = retained != null
-				|| !bodyType.isAnonymous() ? retained : scope.getInference().literalTerm(body, bodyType, scope);
+			final bodyTerm = scope.getInference().closureReturn(body, bodyType, scope);
 			returnTerms.push(bodyTerm == null ? TyInferenceSolver.fromType(bodyType) : bodyTerm);
 		}
 		var inferred = TyType.fromHintText("Void");
@@ -6595,7 +6595,8 @@ class TyperStage {
 			case EThrow(value, sourcePosition):
 				inferExprType(value, scope, ctx, sourcePosition);
 				TyType.noNormalCompletion();
-			case ESourceGroup(children, sourcePosition):
+			case ESourceGroup(entries, sourcePosition):
+				final children = TyBlockElements.elements(entries);
 				scope.enterLexicalScope();
 				var result = children.length == 0 ? TyType.anonymous([], []) : TyType.fromHintText("Void");
 				for (index in 0...children.length) {
@@ -6904,14 +6905,10 @@ class TyperStage {
 				if (returns != null) {
 					TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
-						final retained = value == null ? null : scope.getInference().sourceTerm(value, scope);
-						// Nested local functions share the enclosing method's solver, so returning an
-						// open object literal keeps its field variables for outer calls like `Array.map`.
-						// Root-method returns seal independently and keep their existing open-record shape.
-						final term = retained != null
-							|| value == null
-							|| returns.target == scope.getRootControlTarget()
-							|| !valueType.isAnonymous() ? retained : scope.getInference().literalTerm(value, valueType, scope);
+						// Root-method returns seal independently. A nested function
+						// shares the enclosing method's local and literal variables.
+						final term = value == null ? null : returns.target == scope.getRootControlTarget() ? scope.getInference()
+							.sourceTerm(value, scope) : scope.getInference().closureReturn(value, valueType, scope);
 						if (returns.target == scope.getRootControlTarget())
 							scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 						returns.record(term == null ? Known(valueType) : term, pos);
@@ -6946,13 +6943,13 @@ class TyperStage {
 				completesNormally ? TyType.fromHintText("Void") : TyType.noNormalCompletion();
 			case EVariableDeclaration(_, _, _, _, _, _):
 				throw new TyperError(ctx.getFilePath(), pos, "expression-level variable declaration must be nested inside EVars");
-			case EWhile(condition, body, _, loopPosition, loopKind):
+			case EWhile(condition, body, bodyIsBlock, loopPosition, loopKind):
 				final conditionType = inferExprType(condition, scope, ctx, loopPosition);
 				final controls = scope.requireControlScope();
 				final target = controls.enter(Loop, TypedBodyFingerprint.forExpression(expr));
 				scope.enterLexicalScope();
 				var bodyResult = TyType.fromHintText("Void");
-				for (entry in body) {
+				for (entry in (bodyIsBlock ? TyBlockElements.elements(body) : body)) {
 					final entryType = inferExprType(entry, scope, ctx, loopPosition);
 					if (!bodyResult.isNoNormalCompletion())
 						bodyResult = entryType;

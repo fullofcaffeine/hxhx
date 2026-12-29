@@ -4583,7 +4583,7 @@ class HxParser {
 				if (cur.kind.match(TSemicolon))
 					bump();
 				SExpr(expr, pos);
-			case TOther("@".code) if (peekKind().match(TColon) && peekKind2().match(TIdent("privateAccess"))):
+			case TOther("@".code) if (peekKind().match(TColon) && peekKind2().match(TIdent("privateAccess") | TIdent("mergeBlock"))):
 				// Use the expression grammar so annotated declarations retain their
 				// surrounding scope and assignment permission includes its RHS.
 				final expr = parseExpr(() -> stop() || cur.kind.match(TSemicolon) || cur.kind.match(TRBrace) || cur.kind.match(TEof));

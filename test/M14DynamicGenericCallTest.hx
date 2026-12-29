@@ -1,7 +1,8 @@
-/** Explicit Dynamic operands supply a late fallback while later concrete uses still constrain each generic call. */
+/** Null literals and explicit Dynamic operands must not displace later concrete evidence for a generic call. */
 class M14DynamicGenericCallTest {
 	static function main():Void {
 		final helpers = 'class Main{static function fixed<T>(left:T,right:T):Int{return 0;}'
+			+ 'static function mark<U>(first:U,second:U,?label:String){trace("seen");}'
 			+ 'static function echo<T>(value:T):T{return value;}static function choose<T>(left:T,right:T):T{return left;}'
 			+ 'static function bound<T:String>(value:T):Int{return 1;}'
 			+ 'static function boundEcho<T:String>(value:T):T{return value;}'
@@ -10,6 +11,30 @@ class M14DynamicGenericCallTest {
 			+ 'static function optional<T>(value:T,?unused:Int):Int{return 2;}'
 			+ 'static var events:String="";static function next(value:Int):Dynamic{events+=value;return value;}';
 		for (entry in [
+			{
+				name: "inferred_void",
+				body: 'mark(null,null);',
+				output: "seen\n",
+				accepted: true
+			},
+			{
+				name: "only_null",
+				body: 'trace(fixed(null,null));',
+				output: "0\n",
+				accepted: true
+			},
+			{
+				name: "null_then_value",
+				body: 'trace(fixed(null,83));',
+				output: "0\n",
+				accepted: true
+			},
+			{
+				name: "contextual_null",
+				body: 'var s:String=choose(null,null);trace(s);',
+				output: "null\n",
+				accepted: true
+			},
 			{
 				name: "bound_rest_result",
 				body: 'var value:String=boundRest(text,text);trace(value);',
@@ -162,12 +187,19 @@ class M14DynamicGenericCallTest {
 				throw "local generic Dynamic acceptance differs: " + entry.name;
 			if (typed != null) {
 				final results = switch entry.name {
-					case "bound_result" | "bound_rest_result": ["primitive:String"];
+					case "inferred_void": ["primitive:Void"];
+					case "bound_result" | "bound_rest_result" | "contextual_null": ["primitive:String"];
 					case "echo": ["dynamic"];
 					case "independent": ["primitive:Int", "primitive:String"];
 					case _: ["primitive:Int"];
 				};
-				assertPublished(typed, results);
+				final input = switch entry.name {
+					case "inferred_void" | "only_null": "null";
+					case "null_then_value": "primitive:Int";
+					case "contextual_null": "primitive:String";
+					default: null;
+				};
+				assertPublished(typed, results, input);
 				JsRuntimeFixture.assertRuntime(typed, "Main", entry.output);
 			}
 			Sys.println("DYNAMIC_GENERIC_CALL:PASS " + entry.name);
@@ -175,7 +207,7 @@ class M14DynamicGenericCallTest {
 	}
 
 	/** Sealed main-call arguments must be known without replacing the operands' explicit Dynamic types. */
-	static function assertPublished(module:TypedModule, results:Array<String>):Void {
+	static function assertPublished(module:TypedModule, results:Array<String>, ?input:String):Void {
 		var checked = 0;
 		function expression(value:TypedExpr):Void {
 			final declaration = value.getDeclaration();
@@ -186,6 +218,10 @@ class M14DynamicGenericCallTest {
 				final callable = named.getArguments().getFunctionType();
 				if (callable.hasUnknownComponent() || callable.hasOpenMethodParameter())
 					throw "generic call published an open callable: " + callable.getSemanticKey();
+				if (input != null)
+					for (argument in named.getArguments().getExpectedArguments())
+						if (argument.getSemanticKey() != input)
+							throw 'expected $input for both supplied arguments, got ' + callable.getSemanticKey();
 				if (checked >= results.length || value.getType().getSemanticKey() != results[checked])
 					throw "generic result lost its later concrete context: " + value.getType().getSemanticKey();
 				value.assertArgumentBinding();

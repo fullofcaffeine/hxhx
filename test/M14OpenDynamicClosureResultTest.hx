@@ -32,7 +32,44 @@ class M14OpenDynamicClosureResultTest {
 		"probe.Closures.Closures.main" => "()->Void"
 	];
 
+	/** A read captured before the first assignment must keep the local's type variable. */
+	static function delayedCapture():Void {
+		for (reader in ["() -> ticket", "function() return ticket"])
+			for (valid in [true, false]) {
+				final assignment = valid ? "47" : '"abc"';
+				final source = 'class Main {
+					static function pair<P>(left:P, right:P):P return right;
+					static function main() {
+						var ticket;
+						var inspect = $reader;
+						ticket = $assignment;
+						var found = pair(38, inspect());
+						trace(found);
+					}
+				}';
+				final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+				final typed = try {
+					TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+				} catch (error:TyperError) {
+					if (valid || error.getMessage().indexOf("No compatible") < 0)
+						throw error;
+					continue;
+				}
+				require(valid, "generic call accepted a captured String as Int");
+				var observed = false;
+				for (fn in typed.getTypedClasses()[0].getFunctions())
+					for (local in fn.getEnvironment().getLocals())
+						if (local.getName() == "inspect") {
+							observed = true;
+							require(local.getType().getFunctionReturn().getDisplay() == "Int", "captured return lost its type");
+						}
+				require(observed, "missing captured reader");
+				JsRuntimeFixture.assertRuntime(typed, "Main", "47\n");
+			}
+	}
+
 	static function main():Void {
+		delayedCapture();
 		sys.FileSystem.createDirectory(haxe.io.Path.directory(DUMP));
 		final haxeBin = haxeBinary();
 		run(haxeBin, [

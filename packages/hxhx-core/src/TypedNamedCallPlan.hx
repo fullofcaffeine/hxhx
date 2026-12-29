@@ -143,6 +143,16 @@ class TypedNamedCallPlan {
 			for (slot in 0...declared.length) {
 				final source = declared[slot];
 				var type = closedParameters[slot];
+				// Null does not infer a method parameter. Once other arguments and
+				// the result have had their say, retain the literal for this operand
+				// only. Never admit an unrelated unknown or replace a solved type.
+				if ((type.isUnknown() || type.isOpenMethodParameter())
+					&& !source.isRest
+					&& TyMethodGenericBinding.isInferableParameter(source.type, declaration.getTypeParameterIds())) switch slots[slot] {
+						case Supplied(i) if (values[i].getType().isNullLiteral()):
+							type = values[i].getType();
+						case _:
+					}
 				// Dynamic does not solve an omitted declaration parameter in Haxe.
 				// Retain that unresolved declaration, but record this invocation's
 				// explicit Dynamic transport type. No other Unknown is admitted.

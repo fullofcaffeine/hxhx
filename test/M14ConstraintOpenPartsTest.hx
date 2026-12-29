@@ -27,6 +27,7 @@ class M14ConstraintOpenPartsTest {
 	static inline final ROOT = "test/fixtures/constraint_open_parts";
 
 	static function main():Void {
+		iteratorReceiver();
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
 		require(expected == File.getContent(ROOT + "/expected.stdout"), "the fixture's expected.stdout no longer matches upstream Haxe:\n" + expected);
 		requireUpstreamError("Wrong", "Constraint check failure for downcast.S");
@@ -59,17 +60,78 @@ class M14ConstraintOpenPartsTest {
 		Sys.println("M14_CONSTRAINT_OPEN_PARTS:PASS");
 	}
 
-	static function typeModule(name:String):Void {
+	/** A method bound can close the receiver through a structural member of a nominal iterator. */
+	static function iteratorReceiver():Void {
+		final spool = 'class Incomplete { public function new() {} public function next():Int return 7; }
+		class Spool<A> {
+			public function new() {}
+			public function pull<C:Iterator<A>>(data:C, edit:A->A):A return edit(data.next());
+			public function direct(data:Iterator<A>, edit:A->A):A return edit(data.next());
+			public function fallback<C:Iterator<A>>(data:C, make:()->A):A return data.hasNext() ? data.next() : make();
+			public function accept(v:A):A return v;
+		}';
+		function check(body:String, ?failure:String, element:String = "Int"):Void {
+			final source = spool + 'class Main { static function main() { $body } }';
+			final typed = try {
+				typeModule("Main", source);
+			} catch (error:TyperError) {
+				if (failure == null || error.getMessage().indexOf(failure) < 0)
+					throw error;
+				return;
+			}
+			require(failure == null, "accepted invalid receiver call " + body);
+			final seen = new Array<String>();
+			var callbacks = 0;
+			for (cls in typed.getTypedClasses())
+				for (fn in cls.getFunctions()) {
+					for (local in fn.getEnvironment().getLocals())
+						if (local.getName() == "spool" || local.getName() == "result")
+							seen.push(local.getName() + "=" + local.getType().getDisplay());
+					for (statement in fn.getBody().getStatements())
+						if (statement.getNames().indexOf("result") >= 0) {
+							final call = statement.getExpressions()[0];
+							final callback = call.getNamedArguments().getArguments().getExpectedArguments()[1];
+							callbacks++;
+							require(callback.getFunctionArguments().length == (body.indexOf("fallback(") < 0 ? 1 : 0), "wrong callback arity");
+							require(callback.getFunctionReturn().getDisplay() == element, "wrong callback result for " + body);
+							for (input in callback.getFunctionArguments())
+								require(input.getDisplay() == element, "wrong callback input for " + body);
+						}
+				}
+			require(callbacks == 1
+				&& seen.join(",") == 'spool=Main.Spool<$element>,result=$element', body + " inferred " + seen.join(","));
+		}
+		final open = "var spool = new Spool();";
+		final fixed = "var spool = new Spool<Int>();";
+		final pull = "var result = spool.pull(13...17, k -> k);";
+		check(open + pull);
+		check(open + "var result = spool.direct(13...17, k -> k);");
+		check(fixed + pull);
+		check(open + "var items:Iterator<Int> = [61].iterator(); var result = spool.pull(items, k -> k);");
+		check(open + "var items:Iterator<Int> = [61].iterator(); var result = spool.direct(items, k -> k);");
+		check(open + 'var result = spool.pull(["ink"].iterator(), k -> k);', null, "String");
+		check(open + "var result = spool.fallback(13...17, () -> 1);");
+		check("var spool = new Spool<String>();" + pull, "Constraint check failure for pull.C");
+		check(fixed + 'spool.pull(["ink"].iterator(), k -> k);', "Constraint check failure for pull.C");
+		check(open + 'spool.pull(13...17, k -> "no");', "Constraint check failure for pull.C");
+		check(open + 'spool.fallback(13...17, () -> "no");', "Constraint check failure for fallback.C");
+		check(open + 'spool.pull(new Incomplete(), k -> k);', "Constraint check failure for pull.C");
+		check(open + 'spool.direct(new Incomplete(), k -> k);', "member call conflicts with generic constructor constraints");
+		check(open + pull + 'spool.accept("twine");', "member call conflicts with generic constructor constraints");
+	}
+
+	static function typeModule(name:String, ?source:String):TypedModule {
 		final std = stdRoot();
 		final defines = new haxe.ds.StringMap<String>();
 		for (define in ["eval", "interp", "sys", "haxe4"])
 			defines.set(define, "1");
 		final path = ROOT + "/" + name + ".hx";
-		final module = new ResolvedModule(name, path, ParserStage.parse(HxConditionalCompilation.filterSource(File.getContent(path), defines), path));
+		final text = source == null ? File.getContent(path) : source;
+		final module = new ResolvedModule(name, path, ParserStage.parse(HxConditionalCompilation.filterSource(text, defines), path));
 		final index = TyperIndex.buildHeaders([module]);
 		final loader = new ModuleLoader([ROOT, std + "/eval/_std", std], defines, index);
 		loader.markResolvedAlready([module]);
-		TyperStage.typeResolvedModule(module, index, loader, true);
+		return TyperStage.typeResolvedModule(module, index, loader, true);
 	}
 
 	static function requireUpstreamError(name:String, error:String):Void {
