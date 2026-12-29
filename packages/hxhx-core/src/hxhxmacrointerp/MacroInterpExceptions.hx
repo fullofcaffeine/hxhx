@@ -81,7 +81,7 @@ function payload(vm:VM, value:Value):Value {
 
 private function message(value:Value):Value {
 	return switch value {
-		case VMacroError(error): VString(error.message);
+		case VMacroError(error): error.text;
 		case VInstance(_, fields, _): fields.get("message") ?? VNull;
 		default: throw new Unsupported("Expected an exception");
 	}
@@ -89,6 +89,7 @@ private function message(value:Value):Value {
 
 private function previous(value:Value):Value {
 	return switch value {
+		case VMacroError(error): error.cause;
 		case VInstance(_, fields, _): fields.get("previous") ?? VNull;
 		default: VNull;
 	}
@@ -109,7 +110,7 @@ private function details(vm:VM, value:Value):Value {
 	return VString("Exception: " + messages.join("\n\nNext Exception: "));
 }
 
-function member(receiver:Value, field:String):Null<Value> {
+function member(receiver:Value, field:String):Value {
 	return switch field {
 		case "message": message(receiver);
 		case "previous": previous(receiver);
@@ -123,6 +124,6 @@ function member(receiver:Value, field:String):Null<Value> {
 				case VInstance(_, fields, _): fields.exists("value") ? fields.get("value") : nativeValue(receiver);
 				default: receiver;
 			});
-		default: null;
+		default: throw new Unsupported('Unknown exception field $field');
 	}
 }

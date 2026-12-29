@@ -527,6 +527,24 @@ class MacroTypedExprInterp {
 				MacroInterpCollections.resize(this, items, integer(value));
 			case Field(VClass(cls), name) if (program.find(cls)?.statics.exists(name)):
 				program.find(cls).statics.set(name, value);
+			case Field(VMacroError(e), "pos"):
+				if (value != VNull)
+					MacroInterpExprCodec.unpackPosition(value);
+				e.position = value;
+			case Field(VMacroError(e), "childErrors"):
+				switch value {
+					case VNull:
+					case VArray(items):
+						spend(items.length);
+						for (child in items)
+							if (!child.match(VMacroError(_) | VNull))
+								throw new Unsupported("Expected a child error");
+					default: throw new Unsupported("Expected an error array");
+				}
+				e.childErrors = value;
+			case Field(receiver = VInstance(_, fields, _), name) if (!fields.exists(name)
+				&& compatible(receiver, VClass("haxe.Exception"))):
+				throw new Unsupported('Unknown exception field $name');
 			case Field(VInstance(_, fields, _) | VObject(fields), name):
 				fields.set(name, value);
 			default:

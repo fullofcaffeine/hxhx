@@ -88,8 +88,19 @@ class MacroInterpProgram {
 	public function construct(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
 		return switch name {
 			case "haxe.macro.Error": switch args {
-					case [VString(message), pos] | [VString(message), pos, VNull]:
-						VMacroError(new MacroInterpMacroError(message, MacroInterpExprCodec.unpackPosition(pos), false));
+					case [msg, pos] | [msg, pos, _]:
+						final message = switch msg {
+							case VString(s): s;
+							case VNull: null;
+							default: throw new Unsupported("Expected a macro error message");
+						}
+						final cause = args[2] ?? VNull;
+						if (cause != VNull && !MacroInterpTypes.compatible(cause, VClass("haxe.Exception")))
+							throw new Unsupported("Expected a previous exception");
+						final error = new MacroInterpMacroError(message, pos == VNull ? null : MacroInterpExprCodec.unpackPosition(pos), false);
+						error.position = pos;
+						error.cause = cause;
+						VMacroError(error);
 					default: throw new Unsupported("Expected a macro error message and position");
 				}
 			// Eval inlines Json.parse through a temporary parser.
