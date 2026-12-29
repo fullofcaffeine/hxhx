@@ -1085,14 +1085,15 @@ class TyperStage {
 			// (`omitsMacroBody`); the arrays below stay aligned with the authored functions.
 			final sourceFunctions = new Array<HxFunctionDecl>();
 			final omittedBodies = new Array<Bool>();
+			final signatureOnlyFunctions = new Array<Bool>();
 			final semanticDeclarations = new Array<Null<TyDeclarationInfo>>();
 			final functionIdentities = new Array<String>();
 			final seenFunctions = new haxe.ds.StringMap<Bool>();
 			for (functionIndex in 0...authoredFunctions.length) {
 				final authoredFunction = authoredFunctions[functionIndex];
 				final semanticDeclaration = semanticInfo == null ? null : semanticInfo.declarationForSource(authoredFunction);
-				// A secondary signature keeps its own argument types for overload lookup.
-				// Projecting it as a second implementation would duplicate the primary field.
+				// A secondary signature keeps its own argument types in the index for overload
+				// lookup; omitting it from `typedFunctions` avoids duplicating the primary field.
 				final key = (HxFunctionDecl.getIsStatic(authoredFunction) ? "static|" : "instance|") + HxFunctionDecl.getName(authoredFunction);
 				final signatureOnly = seenFunctions.exists(key)
 					&& !HxFunctionDecl.getHasBody(authoredFunction)
@@ -1123,6 +1124,7 @@ class TyperStage {
 					functionEnvironment = typeFunction(sourceFunction, context, functionIdentity, semanticDeclaration);
 				sourceFunctions.push(sourceFunction);
 				omittedBodies.push(omitted);
+				signatureOnlyFunctions.push(signatureOnly);
 				semanticDeclarations.push(semanticDeclaration);
 				functionIdentities.push(functionIdentity);
 				functionEnvironments.push(functionEnvironment);
@@ -1187,6 +1189,8 @@ class TyperStage {
 			if (index != null && inputRevision != index.getInferenceRevision())
 				return {classes: [], mainFunctions: [], resolvedDirectives: resolvedDirectives};
 			for (functionIndex in 0...sourceFunctions.length) {
+				if (signatureOnlyFunctions[functionIndex])
+					continue;
 				final built = TypedBodyBuilder.buildFunction(className, functionIndex, sourceFunctions[functionIndex], semanticDeclarations[functionIndex],
 					functionEnvironments[functionIndex], typeResolver, callResolver, memberResolver);
 				typedFunctions.push(omittedBodies[functionIndex] ? built.withOmittedBody(authoredFunctions[functionIndex]) : built);
