@@ -9,7 +9,10 @@ import M14MacroTypedExprInterpSessionFixture.project;
 #else
 import M14MacroTypedExprInterpBridgeTest.check;
 import M14MacroTypedExprInterpBridgeTest.limited;
+import M14MacroTypedExprInterpBridgeTest.rejects;
 import M14MacroTypedExprInterpObjectsTest as Tree;
+import M14MacroTypedExprInterpSessionFixture as Fixture;
+import hxhxmacrointerp.MacroInterpTypes.catchType;
 #end
 
 enum ArrayKey {
@@ -22,6 +25,24 @@ enum ArrayKey {
 class M14MacroTypedExprInterpBoundaryTest {
 	static macro function typed(e:Expr):Expr
 		return project(Context.typeExpr(e));
+
+	/** Ask the macro host for eval's fields even when testing a Node VM.
+		The JavaScript prototypes and the extern declarations differ from eval. */
+	static macro function builtinFields():Expr {
+		final cases = [];
+		function include<T>(cls:Class<T>) {
+			final path = Type.getClassName(cls);
+			final instance = Type.getInstanceFields(cls);
+			final statics = Type.getClassFields(cls);
+			cases.push(macro {path: $v{path}, instance: $v{instance}, statics: $v{statics}});
+		}
+		include(String);
+		include(Array);
+		include(Date);
+		include(haxe.io.Bytes);
+		include(haxe.ds.StringMap);
+		return macro [$a{cases}];
+	}
 
 	/** Macros execute on eval even when the VM under test runs in Node.
 		This keeps the oracle in code points on both hosts. */
@@ -53,6 +74,69 @@ class M14MacroTypedExprInterpBoundaryTest {
 	}
 
 	#if !macro
+	/** A nominal superclass link cannot supply fields. Even a child with
+		known members must reject an incomplete instance listing. */
+	static function missingFields() {
+		final excluded = Tree.cls("ExcludedBase");
+		excluded.get().fields.get().push(Tree.field("hidden"));
+		final child = Tree.cls("Child", excluded);
+		final error = Tree.cls("MyError", Tree.cls("haxe.Exception"));
+		final program = new hxhxmacrointerp.MacroInterpProgram();
+		for (cls in [child, error]) {
+			cls.get().fields.get().push(Tree.field("own"));
+			cls.get().statics.get().push(Tree.field("count"));
+			program.registerClass(cls.get(), owner -> owner.name != "ExcludedBase");
+		}
+		final vm = new MacroTypedExprInterp(program);
+		function fields(name:String, owner:Ref<ClassType>)
+			return vm.eval(Tree.builtin("Type", name, [Tree.node(TTypeExpr(TClassDecl(owner)))]));
+		for (base in [
+			excluded,
+			Tree.cls("haxe.Exception"),
+			Tree.cls("haxe.ValueException"),
+			Tree.cls("haxe.exceptions.PosException"),
+			Tree.cls("haxe.exceptions.NotImplementedException")
+		]) {
+			rejects(() -> fields("getInstanceFields", base));
+			rejects(() -> fields("getClassFields", base));
+		}
+		for (cls in [child, error]) {
+			rejects(() -> fields("getInstanceFields", cls));
+			check(fields("getClassFields", cls).match(VArray([VString("count")])), "statics are local to " + cls.get().name);
+		}
+	}
+
+	/** Invalid filters never reach stock typed trees. Exercise the shapes
+		that an independent loader can supply before catch dispatch. */
+	static function catchFilters(vm:MacroTypedExprInterp) {
+		final enumValue = Fixture.primitive("EnumValue");
+		rejects(() -> catchType(enumValue));
+		final predicate = Tree.node(TTypeExpr(Fixture.target("EnumValue")));
+		check(vm.eval(Tree.builtin("Std", "isOfType", [typed(ExprDef.EBreak), predicate])).match(VBool(true)), "enum value predicate");
+		final param = Tree.cls("T");
+		param.get().kind = KTypeParameter([]);
+		rejects(() -> catchType(TInst(param, [])));
+		// A method type parameter can have the same path as a real exception.
+		final collision = Tree.cls("Exception");
+		collision.get().pack = ["haxe"];
+		collision.get().kind = KTypeParameter([]);
+		function handle(filter:Type) {
+			final handler = {v: Tree.variable(1, filter), expr: Tree.local(1)};
+			return vm.eval(Tree.node(TTry(Tree.node(TThrow(Tree.num(23))), [handler])));
+		}
+		rejects(() -> handle(TInst(collision, [])));
+		final specialized = TDynamic(Fixture.stringType());
+		rejects(() -> catchType(TInst(Tree.cls("Array"), [specialized])));
+		final choice = Fixture.enumDeclaration("Choice", [], "Choice", []);
+		rejects(() -> catchType(TEnum(choice, [specialized])));
+		check(handle(specialized).match(VInt(23)), "top-level parameterized catch-all");
+		final wrapped = Fixture.primitive("Null", [Fixture.primitive("Int")]);
+		check(handle(TLazy(() -> TMono(Tree.ref(wrapped)))).match(VInt(23)), "deferred bound catch");
+		var cycle:Type = null;
+		cycle = TLazy(() -> cycle);
+		rejects(() -> catchType(cycle));
+	}
+
 	/** Keep lowered calls under test even when an optimizer specializes them away. */
 	static function reflection(vm:MacroTypedExprInterp) {
 		function cls(name:String)
@@ -61,6 +145,22 @@ class M14MacroTypedExprInterpBoundaryTest {
 		final text = Tree.str("ok");
 		final string = cls("String");
 		final error = cls("haxe.macro.Error");
+		for (name in ["getInstanceFields", "getClassFields"]) {
+			for (value in [nil, text, Tree.num(1), Tree.node(TObjectDecl([])), Tree.node(TArrayDecl([]))])
+				check(vm.eval(Tree.builtin("Type", name, [value])) == VNull, name + " on a non-class");
+			for (row in builtinFields()) {
+				final expected = name == "getInstanceFields" ? row.instance : row.statics;
+				final actual = vm.eval(Tree.builtin("Type", name, [cls(row.path)]));
+				switch actual {
+					case VArray(items):
+						check(items.length == expected.length, name + " count for " + row.path);
+						for (i => field in expected)
+							check(items[i].equals(VString(field)), name + " for " + row.path + "." + field);
+					default:
+						throw "missing fields for " + row.path;
+				}
+			}
+		}
 		final getParent = Tree.call(Tree.node(TIdent("__define_feature__")), [Tree.str("Type.getSuperClass"), Tree.get(error, "__super__")]);
 		check(vm.eval(getParent).match(VClass("haxe.Exception")), "inlined parent");
 		check(vm.eval(Tree.builtin("js.Boot", "getClass", [text])).match(VClass("String")), "inlined class");
@@ -199,7 +299,16 @@ class M14MacroTypedExprInterpBoundaryTest {
 		})).match(VBool(true)), "explicit native wrapper");
 		check(vm.eval(typed(try throw 65.0 catch (i:Int) String.fromCharCode(i))).match(VString("A")), "integral catch");
 		check(vm.eval(typed(try throw "text" catch (s:Null<String>) s)).match(VString("text")), "nullable string");
-		check(vm.eval(typed(try throw 1.0 catch (i:Null<Int>) [20, 21][i] << i)).match(VInt(42)), "nullable integer");
+		check(vm.eval(typed(try throw 1 catch (i:Null<Int>) [20, 21][i] << i)).match(VInt(42)), "nullable integer");
+		// Eval accepts an integral float as an index, but preserves its tag
+		// through the handler. A shift still requires two integer operands.
+		check(vm.eval(typed(try {
+			try
+				throw 1.0
+			catch (i:Null<Int>)
+				[20, 21][i] << i;
+			"unexpected shift";
+		} catch (s:String) s)).match(VString("Invalid operation: 21 << 1")), "nullable integral float");
 		check(vm.eval(typed({
 			final a = [];
 			a.resize(cast(2.0, Int));
@@ -322,6 +431,8 @@ class M14MacroTypedExprInterpBoundaryTest {
 
 	public static function run() {
 		final vm = new MacroTypedExprInterp();
+		missingFields();
+		catchFilters(vm);
 		reflection(vm);
 		rounding(vm);
 		strings(vm);

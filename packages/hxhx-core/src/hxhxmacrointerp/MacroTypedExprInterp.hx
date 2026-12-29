@@ -313,7 +313,7 @@ class MacroTypedExprInterp {
 				{expr: TConst(TString("String.fromCharCode"))},
 				{expr: TCall({expr: TField(_, FStatic(owner, field))}, [{expr: TConst(TString("String.fromCodePoint({0})"))}, code])}
 			]) if (typeName(owner.get()) == "js.Syntax" && field.get().name == "code"):
-				VString(String.fromCharCode(integer(run(code, env))));
+				VString(String.fromCharCode(integerArgument(run(code, env))));
 			case TCall({expr: TIdent("__define_feature__")}, [{expr: TConst(TString(feature))}, inner]):
 				MacroInterpJsIntrinsics.feature(this, env, feature, inner);
 			case TCall({expr: TIdent(name = "encodeURIComponent" | "decodeURIComponent")}, [s]):
@@ -458,7 +458,7 @@ class MacroTypedExprInterp {
 				MapIndex(run(base, env), run(index, env));
 			case TArray(base, index): switch run(base, env) {
 					case map = VIntMap(_) | VStringMap(_) | VKeyMap(_): MapIndex(map, run(index, env));
-					case VArray(items): Index(items, integer(run(index, env)));
+					case VArray(items): Index(items, integerArgument(run(index, env)));
 					case VRest(items): RestIndex(items, integer(run(index, env)));
 					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");

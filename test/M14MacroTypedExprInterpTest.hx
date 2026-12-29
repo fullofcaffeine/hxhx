@@ -22,6 +22,8 @@ private abstract TextKey(String) from String {}
 private abstract NumberKey(Int) from Int {}
 private abstract ParcelKey(Parcel) from Parcel to Parcel {}
 private abstract ItemKey({id:Int}) from {id:Int} to {id:Int} {}
+private abstract Wrapped<T>(T) {}
+private abstract PathKey(haxe.io.Path) {}
 
 /** Each case is both an ordinary Haxe function and the source of its own typed interpreter input. */
 private class InterpCases {
@@ -379,6 +381,66 @@ class M14MacroTypedExprInterpTest {
 		expect(macro try throw [7] catch (e) e.message, VString("[7]"));
 		expect(macro try throw "x" catch (e:haxe.ValueException) "boxed" catch (s:String) s, VString("boxed"));
 		expect(macro try throw 42 catch (e:Dynamic) e, VInt(42));
+		// A catch-all keeps the thrown value, including null and explicit exception wrappers.
+		for (value in [
+			macro "ink",
+			macro 17,
+			macro 1.25,
+			macro false,
+			macro null,
+			macro {
+				n: 9
+			},
+			macro new StringBuf(),
+			macro Parcel.Empty,
+			macro new haxe.Exception("note"),
+			macro new haxe.ValueException("inside")
+		])
+			expect(macro {
+				final initial = $value;
+				try
+					throw initial
+				catch (e:Any)
+					e == initial;
+			}, VBool(true));
+		expect(macro try throw "sea" catch (s:TextKey) "first" catch (e:Any) "last", VString("first"));
+		expect(macro try throw "sea" catch (p:ParcelKey) false catch (e:StringBuf) false catch (e:Any) true, VBool(true));
+		expect(macro try throw Parcel.Empty catch (s:TextKey) false catch (p:ParcelKey) true, VBool(true));
+		expect(macro try throw - 7 catch (e:UInt) e, VInt(-7));
+		expect(macro try throw false catch (n:NumberKey) true catch (e:Wrapped<Bool>) false, VBool(false));
+		expect(macro try throw null catch (n:Null<Int>) false catch (e:Any) e == null, VBool(true));
+		expect(macro try throw 1.5 catch (n:UInt) false catch (e:Any) true, VBool(true));
+		expect(macro try throw 2.0 catch (n:Int) Type.enumConstructor(Type.typeof(n)), VString("TFloat"));
+		rejectCatch("haxe.io.Path", macro try throw "x" catch (p:PathKey) "path" catch (e:Any) "miss");
+		// Stock typing erases abstracts on a catch variable. Exercise the
+		// original declarations too, as supplied by the Stage3 loader.
+		final array = switch Context.getType("Array") {
+			case TInst(c, _): c;
+			default: throw "expected array class";
+		}
+		final top = Context.getType("Any");
+		final arrayFilter = hxhxmacrointerp.MacroInterpTypes.catchType(TInst(array, [top]));
+		if (!arrayFilter.match(TInst(_, _)))
+			throw "lost erased class filter";
+		for (t in [
+			Context.getType("Void"),
+			TInst(array, [Context.getType("Int")]),
+			Context.typeof(macro {key: 1})
+		]) {
+			try {
+				hxhxmacrointerp.MacroInterpTypes.catchType(t);
+				throw "invalid catch accepted";
+			} catch (_:MacroInterpUnsupportedError) {}
+		}
+		switch top {
+			case TAbstract(a, _):
+				try {
+					hxhxmacrointerp.MacroInterpTypes.typeValue(TAbstract(a));
+					throw "catch erasure escaped into runtime conversions";
+				} catch (_:MacroInterpUnsupportedError) {}
+			default:
+				throw "expected abstract top type";
+		}
 		expect(macro try throw false catch (s:String) true catch (b:Bool) b, VBool(false));
 		expect(macro try throw 3.5 catch (i:Int) 0.0 catch (f:Float) f, VFloat(3.5));
 		expect(macro try throw 3 catch (f:Float) f, VInt(3));
@@ -547,7 +609,7 @@ class M14MacroTypedExprInterpTest {
 		final handler = node(TReturn(node(TCast(sum, null))));
 		final guarded = node(TTry(node(TThrow(int(41))), [{v: a, expr: handler}]));
 		check("catch and return", node(TCall(closure(guarded), [])), VInt(42));
-		final unknown = variable(3, TLazy(() -> TDynamic(null)));
+		final unknown = variable(3, TLazy(() -> TMono({get: () -> null, toString: () -> "unbound"})));
 		final filters = [{v: unknown, expr: int(0)}, {v: a, expr: x}];
 		try {
 			interp.eval(node(TTry(node(TThrow(int(41))), filters)));

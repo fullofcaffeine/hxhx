@@ -75,6 +75,15 @@ function integer(v:Value):Int {
 	}
 }
 
+/** Eval accepts an integral float as a character code or array index.
+	Convert at the point of use so a catch binding keeps its original tag. */
+function integerArgument(v:Value):Int {
+	return switch v {
+		case VFloat(f) if (MacroInterpTypes.compatible(v, VClass("Int"))): Std.int(f);
+		default: integer(v);
+	}
+}
+
 function number(v:Value):Float {
 	return switch v {
 		case VInt(i): i;
@@ -135,6 +144,8 @@ function binary(op:Binop, a:Value, b:Value, ?vm:MacroTypedExprInterp):Value {
 		case [OpOr, VInt(x), VInt(y)]: VInt(x | y);
 		case [OpXor, VInt(x), VInt(y)]: VInt(x ^ y);
 		case [OpShl, VInt(x), VInt(y)]: VInt(x << y);
+		case [OpShl, VInt(_) | VFloat(_), VFloat(_)] | [OpShl, VFloat(_), VInt(_)]:
+			throw MacroInterpControl.ThrowSignal(VString("Invalid operation: " + render(a) + " << " + render(b)));
 		case [OpShr, VInt(x), VInt(y)]: VInt(x >> y);
 		case [OpUShr, VInt(x), VInt(y)]: VInt((x >>> y) | 0);
 		case [OpEq, _, _]: VBool(equal(a, b));

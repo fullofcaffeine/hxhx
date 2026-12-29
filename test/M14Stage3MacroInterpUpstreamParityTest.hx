@@ -1196,10 +1196,74 @@ class M14Stage3MacroInterpUpstreamParityTest {
 			throw 'Expected an unproved argument to be rejected\n${rejected.log}';
 	}
 
+	/** Resolve catch filters while the loader still owns their type handles. */
+	static function catchFilters():Void {
+		File.saveContent(root + "/Filters.hx", 'import haxe.macro.Context;
+			abstract Label(String) {}
+			abstract Ticket(Int) {}
+			abstract Seal<T>(T) {}
+			class Filters {
+				public static function run():String {
+					var log = "";
+					try Context.parse("var =", Context.currentPos()) catch (text:String) log = "wrong" catch (error:Any) {
+						log = Type.getClassName(Type.getClass(error));
+					}
+					try throw "blue" catch (n:Ticket) log += "/wrong" catch (s:Label) log += "/label" catch (e:Any) log += "/wrong";
+					try throw 7 catch (s:Label) log += "/wrong" catch (n:Ticket) log += "/ticket";
+					try throw true catch (n:UInt) log += "/wrong" catch (b:Seal<Bool>) log += "/seal";
+					try throw -2 catch (n:UInt) log += "/word";
+					try throw null catch (n:Null<Int>) log += "/wrong" catch (e:Any) log += "/empty";
+					return log;
+				}
+			}');
+		success("Filters.run()", ["macro_run[0]=haxe.macro.Error/label/ticket/seal/word/empty"]);
+	}
+
+	/** Only physical slots and methods survive in the instance list. A
+		repeated override appears once, and static fields stay on their owner. */
+	static function fieldLists():Void {
+		File.saveContent(root + "/Inventory.hx", 'class Shelf {
+			public static var size = 4;
+			public var stock:Int;
+			public var tag(default,null):String;
+			public var locked(default,never):Bool;
+			@:isVar public var backed(get,never):Int;
+			function get_backed():Int return backed;
+			public var local(get,null):Int;
+			function get_local():Int return local;
+			public var total(get,never):Int;
+			function get_total():Int return stock;
+			public var price(get,set):Int;
+			function get_price():Int return stock;
+			function set_price(n:Int):Int return stock = n;
+			public function new() {}
+			public function read():Int return 1;
+		}
+		class Rack extends Shelf {
+			var rack:Int;
+			override public function read():Int return 2;
+		}
+		class Inventory extends Rack {
+			public var code:String;
+			override public function read():Int return 3;
+			public static function run():String {
+				if (Type.getInstanceFields(null) != null || Type.getClassFields(null) != null) throw "null class";
+				var names = Type.getInstanceFields(Inventory);
+				names.sort(function(a:String, b:String) return a < b ? -1 : a > b ? 1 : 0);
+				return names.join(",") + "/" + Type.getClassFields(Inventory).join(",");
+			}
+		}');
+		success("Inventory.run()", [
+			"macro_run[0]=backed,code,get_backed,get_local,get_price,get_total,local,locked,rack,read,set_price,stock,tag/run"
+		]);
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		catchFilters();
+		fieldLists();
 		languageTrace();
 		genericStorage();
 		formatLiterals();

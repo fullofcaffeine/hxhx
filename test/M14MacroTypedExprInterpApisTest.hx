@@ -675,7 +675,8 @@ class M14MacroTypedExprInterpApisTest {
 
 	static function testCollections() {
 		final base = @:privateAccess new hxhxmacrointerp.MacroInterpClass("Hidden", null, null, true);
-		check(base.names(false).length == 0, "excluded base without a declaration");
+		rejects(() -> base.names(false));
+		rejects(() -> base.names(true));
 		final vm = new MacroTypedExprInterp();
 		for (name in ["List", "StringMap", "IntMap", "ObjectMap", "EnumValueMap"]) {
 			final miss = Tree.variable(1, TInst(Tree.cls("haxe.ds." + name), []));

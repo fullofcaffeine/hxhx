@@ -44,11 +44,15 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		case ["createEmptyInstance", VClass(path)]:
 			final cls = program.find(path) ?? throw new Unsupported('Missing class $path');
 			cls.empty(vm);
-		case ["getClassFields" | "getInstanceFields", VClass(path)]:
-			final cls = program.find(path) ?? throw new Unsupported('Missing class $path');
-			final fields = cls.names(name == "getClassFields");
+		case ["getClassFields" | "getInstanceFields", VClass(path)] if (args.length == 1):
+			final statics = name == "getClassFields";
+			final cls = program.find(path);
+			final fields = cls == null ? builtinFields(path, statics) : cls.names(statics);
 			vm.spend(fields.length);
-			VArray(fields.map(s -> VString(s)));
+			MacroInterpSerializer.sortFieldNames(vm, fields);
+			VArray([for (field in fields) VString(field)]);
+		case ["getInstanceFields", VEnumType(path)]: throw new Unsupported('Missing instance prototype for enum $path');
+		case ["getClassFields" | "getInstanceFields", _] if (args.length == 1): VNull;
 		case ["enumEq", _]: VBool(MacroInterpStdlib.enumEq(vm, v, args[1]));
 		case ["enumIndex", VEnum(_, _, index, _)]: VInt(index);
 		case ["enumConstructor", VEnum(_, ctor, _, _)]: VString(ctor);
@@ -63,6 +67,107 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 		]:
 			enumOperation(vm, name, path, args);
 		default: throw new Unsupported('Unsupported Type.$name');
+	}
+}
+
+/** Eval exposes a runtime prototype for these VM primitives. Its fields
+	differ from the externs (for example, only strings expose length here).
+	Describing a field never grants permission to call a host method. */
+private function builtinFields(path:String, statics:Bool):Array<String> {
+	return switch path {
+		case "Int" | "Bool" | "Float": [];
+		case "String": statics ? ["fromCharCode"] : [
+				"cca",
+				"charAt",
+				"charCodeAt",
+				"indexOf",
+				"lastIndexOf",
+				"length",
+				"split",
+				"substr",
+				"substring",
+				"toLowerCase",
+				"toString",
+				"toUpperCase"
+			];
+		case "Array": statics ? [] : [
+				"concat",
+				"contains",
+				"copy",
+				"filter",
+				"indexOf",
+				"insert",
+				"iterator",
+				"join",
+				"keyValueIterator",
+				"lastIndexOf",
+				"map",
+				"pop",
+				"push",
+				"remove",
+				"resize",
+				"reverse",
+				"shift",
+				"slice",
+				"sort",
+				"splice",
+				"toString",
+				"unshift"
+			];
+		case "Date": statics ? ["fromString", "fromTime", "now"] : [
+				"getDate",
+				"getDay",
+				"getFullYear",
+				"getHours",
+				"getMinutes",
+				"getMonth",
+				"getSeconds",
+				"getTime",
+				"getTimezoneOffset",
+				"getUTCDate",
+				"getUTCDay",
+				"getUTCFullYear",
+				"getUTCHours",
+				"getUTCMinutes",
+				"getUTCMonth",
+				"getUTCSeconds",
+				"toString"
+			];
+		case "haxe.io.Bytes": statics ? ["alloc", "fastGet", "ofData", "ofHex", "ofString"] : [
+				"blit",
+				"compare",
+				"fill",
+				"get",
+				"getData",
+				"getDouble",
+				"getFloat",
+				"getInt32",
+				"getInt64",
+				"getString",
+				"getUInt16",
+				"set",
+				"setDouble",
+				"setFloat",
+				"setInt32",
+				"setInt64",
+				"setUInt16",
+				"sub",
+				"toHex",
+				"toString"
+			];
+		case "haxe.ds.StringMap": statics ? [] : [
+				"clear",
+				"copy",
+				"exists",
+				"get",
+				"iterator",
+				"keyValueIterator",
+				"keys",
+				"remove",
+				"set",
+				"toString"
+			];
+		default: throw new Unsupported('Missing class $path');
 	}
 }
 
