@@ -149,6 +149,69 @@ class M14EnumParameterInferenceTest {
 			throw "separate open parameters matched by spelling";
 	}
 
+	/** An empty argument must retain the selected declaration even without a concrete payload. */
+	static function constructorDefaults():Void {
+		final cargo = 'enum Cargo<P> { Vacant; Loaded(part:P); }';
+		final box = cargo + 'class Box<T> { public function new(x:T, piece = Vacant) {} }';
+		check('', 'new Box(1, Loaded(17));', true, box);
+		check('', 'new Box(1, Loaded(17)); new Box(2, Loaded("wire"));', false, box);
+		final source = box
+			+ 'class Parent { public function new(piece = Vacant) {} }
+			class Main extends Parent {
+				public function new(piece = Vacant) { super(Vacant); }
+				static function main() { new Main(Vacant); new Box(1, Vacant); }
+			}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		final owners = [];
+		for (cls in typed.getTypedClasses())
+			for (fn in cls.getFunctions())
+				for (statement in fn.getBody().getStatements())
+					for (node in statement.getExpressions()) {
+						if (node.getTag() != NewValue && !(node.getTag() == Call && node.getExpressions()[0].getTag() == SuperValue))
+							continue;
+						final application = node.getConstructorApplication();
+						if (application == null)
+							throw "missing constructor application on " + node.getTag();
+						owners.push(application.getDeclaration().getOwner().getCanonicalName());
+					}
+		if (owners.length != 3 || !owners.contains("Main") || !owners.contains("Main.Parent") || !owners.contains("Main.Box"))
+			throw "expected both new and super constructor applications";
+	}
+
+	static function nullableDefaultResult():Void {
+		final select = 'static function select(b:Bool, piece = Vacant) { if (b) return null; return piece; }';
+		final bind = 'var chosen:Null<Cargo<Int>> = select(false);';
+		for (body in ['select(true);', bind]) {
+			final source = 'enum Cargo<P> { Vacant; Loaded(part:P); } class Main { ' + select + ' static function main() { ' + body + ' } }';
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+			final index = TyperIndex.build([module]);
+			TyperStage.typeResolvedModule(module, index);
+			final owner = index.getByFullName("Main");
+			final method = index.getMethodBodyResults().signature(owner.declarationForSignature(owner.staticMethod("select")));
+			final result = method.getReturnType();
+			if (!result.isNullable()
+				|| result.unwrapNull().getSemanticKey() != method.getArgs()[1].getSemanticKey()
+				|| (body == bind ? result.unwrapNull().getSemanticKey() != "nominal:Main.Cargo<primitive:Int>" : !result.hasOpenMethodParameter()))
+				throw "nullable enum result lost its payload or null branch: " + result.getSemanticKey();
+		}
+		check(select, bind + 'select(true, Loaded("wire"));', false);
+	}
+
+	/** Rest alignment must keep the closure's original payload term until the caller seals it. */
+	static function restDefault():Void {
+		final source = 'enum Cargo<P> { Vacant; Loaded(part:P); }
+			class Main { static function main() {
+				var pick = function(piece = Vacant, ...rest:Int) return piece;
+				pick();
+				pick(Loaded(17), 3, 9);
+				var chosen:Cargo<Int> = pick();
+			} }';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final rest = new ResolvedModule("haxe.Rest", "haxe/Rest.hx", ParserStage.parse("package haxe; abstract Rest<T>(Array<T>) {}", "haxe/Rest.hx"));
+		TyperStage.typeResolvedModule(module, TyperIndex.build([module, rest]));
+	}
+
 	static function sharedDefaults():Void {
 		final either = 'enum Either<L,R> { Neither; Left(l:L); Right(r:R); }';
 		final callers = 'static function select(e = Neither) return e; static function callerA() {select(Left(1));} static function callerB() {select(';
@@ -201,6 +264,9 @@ class M14EnumParameterInferenceTest {
 	}
 
 	static function main():Void {
+		constructorDefaults();
+		nullableDefaultResult();
+		restDefault();
 		methodDefaults();
 		sharedDefaults();
 		enumDefaults();

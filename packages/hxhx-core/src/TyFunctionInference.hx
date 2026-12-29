@@ -882,10 +882,12 @@ class TyFunctionInference {
 			slots:Array<TyCallArgumentSlot>, environment:TyFunctionEnv, index:TyperIndex, ?staticClassSources:Array<Bool>):Void {
 		if (solver.isSealed())
 			throw "callback alignment is absent from sealed inference";
-		// An untyped or hint-free cast callable shares its result variable with later uses.
-		// Freezing its current Unknown preview here would discard those constraints.
+		// A cast result or an open enum default can still be solved by later uses.
+		// Rest alignment must not freeze the closure's temporary Unknown payload.
 		final original = sourceTerm(callee, environment);
-		final callable = if (original != null && solver.isInferredCallableResult(original)) {
+		final callable = if (original != null
+			&& (solver.isInferredCallableResult(original)
+				|| Lambda.exists(signature.getParameters(), p -> p.isOptional && TyEnumDefault.isOpen(p.type, index)))) {
 			original;
 		} else {
 			final fnType = signature.getFunctionType();
@@ -1012,10 +1014,11 @@ class TyFunctionInference {
 	/** Only a result with the same checked identity can feed its destination back into a default. */
 	public function enumDefaultResult(expression:HxExpr, declaration:TyDeclarationInfo, result:TyType):TyType {
 		for (input in enumInputs)
-			if (input.declaration == declaration && input.type.getSemanticKey() == result.getSemanticKey()) {
+			if (input.declaration == declaration && input.type.unwrapNull().getSemanticKey() == result.unwrapNull().getSemanticKey()) {
+				final term = result.isNullable() && !input.type.isNullable() ? Nullable(input.term) : input.term;
 				if (!solver.isSealed() && occurrence(expression) == null)
-					occurrences.push({expression: expression, term: input.term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
-				return termType(input.term);
+					occurrences.push({expression: expression, term: term, sourceFingerprint: TypedBodyFingerprint.exactExpression(expression)});
+				return termType(term);
 			}
 		return result;
 	}
@@ -1952,8 +1955,10 @@ class TyFunctionInference {
 			reopenDefaults:Bool = false):TyInferenceTerm {
 		final bindings = new StringMap<TyInferenceTerm>();
 		return TyInferenceSubstitution.project(type, value -> {
-			if (reopenDefaults && value.isOpenMethodParameter())
-				return solver.reopenParameter(value.getOpenMethodParameterIdentity());
+			if (reopenDefaults && value.isOpenMethodParameter()) {
+				final id = value.getOpenMethodParameterIdentity();
+				return id == null ? null : solver.reopenParameter(id);
+			}
 			if (liftUnknowns && value.isUnknown())
 				return solver.freshOpenFunctionResult();
 			final identity = value.getTypeParameterIdentity();
@@ -2097,12 +2102,11 @@ class TyFunctionInference {
 				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
 					return null;
 				final shapeParams = shape.getFunctionParameters();
-				// Resolve optional skips against the current terms before constraining them.
-				// Retain the selected slots so publication checks the very same operands.
+				// A supplied enum default can solve the closure's payload. Keep the
+				// selected slots, including each operand of a trailing rest parameter.
 				var selectedSlots:Null<Array<TyCallArgumentSlot>> = null;
 				final positions = [for (i in 0...actual.length) i];
-				if (Lambda.exists(shapeParams, p -> p.isOptional && TyEnumDefault.isOpen(p.type, index))
-					&& !Lambda.exists(shapeParams, p -> p.isRest)) {
+				if (actual.length > 0 && Lambda.exists(shapeParams, p -> p.isOptional && TyEnumDefault.isOpen(p.type, index))) {
 					switch TyCallAlignment.align(shapeParams, [for (_ in actual) Value],
 						(source, slot,
 								_) -> (shapeParams[slot].isOptional && actual[source].isNullLiteral())
@@ -2112,6 +2116,8 @@ class TyFunctionInference {
 							for (slot in 0...slots.length)
 								switch slots[slot] {
 									case Supplied(source): positions[source] = slot;
+									case RestElements(sources): for (source in sources)
+											positions[source] = slot;
 									case _:
 								}
 						case Rejected(_): return null;
@@ -2127,7 +2133,7 @@ class TyFunctionInference {
 					&& shapeParams.filter(parameter -> parameter.isOptional || parameter.isRest).length > 0
 					&& !hasUnambiguousTrailingOptionals)
 					return null;
-				if (actual.length > parameters.length
+				if ((selectedSlots == null && actual.length > parameters.length)
 					|| (signature == null ? (selectedSlots == null && !hasUnambiguousTrailingOptionals && parameters.length != actual.length) : !signature.acceptsArity(actual.length)))
 					throw "captured callback argument count differs";
 				if (!solver.isSealed()) {
@@ -2251,7 +2257,7 @@ class TyFunctionInference {
 				ownerArguments, declaration))
 				continue;
 			final applied = TyNominalApplication.signature(input.index, owner, candidate.solver.preview(ownerTerm), signature);
-			final score = input.score(applied, TyMethodGenericBinding.inferableTypeParameters(declaration));
+			final score = input.score(candidate.enumSignature(declaration, applied, input.index), TyMethodGenericBinding.inferableTypeParameters(declaration));
 			if (score < 0)
 				continue;
 			if (!TyMetadataOverloadOrder.accept(declaration, selectedGroups))

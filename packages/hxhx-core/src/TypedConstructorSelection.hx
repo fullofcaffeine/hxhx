@@ -8,7 +8,7 @@
 	inapplicable candidates remain unresolved for a later diagnostic/publication boundary.
  */
 function select(index:TyperIndex, constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>,
-		score:(TyFunSig, Array<TyType>, Array<TyTypeParameterId>) -> Int):Null<TypedConstructorApplication> {
+		score:(TyFunSig, Array<TyType>, Array<TyTypeParameterId>) -> Int, ?inference:TyFunctionInference):Null<TypedConstructorApplication> {
 	if (index == null || constructed == null || constructed.getNominalIdentity() == null)
 		return null;
 	final path = TypedConstructorPath.select(index, constructed);
@@ -36,7 +36,8 @@ function select(index:TyperIndex, constructed:TyType, arguments:Array<TyType>, s
 		final declaration = owner.declarationForSignature(signature);
 		if (declaration == null || declaration.getIsStatic() || !declaration.getOwner().equals(identity))
 			continue;
-		final applied = TyNominalApplication.signature(index, owner, appliedOwner, signature);
+		final checked = TyNominalApplication.signature(index, owner, appliedOwner, signature);
+		final applied = inference == null ? checked : inference.enumSignature(declaration, checked, index);
 		final alignment = TyCallbackArgumentContext.align(TyCallableSignature.fromDeclaration(declaration, applied), sources, arguments, index);
 		final ranked = switch alignment {
 			case Rejected(_):
@@ -59,6 +60,10 @@ function select(index:TyperIndex, constructed:TyType, arguments:Array<TyType>, s
 			tied = true;
 		}
 	}
-	return tied
-		|| best == null ? null : new TypedConstructorApplication(owner, best, constructed, {index: index, arguments: sources, types: arguments}, path);
+	return tied || best == null ? null : new TypedConstructorApplication(owner, best, constructed, {
+		index: index,
+		arguments: sources,
+		types: arguments,
+		inference: inference
+	}, path);
 }

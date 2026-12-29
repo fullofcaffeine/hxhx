@@ -61,7 +61,8 @@ typedef TypedExprTypeResolver = {
 	final matchedTypeHasSwitchConstant:(matchedType:Null<TyType>, name:String) -> Bool;
 
 	/** Select an applied constructor using typed arguments without replaying their effects or lexical declarations. */
-	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>) -> Null<TypedConstructorApplication>;
+	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>,
+		environment:Null<TyFunctionEnv>) -> Null<TypedConstructorApplication>;
 
 	/** Replay constructor operand context from its authored path; Unknown denotes a declined positional context. */
 	final constructorArgumentContexts:(expression:HxExpr, path:String, sources:Array<HxExpr>, environment:TyFunctionEnv) -> Array<TyType>;

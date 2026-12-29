@@ -38,7 +38,10 @@ function slots(declaration:TyDeclarationInfo, types:Array<TyType>, index:TyperIn
 
 /** Recursively replace sealed payloads, preserving repeated binders and all known arguments. */
 function reopen(solver:TyInferenceSolver, type:TyType):TyInferenceTerm
-	return TyInferenceSubstitution.project(type, part -> part.isOpenMethodParameter() ? solver.reopenParameter(part.getOpenMethodParameterIdentity()) : null);
+	return TyInferenceSubstitution.project(type, part -> {
+		final id = part.getOpenMethodParameterIdentity();
+		return id == null ? null : solver.reopenParameter(id);
+	});
 
 /** Ranking cannot allocate variables in the caller or equate unrelated open identities. */
 function previewType(type:TyType):TyType {

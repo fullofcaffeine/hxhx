@@ -751,8 +751,14 @@ class TyMethodGenericBinding {
 			if (a.length != b.length
 				|| left.withAnonymousTypes(holes).getSemanticKey() != right.withAnonymousTypes(holes).getSemanticKey())
 				return null;
-			final fields = [for (i in 0...a.length) unifyBinding(a[i], b[i])];
-			return fields.indexOf(null) < 0 ? left.withAnonymousTypes(fields) : null;
+			final fields:Array<TyType> = [];
+			for (i in 0...a.length) {
+				final field = unifyBinding(a[i], b[i]);
+				if (field == null)
+					return null;
+				fields.push(field);
+			}
+			return left.withAnonymousTypes(fields);
 		}
 		final leftId = left.getNominalIdentity();
 		final rightId = right.getNominalIdentity();

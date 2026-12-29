@@ -26,8 +26,12 @@ class TypedConstructorApplication {
 	final underlyingType:Null<TyType>;
 	final multiType:Null<TypedMultiTypeConstruction>;
 
-	public function new(owner:TyNominalInfo, declaration:TyDeclarationInfo, constructedType:TyType,
-			?operands:{index:TyperIndex, arguments:Array<HxExpr>, types:Array<TyType>}, ?path:TypedConstructorPath) {
+	public function new(owner:TyNominalInfo, declaration:TyDeclarationInfo, constructedType:TyType, ?operands:{
+		index:TyperIndex,
+		arguments:Array<HxExpr>,
+		types:Array<TyType>,
+		?inference:TyFunctionInference
+	}, ?path:TypedConstructorPath) {
 		if (path != null)
 			path.assertOwner(owner, constructedType);
 		if (owner == null
@@ -61,7 +65,9 @@ class TypedConstructorApplication {
 		];
 		// Selection and publication consume the same checked body inputs. The
 		// original declaration header remains the immutable identity for retention.
-		final signature = operands == null ? declaration.getSignature() : operands.index.getMethodBodyResults().signature(declaration);
+		final checked = operands == null ? declaration.getSignature() : operands.index.getMethodBodyResults().signature(declaration);
+		final signature = operands == null
+			|| operands.inference == null ? checked : operands.inference.enumSignature(declaration, checked, operands.index);
 		this.parameterTypes = [
 			for (type in signature.getArgs())
 				TyTypeSubstitution.apply(type, bindings)
