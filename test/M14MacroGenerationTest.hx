@@ -80,6 +80,7 @@ class M14MacroGenerationTest {
 
 	#else
 	public static function main():Void {
+		checkPositionArgument();
 		checkArgumentContexts();
 		checkPatterns();
 		final dir = "test/fixtures/macro_generation";
@@ -174,6 +175,38 @@ class M14MacroGenerationTest {
 		Sys.println("M14_MACRO_GENERATION:PASS");
 	}
 
+	/** Target code can construct a position, even when the loader sees the opaque macro declaration. */
+	static function checkPositionArgument():Void {
+		final dir = ".tmp/position_argument";
+		sys.FileSystem.createDirectory(dir);
+		final file = dir + "/Span.hx";
+		for (limit in ["9", '"bad"']) {
+			final source = 'import haxe.macro.Expr.Position;
+				class Anchor {public function new() {}}
+				class Span {
+					static function record(span:Position, anchor:Anchor):Int return span.max;
+					static function main() Sys.println(record({file:"Apricot", min:3, max:$limit},new Anchor()));
+				}';
+			sys.io.File.saveContent(file, source);
+			final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", ["-cp", dir, "-main", "Span", "--interp"]);
+			final valid = limit == "9";
+			require(valid ? stock.succeeded() && stock.stdout == "9\n" : stock.code == 1
+				&& stock.stderr.indexOf("String should be Int") >= 0, stock.stderr);
+			final resolved = new ResolvedModule("Span", file, ParserStage.parse(source, file));
+			final index = TyperIndex.buildHeaders([resolved]);
+			final loader = new ModuleLoader([dir, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
+			loader.markResolvedAlready([resolved]);
+			loader.prepareSignatureDependencies(resolved);
+			try {
+				TyperStage.typeResolvedModule(resolved, index, loader, true);
+				require(valid, "invalid position accepted");
+			} catch (error:TyperError) {
+				if (valid || error.getMessage().indexOf("No compatible method signature for record") < 0)
+					throw error;
+			}
+		}
+	}
+
 	/** Different guard paths may copy a declaration. Each read must use the ID of its own copy. */
 	static function checkPatterns():Void {
 		final dir = "test/fixtures/macro_generation";
@@ -193,9 +226,15 @@ class M14MacroGenerationTest {
 		final wire = new MacroTypeWire(request -> MacroContextHostServices.handle(services, request), hxhxmacrohost.MacroTypedExprWire.method);
 		final ids = new Array<Int>();
 		final reads = new Array<Int>();
+		final payloads = new Array<Int>();
 		final monos = new Array<haxe.macro.Type.Ref<Null<haxe.macro.Type>>>();
 		function inspect(node:haxe.macro.Type.TypedExpr):Void {
 			switch node.expr {
+				case TVar(v, _) if (v.name == "label"):
+					require(!payloads.contains(v.id), "shared payload variable " + v.id);
+					payloads.push(v.id);
+				case TLocal(v) if (v.name == "label"):
+					require(payloads.length > 0 && payloads[payloads.length - 1] == v.id, "payload read escaped its arm");
 				case TVar(v, _) if (v.name == "saved"):
 					ids.push(v.id);
 				case TLocal(v) if (v.name == "saved"):
@@ -209,14 +248,19 @@ class M14MacroGenerationTest {
 			}
 			haxe.macro.TypedExprTools.iter(node, inspect);
 		}
+		final extra = ["flat", "complete", "overlap", "numbers", "capture", "construct", "retry"];
 		for (type in wire.hookTypes())
 			switch type {
 				case TInst(c, _) if (c.get().name == "Patterns"):
 					for (field in c.get().statics.get())
-						if (["unpack", "guarded", "discard"].contains(field.name))
+						if (["unpack", "guarded", "discard", "nested"].contains(field.name))
 							inspect(field.expr());
+						else if (extra.remove(field.name))
+							require(field.expr() != null, "missing generation tree " + field.name);
 				default:
 			}
+		require(extra.length == 0, "missing pattern methods " + extra);
+		require(payloads.length == 3, "expected one label for each nested alternative");
 		require(ids.length == 3 && ids[0] != ids[1] && ids[1] != ids[2] && ids[0] != ids[2] && ids.join(",") == reads.join(","), "fallback locals " + ids);
 		require(monos.length == 2 && monos[0] != monos[1] && monos[0].get() == null && monos[1].get() == null, "open calls lost their own monomorphs");
 		MacroState.reset();

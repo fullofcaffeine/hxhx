@@ -88,6 +88,12 @@ The standalone call must return the original worker's ID. Both hosts print
 `null` for a skipped string. The test checks the standalone output directly
 for `HxString.hx_null_string` because stock can emit a generic null temporary.
 
+The same CLI run compares nullable enum switches, overlapping pairs and
+guarded integer captures with stock eval. One guard changes the first
+element of an array. The next case must read the original element, and
+the caller must still see the mutation. The output `read,guard=1/7`
+records one subject evaluation, one guard evaluation and both values.
+
 The component probe compiles `HxSourceOffsetCursor` and `HxSourceRange`
 from the parser sources with default DCE. A multibyte comment precedes the
 first token. The application prints its Unicode range and the final offset,
@@ -112,7 +118,9 @@ the full `ParserStage.parse` path. It reads a method declaration and counts
 its arguments and statements. The stock build includes the typer and macro
 reification and takes several minutes. This diagnostic tries standalone
 generation first and fails on any compiler error, file difference or runtime
-mismatch. Standalone generation for this graph is still incomplete.
+mismatch. The reduced parser methods export successfully. The full graph
+currently stops while typing the array comprehension in `TyType.new`.
+The call to `TyFunctionParameter.copy` yields an unknown element type.
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that

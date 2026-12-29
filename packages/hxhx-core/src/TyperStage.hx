@@ -2461,6 +2461,10 @@ class TyperStage {
 		return identity != null && identity.getCanonicalName() == "haxe.macro.Expr.Position" && revealed.getTypeArguments().length == 0;
 	}
 
+	/** Candidate alignment and its cache must see the same target-side record shape as literal inference. */
+	static function acceptsRecordLiteral(type:TyType, ctx:TyperContext):Bool
+		return TyAliasExpansion.revealNonNullable(type).isAnonymous() || (!ctx.isMacroModule() && isMacroPositionType(type));
+
 	static function helperCompileTimeProbeName(callee:HxExpr):Null<String> {
 		final path = dottedFieldPath(callee);
 		for (name in ["typeError", "typeErrorText", "getErrorMessage"])
@@ -2790,8 +2794,9 @@ class TyperStage {
 	}
 
 	/** Align a candidate with the same structural and conversion rules used for its overload score. */
-	static function methodArgumentOrder(signature:TyFunSig, sources:Array<HxExpr>, types:Array<TyType>, parameters:Array<TyTypeParameterId>, index:TyperIndex,
+	static function methodArgumentOrder(signature:TyFunSig, sources:Array<HxExpr>, types:Array<TyType>, parameters:Array<TyTypeParameterId>, ctx:TyperContext,
 			literalType:(Int, TyType) -> Null<TyType>, ?staticClassOwner:(Int) -> Null<TyNominalInfo>):Null<TyMethodArgumentOrder> {
+		final index = ctx.getIndex();
 		return TyMethodArgumentOrder.select(signature, sources, (source, slot, spread) -> {
 			final parameter = TyCallableSignature.argumentParameter(signature, slot);
 			if (spread)
@@ -2802,7 +2807,7 @@ class TyperStage {
 				return Compatible;
 			if (!TyStructuralArgument.literalFits(sources[source], parameter.type))
 				return Incompatible;
-			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && TyAliasExpansion.revealNonNullable(parameter.type).isAnonymous())
+			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && acceptsRecordLiteral(parameter.type, ctx))
 				|| (TypedMapLiteral.isLiteral(sources[source]) && TypedMapLiteral.context(parameter.type, parameters) != null)) {
 				// Infer from the original field values before a generic destination
 				// supplies their storage types. Each candidate keeps its own context.
@@ -3636,7 +3641,7 @@ class TyperStage {
 			final effectiveExpected:Null<TyType> = if (TypedAnonymousLiteral.isLiteral(source)) {
 				expected != null
 				&& !expected.isVoid()
-				&& TyAliasExpansion.revealNonNullable(expected).isAnonymous() ? expected : null;
+				&& acceptsRecordLiteral(expected, ctx) ? expected : null;
 			} else if (TypedMapLiteral.isLiteral(source)) {
 				expected != null
 				&& !expected.isVoid()
@@ -3713,7 +3718,7 @@ class TyperStage {
 					orderTypes[index] = orderTypes[index].isNullable() ? TyType.nullable(TyType.unknown()) : TyType.unknown();
 				}
 			}
-			final order = methodArgumentOrder(initial, args, orderTypes, methodTypeParameters, ctx.getIndex(), literalType,
+			final order = methodArgumentOrder(initial, args, orderTypes, methodTypeParameters, ctx, literalType,
 				index -> staticClassValueOwner(args[index], pass1Scope, ctx));
 			if (order == null) {
 				if (initial.acceptsArity(args.length))
@@ -5499,10 +5504,19 @@ class TyperStage {
 		final candidates = contextPath == null ? [] : contextPath.getOwner().instanceMethodCandidates("new");
 		final declarations = candidates.map(signature -> contextPath.getOwner().declarationForSignature(signature));
 		final hasSpread = args.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0;
-		final contexts:Array<Null<TyType>> = hasSpread
-			|| declarations.indexOf(null) >= 0 ? [for (_ in args) null] : TyCallArgumentContext.shared(candidates.map(signature ->
-				TyNominalApplication.signature(ctx.getIndex(), contextPath.getOwner(), contextPath.getOwnerType(), signature)),
-				args.length, declarations.map(declaration -> declaration.getTypeParameterIds()), ctx.getIndex());
+		if (hasSpread || declarations.indexOf(null) >= 0)
+			return [for (_ in args) null];
+		final signatures = candidates.map(signature -> TyNominalApplication.signature(ctx.getIndex(), contextPath.getOwner(), contextPath.getOwnerType(),
+			signature));
+		final parameters = declarations.map(declaration -> declaration.getTypeParameterIds());
+		final contexts = TyCallArgumentContext.shared(signatures, args.length, parameters, ctx.getIndex());
+		// Bare enum constructors inside fresh fields need the same agreed context in inference and replay.
+		if (args.filter(TypedAnonymousLiteral.isLiteral).length > 0) {
+			final records = TyCallArgumentContext.sharedAnonymous(signatures, args.length, parameters);
+			for (i in 0...args.length)
+				if (contexts[i] == null && TypedAnonymousLiteral.isLiteral(args[i]))
+					contexts[i] = records[i];
+		}
 		return contexts.map(type -> type != null
 			&& TypedCollectionExpectation.context(type) != null
 			&& scope.getInference().isSealed() ? null : type);
@@ -7724,7 +7738,9 @@ class TyperStage {
 					t2 = t1;
 				else if (joinOpenConditionalBranch(thenExpr, t1, t2, scope, ctx))
 					t1 = t2;
-				final inferred = scope.getInference().conditionalArrayResult(expr, t1, term1, t2, term2, ctx.getIndex());
+				final left = TyConditionalResult.arrayPeer(cond, thenExpr, t1, true, scope);
+				final right = TyConditionalResult.arrayPeer(cond, elseExpr, t2, false, scope);
+				final inferred = scope.getInference().conditionalArrayResult(expr, left, term1, right, term2, ctx.getIndex());
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult, ctx.getIndex()) : inferred;
 				u == null ? TyType.fromHintText("Dynamic") : u;
 			case EAnon(names, values):

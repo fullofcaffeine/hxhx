@@ -342,12 +342,17 @@ class M14MacroReificationLoweringTest {
 	/** Compile the lowering itself. Bare syntax constructors share names with the macro API. */
 	static function typeLowering():Void {
 		final root = "packages/hxhx-core/src";
-		final path = root + "/MacroReificationLowering.hx";
-		final module = new ResolvedModule("MacroReificationLowering", path, ParserStage.parse(sys.io.File.getContent(path), path));
-		final index = TyperIndex.buildHeaders([module]);
+		final modules = [
+			for (name in ["MacroReificationLowering", "MacroReificationSyntax"]) {
+				final path = root + "/" + name + ".hx";
+				new ResolvedModule(name, path, ParserStage.parse(sys.io.File.getContent(path), path));
+			}
+		];
+		final index = TyperIndex.buildHeaders(modules);
 		final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
-		loader.markResolvedAlready([module]);
-		TyperStage.typeResolvedModule(module, index, loader, true);
+		loader.markResolvedAlready(modules);
+		for (module in modules)
+			TyperStage.typeResolvedModule(module, index, loader, true);
 	}
 
 	static function main():Void {

@@ -31,6 +31,25 @@ function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Nu
 	return left.isNullLiteral() || right.isNullLiteral() ? TyType.nullable(selected) : selected;
 }
 
+/**
+	The non-null arm of a direct null test can supply an empty literal's element
+	type. Only a stored field of the same local is stable across the two reads.
+	A getter or repeated call could return a different array on its second read.
+**/
+function arrayPeer(condition:HxExpr, branch:HxExpr, type:TyType, whenTrue:Bool, scope:TyFunctionEnv):TyType {
+	if (!type.isNullable() || TypedArrayLiteral.elementType(type) == null)
+		return type;
+	return switch [condition, branch] {
+		case [EBinop(op, EField(EIdent(owner), field), ENull), EField(EIdent(other), read)]
+			if (op == (whenTrue ? "!=" : "==") && owner == other && field == read):
+			switch TyStructuralFieldRead.resolveField(scope.resolveLocal(owner), field) {
+				case {kind: Variable(_, "" | "default", _)}: type.unwrapNull();
+				case _: type;
+			}
+		case _: type;
+	}
+}
+
 private function isFunctionBranch(type:TyType):Bool
 	return TyFunctionConstraint.isFunctionConstraint(type) || TyFunctionConstraint.isFunctionValue(type);
 

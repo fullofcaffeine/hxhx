@@ -21,6 +21,9 @@ class MacroEnumSwitch {
 		return node;
 	}
 
+	public function needsNullTest(node:TypedExpr):Bool
+		return subject(node).getType().isNullable() && !checked.exists(node);
+
 	public function new() {}
 
 	public function temporary(type:TyType, name:String = "`"):TyLocalBinding {
@@ -75,7 +78,7 @@ class MacroEnumSwitch {
 	/** Never discard a guard, a nested test or an unresolved binding to produce a simpler switch. */
 	public function arms(node:TypedExpr, owner:TyNominalInfo):{cases:Array<EnumArm>, otherwise:Null<TypedExpr>} {
 		final facts = node.getSwitchPatterns();
-		if (facts == null || (node.getExpressions()[0].getType().isNullable() && !checked.exists(node)))
+		if (facts == null || needsNullTest(node))
 			throw new MacroTypeUnsupported("enum pattern requires a resolved non-null subject");
 		final selections = facts.getSelections();
 		final patterns = facts.projectPayloads(node.getPatterns());

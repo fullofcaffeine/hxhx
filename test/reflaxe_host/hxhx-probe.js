@@ -129,11 +129,12 @@ class InlineReference {
 		Sys.println(InlineCases.omitted());
 		Sys.println(InlineCases.assigned(0));
 		Sys.println(InlineCases.conditional(true, 4));
+		Sys.println(Patterns.examples());
 	}
 }`)
 	const flags = ['-cp', 'test/fixtures/macro_generation', '-cp', dir, '-dce', 'full']
 	const reference = run(interp, [...flags, '-main', 'InlineReference', '--interp'], {env: interpEnv}).toString()
-	assert.equal(reference, '1\nnull\nnull\n5\n')
+	assert.equal(reference, '1\nnull\nnull\n5\nmiss/pear/miss/a/-1/4/first/c/4/-1/3/10/20/Local/Standard/read,guard=1/7/0\n')
 	fs.writeFileSync(path.join(dir, 'Main.hx'), `
 class Main {
 	static function main() {
@@ -150,6 +151,7 @@ class Main {
 		Sys.println(InlineCases.omitted());
 		Sys.println(InlineCases.assigned(0));
 		Sys.println(InlineCases.conditional(true, 4));
+		Sys.println(Patterns.examples());
 		Sys.println(Patterns.guarded(1, false));
 		Sys.println(Patterns.guarded(2, true));
 		Sys.println(Patterns.guarded(3, false));
