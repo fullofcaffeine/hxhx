@@ -42,7 +42,19 @@ The next execution of the switch starts fresh.
 
 Interpreted helpers keep their method type parameters and can call inherited
 instance methods without writing `this`. The loader checks every method body,
-including helpers the current call never reaches.
+including helpers the current call never reaches. A generic builder can use
+an unannotated static `new Map()` when its lookups and writes establish the
+key and value types, including a record returned by another helper.
+
+In conditions, `null` takes the false branch. With a nullable Boolean on the
+left, `null && work()` returns `false` without calling `work`, while
+`null || work()` returns the result of `work`. A reached right operand keeps
+its value, so both `true && null` and `false || null` return `null`.
+
+The language call `trace("step", count)` writes the source file, line and
+comma-separated values to the request's standard output. It evaluates each
+argument once, in order. The output stays separate from messages returned
+by `Context.getMessages()`.
 
 `MacroStringTools.isFormatExpr` recognizes a single-quoted string literal,
 even when it contains no interpolation. A double-quoted string, a string

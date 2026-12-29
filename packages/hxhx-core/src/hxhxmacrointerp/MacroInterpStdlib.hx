@@ -8,17 +8,25 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 import hxhxmacrointerp.MacroInterpOps;
 import hxhxmacrointerp.MacroInterpTypes;
 
+/** The typer selects the concrete storage factory. Only the single null
+	backing argument denotes construction of a fresh map. */
+private function mapConstructor(key:String, storage:String):Value {
+	return VNative(key, (vm, args) -> switch args {
+		case [VNull]: vm.program.construct(vm, storage, []);
+		default: throw new Unsupported('Invalid $storage constructor');
+	});
+}
+
 /** Static access binds only known host operations. Callback-taking operations
 	receive the invoking evaluator, including its current step and depth limits. */
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
-		// The shared typer selects a storage factory for multi-type construction.
-		// Only its null backing argument denotes allocation of a new map.
-		case "haxe.ds.Map_Impl_.toStringMap": VNative(key, (vm, args) -> switch args {
-				case [VNull]: vm.program.construct(vm, "haxe.ds.StringMap", []);
-				default: throw new Unsupported("Expected a string map constructor");
-			});
+		case "haxe.ds.Map_Impl_.toStringMap": mapConstructor(key, "haxe.ds.StringMap");
+		case "haxe.ds.Map_Impl_.toIntMap": mapConstructor(key, "haxe.ds.IntMap");
+		case "haxe.ds.Map_Impl_.toObjectMap": mapConstructor(key, "haxe.ds.ObjectMap");
+		// The 4.3.7 factory name ends in MapMap.
+		case "haxe.ds.Map_Impl_.toEnumValueMapMap": mapConstructor(key, "haxe.ds.EnumValueMap");
 		case "haxe.crypto.Base64.CHARS": VString(haxe.crypto.Base64.CHARS);
 		case "haxe.crypto.Base64.URL_CHARS": VString(haxe.crypto.Base64.URL_CHARS);
 		case "haxe.crypto.Base64.BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));

@@ -101,6 +101,18 @@ class MacroTypedExprInterp {
 		return result;
 	}
 
+	/** Eval treats null as false only when choosing control flow. */
+	static function condition(value:Value):Bool
+		return value != VNull && boolean(value);
+
+	/** A reached right operand is the result itself, including null. */
+	static function logicalResult(value:Value):Value {
+		return switch value {
+			case VBool(_) | VNull: value;
+			default: throw new Unsupported("Expected Bool");
+		}
+	}
+
 	/** Ordinary blocks allocate a scope on each visit. A merge block only groups
 		statements, so its declarations must remain visible to the enclosing block. */
 	function run(e:TypedExpr, env:MacroInterpEnv):Value {
@@ -233,14 +245,14 @@ class MacroTypedExprInterp {
 						final old = read(this, target);
 						final next = write(target, binary(OpAdd, old, VInt(op == OpIncrement ? 1 : -1)));
 						post ? old : next;
-					case OpNot: VBool(!boolean(run(x, env)));
+					case OpNot: VBool(!condition(run(x, env)));
 					case OpNeg: negate(run(x, env));
 					case OpNegBits: VInt(~integer(run(x, env)));
 					default: throw new Unsupported("Unsupported unary operator " + op.getName());
 				}
 			case TBinop(OpArrow, _, _): throw new Unsupported("OpArrow outside a map literal");
-			case TBinop(OpBoolAnd, a, b): VBool(boolean(run(a, env)) && boolean(run(b, env)));
-			case TBinop(OpBoolOr, a, b): VBool(boolean(run(a, env)) || boolean(run(b, env)));
+			case TBinop(OpBoolAnd, a, b): condition(run(a, env)) ? logicalResult(run(b, env)) : VBool(false);
+			case TBinop(OpBoolOr, a, b): condition(run(a, env)) ? VBool(true) : logicalResult(run(b, env));
 			case TBinop(OpAssign, a, b):
 				final target = resolve(a, env);
 				write(target, run(b, env));
@@ -271,7 +283,7 @@ class MacroTypedExprInterp {
 				final left = run(a, env);
 				binary(op, left, run(b, env), this);
 			case TIf(cond, yes, no):
-				if (boolean(run(cond, env))) run(yes, env) else if (no != null) run(no, env) else VNull;
+				if (condition(run(cond, env))) run(yes, env) else if (no != null) run(no, env) else VNull;
 			case TFor(v, iterable, body):
 				for (value in MacroInterpCollections.iterate(this, run(iterable, env))) {
 					final scope = new MacroInterpEnv(env);
@@ -282,13 +294,20 @@ class MacroTypedExprInterp {
 				VNull;
 			case TWhile(cond, body, normal):
 				var first = !normal;
-				while (first || boolean(run(cond, env))) {
+				while (first || condition(run(cond, env))) {
 					first = false;
 					if (!loopBody(body, env))
 						break;
 				}
 				VNull;
 			case TFunction(fn): closure(fn, env);
+			case TCall({expr: TIdent("trace")}, args) if (args.length > 0):
+				final sink = host ?? throw new Unsupported("trace requires a macro host");
+				final values = arguments(args, env);
+				final message = [for (value in values) render(value, this)].join(",");
+				spend(message.length);
+				sink.emitTrace(message, MacroInterpExprCodec.unpackPosition(MacroInterpExprCodec.encodePosition(e.pos)));
+				VNull;
 			// Accept only the linked JS inliner's code-point intrinsic.
 			case TCall({expr: TIdent("__define_feature__")}, [
 				{expr: TConst(TString("String.fromCharCode"))},

@@ -355,7 +355,38 @@ class M14MacroTypedExprInterpParityTest {
 		check(vm.eval(cell) == VNull, "inlined bounds");
 	}
 
+	/** Eval tests only the left operand. A reached right operand can still be null. */
+	static function nullableConditions() {
+		final vm = new MacroTypedExprInterp();
+		final env = new MacroInterpEnv();
+		final absent = Tree.node(TConst(TNull));
+		final yes = Tree.node(TConst(TBool(true)));
+		final no = Tree.node(TConst(TBool(false)));
+		final visits = Tree.local(1);
+		env.bind(1, VInt(0));
+		function effect(value:TypedExpr)
+			return Tree.block([Tree.node(TUnop(OpIncrement, false, visits)), value]);
+		function expect(expr:TypedExpr, value:MacroInterpValue, count:Int) {
+			check(vm.eval(expr, env).equals(value), "nullable result " + value);
+			check(vm.eval(visits, env).equals(VInt(count)), "nullable evaluation count " + count);
+		}
+		expect(Tree.node(TBinop(OpBoolAnd, effect(absent), effect(yes))), VBool(false), 1);
+		expect(Tree.node(TBinop(OpBoolOr, absent, effect(yes))), VBool(true), 2);
+		expect(Tree.node(TBinop(OpBoolAnd, yes, effect(absent))), VNull, 3);
+		expect(Tree.node(TBinop(OpBoolOr, no, effect(absent))), VNull, 4);
+		expect(Tree.node(TBinop(OpBoolOr, absent, effect(absent))), VNull, 5);
+		expect(Tree.node(TBinop(OpBoolOr, yes, effect(absent))), VBool(true), 5);
+		expect(Tree.node(TUnop(OpNot, false, absent)), VBool(true), 5);
+		expect(Tree.node(TIf(absent, effect(yes), no)), VBool(false), 5);
+		expect(Tree.node(TIf(absent, effect(yes), null)), VNull, 5);
+		expect(Tree.node(TWhile(absent, Tree.node(TThrow(yes)), true)), VNull, 5);
+		rejects(() -> vm.eval(Tree.node(TBinop(OpBoolOr, no, Tree.num(3)))));
+		rejects(() -> vm.eval(Tree.node(TIf(Tree.num(1), yes, no))));
+		rejects(() -> hxhxmacrointerp.MacroInterpOps.boolean(VNull));
+	}
+
 	public static function run() {
+		nullableConditions();
 		errors();
 		bytes();
 		json();

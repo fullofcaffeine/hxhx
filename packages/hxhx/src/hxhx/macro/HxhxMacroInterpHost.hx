@@ -86,6 +86,7 @@ private typedef Frame = {
 	closures. Only the current frame may answer queries about the caller. */
 class HxhxMacroInterpHost {
 	public final adapter:MacroInterpHostAdapter;
+	public var output:Null<hxhx.CompilationRequestOutput>;
 
 	final baseClassPaths:Array<String>;
 	final stored:Array<HxhxMacroInterpStoredExpr> = [];
@@ -104,6 +105,7 @@ class HxhxMacroInterpHost {
 
 	public function new(classPaths:Array<String>, ?envSnapshot:() -> haxe.ds.StringMap<String>, ?fileReads:hxhxmacrointerp.MacroInterpFileReads) {
 		baseClassPaths = classPaths.copy();
+		final lines = new Map<String, HxLineTable>();
 		final callbacks:MacroInterpCompilerCallbacks = {
 			envSnapshot: envSnapshot,
 			fileReads: fileReads,
@@ -119,6 +121,17 @@ class HxhxMacroInterpHost {
 			addGlobalMetadata: (path, meta, rec, types, fields) -> frame.services.compilerAddGlobalMetadata(path, meta, rec, types, fields),
 			registerModuleDependency: (path, file) -> frame.services.registerModuleDependency(path, file),
 			currentPos: () -> frame.services.currentPos(),
+			emitTrace: (message, pos) -> {
+				var table = lines.get(pos.file);
+				if (table == null) {
+					// Use only the request's read capability. Generated sources
+					// may have a position without a file on disk.
+					final source = try fileReads?.getContent(pos.file) catch (_:haxe.Exception) null;
+					table = HxLineTable.fromText(source);
+					lines.set(pos.file, table);
+				}
+				hxhx.CompilationRequestOutput.writeStdoutLine(output, '${pos.file}:${table.line(pos.min)}: $message');
+			},
 			warning: (msg, pos) -> frame.services.warning(msg, pos),
 			info: (msg, pos) -> frame.services.info(msg, pos),
 			error: report,

@@ -31,12 +31,10 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	// The wrapper owns the value arguments and defaults only. The method
 	// environment supplies its original type parameter identities and the
 	// implicit receiver. Nested functions still go through normal validation.
-	final scope = @:privateAccess TyperStage.setupFunctionEnv(source, context, declaration.getIdentity().getCanonicalKey(), declaration,
-		HxFunctionDecl.getBody(source), false, true);
 	fn.params = [];
 	final syntax = new QuotationImport(positions, exporter.quotes).result({expr: EFunction(FAnonymous, fn), pos: field.pos});
 	final loader = @:privateAccess types.loader;
-	final built = TyperStage.typeAndBuildStandaloneExpression(syntax, context, loader, declaration.getPosition(), scope);
+	final built = TyperStage.typeAndBuildMacroMethod(syntax, context, loader, declaration);
 	final writer = MacroContextWire.response();
 	writer.string("method");
 	final host = @:privateAccess types.typedExprExportHost();
@@ -44,17 +42,19 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	return writer.toString();
 }
 
-/** A field can contain the same quotations and value splices as a method.
-	Keep rooted constructors and opaque positions through standalone typing. */
-function initializer(types:MacroTypeServices, wire:hxhxmacrohost.MacroTypeWire, module:ResolvedModule, init:HxExpr, pos:Position):haxe.macro.Type.TypedExpr {
+/** Keep the declaring field's expectation through standalone typing so a
+	multi-type constructor selects its storage before the VM runs the initializer. */
+function initializer(types:MacroTypeServices, wire:hxhxmacrohost.MacroTypeWire, module:ResolvedModule, init:HxExpr, pos:Position,
+		expected:Null<TyType>):haxe.macro.Type.TypedExpr {
 	final positions = new MacroSyntaxPositions(ResolvedModule.getFilePath(module));
 	final exporter = new QuotationExport(positions, ResolvedModule.getParsed(module).getSingleQuotedStrings());
 	final expr = exporter.quotation(init, pos);
-	if (!exporter.quotes.keys().hasNext())
+	if ((expected == null || expected.isUnknown()) && !exporter.quotes.keys().hasNext())
 		return hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, expr);
 	final syntax = new QuotationImport(positions, exporter.quotes).result(expr);
 	final built = TyperStage.typeAndBuildStandaloneExpression(syntax, types.getActiveContext(), @:privateAccess types.loader,
-		positions.resolve(pos) ?? HxPos.unknown());
+		positions.resolve(pos) ?? HxPos.unknown(), null,
+		expected);
 	final writer = MacroContextWire.response();
 	MacroTypedExprExport.write(@:privateAccess types.typedExprExportHost(), writer, built.typed, built.type, pos);
 	return hxhxmacrohost.MacroTypedExprWire.decode(wire, MacroContextWire.value(writer.toString()), pos);
@@ -132,6 +132,10 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	if (node.getTag() == EnumValue && node.getType().isFunction())
 		return node.withType(node.getType().getFunctionReturn());
 	final children = node.getExpressions();
+	// In value position the typer gives {} an anonymous type. Export it as
+	// a fresh object so two such keys cannot collapse to the empty block's null.
+	if (node.getTag() == SourceGroup && children.length == 0 && node.getType().isAnonymous())
+		return TypedExpr.anonymous([], [], node.getType(), node.getPosition());
 	// TFor binds one variable. Replay the typer's selected pair protocol
 	// so key and value are read from the same next() result.
 	if (node.getTag() == SourceFor && children.length == 3 && node.getLocalBindings().length == 2) {

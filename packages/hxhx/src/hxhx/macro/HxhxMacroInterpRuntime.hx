@@ -94,6 +94,7 @@ class HxhxMacroInterpRuntime {
 	public function configure(sources:() -> InterpSources, output:Null<CompilationRequestOutput>):Void {
 		this.sources = sources;
 		this.output = output;
+		runner.host.output = output;
 	}
 
 	/** Resolve a new owner against the paths and defines visible at this
