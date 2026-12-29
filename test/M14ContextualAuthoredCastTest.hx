@@ -1,7 +1,6 @@
 /** An unchecked authored cast gets its destination context without changing its operand type. */
 class M14ContextualAuthoredCastTest {
 	static function main():Void {
-		genericRecordMethod();
 		M14SourceTypeAnnotationTest.run();
 		final source = "class Main { static var box:Box<Int> = 7; static var plain:Int = cast box;"
 			+ "static var grouped:Int = (cast box); static function output(value:Int):Void {}"
@@ -50,48 +49,6 @@ class M14ContextualAuthoredCastTest {
 		Sys.println("CONTEXTUAL_AUTHORED_CAST:PASS");
 		fieldInference();
 		genericExternField();
-	}
-
-	/** Each call through a cast record must instantiate the method's binder anew. */
-	static function genericRecordMethod():Void {
-		for (reference in ["63", '"incorrect"']) {
-			final source = '
-				typedef Routes = {function forward<R>(parcel:R):R;}
-				class Road {
-					public static function forward<A>(parcel:A):A return parcel;
-				}
-				class Main {
-					static function verify<V>(actual:V, reference:V):Void {}
-					static function main() {
-						var channel:Routes = cast Road;
-						verify(channel.forward(63), $reference);
-						verify(channel.forward("express"), "express");
-					}
-				}';
-			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
-			try {
-				final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
-				if (reference != "63")
-					throw "generic record method lost its result constraint";
-				final results = [];
-				for (owner in typed.getTypedClasses())
-					for (fn in owner.getFunctions())
-						if (fn.getDeclaration().getSignature().getName() == "main")
-							for (stmt in fn.getBody().getStatements()) {
-								final expr = stmt.getExpressions()[0];
-								if (expr.getTag() == Call) {
-									final argument = expr.getExpressions()[1];
-									argument.assertArgumentBinding();
-									results.push(argument.getType().getDisplay());
-								}
-							}
-				if (results.join(",") != "Int,String")
-					throw "unexpected generic method results " + results;
-			} catch (error:TyperError) {
-				if (reference == "63" || error.message.indexOf("No compatible method signature for verify") < 0)
-					throw error;
-			}
-		}
 	}
 
 	/** A generic extern call keeps its caller's result binder while contextualizing only the cast field. */

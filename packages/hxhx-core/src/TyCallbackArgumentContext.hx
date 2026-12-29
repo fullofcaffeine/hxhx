@@ -78,7 +78,9 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	// Anonymous type arguments assign structurally when exact equality fails, as Haxe 4.3.7's
 	// unify_with_variance does (an Array of `{name:String}` literals is an `Array<FunctionArg>`),
 	// and representation-preserving abstract elements (including `from Dynamic`) also assign.
-	if ((basic == Unknown || basic == Incompatible) && TyStructuralConstraint.assignsNominalArguments(index, expected, actual))
+	if (basic != Compatible
+		&& (TyStructuralConstraint.assignsNominalArguments(index, expected, actual)
+			|| TyValueCompatibility.convertsApplied(index, expected, actual)))
 		return Compatible;
 	if (basic != Unknown || expected.hasUnknownComponent() || actual.hasUnknownComponent())
 		return basic;
@@ -109,7 +111,7 @@ private function compatible(index:TyperIndex, expression:HxExpr, expected:TyType
 	// admit this argument; TypedBodyBuilder materializes executable conversions at the
 	// call site and re-validates the retained slots on the converted operand types.
 	final conversion = TyImplicitConversionPlan.select(index, revealedTarget, revealedActual);
-	if (conversion != null && conversion.isRepresentationPreservingAbstractConversion())
+	if (conversion != null && conversion.canConvertAbstractValue())
 		return Compatible;
 	return TyAbstractMethodConversion.select(index, expected, actual) != null ? Compatible : Unknown;
 }

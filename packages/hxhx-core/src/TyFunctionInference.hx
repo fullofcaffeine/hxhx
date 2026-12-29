@@ -1289,7 +1289,7 @@ class TyFunctionInference {
 				term;
 			case ECall(callee, _):
 				final recorded = occurrence(expression);
-				// A structural receiver can retain an inference term from a cast.
+				// A structural receiver can retain an earlier inference term.
 				// Its method signature still contains the declaration's binders.
 				// Keep the instantiated call result instead of projecting those binders.
 				if (recorded != null || localGenericCallType(expression) != null)

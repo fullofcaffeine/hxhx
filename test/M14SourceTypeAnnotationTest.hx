@@ -82,6 +82,11 @@ class M14SourceTypeAnnotationTest {
 
 		final fields = "class Main { static var box:Box<Int> = 7; static var value:Int = ";
 		final tail = "; static function main():Void {} } ";
+		final stamp = 'class Main { static var stamp:Stamp<String> = "parcel"; static var value:String = stamp' + tail;
+		final projected = value(stamp + "abstract Stamp<T>(Dynamic) from T to T {}");
+		if (projected.getTag() != Cast || projected.getType().getDisplay() != "String" || projected.isRepresentationPreservingCast())
+			throw "field lost its declared output conversion";
+		rejected(stamp + "abstract Stamp<T>(Dynamic) from T to Int {}", "should be String");
 		rejected(fields + "(box:Int)" + tail + "abstract Box<T>(T) from T {}", "should be Int");
 		rejected("class Main { static var value:String = (7:String); static function main():Void {} }", "should be String");
 		final castValue = value(fields + "cast(box,Int)" + tail + "abstract Box<T>(T) from T {}");

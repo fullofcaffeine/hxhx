@@ -34,6 +34,8 @@ function literalFits(expression:HxExpr, expected:TyType):Bool {
 function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parameters:Array<TyTypeParameterId>):Null<TyCallArgumentCompatibility> {
 	var target = TyAliasExpansion.revealNonNullable(expected);
 	final source = TyAliasExpansion.revealNonNullable(actual);
+	if (source.isAnonymous() && TyImplicitConversionPlan.satisfiesParameterizedDynamic(index, target, source))
+		return Compatible;
 	final sourceIdentity = source.getNominalIdentity();
 	final generic = parameters != null && parameters.length > 0;
 	final isAbstract = sourceIdentity != null && index != null && index.getAbstractByFullName(sourceIdentity.getCanonicalName()) != null;

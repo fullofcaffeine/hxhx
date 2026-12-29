@@ -199,14 +199,16 @@ class HxLexer {
 		}
 	}
 
-	/** A quoted object key counts for excess-field checking only if the
-		entire key forms one identifier. Never lex arbitrary string content. */
+	/** Object keys follow the language's reserved words. The parser also
+		uses contextual tokens for as and super, and reads some keywords as names. */
 	public static function isIdentifierKey(text:String):Bool {
 		if (text.length == 0 || !isIdentStart(StringTools.fastCodeAt(text, 0)))
 			return false;
 		final lexer = new HxLexer(text);
 		return switch lexer.readIdent(lexer.pos()).kind {
-			case TIdent(name): name == text;
+			case TKeyword(KAs | KSuper): lexer.eof();
+			case TIdent("abstract" | "dynamic" | "enum" | "extends" | "extern" | "implements" | "interface" | "macro" | "operator" | "overload" | "override" | "typedef"): false;
+			case TIdent(_): lexer.eof();
 			default: false;
 		};
 	}

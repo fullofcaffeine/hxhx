@@ -2845,7 +2845,7 @@ class HxParser {
 			// `macro` is a keyword upstream, so `{ macro : T; }` is a block holding a type quotation.
 			case TIdent("macro"):
 				false;
-			case TIdent(_) | TString(_, _):
+			case TIdent(_) | TString(_, _) | TKeyword(KAs | KSuper):
 				peekKind2().match(TColon);
 			case _:
 				false;
@@ -2920,7 +2920,7 @@ class HxParser {
 		// `macro` is a keyword upstream, so `{ macro : T; }` is a block holding a type quotation.
 		final isAnonLiteral = switch (cur.kind) {
 			case TIdent("macro"): false;
-			case TIdent(_) | TString(_, _): peekKind().match(TColon);
+			case TIdent(_) | TString(_, _) | TKeyword(KAs | KSuper): peekKind().match(TColon);
 			case _: false;
 		}
 		if (isAnonLiteral)
@@ -3062,6 +3062,11 @@ class HxParser {
 			case TString(s, _):
 				bump();
 				s;
+			case TKeyword(KSuper):
+				bump();
+				"super";
+			case TIdent(name) if (!HxLexer.isIdentifierKey(name)):
+				fail("Expected field name");
 			case _:
 				readIdent("field name");
 		}

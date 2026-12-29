@@ -1074,7 +1074,17 @@ class TyperStage {
 					fieldInfo.getCanonicalKey(), null, false, 0, fieldInfo.getIsStatic(), fieldControls);
 				// Record declarations and control destinations before building immutable nodes.
 				// The initializer owns this traversal; only nested source functions accept returns.
-				inferExprType(initializer, fieldEnvironment, context, HxFieldDecl.getPos(field), initializerType);
+				final initial = inferExprType(initializer, fieldEnvironment, context, HxFieldDecl.getPos(field), initializerType);
+				// Erased storage alone cannot authorize a primitive field projection.
+				if (initializerType != null && initializerType.unwrapNull().isPrimitive() && !initial.hasUnknownComponent()) {
+					final storage = TyAbstractConversionViews.underlyingStorage(index, initial.unwrapNull());
+					if (storage != null
+						&& storage.isDynamic()
+						&& !TyFieldAssignment.explicitlyUntyped(initializer)
+						&& !TyValueCompatibility.accepts(index, initializerType, initial, initializer))
+						throw new TyperError(context.getFilePath(), HxFieldDecl.getPos(field),
+							initial.getDisplay() + " should be " + initializerType.getDisplay());
+				}
 				fieldEnvironment.sealInference();
 				if (index != null && inputRevision != index.getInferenceRevision())
 					return {classes: [], mainFunctions: [], resolvedDirectives: resolvedDirectives};
@@ -5699,7 +5709,8 @@ class TyperStage {
 			if (!scope.isUntypedContext()
 				&& !TyFieldAssignment.explicitlyUntyped(expr)
 				&& (expectedResult.getClassValueScheme() != null
-					|| TyMethodGenericBinding.sameTypeConstructor(expectedResult.unwrapNull(), result.unwrapNull()))
+					|| TyMethodGenericBinding.sameTypeConstructor(TyAliasExpansion.revealNonNullable(expectedResult),
+						TyAliasExpansion.revealNonNullable(result)))
 				&& TyAssignmentCompatibility.classify(expectedResult, result, Unchecked) == Incompatible
 				&& !TyStructuralConstraint.assignsNominalArguments(ctx.getIndex(), expectedResult, result)
 				&& !TyValueCompatibility.convertsApplied(ctx.getIndex(), expectedResult, result))
@@ -7725,7 +7736,7 @@ class TyperStage {
 					TyType.fromHintText("String"),
 					TyType.fromHintText("Int"),
 					TyType.fromHintText("Int")
-				]) : TyAbstractConversionViews.recordContext(ctx.getIndex(), expectedResult);
+				]) : TyImplicitConversionPlan.recordContext(ctx.getIndex(), expectedResult);
 				final inferredLiteral = TypedAnonymousLiteral.infer({
 					names: names,
 					values: values,

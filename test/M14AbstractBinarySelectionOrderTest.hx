@@ -101,10 +101,79 @@ class M14AbstractBinarySelectionOrderTest {
 			}';
 		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
 		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		var nulls = 0;
+		function inspect(expr:TypedExpr):Void {
+			if (expr.getTag() == Temporary && expr.getExpressions()[0].getTag() == NullValue) {
+				final type = expr.getLocalBindings()[0].getType();
+				if (!type.isNullable() || type.unwrapNull().getNominalIdentity().getCanonicalName() != "Main.Beam")
+					throw "null operand lost its nullable parameter type";
+				nulls++;
+			}
+			for (child in expr.getExpressions())
+				inspect(child);
+		}
+		for (owner in typed.getTypedClasses())
+			for (fn in owner.getFunctions())
+				for (stmt in fn.getBody().getStatements())
+					for (expr in stmt.getExpressions())
+						inspect(expr);
+		if (nulls != 5)
+			throw "unexpected number of nullable operands " + nulls;
 		JsRuntimeFixture.assertRuntime(typed, "Main", "lit\ndusk\nsunrise\nspark\ntrue\nlit\nlit\ndusk\nsunrise\nspark\n");
 	}
 
+	/** Inline receivers keep the actual null value in either source position. */
+	static function nullableOperands():Void {
+		final source = '
+			abstract Beam(String) from String {
+				@:op(A == B) public inline function eq(rhs:Beam):Bool return this == null;
+				@:commutative @:op(A != B) public inline function ne(rhs:Int):Bool return this == null;
+			}
+			abstract Tint(String) from String to String {
+				@:op(A == B) public static function dark(a:Tint, b:Null<Tint>):String return "dusk";
+				@:commutative @:op(A != B) public static function first(a:Tint, b:Null<String>):String return a;
+			}
+			abstract Note(Int) from Int { @:to public function num():Null<Int> return this + 1; }
+			abstract Quill(Int) from Int { @:op(A + B) public static function add(a:Quill,b:Int):String return "v" + b; }
+			class Main {
+				static function flag(v:Bool):Void Sys.println(v);
+				static function text(v:String):Void Sys.println(v);
+				static function main() {
+					var light:Beam = "gold";
+					var shadow:Null<Beam> = null;
+					flag(shadow == light);
+					flag(5 != shadow);
+					flag(light == null);
+					var tint:Tint = "red";
+					var pale:Null<Tint> = "pink";
+					text(tint == "gold");
+					text(pale != tint);
+					text("pink" != tint);
+					var n:Note = 2;
+					var q:Quill = 4;
+					text(q + n);
+				}
+			}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final index = TyperIndex.build([module]);
+		final typed = TyperStage.typeResolvedModule(module, index);
+		JsRuntimeFixture.assertRuntime(typed, "Main", "true\ntrue\nfalse\ndusk\npink\nred\nv3\n");
+		final note = TyType.nominal(new TyNominalTypeId("Main.Note"), []);
+		if (TyAbstractBinaryConversion.select(index, TyType.fromHintText("Bool"), note) != null)
+			throw "nullable output admitted an unrelated destination";
+		// Stock rejects commutative metadata on two forms of the same abstract.
+		// Exercise the binder's tie-break separately from declaration validity.
+		final tint = TyType.nominal(new TyNominalTypeId("Main.Tint"), []);
+		final pale = TyType.nullable(tint);
+		final dark = TyAbstractBinaryBinding.select(index, tint, pale, "==", "Main.hx", HxPos.unknown()).getOperatorInfo();
+		final both = new TyAbstractBinaryOperatorInfo("==", dark.getDeclaration(), tint, pale, dark.getResultType(), true);
+		final direct = @:privateAccess TyAbstractBinaryBinding.firstMatch(index, [both], pale, tint, "Main.hx", HxPos.unknown());
+		if (direct == null || direct.reverseArguments)
+			throw "nullable match reversed two compatible operands";
+	}
+
 	static function main():Void {
+		nullableOperands();
 		nullableEquality();
 		check("general_first", "Int", "Number", "/", "general", "general");
 		check("method_conversion_first", "Int", "Number", "/", "general", "general");

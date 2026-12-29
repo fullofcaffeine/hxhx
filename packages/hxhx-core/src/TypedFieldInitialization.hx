@@ -56,7 +56,7 @@ function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePa
 		return TypedExpr.castValue(expression, field.getType().getDisplay(), field.getType(), expression.getPosition(), true);
 	}
 	final conversion = TyImplicitConversionPlan.select(index, field.getType(), expression.getType());
-	return conversion != null && conversion.isRepresentationPreservingAbstractConversion() ? conversion.apply(expression) : expression;
+	return conversion != null && conversion.canConvertAbstractValue() ? conversion.apply(expression) : expression;
 }
 
 /** Typed identities distinguish an implicit receiver from a shadowing local or another object's field. */

@@ -174,10 +174,15 @@ class TyImplicitConversionPlan {
 	}
 
 	/** Return `T` when `type` is parameterized `Dynamic<T>` (`StdTypes.Dynamic<T>`), otherwise null. **/
-	static function dynamicElementType(type:TyType):Null<TyType> {
+	public static function dynamicElementType(type:TyType):Null<TyType> {
 		if (type == null)
 			return null;
 		final revealed = TyAliasExpansion.revealNonNullable(type);
+		// A root-only index can still recognize a built-in hint before loading StdTypes.
+		if (revealed.isUnresolved()
+			&& revealed.getTypeArguments().length == 1
+			&& TyType.fromHintText(revealed.getUnresolvedPath()).isDynamic())
+			return revealed.getTypeArguments()[0];
 		final identity = revealed.getNominalIdentity();
 		if (identity != null && identity.getCanonicalName() == "StdTypes.Dynamic" && revealed.getTypeArguments().length == 1)
 			return revealed.getTypeArguments()[0];
@@ -189,7 +194,7 @@ class TyImplicitConversionPlan {
 		`Dynamic<Int>` for `abstract DynamicAccess<T>(Dynamic<T>) from Dynamic<T>`).
 		Every field of an anonymous structure must be compatible with `T`.
 	**/
-	static function satisfiesParameterizedDynamic(index:Null<TyperIndex>, expected:TyType, actual:TyType):Bool {
+	public static function satisfiesParameterizedDynamic(index:Null<TyperIndex>, expected:TyType, actual:TyType):Bool {
 		final element = dynamicElementType(expected);
 		if (element == null || actual == null || actual.isUnknown())
 			return false;
@@ -239,6 +244,34 @@ class TyImplicitConversionPlan {
 		return TyTypeSubstitution.bind(info.getTypeParameterIds(), applied.getTypeArguments(), info.getIdentity().getCanonicalName());
 	}
 
+	/**
+		A fresh record can take field context from a single declared input with
+		the same storage. Do not infer permission from the backing type alone,
+		or commit to one shape before competing conversions have been checked.
+		The normal conversion planner still checks the resulting literal.
+	**/
+	public static function recordContext(index:Null<TyperIndex>, expected:Null<TyType>):Null<TyType> {
+		if (expected == null)
+			return null;
+		final target = TyAliasExpansion.revealNonNullable(expected);
+		final identity = target.getNominalIdentity();
+		final info = index == null || identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
+		final bindings = abstractBindings(info, target);
+		if (bindings == null || info.isCoreType())
+			return expected;
+		final headers = info.getImplicitFromTypes();
+		if (headers.length != 1)
+			return expected;
+		final record = TyAliasExpansion.revealNonNullable(TyTypeSubstitution.apply(headers[0], bindings));
+		if ((!record.isAnonymous() && dynamicElementType(record) == null) || record.hasUnknownComponent())
+			return expected;
+		for (method in info.getDeclarations())
+			if (method.getIsStatic() && TyAbstractMethodConversion.hasConversion(method.getMetadata(), "from"))
+				return expected;
+		final storage = TyTypeSubstitution.apply(info.getUnderlyingType(), bindings);
+		return TyAssignmentCompatibility.sameType(record, TyAliasExpansion.revealNonNullable(storage)) ? record : expected;
+	}
+
 	/** Choose one bounded implicit conversion, or return null when none is proven. **/
 	public static function select(index:TyperIndex, expected:TyType, actual:TyType):Null<TyImplicitConversionPlan> {
 		return selectHeader(index, expected, actual, true);
@@ -269,10 +302,13 @@ class TyImplicitConversionPlan {
 			}
 		}
 
-		final expectedIdentity = expected.getNominalIdentity();
+		// A non-null input may use the inner declaration's header. The
+		// selected plan still targets the original nullable parameter.
+		final target = actual.isNullLiteral() ? expected : expected.unwrapNull();
+		final expectedIdentity = target.getNominalIdentity();
 		final expectedAbstract = expectedIdentity == null
 			|| index == null ? null : index.getAbstractByFullName(expectedIdentity.getCanonicalName());
-		final expectedBindings = abstractBindings(expectedAbstract, expected);
+		final expectedBindings = abstractBindings(expectedAbstract, target);
 		if (expectedBindings != null) {
 			final instantiatedFromTypes = [
 				for (type in expectedAbstract.getImplicitFromTypes())
@@ -380,7 +416,7 @@ class TyImplicitConversionPlan {
 
 	/**
 		A declared output from erased storage can project one value to its
-		exact destination. Keep this distinct from a storage-preserving cast:
+		declared destination, including its nullable form. This can change storage:
 		the target owns the projection, and a container cannot apply it in place.
 	**/
 	public function canConvertAbstractValue(inTypeArgument:Bool = false):Bool {
@@ -391,7 +427,7 @@ class TyImplicitConversionPlan {
 				&& backingType.isDynamic()
 				&& viaType != null
 				&& !expectedType.hasUnknownComponent()
-				&& TyAssignmentCompatibility.sameType(viaType, expectedType));
+				&& nullableCompatible(expectedType, viaType));
 	}
 
 	/**
