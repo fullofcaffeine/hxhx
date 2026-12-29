@@ -19,7 +19,7 @@ class TyInferenceSolver {
 	/** A constructor type argument's declared bound, used at seal only while the argument is still unsolved. */
 	var boundDefaults:Array<Null<TyType>> = [];
 
-	var fieldRequirements:Array<Array<{final name:String; final term:TyInferenceTerm;}>> = [];
+	var fieldRequirements:Array<Array<{final name:String; final term:TyInferenceTerm; final writable:Bool;}>> = [];
 	var parent:Null<TyInferenceSolver> = null;
 	var baseRevision:Int = 0;
 	var revision:Int = 0;
@@ -335,24 +335,33 @@ class TyInferenceSolver {
 		Aliases follow the same variable; forks own independent requirement lists.
 		Closed records expose only their existing fields and never grow on reads.
 	 */
-	public function field(term:TyInferenceTerm, name:String, ?resolveMember:TyInferenceMemberResolver):Null<TyInferenceTerm> {
+	public function field(term:TyInferenceTerm, name:String, ?resolveMember:TyInferenceMemberResolver, write:Bool = false):Null<TyInferenceTerm> {
 		assertOwned(term);
 		return switch follow(term) {
 			case Variable(identity):
 				final fields = fieldRequirements[identity.ordinal];
-				for (entry in fields)
-					if (entry.name == name)
-						return entry.term;
+				for (i in 0...fields.length) {
+					final entry = fields[i];
+					if (entry.name != name)
+						continue;
+					if (write && !entry.writable) {
+						requireMutable();
+						// Forks share entries, so replace the entry in this branch only.
+						fields[i] = {name: name, term: entry.term, writable: true};
+						bindingRevision++;
+					}
+					return entry.term;
+				}
 				if (sealed)
 					throw "field requirement is absent from sealed inference";
 				final child = allocate(null, identity.kind);
-				fields.push({name: name, term: child});
+				fields.push({name: name, term: child, writable: write});
 				bindingRevision++;
 				child;
 			case Structure(fields, signature):
 				final ordinal = signature.getAnonymousFieldNames().indexOf(name);
 				ordinal < 0 ? null : fields[ordinal];
-			case Nullable(inner): field(inner, name, resolveMember);
+			case Nullable(inner): field(inner, name, resolveMember, write);
 			case Nominal(_, _) | Known(_) if (resolveMember != null):
 				final projected = resolveMember(follow(term), name);
 				if (projected != null)
@@ -388,39 +397,32 @@ class TyInferenceSolver {
 	}
 
 	/**
-		When a function returns a field, the first call constrains that field's
-		type. Keep the input structural so later calls can supply a different
-		receiver with the same readable member. Require the return variable to
-		be the one allocated for the read before committing this narrower view.
+		Close an omitted input over just the fields its body uses. Keep each
+		field's term alive, even when it contains an unsolved closure. The
+		signature sorts by name, so its terms must follow the same order.
 	**/
-	public function constrainProjection(input:TyInferenceTerm, result:TyInferenceTerm, supplied:TyInferenceTerm, resolveMember:TyInferenceMemberResolver):Bool {
+	public function projectedInput(input:TyInferenceTerm):Null<TyInferenceTerm> {
 		final fields = switch follow(input) {
-			case Variable(id) if (id.kind == OmittedInput): fieldRequirements[id.ordinal];
-			case _: return false;
+			case Nullable(inner): return projectedInput(inner);
+			case Variable(id) if (id.kind == OmittedInput): fieldRequirements[id.ordinal].copy();
+			case _: return null;
 		};
-		if (fields.length != 1 || follow(supplied).match(Variable(_)))
-			return false;
-		switch [follow(fields[0].term), follow(result)] {
-			case [Variable(read), Variable(returned)] if (read == returned):
-			case _:
-				return false;
-		}
-		final name = fields[0].name;
-		final member = field(supplied, name, resolveMember);
-		if (member == null)
-			return false;
+		if (fields.length == 0)
+			return null;
+		fields.sort((a, b) -> a.name < b.name ? -1 : a.name > b.name ? 1 : 0);
 		final view = TyType.declaredAnonymous([
-			{
-				name: name,
-				type: preview(member),
-				kind: Variable(false, "default", "null"),
-				isOptional: false,
-				visibility: Public,
-				metadata: [],
-				position: HxPos.unknown()
-			}
+			for (field in fields)
+				{
+					name: field.name,
+					type: preview(field.term),
+					kind: Variable(false, "default", field.writable ? "default" : "null"),
+					isOptional: false,
+					visibility: Public,
+					metadata: [],
+					position: HxPos.unknown()
+				}
 		]);
-		return constrain(input, Structure([member], view), resolveMember);
+		return Structure([for (field in fields) field.term], view);
 	}
 
 	/** Failure never retains a binding made while checking an earlier component. */
@@ -664,9 +666,10 @@ class TyInferenceSolver {
 			case [Variable(first), Variable(second)]:
 				if (occurs(first, b) || occurs(second, a)) false; else {
 					for (entry in fieldRequirements[first.ordinal]) {
-						final target = field(b, entry.name, resolveMember);
-						if (!unify(entry.term, target, resolveMember))
-							return false;
+						switch field(b, entry.name, resolveMember, entry.writable) {
+							case null: return false;
+							case target: if (!unify(entry.term, target, resolveMember)) return false;
+						}
 					}
 					solutions[first.ordinal] = b;
 					fieldRequirements[first.ordinal] = [];

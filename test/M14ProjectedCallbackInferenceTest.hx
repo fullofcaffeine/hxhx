@@ -30,6 +30,56 @@ class M14ProjectedCallbackInferenceTest {
 		run('var stored = $size; Sys.println(stored("ocean")); Sys.println(stored({length: 7}));', "5\n7\n");
 		run(first + 'var item = {span:6, depth:5}; Sys.println($read(item));', "6\n");
 		run(first + 'Sys.println(fetch({measure: tile -> tile.span})({span: 32}));', "32\n");
+		for (callback in [
+			"function(tile) { var d = tile.depth; return d; }",
+			"function(tile) { var alias = tile; return alias.depth; }",
+			"tile -> { tile.depth; }",
+			"tile -> true ? tile.depth : tile.depth",
+			"function(tile) return tile.depth + 1",
+			"function(tile) { var bad = tile.depth; return tile.span; }"
+		])
+			reject(first + 'fetch({measure: $callback})({span: 8});', "Unknown field depth");
+		for (value in ["42", "{amount: 42}", "[2]"])
+			reject('var bad = fetch({measure: $value}); bad({span: 8});', "cannot be called");
+		reject("(true ? fetch({measure: 42}) : fetch({measure: 42}))({span: 8});", "cannot be called");
+		reject("({measure: 42}).measure({span: 8});", "cannot be called");
+		reject("fetch({measure: {inner: 42}}).inner({span: 8});", "cannot be called");
+		reject('var Token = "x"; Token();', "String cannot be called");
+		reject("new Meter().value(2);", "cannot be called", "class Meter { public var value:Int = 4; public function new() {} }");
+		reject("Meter.value(2);", "cannot be called", "class Meter { public static var value:Int = 4; }");
+		final scale = "abstract Scale(Int) { public function new(v:Int) this = v; @:op(a()) public function invoke(v:Int):Int return this * v; }";
+		type("var a:Int = fetch({measure: new Scale(3)})(7); var box = {measure:new Scale(3)}; var b:Int = box.measure(7);", scale);
+		type("var p = {span: 1}; var next:Int = p.bump(); var n:Int = p.span.inc();",
+			"class Ops { public static function bump(p:{span:Int}) return p.span + 1; public static function inc(i:Int) return i + 1; }", "using Main.Ops;");
+		type("var p = {span: 1}; var result = untyped p.missing;");
+		reject('$read({span: 39, depth: 4});');
+		reject("fetch({measure: function(tile) return tile.span, extra: 1})({span: 17});");
+		final write = "var f = fetch({measure: function(p) { var old = p.length; p.length = old; return old; }}); ";
+		reject(write + 'f("marble");');
+		reject(write + 'f({length: 3}); f("marble");');
+		reject('var f = fetch({measure: function(p) { var q = p; q.length = q.length; return p.length; }}); f("tea");');
+		run(write + "Sys.println(f({length: 3}));", "3\n");
+		final computed = 'var f = fetch({measure: function(p) return p.length + 1}); Sys.println(f("marble")); ';
+		run(computed + "Sys.println(f({length: 21}));", "7\n22\n");
+		reject(computed + "f({length: false});", "Bool is not compatible with Int");
+		final sum = "var f = fetch({measure: function(p) return p.b + p.a}); ";
+		run(sum + "Sys.println(f(new Pair())); Sys.println(f({a: 5, b: 6}));", "4\n11\n",
+			"class Pair { public var a:Int = 1; public var b:Int = 3; public function new() {} }");
+		reject(sum + "f({a: 1, b: 2, c: 3});");
+		reject(sum + "f({a: 1});", "missing object literal field b");
+		run('var box = {measure: function(tile) return tile.span, extra: 1}; Sys.println(fetch(box)({span: 17})); Sys.println($read({span: 63}));', "17\n63\n");
+		final rest = "fetch({measure: function(tile, ...shifts:Int) return tile.span})";
+		final optional = "fetch({measure: function(?flag:Bool, tile) return tile.span})";
+		run('Sys.println($rest({span: 17}, 1, 2)); Sys.println($rest({span: 19}));', "17\n19\n");
+		run('Sys.println($optional({span: 17})); Sys.println($optional(true, {span: 21}));', "17\n21\n");
+		run('Sys.println(fetch({measure: function(?flag:Bool, p) return p.length})("a"));', "1\n");
+		reject('$rest({span: 17}, 1, false);', "Bool should be Int");
+		reject('$optional(123, {span: 17});', "Int should be Null<Bool>");
+		reject('$read();', "argument count differs");
+		reject('$read({span: 1}, 2);', "argument count differs");
+		reject(first + "fetch({measure: function(tile, k:Int) return tile.span})({span: 1}, 1);", "conflicts with its expected type");
+		reject(first + '$rest({span: 1}, 1);', "conflicts with its expected type");
+		reject('var v = fetch({measure: function(?tile) return tile.span})({span: 1}); $read({span: 2});', "is not compatible with");
 		reject(text + '$size({length: false});', "Bool is not compatible with Int");
 		reject(first + '$read({span: false});', "Bool is not compatible with Int");
 		reject(first + 'fetch({measure: function(tile) return tile.depth})({span: 8});', "Unknown field depth");
@@ -52,31 +102,33 @@ class M14ProjectedCallbackInferenceTest {
 		Sys.println("PROJECTED_CALLBACK_INFERENCE:PASS");
 	}
 
-	static function type(body:String):TypedModule {
-		final source = 'class Main { static function main():Void { $projection $body } }';
+	static function type(body:String, declarations:String = "", directives:String = ""):TypedModule {
+		final source = '$directives class Main { static function main():Void { $projection $body } } $declarations';
 		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
 		final index = TyperIndex.buildHeaders([module]);
 		final defines = new haxe.ds.StringMap<String>();
 		for (name in ["eval", "interp", "sys", "haxe4"])
 			defines.set(name, "1");
-		final args = Stage1Args.parse(["-main", "Main"], true);
-		if (args == null)
+		final std = switch Stage1Args.parse(["-main", "Main"], true) {
+			case null: "";
+			case args: haxe.io.Path.removeTrailingSlashes(Stage1Args.getStandardLibraryRoot(args));
+		};
+		if (std.length == 0)
 			throw "cannot resolve the test standard library";
-		final std = haxe.io.Path.removeTrailingSlashes(Stage1Args.getStandardLibraryRoot(args));
 		final loader = new ModuleLoader([std + "/eval/_std", std], defines, index);
 		loader.markResolvedAlready([module]);
 		return TyperStage.typeResolvedModule(module, index, loader);
 	}
 
-	static function run(body:String, output:String):TypedModule {
-		final typed = type(body);
+	static function run(body:String, output:String, declarations:String = ""):TypedModule {
+		final typed = type(body, declarations);
 		JsRuntimeFixture.assertRuntime(typed, "Main", output);
 		return typed;
 	}
 
-	static function reject(body:String, diagnostic:String = "captured callback argument conflicts with its inferred type"):Void {
+	static function reject(body:String, diagnostic:String = "captured callback argument conflicts with its inferred type", declarations:String = ""):Void {
 		try {
-			type(body);
+			type(body, declarations);
 		} catch (error:TyperError) {
 			if (error.filePath != "Main.hx" || error.message.indexOf(diagnostic) < 0)
 				throw error;
@@ -89,37 +141,47 @@ class M14ProjectedCallbackInferenceTest {
 	static function checkBindings(typed:TypedModule):Void {
 		var projections = 0;
 		var invocations = 0;
+		function fieldKey(owner:TyType, name:String):String {
+			return switch TyStructuralFieldRead.resolve(owner, name) {
+				case null: throw 'missing field $name';
+				case field: field.getSemanticKey();
+			};
+		}
 		function inspect(node:TypedExpr):Void {
-			final binding = node.getArgumentBinding();
-			if (binding != null) {
-				final signature = binding.getFunctionType();
-				final result = signature.getFunctionReturn();
-				final input = signature.getFunctionArguments()[0];
-				final actual = binding.getOperandTypes()[0];
-				if (signature.hasUnknownComponent() || actual.hasUnknownComponent() || result == null)
-					throw "callback still has an open field";
-				if (result.isFunction()) {
-					final expectedField = TyStructuralFieldRead.resolve(input, "measure");
-					final actualField = TyStructuralFieldRead.resolve(actual, "measure");
-					if (expectedField == null
-						|| actualField == null
-						|| expectedField.getSemanticKey() != result.getSemanticKey()
-						|| actualField.getSemanticKey() != result.getSemanticKey())
-						throw "projected callback differs from its argument";
-					projections++;
-				} else {
-					final field = TyStructuralFieldRead.resolve(input, "span");
-					if (result.getSemanticKey() != "primitive:Int" || field == null || field.getSemanticKey() != "primitive:Int")
-						throw "invocation did not constrain the projection";
-					invocations++;
-				}
+			switch node.getArgumentBinding() {
+				case null:
+				case binding:
+					final signature = binding.getFunctionType();
+					final result = switch signature.getFunctionReturn() {
+						case null: throw "missing callback result";
+						case type: type;
+					};
+					final input = signature.getFunctionArguments()[0];
+					final actual = binding.getOperandTypes()[0];
+					if (signature.hasUnknownComponent() || actual.hasUnknownComponent())
+						throw "callback still has an open field";
+					if (result.isFunction()) {
+						if (fieldKey(input, "measure") != result.getSemanticKey()
+							|| fieldKey(actual, "measure") != result.getSemanticKey())
+							throw "projected callback differs from its argument";
+						projections++;
+					} else {
+						if (result.getSemanticKey() != "primitive:Int" || fieldKey(input, "span") != "primitive:Int")
+							throw "invocation did not constrain the projection";
+						invocations++;
+					}
 			}
 			for (child in node.getExpressions())
 				inspect(child);
 		}
-		for (statement in typed.getTypedClasses()[0].getFunctions()[0].getBody().getStatements())
+		function inspectStatement(statement:TypedStmt):Void {
 			for (node in statement.getExpressions())
 				inspect(node);
+			for (child in statement.getStatements())
+				inspectStatement(child);
+		}
+		for (statement in typed.getTypedClasses()[0].getFunctions()[0].getBody().getStatements())
+			inspectStatement(statement);
 		if (projections != 2 || invocations != 2)
 			throw 'missing callback bindings $projections / $invocations';
 	}

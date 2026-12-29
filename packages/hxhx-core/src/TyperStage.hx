@@ -4498,6 +4498,8 @@ class TyperStage {
 			&& TypedRuntimeTypeResolver.resolve(expression, scope, ctx, ValueExpression) != null)
 			throw new TyperError(ctx.getFilePath(), pos, "Invalid assign");
 		switch (expression) {
+			case EField(receiver, name) if (!scope.isUntypedContext()):
+				scope.getInference().requireWritableField(receiver, name, scope);
 			case EIdent("abstract") if (Std.isOfType(ctx.currentClass(), TyAbstractInfo)):
 				// Only `this` names writable storage. Both views become ThisValue after typing.
 				throw new TyperError(ctx.getFilePath(), pos, "Property 'abstract' is read-only");
@@ -4606,27 +4608,14 @@ class TyperStage {
 			&& !calleeType.isDynamic()
 			&& !calleeType.isFunction())
 			throw new TyperError(ctx.getFilePath(), pos, "Inferred cast value " + calleeType.getDisplay() + " cannot be called");
-		// A `@:callable` abstract whose underlying type resolves to a concrete non-callable
-		// type (e.g. `A<Int>`) must be rejected rather than silently returning `Unknown`.
-		if (calleeType != rawCalleeType && !calleeType.isUnknown() && !calleeType.isDynamic() && !calleeType.isFunction())
-			throw new TyperError(ctx.getFilePath(), pos, rawCalleeType.getDisplay() + " cannot be called");
-		// An immediate invocation can acquire a concrete result only after the
-		// inner call constrains its arguments. Do not lose that fact as Unknown.
-		if (callee.match(ECall(_, _))
-			&& !scope.isUntypedContext()
-			&& (calleeType.isPrimitive()
-				|| calleeType.isAnonymous()
-				|| (calleeType.getNominalIdentity() != null
-					&& !TyFunctionConstraint.isFunctionConstraint(calleeType)
-					&& !isCoreAny(calleeType, ctx.getIndex()))))
-			throw new TyperError(ctx.getFilePath(), pos, calleeType.getDisplay() + " cannot be called");
+		rejectNonCallable(rawCalleeType, calleeType, callee, scope, ctx, pos);
 		// The solver checks open field requirements against the real core declaration.
-		if (calleeType.isFunction() && !scope.getInference().isSealed()) {
-			final inputs = calleeType.getFunctionArguments();
-			for (i in 0...argumentTypes.length)
-				if (i < inputs.length && inputs[i].isAnonymous() && argumentTypes[i].isPrimitive())
-					ensurePrimitiveProviders(argumentTypes[i], ctx);
-		}
+		if (!scope.getInference().isSealed()
+			&& calleeType.isFunction()
+			&& Lambda.exists(calleeType.getFunctionArguments(), input -> input.unwrapNull().isAnonymous()))
+			for (argument in argumentTypes)
+				if (argument.unwrapNull().isPrimitive())
+					ensurePrimitiveProviders(argument, ctx);
 		// Inference owns shared constraints; this source boundary supplies the
 		// diagnostic location and preserves ordinary typed-error handling.
 		final captured = refined != null ? null : try {
@@ -4817,8 +4806,6 @@ class TyperStage {
 			returnTerms.push(evidence.term);
 		}
 		if (facts.getKind() == Arrow && !discardResult && !bodyType.isNoNormalCompletion()) {
-			if (bodyType.isUnknown() && implicitResult != null)
-				TyLambdaResultContract.checkProjection(body, scope, ctx.getFilePath(), pos);
 			TyLambdaResultContract.check(bodyType, implicitResult, ctx.getFilePath(), pos, isStrict());
 			returned.push(bodyType);
 			final bodyTerm = scope.getInference().closureReturn(body, bodyType, scope);
@@ -6490,7 +6477,9 @@ class TyperStage {
 		final structuralField = TyStructuralFieldRead.resolve(TyReceiverMemberLookup.structuralView(objTy, _field, ctx), _field);
 		if (structuralField != null)
 			return structuralField;
-		if (objTy.unwrapNull().isAnonymous() && isStrict())
+		if (!scope.isUntypedContext()
+			&& TyAliasExpansion.revealNonNullable(objTy).isAnonymous()
+			&& !scope.getInference().isOpenStructuralVariable(obj, objTy, scope))
 			throw new TyperError(ctx.getFilePath(), pos, "Unknown field " + _field + " on " + objTy.getDisplay());
 		if (_field == "code" && objTy.getSemanticKey() == "primitive:String")
 			throw new TyperError(ctx.getFilePath(), pos, "String has no field code");
@@ -6541,6 +6530,26 @@ class TyperStage {
 		return TyType.unknown();
 	}
 
+	/** A value can gain a concrete type during argument inference. Check the resolved
+		target after abstract dispatch, regardless of how the caller obtained it. */
+	static function rejectNonCallable(original:TyType, target:TyType, callee:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):Void {
+		if (scope.isUntypedContext() || isCallableField(target, callee, ctx, pos))
+			return;
+		// An unresolved enum constructor temporarily carries the legacy String
+		// tag. Only a resolved value proves that the caller has a real String.
+		switch callee {
+			case EEnumValue(name) if (target.getSemanticKey() == "primitive:String" && !resolvesValueName(name, scope, ctx, pos)):
+				return;
+			case _:
+		}
+		final concrete = switch target.getNominalIdentity() {
+			case null: target.isPrimitive() || target.isAnonymous();
+			case id: id.getCanonicalName() != "Class" && !TyFunctionConstraint.isFunctionConstraint(target) && !isCoreAny(target, ctx.getIndex());
+		};
+		if (concrete)
+			throw new TyperError(ctx.getFilePath(), pos, original.getDisplay() + " cannot be called");
+	}
+
 	/** A call operator uses the field value as its receiver. Rewriting a null-safe
 		field to an ordinary method call would lose the guard, even through parentheses. */
 	static function isCallableField(type:TyType, callee:HxExpr, ctx:TyperContext, pos:HxPos):Bool {
@@ -6579,6 +6588,7 @@ class TyperStage {
 					final callable = TyReceiverMemberLookup.callableTarget(inferExprType(callee, scope, ctx, pos), ctx.getIndex());
 					return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable, callExpr);
 				}
+				rejectNonCallable(candidate, candidate, callee, scope, ctx, pos);
 			}
 			// `@:using` / `using` extensions on `Class<T>` / `Enum<T>` static receivers
 			// (`Maker.fromLabel(...)`, `Kind.fromCode(...)`) when the type declares no static member.
@@ -6605,12 +6615,20 @@ class TyperStage {
 		final structuralField = TyStructuralFieldRead.resolveField(structuralView, field);
 		final structural = TyStructuralFieldRead.resolve(structuralView, field);
 		// A declared data field can hold a function or an abstract with a call operator.
+		var valueField = structural;
 		if (declaredField != null) {
-			final memberType = structural != null ? structural : declaredMemberReadType(c2, field, false, ctx, effectiveObjTy);
-			final callable = memberType == null ? null : TyReceiverMemberLookup.callableTarget(scope.getInference().expressionType(callee, memberType, scope),
-				ctx.getIndex());
-			if (callable != null && isCallableField(callable, callee, ctx, pos))
-				return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable, callExpr);
+			final memberType = switch c2 {
+				case null: structural;
+				case owner: structural != null ? structural : declaredMemberReadType(owner, field, false, ctx, effectiveObjTy);
+			};
+			switch memberType {
+				case null:
+				case type:
+					final callable = TyReceiverMemberLookup.callableTarget(scope.getInference().expressionType(callee, type, scope), ctx.getIndex());
+					if (isCallableField(callable, callee, ctx, pos))
+						return inferFunctionValueCall(sourceCallee, args, scope, ctx, pos, expectedResult, callable, callExpr);
+					valueField = callable;
+			}
 		}
 		if (scope.getInference().isUncheckedCallable(callee, scope))
 			return inferFunctionValueCall(callee, args, scope, ctx, pos, expectedResult, structural == null ? TyType.unknown() : structural);
@@ -6664,6 +6682,11 @@ class TyperStage {
 				return extensionField;
 			if (dynamicCallable != null && !dynamicCallable.isUnknown())
 				throw new TyperError(ctx.getFilePath(), pos, dynamicCallable.getDisplay() + " cannot be called");
+			switch valueField {
+				case null:
+				case type:
+					rejectNonCallable(type, TyReceiverMemberLookup.callableTarget(type, ctx.getIndex()), callee, scope, ctx, pos);
+			}
 			TyReceiverMemberLookup.rejectAbsent({
 				receiver: objTy,
 				member: field,
@@ -7157,8 +7180,6 @@ class TyperStage {
 					&& !returns.expected.isUnknown() ? returns.expected : null;
 				final valueType = value == null ? TyType.fromHintText("Void") : inferExprType(value, scope, ctx, pos, expectedReturn);
 				if (returns != null) {
-					if (value != null && valueType.isUnknown() && expectedReturn != null && returns.target != scope.getRootControlTarget())
-						TyLambdaResultContract.checkProjection(value, scope, ctx.getFilePath(), pos);
 					if (refined == null)
 						TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
