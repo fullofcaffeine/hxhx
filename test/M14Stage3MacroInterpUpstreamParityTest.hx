@@ -1443,6 +1443,32 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
+	/** Macro results still pass through generic call replay and property lowering. */
+	static function expandedCalls():Void {
+		File.saveContent(root + "/Labels.hx", 'class Labels {
+			@:isVar public var tag(get, set):String;
+			function get_tag() return tag;
+			function set_tag(value) return tag = value.toLowerCase();
+			public function new() tag = "B";
+		}');
+		File.saveContent(root + "/MakeLabels.hx", 'class MakeLabels {
+			public static macro function make() return macro {
+				final labels = new Labels();
+				final empty = new haxe.ds.Vector(0);
+				empty.map(function(item) { throw "empty"; return null; });
+				final items = new haxe.ds.Vector(1);
+				items[0] = 7;
+				final marked = items.map(i -> labels.tag + i);
+				marked[0];
+			};
+		}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon { static function main() { final label:String = MakeLabels.make(); } }');
+		final ok = compile();
+		if (ok.code != 0 || !ok.log.contains("expr_macros_expanded=1") || !ok.log.contains("stage3=no_emit_ok"))
+			throw ok.log;
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
 	/** A core name in an applied hint must resolve to the same identity as
 		the parsed type, independently of whether its declaration was loaded. */
 	static function standardArguments():Void {
@@ -1473,15 +1499,31 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		declare("Array", "Array");
 		function resolve(arg:String):TyType
 			return new TyTypeUseResolution(catalog).resolve(TyType.fromHintText("Array<" + arg + ">"), scope).getType();
-		for (name in ["Int", "Float", "Bool", "Void", "Null"]) {
-			declare("StdTypes." + name, "StdTypes");
+		for (name in ["Int", "Float", "Bool", "Void", "Null", "Dynamic"]) {
 			final short = resolve(name == "Null" ? "Null<Int>" : name);
-			final qualified = resolve(name == "Null" ? "StdTypes.Null<StdTypes.Int>" : "StdTypes." + name);
-			if (short.getSemanticKey() != qualified.getSemanticKey()
-				|| TyAssignmentCompatibility.classify(short, qualified, Strict) != Compatible
-				|| TyAssignmentCompatibility.classify(qualified, short, Strict) != Compatible)
-				throw 'Core identity differs for $name';
+			for (loaded in [false, true]) {
+				if (loaded)
+					declare("StdTypes." + name, "StdTypes");
+				for (prefix in ["StdTypes.", "std.StdTypes."]) {
+					final qualified = resolve(prefix + name + (name == "Null" ? "<StdTypes.Int>" : ""));
+					if (short.getSemanticKey() != qualified.getSemanticKey()
+						|| TyAssignmentCompatibility.classify(short, qualified, Strict) != Compatible
+						|| TyAssignmentCompatibility.classify(qualified, short, Strict) != Compatible)
+						throw 'Core identity differs for $prefix$name (loaded=$loaded)';
+				}
+			}
 		}
+		scope.directives.push(HxModuleDirective.aliasImport("StdTypes.Int", "Whole"));
+		if (resolve("Whole").getSemanticKey() != resolve("Int").getSemanticKey())
+			throw "imported core type lost its identity";
+		declare("custom.StdTypes.Int", "custom.StdTypes");
+		scope.directives.push(HxModuleDirective.wildcardImport("custom"));
+		final shadow = resolve("StdTypes.Int");
+		if (shadow.getSemanticKey() != resolve("custom.StdTypes.Int").getSemanticKey()
+			|| TyAssignmentCompatibility.classify(shadow, resolve("Int"), Strict) == Compatible
+			|| resolve("std.StdTypes.Int").getSemanticKey() != resolve("Int").getSemanticKey())
+			throw "a shadowed module must not replace the root core type";
+		scope.directives.pop();
 		if (!resolve("StdTypes.Single").hasUnresolvedComponent() || !resolve("Single").hasUnresolvedComponent())
 			throw "Single must require a platform declaration";
 		declare("StdTypes.Single", "StdTypes");
@@ -1499,6 +1541,34 @@ class M14Stage3MacroInterpUpstreamParityTest {
 				throw 'Unexpected invariant array conversion to $other';
 	}
 
+	/** Exercise the fallback itself, including paths that a fully populated
+		index would have resolved before asking for a constructor diagnostic. */
+	static function constructorScope():Void {
+		final path = "Capsule.hx";
+		final parsed = ParserStage.parse("class Capsule { public function new() {} }", path);
+		final index = TyperIndex.build([new ResolvedModule("Capsule", path, parsed)]);
+		final context = new TyperContext(index, path, "Capsule", "", [], "Capsule");
+		final types = new hxhx.macro.MacroTypeServices(context, null, path);
+		final wire = new hxhxmacrohost.MacroTypeWire(_ -> throw "unexpected wire call");
+		final views = new hxhx.macro.HxhxMacroInterpTypeViews(wire);
+		types.interpreterTypes = {checkConstructor: (e, ctx) -> views.checkConstructor(e, ctx), abstractValue: t -> views.abstractValue(t)};
+		final scope:hxhx.macro.MacroTypeServices.MacroConstructorScope = {
+			context: context,
+			parameters: [new TyTypeParameterId("method:Capsule#static#make", 0, "T")]
+		};
+		views.checkConstructor(macro new T(), scope);
+		views.checkConstructor(macro new Capsule.Capsule(), scope);
+		views.checkConstructor(macro untyped new MissingHull(), scope);
+		final missing = macro new MissingHull();
+		final failure = hxhxmacrohost.MacroContextWire.failureOf(types.typeof(missing));
+		if (failure.kind != hxhxmacrohost.MacroContextWire.ERROR
+			|| failure.message != "Type not found : MissingHull"
+			|| failure.position == null
+			|| failure.position.min != missing.pos.min
+			|| failure.position.max != missing.pos.max)
+			throw "expected a positioned constructor error on the wire";
+	}
+
 	/** A type value is a typedef of a statics record. Following its enclosing
 		Class must leave it nested. A real abstract instance has different rules. */
 	static function contextTypes():Void {
@@ -1507,15 +1577,18 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		}');
 		File.saveContent(root + "/Inspect.hx", 'import haxe.macro.Context;
 			import haxe.macro.TypeTools;
+			import haxe.macro.Type;
 			class Inspect {
 				public static macro function inspect() {
-					var missing = false;
-					try {
-						Context.typeof(macro Type.getClass(new MissingHull()));
-					} catch (e:haxe.macro.Expr.Error) {
-						missing = e.message == "Type not found : MissingHull";
+					for (expr in [macro Type.getClass(new MissingHull()), macro new Array<MissingHull>()]) {
+						var missing = false;
+						try {
+							Context.typeof(expr);
+						} catch (e:haxe.macro.Expr.Error) {
+							missing = e.message == "Type not found : MissingHull";
+						}
+						if (!missing) throw "expected missing constructor type";
 					}
-					if (!missing) throw "expected missing constructor";
 					var names = ["Abstract<Int>", "Abstract<Float>", "Abstract<Bool>"];
 					var ordinal = 0;
 					for (expr in [macro Type.getClass(Int), macro Type.getClass(Float), macro Type.getClass(Bool)]) {
@@ -1531,7 +1604,9 @@ class M14Stage3MacroInterpUpstreamParityTest {
 						}
 						ordinal++;
 					}
-					switch Context.follow(Context.typeof(macro Int)) {
+					final raw = Context.typeof(macro Int);
+					final statics = Context.follow(raw);
+					switch statics {
 						case TAnonymous(record):
 							switch record.get().status {
 								case AAbstractStatics(owner):
@@ -1540,6 +1615,25 @@ class M14Stage3MacroInterpUpstreamParityTest {
 							}
 						case _: throw "expected statics";
 					}
+					if (Context.unify(statics, Context.follow(Context.typeof(macro Float)))
+						|| Context.unify(Context.typeof(macro {a: 1}), statics)
+						|| !Context.unify(statics, raw)) throw "lost abstract identity";
+					final wrapped = TypeTools.map(Context.getType("Array"), _ -> statics);
+					if (TypeTools.toString(wrapped) != "Array<{ AbstractStatics Int }>"
+						|| TypeTools.toString(Context.follow(wrapped)) != "Array<{ AbstractStatics Int }>")
+						throw "lost nested statics";
+					final mono = Context.makeMonomorph();
+					if (!Context.unify(mono, raw)) throw "cannot bind type value";
+					final nullable = TypeTools.map(Context.getType("Null"), _ -> raw);
+					if (TypeTools.toString(Context.follow(mono, true)) != "Abstract<Int>"
+						|| TypeTools.toString(Context.follow(nullable, true)) != "Null<Abstract<Int>>")
+						throw "follow once went too far";
+					for (indirect in [mono, nullable])
+						if (TypeTools.toString(Context.follow(indirect, false)) != "{ AbstractStatics Int }"
+							|| TypeTools.toString(Context.followWithAbstracts(indirect, false)) != "{ AbstractStatics Int }")
+							throw "follow stopped at statics alias";
+					Context.typeof(macro new haxe.ds.Vector.Vector(3));
+					Context.typeof(macro untyped new Parcel.Parcel<Bool>(true));
 					final instance = Context.typeof(macro new Parcel<Bool>(false));
 					if (TypeTools.toString(Context.follow(instance)) != "Parcel<Bool>"
 						|| TypeTools.toString(TypeTools.follow(instance)) != "Parcel<Bool>"
@@ -1560,7 +1654,9 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
 		abstractConstructors();
+		expandedCalls();
 		standardArguments();
+		constructorScope();
 		contextTypes();
 		referenceComparison();
 		sharedResultScopes();

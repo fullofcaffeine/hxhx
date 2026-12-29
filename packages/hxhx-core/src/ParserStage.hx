@@ -169,7 +169,7 @@ class ParserStage {
 					existingFns.set(name, true);
 			}
 			// Authored parsing keeps all bodies. Ordinary typing needs every declared
-			// constructor signature for overload selection, but the frozen OCaml path
+			// signature for overload selection, but the frozen OCaml path
 			// can own only the first body (haxe_ocaml-95co6). Keep later overloads
 			// as separate declarations so they cannot select the first body by mistake.
 			final appended:Map<String, Bool> = new Map();
@@ -179,10 +179,7 @@ class ParserStage {
 					patchedFns.push(fn);
 					appended.set(name, true);
 					overlayChanged = true;
-				} else if (!authoredSyntax
-					&& name == "new"
-					&& appended.exists(name)
-					&& HxFunctionDecl.getMetadata(fn).indexOf("overload") >= 0) {
+				} else if (!authoredSyntax && appended.exists(name) && HxFunctionDecl.getMetadata(fn).indexOf("overload") >= 0) {
 					patchedFns.push(new HxFunctionDecl(name, HxFunctionDecl.getVisibility(fn), HxFunctionDecl.getIsStatic(fn), HxFunctionDecl.getArgs(fn),
 						HxFunctionDecl.getReturnTypeHint(fn), [], "", HxFunctionDecl.getMetadata(fn), HxFunctionDecl.getPos(fn), HxFunctionDecl.getEndPos(fn),
 						"", false));

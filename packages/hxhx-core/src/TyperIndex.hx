@@ -1542,6 +1542,10 @@ class TyperIndex {
 				// Each argument hint is searched after the previous one, so `(a:Box<Int>, b:Box<Int>)` points at b's own hint.
 				var argumentAnchor = HxFunctionDecl.getPos(fn);
 				final written = HxFunctionDecl.getArgs(fn);
+				// A declared property supplies the missing input type before the
+				// setter body is typed, including member calls on that input.
+				final setter = written.length == 1
+					&& StringTools.startsWith(functionName, "set_") ? properties.get(functionName.substr(4)) : null;
 				for (argumentIndex in 0...written.length) {
 					final argument = written[argumentIndex];
 					argNames.push(HxFunctionArg.getName(argument));
@@ -1570,7 +1574,13 @@ class TyperIndex {
 					} else {
 						rewriteMacroContextExprOfHint(trimmedHint);
 					};
-					args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
+					if (setter != null
+						&& setter.hasExplicitSetter()
+						&& setter.getIsStatic() == signatureIsStatic
+						&& trimmedHint.length == 0)
+						args.push(setter.getType());
+					else
+						args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
 					if (position.getIndex() >= 0)
 						argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
 					argOptional.push(isOptional);

@@ -1087,11 +1087,20 @@ class TyperStage {
 			final omittedBodies = new Array<Bool>();
 			final semanticDeclarations = new Array<Null<TyDeclarationInfo>>();
 			final functionIdentities = new Array<String>();
+			final seenFunctions = new haxe.ds.StringMap<Bool>();
 			for (functionIndex in 0...authoredFunctions.length) {
 				final authoredFunction = authoredFunctions[functionIndex];
 				final semanticDeclaration = semanticInfo == null ? null : semanticInfo.declarationForSource(authoredFunction);
-				final omitted = omitsMacroBody(authoredFunction, semanticDeclaration, className, context);
-				final sourceFunction = omitted ? TyMacroTargetView.declaration(authoredFunction) : authoredFunction;
+				// A secondary signature keeps its own argument types for overload lookup.
+				// Projecting it as a second implementation would duplicate the primary field.
+				final key = (HxFunctionDecl.getIsStatic(authoredFunction) ? "static|" : "instance|") + HxFunctionDecl.getName(authoredFunction);
+				final signatureOnly = seenFunctions.exists(key)
+					&& !HxFunctionDecl.getHasBody(authoredFunction)
+					&& HxFunctionDecl.getMetadata(authoredFunction).indexOf("overload") >= 0;
+				seenFunctions.set(key, true);
+				final macroBody = !signatureOnly && omitsMacroBody(authoredFunction, semanticDeclaration, className, context);
+				final omitted = signatureOnly || macroBody;
+				final sourceFunction = macroBody ? TyMacroTargetView.declaration(authoredFunction) : authoredFunction;
 				final functionIdentity = TypedFunction.stableIdentityFor(className, functionIndex, sourceFunction, semanticDeclaration);
 				var settledRecursive = false;
 				var functionEnvironment = if (!omitted

@@ -9,7 +9,7 @@ import sys.io.File;
 	hxhx's declaration scanner returned both, but `ParserStage` added scanned members by name and
 	dropped the second one, so the parse oracle saw only `new(length)`.
 
-	Authored parsing keeps every overload body. Ordinary parsing exposes both constructor
+	Authored parsing keeps every overload body. Ordinary parsing exposes all overload
 	signatures for typing and only the first body for the frozen Stage3 OCaml backend
 	(haxe_ocaml-95co6). The native check exercises the first constructor.
 
@@ -70,6 +70,16 @@ class M14AbstractOverloadSyntaxTest {
 			|| !HxFunctionDecl.getHasBody(constructors[0])
 			|| HxFunctionDecl.getHasBody(constructors[1]))
 			throw "expected both constructor signatures with only the first body";
+		final sums = [
+			for (fn in HxClassDecl.getFunctions(cls))
+				if (HxFunctionDecl.getName(fn) == "sum") fn
+		];
+		if (sums.length != 2
+			|| HxFunctionDecl.getArgs(sums[0]).length != 0
+			|| HxFunctionDecl.getArgs(sums[1]).length != 1
+			|| !HxFunctionDecl.getHasBody(sums[0])
+			|| HxFunctionDecl.getHasBody(sums[1]))
+			throw "expected both sum signatures with only the first body";
 		final ordinary = [for (entry in bodies(cls)) entry.key].join(",");
 		if (ordinary != "new,sum,get_length")
 			throw "ordinary parsing must keep only the first body of each name: " + ordinary;
