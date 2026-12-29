@@ -271,7 +271,10 @@ class M14EnumParameterInferenceTest {
 		final part = 'final part:Part<Crate<String>> = Seal("aloe");';
 		check(apply, part + 'trace(apply(part, (word:String) -> word.length));', true, parts);
 		check(apply, part + 'trace(apply(part, (amount:Int) -> amount + 9));', false, parts);
-		check(apply, "", true, 'class Crate<K> {} enum Part<T> { Seal(item:T):Part<Crate<T>>; }');
+		check('static function read(word:String):Int return word.length;
+		static function apply(p:Part<Crate<String>>):Int {
+			return switch p { case Seal(content): read(content); }
+		}', "", false, 'class Crate<K> {} enum Part<T> { Seal(item:T):Part<Crate<T>>; }');
 		constructorDefaults();
 		nullableDefaultResult();
 		restDefault();

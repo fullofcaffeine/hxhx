@@ -47,7 +47,7 @@ function resolve(input:TyType, name:String, arity:Int, context:TyperContext, pos
 	// result arguments. Match the entire result before exposing any solution
 	// to the payload, keeping same-named binders distinct by declaration.
 	final parameters = declaration.getTypeParameterIds();
-	if (parameters.length > 0) {
+	if (parameters.length > enumOwner.getTypeParameterIds().length) {
 		final solver = new TyInferenceSolver(declaration.getIdentity().getCanonicalKey());
 		final variables = new haxe.ds.StringMap<TyInferenceTerm>();
 		for (parameter in parameters)
