@@ -1415,10 +1415,153 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("Dual.enter()", ["macro_run[0]=macro-in-macro"]);
 	}
 
+	/** An abstract can expose multiple constructor signatures even when only
+		one body can be emitted by the legacy backend. Check both arity bounds. */
+	static function abstractConstructors():Void {
+		File.saveContent(root + "/Bin.hx", 'abstract Bin<T>(Array<T>) {
+			extern overload public inline function new(n:Int) this = [];
+			extern overload public inline function new(n:Int, token:T):Bin<T> this = [token];
+		}');
+		File.saveContent(root + "/Factory.hx", 'class Factory {
+			public static macro function make() return macro new Bin<String>(3, "iris");
+		}');
+		File.saveContent(root + "/Beacon.hx", 'class Beacon {
+			static function main() {
+				final first = new Bin<String>(8);
+				final second = Factory.make();
+			}
+		}');
+		final ok = compile();
+		if (ok.code != 0 || !ok.log.contains("expr_macros_expanded=1") || !ok.log.contains("stage3=no_emit_ok"))
+			throw ok.log;
+		for (args in ["", '3, "iris", true']) {
+			File.saveContent(root + "/Beacon.hx", 'class Beacon { static function main() { new Bin<String>($args); } }');
+			final rejected = compile();
+			if (rejected.code != 2 || !rejected.log.contains("Could not find a suitable overload"))
+				throw 'Expected constructor overload rejection for ($args)\n${rejected.log}';
+		}
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** A core name in an applied hint must resolve to the same identity as
+		the parsed type, independently of whether its declaration was loaded. */
+	static function standardArguments():Void {
+		final scope:TyTypeDeclaration.TyTypeResolutionContext = {
+			modulePath: "Sample",
+			filePath: "Sample.hx",
+			packagePath: "",
+			directives: [],
+			parameters: [],
+			position: HxPos.unknown()
+		};
+		final catalog = new TyTypeDeclarationCatalog();
+		function declare(path:String, owner:String):Void {
+			catalog.add(new TyTypeDeclaration({
+				canonicalName: path,
+				visibility: Public,
+				kind: Nominal(new TyNominalTypeId(path)),
+				context: {
+					modulePath: owner,
+					packagePath: "",
+					directives: [],
+					parameters: [],
+					filePath: owner + ".hx",
+					position: scope.position
+				}
+			}));
+		}
+		declare("Array", "Array");
+		function resolve(arg:String):TyType
+			return new TyTypeUseResolution(catalog).resolve(TyType.fromHintText("Array<" + arg + ">"), scope).getType();
+		for (name in ["Int", "Float", "Bool", "Void", "Null"]) {
+			declare("StdTypes." + name, "StdTypes");
+			final short = resolve(name == "Null" ? "Null<Int>" : name);
+			final qualified = resolve(name == "Null" ? "StdTypes.Null<StdTypes.Int>" : "StdTypes." + name);
+			if (short.getSemanticKey() != qualified.getSemanticKey()
+				|| TyAssignmentCompatibility.classify(short, qualified, Strict) != Compatible
+				|| TyAssignmentCompatibility.classify(qualified, short, Strict) != Compatible)
+				throw 'Core identity differs for $name';
+		}
+		if (!resolve("StdTypes.Single").hasUnresolvedComponent() || !resolve("Single").hasUnresolvedComponent())
+			throw "Single must require a platform declaration";
+		declare("StdTypes.Single", "StdTypes");
+		if (resolve("Single").getSemanticKey() != resolve("StdTypes.Single").getSemanticKey())
+			throw "Declared Single must resolve through StdTypes";
+		declare("divergent.Int", "divergent.Int");
+		for (other in [
+			"divergent.Int",
+			"StdTypes.Float",
+			"StdTypes.Bool",
+			"StdTypes.Single",
+			"StdTypes.String"
+		])
+			if (TyAssignmentCompatibility.classify(resolve(other), resolve("Int"), Strict) == Compatible)
+				throw 'Unexpected invariant array conversion to $other';
+	}
+
+	/** A type value is a typedef of a statics record. Following its enclosing
+		Class must leave it nested. A real abstract instance has different rules. */
+	static function contextTypes():Void {
+		File.saveContent(root + "/Parcel.hx", 'abstract Parcel<T>(Array<T>) {
+			public inline function new(item:T) this = [item];
+		}');
+		File.saveContent(root + "/Inspect.hx", 'import haxe.macro.Context;
+			import haxe.macro.TypeTools;
+			class Inspect {
+				public static macro function inspect() {
+					var missing = false;
+					try {
+						Context.typeof(macro Type.getClass(new MissingHull()));
+					} catch (e:haxe.macro.Expr.Error) {
+						missing = e.message == "Type not found : MissingHull";
+					}
+					if (!missing) throw "expected missing constructor";
+					var names = ["Abstract<Int>", "Abstract<Float>", "Abstract<Bool>"];
+					var ordinal = 0;
+					for (expr in [macro Type.getClass(Int), macro Type.getClass(Float), macro Type.getClass(Bool)]) {
+						var t = Context.typeof(expr);
+						for (item in [t, Context.follow(t), TypeTools.follow(t), Context.followWithAbstracts(t)]) {
+							switch item {
+								case TAbstract(owner, [TType(label, [])]):
+									if (owner.get().name != "Class") throw "wrong owner";
+									var name = label.get().name;
+									if (name != names[ordinal] || TypeTools.toString(item) != "Class<" + name + ">") throw "wrong nested alias";
+								case _: throw "lost nested alias";
+							}
+						}
+						ordinal++;
+					}
+					switch Context.follow(Context.typeof(macro Int)) {
+						case TAnonymous(record):
+							switch record.get().status {
+								case AAbstractStatics(owner):
+									if (owner.get().name != "Int") throw "wrong statics owner";
+								case _: throw "wrong statics";
+							}
+						case _: throw "expected statics";
+					}
+					final instance = Context.typeof(macro new Parcel<Bool>(false));
+					if (TypeTools.toString(Context.follow(instance)) != "Parcel<Bool>"
+						|| TypeTools.toString(TypeTools.follow(instance)) != "Parcel<Bool>"
+						|| TypeTools.toString(Context.followWithAbstracts(instance)) != "Array<Bool>")
+						throw "wrong abstract instance";
+					return macro 42;
+				}
+			}');
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() { final value = Inspect.inspect(); } }");
+		final ok = compile();
+		if (ok.code != 0 || !ok.log.contains("stage3=no_emit_ok") || ok.log.contains("macro_context_unsupported="))
+			throw ok.log;
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		abstractConstructors();
+		standardArguments();
+		contextTypes();
 		referenceComparison();
 		sharedResultScopes();
 		sharedLiterals();

@@ -79,6 +79,7 @@ private typedef Frame = {
 	final site:InterpCallSite;
 	final services:MacroContextServices;
 	final wire:MacroTypeWire;
+	final views:HxhxMacroInterpTypeViews;
 	var diagnostic:Null<TyperError>;
 }
 
@@ -168,11 +169,11 @@ class HxhxMacroInterpHost {
 			typeExpr: typeExpr,
 			getType: name -> frame.wire.getType(name),
 			resolveType: (ct, pos) -> frame.wire.resolveType(expansion().complex(ct), pos),
-			follow: (t, once) -> frame.wire.follow(t, once),
-			followWithAbstracts: (t, once) -> frame.wire.followWithAbstracts(t, once),
+			follow: (t, once) -> frame.views.follow(t, once, false),
+			followWithAbstracts: (t, once) -> frame.views.follow(t, once, true),
 			unify: (a, b) -> frame.wire.unify(a, b),
 			toComplexType: t -> frame.wire.toComplexType(t),
-			typeToString: t -> frame.wire.toString(t),
+			typeToString: t -> frame.views.text(t),
 			makeMonomorph: () -> frame.wire.makeMonomorph(),
 			getExpectedType: () -> frame.wire.getExpectedType(),
 			getLocalType: () -> frame.wire.getLocalType(),
@@ -211,10 +212,15 @@ class HxhxMacroInterpHost {
 		return scoped(() -> {
 			final services = MacroContextHostServices.forCall(site.file, site.anchor, site.typer, baseClassPaths, null, site.arguments);
 			final parent = frame;
+			final wire = new MacroTypeWire(req -> MacroContextHostServices.handle(services, req), MacroTypedExprWire.method);
+			final views = new HxhxMacroInterpTypeViews(wire);
+			if (services.types != null)
+				services.types.interpreterTypes = {checkConstructor: views.checkConstructor, abstractValue: views.abstractValue};
 			frame = {
 				site: site,
 				services: services,
-				wire: new MacroTypeWire(req -> MacroContextHostServices.handle(services, req), MacroTypedExprWire.method),
+				wire: wire,
+				views: views,
 				diagnostic: null
 			};
 			return protect(() -> {

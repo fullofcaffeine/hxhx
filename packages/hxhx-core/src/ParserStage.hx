@@ -168,11 +168,10 @@ class ParserStage {
 				if (name != null && name.length > 0)
 					existingFns.set(name, true);
 			}
-			// Add each scanned function whose name the parsed declaration lacks. Authored parsing
-			// keeps every same-name overload, as upstream does (`haxe.ds.Vector` declares two
-			// `extern overload` constructors). The compile path keeps the first one only: the frozen
-			// Stage3 OCaml backend rejects an abstract with two constructor bodies
-			// (`Stage3OcamlAbstractConstructors`, haxe_ocaml-95co6).
+			// Authored parsing keeps all bodies. Ordinary typing needs every declared
+			// constructor signature for overload selection, but the frozen OCaml path
+			// can own only the first body (haxe_ocaml-95co6). Keep later overloads
+			// as separate declarations so they cannot select the first body by mistake.
 			final appended:Map<String, Bool> = new Map();
 			for (fn in HxClassDecl.getFunctions(scanned)) {
 				final name = HxFunctionDecl.getName(fn);
@@ -180,6 +179,13 @@ class ParserStage {
 					patchedFns.push(fn);
 					appended.set(name, true);
 					overlayChanged = true;
+				} else if (!authoredSyntax
+					&& name == "new"
+					&& appended.exists(name)
+					&& HxFunctionDecl.getMetadata(fn).indexOf("overload") >= 0) {
+					patchedFns.push(new HxFunctionDecl(name, HxFunctionDecl.getVisibility(fn), HxFunctionDecl.getIsStatic(fn), HxFunctionDecl.getArgs(fn),
+						HxFunctionDecl.getReturnTypeHint(fn), [], "", HxFunctionDecl.getMetadata(fn), HxFunctionDecl.getPos(fn), HxFunctionDecl.getEndPos(fn),
+						"", false));
 				}
 			}
 
@@ -232,7 +238,6 @@ class ParserStage {
 		final parsedMain = HxModuleDecl.getMainClass(parsed);
 		final parsedMainIsPlaceholder = HxModuleDecl.getClasses(parsed).indexOf(parsedMain) < 0;
 		var main = parsedMain;
-		main = overlayScannedDecl(main);
 		var mainName = main == null ? "" : HxClassDecl.getName(main);
 		if (expectedMainClass != null && expectedMainClass.length > 0) {
 			for (c in enumDecls) {
@@ -246,7 +251,7 @@ class ParserStage {
 			}
 			for (c in abstractDecls) {
 				final nm = HxClassDecl.getName(c);
-				// Prefer the parser-owned header, already enriched above, so selecting
+				// Prefer the parser-owned header, enriched below, so selecting
 				// an abstract as the module entry cannot discard its metadata.
 				if (nm == expectedMainClass && mainName != expectedMainClass) {
 					main = c;
@@ -257,16 +262,18 @@ class ParserStage {
 			}
 		}
 
+		// Enrich the entry only once. Reapplying the first scanned declaration
+		// by name would give its body flag and return hint to every overload.
+		main = overlayScannedDecl(main);
 		final classes = new Array<HxClassDecl>();
 		final seen:Map<String, Bool> = new Map();
 		function pushUnique(c:HxClassDecl):Void {
-			c = overlayScannedDecl(c);
 			if (c == null)
 				return;
 			final nm = HxClassDecl.getName(c);
 			if (nm != null && nm.length > 0 && seen.exists(nm))
 				return;
-			classes.push(c);
+			classes.push(c == main ? c : overlayScannedDecl(c));
 			if (nm != null && nm.length > 0)
 				seen.set(nm, true);
 		}

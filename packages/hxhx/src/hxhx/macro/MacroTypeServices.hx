@@ -463,7 +463,7 @@ class MacroTypeServices {
 				definition.getCanonicalName();
 			case TypeParameter(_):
 				throw new MacroTypeUnsupported("mutating metadata on a type parameter handle is not supported in hxhx yet");
-			case Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) | GenerationExpression(_, _, _) | ConstExpr(_):
+			case AbstractValue(_) | Anonymous(_) | Mono(_) | Fields(_, _) | Overloads(_, _) | MethodExpression(_, _) | GenerationExpression(_, _, _) | ConstExpr(_):
 				throw "type handle " + handle + " does not name a BaseType with mutable metadata";
 		};
 	}
@@ -506,6 +506,13 @@ class MacroTypeServices {
 		return respond(type);
 	}
 
+	/** An interpreter frame can diagnose missing source names before export.
+		Other unsupported types remain explicit failures of the type codec. */
+	public var interpreterTypes:Null<{
+		final checkConstructor:(Expr, TyperContext) -> Void;
+		final abstractValue:TyType->Int;
+	}>;
+
 	public function typeof(expression:Expr):String {
 		final positions = new MacroSyntaxPositions(callFile);
 		final syntax = new MacroSyntaxImport(positions).result(expression);
@@ -530,6 +537,8 @@ class MacroTypeServices {
 			final message = TyperStage.extractRawDiagnostic(error.message);
 			return MacroContextWire.respondError(MacroContextWire.ERROR, message == null ? error.message : message, expression.pos);
 		}
+		if (interpreterTypes != null && type.hasUnresolvedComponent())
+			interpreterTypes.checkConstructor(expression, activeContext);
 		return respond(type);
 	}
 
@@ -1066,6 +1075,12 @@ class MacroTypeServices {
 			writeType(writer, classScheme.preview());
 			return;
 		}
+		if (type.isAbstractMeta() && interpreterTypes != null) {
+			writer.string("TType");
+			writeRef(writer, interpreterTypes.abstractValue(type), type.getDisplay());
+			writer.count(0);
+			return;
+		}
 		if (type.isAbstractMeta()) {
 			writer.string("TAbstract");
 			writeRef(writer, MacroTypeHandles.issue("primitive:Abstract", Primitive("Abstract", index.getByFullName("Abstract"))), "Abstract");
@@ -1284,6 +1299,8 @@ class MacroTypeServices {
 					classRecord(writer, info);
 			case AbstractImpl(info):
 				abstractImplClassRecord(writer, info);
+			case AbstractValue(_):
+				throw new MacroTypeUnsupported("Abstract statics are local to the issuing interpreter frame");
 			case Primitive(name, info):
 				if (info != null)
 					record(writer, Nominal(info))
@@ -1989,6 +2006,10 @@ class MacroTypeServices {
 			case Nominal(info): TyType.nominal(info.getIdentity(), parameters);
 			case AbstractImpl(info): TyType.nominal(info.getIdentity(), parameters);
 			case Primitive(name, _): TyType.fromHintText(name);
+			case AbstractValue(type):
+				if (parameters.length != 0)
+					throw "An abstract statics typedef takes no type parameters";
+				type;
 			case NullAbstract(_):
 				if (parameters.length != 1)
 					throw "Null takes one type parameter";

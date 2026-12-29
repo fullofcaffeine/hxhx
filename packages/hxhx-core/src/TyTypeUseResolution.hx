@@ -248,6 +248,17 @@ class TyTypeUseResolution {
 	}
 
 	function resolvePath(path:String, args:Array<TyType>, context:TyTypeResolutionContext, required:Bool, ?display:String):TyType {
+		// Parsed syntax and macro-produced hints must agree before an enclosing
+		// generic type is built. Single is platform-dependent and still requires
+		// a visible declaration. Never strip the module from arbitrary names.
+		if (path == "StdTypes.Null" && args.length == 1)
+			return TyType.nullable(args[0]);
+		if (args.length == 0)
+			switch path {
+				case "StdTypes.Int" | "StdTypes.Float" | "StdTypes.Bool" | "StdTypes.Void":
+					return TyType.fromHintText(path.substr("StdTypes.".length));
+				default:
+			}
 		if (args.length == 0)
 			for (offset in 0...context.parameters.length) {
 				final parameter = context.parameters[context.parameters.length - 1 - offset];
@@ -337,13 +348,12 @@ class TyTypeUseResolution {
 					for (index in 0...arguments.length)
 						resolveSyntax(arguments[index], positioned, scope + "/type-arg:" + index)
 				];
-				if ((path == "Null" || path == "StdTypes.Null") && args.length == 1) {
+				if (path == "Null" && args.length == 1) {
 					TyType.nullable(args[0]);
 				} else if (args.length == 0
 					&& (path == "Int" || path == "Float" || path == "Bool" || path == "String" || path == "Void" || path == "Dynamic")) {
 					TyType.fromHintText(path);
-				} else if (args.length == 0
-					&& (path == "StdTypes.Int" || path == "StdTypes.Float" || path == "StdTypes.Bool" || path == "StdTypes.Void" || path == "StdTypes.Dynamic")) {
+				} else if (args.length == 0 && path == "StdTypes.Dynamic") {
 					TyType.fromHintText(segments[1]);
 				} else {
 					resolvePath(path, args, positioned, true);

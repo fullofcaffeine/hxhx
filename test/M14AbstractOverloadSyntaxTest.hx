@@ -9,10 +9,9 @@ import sys.io.File;
 	hxhx's declaration scanner returned both, but `ParserStage` added scanned members by name and
 	dropped the second one, so the parse oracle saw only `new(length)`.
 
-	Authored parsing (the parse oracle) now keeps every overload. The compile path keeps the first
-	one only: the frozen Stage3 OCaml backend rejects an abstract with two constructor bodies, and
-	making both visible waits for the single OCaml lowering (haxe_ocaml-95co6). The native check
-	proves the compile path still builds an overloaded abstract.
+	Authored parsing keeps every overload body. Ordinary parsing exposes both constructor
+	signatures for typing and only the first body for the frozen Stage3 OCaml backend
+	(haxe_ocaml-95co6). The native check exercises the first constructor.
 
 	`expected.bodies.json` lists the bodies upstream's parse recorder printed for `Cells`, in
 	declaration order.
@@ -20,18 +19,23 @@ import sys.io.File;
 class M14AbstractOverloadSyntaxTest {
 	static final root = "test/fixtures/abstract_overload_syntax";
 
-	static function bodies(source:String, authored:Bool):Array<{key:String, body:String}> {
+	static function cells(source:String, authored:Bool):HxClassDecl {
 		final path = root + "/Main.hx";
 		final decl = (authored ? ParserStage.parseAuthored(source, path) : ParserStage.parse(source, path)).getDecl();
-		final export = new MacroBodyExport(new MacroSyntaxPositions(path));
-		final position:Position = {file: path, min: 0, max: 0};
 		for (cls in HxModuleDecl.getClasses(decl))
 			if (HxClassDecl.getName(cls) == "Cells")
-				return [
-					for (fn in HxClassDecl.getFunctions(cls))
-						if (HxFunctionDecl.getHasBody(fn)) {key: HxFunctionDecl.getName(fn), body: ParseOracleHxhx.functionBody(cls, fn, export, position)}
-				];
+				return cls;
 		throw "missing abstract Cells";
+	}
+
+	static function bodies(cls:HxClassDecl):Array<{key:String, body:String}> {
+		final path = root + "/Main.hx";
+		final export = new MacroBodyExport(new MacroSyntaxPositions(path));
+		final position:Position = {file: path, min: 0, max: 0};
+		return [
+			for (fn in HxClassDecl.getFunctions(cls))
+				if (HxFunctionDecl.getHasBody(fn)) {key: HxFunctionDecl.getName(fn), body: ParseOracleHxhx.functionBody(cls, fn, export, position)}
+		];
 	}
 
 	static function describe(entries:Array<{key:String, body:String}>):String
@@ -47,20 +51,33 @@ class M14AbstractOverloadSyntaxTest {
 			throw "abstract overload observer differs: " + stdout + stderr;
 	}
 
-	public static function main():Void {
+	static function checkSyntax():Void {
 		final source = File.getContent(root + "/Main.hx");
 		final expected:Array<{key:String, body:String}> = haxe.Json.parse(File.getContent(root + "/expected.bodies.json"));
-		final authored = bodies(source, true);
+		final authored = bodies(cells(source, true));
 		if (describe(authored) != describe(expected))
 			throw "authored overloads differ:\nexpected:\n" + describe(expected) + "\nactual:\n" + describe(authored);
 		Sys.println("ABSTRACT_OVERLOAD_AUTHORED:PASS");
 
-		// The compile path keeps the first overload of each name, as before.
-		final ordinary = [for (entry in bodies(source, false)) entry.key].join(",");
+		final cls = cells(source, false);
+		final constructors = [
+			for (fn in HxClassDecl.getFunctions(cls))
+				if (HxFunctionDecl.getName(fn) == "new") fn
+		];
+		if (constructors.length != 2
+			|| HxFunctionDecl.getArgs(constructors[0]).length != 1
+			|| HxFunctionDecl.getArgs(constructors[1]).length != 2
+			|| !HxFunctionDecl.getHasBody(constructors[0])
+			|| HxFunctionDecl.getHasBody(constructors[1]))
+			throw "expected both constructor signatures with only the first body";
+		final ordinary = [for (entry in bodies(cls)) entry.key].join(",");
 		if (ordinary != "new,sum,get_length")
-			throw "ordinary parsing must keep the first overload only: " + ordinary;
+			throw "ordinary parsing must keep only the first body of each name: " + ordinary;
 		Sys.println("ABSTRACT_OVERLOAD_ORDINARY:PASS");
+	}
 
+	public static function main():Void {
+		checkSyntax();
 		observe("node_modules/.bin/haxe", ["-cp", root, "--run", "Main"], File.getContent(root + "/expected.stdout"));
 		Sys.println("ABSTRACT_OVERLOAD_UPSTREAM_RUN:PASS");
 

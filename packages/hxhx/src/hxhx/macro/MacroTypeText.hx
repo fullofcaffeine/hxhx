@@ -48,6 +48,8 @@ class MacroTypeText {
 			final arguments = type.getTypeArguments();
 			return arguments.length == 1 ? "Dynamic<" + show(arguments[0]) + ">" : "Dynamic";
 		}
+		if (type.isAbstractMeta())
+			return "Abstract" + parameters(type.getTypeArguments());
 		if (type.isPrimitive())
 			return type.getDisplay();
 		final identity = type.getNominalIdentity();
