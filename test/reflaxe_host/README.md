@@ -98,6 +98,15 @@ produce identical ML and Dune files and match the interpreter's output.
 of a conditional block containing either an empty array or a real `HxToken`.
 Both branches execute. The nonempty one reports the token's source position.
 
+`LexerProbe` calls `HxLexer.next()` through the end of input. Both Dune
+executables run with an empty PATH and must print the same nine token
+positions and values as Haxe 4.3.7. The probe compares the file inventory,
+Dune files and ML bytes. It reports differences in four modules separately.
+Stock optimizes branches in `HxIntegerLiteral`, inlines more helpers in
+`HxLexer`, unrolls a short loop in `HxStringEscape` and records its module
+fields under a different class name in `HxTypeRegistry`. Any other byte
+difference fails the probe.
+
 Run `node test/reflaxe_host/hxhx-probe.js --parser` separately to compare
 the full `ParserStage.parse` path. It reads a method declaration and counts
 its arguments and statements. The stock build includes the typer and macro

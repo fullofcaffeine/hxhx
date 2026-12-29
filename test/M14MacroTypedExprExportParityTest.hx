@@ -201,13 +201,23 @@ class M14MacroTypedExprExportParityTest {
 		})))
 			throw "unbraced indexed loop must expose its cursor, bound and while";
 		for (name in ["guardedLocal", "pairLocal"]) {
-			try {
-				read(name);
-				throw "duplicated a switch local in " + name;
-			} catch (error:String) {
-				if (!error.contains("unsupported") || !error.contains("switch fallback"))
-					throw error;
+			final ids = new Array<Int>();
+			final reads = new Array<Int>();
+			function inspect(node:MacroExpr):Void {
+				switch node.expr {
+					case TVar(v, _) if (v.name == "saved"):
+						if (ids.contains(v.id))
+							throw "duplicated a switch local in " + name;
+						ids.push(v.id);
+					case TLocal(v) if (v.name == "saved"):
+						reads.push(v.id);
+					default:
+				}
+				haxe.macro.TypedExprTools.iter(node, inspect);
 			}
+			inspect(read(name));
+			if (ids.length != (name == "guardedLocal" ? 2 : 4) || ids.join(",") != reads.join(","))
+				throw name + " lost fallback declarations or reads: " + ids + " / " + reads;
 		}
 	}
 

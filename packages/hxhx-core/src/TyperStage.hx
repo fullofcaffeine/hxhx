@@ -3677,6 +3677,12 @@ class TyperStage {
 			final candidateReceiverType = receiver == null ? (isStatic ? expectedEnum : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
 				receiver.type, pass1Scope);
 			var initial = callableFor(candidateOwner, candidate, candidateReceiverType);
+			// An enum constructor is selected by its owner before argument checking.
+			// An invalid arity must not escape as an unresolved function-value call.
+			if (declaration != null && declaration.getIsEnumConstructor() && !initial.acceptsArity(args.length)) {
+				rejectedArgumentTypes = true;
+				continue;
+			}
 			final initialTrial = inputTrial(declaration, initial, argTypes);
 			if (initialTrial != null)
 				initial = initialTrial.getSignature();

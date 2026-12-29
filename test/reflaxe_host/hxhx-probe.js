@@ -86,6 +86,13 @@ function probe(buildNative) {
 			name: 'tokens', main: 'TokenProbe', modules: ['HxToken', 'HxPos', 'HxTokenKind'],
 			stdout: 'line 1, col 7\n0\n'
 		})
+		checkComponent(root, framework, native, {
+			name: 'lexer', main: 'LexerProbe', modules: ['HxLexer', 'HxToken', 'HxTokenKind'],
+			// Stock unrolls short loops, inlines more helpers and names module-level fields differently.
+			runtimeOnly: ['HxIntegerLiteral.ml', 'HxLexer.ml', 'HxStringEscape.ml', 'HxTypeRegistry.ml'],
+			stdout: 'line 1, col 1 TIdent(pear)\nline 1, col 5 TDot\nline 1, col 7 TInt(42)\nline 1, col 10 TOther(64)\n'
+				+ 'line 1, col 12 TFloat(0.5)\nline 1, col 15 TRegex(ab,i)\nline 1, col 22 TOther(126)\nline 1, col 24 string=ABC double\nline 1, col 42 TEof\n'
+		})
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
@@ -143,6 +150,11 @@ class Main {
 		Sys.println(InlineCases.omitted());
 		Sys.println(InlineCases.assigned(0));
 		Sys.println(InlineCases.conditional(true, 4));
+		Sys.println(Patterns.guarded(1, false));
+		Sys.println(Patterns.guarded(2, true));
+		Sys.println(Patterns.guarded(3, false));
+		Sys.println(Patterns.parcels());
+		Sys.println(Patterns.count([1, 0, 2, 1]));
 		Sys.println(Sys.args().join("|"));
 	}
 }`)
@@ -152,7 +164,8 @@ class Main {
 			: ['-cp', 'missing', '--foo', '-D', 'ocaml_no_build', '--hxhx-ocaml-backend=stage3', '--']
 		const out = path.join(dir, flag === '--run' ? 'long' : 'short', 'app')
 		const output = run(command, [...prefix, ...shim, ...flags, '--ocaml-output', out, flag, 'Main', ...runtime], {env})
-		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n2\n17\n' + reference + runtime.join('|') + '\n')
+		assert.equal(output.toString(), 'true\nx=second/label\n3\n4\n7\n6\n2\n17\n' + reference
+			+ '11\n2\n13\nlong:pear/a/plum/missing/missing/other\n2\n' + runtime.join('|') + '\n')
 		const methods = fs.readFileSync(path.join(out, 'InlineCases.ml'), 'utf8').split(/^let /m)
 		for (const name of ['omitted', 'assigned']) {
 			const body = methods.find(method => method.startsWith(name + ' ='))
@@ -160,17 +173,6 @@ class Main {
 			assert.doesNotMatch(body, /HxRuntime\.hx_null/)
 		}
 	}
-	fs.writeFileSync(path.join(dir, 'Fallback.hx'), `
-class Fallback {
-	static function main() {
-		final input = Sys.args().length;
-		switch input {
-			case 1 if (input > 0): Sys.println(1);
-			case _: final saved = input; Sys.println(saved);
-		}
-	}
-}`)
-	reject([backend, ...flags, '--ocaml-output', path.join(dir, 'invalid'), '-D', 'ocaml_no_build', '-main', 'Fallback'], 'switch fallback')
 	console.log('HXHX_STANDALONE_CLI_EFFECTS_OK --run, -x, full DCE, inline order, defaults and control flow')
 }
 
@@ -188,17 +190,24 @@ function emitCli(framework, native, args) {
 			{env: {...interpEnv, HXHX_FORBID_STAGE0: '1'}})
 }
 
-function verify(stock, files, dir, expected, mode) {
+function verify(stock, files, dir, expected, mode, runtimeOnly = []) {
 	assert.deepEqual(sources(dir), files)
+	const differences = []
 	for (const file of files) {
 		const bytes = fs.readFileSync(path.join(stock, file))
-		assert(bytes.length && bytes.equals(fs.readFileSync(path.join(dir, file))), mode + ' byte mismatch in ' + file)
+		const generated = fs.readFileSync(path.join(dir, file))
+		assert(bytes.length && generated.length, mode + ' empty file ' + file)
+		if (!bytes.equals(generated)) {
+			assert(runtimeOnly.includes(file), mode + ' byte mismatch in ' + file)
+			differences.push(file)
+		}
 	}
 	assert.deepEqual(execute(dir), expected)
+	return differences
 }
 
 // Run each compiler component with ordinary inlining and default DCE.
-function checkComponent(root, framework, native, {name, main, modules, stdout}) {
+function checkComponent(root, framework, native, {name, main, modules, stdout, runtimeOnly}) {
 	const start = Date.now()
 	const stock = path.join(root, name, 'stock/app')
 	const actual = path.join(root, name, 'cli/app')
@@ -211,9 +220,11 @@ function checkComponent(root, framework, native, {name, main, modules, stdout}) 
 	for (const file of [...modules, main].map(module => module + '.ml').concat(['dune', 'dune-project']))
 		assert(files.includes(file), 'missing ' + file)
 	assert.deepEqual(execute(stock), expected)
-	verify(stock, files, actual, expected, name)
+	const differences = verify(stock, files, actual, expected, name, runtimeOnly)
+	const count = files.filter(f => f.endsWith('.ml')).length
+	if (differences.length) console.log('HXHX_REFLAXE_RUNTIME_ONLY', name, differences.join(', '))
 	console.log('HXHX_REFLAXE_' + name.toUpperCase() + '_OK', native ? 'compiler.exe PATH=""' : 'interpreter',
-		files.filter(f => f.endsWith('.ml')).length, '.ml files + Dune byte-identical, stdout =', JSON.stringify(stdout), Date.now() - start, 'ms')
+		differences.length ? (count - differences.length) + '/' + count : count, '.ml files + Dune byte-identical, stdout =', JSON.stringify(stdout), Date.now() - start, 'ms')
 }
 
 function compare({root, host, framework, native, forbidden, mode}) {

@@ -1178,6 +1178,13 @@ class MacroTypeServices {
 			writer.count(0);
 			return;
 		}
+		// A generic call whose result is discarded can retain an open parameter.
+		// Its identity belongs to this instantiation, not to the generic declaration.
+		if (generationPhase && type.isOpenMethodParameter()) {
+			writer.string("TMono");
+			writeRef(writer, MacroTypeHandles.issue(type.getSemanticKey(), Mono(type)), "<mono>");
+			return;
+		}
 		if (type.isUnknown() || type.isNullLiteral() || type.isOpenValue()) {
 			writer.string("TMono");
 			writeRef(writer, MacroTypeHandles.issue(null, Mono(type)), "<mono>");

@@ -1,4 +1,6 @@
 import haxe.macro.Expr;
+// Bare calls build parser syntax. Macro constructors are selected by their ExprDef context.
+import HxExpr;
 
 /**
 	One authored splice inside a macro quotation, kept as ordinary syntax until the lowered

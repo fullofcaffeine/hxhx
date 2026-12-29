@@ -1,5 +1,7 @@
 import sys.io.File;
 
+using StringTools;
+
 /** Imported enum constructors constrain generic arguments with their exact declaration type. */
 class M14EnumImportConstraintTest {
 	static function main():Void {
@@ -7,6 +9,44 @@ class M14EnumImportConstraintTest {
 			check(directive, false);
 		check("", true);
 		precedence();
+		payloadPrecedence();
+	}
+
+	/** Arguments validate the selected constructor. They cannot search shadowed imports for a better fit. */
+	static function payloadPrecedence():Void {
+		final root = ".tmp/enum_import_payload";
+		sys.FileSystem.createDirectory(root);
+		final entries = 'enum Tree { ECall(n:Int, label:String); } enum Message { ECall(label:String); }';
+		final path = root + "/Entries.hx";
+		File.saveContent(path, entries);
+		for (row in [
+			{local: 'x = ECall("hi")', owner: "Message", error: ""},
+			{local: 'x:Tree = ECall(2, "hi")', owner: "Tree", error: ""},
+			{local: 'x = ECall(2, "hi")', owner: "", error: "Int should be String"},
+			{local: 'x:Tree = ECall(2)', owner: "", error: "Not enough arguments"},
+			{local: 'x:Tree = ECall("no", "hi")', owner: "", error: "String should be Int"}
+		]) {
+			final source = 'import Entries.Tree; import Entries.Message; class Main { static function main() { final '
+				+ row.local
+				+ '; Sys.println(Type.getEnumName(Type.getEnum(x))); } }';
+			final file = root + "/Main.hx";
+			File.saveContent(file, source);
+			final stock = ObservedProcess.run("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--interp"]);
+			if (row.error == "" ? !stock.succeeded() || stock.stdout != row.owner + "\n" : stock.code != 1 || !stock.stderr.contains(row.error))
+				throw row.local + stock.stderr + stock.stdout;
+			final main = new ResolvedModule("Main", file, ParserStage.parse(source, file));
+			final enums = new ResolvedModule("Entries", path, ParserStage.parse(entries, path));
+			try {
+				final typed = TyperStage.typeResolvedModule(main, TyperIndex.build([enums, main]));
+				final value = typed.getTypedClasses()[0].getFunctions()[0].getBody().getStatements()[0].getExpressions()[0];
+				final declaration = value.getDeclaration();
+				if (row.error != "" || declaration == null || declaration.getOwner().getCanonicalName() != "Entries." + row.owner)
+					throw "wrong constructor for " + row.local;
+			} catch (error:TyperError) {
+				if (row.error == "" || !error.getMessage().contains("No compatible method signature for ECall"))
+					throw error;
+			}
+		}
 	}
 
 	/** A module import keeps declaration order; later explicit type imports shadow earlier ones. */
