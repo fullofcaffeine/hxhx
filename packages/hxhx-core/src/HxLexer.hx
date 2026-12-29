@@ -199,6 +199,18 @@ class HxLexer {
 		}
 	}
 
+	/** A quoted object key counts for excess-field checking only if the
+		entire key forms one identifier. Never lex arbitrary string content. */
+	public static function isIdentifierKey(text:String):Bool {
+		if (text.length == 0 || !isIdentStart(StringTools.fastCodeAt(text, 0)))
+			return false;
+		final lexer = new HxLexer(text);
+		return switch lexer.readIdent(lexer.pos()).kind {
+			case TIdent(name): name == text;
+			default: false;
+		};
+	}
+
 	function readIdent(startPos:HxPos):HxToken {
 		final start = index;
 		bump(); // first char

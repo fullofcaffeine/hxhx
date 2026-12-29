@@ -5,7 +5,36 @@ class M14ContextualRecordTypingTest {
 		return TyperStage.typeResolvedModule(resolved, TyperIndex.build([resolved]));
 	}
 
+	/** Quoted keys outside the identifier grammar still evaluate and occupy storage.
+		Quoting an ordinary name cannot evade field checks. */
+	static function quotedKeys():Void {
+		function check(body:String, accepted:Bool):Void {
+			final source = 'typedef Address = {?zip:Int, ?city:String}
+				class Main {
+					static function post(place:Address) {}
+					static function main() { $body }
+				}';
+			try {
+				typeSource(source);
+			} catch (error:TyperError) {
+				if (accepted)
+					throw error;
+				return;
+			}
+			if (!accepted)
+				throw "invalid quoted record key admitted in " + body;
+		}
+		check('var src = {city:"Lima", "route.number":77}; post(src);', true);
+		check('post({"city":"Quito", "route.number":9});', true);
+		check('post({"2nd":4, "if":true});', true);
+		check('var place:Address = {"road-name":"Path"};', true);
+		check('post({city:"Lima", "zone":77});', false);
+		check('post({"city":true, "route.number":9});', false);
+		check('var place:{street:String} = {"road-name":"Path"};', false);
+	}
+
 	static function main():Void {
+		quotedKeys();
 		final typed = typeSource(sys.io.File.getContent("test/oracle/contextual_record_seed/Main.hx"));
 		var literals = 0;
 		var location = "";

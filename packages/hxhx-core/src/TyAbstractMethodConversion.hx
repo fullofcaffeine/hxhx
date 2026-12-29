@@ -179,7 +179,14 @@ class TyAbstractMethodConversion {
 					continue;
 			}
 			final appliedReturn = applied(signature.getFunctionReturn());
-			if (!candidate.constrain(appliedReturn, TyInferenceSolver.fromType(expected))) {
+			// Under ordinary null handling an output method returning Null<T>
+			// can supply T. Match the outer value only. Keep the original
+			// callable so the emitted call still returns its declared Null<T>.
+			final result = switch appliedReturn {
+				case Nullable(inner) if (output && !expected.isNullable()): inner;
+				default: appliedReturn;
+			};
+			if (!candidate.constrain(result, TyInferenceSolver.fromType(expected))) {
 				final revealedExpected = TyAliasExpansion.revealNonNullable(expected);
 				if (!revealedExpected.isAnonymous() || !TyStructuralConstraint.constrain(index, candidate, appliedReturn, expected))
 					continue;
@@ -318,6 +325,11 @@ class TyAbstractMethodConversion {
 		if (expected.isAnonymous() && expected.getAnonymousFields().length == 0)
 			return TyEmptyObjectConstraint.accepts(actual, index);
 		if (TyAssignmentCompatibility.classify(expected, actual, Unchecked) == Compatible)
+			return true;
+		// A method bound can use a declared input without recursively
+		// invoking the very conversion method whose bounds we are checking.
+		final header = TyImplicitConversionPlan.select(index, expected, actual);
+		if (header != null && header.isAbstractFrom() && header.isRepresentationPreservingAbstractConversion())
 			return true;
 		if (expected.isAnonymous() && actual.isAnonymous())
 			return TyStructuralConstraint.constrain(index, new TyInferenceSolver("abstract-bound"), TyInferenceSolver.fromType(actual), expected);

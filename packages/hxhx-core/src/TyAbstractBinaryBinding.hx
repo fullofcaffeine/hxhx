@@ -264,15 +264,16 @@ class TyAbstractBinaryBinding {
 	static function firstMatch(index:TyperIndex, candidates:Array<TyAbstractBinaryOperatorInfo>, leftType:TyType, rightType:TyType, filePath:String,
 			position:HxPos, ?indexedLeft:TyIndexedNullableAbstractOperand):Null<TyBinaryCandidateMatch> {
 		for (generic in candidates) {
+			final equality = generic.getOperator() == "==" || generic.getOperator() == "!=";
 			// Each orientation binds the operator's own type parameters from its operands.
 			final candidate = instantiate(index, generic, leftType, rightType, filePath, position);
-			final directLeft = candidate == null ? null : argument(index, candidate.getLeftType(), leftType, indexedLeft);
-			final directRight = candidate == null ? null : argument(index, candidate.getRightType(), rightType);
+			final directLeft = candidate == null ? null : argument(index, candidate.getLeftType(), leftType, equality, indexedLeft);
+			final directRight = candidate == null ? null : argument(index, candidate.getRightType(), rightType, equality);
 			final directScore = directLeft == null || directRight == null ? -1 : directLeft.getScore() + directRight.getScore();
 			if (generic.getIsCommutative()) {
 				final reversed = instantiate(index, generic, rightType, leftType, filePath, position);
-				final reverseLeft = reversed == null ? null : argument(index, reversed.getRightType(), leftType, indexedLeft);
-				final reverseRight = reversed == null ? null : argument(index, reversed.getLeftType(), rightType);
+				final reverseLeft = reversed == null ? null : argument(index, reversed.getRightType(), leftType, equality, indexedLeft);
+				final reverseRight = reversed == null ? null : argument(index, reversed.getLeftType(), rightType, equality);
 				final reverseScore = reverseLeft == null || reverseRight == null ? -1 : reverseLeft.getScore() + reverseRight.getScore();
 				if (reverseScore > directScore)
 					return {
@@ -302,8 +303,9 @@ class TyAbstractBinaryBinding {
 		its exact applied abstract. Callers pass `operand` for the source-left getter
 		position only, whichever declaration parameter that position is oriented to.
 	 */
-	static function argument(index:TyperIndex, expected:TyType, actual:TyType, ?operand:TyIndexedNullableAbstractOperand):Null<TyAbstractBinaryArgument> {
-		final plan = TyAbstractBinaryConversion.select(index, expected, actual);
+	static function argument(index:TyperIndex, expected:TyType, actual:TyType, equality:Bool,
+			?operand:TyIndexedNullableAbstractOperand):Null<TyAbstractBinaryArgument> {
+		final plan = equality ? TyAbstractBinaryConversion.comparison(index, expected, actual) : TyAbstractBinaryConversion.select(index, expected, actual);
 		if (plan != null)
 			return TyAbstractBinaryArgument.converted(plan);
 		return operand != null && operand.admits(expected, actual) ? TyAbstractBinaryArgument.indexed(operand, expected) : null;
@@ -398,11 +400,13 @@ class TyAbstractBinaryBinding {
 			?indexedLeft:TyIndexedNullableAbstractOperand):Null<TyBoundAbstractBinaryOperator> {
 		if (index == null || leftType == null || rightType == null || !HxBinaryOperatorTools.isAbstractOverloadable(op))
 			return null;
-		final lookupLeft = indexedLeft == null ? leftType : indexedLeft.applied;
-		if (!hasAbstractOperand(index, lookupLeft, rightType))
+		final equality = op == "==" || op == "!=";
+		final lookupLeft = indexedLeft != null ? indexedLeft.applied : equality ? leftType.unwrapNull() : leftType;
+		final lookupRight = equality ? rightType.unwrapNull() : rightType;
+		if (!hasAbstractOperand(index, lookupLeft, lookupRight))
 			return null;
 
-		final explicitCandidates = collect(index, lookupLeft, rightType, op);
+		final explicitCandidates = collect(index, lookupLeft, lookupRight, op);
 		final explicit = firstMatch(index, explicitCandidates, leftType, rightType, filePath, position, indexedLeft);
 		if (explicit != null) {
 			final info = withEffectiveResult(index, explicit.info);

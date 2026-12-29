@@ -1571,7 +1571,7 @@ class TyperStage {
 				// null must retain its value and skip conversion effects.
 				final storageType = expected.isNullable() && !value.getType().isNullLiteral() ? expected.unwrapNull() : expected;
 				final storage = TyImplicitConversionPlan.select(context.getIndex(), storageType, value.getType());
-				if (storage != null && storage.isRepresentationPreservingAbstractConversion())
+				if (storage != null && storage.canConvertAbstractValue())
 					return storage.apply(value);
 				// A structure destination reads an abstract value through the declared `to` type
 				// that supplies it (`Wrapped<Array<Int>>` as an `Iterable<Int>`); the view keeps the
@@ -2687,7 +2687,7 @@ class TyperStage {
 				return 0;
 			if (!expFn.isFunction() || !actFn.isFunction()) {
 				final implicitConversion = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
-				if (implicitConversion != null && implicitConversion.isRepresentationPreservingAbstractConversion())
+				if (implicitConversion != null && implicitConversion.canConvertAbstractValue(inTypeArgument))
 					return implicitConversion.getScore();
 				return -1;
 			}
@@ -2724,8 +2724,10 @@ class TyperStage {
 			var minScore = 4;
 			for (index in 0...expectedArguments.length) {
 				final argumentScore = overloadArgScore(expectedArguments[index], actualArguments[index], methodTypeParameters, semanticIndex, viewDepth, true);
-				if (argumentScore < 0)
-					return -1;
+				if (argumentScore < 0) {
+					final plan = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
+					return plan != null && plan.canConvertAbstractValue(inTypeArgument) ? plan.getScore() : -1;
+				}
 				if (argumentScore < minScore)
 					minScore = argumentScore;
 			}
@@ -2746,7 +2748,7 @@ class TyperStage {
 			return ancestorScore < 0 ? -1 : ancestorScore > 2 ? 2 : (ancestorScore > 0 ? ancestorScore - 1 : 0);
 		}
 		final implicitConversion = TyImplicitConversionPlan.select(semanticIndex, expected, actual);
-		if (implicitConversion != null && implicitConversion.isRepresentationPreservingAbstractConversion())
+		if (implicitConversion != null && implicitConversion.canConvertAbstractValue(inTypeArgument))
 			return implicitConversion.getScore();
 		// Declared parameters compare by identity, never by a coincidentally equal
 		// class or binder spelling. Preserve the existing incomplete-input policy.
@@ -5699,7 +5701,8 @@ class TyperStage {
 				&& (expectedResult.getClassValueScheme() != null
 					|| TyMethodGenericBinding.sameTypeConstructor(expectedResult.unwrapNull(), result.unwrapNull()))
 				&& TyAssignmentCompatibility.classify(expectedResult, result, Unchecked) == Incompatible
-				&& !TyStructuralConstraint.assignsNominalArguments(ctx.getIndex(), expectedResult, result))
+				&& !TyStructuralConstraint.assignsNominalArguments(ctx.getIndex(), expectedResult, result)
+				&& !TyValueCompatibility.convertsApplied(ctx.getIndex(), expectedResult, result))
 				throw new TyperError(ctx.getFilePath(), pos, "value " + result.getDisplay() + " is not compatible with " + expectedResult.getDisplay());
 		if (expectedResult != null)
 			TyLambdaResultContract.check(result, expectedResult, ctx.getFilePath(), pos, isStrict());
@@ -7722,7 +7725,7 @@ class TyperStage {
 					TyType.fromHintText("String"),
 					TyType.fromHintText("Int"),
 					TyType.fromHintText("Int")
-				]) : expectedResult;
+				]) : TyAbstractConversionViews.recordContext(ctx.getIndex(), expectedResult);
 				final inferredLiteral = TypedAnonymousLiteral.infer({
 					names: names,
 					values: values,

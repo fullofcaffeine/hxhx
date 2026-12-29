@@ -45,7 +45,7 @@ function infer(input:{
 		final name = input.names[index];
 		if (input.names.indexOf(name) != index)
 			throw new TyperError(input.filePath, input.position, "duplicate object literal field " + name);
-		if (fields.length > 0 && context.getAnonymousFieldNames().indexOf(name) < 0)
+		if (fields.length > 0 && context.getAnonymousFieldNames().indexOf(name) < 0 && HxLexer.isIdentifierKey(name))
 			throw new TyperError(input.filePath, input.position, "unexpected object literal field " + name);
 		final expected = contexts[index].isUnknown() ? null : contexts[index];
 		final actual = input.typeExpression(input.values[index], expected);

@@ -3,6 +3,7 @@ private enum BinaryConversionEvidence {
 	Implicit(plan:TyImplicitConversionPlan);
 	Method(plan:TyAbstractMethodConversion, result:TyImplicitConversionPlan);
 	Structural;
+	NullableComparison;
 	ViaHeader(via:TyType, headerPlan:TyImplicitConversionPlan);
 }
 
@@ -35,6 +36,17 @@ class TyAbstractBinaryConversion {
 		if (revealedVia.isAnonymous() || revealedVia.isFunction())
 			return TyStructuralConstraint.constrain(index, new TyInferenceSolver("abstract-binary-arg"), TyInferenceSolver.fromType(actual), via);
 		return false;
+	}
+
+	/** Equality overloads can receive literal null only on a nullable side.
+		A typed operand of the same underlying type keeps its original value. */
+	@:allow(TyAbstractBinaryBinding)
+	static function comparison(index:TyperIndex, expected:TyType, actual:TyType):Null<TyAbstractBinaryConversion> {
+		if (actual.isNullLiteral())
+			return expected.isNullable() ? new TyAbstractBinaryConversion(actual, expected, NullableComparison) : null;
+		if (actual.isNullable() != expected.isNullable() && TyAssignmentCompatibility.sameType(actual.unwrapNull(), expected.unwrapNull()))
+			return new TyAbstractBinaryConversion(actual, expected, NullableComparison);
+		return select(index, expected, actual);
 	}
 
 	public static function select(index:TyperIndex, expected:TyType, actual:TyType):Null<TyAbstractBinaryConversion> {
@@ -86,8 +98,8 @@ class TyAbstractBinaryConversion {
 	public function getScore():Int
 		return switch evidence {
 			case Implicit(plan): plan.getScore();
-			case Method(_, _): 2;
-			case Structural | ViaHeader(_, _): 2;
+			case NullableComparison: 3;
+			default: 2;
 		};
 
 	public function getExpectedType():TyType
@@ -98,13 +110,19 @@ class TyAbstractBinaryConversion {
 		return actual;
 
 	/** Existing plans validate the exact source type before publishing a cast or method call. */
-	public function apply(expression:TypedExpr):TypedExpr
-		return switch evidence {
+	public function apply(expression:TypedExpr):TypedExpr {
+		final converted = switch evidence {
 			case Implicit(plan): plan.apply(expression);
+			case NullableComparison:
+				if (!TyAssignmentCompatibility.sameType(expression.getType(), actual))
+					throw "equality operand changed after overload selection";
+				expression;
 			case Method(plan, result): result.apply(plan.apply(expression));
 			case Structural:
 				TypedExpr.castValue(expression, expected.getDisplay(), expected, expression.getPosition(), false);
 			case ViaHeader(via, headerPlan):
 				headerPlan.apply(TypedExpr.castValue(expression, via.getDisplay(), via, expression.getPosition(), false));
 		};
+		return converted;
+	}
 }

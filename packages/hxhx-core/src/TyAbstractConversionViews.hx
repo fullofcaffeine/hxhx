@@ -21,6 +21,33 @@
 	  ordinary conversion of the now concrete destination emits the cast.
 **/
 final class TyAbstractConversionViews {
+	/**
+		A fresh record can take field context from a single declared input with
+		the same storage. Do not infer permission from the backing type alone,
+		or commit to one shape before competing conversions have been checked.
+		The normal conversion planner still checks the resulting literal.
+	**/
+	public static function recordContext(index:Null<TyperIndex>, expected:Null<TyType>):Null<TyType> {
+		if (expected == null)
+			return null;
+		final target = TyAliasExpansion.revealNonNullable(expected);
+		final info = abstractInfo(index, target);
+		if (info == null || info.isCoreType())
+			return expected;
+		final headers = info.getImplicitFromTypes();
+		if (headers.length != 1)
+			return expected;
+		final bindings = TyTypeSubstitution.bind(info.getTypeParameterIds(), target.getTypeArguments(), info.getIdentity().getCanonicalName());
+		final record = TyAliasExpansion.revealNonNullable(TyTypeSubstitution.apply(headers[0], bindings));
+		if (!record.isAnonymous() || record.hasUnknownComponent())
+			return expected;
+		for (method in info.getDeclarations())
+			if (method.getIsStatic() && hasConversion(method.getMetadata(), "from"))
+				return expected;
+		final storage = TyTypeSubstitution.apply(info.getUnderlyingType(), bindings);
+		return TyAssignmentCompatibility.sameType(record, TyAliasExpansion.revealNonNullable(storage)) ? record : expected;
+	}
+
 	/** Only the declared `to` types: storage-preserving casts that need no method call. **/
 	public static function declaredOutputs(index:Null<TyperIndex>, actual:TyType):Array<TyType> {
 		final info = abstractInfo(index, actual);

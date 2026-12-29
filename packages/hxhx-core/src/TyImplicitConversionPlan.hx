@@ -371,9 +371,28 @@ class TyImplicitConversionPlan {
 	public function isAbstractTo():Bool
 		return kind == ABSTRACT_TO;
 
+	public function isAbstractFrom():Bool
+		return kind == ABSTRACT_FROM;
+
 	/** Whether this plan relies on a `@:coreType` abstract header cast without an underlying storage type. **/
 	public function isCoreTypeCast():Bool
 		return coreTypeCast;
+
+	/**
+		A declared output from erased storage can project one value to its
+		exact destination. Keep this distinct from a storage-preserving cast:
+		the target owns the projection, and a container cannot apply it in place.
+	**/
+	public function canConvertAbstractValue(inTypeArgument:Bool = false):Bool {
+		return isRepresentationPreservingAbstractConversion()
+			|| (!inTypeArgument
+				&& isAbstractTo()
+				&& backingType != null
+				&& backingType.isDynamic()
+				&& viaType != null
+				&& !expectedType.hasUnknownComponent()
+				&& TyAssignmentCompatibility.sameType(viaType, expectedType));
+	}
 
 	/**
 		Whether a declared abstract conversion preserves the stored value.

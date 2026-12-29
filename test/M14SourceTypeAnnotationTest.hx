@@ -102,6 +102,23 @@ class M14SourceTypeAnnotationTest {
 			|| call.getDeclaration().getSignature().getName() != "toInt")
 			throw "annotation erased its executable output conversion";
 
+		// Ordinary null handling permits this assignment. The conversion call
+		// retains its own nullable result beneath the written destination.
+		final mark = "abstract Mark(Int) from Int { @:to public function amount():Null<Int> return this + 7; }";
+		final sample = "class Main { static var sample:Mark = 30; static var value:Int = (sample:Int); static function main() {} }";
+		final amount = value(mark + sample);
+		final output = amount.getExpressions()[0];
+		if (amount.getTag() != CheckType
+			|| amount.getType().getDisplay() != "Int"
+			|| output.getTag() != Call
+			|| !output.getType().isNullable()
+			|| output.getType().unwrapNull().getDisplay() != "Int"
+			|| output.getDeclaration() == null
+			|| output.getDeclaration().getSignature().getName() != "amount")
+			throw "annotation changed the nullable conversion result";
+		rejected(mark + "class Main { static function main() { var sample:Mark = 30; var invalid = (sample:Bool); } }", "should be Bool");
+		rejected("abstract Mark(Int) from Int { @:to public function amount():Null<Int> return false; }" + sample, "Bool should be Null<Int>");
+
 		typed("class Main { static function main():Void { var f = ((function(x) { return x + 1; }):Int->Int); var result:Int = f(6); } }");
 		typed("class Main { static var value:String = untyped (7:String); static function main():Void {} }");
 		final quoted = HxParser.parseCompleteExprText("macro (7:String)");

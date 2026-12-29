@@ -14,6 +14,8 @@ function literalFits(expression:HxExpr, expected:TyType):Bool {
 			final types = target.getAnonymousFieldTypes();
 			for (index in 0...names.length) {
 				final selected = fields.indexOf(names[index]);
+				if (selected < 0 && !HxLexer.isIdentifierKey(names[index]))
+					continue;
 				if (selected < 0 || !literalFits(values[index], types[selected]))
 					return false;
 			}

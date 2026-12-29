@@ -1289,8 +1289,13 @@ class TyFunctionInference {
 				term;
 			case ECall(callee, _):
 				final recorded = occurrence(expression);
-				final callable = recorded == null ? sourceTerm(callee, environment) : null;
-				recorded != null ? recorded : callable == null ? null : solver.inferredCallResult(callable);
+				// A structural receiver can retain an inference term from a cast.
+				// Its method signature still contains the declaration's binders.
+				// Keep the instantiated call result instead of projecting those binders.
+				if (recorded != null || localGenericCallType(expression) != null)
+					return recorded;
+				final callable = sourceTerm(callee, environment);
+				callable == null ? null : solver.inferredCallResult(callable);
 			case EParenthesized(inner, _) | EPrivateAccess(inner, _): sourceTerm(inner, environment);
 			case EIdent(name):
 				final symbol = environment.resolveSymbol(name);

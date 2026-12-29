@@ -15,7 +15,8 @@
 	  selection may try a parameter type that the argument does not fit.
 	- It rejects only two well-understood shapes, and only when both types are
 	  complete (no inference variables left):
-	  - two different primitives among Int, Float, String, and Bool, except Int
+	  - two different primitives among Int, Float, String, and Bool, including
+		a plain primitive entering a nullable primitive slot, except Int
 		entering Float (`String should be Int`);
 	  - two function types whose arity differs, whose expected argument cannot
 		enter the supplied function's argument, or whose supplied result cannot
@@ -24,7 +25,7 @@
 		covariant result position (`Float should be Int` when `(Float)->Int` is
 		wanted but `(Int)->Int` is supplied).
 	- Everything else, such as abstracts with `@:from`/`@:to`, classes and
-	  interfaces, structures, nullable types, and type parameters, is left to
+	  interfaces, structures, other nullable types, and type parameters, is left to
 	  the owners that already check it. The check never rejects a case it cannot
 	  prove incompatible.
 **/
@@ -83,10 +84,8 @@ class TyAuthoredAssignmentCheck {
 		final supplied = TyAliasExpansion.reveal(actual);
 		if (wanted.isDynamic() || supplied.isDynamic())
 			return null;
-		if (isPlainPrimitive(wanted) && isPlainPrimitive(supplied)) {
-			if (wanted.getSemanticKey() == supplied.getSemanticKey())
-				return null;
-			if (wanted.getSemanticKey() == "primitive:Float" && supplied.getSemanticKey() == "primitive:Int")
+		if (isPlainPrimitive(wanted.unwrapNull()) && isPlainPrimitive(supplied)) {
+			if (TyAssignmentCompatibility.classify(wanted, supplied, Unchecked) == Compatible)
 				return null;
 			return actual.getDisplay() + " should be " + expectedText;
 		}

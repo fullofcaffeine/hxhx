@@ -84,8 +84,78 @@ class M14GenericAbstractConversionTest {
 		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "31\n82\n");
 	}
 
+	/** Dynamic is the fixture's erased storage. Only an explicit output header
+		can project it to the exact applied payload at a call site. */
+	static function erasedOutput():Void {
+		for (header in ["to Payload", "", "to Int"]) {
+			for (call in [
+				'read(strip("parcel"))',
+				'send("ticket", strip("parcel"))',
+				'(strip("parcel"):String)'
+			]) {
+				final source = 'abstract Stamp<Payload>(Dynamic) from Payload $header {}
+					class Main {
+						static function send<Slot>(baseline:Slot, other:Slot):Slot return other;
+						static function strip(note:Stamp<String>):Stamp<String> return note;
+						static function read(v:String):String return v;
+						static function main() { Sys.println($call); }
+					}';
+				final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+				final index = TyperIndex.build([module]);
+				try {
+					final typed = TyperStage.typeResolvedModule(module, index);
+					require(header == "to Payload", "undeclared output admitted at " + call);
+					final stamp = TyType.nominal(new TyNominalTypeId("Main.Stamp"), [TyType.fromHintText("String")]);
+					final plan = TyImplicitConversionPlan.select(index, TyType.fromHintText("String"), stamp);
+					require(plan != null
+						&& plan.canConvertAbstractValue()
+						&& !plan.canConvertAbstractValue(true)
+						&& !plan.isRepresentationPreservingAbstractConversion(),
+						"erased output claimed identical storage");
+					JsRuntimeFixture.assertRuntime(typed, "Main", "parcel\n");
+				} catch (error:TyperError) {
+					final message = StringTools.startsWith(call, "(") ? "should be String" : "No compatible method signature";
+					if (header == "to Payload" || error.message.indexOf(message) < 0)
+						throw error;
+				}
+			}
+		}
+	}
+
+	/** A whole value can change its applied arguments only through a declared conversion.
+		The method's bound must be satisfied independently by the supplied paint. */
+	static function appliedConversion():Void {
+		final method = "@:from public static function reverse<P,C,S:Shade<P,C>,R:Shade<P,C>>(sample:Shade<S,R>):Shade<C,P> return cast sample;";
+		for (route in ["from Shade<Canvas,Paint>", "to Shade<Canvas,Paint>", "method", "call", ""]) {
+			final useMethod = route == "method" || route == "call";
+			final header = useMethod ? "" : route;
+			final body = useMethod ? method : "";
+			final rhs = route == "call" ? "Shade.reverse(input)" : "input";
+			for (paint in ["Bool", "Int"]) {
+				final accepted = route != "" && paint == "Bool";
+				final source = 'abstract Shade<Paint,Canvas>(Dynamic) from Paint from Canvas $header { $body }
+					class Main { static function main() {
+						var input:Shade<Bool,Float> = true;
+						var output:Shade<Float,$paint> = 0.1;
+						output = $rhs;
+					} }';
+				try {
+					@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+				} catch (error:TyperError) {
+					if (accepted || error.message.indexOf("not compatible") < 0)
+						throw error;
+					continue;
+				}
+				require(accepted, "conversion ignored missing header or wrong argument at " + route + "/" + paint);
+			}
+		}
+	}
+
 	static function main():Void {
+		appliedConversion();
+		erasedOutput();
 		M14StructuralAbstractFields.verify();
+		M14AbstractRecordInputs.verify();
 		sharedStorage();
 		transitiveInputs();
 		callbackProperties();

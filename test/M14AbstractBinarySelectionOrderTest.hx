@@ -71,7 +71,41 @@ class M14AbstractBinarySelectionOrderTest {
 		Sys.println("ABSTRACT_BINARY_SELECTION:" + name + ":PASS");
 	}
 
+	/** Only a nullable parameter on the literal's side can take over equality
+		with null. A nullable variable still follows ordinary declaration order. */
+	static function nullableEquality():Void {
+		final source = '
+			abstract Beam(String) from String {
+				@:op(A == B) public static function compare(a:Beam, b:Beam):String return "lit";
+				@:op(A == B) public static function dark(a:Beam, b:Null<Beam>):String return "dusk";
+				@:op(A == B) public static function dawn(a:Null<Beam>, b:Beam):String return "sunrise";
+				@:op(A != B) public static function flicker(a:Beam, b:Null<Beam>):String return "spark";
+			}
+			class Main {
+				static function showText(v:String):Void Sys.println(v);
+				static function showFlag(v:Bool):Void Sys.println(v);
+				static function main() {
+					var light:Beam = "gold";
+					var shadow:Null<Beam> = null;
+					showText(light == light);
+					showText(light == null);
+					showText(null == light);
+					showText(light != null);
+					showFlag(null != light);
+					showText(light == shadow);
+					showText(shadow == light);
+					showText(shadow == null);
+					showText(null == shadow);
+					showText(light != light);
+				}
+			}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		JsRuntimeFixture.assertRuntime(typed, "Main", "lit\ndusk\nsunrise\nspark\ntrue\nlit\nlit\ndusk\nsunrise\nspark\n");
+	}
+
 	static function main():Void {
+		nullableEquality();
 		check("general_first", "Int", "Number", "/", "general", "general");
 		check("method_conversion_first", "Int", "Number", "/", "general", "general");
 		check("specific_first", "Int", "Number", "/", "specific", "specific");
