@@ -39,9 +39,7 @@ class TypedNamedCallPlan {
 		final contexts = order.sourceContexts(parameterTypes);
 		if (environment != null)
 			for (i in 0...contexts.length)
-				if (contexts[i].isUnknown()
-					&& sources[i].match(EIdent(_))
-					&& environment.getInference().isUnresolvedInput(sources[i], environment)) {
+				if (contexts[i].isUnknown() && environment.getInference().isUnresolvedInput(sources[i], environment)) {
 					final slot = order.parameterIndex(i) + (extensionProvider == null ? 0 : 1);
 					if (!signature.getArgRest()[slot]
 						&& signature.getArgs()[slot].isUnknown()

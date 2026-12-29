@@ -67,8 +67,17 @@ class TypedRequiredInlineLowering {
 	public static function initializer(input:TypedExpr, field:TyFieldInfo, index:TyperIndex, resolve:TyDeclarationInfo->Null<TypedFunction>):TypedExpr {
 		final pass = new TypedRequiredInlineLowering(new StringMap(), {calls: new StringMap(), writers: new StringMap()}, field.getCanonicalKey(), index,
 			resolve);
-		return pass.expression(input, null);
+		final owner = index == null ? null : index.getByFullName(field.getOwner().getCanonicalName());
+		final receiver = owner == null ? null : TypedExpr.thisValue(nominalReceiverType(owner), input.getPosition());
+		return pass.expression(input, receiver);
 	}
+
+	/** A bare call uses the enclosing class's binders even when the selected method is inherited. */
+	static function nominalReceiverType(owner:TyNominalInfo):TyType
+		return TyType.nominal(owner.getIdentity(), [
+			for (parameter in TyNominalApplication.parameterIds(owner))
+				TyType.typeParameter(parameter)
+		]);
 
 	static function key(declaration:TyDeclarationInfo):String
 		return declaration.getIdentity().getCanonicalKey();
@@ -615,7 +624,8 @@ class TypedRequiredInlineLowering {
 		if (input.getTag() == Call
 			&& declaration != null
 			&& !declaration.getIsStatic()
-			&& selected.exists(key(declaration))
+			&& input.getExtensionProvider() == null
+			&& (selected.exists(key(declaration)) || (initializerBody != null && declaration.getIsInline() && declaration.getHasBody()))
 			&& usesImplicitReceiver(children[0], declaration)) {
 			if (implicitReceiver == null)
 				throw "required inline lost its implicit source receiver";
@@ -638,14 +648,11 @@ class TypedRequiredInlineLowering {
 							.getOwner()
 							.getCanonicalName());
 						final nominal = owner.getSemanticInfo();
-						final receiverType = abstractInfo == null ? nominal == null ? null : TyType.nominal(nominal.getIdentity(),
-							[
-								for (parameter in TyNominalApplication.parameterIds(nominal))
-									TyType.typeParameter(parameter)
-							]) : abstractInfo.getMultiTypePolicy() == null ? abstractInfo.getUnderlyingType() : TyType.nominal(abstractInfo.getIdentity(), [
-								for (parameter in abstractInfo.getTypeParameterIds())
-									TyType.typeParameter(parameter)
-							]);
+						final receiverType = if (abstractInfo == null) {
+							nominal == null ? null : nominalReceiverType(nominal);
+						} else {
+							abstractInfo.getMultiTypePolicy() == null ? abstractInfo.getUnderlyingType() : nominalReceiverType(abstractInfo);
+						};
 						final receiver = receiverType == null ? null : TypedExpr.thisValue(receiverType, null);
 						fn.withBody(new TypedFunctionBody([for (item in fn.getBody().getStatements()) pass.statement(item, receiver)],
 							fn.getBody().getSourceFingerprint()),

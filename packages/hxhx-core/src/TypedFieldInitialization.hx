@@ -70,7 +70,17 @@ private function instanceReceiver(expression:TypedExpr):Null<TypedExpr> {
 		|| expression.getTag() == SuperValue
 		|| (expression.getTag() == NameRead && field != null && !field.getIsStatic()))
 		return expression;
-	for (child in expression.getExpressions()) {
+	// A bare overloaded name can lack field info. Its call still identifies the selected method.
+	final children = expression.getExpressions();
+	final method = expression.getDeclaration();
+	if (expression.getTag() == Call
+		&& method != null
+		&& !method.getIsStatic()
+		&& expression.getExtensionProvider() == null
+		&& children.length > 0
+		&& children[0].getTag() == NameRead)
+		return expression;
+	for (child in children) {
 		final access = instanceReceiver(child);
 		if (access != null)
 			return access;

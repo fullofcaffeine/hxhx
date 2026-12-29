@@ -123,7 +123,7 @@ class M14MethodInputStateTest {
 	}
 
 	/** A forwarded local input can stay open. A later invocation can still determine its type. */
-	static function forwardedInput():Void {
+	static function forwardedInput(argument:String):Void {
 		final root = ".tmp/forwarded-input";
 		sys.FileSystem.createDirectory(root);
 		final path = root + "/Main.hx";
@@ -134,7 +134,7 @@ class M14MethodInputStateTest {
 			final source = 'class Main {
 				static function accept(item$hint) {}
 				static function main() {
-					function relay(parcel$annotation) { accept(parcel); }
+					function relay(parcel$annotation) { accept($argument); }
 					$call
 				}
 			}';
@@ -158,7 +158,8 @@ class M14MethodInputStateTest {
 	}
 
 	static function main():Void {
-		forwardedInput();
+		forwardedInput("(parcel)");
+		forwardedInput("parcel");
 		final method = declaration("");
 		final original = method.getSignature();
 		final state = new TyMethodInputState();

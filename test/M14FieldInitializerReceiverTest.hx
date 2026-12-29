@@ -77,6 +77,28 @@ class M14FieldInitializerReceiverTest {
 	}
 
 	static function inlineCases():Void {
+		final overloaded = check('class Main {
+			overload extern inline function make(value:String):{weight:Int} return {weight:0};
+			overload extern inline function make(value:Int):{weight:Int} return {weight:value};
+			var cells = [make(2), make(5)];
+			public function new() {}
+			static function main() {
+				var board = new Main();
+				if (board.cells[0].weight != 2) throw "wrong body";
+				board.cells[0].weight = 91;
+				if (board.cells[1].weight != 5) throw "aliased records";
+			}
+		}');
+		JsRuntimeFixture.assertRuntime(overloaded, "Main", "");
+		// Typing the helper supplies the first evidence for record's omitted input before replay.
+		final refined = check('class Main {
+			var result:Int = pick(4);
+			static function record(n):Void {}
+			inline function pick(value:Int):Int {record(value); return value;}
+			public function new() {}
+			static function main() {if (new Main().result != 4) throw "wrong result";}
+		}');
+		JsRuntimeFixture.assertRuntime(refined, "Main", "");
 		allocations("inline", "extern inline");
 		allocations("extern inline", "inline");
 		final head = "class Main {public function new(){} static function main(){new Main();} var basis:Int=8; ";
@@ -84,6 +106,14 @@ class M14FieldInitializerReceiverTest {
 		check(head + ordinary + "var result=plain(4);}", "variable initialization");
 		check(head + ordinary + "var result=this.plain(4);}", "variable initialization");
 		final child = "class Main extends Palette {public function new(){super();} static function main(){new Main();} ";
+		check(head
+			+ "overload extern inline function pick(n:String):Int return 0; "
+			+ "overload extern inline function pick(n:Int):Int return basis; var result=pick(4);}",
+			"variable initialization");
+		check("extern class Palette {public function new(); @:overload(function(n:String):Int {}) public function pick(n:Int):Int;}"
+			+ child
+			+ "var result=pick(4);}",
+			"variable initialization");
 		check("class Palette {public function new(){} public function pick(n:Int):Int return n;}"
 			+ child
 			+ "override public inline function pick(n:Int):Int return n+1; var result=pick(4);}");

@@ -1911,7 +1911,12 @@ class TyperStage {
 		if (context == null || declaration.hasMacroTargetView())
 			return null;
 		final source = declaration.getSourceDeclaration();
-		final environment = typeFunction(source, context, declaration.getIdentity().getCanonicalKey(), declaration);
+		final identity = declaration.getIdentity().getCanonicalKey();
+		final priorRevision = index == null ? 0 : index.getInferenceRevision();
+		var environment = typeFunction(source, context, identity, declaration);
+		// A helper call can settle omitted inputs. Replay against the same revision as the index.
+		if (index != null && priorRevision != index.getInferenceRevision())
+			environment = typeFunction(source, context, identity, declaration);
 		final resolvers = buildTypedBodyResolvers(context);
 		return TypedBodyBuilder.buildFunction(declaration.getOwner().getCanonicalName(), 0, source, declaration, environment, resolvers.typeResolver,
 			resolvers.callResolver, resolvers.memberResolver);
