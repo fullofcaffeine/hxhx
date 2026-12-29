@@ -95,6 +95,9 @@ class TyperContext {
 	public function omitsMacroBodies():Bool
 		return loader != null && !loader.typesMacroBodies(modulePath, filePath);
 
+	public function usesRuntimeReification():Bool
+		return loader != null && loader.usesRuntimeReification();
+
 	public function getModulePath():String
 		return modulePath;
 

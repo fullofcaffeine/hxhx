@@ -23,6 +23,7 @@ import haxe.macro.Compiler;
 class MacroInterpHostAdapter extends MacroInterpHostApi {
 	final api:MacroInterpCompilerCallbacks;
 	final local = new MacroInterpMemoryHost();
+	var variables:Null<StringMap<String>>;
 	var building = false;
 	var calling = false;
 	var importing = false;
@@ -143,6 +144,25 @@ class MacroInterpHostAdapter extends MacroInterpHostApi {
 
 	public function definedValue(name:String):Null<String>
 		return query(() -> need(api.definedValue, "definedValue")(MacroInterpMemoryHost.canonical(name)));
+
+	/** Capture on first use. A host with no access, including a denied
+		snapshot, exposes the same empty environment for the entire request. */
+	function snapshotEnvironment():StringMap<String> {
+		if (variables == null) {
+			variables = new StringMap<String>();
+			if (api.envSnapshot != null)
+				try {
+					variables = api.envSnapshot().copy();
+				} catch (_:haxe.Exception) {}
+		}
+		return variables;
+	}
+
+	public function getEnv(name:String):Null<String>
+		return snapshotEnvironment().get(name);
+
+	public function environment():StringMap<String>
+		return snapshotEnvironment().copy();
 
 	public function getDefines():StringMap<String>
 		return MacroInterpMemoryHost.aliases([

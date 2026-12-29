@@ -1,45 +1,33 @@
 package hxhx.macro;
 
-using Lambda;
-
 import haxe.macro.Expr;
 import haxe.macro.Type;
 import haxe.macro.TypedExprTools;
 import hxhxmacrohost.MacroTypedExprWire;
 import hxhxmacrohost.MacroTypeWire;
+import TypedGuardedPatternPlan;
 
-private typedef Arm = {
-	final values:Array<TypedExpr>;
-	final expr:TypedExpr;
-}
-
-/**
-	The public field wire carries switch values, but represents a destructuring
-	pattern as an unresolved identifier. Keep the original typed branch bodies
-	and recover only the tests on enum payloads while the method handle is live.
-	Ordinary switches and unresolved identifiers elsewhere retain their usual path.
-**/
-private function unwrapTyped(e:TypedExpr):TypedExpr {
-	return switch e.expr {
-		case TParenthesis(inner): unwrapTyped(inner);
-		default: e;
-	}
-}
-
-function method(wire:MacroTypeWire, handle:Int):TypedExpr {
+/** Apply the exact plan selected for each switch while method handles are live.
+	The wire allocates positive IDs. Negative slots hold observations for
+	this method only, including its nested functions and splice expressions. */
+function method(wire:MacroTypeWire, handle:Int, plans:Map<String, TypedGuardedPatternPlan>):TypedExpr {
 	final root = MacroTypedExprWire.method(wire, handle);
+	var id = -1;
 	function visit(e:TypedExpr):Void {
+		switch e.expr {
+			case TFunction(fn):
+				for (arg in fn.args)
+					if (arg.value != null)
+						visit(arg.value);
+			default:
+		}
 		TypedExprTools.iter(e, visit);
 		switch e.expr {
-			case TSwitch(subject, arms, fallback) if (arms.exists(a -> a.values.exists(v -> v.expr.match(TIdent("_"))))):
-				final inner = unwrapTyped(subject);
-				switch [inner.expr, subject.t] {
-					case [TLocal(local), TEnum(owner, _)]:
-						final patterns = casesFor(handle, local.name, fallback != null);
-						final tests = new EnumTests(wire, owner.get(), inner);
-						e.expr = tests.branches(patterns, arms, fallback, e).expr;
-					default:
-				}
+			case TSwitch(subject, [{values: [{expr: TIdent(key)}], expr: {expr: TBlock(rows)}}], null):
+				final plan = plans.get(key) ?? throw "Missing macro switch plan";
+				e.expr = new PatternTests(wire, plan, rows, e, () -> id--).lower(subject);
+			case TSwitch(_, _, _):
+				throw "Missing typed macro pattern";
 			default:
 		}
 	}
@@ -47,190 +35,193 @@ function method(wire:MacroTypeWire, handle:Int):TypedExpr {
 	return root;
 }
 
-/** The wire can inherit a lambda's position for an entire subtree.
-	Use the actual declaration selected by this handle, and require a
-	unique local subject. Reject ambiguity instead of guessing by offset. */
-private function casesFor(handle:Int, name:String, hasDefault:Bool):Array<Array<HxSwitchPattern>> {
-	final declaration = switch MacroTypeHandles.get(handle) {
-		case MethodExpression(_, d): d.getSourceDeclaration();
-		default: throw "Expected a macro method handle";
-	};
-	var found:Null<Array<HxSwitchPattern>> = null;
-	function record(subject:HxExpr, patterns:Array<HxSwitchPattern>):Void {
-		switch subject {
-			case EParenthesized(inner, _) | EUntyped(inner) | ECheckType(inner, _) | EPrivateAccess(inner, _):
-				record(inner, patterns);
-			case ECall(EIdent(marker), [EString(_), EString(_), inner]) if (marker == "__hxhx_expr_meta" || marker == HxAuthoredSyntax.META):
-				record(inner, patterns);
-			case EIdent(id) if (id == name):
-				if (found != null)
-					throw 'Ambiguous macro switch subject $name';
-				found = patterns;
-			default:
-		}
-	}
-	function walkExpr(node:HxExpr):Void {
-		switch node {
-			case EMacroExpr(inner, wrappers):
-				for (payload in new QuotationHoles().collect(inner, wrappers))
-					walkExpr(payload);
-			case ESwitch(subject, patterns, _):
-				record(subject, patterns);
-				TypedBackendSourceWalk.expressionChildren(node, walkExpr);
-			default:
-				TypedBackendSourceWalk.expressionChildren(node, walkExpr);
-		}
-	}
-	function walkStmt(node:HxStmt):Void {
-		switch node {
-			case SSwitch(subject, patterns, _, _):
-				record(subject, patterns);
-			default:
-		}
-		TypedBackendSourceWalk.statementChildren(node, walkExpr, walkStmt);
-	}
-	for (argument in HxFunctionDecl.getArgs(declaration))
-		switch HxFunctionArg.getDefaultValue(argument) {
-			case NoDefault:
-			case Default(value):
-				walkExpr(value);
-		}
-	for (stmt in HxFunctionDecl.getBody(declaration))
-		walkStmt(stmt);
-	final source = found ?? throw 'Missing macro switch subject $name';
-	if (TypedSwitchGuards.has(source))
-		throw "Unsupported guarded macro pattern";
-	final result = new Array<Array<HxSwitchPattern>>();
-	var fallback = false;
-	for (i => pattern in source) {
-		if (pattern.match(PWildcard)) {
-			if (i != source.length - 1)
-				throw "Expected a final macro switch default";
-			fallback = true;
-			continue;
-		}
-		final alternatives = new Array<HxSwitchPattern>();
-		flatten(pattern, alternatives);
-		result.push(alternatives);
-	}
-	if (hasDefault != fallback)
-		throw "Macro switch default differs from its source";
-	return result;
+private typedef Branch = {
+	final locals:Map<String, TVar>;
+	final guard:Null<TypedExpr>;
+	final body:TypedExpr;
 }
 
-private function flatten(pattern:HxSwitchPattern, out:Array<HxSwitchPattern>):Void {
-	switch pattern {
-		case POr(items, _):
-			for (item in items)
-				flatten(item, out);
-		default:
-			out.push(pattern);
-	}
-}
-
-/** Reuse the quotation lowerer to collect every executable splice payload,
-	including `macro class` / `macro interface`, `@:pos(...)`, and quoted
-	metadata/extractor arguments, while skipping inert quoted switches. */
-private class QuotationHoles extends MacroReificationLowering {
-	public function new() {
-		super(new MacroSyntaxPositions("?"), {file: "?", min: 0, max: 0}, _ -> TyType.unknown(), true, true, false);
-	}
-
-	public function collect(quoted:HxExpr, wrappers:Null<Array<String>>):Array<HxExpr> {
-		if (wrappers != null && wrappers.contains("class"))
-			classConstruction(quoted, wrappers.contains("authored"));
-		else
-			construction(quoted, wrappers);
-		return [
-			for (entry in holes)
-				switch entry {
-					case ExpressionHole(p) | IdentifierHole(p) | BlockHole(p) | ArrayHole(p) | ValueHole(p) | PathHole(p) | TypePathHole(p) |
-						ComplexTypeHole(p) | PositionHole(p):
-						p;
-				}
-		];
-	}
-
-	override function value(payload:HxExpr, at:HxExpr, positionOverridden:Bool):HxExpr {
-		return payload;
-	}
-}
-
-/** Emit ordinary VM operations. The subject is a local read, so short-circuit
-	tests cannot repeat side effects. Never project an argument until the
-	constructor has matched, and keep the original source order for overlaps. */
-private class EnumTests {
-	final owner:EnumType;
-	final subject:TypedExpr;
+/** Emit ordinary VM operations for the shared structural decision tree.
+	Reads happen after their parent test and before any guard can mutate the
+	source. A rejected guard resumes at the plan's next attempt. */
+private class PatternTests {
+	final wire:MacroTypeWire;
+	final plan:TypedGuardedPatternPlan;
+	final original:TypedExpr;
+	final columns:Array<GuardedPatternRead>;
+	final branches:Array<Branch> = [];
+	final locals:Array<TVar> = [];
+	final fields = new Array<{pattern:HxSwitchPattern, field:EnumField}>();
 	final boolType:Type;
 	final intType:Type;
+	final voidType:Type;
+	final fresh:() -> Int;
 
-	public function new(wire:MacroTypeWire, owner:EnumType, subject:TypedExpr) {
-		this.owner = owner;
-		this.subject = subject;
+	public function new(wire:MacroTypeWire, plan:TypedGuardedPatternPlan, rows:Array<TypedExpr>, original:TypedExpr, fresh:() -> Int) {
+		this.wire = wire;
+		this.plan = plan;
+		this.fresh = fresh;
+		this.original = original;
+		columns = plan.getColumns();
 		boolType = wire.getType("Bool");
 		intType = wire.getType("Int");
-	}
-
-	function node(def:TypedExprDef, type:Type):TypedExpr
-		return {expr: def, t: type, pos: subject.pos};
-
-	function test(op:Binop, left:TypedExpr, right:TypedExpr):TypedExpr
-		return node(TBinop(op, left, right), boolType);
-
-	public function branches(patterns:Array<Array<HxSwitchPattern>>, arms:Array<Arm>, fallback:Null<TypedExpr>, original:TypedExpr):TypedExpr {
-		if (patterns.length != arms.length)
-			throw "Macro switch case count differs from its source";
-		// Only a switch with a null arm may bypass the enum index on null.
-		final handlesNull = patterns.exists(row -> row.exists(p -> p.match(PNull)));
-		var next = fallback;
-		var i = arms.length;
-		while (i > 0) {
-			final arm = arms[--i];
-			final values = patterns[i];
-			if (values.length == 0 || values.length != arm.values.length)
-				throw "Macro switch alternatives differ from their source";
-			var condition:Null<TypedExpr> = null;
-			for (j => pattern in values) {
-				final part = switch [pattern, arm.values[j].expr] {
-					case [PEnumExtract(name, args, suffix), TIdent("_")]: matchConstructor(name, args, suffix == true, handlesNull);
-					case [PNull, TConst(TNull)] | [PEnumValue(_, _), TField(_, FEnum(_, _))]: test(OpEq, subject, arm.values[j]);
-					default: throw "Unsupported macro enum pattern";
-				};
-				condition = condition == null ? part : test(OpBoolOr, condition, part);
-			}
-			next = {expr: TIf(condition, arm.expr, next), t: original.t, pos: original.pos};
-		}
-		return next ?? throw "Missing macro switch cases";
-	}
-
-	function matchConstructor(path:String, args:Array<HxSwitchPattern>, suffix:Bool, handlesNull:Bool):TypedExpr {
-		final name = path.split(".").pop();
-		final field = owner.constructs.get(name) ?? throw 'Unknown constructor $path on ${owner.name}';
-		final params = switch field.type {
-			case TFun(formals, _): formals;
-			default: throw 'Expected payload for $path';
-		};
-		if (args.length > params.length || (!suffix && args.length < params.length && params.slice(args.length).exists(p -> !p.opt)))
-			throw 'Invalid macro pattern arity for $path';
-		final present = test(OpNotEq, subject, node(TConst(TNull), subject.t));
-		final tag = test(OpEq, node(TEnumIndex(subject), intType), node(TConst(TInt(field.index)), intType));
-		var matched = handlesNull ? test(OpBoolAnd, present, tag) : tag;
-		for (i => arg in args) {
-			if (arg.match(PWildcard))
-				continue;
-			final constant:TConstant = switch arg {
-				case PString(s): TString(s);
-				case PInt(n, _): TInt(n);
-				case PFloat(s): TFloat(s);
-				case PBool(b): TBool(b);
-				case PNull: TNull;
-				default: throw 'Unsupported macro payload pattern for $path';
+		voidType = wire.getType("Void");
+		final patterns = plan.getPatterns();
+		if (rows.length != patterns.length)
+			throw "Misaligned macro switch branches";
+		for (i => row in rows) {
+			final parts = switch row.expr {
+				case TBlock(items): items.copy();
+				default: throw "Missing macro case operands";
 			};
-			final type = params[i].t;
-			final value = node(TEnumParameter(subject, field, i), type);
-			matched = test(OpBoolAnd, matched, test(OpEq, value, node(TConst(constant), type)));
+			final body = parts.pop() ?? throw "Missing macro case body";
+			final count = TySwitchPatternBindings.occurrenceCount(patterns[i]);
+			final guard = parts.length > count ? parts.pop() : null;
+			if (parts.length != count)
+				throw "Misaligned macro pattern bindings";
+			final vars = new Map<String, TVar>();
+			for (part in parts)
+				switch part.expr {
+					case TLocal(v) if (!vars.exists(v.name) || vars.get(v.name).id == v.id):
+						vars.set(v.name, v);
+					default:
+						throw "Ambiguous macro case binding";
+				}
+			branches.push({body: body, guard: guard, locals: vars});
 		}
-		return matched;
+	}
+
+	function node(def:TypedExprDef, ?type:Type):TypedExpr
+		return {expr: def, t: type ?? original.t, pos: original.pos};
+
+	function bind(index:Int, value:TypedExpr):TypedExpr {
+		final slot:TVar = {
+			id: fresh(),
+			name: "column",
+			t: value.t,
+			capture: false,
+			extra: null,
+			meta: null,
+			isStatic: false
+		};
+		locals[index] = slot;
+		return node(TVar(slot, value), voidType);
+	}
+
+	function read(index:Int):TypedExpr {
+		final slot = locals[index] ?? throw "Missing macro pattern observation";
+		return node(TLocal(slot), slot.t);
+	}
+
+	public function lower(subject:TypedExpr):TypedExprDef
+		return TBlock([bind(0, subject), decision(plan.getRoot())]);
+
+	/** Null has already been tested by the shared plan. Follow transparent
+		aliases only, without choosing a representation for user abstracts. */
+	function concrete(t:Type):Type {
+		for (_ in 0...80)
+			switch t {
+				case TType(ref, _):
+					t = ref.get().type;
+				case TAbstract(ref, [inner]) if (ref.get().name == "Null"):
+					t = inner;
+				default:
+					return t;
+			}
+		throw "Cyclic macro pattern type";
+	}
+
+	function project(index:Int):TypedExpr {
+		return switch columns[index] {
+			case Input: throw "Repeated macro switch input";
+			case ObjectField(parent, name):
+				final value = read(parent);
+				final record = switch concrete(value.t) {
+					case TAnonymous(ref): ref.get();
+					default: throw "Expected a macro record";
+				}
+				final field = Lambda.find(record.fields, f -> f.name == name) ?? throw 'Missing macro pattern field $name';
+				node(TField(value, FAnon({get: () -> field, toString: () -> name})), field.type);
+			case ArrayItem(parent, i):
+				final value = read(parent);
+				final item = switch concrete(value.t) {
+					case TInst(c, [t]) if (c.get().name == "Array"): t;
+					default: throw "Expected a macro array";
+				}
+				node(TArray(value, node(TConst(TInt(i)), intType)), item);
+			case EnumArgument(parent, source, i):
+				final field = Lambda.find(fields, f -> f.pattern == source)?.field ?? throw "Missing macro constructor";
+				switch field.type {
+					case TFun(params, _) if (i < params.length): node(TEnumParameter(read(parent), field, i), params[i].t);
+					default: throw "Missing macro enum payload";
+				}
+		}
+	}
+
+	function condition(value:TypedExpr, test:GuardedPatternTest):TypedExpr {
+		function equal(left:TypedExpr, constant:TConstant):TypedExpr
+			return node(TBinop(OpEq, left, node(TConst(constant), left.t)), boolType);
+		return switch test {
+			case IsNull: equal(value, TNull);
+			case IsBool(b): equal(value, TBool(b));
+			case IsInt(n): equal(value, TInt(n));
+			case IsFloat(f): equal(value, TFloat(f));
+			case IsString(s): equal(value, TString(s));
+			case ArrayLength(n): equal(node(TField(value, FDynamic("length")), intType), TInt(n));
+			case EnumConstructor(source, selection):
+				switch selection.getKind() {
+					case Constructor(owner, name, index, _):
+						var subject = value;
+						final declared = switch concrete(value.t) {
+							case TEnum(ref, _): ref.get();
+							case TDynamic(_):
+								// An inferred field can lose its type on the wire. Require
+								// the selected enum's runtime identity before reading its tag.
+								final selected = wire.getType(owner.getCanonicalName());
+								switch selected {
+									case TEnum(ref, _):
+										subject = node(TCast(value, TEnumDecl(ref)), selected);
+										ref.get();
+									default: throw 'Missing selected enum for $name';
+								}
+							default: throw 'Missing enum type for $name';
+						};
+						final path = declared.module.split(".").pop() == declared.name ? declared.module : declared.module + "." + declared.name;
+						final field = declared.constructs.get(name);
+						if (owner.getCanonicalName() != path || field == null || field.index != index)
+							throw 'Invalid macro constructor $name';
+						fields.push({pattern: source, field: field});
+						equal(node(TEnumIndex(subject), intType), TInt(index));
+					default: throw "Expected an enum constructor";
+				}
+		}
+	}
+
+	function decision(step:GuardedPatternDecision):TypedExpr {
+		return switch step {
+			case Exhausted: node(TConst(TNull));
+			case NullAccess: node(TThrow(node(TConst(TString("Null Access")), wire.getType("String"))));
+			case Test(column, test, yes, no):
+				final predicate = condition(read(column), test);
+				node(TIf(predicate, decision(yes), decision(no)));
+			case Read(indices, next):
+				final steps = [for (i in indices) bind(i, project(i))];
+				steps.push(decision(next));
+				node(TBlock(steps));
+			case Attempt(i, captures, rejected):
+				final branch = branches[i];
+				final steps = [
+					for (capture in captures) {
+						final name = switch capture.source {
+							case PBind(n) | PCapture(n, _): n;
+							default: throw "Invalid macro capture";
+						};
+						final v = branch.locals.get(name) ?? throw 'Missing macro capture $name';
+						node(TVar(v, read(capture.column)), voidType);
+					}
+				];
+				steps.push(branch.guard == null ? branch.body : node(TIf(branch.guard, branch.body, decision(rejected))));
+				node(TBlock(steps));
+		}
 	}
 }

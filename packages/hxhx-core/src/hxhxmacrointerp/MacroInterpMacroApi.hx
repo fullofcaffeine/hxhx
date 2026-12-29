@@ -38,6 +38,18 @@ function invoke(vm:VM, owner:String, name:String, args:Array<Value>):Value {
 			default: throw new Unsupported('Unsupported PositionTools.$name call');
 		}
 	final host = vm.host ?? throw new Unsupported('$owner.$name requires a macro host');
+	if (owner == "Sys")
+		return switch [name, args] {
+			case ["getEnv", [VString(key)]]: nullable(host.getEnv(key));
+			case ["environment", []]:
+				final result = new StringMap<Value>();
+				for (key => value in host.environment()) {
+					vm.spend(1);
+					result.set(key, VString(value));
+				}
+				VStringMap(result);
+			default: throw new Unsupported('Unsupported environment query $name');
+		}
 	if (owner == "haxe.macro.Compiler") {
 		switch [name, args] {
 			case ["allowPackage", [VString(path)]]:

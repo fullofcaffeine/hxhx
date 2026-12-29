@@ -408,16 +408,19 @@ private class ProgramRecords {
 
 	final owner:String;
 	final records = new Map<String, String>();
+	final patterns = new Map<String, TypedGuardedPatternPlan>();
 	var services:Null<MacroContextServices>;
 
 	public function new(owner:String, services:MacroContextServices) {
 		this.owner = owner;
 		this.services = services;
-		wire = new MacroTypeWire(answer, HxhxMacroInterpPatterns.method);
+		wire = new MacroTypeWire(answer, (wire, handle) -> HxhxMacroInterpPatterns.method(wire, handle, patterns));
 	}
 
-	public function freeze():Void
+	public function freeze():Void {
+		patterns.clear();
 		services = null;
+	}
 
 	function answer(request:String):String {
 		final known = records.get(request);
@@ -429,8 +432,8 @@ private class ProgramRecords {
 		if (query.name != MacroContextWire.REF_GET)
 			return MacroContextHostServices.handle(services, request);
 		switch MacroTypeHandles.get(query.reader.int()) {
-			case MethodExpression(info, declaration):
-				return HxhxMacroInterpMethod.quotedMethod(services.types, declaration) ?? HxhxMacroInterpMethod.rawMethod(services.types, info, declaration);
+			case MethodExpression(_, declaration):
+				return HxhxMacroInterpMethod.executableMethod(services.types, declaration, patterns);
 			case Fields(_, _) | Overloads(_, _):
 				return MacroContextHostServices.handle(services, request);
 			default:

@@ -22,8 +22,9 @@ class HxhxMacroInterpRunner {
 	final session:MacroInterpSession;
 	var closed = false;
 
-	public function new(index:TyperIndex, loader:Null<ModuleLoader>, modules:Array<String>, ?classPaths:Array<String>) {
-		host = new HxhxMacroInterpHost(classPaths ?? []);
+	public function new(index:TyperIndex, loader:Null<ModuleLoader>, modules:Array<String>, ?classPaths:Array<String>,
+			?envSnapshot:() -> haxe.ds.StringMap<String>) {
+		host = new HxhxMacroInterpHost(classPaths ?? [], envSnapshot);
 		program = new HxhxMacroInterpProgramLoader(index, loader, modules);
 		session = program.session(host);
 		host.attach(session);

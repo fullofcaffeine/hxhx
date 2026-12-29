@@ -9,6 +9,7 @@ import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 typedef MacroInterpMemoryContext = {
+	final ?environment:StringMap<String>;
 	final ?configuration:MacroInterpCompilerContext.Configuration;
 	final ?callArguments:Array<Value>;
 	final ?localUsings:Array<String>;
@@ -59,6 +60,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 	public final allowedPackages:Array<String> = [];
 	public final nullSafetyRules:Array<{path:String, mode:haxe.macro.Compiler.NullSafetyMode, recursive:Bool}> = [];
 
+	final variables:StringMap<String>;
 	final flags = new StringMap<String>();
 	final context:MacroInterpMemoryContext;
 	final config:Value;
@@ -117,6 +119,7 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	public function new(?context:MacroInterpMemoryContext) {
 		this.context = context ?? {};
+		variables = this.context.environment?.copy() ?? new StringMap<String>();
 		// A standalone request has no command line or filesystem search path
 		// unless the embedding caller supplies one.
 		config = MacroInterpCompilerContext.configuration(this.context.configuration ?? {
@@ -143,6 +146,12 @@ class MacroInterpMemoryHost extends MacroInterpHostApi {
 
 	static function canonical(name:String):String
 		return StringTools.replace(name, "-", "_");
+
+	public function getEnv(name:String):Null<String>
+		return variables.get(name);
+
+	public function environment():StringMap<String>
+		return variables.copy();
 
 	public function defined(name:String):Bool
 		return flags.exists(canonical(name));

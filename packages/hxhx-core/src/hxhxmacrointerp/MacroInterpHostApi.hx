@@ -33,6 +33,11 @@ abstract class MacroInterpHostApi {
 
 	abstract public function definedValue(name:String):Null<String>;
 
+	/** The request's read-only environment. Enumeration returns a detached copy. */
+	abstract public function getEnv(name:String):Null<String>;
+
+	abstract public function environment():StringMap<String>;
+
 	abstract public function getDefines():StringMap<String>;
 
 	abstract public function define(flag:String, ?value:String):Void;

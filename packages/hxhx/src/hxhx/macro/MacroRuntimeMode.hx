@@ -36,7 +36,7 @@ class MacroRuntimeMode {
 			case INPROC:
 				return InProcMacroRuntime.openSession(baseClassPaths);
 			case INTERP:
-				return HxhxMacroInterpRuntime.openSession(baseClassPaths);
+				return HxhxMacroInterpRuntime.openSession(baseClassPaths, () -> Sys.environment());
 			case EXTERNAL_HOST:
 				#if hxhx_stage0_no_external_macro_host
 				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";

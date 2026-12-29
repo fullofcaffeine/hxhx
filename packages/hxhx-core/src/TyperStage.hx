@@ -5701,6 +5701,11 @@ class TyperStage {
 			final inMacroContext = ctx.isMacroModule() && !ctx.omitsMacroBodies();
 			final lowered = try {
 				switch quote {
+					case EMacroExpr(inner, wrappers) if (inMacroContext && ctx.usesRuntimeReification()):
+						// Inferred helpers use the same conversion as executable method bodies.
+						final positions = new MacroSyntaxPositions(ctx.getFilePath());
+						final at = MacroSyntaxPositions.isKnown(pos) ? positions.export(pos) : {file: ctx.getFilePath(), min: 0, max: 0};
+						new MacroReificationLowering.RuntimeQuotation(positions, at).lower(inner, wrappers);
 					case EMacroExpr(inner, wrappers):
 						// A splice probe only selects the lowering. Its locals belong to the
 						// later traversal of the generated expression, exactly once.
@@ -5726,6 +5731,7 @@ class TyperStage {
 				case _: false;
 			};
 			final typeDefinition = isClassQuotation
+				&& !lowered.match(ECheckType(_, "haxe.macro.Expr.TypeDefinition"))
 				&& ctx.hasLoader() ? typeFromHintInContext("haxe.macro.Expr.TypeDefinition", ctx, scope, pos) : null;
 			typeDefinition != null
 			&& !typeDefinition.isUnknown() ? ECheckType(lowered, "haxe.macro.Expr.TypeDefinition") : lowered;

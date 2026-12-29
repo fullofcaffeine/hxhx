@@ -13,6 +13,12 @@ import hxhxmacrointerp.MacroInterpTypes;
 function lookup(owner:String, field:String):Value {
 	final key = owner + "." + field;
 	return switch key {
+		// The shared typer selects a storage factory for multi-type construction.
+		// Only its null backing argument denotes allocation of a new map.
+		case "haxe.ds.Map_Impl_.toStringMap": VNative(key, (vm, args) -> switch args {
+				case [VNull]: vm.program.construct(vm, "haxe.ds.StringMap", []);
+				default: throw new Unsupported("Expected a string map constructor");
+			});
 		case "haxe.crypto.Base64.CHARS": VString(haxe.crypto.Base64.CHARS);
 		case "haxe.crypto.Base64.URL_CHARS": VString(haxe.crypto.Base64.URL_CHARS);
 		case "haxe.crypto.Base64.BYTES": VBytes(haxe.io.Bytes.ofString(haxe.crypto.Base64.CHARS));
@@ -30,6 +36,8 @@ function lookup(owner:String, field:String):Value {
 		case "Math.POSITIVE_INFINITY": VFloat(Math.POSITIVE_INFINITY);
 		case "Math.NEGATIVE_INFINITY": VFloat(Math.NEGATIVE_INFINITY);
 		default: switch owner {
+				case "Sys" if (field == "environment" || field == "getEnv"):
+					VNative(key, (vm, a) -> MacroInterpMacroApi.invoke(vm, owner, field, a));
 				case "js.Boot" | "js.Syntax": VNative(key, (vm, a) -> MacroInterpJsIntrinsics.invoke(vm, key, a));
 				case "haxe.Resource": VNative(key, (vm, a) -> MacroInterpBinary.resource(vm, field, a));
 				case "haxe.io.FPHelper": VBuiltin(key, a -> MacroInterpInt64.floating(field, a));

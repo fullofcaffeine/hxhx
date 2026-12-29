@@ -450,3 +450,22 @@ class MacroReificationLowering {
 	static function failure(message:String):String
 		return "macro reification: " + message;
 }
+
+/** Use the compiler's rooted constructors and opaque positions. The VM
+	already implements value reification, including nullable and array values,
+	so a splice needs no native plugin module on the user's classpath. */
+class RuntimeQuotation extends MacroReificationLowering {
+	public function new(positions:MacroSyntaxPositions, at:Position) {
+		super(positions, at, _ -> TyType.unknown(), true, true, false);
+	}
+
+	public function lower(quoted:HxExpr, wrappers:Null<Array<String>>):HxExpr {
+		if (wrappers != null && wrappers.contains("class"))
+			return ECheckType(classConstruction(quoted, wrappers.contains("authored")), "haxe.macro.Expr.TypeDefinition");
+		return ECheckType(construction(quoted, wrappers), "haxe.macro.Expr");
+	}
+
+	override function value(payload:HxExpr, at:HxExpr, positionOverridden:Bool):HxExpr {
+		return writtenConstant(payload, at) ?? ECall(HxRootedPath.expression("haxe.macro.Context.makeExpr"), [payload, at]);
+	}
+}
