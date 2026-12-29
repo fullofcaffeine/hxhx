@@ -407,6 +407,12 @@ class TyType {
 	public function isUnresolved():Bool
 		return kind == KIND_UNRESOLVED;
 
+	/** Dependency discovery and resolution must use the same grammar for these whole annotations. */
+	public function isUnresolvedStructuralHint():Bool
+		return isUnresolved()
+			&& typeArguments.length == 0
+			&& (StringTools.startsWith(unresolvedPath, "{") || unresolvedPath.indexOf("&") >= 0);
+
 	/** A complete, non-Dynamic value type that a Dynamic branch or return does not widen in a join. */
 	public static function isConcreteJoinPeer(type:TyType):Bool {
 		return !type.isDynamic() && !type.isNullLiteral() && !type.hasUnknownComponent() && !type.isNoNormalCompletion();
@@ -903,6 +909,10 @@ class TyType {
 		final parsedFunction = parseFunctionType(text);
 		if (parsedFunction != null)
 			return parsedFunction;
+		// Keep both sides intact for the structural grammar, even when a
+		// generic base would otherwise look like the outer type application.
+		if (text.indexOf("&") >= 0 && splitTopLevel(text, "&").length > 1)
+			return unresolved(text, [], text);
 		if (StringTools.startsWith(text, "{")) {
 			final parsedAnonymous = parseAnonymousType(text);
 			return parsedAnonymous == null ? unresolved(text, [], text) : parsedAnonymous;

@@ -201,8 +201,8 @@ class M14ClassArgumentBoundsTest {
 				final module = new ResolvedModule('Main', path, ParserStage.parse(source, path));
 				TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
 			} catch (error:TyperError) {
-				// hxhx rejects the nested group during overload selection, not with upstream's wording.
-				if (entry.accepted || error.getMessage() != 'No compatible method signature for f')
+				// Nested grouped intersections fail during bound structural resolution, matching class bounds.
+				if (entry.accepted || error.getMessage().indexOf('Structural extension requires an anonymous type') < 0)
 					throw error;
 				accepted = false;
 			}

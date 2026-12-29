@@ -1649,10 +1649,52 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 	}
 
+	/** Select by the receiver's target type and pass its syntax to the macro; ordinary later providers keep priority. */
+	static function primitiveExtensions():Void {
+		function program(directive:String, body:String, metadata:String = ""):Void {
+			final dev = 'private class Device { $metadata public static macro function amplify(level:ExprOf<Int>) return macro ($$level * 7); }';
+			final other = 'class Other { public static function amplify(level:Int) return "ordinary"; }';
+			final mainCls = 'class Beacon { static function main() { #if !macro $body #end } function amplify() return 95; } function amplify() return 37;';
+			File.saveContent(root + "/Beacon.hx", 'using Beacon.Device;\n$directive\n$dev\n$other\n$mainCls');
+		}
+		program("", "final volume:Int = 6.amplify();");
+		success(null, ["expr_macros_expanded=1", "macro_interp_expr=loaded"]);
+		program("using Beacon.Other;", "final label:String = 6.amplify();");
+		success(null, ["expr_macros_expanded=0"]);
+		for (entry in [
+			{call: "false.amplify()", metadata: "", error: "Bool has no field amplify"},
+			{call: "6.amplify()", metadata: "@:noUsing", error: "Int has no field amplify"},
+			{call: "6.noSuchMethod()", metadata: "", error: "Int has no field noSuchMethod"}
+		]) {
+			program("", entry.call + ";", entry.metadata);
+			final rejected = compile();
+			if (rejected.code == 0 || !rejected.log.contains("expr_macros_expanded=0") || !rejected.log.contains(entry.error))
+				throw "ineligible macro extension\n" + rejected.log;
+		}
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
+	/** Check opted-out methods, visible extensions, open/partial generic receivers, Dynamic extensions, and callable fields through body replay. */
+	static function ordinaryReceiverCalls():Void {
+		final dynExt = 'class DynExt { public static function inspect(d:Dynamic):Int return 1; }';
+		final reader = 'class Reader { public var isEof:()->Bool; public var trim:()->String; public function new() { isEof = () -> true; trim = () -> "kept"; } }';
+		final main = 'class Beacon { static function read(c) return c.isEof(); static function unchecked() { untyped 6.isEof(); untyped 6.trim(); } '
+			+ 'static function main() { final inferred:Bool = read({isEof: () -> true}); final hasOne:Bool = [].has(1); '
+			+ 'final late:Dynamic = {isEof: () -> true, trim: () -> "dyn"}; late.isEof(); late.trim(); final tag:Int = late.inspect(); '
+			+ 'final declared:Bool = new Reader().isEof(); final text:String = new Reader().trim(); } }';
+		File.saveContent(root + "/Beacon.hx", 'using StringTools;\nusing Lambda;\nusing Beacon.DynExt;\n$dynExt\n$reader\n$main');
+		final result = compile();
+		if (result.code != 0 || !result.log.contains("stage3=no_emit_ok"))
+			throw "ordinary calls under using\n" + result.log;
+		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
+	}
+
 	static function main():Void {
 		FileSystem.createDirectory(root);
 		File.saveContent(root + "/Beacon.hx", "class Beacon { static function main() {} }");
 		Sys.putEnv("PATH", "");
+		ordinaryReceiverCalls();
+		primitiveExtensions();
 		abstractConstructors();
 		expandedCalls();
 		standardArguments();

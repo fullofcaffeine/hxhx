@@ -90,6 +90,7 @@ private function valueRoot(name:String, context:TyperContext, scope:ExprMacroSel
 	`null` and the program index contains an instance macro with the call's method name, infers the
 	receiver type inside a speculative copy of the call-site scope, walks superclasses for a unique
 	instance `macro` method, and prepends the receiver expression as the macro's `ethis` argument.
+	An explicit `using` can also supply a static macro for a primitive receiver.
 **/
 function capture(call:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, ?loader:ModuleLoader):Null<SelectedExprMacroCall> {
 	return switch call {
@@ -162,9 +163,22 @@ private function selectInstanceCall(call:HxExpr, callee:HxExpr, arguments:Array<
 	};
 	return switch unwrapParens(callee) {
 		case EField(receiver, name):
-			if (!index.hasInstanceMacroNamed(name))
+			final extension = primitiveExtension(context, name);
+			if (extension == null && !index.hasInstanceMacroNamed(name))
 				return null;
 			final receiverType = inferReceiverType(receiver, context, scope, loader);
+			if (extension != null
+				&& receiverType != null
+				&& receiverType.isPrimitive()
+				&& extension.getSignature().getArgs()[0].getSemanticKey() == receiverType.getSemanticKey()) {
+				final provider = TyReceiverMemberLookup.owner(receiverType, context);
+				if (provider != null
+					&& (provider.fieldInfo(name) != null
+						|| provider.propertyInfo(name) != null
+						|| provider.instanceMethodCandidates(name).length > 0))
+					return null;
+				return new SelectedExprMacroCall(extension, call, [receiver].concat(arguments));
+			}
 			final receiverOwner = resolveReceiverNominal(receiverType, index);
 			if (receiverOwner == null)
 				return null;
@@ -180,6 +194,31 @@ private function selectInstanceCall(call:HxExpr, callee:HxExpr, arguments:Array<
 			picked == null ? null : new SelectedExprMacroCall(picked, call, [HxExpr.EThis].concat(arguments));
 		case _: null;
 	};
+}
+
+/**
+	Only probe a receiver when the leading explicit provider has one public
+	static macro with a concrete primitive target parameter. Its written
+	parameter receives syntax. Ordinary providers and overloads stay with the
+	typer, which can rank them with the full argument list.
+**/
+private function primitiveExtension(context:TyperContext, name:String):Null<TyDeclarationInfo> {
+	final groups = context.extensionMethods(name);
+	if (groups.length == 0)
+		return null;
+	final group = groups[0];
+	final candidates = group.getCandidates();
+	if (candidates.length != 1 || !candidates[0].getArgs()[0].isPrimitive())
+		return null;
+	final method = group.getDeclaringProvider().declarationForSignature(candidates[0]);
+	if (!TyMacroCallSignature.isMacro(method)
+		|| !method.hasMacroTargetView()
+		|| !method.getIsPublic()
+		|| method.getSourceDeclaration() == null
+		|| !HxFunctionDecl.getIsStatic(method.getSourceDeclaration())
+		|| context.extensionFields(name).length != 0)
+		return null;
+	return method;
 }
 
 private function unwrapParens(expression:HxExpr):HxExpr {

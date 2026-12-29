@@ -8,6 +8,9 @@ class M14AbstractMethodConversionTest {
 	}
 
 	static function main():Void {
+		boundedReceiver();
+		storedReceiver();
+		receiverAssignments();
 		final cases = [
 			{
 				name: "first",
@@ -76,6 +79,104 @@ class M14AbstractMethodConversionTest {
 		runtime();
 		M14AbstractDynamicConversionTest.verify();
 		Sys.println("ABSTRACT_METHOD_CONVERSION_SELECTION:PASS order=6 header=1 inference=1 rollback=1 negatives=3");
+	}
+
+	/** A bound can provide the only evidence for the receiver; a later failing bound must discard it. */
+	static function boundedReceiver():Void {
+		final callback = TyType.functionType([TyType.fromHintText("Float")], TyType.fromHintText("String"));
+		final record = TyType.anonymous(["draw"], [callback]);
+		final stamped = TyType.anonymous(["draw", "stamp"], [callback, TyType.fromHintText("Int")]);
+		function check(owner:String, extra:String, supplied:TyType, accepts:Bool):Void {
+			final expected = TyType.nominal(new TyNominalTypeId("Main.Labelled"), [supplied]);
+			final types = index('abstract Labelled<T>(Int) {} abstract Meter<$owner>(Int) { @:to public function make<Layout:{draw:Element->String}$extra>():Labelled<Layout> return null; }');
+			final solver = new TyInferenceSolver("bounded-receiver");
+			final element = solver.fresh();
+			final actual = TyInferenceTerm.Nominal(new TyNominalTypeId("Main.Meter"), [element]);
+			final plan = TyAbstractMethodConversion.constrain(types, solver, actual, expected);
+			if (!accepts) {
+				if (plan != null
+					|| !solver.preview(element).isUnknown()
+					|| !solver.constrain(element, TyInferenceSolver.fromType(TyType.fromHintText("Bool"))))
+					throw "failed conversion retained a receiver binding";
+				solver.seal();
+				return;
+			}
+			if (plan == null || solver.requireSolved(element).getSemanticKey() != "primitive:Float")
+				throw "callback input did not solve the abstract receiver";
+			final input = solver.requireSolved(actual);
+			final selected = TyAbstractMethodConversion.select(types, expected, input);
+			if (selected == null
+				|| selected.getDeclaration() != plan.getDeclaration()
+				|| plan.getInputType().getSemanticKey() != input.getSemanticKey()
+				|| plan.getResultType().getSemanticKey() != expected.getSemanticKey())
+				throw "inference disagrees with the selected conversion";
+			solver.seal();
+		}
+		check("Element:Bool", "", record, false);
+		check("Element", " & {stamp:Int}", record, false);
+		check("Element", " & {stamp:Int}", stamped, true);
+		check("Element", "", record, true);
+	}
+
+	/** A sealed factory result carries an immutable open identity; the selected call must consume that exact operand. */
+	static function storedReceiver():Void {
+		final types = index('abstract Labelled<T>(Int) {} @:forward abstract Meter<Element>(Int) { @:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return null; }');
+		final factory = new TyInferenceSolver("factory");
+		final element = factory.freshMethodParameter(new TyTypeParameterId("factory", 0, "Payload"));
+		factory.seal();
+		final actual = TyType.nominal(new TyNominalTypeId("Main.Meter"), [factory.published(element)]);
+		final payload = TyType.anonymous(["length"], [TyType.fromHintText("Int")]);
+		for (entry in [
+			{name: "other", result: "String"},
+			{name: "draw", result: "Bool"},
+			{name: "draw", result: "String"}
+		]) {
+			final callback = TyType.functionType([payload], TyType.fromHintText(entry.result));
+			final expected = TyType.nominal(new TyNominalTypeId("Main.Labelled"), [TyType.anonymous([entry.name], [callback])]);
+			final plan = TyAbstractMethodConversion.select(types, expected, actual);
+			if (entry.name != "draw" || entry.result != "String") {
+				if (plan != null)
+					throw "invalid callback accepted on a published receiver";
+				continue;
+			}
+			if (plan == null)
+				throw "published receiver lost its conversion";
+			final operand = TypedExpr.localRead("sample", actual, HxPos.unknown());
+			final call = plan.apply(operand);
+			if (call.getTag() != Call
+				|| call.getDeclaration().getSignature().getName() != "make"
+				|| call.getExpressions()[0].getExpressions()[0] != operand
+				|| call.getType().getSemanticKey() != expected.getSemanticKey())
+				throw "conversion did not preserve its exact receiver and result";
+		}
+	}
+
+	/** Exercise the field boundary with and without forwarding, including an open stored factory result. */
+	static function receiverAssignments():Void {
+		for (prefix in ["", "@:forward"])
+			for (entry in [
+				{field: "draw:Float->String", hint: "", accepts: true},
+				{field: "draw:Float->String", hint: ":Meter<Float>", accepts: true},
+				{field: "other:Float->String", hint: "", accepts: false},
+				{field: "draw:Float->Bool", hint: "", accepts: false},
+				{field: "draw:Float->String", hint: ":Meter<Bool>", accepts: false}
+			]) {
+				final abs = 'abstract Labelled<T>(Int) { public function new() this = 27; } $prefix abstract Meter<Element>(Int) { public function new() this = 9; @:to public function make<Layout:{draw:Element->String}>():Labelled<Layout> return new Labelled<Layout>(); }';
+				final source = '$abs class Main { static function empty<A>():Meter<A> return new Meter<A>(); static var output:Labelled<{${entry.field}}>; static function main() { var readings${entry.hint} = empty(); Main.output = readings; } }';
+				final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+				try {
+					TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+				} catch (error:TyperError) {
+					if (entry.accepts
+						|| (error.message.indexOf("is not compatible with field") < 0
+							&& error.message.indexOf("generic value conflicts") < 0
+							&& error.message.indexOf("inferred value ") < 0))
+						throw error;
+					continue;
+				}
+				if (!entry.accepts)
+					throw "invalid field conversion accepted for " + entry.field + entry.hint;
+			}
 	}
 
 	/** Plain erasure must yield to an authored Dynamic conversion, without selecting unrelated output methods. */

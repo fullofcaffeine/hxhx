@@ -134,7 +134,9 @@ function rejectAbsent(input:{
 	final value = TyAliasExpansion.revealNonNullable(input.receiver);
 	if (input.unchecked || input.hasValueField || value.isDynamic() || value.hasUnknownComponent())
 		return;
-	if (!value.isAnonymous() && !classProvesAbsence(input.provider, input.member, input.context.getIndex(), []))
+	// Scalar primitives have no instance members. String uses its core provider.
+	final scalar = value.isPrimitive() && value.getDisplay() != "String";
+	if (!scalar && !value.isAnonymous() && !classProvesAbsence(input.provider, input.member, input.context.getIndex(), []))
 		return;
 	if (TyNominalApplication.dynamicMemberType(input.context.getIndex(), value) != null)
 		return;

@@ -64,6 +64,7 @@ class M14GenericAbstractConversionTest {
 	}
 
 	static function main():Void {
+		transitiveInputs();
 		callbackProperties();
 		final source = "abstract Box<T>(T) from T to T {} abstract Hidden<T>(T) {} abstract Wrong<T>(Bool) from T {}"
 			+ "class Carrier<T> {} abstract Nested<T>(Carrier<T>) from Carrier<T> to Carrier<T> {}";
@@ -113,5 +114,43 @@ class M14GenericAbstractConversionTest {
 			&& nestedOutput.isRepresentationPreservingAbstractConversion(), "nested header substitution lost its output");
 		checkRuntime();
 		Sys.println("GENERIC_ABSTRACT_CONVERSION:PASS");
+	}
+
+	/** Either adjacent header may authorize a second storage-preserving step.
+		An unrelated record or two ordinary headers cannot take that route. */
+	static function transitiveInputs():Void {
+		function check(headers:String, destination:String, value:String, accepted:Bool):Void {
+			final source = '$headers
+				typedef Drum = {pitch:Int}
+				typedef Chime = {bell:Drum, tone:String}
+				typedef Gong = {muted:Bool}
+				typedef Sound = $destination;
+				class Main {
+					static function play(note:Sound):Void {}
+					static function main() {
+						var drum:Drum = {pitch:45};
+						play($value);
+					}
+				}';
+			try {
+				@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+			} catch (error:TyperError) {
+				if (accepted || error.message.indexOf("No compatible method signature") < 0)
+					throw error;
+				return;
+			}
+			require(accepted, "invalid nested input accepted for " + destination + " from " + value);
+		}
+		for (tag in ["inner", "outer", "neither"]) {
+			final inner = tag == "inner" ? "@:transitive" : "";
+			final outer = tag == "outer" ? "@:transitive" : "";
+			check('$inner abstract Panel<A>(A) from A {} $outer abstract Crate<B>(B) from B {}', "Crate<Panel<Drum>>", "drum", tag != "neither");
+		}
+		final choice = "haxe.extern.EitherType<Drum,haxe.extern.EitherType<Chime,Gong>>";
+		check("", choice, "drum", true);
+		check("", choice, '{bell:drum,tone:"bronze"}', true);
+		check("", choice, "{muted:false}", true);
+		check("", choice, "{muted:83}", false);
+		check("", choice, "{bell:drum}", false);
 	}
 }

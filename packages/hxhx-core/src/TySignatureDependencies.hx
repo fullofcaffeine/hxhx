@@ -28,6 +28,13 @@ function declared(module:HxModuleDecl, filePath:String = "", typesMacroBodies:Bo
 	function visitType(type:Null<TyType>, bound:Array<String>):Void {
 		if (type == null)
 			return;
+		if (type.isUnresolvedStructuralHint()) {
+			final syntax = try HxTypedefParser.parseTypeHint(type.getUnresolvedPath()) catch (_:HxParseError) null;
+			// Resolution reports malformed annotations at the declaration's source position.
+			if (syntax != null)
+				visitSyntax(syntax, bound, paths);
+			return;
+		}
 		if (type.isUnresolved())
 			add(type.getUnresolvedPath(), bound);
 		visitType(type.getNullableInner(), bound);
@@ -77,10 +84,15 @@ function declared(module:HxModuleDecl, filePath:String = "", typesMacroBodies:Bo
 					&& !hasDefault
 					&& !HxFunctionArg.getIsRest(argument))
 					hint("haxe.macro.Expr", bound);
+				else if (isMacroMethod)
+					// Load the syntax type the macro signature actually uses, even
+					// when a bare ExprOf has no import in the source module.
+					hint(TyperIndex.rewriteMacroContextExprOfHint(argHint), bound);
 				else
 					hint(argHint, bound);
 			}
-			hint(HxFunctionDecl.getReturnTypeHint(method), bound);
+			final result = HxFunctionDecl.getReturnTypeHint(method);
+			hint(isMacroMethod ? TyperIndex.rewriteMacroContextExprOfHint(result) : result, bound);
 		}
 	}
 	for (alias in HxModuleDecl.getTypedefs(module)) {

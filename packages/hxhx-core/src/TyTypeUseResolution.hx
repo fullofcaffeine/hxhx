@@ -218,7 +218,7 @@ class TyTypeUseResolution {
 			]);
 		if (!type.isUnresolved())
 			return type;
-		if (type.getTypeArguments().length == 0 && StringTools.startsWith(StringTools.trim(type.getUnresolvedPath()), "{"))
+		if (type.isUnresolvedStructuralHint())
 			return resolveStructuralHint(type.getUnresolvedPath(), context);
 		final args = [
 			for (arg in type.getTypeArguments())

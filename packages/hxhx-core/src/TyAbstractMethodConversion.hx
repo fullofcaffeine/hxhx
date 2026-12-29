@@ -99,21 +99,23 @@ class TyAbstractMethodConversion {
 	/** Each direction binds the abstract that owns the method, using isolated candidate variables. */
 	static function choose(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType, output:Bool):Null<TyAbstractMethodConversion> {
 		final sourceType = solver.preview(actual);
-		if (output && (!complete(sourceType) || sourceType.isNullLiteral()))
+		if (output && sourceType.isNullLiteral())
 			return null;
 		final ownerType = output ? sourceType.unwrapNull() : expected;
 		final identity = ownerType.getNominalIdentity();
 		final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 		if (owner == null || owner.getTypeParameterIds().length != ownerType.getTypeArguments().length)
 			return null;
-		if (complete(sourceType)) {
+		final sourceComplete = complete(sourceType);
+		if (sourceComplete) {
 			if (!expected.isDynamic() && TyImplicitConversionPlan.select(index, expected, sourceType) != null)
 				return null;
-		} else if (owner.getImplicitFromTypes().length > 0) {
+		} else if (!output && owner.getImplicitFromTypes().length > 0) {
 			// Header-result inference owns this unresolved choice. A method cannot
 			// solve the source first and thereby displace a higher-priority header.
 			return null;
 		}
+		final openOutput = output && (!sourceComplete || sourceType.hasOpenMethodParameter());
 		final ownerBindings = TyTypeSubstitution.bind(owner.getTypeParameterIds(), ownerType.getTypeArguments(), identity.getCanonicalName());
 		for (declaration in owner.getDeclarations()) {
 			final signature = effectiveCallable(index, declaration);
@@ -131,18 +133,39 @@ class TyAbstractMethodConversion {
 			final candidate = solver.fork();
 			final variables = new StringMap<TyInferenceTerm>();
 			final bounds = declaration.getResolvedTypeParameterConstraints();
+			var bindsReceiver = false;
 			final needed = TyTypeSubstitution.parameterIdentities(signature).map(parameter -> parameter.getCanonicalKey());
 			for (key => constraints in bounds)
 				for (bound in constraints) {
 					needed.push(key);
-					for (parameter in TyTypeSubstitution.parameterIdentities(bound))
+					for (parameter in TyTypeSubstitution.parameterIdentities(bound)) {
 						needed.push(parameter.getCanonicalKey());
+						final binding = ownerBindings.get(parameter.getCanonicalKey());
+						if (openOutput && binding != null && (binding.isOpenMethodParameter() || !complete(binding)))
+							bindsReceiver = true;
+					}
 				}
 			// Unused, unconstrained method parameters supply no value contract and
 			// must not leave phantom unsolved variables in the caller's solver.
 			for (parameter in declaration.getTypeParameterIds())
 				if (needed.indexOf(parameter.getCanonicalKey()) >= 0)
 					variables.set(parameter.getCanonicalKey(), candidate.fresh());
+			if (bindsReceiver && !staticOutput) {
+				final solved = inferReceiver(index, candidate, actual, owner, variables,
+					{method: declaration, result: signature.getFunctionReturn(), expected: expected});
+				if (solved == null)
+					continue;
+				// Replay ordinary selection with a closed receiver. A header or an
+				// earlier method must never be displaced by a speculative binding.
+				final selected = select(index, expected, solved);
+				if (selected == null || selected.getDeclaration() != declaration)
+					continue;
+				final plan = new TyAbstractMethodConversion(declaration, candidate.requireSolved(actual), selected.callable, index);
+				solver.commit(candidate);
+				return plan;
+			}
+			if (output && !sourceComplete)
+				continue;
 			function applied(type:TyType):TyInferenceTerm
 				return term(TyTypeSubstitution.apply(type, ownerBindings), variables);
 			if (staticOutput) {
@@ -213,6 +236,67 @@ class TyAbstractMethodConversion {
 	}
 
 	/**
+		Match the method result first. Its supplied record can then constrain a
+		receiver variable through a callback in the method bound. Live arguments
+		remain linked to the caller on this fork. Published open arguments get
+		local variables keyed by identity, leaving the original operand intact.
+	**/
+	static function inferReceiver(index:TyperIndex, candidate:TyInferenceSolver, actual:TyInferenceTerm, owner:TyAbstractInfo,
+			variables:StringMap<TyInferenceTerm>, conversion:{
+			method:TyDeclarationInfo,
+			result:TyType,
+			expected:TyType
+		}):Null<TyType> {
+		final arguments = switch candidate.follow(actual) {
+			case Nominal(_, args): args.copy();
+			default: return null;
+		};
+		final parameters = owner.getTypeParameterIds();
+		if (parameters.length != arguments.length)
+			return null;
+		final opened = new StringMap<TyInferenceTerm>();
+		for (i in 0...parameters.length) {
+			final argument = candidate.preview(arguments[i]);
+			if (argument.isOpenMethodParameter()) {
+				final key = argument.getSemanticKey();
+				if (!opened.exists(key))
+					opened.set(key, candidate.fresh());
+				arguments[i] = opened.get(key);
+			}
+			variables.set(parameters[i].getCanonicalKey(), arguments[i]);
+		}
+		function applied(type:TyType):TyInferenceTerm
+			return TyInferenceSubstitution.apply(type, variables);
+		if (!candidate.constrain(applied(conversion.result), TyInferenceSolver.fromType(conversion.expected)))
+			return null;
+		final declaration = conversion.method;
+		final bounds = declaration.getResolvedTypeParameterConstraints();
+		for (parameter in declaration.getTypeParameterIds()) {
+			final key = parameter.getCanonicalKey();
+			if (!variables.exists(key))
+				continue;
+			final supplied = variables.get(key);
+			if (!complete(candidate.preview(supplied)))
+				return null;
+			if (bounds.exists(key))
+				for (bound in bounds.get(key)) {
+					final required = applied(bound);
+					if (!complete(candidate.preview(required))
+						&& !TyStructuralConstraint.constrainTerm(index, candidate, supplied, required))
+						return null;
+				}
+		}
+		final solved = candidate.preview(Nominal(owner.getIdentity(), arguments));
+		if (!complete(solved) || solved.hasOpenMethodParameter())
+			return null;
+		for (parameter in parameters)
+			for (bound in index.getParameterBounds(parameter))
+				if (!acceptsBound(index, candidate.preview(applied(bound)), candidate.preview(variables.get(parameter.getCanonicalKey()))))
+					return null;
+		return solved;
+		}
+
+	/**
 		A cast method without a written return type, such as
 		`@:from static function ofString(s:String) return new B(s.length)`, returns what its body
 		infers, as in Haxe 4.3.7; the declared signature alone leaves that result unknown
@@ -235,6 +319,8 @@ class TyAbstractMethodConversion {
 			return TyEmptyObjectConstraint.accepts(actual, index);
 		if (TyAssignmentCompatibility.classify(expected, actual, Unchecked) == Compatible)
 			return true;
+		if (expected.isAnonymous() && actual.isAnonymous())
+			return TyStructuralConstraint.constrain(index, new TyInferenceSolver("abstract-bound"), TyInferenceSolver.fromType(actual), expected);
 		final identity = expected.getNominalIdentity();
 		final ancestor = identity == null ? null : TyNominalAncestor.view(index, actual, identity);
 		return ancestor != null && ancestor.getSemanticKey() == expected.getSemanticKey();

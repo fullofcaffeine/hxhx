@@ -292,10 +292,8 @@ class M14UsingTypedefAliasTest {
 		final direct = typeProgram(root, "MainDirect");
 		require(usingProviders(direct.typed).join(",") == "ext.ExtA", "direct alias must resolve only TA");
 
-		final excluded = typeProgram(root, "MainDirectExcludesB");
-		require(usingProviders(excluded.typed).join(",") == "ext.ExtA", "direct alias must not expose sibling TB");
-		require(inferredReturn(excluded.typed, "check") == "Dynamic",
-			"1.onlyB() must not resolve via using tools.Bundle.TA, got: " + inferredReturn(excluded.typed, "check"));
+		final excludedErr = expectTyperError(root, "MainDirectExcludesB");
+		require(excludedErr.indexOf("Int has no field onlyB") >= 0, "1.onlyB() must be rejected via using tools.Bundle.TA, got: " + excludedErr);
 
 		final chained = typeProgram(root, "MainChained");
 		require(usingProviders(chained.typed).join(",") == "ext.ExtB", "chained alias must resolve transitively to ext.ExtB");
@@ -414,10 +412,8 @@ class M14UsingTypedefAliasTest {
 		final skipsPriv = typeProgram(root, "MainModuleSkipsPriv");
 		require(usingProviders(skipsPriv.typed).join(",") == "ExtB", "private typedef leaked through module using");
 
-		final privCall = typeProgram(root, "MainModuleCannotUsePriv");
-		require(usingProviders(privCall.typed).join(",") == "ExtB", "private typedef must stay excluded from module using");
-		require(inferredReturn(privCall.typed, "check") == "Dynamic",
-			"1.fromA() must not resolve through private typedef, got: " + inferredReturn(privCall.typed, "check"));
+		final privCallErr = expectTyperError(root, "MainModuleCannotUsePriv");
+		require(privCallErr.indexOf("Int has no field fromA") >= 0, "1.fromA() must be rejected when private typedef is excluded, got: " + privCallErr);
 
 		final directPrivErr = expectTyperError(root, "MainDirectPriv");
 		require(directPrivErr.indexOf("Cannot access private type Priv in module pkg.Vis") >= 0, "expected private type diagnostic, got: " + directPrivErr);

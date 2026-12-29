@@ -671,6 +671,7 @@ class TyperIndex {
 	}
 
 	/** `@:name` or `@:name(arguments)`: Haxe 4.3.7's `Meta.has` ignores the arguments. */
+	@:allow(TyperContext)
 	static function hasMetadataWithOrWithoutArguments(metadata:Array<String>, name:String):Bool {
 		if (hasMetadata(metadata, name) || metadata == null)
 			return metadata != null;
@@ -1676,6 +1677,7 @@ class TyperIndex {
 					enumDomain: enumConstants == null ? null : new TyEnumAbstractDomain(identity, enumMembers),
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
+					transitive: hasMetadata(classMetadata, "transitive"),
 					callable: hasMetadata(classMetadata, "callable"),
 					arrayAccessForwarded: hasMetadata(classMetadata, "arrayAccess"),
 					forwarding: forwardPolicy.forwarding,
@@ -1879,6 +1881,7 @@ class TyperIndex {
 					enumDomain: null,
 					multiType: TyMultiTypePolicy.fromMetadata(classMetadata, parameterIds),
 					coreType: hasMetadata(classMetadata, "coreType"),
+					transitive: hasMetadata(classMetadata, "transitive"),
 					callable: hasMetadata(classMetadata, "callable"),
 					arrayAccessForwarded: hasMetadata(classMetadata, "arrayAccess"),
 					forwarding: forwardPolicy.forwarding,
@@ -2068,7 +2071,9 @@ class TyperIndex {
 		(including inside `Null<...>`, `Array<...>`, and `haxe.Rest<...>`) avoids pulling target-only
 		`T` types into the macro compilation graph while preserving exact `haxe.macro.Expr` typing.
 	**/
-	static function rewriteMacroContextExprOfHint(hint:String):String {
+	public static function rewriteMacroContextExprOfHint(hint:String):String {
+		if (hint == null || hint.length == 0)
+			return hint;
 		final compact = StringTools.replace(StringTools.replace(StringTools.replace(StringTools.replace(hint, " ", ""), "\t", ""), "\r", ""), "\n", "");
 		if (isMacroExprOfCompact(compact))
 			return "haxe.macro.Expr";
