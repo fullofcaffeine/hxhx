@@ -145,15 +145,15 @@ private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:Ty
 			if (solver.preview(actual).isNullLiteral())
 				return true;
 			return switch actual {
-				case Nullable(actualInner): termValue(index, solver, actualInner, expectedInner, direction, proof, seenAbstracts, nextTermProof);
-				case _: termValue(index, solver, actual, expectedInner, direction, proof, seenAbstracts, nextTermProof);
+				case Nullable(actualInner): termValue(index, solver, actualInner, expectedInner, direction, proof, seenAbstracts, nextTermProof, field);
+				default: termValue(index, solver, actual, expectedInner, direction, proof, seenAbstracts, nextTermProof, field);
 			};
 		case _:
 	}
 	if (direction != Input)
 		switch actual {
 			case Nullable(actualInner):
-				return termValue(index, solver, actualInner, expected, direction, proof, seenAbstracts, nextTermProof);
+				return termValue(index, solver, actualInner, expected, direction, proof, seenAbstracts, nextTermProof, field);
 			case _:
 		}
 	switch expected {

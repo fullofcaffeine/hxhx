@@ -48,6 +48,8 @@ final class TyAbstractConversionViews {
 	}
 
 	public static function outputs(index:Null<TyperIndex>, actual:TyType):Array<TyType> {
+		if (index == null)
+			return [];
 		final info = abstractInfo(index, actual);
 		if (info == null)
 			return [];
