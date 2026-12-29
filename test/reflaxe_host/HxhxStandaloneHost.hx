@@ -14,6 +14,8 @@ using Lambda;
 /** The first class path owns the application. The remaining paths supply library declarations. */
 typedef Application = {
 	final main:String;
+	final ?applicationOnly:Bool;
+	final ?roots:Array<String>;
 	final paths:Array<String>;
 	final defines:haxe.ds.StringMap<String>;
 }
@@ -39,13 +41,14 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 	MacroState.setCompilationDefines(input.defines);
 	final paths = input.paths;
 	final sources = new CompilerSourceProvider();
-	final resolved = ResolverStage.parseProjectRoots(paths, [input.main], input.defines, sources);
+	final resolved = ResolverStage.parseProjectRoots(paths, [input.main].concat(input.roots ?? []), input.defines, sources);
 	final index = TyperIndex.buildHeaders(resolved);
 	final loader = new ModuleLoader(paths, input.defines, index, null, true, sources);
 	loader.markResolvedAlready(resolved);
-	// As with only_generate, keep SDK dependencies as signatures. Extern inline providers
-	// also need typed bodies because required-inlining expands them into application calls.
+	// Package-only generation still requires extern inline bodies at application call sites.
 	function inputs(batch:Array<ResolvedModule>):Array<ResolvedModule> {
+		if (input.applicationOnly != true)
+			return batch;
 		return batch.filter(module -> {
 			if (module.sourceOrigin.selectedClassPathIndex == 0)
 				return true;
@@ -67,15 +70,34 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 		expandDiscovered: inputs
 	});
 	final sealed = TypedAbstractOperatorLowering.lowerModules(finished, index);
-	final application = [
-		for (module in sealed)
-			if (module.getSourceOrigin().selectedClassPathIndex == 0) module
-	];
+	final application = input.applicationOnly == true ? sealed.filter(module -> module.getSourceOrigin().selectedClassPathIndex == 0) : sealed;
 	MacroTypeHandles.beginHookScope();
 	final types = MacroTypeServices.forHooks(sealed, index, loader);
 	types.setHookModules(application);
 	types.setGenerationPhase(true);
-	types.bindGeneration(sealed);
+	if (input.defines.get("dce") == "full") {
+		final program = new MacroExpandedProgram(sealed, false);
+		final main = types.mainDeclaration(input.main);
+		var entryPoint:Null<TypedFunction> = null;
+		for (module in sealed)
+			for (cls in module.getTypedClasses())
+				for (fn in cls.getFunctions())
+					if (fn.getDeclaration() == main)
+						entryPoint = fn;
+		if (entryPoint == null)
+			throw "Missing typed entry " + input.main;
+		final live = hxhx.macro.MacroGenerationRetention.retain(TypedFeatureRoots.full(program, entryPoint));
+		// The full target publishes the loaded library declarations even when all
+		// their members were pruned. Add only their type identities after feature
+		// discovery so they cannot activate features or inherited constructors.
+		for (module in application)
+			if (module.getSourceOrigin().selectedClassPathIndex > 0)
+				for (cls in module.getTypedClasses())
+					if (!live.classes.contains(cls))
+						live.classes.push(cls);
+		types.bindRetainedGeneration(live);
+	} else
+		types.bindGeneration(sealed);
 	final services = MacroContextHostServices.forCall(sources.resolveModuleFile(paths, input.main), null, null, paths, null, null, types);
 	final modules:Map<String, Array<Type>> = [];
 	var entry:Null<TypedExpr> = null;

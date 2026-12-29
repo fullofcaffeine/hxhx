@@ -2636,6 +2636,9 @@ class HxParser {
 		}
 
 		inline function stringifyExpr(expr:HxExpr):HxExpr {
+			// Only a leading interpolation needs a string seed. Later parts already have a string on the left.
+			if (parts.length > 0)
+				return expr;
 			// Avoid emitting `Std.string(...)` in the bootstrap AST.
 			//
 			// Why
@@ -5834,13 +5837,16 @@ class HxParser {
 					final metadata = pendingTypeMetadata.copy();
 					pendingTypeMetadata = [];
 					metadata.push("__hxhx_abstract");
+					final start = classOffsets.advance(cur.getPos().getIndex());
 					bump();
 					final name = readIdent("abstract name");
 					final parameters = new HxTypedefParser(this).parameters();
 					if (parameters.length > 0)
 						metadata.push("__hxhx_type_params=" + parameters.map(parameter -> parameter.name).join(","));
-					classes.push(new HxClassDecl(name, false, [], [], "", metadata, false, [], moduleMemberVisibility, [], typeIsExtern, null, parameters));
 					skipScannedTypeDeclaration();
+					final end = classOffsets.advance(lastTokenEndIndex);
+					classes.push(new HxClassDecl(name, false, [], [], "", metadata, false, [], moduleMemberVisibility, [], typeIsExtern, null, parameters,
+						{start: start, end: end}));
 				case TIdent("enum"):
 					pendingTypeMetadata = [];
 					bump();

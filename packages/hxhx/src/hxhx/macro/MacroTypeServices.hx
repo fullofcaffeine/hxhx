@@ -66,19 +66,38 @@ class MacroTypeServices {
 
 	var hookPayload:Null<String>;
 	var generation:Null<MacroGenerationExpressions>;
+	var pruned:Bool = false;
 
 	/** Bind finalized bodies separately from the possibly narrower set of modules selected for output. */
 	public function bindGeneration(modules:Array<TypedModule>):Void {
+		pruned = false;
 		generation = new MacroGenerationExpressions(modules);
+	}
+
+	/** Bind the same full-DCE decision to emitted members and to constructors without a declared body. */
+	public function bindRetainedGeneration(live:TypedFeatureRoots.TypedFeatureRootSet):Void {
+		final retention = new TypedEmissionRetention({reachable: live, mode: "full"});
+		pruned = true;
+		generation = new MacroGenerationExpressions(retention.apply(live.program).getTypedModules(), retention);
+	}
+
+	/** Use the same declaration for full DCE and Context.getMainExpr. */
+	public function mainDeclaration(path:String):TyDeclarationInfo {
+		final owner = index.getByFullName(path);
+		final signature = owner == null ? null : owner.staticMethod("main");
+		final method = signature == null ? null : owner.declarationForSignature(signature);
+		if (method == null || signature.getArgs().length != 0)
+			throw "Missing static entry " + path + ".main()";
+		return method;
 	}
 
 	/** Context.getMainExpr exposes a call to the selected static method, including its field and source position. */
 	public function mainHandle(path:String):Int {
+		final method = mainDeclaration(path);
 		final owner = index.getByFullName(path);
-		final signature = owner == null ? null : owner.staticMethod("main");
-		final method = signature == null ? null : owner.declarationForSignature(signature);
-		if (generation == null || method == null || signature.getArgs().length != 0)
-			throw "Missing static entry " + path + ".main()";
+		final signature = method.getSignature();
+		if (generation == null)
+			throw "Missing generation bodies for " + path;
 		generation.method(method);
 		final pos = method.getPosition();
 		final callee = TypedExpr.staticMethodRead("main", method, functionOf(signature, null), pos, true);
@@ -110,7 +129,14 @@ class MacroTypeServices {
 			for (declaration in index.getModuleDeclarations(module.getSourceOrigin().sourceModulePath))
 				declarations.push(declaration);
 		final writer = MacroContextWire.response();
-		writer.count(declarations.length);
+		final implementations = new Array<TyAbstractInfo>();
+		if (generation != null)
+			for (declaration in declarations) {
+				final info = index.getAbstractByFullName(declaration.getCanonicalName());
+				if (info != null && (!info.isCoreType() || info.getDeclarations().length > 0))
+					implementations.push(info);
+			}
+		writer.count(declarations.length + implementations.length);
 		for (declaration in declarations)
 			switch declaration.getKind() {
 				case Nominal(identity):
@@ -122,6 +148,11 @@ class MacroTypeServices {
 				case Alias(_):
 					writeType(writer, index.resolveAliasDeclaration(declaration));
 			}
+		for (info in implementations) {
+			writer.string("TInst");
+			writeRef(writer, MacroTypeHandles.issue("abstract-impl:" + info.getFullName(), AbstractImpl(info)), nominalLabel(info) + "_Impl_");
+			writer.count(0);
+		}
 		hookPayload = writer.toString();
 		return hookPayload;
 	}
@@ -1349,7 +1380,8 @@ class MacroTypeServices {
 	function classRecord(writer:MacroSyntaxWireWriter, info:TyNominalInfo):Void {
 		final cls:Null<TyClassInfo> = Std.isOfType(info, TyClassInfo) ? cast info : null;
 		writer.string("class");
-		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), cls != null && cls.getIsExtern());
+		final removed = pruned && !generation.hasClass(info);
+		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), removed || (cls != null && cls.getIsExtern()));
 		writer.string(index.isGenericBuild(info.getIdentity()) ? "KGenericBuild" : "KNormal");
 		writer.bool(cls != null && cls.getIsInterface());
 		// hxhx's index does not record `final` or `abstract` classes yet.
@@ -1366,19 +1398,28 @@ class MacroTypeServices {
 			classApplication(writer, implemented);
 		writeRef(writer, MacroTypeHandles.issue("fields:" + info.getFullName(), Fields(info, false)), "class fields");
 		writeRef(writer, MacroTypeHandles.issue("statics:" + info.getFullName(), Fields(info, true)), "class fields");
+		if (removed) {
+			writer.absent();
+			return;
+		}
 		final signature = info.instanceMethod("new");
 		final constructor = info.declarationForSignature(signature);
 		if (constructor != null) {
+			if (pruned && !generation.hasMethod(constructor)) {
+				writer.absent();
+				return;
+			}
 			writeMethodField(writer, info, constructor, [], declarationPosition(info));
 			return;
 		}
-		final body = generation == null || cls == null ? null : generation.implicitConstructor(cls);
-		if (body == null) {
+		final implicit = generation == null || cls == null ? null : generation.implicitConstructor(index, cls);
+		if (implicit == null) {
 			writer.absent();
 			return;
 		}
 		final at = declarationPosition(info);
-		writeMethodHeader(writer, "new", body.getType(), at);
+		final body = implicit.body;
+		writeMethodHeader(writer, "new", body.getType(), at, null, implicit.ancestor);
 		writer.absent();
 		writer.string("method");
 		writer.int(MacroTypeHandles.issue(null, GenerationExpression(body, at, "constructor:" + info.getFullName())));
@@ -1390,8 +1431,8 @@ class MacroTypeServices {
 		final position = declarationPosition(info);
 		final rawMeta = source == null ? [] : HxClassDecl.getMetadata(source);
 		writer.string("class");
-		writeBase(writer, packOf(info.getModulePath()), info.getShortName() + "_Impl_", info.getModulePath(), position,
-			info.getVisibility() == HxVisibility.Private, false, info.getTypeParameterIds(), effectiveMetadata(info.getFullName(), rawMeta, position));
+		writeBase(writer, declarationPack(info, true), info.getShortName() + "_Impl_", info.getModulePath(), position, true, false, [],
+			effectiveMetadata(info.getFullName(), rawMeta, position));
 		writer.string("KAbstractImpl");
 		writeRef(writer, MacroTypeHandles.issue("nominal:" + info.getFullName(), Nominal(info)), nominalLabel(info));
 		writer.bool(false);
@@ -1506,12 +1547,18 @@ class MacroTypeServices {
 		writeTypes(writer, name == "Int" ? [TyType.fromHintText("Float")] : []);
 	}
 
+	function declarationPack(info:TyNominalInfo, isPrivate:Bool):Array<String> {
+		final pack = ownerPack(info.getModulePath(), info.getShortName(), isPrivate && generation != null);
+		pack.pop();
+		return pack;
+	}
+
 	function nominalBase(writer:MacroSyntaxWireWriter, info:TyNominalInfo, parameters:Array<TyTypeParameterId>, isExtern:Bool):Void {
 		final source = sourceClass(info);
 		final position = declarationPosition(info);
 		final rawMeta = source == null ? [] : HxClassDecl.getMetadata(source);
-		writeBase(writer, packOf(info.getModulePath()), info.getShortName(), info.getModulePath(), position, info.getVisibility() == HxVisibility.Private,
-			isExtern, parameters, effectiveMetadata(info.getFullName(), rawMeta, position));
+		writeBase(writer, declarationPack(info, info.getVisibility() == HxVisibility.Private), info.getShortName(), info.getModulePath(), position,
+			info.getVisibility() == HxVisibility.Private, isExtern, parameters, effectiveMetadata(info.getFullName(), rawMeta, position));
 	}
 
 	function writeBase(writer:MacroSyntaxWireWriter, pack:Array<String>, name:String, module:String, position:Position, isPrivate:Bool, isExtern:Bool,
@@ -1578,14 +1625,18 @@ class MacroTypeServices {
 	**/
 	function classFields(writer:MacroSyntaxWireWriter, info:TyNominalInfo, statics:Bool):Void {
 		final position = declarationPosition(info);
-		final variables = [for (field in info.getFieldInfos()) if (field.getIsStatic() == statics) field];
+		final variables = [
+			for (field in info.getFieldInfos())
+				if (field.getIsStatic() == statics && (!pruned || generation.hasField(field))) field
+		];
 		if (generation != null && variables.length > 1)
 			MacroGenerationExpressions.orderFields(variables, sourceClass(info));
 		final primaries = new Array<TyDeclarationInfo>();
 		final overloadGroups = new Array<Array<TyDeclarationInfo>>();
 		final slotByName = new haxe.ds.StringMap<Int>();
 		for (declaration in info.getDeclarations()) {
-			if (declaration.getIsStatic() != statics
+			if ((pruned && !generation.hasMethod(declaration))
+				|| declaration.getIsStatic() != statics
 				|| declaration.getSignature().getName() == "new"
 				|| declaration.getIsEnumConstructor())
 				continue;
@@ -1644,15 +1695,17 @@ class MacroTypeServices {
 		return functionOf(signature, signature.getName() == "new" ? TyType.fromHintText("Void") : null);
 	}
 
-	/** Generated zero-argument constructors have no source modifiers or type parameters. */
-	function writeMethodHeader(writer:MacroSyntaxWireWriter, name:String, type:TyType, at:Position, ?declaration:TyDeclarationInfo):Void {
+	/** A forwarding constructor shares visibility and binders, but never copies the parent's extern, inline or metadata flags. */
+	function writeMethodHeader(writer:MacroSyntaxWireWriter, name:String, type:TyType, at:Position, ?declaration:TyDeclarationInfo,
+			?ancestor:TyDeclarationInfo):Void {
+		final signatureOwner = declaration ?? ancestor;
 		writer.string(name);
 		writeType(writer, type);
-		writer.bool(declaration == null || declaration.getIsPublic());
+		writer.bool(signatureOwner != null && signatureOwner.getIsPublic());
 		writer.bool(declaration != null && declaration.getIsExtern());
 		writer.bool(false);
 		writer.bool(false);
-		writeTypeParameters(writer, declaration == null ? [] : declaration.getTypeParameterIds());
+		writeTypeParameters(writer, signatureOwner == null ? [] : signatureOwner.getTypeParameterIds());
 		writer.optionalMetadata(declaration == null ? [] : methodMetadataEntries(declaration.getMetadata(), at));
 		writer.string("FMethod");
 		writer.string(declaration == null ? "MethNormal" : declaration.getIsInline() ? "MethInline" : declaration.getIsDynamic() ? "MethDynamic" : "MethNormal");

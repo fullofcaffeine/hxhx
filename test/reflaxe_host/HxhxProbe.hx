@@ -48,16 +48,43 @@ class HxhxProbe {
 			"packages/reflaxe.ocaml/src",
 			Stage1Args.inferStdRootForCwd(Sys.getCwd())
 		];
-		final defines = Stage3SetupSupport.buildDefinesMap(["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"], "ocaml", "ocaml");
-		final request:HxhxStandaloneHost.Application = {paths: paths, defines: defines, main: main};
-		reject("Unknown module Missing", () -> HxhxStandaloneHost.generate(request, _ -> Context.getModule("Missing")));
-		unbound();
-		reject("macro context: unsupported: inherited constructor with instance initializers in report.Inherited",
-			() -> HxhxStandaloneHost.generate({paths: paths, defines: defines, main: "report.Inherited"}, _ -> throw "Lost inherited constructor"));
+		final filtered = Sys.getEnv("HOST_FILTERED") == "1";
+		final flags = ["ocaml_output=" + output, "ocaml_no_build", "retain-untyped-meta"];
+		final defines = Stage3SetupSupport.buildDefinesMap(filtered ? flags : flags.concat(["dce=full", "no-inline"]), "ocaml", "ocaml");
+		final request:HxhxStandaloneHost.Application = {
+			paths: paths,
+			defines: defines,
+			main: main,
+			applicationOnly: filtered,
+			roots: filtered ? [] : [for (type in reflaxe.ocaml.OcamlTargetDefinition.requiredTypes) type.path]
+		};
+		if (filtered)
+			reject("Unknown module Missing", () -> HxhxStandaloneHost.generate(request, _ -> Context.getModule("Missing")));
 		unbound();
 		final retained = new Array<() -> Void>();
 		HxhxStandaloneHost.generate(request, program -> {
 			checkUnification();
+			switch Context.getType("report.Inherited") {
+				case TInst(child, _):
+					final ctor = child.get().constructor.get();
+					switch [ctor.type, ctor.expr().expr] {
+						case [
+							TFun([{name: "offset", opt: false, t: TAbstract(t, [])}], TAbstract(ret, [])),
+							TFunction({
+								args: [{v: arg}],
+								expr: {
+									expr: TBlock([
+										{expr: TBinop(OpAssign, _, {expr: TConst(TInt(-1))})},
+										{expr: TCall({expr: TConst(TSuper), t: TInst(parent, [])}, [{expr: TLocal(read)}])}
+									])
+								}
+							})
+						] if (ctor.isPublic && t.get()
+							.name == "Int" && ret.get().name == "Void" && arg.id == read.id && parent == child.get().superClass.t):
+						case _: throw "Expected initializer followed by super(offset)";
+					}
+				case _: throw "Missing inherited constructor";
+			}
 			final declarations = Context.getModule("report.Tally");
 			if (declarations.length != 3 || !declarations.exists(t -> t.match(TEnum(_, _))))
 				throw "Missing secondary type";

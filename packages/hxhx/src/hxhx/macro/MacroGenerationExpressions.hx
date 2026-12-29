@@ -10,13 +10,20 @@ import hxhxmacrohost.MacroSyntaxWire.MacroSyntaxWireWriter;
 	Re-typing the parsed method as a fresh anonymous function would lose both.
 **/
 class MacroGenerationExpressions {
+	final classes = new haxe.ds.ObjectMap<TyNominalInfo, Bool>();
+	final retention:Null<TypedEmissionRetention>;
+	final fields = new haxe.ds.StringMap<Bool>();
 	final functions = new haxe.ds.StringMap<TypedFunction>();
 	final staticInitializers = new haxe.ds.StringMap<TypedExpr>();
 	final constructorWrites = new haxe.ds.StringMap<Array<TypedExpr>>();
 
-	public function new(modules:Array<TypedModule>) {
+	public function new(modules:Array<TypedModule>, ?retention:TypedEmissionRetention) {
+		this.retention = retention;
 		for (module in modules)
 			for (cls in module.getTypedClasses()) {
+				classes.set(cls.getSemanticInfo(), true);
+				for (field in cls.getFields())
+					fields.set(cls.getSemanticInfo().fieldInfo(field.name).getCanonicalKey(), true);
 				for (fn in cls.getFunctions())
 					if (!fn.isBodyOmitted())
 						functions.set(fn.getStableIdentity(), fn);
@@ -40,6 +47,15 @@ class MacroGenerationExpressions {
 					constructorWrites.set(cls.getSemanticInfo().getFullName(), writes);
 			}
 	}
+
+	public function hasClass(info:TyNominalInfo):Bool
+		return classes.exists(info);
+
+	public function hasField(field:TyFieldInfo):Bool
+		return fields.exists(field.getCanonicalKey());
+
+	public function hasMethod(method:TyDeclarationInfo):Bool
+		return functions.exists(method.getIdentity().getCanonicalKey());
 
 	public function staticInitializer(field:TyFieldInfo):Null<TypedExpr>
 		return staticInitializers.get(field.getCanonicalKey());
@@ -70,12 +86,17 @@ class MacroGenerationExpressions {
 		for (i in 0...count) {
 			final save = items[i];
 			final read = args[i + 1];
-			if (save.getTag() != Temporary || read.getTag() != LocalRead)
+			if (save.getTag() != Temporary || read.getTag() != LocalRead || save.getExpressions().length != 1 || save.getLocalBindings().length != 1
+				|| read.getLocalBindings().length != 1)
 				return null;
 			final binding = save.getLocalBindings()[0];
 			final use = read.getLocalBindings()[0];
 			final value = save.getExpressions()[0];
-			if (binding == null || use == null || !binding.getIdentity().equals(use.getIdentity()) || value.getTag() != LocalRead)
+			if (binding == null
+				|| use == null
+				|| !binding.getIdentity().equals(use.getIdentity())
+				|| value.getTag() != LocalRead
+				|| value.getLocalBindings().length != 1)
 				return null;
 			// A saved argument can itself refer to an earlier temporary in this block.
 			final source = value.getLocalBindings()[0];
@@ -97,16 +118,57 @@ class MacroGenerationExpressions {
 		fields.sort((a, b) -> (order.get(a.getName()) ?? declared.length) - (order.get(b.getName()) ?? declared.length));
 	}
 
-	/** An initializer-only constructor belongs to generation. Never replace an inherited call with an empty argument list. */
-	public function implicitConstructor(info:TyClassInfo):Null<TypedExpr> {
-		final writes = constructorWrites.get(info.getFullName());
-		if (writes == null)
+	/** Bind fresh child parameters to the applied ancestor signature and forward them to the immediate superclass. */
+	public function implicitConstructor(index:TyperIndex, info:TyClassInfo):Null<{body:TypedExpr, ancestor:Null<TyDeclarationInfo>}> {
+		if (retention != null && !retention.retainsImplicitConstructor(info))
 			return null;
-		if (info.getSuperType() != null)
-			throw new MacroTypeUnsupported("inherited constructor with instance initializers in " + info.getFullName());
-		final pos = writes[0].getPosition();
+		final writes = constructorWrites.get(info.getFullName());
 		final result = TyType.fromHintText("Void");
-		return TypedExpr.lambda([], TypedExpr.controlRegion(writes, result, pos), TyType.functionType([], result), pos);
+		final inherited = TypedConstructorPath.inheritedSignature(index, info);
+		if (inherited == null) {
+			if (writes == null)
+				return null;
+			if (info.getSuperType() != null)
+				throw new MacroTypeUnsupported("unresolved inherited constructor in " + info.getFullName());
+			final pos = writes[0].getPosition();
+			return {body: TypedExpr.lambda([], TypedExpr.controlRegion(writes, result, pos), TyType.functionType([], result), pos), ancestor: null};
+		}
+		final signature = inherited.signature;
+		final pos = signature.getPos();
+		final args = HxFunctionDecl.getArgs(inherited.declaration.getSourceDeclaration());
+		final parameters = TyCallableSignature.fromDeclaration(inherited.declaration, signature).getFunctionType().getFunctionParameters();
+		final bindings = new Array<TyLocalBinding>();
+		final reads = new Array<TypedExpr>();
+		for (i in 0...parameters.length) {
+			final name = args[i].name;
+			// The parent owns the default expression. The child forwards an omitted argument as null.
+			final p = parameters[i];
+			if (args[i].defaultValue != NoDefault)
+				parameters[i] = {
+					name: name,
+					type: TyFunctionParameter.declarationBodyType(p.type, args[i]),
+					isOptional: true,
+					isRest: p.isRest,
+					metadata: p.metadata,
+					preserveOptionalType: true
+				};
+			final parameter = TyFunctionParameter.macroType(parameters[i]);
+			final id = TyLocalId.forSourceDeclaration(info.getFullName() + ".new", i, Parameter, name);
+			final binding = new TyLocalBinding(id, name, parameter, Parameter);
+			bindings.push(binding);
+			reads.push(TypedExpr.localRead(name, parameter, pos, binding));
+		}
+		final body = writes == null ? [] : writes.copy();
+		body.push(TypedExpr.call(TypedExpr.superValue(info.getSuperType(), pos), reads, inherited.declaration, result, pos));
+		final forwarded = [
+			for (i in 0...args.length)
+				new HxFunctionArg(args[i].name, "", NoDefault, parameters[i].isOptional, parameters[i].isRest)
+		];
+		final block = MacroGenerationValues.exceptionConstructor(index, info, TypedExpr.controlRegion(body, result, pos));
+		return {
+			body: TypedExpr.sourceFunctionExpr(functionFacts(forwarded), block, [], TyType.functionSignature(parameters, result), pos, bindings),
+			ancestor: inherited.declaration
+		};
 	}
 
 	public function method(declaration:TyDeclarationInfo):TypedFunction {
@@ -116,13 +178,8 @@ class MacroGenerationExpressions {
 		return fn;
 	}
 
-	/** Adapt statements to the existing typed-expression writer without changing parameter or return identities. */
-	public function write(host:MacroTypedExprExport.MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, declaration:TyDeclarationInfo, type:TyType,
-			at:Position):Void {
-		final fn = method(declaration);
-		final env = fn.getEnvironment();
-		final args = HxFunctionDecl.getArgs(fn.getSourceDeclaration());
-		final facts = new HxSourceFunction({
+	static function functionFacts(args:Array<HxFunctionArg>):HxSourceFunction {
+		return new HxSourceFunction({
 			kind: Anonymous,
 			placement: Value,
 			arguments: [for (arg in args) HxFunctionArg.getName(arg)],
@@ -135,12 +192,23 @@ class MacroGenerationExpressions {
 					}
 			])
 		});
+	}
+
+	/** Adapt statements to the existing typed-expression writer without changing parameter or return identities. */
+	public function write(host:MacroTypedExprExport.MacroTypedExprExportHost, writer:MacroSyntaxWireWriter, declaration:TyDeclarationInfo, type:TyType,
+			at:Position):Void {
+		final fn = method(declaration);
+		final env = fn.getEnvironment();
+		final args = HxFunctionDecl.getArgs(fn.getSourceDeclaration());
+		final facts = functionFacts(args);
 		final pos = declaration.getPosition();
 		var body = TypedStatementControl.region(fn.getBody().getStatements(), env.getRootControlTarget(), pos);
 		if (declaration.getSignature().getName() == "new") {
 			final writes = constructorWrites.get(declaration.getOwner().getCanonicalName());
 			if (writes != null)
 				body = TypedExpr.controlRegion(writes.concat(body.getExpressions()), body.getType(), pos);
+			final owner = host.index.getByFullName(declaration.getOwner().getCanonicalName());
+			body = MacroGenerationValues.exceptionConstructor(host.index, owner, body);
 		}
 		final root = TypedExpr.sourceFunctionExpr(facts, body, [for (value in fn.getDefaults()) value.getExpression()], type, pos,
 			[for (parameter in env.getParams()) parameter.toBinding()]);

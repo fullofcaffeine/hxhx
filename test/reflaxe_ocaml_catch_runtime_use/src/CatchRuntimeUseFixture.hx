@@ -283,6 +283,17 @@ class CatchRuntimeUseFixture {
 		assertTrue(OcamlCatchRuntimeUseContract.rootModules(plan).join(",") == "HxRuntime,HxType",
 			"A catch chain that unwraps haxe.ValueException must require both HxRuntime and HxType.");
 
+		final filtered = OcamlCatchRuntimeUseContract.forChain(exactIntChain(), false);
+		OcamlCatchRuntimeUseContract.requireForChain(exactIntChain(), filtered, false);
+		assertTrue(filtered.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxRuntime.tags_has").length == 1
+			&& OcamlCatchRuntimeUseContract.rootModules(filtered).join(",") == "HxRuntime",
+			"Without ValueException only the exact tag test remains.");
+		final context = new reflaxe.ocaml.CompilationContext();
+		context.primaryTypeNameByModule.set("haxe.ValueException", "ValueException");
+		assertTrue(!context.hasValueException(), "An extern module has no constructor to call.");
+		context.reserveConstructorName("haxe.ValueException", "ValueException");
+		assertTrue(context.hasValueException(), "Expected a concrete ValueException.");
+
 		final subExnPlan = OcamlCatchRuntimeUseContract.forChain(exactExceptionSubclassChain());
 		final subExnTagTests = subExnPlan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxRuntime.tags_has");
 		final subExnUnwrapTags = subExnPlan.runtimeUseOccurrences.filter(use -> use.exactSymbol == "HxType.tags_for_value");

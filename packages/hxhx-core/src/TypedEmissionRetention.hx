@@ -8,6 +8,7 @@ class TypedEmissionRetention {
 	final program:MacroExpandedProgram;
 	final keepAll:Bool;
 	final classes:haxe.ds.ObjectMap<TypedClass, Bool>;
+	final implicitConstructors = new haxe.ds.ObjectMap<TyNominalInfo, Bool>();
 	final functions:haxe.ds.ObjectMap<TypedFunction, Bool>;
 	final fields:haxe.ds.ObjectMap<TyFieldInfo, Bool>;
 
@@ -41,6 +42,12 @@ class TypedEmissionRetention {
 				fieldOwners.set(field, true);
 			}
 		}
+		if (input.reachable.implicitConstructors != null)
+			for (owner in input.reachable.implicitConstructors) {
+				if (!classes.exists(owner))
+					throw "implicit constructor requires a retained class";
+				implicitConstructors.set(owner.getSemanticInfo(), true);
+			}
 		for (fn in input.reachable.functions) {
 			if (!functionOwners.exists(fn) || functions.exists(fn))
 				throw "emission retention requires distinct functions of retained classes";
@@ -52,6 +59,10 @@ class TypedEmissionRetention {
 			fields.set(field, true);
 		}
 	}
+
+	/** Member filtering can copy a class, but its nominal declaration stays identical. */
+	public function retainsImplicitConstructor(owner:TyNominalInfo):Bool
+		return keepAll || implicitConstructors.exists(owner);
 
 	/** The original program remains suitable for typing and later independent requests. */
 	public function apply(ownerProgram:MacroExpandedProgram):MacroExpandedProgram {

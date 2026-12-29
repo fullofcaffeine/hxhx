@@ -454,7 +454,7 @@ class M14HihExprTextParserIntegrationTest {
 		switch (nestedQuoteInterpolationStmts[0]) {
 			case SIf(_, SBlock([
 				SExpr(ECall(EIdent("println"), [
-					EBinop("+", EBinop("+", EString(_), EBinop("+", EString(_), ECall(EField(EIdent("Config"), "read"), [EString(arg)]))), EString(_))
+					EBinop("+", EBinop("+", EString(_), ECall(EField(EIdent("Config"), "read"), [EString(arg)])), EString(_))
 				]), _)
 			], _), null, _):
 				assertTrue(arg == "limit", "expected interpolation payload call to preserve nested quoted argument");
@@ -500,9 +500,8 @@ class M14HihExprTextParserIntegrationTest {
 
 		final thisFieldInterpolationExpr = HxParser.parseExprText("'[IV +${this.index}]'");
 		switch (thisFieldInterpolationExpr) {
-			case EBinop("+", EBinop("+", EString(prefix), EBinop("+", EString(emptyPrefix), EField(EThis, field))), EString(suffix)):
+			case EBinop("+", EBinop("+", EString(prefix), EField(EThis, field)), EString(suffix)):
 				assertTrue(prefix == "[IV +", "expected this-field interpolation prefix");
-				assertTrue(emptyPrefix == "", "expected this-field interpolation to force string concat");
 				assertTrue(field == "index", "expected this-field interpolation to preserve field name");
 				assertTrue(suffix == "]", "expected this-field interpolation suffix");
 			case _:

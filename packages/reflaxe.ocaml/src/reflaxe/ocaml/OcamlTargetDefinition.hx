@@ -18,6 +18,12 @@ class OcamlTargetDefinition {
 	public static inline final TARGET_ID = "reflaxe.ocaml";
 	public static inline final DEFINITION_REVISION = "reflaxe-ocaml-target-definition-v1";
 
+	/** Frontends must type the same implicit runtime roots that the target requests during initialization. */
+	public static final requiredTypes = [
+		{path: "sys.io.Stdio", reason: "Sys stdio lowering"},
+		{path: "haxe.ValueException", reason: "typed catch lowering"}
+	];
+
 	/**
 		Prepare public compiler services required by the standalone target.
 
@@ -30,8 +36,8 @@ class OcamlTargetDefinition {
 		if (!haxe.macro.Context.defined("target.threaded"))
 			haxe.macro.Compiler.define("target.threaded", "1");
 		StrictModeEnforcer.init(OcamlBuildContext.resolve());
-		requireType("sys.io.Stdio", "Sys stdio lowering");
-		requireType("haxe.ValueException", "typed catch lowering");
+		for (type in requiredTypes)
+			requireType(type.path, type.reason);
 		#end
 	}
 

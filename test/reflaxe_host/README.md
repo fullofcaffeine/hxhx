@@ -10,9 +10,29 @@ Run `node test/reflaxe_host/hxhx-probe.js` for just this comparison. It also
 runs as part of `run-probe.js`. Stock Haxe first compiles the report fixture
 with the packaged target. A separate interpreter process runs the hxhx
 frontend and the standalone compiler together. Only the running frontend
-receives the fixture path. It types the application and externs needed for
-inlining, using SDK declarations for other dependencies. The first class
-path selects the application modules visible to generation and `getModule`.
+receives the fixture path. Set `HAXE_INTERP` to select a raw Haxe 4.3.7
+binary for interpreter runs when the packaged target requires a shim.
+
+Each probe checks two programs. For `report.Main`, the first class path
+selects the application modules visible to generation and `getModule`.
+The package filter excludes the standard exception wrapper. For
+`report.Full`, neither compiler receives `reflaxe.only_generate`. The host
+types the target's implicit roots and the application dependency graph.
+Both builds use `-dce full -D no-inline` to retain reachable members and
+leave optional method calls intact. Required extern inlining still runs.
+
+The full host keeps loaded library type declarations because the stock
+target emits modules for them even when DCE removes every member. In the
+application, a removed class remains available to type lookup as an extern
+with no constructor. A static reference alone does not keep a forwarding
+constructor alive.
+
+The standalone view differs from stock 4.3.7's early `onGenerate` callback.
+That callback still exposes dead classes and reports public constructors
+for a private-parent subclass and an initializer-only class. The standalone
+view preserves the parent's access and treats an initializer-only constructor
+as private. `M14MacroGenerationTest` checks this distinction separately from
+the signatures and forwarded arguments it compares with stock Haxe.
 
 Run `node test/reflaxe_host/hxhx-native-probe.js` for the longer native test.
 It compiles the hxhx frontend and the standalone OCaml target into one
@@ -27,14 +47,22 @@ A missing key triggers a typed catch. An interface call reaches an override
 that calls its parent, then a closure subtracts the captured fallback.
 The resulting offset feeds an array calculation and an exhaustive enum
 switch. The report prints `total=17` and `empty` on separate lines.
+The full program also trims a string, round-trips it through `Bytes` and
+an `IntMap`, catches a subclass of `haxe.Exception` and wraps its message
+in `haxe.ValueException`. The final line is `data`.
 
 Both builds must produce identical ML and Dune files and print the expected
 lines from native executables with an empty PATH. Source ranges and derived
 IDs in JSON reports can differ. The fixture reads an initialized field inside
 the constructor and includes a class with only an implicit initializer.
-Generation rejects instance initializers that would need an inherited
-constructor to forward arguments. The probe checks live monomorph binding
+The inherited constructor initializes a negative field before forwarding
+its argument to `super`. The probe checks the argument's identity, live monomorph binding
 and verifies that forced references expire when their request ends.
+
+Slice 4 (`haxe_ocaml-38gsp.1.4`) still needs to cover default DCE and
+optional inlining, including native stack capture and exception accessors.
+Exporting unpruned SDK bodies also requires guarded and extractor switch
+patterns. This fixture does not exercise general file I/O or Int64 arithmetic.
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that

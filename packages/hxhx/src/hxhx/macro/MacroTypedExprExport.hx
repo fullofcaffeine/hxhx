@@ -119,6 +119,13 @@ class MacroTypedExprExport {
 		final nodeType = overrideType != null ? overrideType : node.getType();
 		final exprs = node.getExpressions();
 		final texts = node.getTexts();
+		if (generationPhase && node.getTag().match(NameRead | FieldRead)) {
+			final literal = MacroGenerationValues.inlineConstant(node);
+			if (literal != null) {
+				writeNode(literal, pos, true, nodeType);
+				return;
+			}
+		}
 		switch node.getTag() {
 			case NullValue:
 				writer.string("TConst");
@@ -171,7 +178,11 @@ class MacroTypedExprExport {
 			case FieldRead | NullSafeFieldRead:
 				writeFieldRead(node, pos, nodeType);
 			case Call:
-				writeCall(node, pos, nodeType);
+				final converted = generationPhase ? MacroGenerationValues.stringConversion(host.index, node) : null;
+				if (converted != null)
+					writeNode(converted, pos, true, nodeType);
+				else
+					writeCall(node, pos, nodeType);
 			case TraceCall:
 				writer.string("TCall");
 				writeSyntheticIdent("trace", TyType.unknown(), pos);
@@ -190,7 +201,10 @@ class MacroTypedExprExport {
 				writer.string("TBinop");
 				writer.binop(OpAssign);
 				writeNode(exprs[0], pos, false);
-				writeNode(exprs[1], pos, false);
+				// A contextual literal keeps the structure's optional fields in its type, without creating absent values.
+				final target = generationPhase
+					&& exprs[1].getTag() == Anonymous ? TyAliasExpansion.revealNonNullable(exprs[0].getType()) : null;
+				writeNode(exprs[1], pos, false, target != null && target.isAnonymous() ? target : null);
 				writeTrailer(pos, nodeType);
 			case CompoundAssign:
 				final op = parseCompoundBinop(texts.length > 0 ? texts[0] : "");
@@ -206,10 +220,28 @@ class MacroTypedExprExport {
 				writeNode(exprs[1], pos, false);
 				writeTrailer(pos, nodeType);
 			case Unary:
-				writer.string("TUnop");
-				writer.unop(convertUnop(node.getUnaryOperator()));
-				writer.bool(node.getUnaryFixity() == HxUnaryFixity.Postfix);
-				writeNode(exprs[0], pos, false);
+				var operand = exprs[0];
+				final negate = node.getUnaryOperator() == Negate && node.getUnaryFixity() == Prefix;
+				while (generationPhase && negate && operand.getTag() == Parenthesized)
+					operand = operand.getExpressions()[0];
+				if (negate && operand.getTag() == IntValue) {
+					writer.string("TConst");
+					writer.string("TInt");
+					// A host with wider integers must still wrap the minimum Haxe Int.
+					final v = operand.getIntValue();
+					writer.int(v == -2147483647 - 1 ? v : -v);
+				} else if (negate && operand.getTag() == FloatValue) {
+					writer.string("TConst");
+					writer.string("TFloat");
+					// Add the sign to the spelling so host numeric formatting cannot discard negative zero.
+					final literal = formatFloat(operand.getFloatValue());
+					writer.string(StringTools.startsWith(literal, "-") ? literal.substr(1) : "-" + literal);
+				} else {
+					writer.string("TUnop");
+					writer.unop(convertUnop(node.getUnaryOperator()));
+					writer.bool(node.getUnaryFixity() == HxUnaryFixity.Postfix);
+					writeNode(exprs[0], pos, false);
+				}
 				writeTrailer(pos, nodeType);
 			case ArrayAccess:
 				writer.string("TArray");
@@ -846,6 +878,12 @@ class MacroTypedExprExport {
 			return {info: host.resolveNominalInfo("String"), primitiveName: "String", params: []};
 		final identity = revealed.getNominalIdentity();
 		if (identity != null) {
+			// FInstance and FClosure name the declaring class, with its applied ancestor arguments.
+			if (fallbackOwner != null && !identity.equals(fallbackOwner.getIdentity())) {
+				final ancestor = TyNominalAncestor.view(host.index, revealed, fallbackOwner.getIdentity());
+				if (ancestor != null)
+					return {info: fallbackOwner, primitiveName: null, params: ancestor.getTypeArguments()};
+			}
 			final info = host.resolveNominalInfo(identity.getCanonicalName());
 			if (info != null && !Std.isOfType(info, TyAbstractInfo) && !info.getIsEnum())
 				return {info: info, primitiveName: null, params: revealed.getTypeArguments()};
