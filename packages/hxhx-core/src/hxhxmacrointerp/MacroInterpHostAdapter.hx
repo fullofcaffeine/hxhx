@@ -20,7 +20,7 @@ import haxe.macro.Compiler;
 /** One adapter per request. Compiler objects cross through projections,
 	including in delayed callbacks. The local host owns only build scopes
 	and phases for which the embedding compiler supplies no scheduler. */
-class MacroInterpHostAdapter implements MacroInterpHostApi {
+class MacroInterpHostAdapter extends MacroInterpHostApi {
 	final api:MacroInterpCompilerCallbacks;
 	final local = new MacroInterpMemoryHost();
 	var building = false;
@@ -55,8 +55,14 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 			throw ThrowSignal(VString(message));
 	}
 
-	public function getCallArguments(?vm:MacroTypedExprInterp):Null<Array<Value>>
-		return calling ? local.getCallArguments(vm) : api.getCallArguments == null ? null : query(api.getCallArguments)?.map(encodeExpr);
+	public function getCallArguments(?vm:MacroTypedExprInterp):Null<Array<Value>> {
+		if (calling)
+			return local.getCallArguments(vm);
+		if (api.getCallArguments == null)
+			return null;
+		final args = query(api.getCallArguments);
+		return args == null ? null : [for (item in args) encodeExpr(item)];
+	}
 
 	public function withCallArguments(args:Null<Array<Value>>, invoke:() -> Value):Value {
 		final previous = calling;
@@ -67,7 +73,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	public function getMessages(?vm:MacroTypedExprInterp):Array<Value> {
 		final messages = query(need(api.getMessages, "getMessages"));
 		vm?.spend(messages.length);
-		return messages.map(MacroInterpCompilerContext.message);
+		return [for (m in messages) MacroInterpCompilerContext.message(m)];
 	}
 
 	public function filterMessages(predicate:Value->Bool, ?vm:MacroTypedExprInterp):Void
@@ -203,7 +209,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		}
 		if (ts == null)
 			throw new MacroInterpMacroError("Type not found : " + name, currentPos(), false);
-		return ts.map(writer.encodeType);
+		return [for (t in ts) writer.encodeType(t)];
 	}
 
 	public function resolveType(ct:Value, pos:MacroInterpPosInfos):Value
@@ -233,7 +239,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		return query(() -> need(api.unify, "unify")(decodeType(t1), decodeType(t2)));
 
 	public function toComplexType(t:Value):Value
-		return optional(query(() -> need(api.toComplexType, "toComplexType")(decodeType(t))), new MacroInterpExprWriter().complexType);
+		return writer.optional(query(() -> need(api.toComplexType, "toComplexType")(decodeType(t))), new MacroInterpExprWriter().complexType);
 
 	public function typeToString(t:Value):String
 		return query(() -> need(api.typeToString, "typeToString")(decodeType(t)));
@@ -245,18 +251,22 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		return query(need(api.getLocalMethod, "getLocalMethod"));
 
 	public function getLocalClass():Value
-		return building ? local.getLocalClass() : optional(query(need(api.getLocalClass, "getLocalClass")), writer.encodeClassRef);
+		return building ? local.getLocalClass() : writer.optional(query(need(api.getLocalClass, "getLocalClass")), writer.encodeClassRef);
 
 	public function getLocalType():Value
-		return optional(query(need(api.getLocalType, "getLocalType")), writer.encodeType);
+		return writer.optional(query(need(api.getLocalType, "getLocalType")), writer.encodeType);
 
 	public function getExpectedType():Value
-		return optional(query(need(api.getExpectedType, "getExpectedType")), writer.encodeType);
+		return writer.optional(query(need(api.getExpectedType, "getExpectedType")), writer.encodeType);
 
 	public function getLocalImports():Array<Value> {
 		if (importing && api.getLocalImports == null)
 			return local.getLocalImports();
-		final values = query(need(api.getLocalImports, "getLocalImports")).map(new MacroInterpExprWriter().importExpr);
+		final exprWriter = new MacroInterpExprWriter();
+		final values = [
+			for (imp in query(need(api.getLocalImports, "getLocalImports")))
+				exprWriter.importExpr(imp)
+		];
 		return importing ? values.concat(local.getLocalImports()) : values;
 	}
 
@@ -266,8 +276,12 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 				k => writer.encodeType(v)
 		];
 
-	public function getBuildFields():Null<Array<Value>>
-		return building ? local.getBuildFields() : query(need(api.getBuildFields, "getBuildFields"))?.map(encodeField);
+	public function getBuildFields():Null<Array<Value>> {
+		if (building)
+			return local.getBuildFields();
+		final fields = query(need(api.getBuildFields, "getBuildFields"));
+		return fields == null ? null : [for (item in fields) encodeField(item)];
+	}
 
 	public function withBuildContext(fields:Array<Value>, localClass:Value, invoke:() -> Value):Value {
 		final previous = building;
@@ -285,7 +299,10 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 	public function defineModule(modulePath:String, types:Array<Value>, imports:Null<Array<Value>>, usings:Null<Array<Value>>):Void {
 		final reader = new MacroInterpExprReader();
 		query(() -> {
-			need(api.defineModule, "defineModule")(modulePath, types.map(reader.typeDefinition), imports?.map(reader.importExpr), usings?.map(reader.typePath));
+			need(api.defineModule,
+				"defineModule")(modulePath, [for (item in types) reader.typeDefinition(item)],
+				imports == null ? null : [for (item in imports) reader.importExpr(item)],
+				usings == null ? null : [for (item in usings) reader.typePath(item)]);
 			return true;
 		});
 	}
@@ -316,7 +333,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 
 	public function getResource(name:String, ?vm:MacroTypedExprInterp):Null<Bytes> {
 		final bytes = query(() -> api.getResource != null ? api.getResource(name) : need(api.getResources, "getResources")().get(name));
-		return MacroInterpBinary.copyResource(bytes, vm);
+		return MacroInterpByteStreams.copyResource(bytes, vm == null ? null : vm.spend);
 	}
 
 	public function getResources(?vm:MacroTypedExprInterp):StringMap<Bytes>
@@ -330,13 +347,15 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		];
 
 	public function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void
-		need(api.keep, "keep")(path, paths?.copy(), recursive);
+		need(api.keep, "keep")(path, paths == null ? null : [for (item in paths) item], recursive);
 
 	public function exclude(pack:String, recursive:Bool):Void
 		need(api.exclude, "exclude")(pack, recursive);
 
-	public function include(pack:String, recursive:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void
-		need(api.include, "include")(pack, recursive, ignore?.copy(), classPaths?.copy(), strict);
+	public function include(pack:String, recursive:Bool, ignored:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void
+		need(api.include,
+			"include")(pack, recursive, ignored == null ? null : [for (item in ignored) item], classPaths == null ? null : [for (item in classPaths) item],
+			strict);
 
 	public function addMetadata(meta:String, className:String, field:Null<String>, isStatic:Bool):Void
 		need(api.addMetadata, "addMetadata")(meta, className, field, isStatic);
@@ -365,7 +384,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		local.register();
 		api.onAfterTyping(batch -> {
 			local.beginCallback();
-			cb(batch.map(writer.encodeModuleType));
+			cb([for (mt in batch) writer.encodeModuleType(mt)]);
 		});
 	}
 
@@ -375,7 +394,7 @@ class MacroInterpHostAdapter implements MacroInterpHostApi {
 		local.register();
 		api.onGenerate((batch) -> {
 			local.beginCallback();
-			cb(batch.map(writer.encodeType));
+			cb([for (t in batch) writer.encodeType(t)]);
 		}, persistent);
 	}
 

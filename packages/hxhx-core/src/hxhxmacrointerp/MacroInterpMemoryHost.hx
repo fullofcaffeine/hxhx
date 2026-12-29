@@ -50,7 +50,7 @@ enum abstract MacroInterpDiagnosticKind(String) to String {
 	and after-generation callbacks in order. New registrations join a current
 	or future phase, but never reopen a completed phase. */
 @:allow(hxhxmacrointerp.MacroInterpHostAdapter)
-class MacroInterpMemoryHost implements MacroInterpHostApi {
+class MacroInterpMemoryHost extends MacroInterpHostApi {
 	var arguments:Null<Array<Value>>;
 	var imports:Null<Array<Value>>;
 	var usings:Array<String>;
@@ -133,8 +133,8 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		parser = this.context.parser;
 		arguments = this.context.callArguments == null ? null : snapshot(this.context.callArguments);
 		imports = this.context.localImports;
-		usings = this.context.localUsings?.copy() ?? [];
-		classPath = this.context.classPath?.copy() ?? [];
+		usings = this.context.localUsings == null ? [] : [for (item in this.context.localUsings) item];
+		classPath = this.context.classPath == null ? [] : [for (item in this.context.classPath) item];
 		output = this.context.output ?? "";
 		if (this.context.resources != null)
 			for (name => data in this.context.resources)
@@ -232,7 +232,10 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 				writer.importExpr({path: [for (n in names) {name: n, pos: pos}], mode: wildcard ? IAll : INormal});
 			}
 		];
-		imports = (previous ?? []).concat(extra);
+		final mergedImports = previous != null ? previous.copy() : [];
+		for (entry in extra)
+			mergedImports.push(entry);
+		imports = mergedImports;
 		usings = saved.concat(usingPaths);
 		return MacroInterpCompilerContext.scoped(invoke, () -> {
 			imports = previous;
@@ -310,7 +313,7 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 	}
 
 	public function getResource(name:String, ?vm:MacroTypedExprInterp):Null<Bytes>
-		return MacroInterpBinary.copyResource(resources.get(name), vm);
+		return MacroInterpByteStreams.copyResource(resources.get(name), vm == null ? null : vm.spend);
 
 	public function getResources(?vm:MacroTypedExprInterp):StringMap<Bytes>
 		return [
@@ -428,26 +431,26 @@ class MacroInterpMemoryHost implements MacroInterpHostApi {
 		final reader = new MacroInterpExprReader();
 		definedModules.push({
 			modulePath: modulePath,
-			types: types.map(reader.typeDefinition),
-			imports: imports?.map(reader.importExpr),
-			usings: usings?.map(reader.typePath)
+			types: [for (item in types) reader.typeDefinition(item)],
+			imports: imports == null ? null : [for (item in imports) reader.importExpr(item)],
+			usings: usings == null ? null : [for (item in usings) reader.typePath(item)]
 		});
 	}
 
 	/** Record compiler intent for the caller. File discovery, DCE and output
 		generation belong to a compiler host, outside the memory implementation. */
 	public function keep(path:Null<String>, paths:Null<Array<String>>, recursive:Bool):Void
-		keeps.push({path: path, paths: paths?.copy(), recursive: recursive});
+		keeps.push({path: path, paths: paths == null ? null : [for (item in paths) item], recursive: recursive});
 
 	public function exclude(pack:String, recursive:Bool):Void
 		excludes.push({pack: pack, recursive: recursive});
 
-	public function include(pack:String, recursive:Bool, ignore:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void
+	public function include(pack:String, recursive:Bool, ignored:Null<Array<String>>, classPaths:Null<Array<String>>, strict:Bool):Void
 		includes.push({
 			pack: pack,
 			recursive: recursive,
-			ignore: ignore?.copy(),
-			classPaths: classPaths?.copy(),
+			ignore: ignored == null ? null : [for (item in ignored) item],
+			classPaths: classPaths == null ? null : [for (item in classPaths) item],
 			strict: strict
 		});
 

@@ -146,7 +146,7 @@ class Stage3GenericBuildRunner {
 	public function expand(request:TyGenericBuildRequest, index:TyperIndex, loader:Null<ModuleLoader>):Null<TyType> {
 		if (request == null || index == null)
 			return null;
-		if (config.typeOnly || config.runtimeMode != MacroRuntimeMode.INPROC)
+		if (config.typeOnly || !MacroRuntimeMode.supportsProjectMacros(config.runtimeMode))
 			return null;
 
 		final targetModulePath = ResolvedModule.getModulePath(request.targetModule);

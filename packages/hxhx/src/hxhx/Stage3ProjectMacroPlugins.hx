@@ -46,12 +46,13 @@ typedef Stage3ProjectMacroLazyDispatch = {
 
 	Why
 	- A call such as `Identity.preserve(function ... )` is selected by its `macro` declaration
-	  before typing (`ExprMacroExpander`). Running it needs a native plugin that contains the
-	  project's macro classes. Which classes, and so which plugin, is known only after the pass has
-	  found the calls.
+	  before typing (`ExprMacroExpander`). This is where the runtime first knows which
+	  macro classes the project needs.
 
 	What
-	- In the in-process macro mode of a one-shot compile, the pass records selected project macro
+	- In `interp`, the request's interpreter loads each owner on demand and executes
+	  calls as they are selected, including calls found during later typing.
+	- In `inproc` mode of a one-shot compile, the pass records selected project macro
 	  declarations first, builds or reuses a native plugin via `ProjectMacroPluginCache.ensure`,
 	  loads it into a fresh self-spawned worker process (`InProcMacroSession`), and executes the
 	  macros.
@@ -84,6 +85,8 @@ class Stage3ProjectMacroPlugins {
 		if (session == null)
 			return Stage3ExprMacroPass.expand(resolved, setup, session, allowlist, openLoader);
 		var index = setup.index;
+		if (session.interp != null)
+			session.interp.configure(() -> Stage3ClassBuildRunner.refreshPluginInputs(inputs), output);
 		final dispatch = new ProjectMacroCallDispatch(session, unavailableReason, declaration -> {
 			final owner = index.getRegisteredModule(declaration.getModulePath());
 			return owner != null && isStandardLibraryFile(ResolvedModule.getFilePath(owner), inputs.standardRoot);
@@ -265,9 +268,9 @@ class Stage3ProjectMacroPlugins {
 			// Standalone macro compilations have no plugin adapter to report nested
 			// calls at execution. Keep those calls as compile errors.
 			return "macro-in-macro: macro code cannot call another macro function (upstream Haxe rejects this too)";
-		if (macroRuntimeMode != hxhx.macro.MacroRuntimeMode.INPROC)
+		if (!hxhx.macro.MacroRuntimeMode.supportsProjectMacros(macroRuntimeMode))
 			return "the external macro host has no structured dispatch method for project macro declarations yet";
-		if (isServerRequest)
+		if (isServerRequest && macroRuntimeMode != hxhx.macro.MacroRuntimeMode.INTERP)
 			return "the compilation server does not load project macro plugins yet; compile without --connect";
 		return null;
 	}
@@ -484,6 +487,7 @@ private class ProjectMacroCallDispatch {
 	public function session():MacroRuntimeSession {
 		return {
 			run: target.run,
+			interp: target.interp,
 			runHook: target.runHook,
 			runTypeNotFoundHook: target.runTypeNotFoundHook,
 			expandExpr: target.expandExpr,
@@ -545,6 +549,18 @@ private class ProjectMacroCallDispatch {
 		}
 		if (unavailableReason != null)
 			return Unavailable(unavailableReason);
+		// Eager, generated and lazily discovered calls share this dispatch.
+		// Interpreted calls execute once, without recording or replaying a pass.
+		if (target.interp != null) {
+			try {
+				target.interp.ensure([key], "expr");
+			} catch (error:String) {
+				return Unavailable(error);
+			} catch (error:haxe.Exception) {
+				return Unavailable(error.message);
+			}
+			return target.expandSelected(request);
+		}
 		if (recording) {
 			if (recorded.indexOf(key) < 0)
 				recorded.push(key);

@@ -2,28 +2,16 @@ package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
 import haxe.ds.ObjectMap;
-import haxe.ds.BalancedTree;
 import haxe.io.Bytes;
+import hxhxmacrointerp.MacroInterpTree.MacroInterpTreeNode;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
 /** Eval signs an EnumValueMap's balanced tree, including node heights.
-	Use the linked tree implementation, ordering interpreted constructors by
-	index and arguments instead of comparing their VM wrapper names. */
-private class SignatureEnumTree extends BalancedTree<Value, Value> {
-	final vm:MacroTypedExprInterp;
-
-	public function new(vm:MacroTypedExprInterp) {
-		super();
-		this.vm = vm;
-	}
-
-	public function top()
-		return root;
-
-	override function compare(a:Value, b:Value):Int
-		return order(a, b, 0);
-
+	Build the tree with MacroInterpTree and an interpreted enum comparator
+	so signatures stay identical without pulling `haxe.ds.BalancedTree`'s
+	generic comparison. */
+private function buildSignatureEnumTree(vm:MacroTypedExprInterp, map:MacroInterpKeyMap):MacroInterpTree {
 	function order(a:Value, b:Value, depth:Int):Int {
 		vm.spend(1);
 		if (depth > 80)
@@ -46,6 +34,10 @@ private class SignatureEnumTree extends BalancedTree<Value, Value> {
 			default: MacroInterpOps.boolean(MacroInterpOps.binary(OpLt, a, b)) ? -1 : 1;
 		}
 	}
+	final tree = new MacroInterpTree((a, b) -> order(a, b, 0));
+	for (entry in map.entries)
+		tree.set(entry.key, entry.value);
+	return tree;
 }
 
 /** A signature is an MD5 of data, never a rendering of executable values.
@@ -58,7 +50,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 	final arrays = new ObjectMap<Array<Value>, Int>();
 	final objects = new ObjectMap<StringMap<Value>, Int>();
 	final lists = new ObjectMap<MacroInterpList, Int>();
-	final ints = new ObjectMap<haxe.Constraints.IMap<Int, Value>, Int>();
+	final ints = new ObjectMap<MacroInterpIntMap, Int>();
 	final keyMaps = new ObjectMap<MacroInterpKeyMap, Int>();
 	final refs = new ObjectMap<haxe.macro.Type.Ref<Value>, Int>();
 	final singletons = new StringMap<Int>();
@@ -90,22 +82,25 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 		// Reference numbers follow first visits. Cache by payload so wrapping
 		// the same mutable storage twice does not change its signature.
 		var finish:Null<() -> Void> = null;
-		function reference<K>(table:haxe.Constraints.IMap<K, Int>, key:K):Bool {
-			final id = table.get(key);
+		function recordReference(id:Null<Int>, writeId:Int->Void):Bool {
 			if (id != null) {
 				backReference(id);
 				return true;
 			}
 			final assigned = referenceCount++;
-			table.set(key, -1);
-			finish = () -> table.set(key, assigned);
+			writeId(-1);
+			finish = () -> writeId(assigned);
 			return false;
 		}
+		function stringReference(table:StringMap<Int>, key:String):Bool
+			return recordReference(table.get(key), assigned -> table.set(key, assigned));
+		function reference<K:{}>(table:ObjectMap<K, Int>, key:K):Bool
+			return recordReference(table.get(key), assigned -> table.set(key, assigned));
 		// The argument vector narrows the search but two constructors can
 		// share it. Only a repeated instance is a back-reference.
 		function enumReference(owner:String, index:Int, args:Array<Value>):Bool {
 			if (args.length == 0)
-				return reference(singletons, owner + ":" + index);
+				return stringReference(singletons, owner + ":" + index);
 			var bucket = enums.get(args);
 			if (bucket == null) {
 				bucket = [];
@@ -168,7 +163,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 			case VDate(t):
 				if (scalarReference())
 					return;
-				output.add("v" + MacroInterpDate.local(t).toString());
+				output.add("v" + MacroInterpDate.formatLocal(t));
 			case VInt64(c):
 				if (reference(wideSeen, c))
 					return;
@@ -183,7 +178,8 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				if (reference(bytesSeen, b))
 					return;
 				vm.spend(b.length);
-				output.add(haxe.Serializer.run(b));
+				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
+				output.add("s" + data.length + ":" + data);
 			case VArray(values):
 				if (reference(arrays, values))
 					return;
@@ -206,7 +202,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				if (reference(lists, list))
 					return;
 				output.add("l");
-				for (v in list)
+				for (v in list.toArray())
 					child(v);
 				output.add("h");
 			case VObject(fields) | VStringMap(fields):
@@ -221,7 +217,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					return;
 				output.add("q");
 				final keys = [
-					for (key in map.keys()) {
+					for (key in map.keyList()) {
 						vm.spend(1);
 						key;
 					}
@@ -247,10 +243,8 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 					}
 					output.add("h");
 				} else {
-					final tree = new SignatureEnumTree(vm);
-					for (entry in map.entries)
-						tree.set(entry.key, entry.value);
-					function node(n:Null<TreeNode<Value, Value>>, level:Int) {
+					final tree = buildSignatureEnumTree(vm, map);
+					function node(n:Null<MacroInterpTreeNode>, level:Int) {
 						vm.spend(1);
 						if (n == null) {
 							output.add("n");
@@ -266,7 +260,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 						text("key");
 						write(n.key, level + 1);
 						text("_height");
-						write(VInt(n.get_height()), level + 1);
+						write(VInt(n.height()), level + 1);
 						text("value");
 						write(n.value, level + 1);
 						output.add("g");

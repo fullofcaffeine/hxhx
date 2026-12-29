@@ -416,7 +416,13 @@ class Stage3Compiler {
 		}
 
 		// Macro state exists even in non-macro runs; it is a no-op unless the macro host calls back.
-		final libsResolved = Stage3SetupSupport.resolveLibraries(parsedLibs, cwd);
+		final libsResolved = try {
+			Stage3SetupSupport.resolveLibraries(parsedLibs, cwd, macroRuntimeMode != MacroRuntimeMode.INTERP);
+		} catch (e:String) {
+			if (macroRuntimeMode != MacroRuntimeMode.INTERP)
+				throw e;
+			return error(e);
+		};
 		if (isTrueEnv("HXHX_TRACE_STAGE3_DRIVER")) {
 			requestOutput.stdoutLine("stage3_driver=libs_resolved count=" + libsResolved.length);
 			for (i in 0...libsResolved.length) {
@@ -478,7 +484,7 @@ class Stage3Compiler {
 		}
 		macroSession = cliMacroRun.session;
 		final deferProjectBuildMacros = #if hxhx_stage0_no_expr_macros false #else (!typeOnly
-			&& macroRuntimeMode == MacroRuntimeMode.INPROC) #end;
+			&& MacroRuntimeMode.supportsProjectMacros(macroRuntimeMode)) #end;
 		final buildMacroPreparer = new Stage3BuildMacroPreparer(macroRuntimeMode, typeOnly, hadConfiguredExternalMacroHost, macroHostClassPaths,
 			requestContext, macroSession, deferProjectBuildMacros);
 		function closeMacroSession():Void {
@@ -627,6 +633,7 @@ class Stage3Compiler {
 				#if hxhx_stage0_no_expr_macros null #else classBuildRunner.beforePublish #end, noEmit || typeOnly);
 			#if !hxhx_stage0_no_expr_macros
 			genericBuildRunner.bindToIndex(index, loader);
+			buildMacroPreparer.getSession()?.interp?.bindProject(index, loader);
 			#end
 			if (parsedMacros.length > 0 || libMacros.length > 0)
 				loader.noteInitializationMacros();
@@ -661,8 +668,8 @@ class Stage3Compiler {
 			}
 			throw e;
 		}
-		// Selected project macros run through a native plugin that this compile reuses from the cache
-		// or builds (Stage3ProjectMacroPlugins); requests that cannot load one say why.
+		// Only the native plugin path needs to replay this pass. Interpreted
+		// declarations load at the call site and keep their request's state.
 		var preparedAfterRecording:Array<String> = [];
 		var builtAfterRecording:Null<Stage3ClassBuildRunner.Stage3ClassBuildRunnerSnapshot> = null;
 		var genericBuiltAfterRecording:Null<Stage3GenericBuildRunner.Stage3GenericBuildRunnerSnapshot> = null;
@@ -695,6 +702,9 @@ class Stage3Compiler {
 		} catch (e:String) {
 			closeMacroSession();
 			return error("expression macro expansion failed: " + e);
+		} catch (e:haxe.Exception) {
+			closeMacroSession();
+			return error("expression macro expansion failed: " + formatDynamicException(e));
 		}
 		#end
 		resolvedForTyping = macroPass.modules;

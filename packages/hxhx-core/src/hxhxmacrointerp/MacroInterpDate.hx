@@ -14,15 +14,11 @@ private function validate(t:Float):Float {
 	return t;
 }
 
-/** Eval stores seconds as a float and truncates toward zero for calendar
-	fields. Keep fractional milliseconds out of the host's calendar conversion. */
-function local(t:Float):Date {
-	validate(t);
-	return try Date.fromTime((t < 0 ? Math.fceil(t / 1000) : Math.ffloor(t / 1000)) * 1000) catch (signal:MacroInterpControl) {
-		throw signal;
-	} catch (_:haxe.Exception)
-		throw ThrowSignal(VString("Invalid date"));
-}
+function formatLocal(t:Float):String
+	return switch local(t, Field("toString")) {
+		case VString(s): s;
+		default: throw new Unsupported("Invalid date string");
+	}
 
 function fromTime(t:Float):Value
 	return VDate(validate(t) / 1000 * 1000);
@@ -84,7 +80,7 @@ function invoke(vm:VM, name:String, a:Array<Value>):Value {
 		case ["format", [VDate(t), VString(f)]]:
 			vm.spend(f.length);
 			try {
-				VString(DateTools.format(local(t), f));
+				local(t, Format(f));
 			} catch (e:haxe.exceptions.NotImplementedException) {
 				throw ThrowSignal(vm.program.construct(vm, "haxe.exceptions.NotImplementedException", [VString(e.message)]));
 			}
@@ -93,7 +89,7 @@ function invoke(vm:VM, name:String, a:Array<Value>):Value {
 		case ["minutes", [n]]: VFloat(DateTools.minutes(number(n)));
 		case ["hours", [n]]: VFloat(DateTools.hours(number(n)));
 		case ["days", [n]]: VFloat(DateTools.days(number(n)));
-		case ["getMonthDays", [VDate(t)]]: VInt(DateTools.getMonthDays(local(t)));
+		case ["getMonthDays", [VDate(t)]]: local(t, MonthDays);
 		case ["parse", [n]]:
 			final p = DateTools.parse(number(n));
 			VObject([
@@ -120,27 +116,48 @@ function method(t:Float, name:String, args:Array<Value>):Value {
 		throw new Unsupported("Date methods take no parameters");
 	if (name == "getTime")
 		return VFloat(validate(t));
-	final d = local(t);
-	return switch name {
-		case "toString": VString(d.toString());
-		case "getFullYear": VInt(d.getFullYear());
-		case "getMonth": VInt(d.getMonth());
-		case "getDate": VInt(d.getDate());
-		case "getDay": VInt(d.getDay());
-		case "getHours": VInt(d.getHours());
-		case "getMinutes": VInt(d.getMinutes());
-		case "getSeconds": VInt(d.getSeconds());
-		case "getUTCFullYear": VInt(d.getUTCFullYear());
-		case "getUTCMonth": VInt(d.getUTCMonth());
-		case "getUTCDate": VInt(d.getUTCDate());
-		case "getUTCDay": VInt(d.getUTCDay());
-		case "getUTCHours": VInt(d.getUTCHours());
-		case "getUTCMinutes": VInt(d.getUTCMinutes());
-		case "getUTCSeconds": VInt(d.getUTCSeconds());
-		case "getTimezoneOffset":
-			// Use the same whole second as local(t). Native mktime can reject years before 1900.
-			final wall = utc(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
-			VInt(Std.int((d.getTime() - wall) / 60000));
-		default: throw new Unsupported('Unsupported Date.$name');
+	return local(t, Field(name));
+}
+
+private enum CalendarRead {
+	Format(pattern:String);
+	MonthDays;
+	Field(name:String);
+}
+
+/** Eval stores seconds as a float and truncates toward zero for calendar
+	fields. Keep fractional milliseconds out of the host's calendar conversion. */
+private function local(t:Float, operation:CalendarRead):Value {
+	validate(t);
+	final d = try Date.fromTime((t < 0 ? Math.fceil(t / 1000) : Math.ffloor(t / 1000)) * 1000) catch (signal:MacroInterpControl) {
+		throw signal;
+	} catch (_:haxe.Exception)
+		throw ThrowSignal(VString("Invalid date"));
+
+	return switch operation {
+		case Format(pattern): VString(DateTools.format(d, pattern));
+		case MonthDays: VInt(DateTools.getMonthDays(d));
+		case Field(name): switch name {
+				case "toString": VString(d.toString());
+				case "getFullYear": VInt(d.getFullYear());
+				case "getMonth": VInt(d.getMonth());
+				case "getDate": VInt(d.getDate());
+				case "getDay": VInt(d.getDay());
+				case "getHours": VInt(d.getHours());
+				case "getMinutes": VInt(d.getMinutes());
+				case "getSeconds": VInt(d.getSeconds());
+				case "getUTCFullYear": VInt(d.getUTCFullYear());
+				case "getUTCMonth": VInt(d.getUTCMonth());
+				case "getUTCDate": VInt(d.getUTCDate());
+				case "getUTCDay": VInt(d.getUTCDay());
+				case "getUTCHours": VInt(d.getUTCHours());
+				case "getUTCMinutes": VInt(d.getUTCMinutes());
+				case "getUTCSeconds": VInt(d.getUTCSeconds());
+				case "getTimezoneOffset":
+					// Use the same whole second as the calendar fields. Native mktime can reject years before 1900.
+					final wall = utc(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes(), d.getSeconds());
+					VInt(Std.int((d.getTime() - wall) / 60000));
+				default: throw new Unsupported('Unsupported Date.$name');
+			}
 	}
 }

@@ -115,7 +115,7 @@ class MacroInterpTypedExprReader {
 		};
 
 	function types(v:Value):Array<Type>
-		return items(v).map(x -> decodeType(x));
+		return [for (x in items(v)) decodeType(x)];
 
 	function access(v:Value):FieldAccess
 		return switch v {
@@ -133,8 +133,8 @@ class MacroInterpTypedExprReader {
 		}
 
 	function read(name:String, a:Array<Value>):TypedExprDef {
-		function list(v:Value)
-			return items(v).map(expr);
+		function list(v:Value):Array<TypedExpr>
+			return [for (x in items(v)) expr(x)];
 		return switch [name, a] {
 			case ["TConst", [c]]: TConst(constant(c));
 			case ["TLocal", [v]]: TLocal(variable(v));

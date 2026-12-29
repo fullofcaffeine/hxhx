@@ -53,7 +53,8 @@ class LibraryResolver {
 		return (v == null || v.length == 0) ? "lix" : v;
 	}
 
-	public static function resolve(lib:String, cwd:String, seen:Map<String, Bool>, depth:Int):LibrarySpec {
+	/** Process-free requests require local metadata for the entire dependency tree. */
+	public static function resolve(lib:String, cwd:String, seen:Map<String, Bool>, depth:Int, allowProcesses:Bool = true):LibrarySpec {
 		if (depth > 25)
 			throw "library resolution depth exceeded while resolving: " + lib;
 
@@ -63,8 +64,10 @@ class LibraryResolver {
 
 		final hxmlPath = findScopedHxml(lib, cwd);
 		if (hxmlPath.length > 0)
-			return resolveFromHxml(hxmlPath, cwd, seen, depth);
+			return resolveFromHxml(hxmlPath, cwd, seen, depth, allowProcesses);
 
+		if (!allowProcesses)
+			throw 'Cannot resolve -lib $lib without a subprocess. Provide haxe_libraries/$lib.hxml or use -cp.';
 		return resolveViaProcess(lib);
 	}
 
@@ -191,7 +194,7 @@ class LibraryResolver {
 		};
 	}
 
-	static function resolveFromHxml(hxmlPath:String, cwd:String, seen:Map<String, Bool>, depth:Int):LibrarySpec {
+	static function resolveFromHxml(hxmlPath:String, cwd:String, seen:Map<String, Bool>, depth:Int, allowProcesses:Bool):LibrarySpec {
 		final args = Hxml.parseFile(hxmlPath);
 		if (args == null)
 			throw "failed to parse library hxml: " + hxmlPath;
@@ -228,7 +231,7 @@ class LibraryResolver {
 					if (i + 1 >= args.length)
 						throw "malformed library hxml (missing value after " + a + "): " + hxmlPath;
 					final dep = args[i + 1];
-					final depSpec = resolve(dep, cwd, seen, depth + 1);
+					final depSpec = resolve(dep, cwd, seen, depth + 1, allowProcesses);
 					for (cp in depSpec.classPaths)
 						pushUnique(classPaths, cp);
 					for (d in depSpec.defines)

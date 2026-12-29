@@ -35,7 +35,7 @@ private function children(vm:VM, t:Value, map:Bool, transform:Value->Value):Valu
 		case VEnum(owner, name, index, [ref, VArray(params)]):
 			if (params.length == 0 && name != "TAbstract")
 				return t;
-			final next = params.map(child);
+			final next = [for (p in params) child(p)];
 			VEnum(owner, name, index, [ref, VArray(next)]);
 		case VEnum(owner, "TFun", index, [VArray(args), ret]):
 			final next = [for (arg in args) record(arg, "t")];
@@ -123,7 +123,9 @@ private function nominalParameter(vm:VM, t:Value):Null<String> {
 				}
 			final pack = items(member(info, "pack"));
 			vm.spend(pack.length);
-			text(member(info, "module")) + ":" + pack.map(text).concat([text(member(info, "name"))]).join(".");
+			final parts = [for (p in pack) text(p)];
+			parts.push(text(member(info, "name")));
+			text(member(info, "module")) + ":" + parts.join(".");
 		default: null;
 	}
 }

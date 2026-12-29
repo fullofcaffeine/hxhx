@@ -36,7 +36,7 @@ class MacroInterpChecksums {
 			case [VAdler32(a), "toString", []]: VString(a.toString());
 			case [VAdler32(a), "equals", [VAdler32(b)]]: VBool(a.equals(b));
 			case [_, "update", [VBytes(bytes), VInt(pos), VInt(len)]]:
-				MacroInterpBinary.range(bytes, pos, len);
+				MacroInterpBinary.range(bytes.length, pos, len);
 				vm.spend(len);
 				switch v {
 					case VCrc32(c): c.update(bytes, pos, len);

@@ -17,6 +17,30 @@ class MacroInterpExprWriter {
 	public function new(?sources:ObjectMap<Expr, Value>)
 		this.sources = sources;
 
+	extern inline function required<T>(v:T):T {
+		if (v == null)
+			throw new Unsupported("Missing required syntax value");
+		return v;
+	}
+
+	function text(s:String):Value
+		return VString(required(s));
+
+	extern inline function tag(e:EnumValue, args:Array<Value>):Value
+		return VEnum(Type.getEnumName(Type.getEnum(required(e))), e.getName(), e.getIndex(), args);
+
+	extern inline function atom(e:EnumValue):Value
+		return tag(e, []);
+
+	extern inline function optional<T>(v:Null<T>, write:T->Value):Value
+		return v == null ? VNull : write(v);
+
+	extern inline function list<T>(items:Array<T>, write:T->Value):Value
+		return VArray([for (item in required(items)) write(required(item))]);
+
+	extern inline function optionalList<T>(items:Null<Array<T>>, write:T->Value):Value
+		return items == null ? VNull : list(items, write);
+
 	public function expr(e:Expr):Value {
 		required(e);
 		final source = sources?.get(e);
@@ -33,7 +57,7 @@ class MacroInterpExprWriter {
 			case EConst(c): [constant(c)];
 			case EArray(a, b) | EFor(a, b): [expr(a), expr(b)];
 			case EBinop(op, a, b): [binop(op), expr(a), expr(b)];
-			case EField(e, f, k): [expr(e), text(f), optional(k, atom)];
+			case EField(e, f, k): [expr(e), text(f), optional(k, x -> atom(x))];
 			case EParenthesis(e) | EUntyped(e) | EThrow(e): [expr(e)];
 			case EObjectDecl(fields): [list(fields, objectField)];
 			case EArrayDecl(xs) | EBlock(xs): [list(xs, expr)];
@@ -72,7 +96,7 @@ class MacroInterpExprWriter {
 	public function constant(c:Constant):Value {
 		return tag(c, switch required(c) {
 			case CInt(v, s) | CFloat(v, s): [text(v), optional(s, text)];
-			case CString(v, k): [text(v), optional(k, atom)];
+			case CString(v, k): [text(v), optional(k, x -> atom(x))];
 			case CIdent(v): [text(v)];
 			case CRegexp(r, opt): [text(r), text(opt)];
 		});
@@ -96,7 +120,7 @@ class MacroInterpExprWriter {
 
 	function functionKind(k:FunctionKind):Value {
 		return switch k {
-			case FNamed(n, b): tag(k, [text(n), optional(b, VBool)]);
+			case FNamed(n, b): tag(k, [text(n), optional(b, b -> VBool(b))]);
 			case FAnonymous | FArrow: atom(k);
 		}
 	}
@@ -119,7 +143,7 @@ class MacroInterpExprWriter {
 		return record([
 			"field" => text(required(f).field),
 			"expr" => expr(f.expr),
-			"quotes" => optional(f.quotes, atom)
+			"quotes" => optional(f.quotes, x -> atom(x))
 		]);
 
 	public function variable(v:Var):Value {
@@ -129,8 +153,8 @@ class MacroInterpExprWriter {
 			"namePos" => optional(v.namePos, encodePosition),
 			"type" => optional(v.type, complexType),
 			"expr" => optional(v.expr, expr),
-			"isFinal" => optional(v.isFinal, VBool),
-			"isStatic" => optional(v.isStatic, VBool),
+			"isFinal" => optional(v.isFinal, b -> VBool(b)),
+			"isStatic" => optional(v.isStatic, b -> VBool(b)),
 			"meta" => metadata(v.meta)
 		]);
 	}
@@ -195,7 +219,7 @@ class MacroInterpExprWriter {
 		required(a);
 		return record([
 			"name" => text(a.name),
-			"opt" => optional(a.opt, VBool),
+			"opt" => optional(a.opt, b -> VBool(b)),
 			"type" => optional(a.type, complexType),
 			"value" => optional(a.value, expr),
 			"meta" => metadata(a.meta)
@@ -230,7 +254,7 @@ class MacroInterpExprWriter {
 			"pos" => encodePosition(td.pos),
 			"doc" => optional(td.doc, text),
 			"meta" => metadata(td.meta),
-			"isExtern" => optional(td.isExtern, VBool),
+			"isExtern" => optional(td.isExtern, b -> VBool(b)),
 			"params" => optionalList(td.params, declaration),
 			"kind" => definitionKind(td.kind),
 			"fields" => list(td.fields, field)
@@ -244,9 +268,9 @@ class MacroInterpExprWriter {
 				[
 					optional(base, typePath),
 					optionalList(interfaces, typePath),
-					optional(iface, VBool),
-					optional(fin, VBool),
-					optional(abs, VBool)
+					optional(iface, b -> VBool(b)),
+					optional(fin, b -> VBool(b)),
+					optional(abs, b -> VBool(b))
 				];
 			case TDAlias(ct): [complexType(ct)];
 			case TDAbstract(ct, flags, from, to):
@@ -288,15 +312,6 @@ class MacroInterpExprWriter {
 	}
 }
 
-private function required<T>(v:T):T {
-	if (v == null)
-		throw new Unsupported("Missing required syntax value");
-	return v;
-}
-
-private function text(s:String):Value
-	return VString(required(s));
-
 private function record(fields:StringMap<Value>):Value {
 	// Omitted record members stay absent. Optional enum arguments retain
 	// their slots so TEnumParameter can read a trailing null.
@@ -304,18 +319,3 @@ private function record(fields:StringMap<Value>):Value {
 		fields.remove(key);
 	return VObject(fields);
 }
-
-private function tag(e:EnumValue, args:Array<Value>):Value
-	return VEnum(Type.getEnumName(Type.getEnum(required(e))), e.getName(), e.getIndex(), args);
-
-private function atom(e:EnumValue):Value
-	return tag(e, []);
-
-private function optional<T>(v:Null<T>, write:T->Value):Value
-	return v == null ? VNull : write(v);
-
-private function list<T>(items:Array<T>, write:T->Value):Value
-	return VArray([for (item in required(items)) write(required(item))]);
-
-private function optionalList<T>(items:Null<Array<T>>, write:T->Value):Value
-	return items == null ? VNull : list(items, write);

@@ -1,6 +1,7 @@
 import hxhx.ExprMacroDeclarationSelector.capture;
 import hxhx.macro.ExprMacroDispatch;
 import hxhx.macro.HxhxMacroInterpRunner;
+import hxhx.macro.HxhxMacroInterpRuntime;
 import hxhx.macro.HxhxMacroInterpHost;
 import hxhxmacrointerp.MacroInterpTypedExprCodec.decodeTypedExpr;
 import hxhx.macro.MacroState;
@@ -728,7 +729,7 @@ class M14HxhxMacroInterpBridgeTest {
 		check(MacroState.listGlobalMetadataRules().length == 1, "metadata");
 		check(MacroState.listIncludedModules().indexOf("haxe.io.Bytes") >= 0, "include");
 		check(MacroState.getOcamlModuleSource("GeneratedCode") == "let value = 42", "compiler extension");
-		final runtime = runner.asMacroRuntimeSession();
+		final runtime = HxhxMacroInterpRuntime.wrap(runner);
 		check(runtime.run("InitMacros.tick()") == "Start3", "enum, constructor and initializer");
 		clean();
 		check(runtime.run("InitMacros.tick()") == "Start4", "request static state");

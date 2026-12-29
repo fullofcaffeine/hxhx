@@ -20,8 +20,8 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VString(s): s;
 		case VBool(b): Std.string(b);
 		case VInt(i): Std.string(i);
-		case VInt64(c): haxe.Int64.toStr(haxe.Int64.make(c.high, c.low));
-		case VDate(t): MacroInterpDate.local(t).toString();
+		case VInt64(c): MacroInterpIntegerDivision.decimal(haxe.Int64.make(c.high, c.low));
+		case VDate(t): MacroInterpDate.formatLocal(t);
 		case VXmlError(e): MacroInterpXml.description(e);
 		case VXml(x): MacroInterpXml.print(vm, x, false);
 		case VCrc32(_): "haxe.crypto.Crc32";
@@ -39,7 +39,7 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VEnumType(name): 'Enum<$name>';
 		case VInstance(cls, _, _): final fn = cls.bind(value, "toString"); fn == null || vm == null ? cls.name : nested(vm.call(fn, []));
 		case VStringBuf(buf): buf.toString();
-		case VVector(vector): "[" + vector.items.map(nested).join(",") + "]";
+		case VVector(vector): "[" + [for (item in vector.items) nested(item)].join(",") + "]";
 		case VStack(s): s.format(nested);
 		case VCell(_): "haxe.ds.GenericCell";
 		case VTree(t): t.format(nested, vm);
@@ -47,16 +47,16 @@ function render(value:Value, ?vm:MacroTypedExprInterp, depth:Int = 0):String {
 		case VUnserializer(_): "haxe.Unserializer";
 		case VEof(_): "Eof";
 		case VInput(_) | VOutput(_): MacroInterpTypes.typeLabel(MacroInterpTypes.classOf(value));
-		case VList(list): "{" + [for (v in list) nested(v)].join(", ") + "}";
-		case VBytes(b): MacroInterpBinary.wholeString(b, vm);
+		case VList(list): "{" + [for (v in list.toArray()) nested(v)].join(", ") + "}";
+		case bytes = VBytes(_): MacroInterpBinary.wholeString(bytes, vm);
 		case VEReg(r): MacroInterpRegex.describe(r);
 		case VStringMap(_) | VIntMap(_) | VKeyMap(_) if (vm != null): nested(vm.call(MacroInterpAccess.read(vm, Field(value, "toString")), []));
 		case VClosure(_, _, _) | VBoundMethod(_, _, _) | VBuiltin(_, _) | VNative(_, _): "#fun";
-		case VArray(a): "[" + a.map(nested).join(",") + "]";
+		case VArray(a): "[" + [for (item in a) nested(item)].join(",") + "]";
 		case VObject(fields):
 			final names = MacroInterpSerializer.fieldNames(vm, fields);
-			"{" + names.map(k -> k + ": " + nested(fields.get(k))).join(", ") + "}";
-		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + args.map(nested).join(",") + ")";
+			"{" + [for (k in names) k + ": " + nested(fields.get(k))].join(", ") + "}";
+		case VEnum(_, name, _, args): args.length == 0 ? name : name + "(" + [for (arg in args) nested(arg)].join(",") + ")";
 		default: throw new Unsupported("Cannot format " + value.getName());
 	}
 }

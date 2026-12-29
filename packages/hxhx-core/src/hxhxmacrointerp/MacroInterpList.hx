@@ -76,16 +76,19 @@ class MacroInterpList {
 		return false;
 	}
 
-	public function iterator():Iterator<Value> {
+	public function forEach(visit:Value->Void):Void {
 		var node = head;
-		return {
-			hasNext: () -> node != VNull,
-			next: () -> {
-				final item = member(node, "item");
-				node = member(node, "next");
-				return item;
-			}
-		};
+		while (node != VNull) {
+			final item = member(node, "item");
+			node = member(node, "next");
+			visit(item);
+		}
+	}
+
+	public function toArray():Array<Value> {
+		final out:Array<Value> = [];
+		forEach(item -> out.push(item));
+		return out;
 	}
 
 	public static function cursor(head:Value):Value {

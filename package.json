@@ -355,7 +355,7 @@
     "test:m14:macro-source-positions": "haxe test/m14_macro_source_positions_test.hxml",
     "test:m14:macro-syntax-wire-native": "haxe test/m14_macro_syntax_wire_native_test.hxml",
     "test:m14:macro-compilation-context": "haxe test/m14_macro_compilation_context_test.hxml",
-    "test:m14:macro-typed-expr-interp": "haxe test/m14_macro_typed_expr_interp_test.hxml --interp",
+    "test:m14:macro-typed-expr-interp": "haxe test/m14_macro_typed_expr_interp_test.hxml --interp && haxe test/m14_stage3_macro_interp_mode_test.hxml",
     "test:m14:project-macro-plugin-cache": "haxe test/m14_project_macro_plugin_cache_test.hxml",
     "test:m14:macro-plugin-runtime-link": "node scripts/ci/macro-plugin-runtime-link-test.js",
     "test:m14:project-macro-plugin-process": "haxe test/m14_project_macro_plugin_process_test.hxml",

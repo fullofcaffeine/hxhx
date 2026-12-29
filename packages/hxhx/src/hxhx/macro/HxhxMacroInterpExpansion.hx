@@ -48,7 +48,7 @@ class HxhxMacroInterpExpansion {
 							}
 					])
 				};
-			case ENew(p, args): {pos: e.pos, expr: ENew(path(p), args.map(expr))};
+			case ENew(p, args): {pos: e.pos, expr: ENew(path(p), [for (a in args) expr(a)])};
 			case ECast(child, t): {pos: e.pos, expr: ECast(expr(child), complex(t))};
 			case EIs(child, t): {pos: e.pos, expr: EIs(expr(child), complex(t))};
 			case ECheckType(child, t): {pos: e.pos, expr: ECheckType(expr(child), complex(t))};
@@ -60,10 +60,10 @@ class HxhxMacroInterpExpansion {
 	}
 
 	function entry(m:MetadataEntry):MetadataEntry
-		return {name: m.name, pos: m.pos, params: m.params?.map(expr)};
+		return {name: m.name, pos: m.pos, params: m.params == null ? null : [for (p in m.params) expr(p)]};
 
 	function metadata(meta:Metadata):Metadata
-		return meta?.map(entry);
+		return meta == null ? null : [for (m in meta) entry(m)];
 
 	public function path(p:TypePath):TypePath
 		return {
@@ -85,21 +85,21 @@ class HxhxMacroInterpExpansion {
 		return switch t {
 			case null: null;
 			case TPath(p): TPath(path(p));
-			case TFunction(args, ret): TFunction(args.map(complex), complex(ret));
-			case TAnonymous(fields): TAnonymous(fields.map(field));
+			case TFunction(args, ret): TFunction([for (a in args) complex(a)], complex(ret));
+			case TAnonymous(fields): TAnonymous([for (f in fields) field(f)]);
 			case TParent(inner): TParent(complex(inner));
-			case TExtend(paths, fields): TExtend(paths.map(path), fields.map(field));
+			case TExtend(paths, fields): TExtend([for (p in paths) path(p)], [for (f in fields) field(f)]);
 			case TOptional(inner): TOptional(complex(inner));
 			case TNamed(name, inner): TNamed(name, complex(inner));
-			case TIntersection(types): TIntersection(types.map(complex));
+			case TIntersection(types): TIntersection([for (item in types) complex(item)]);
 		}
 
 	function parameter(p:TypeParamDecl):TypeParamDecl
 		return {
 			name: p.name,
-			constraints: p.constraints?.map(complex),
+			constraints: p.constraints == null ? null : [for (c in p.constraints) complex(c)],
 			defaultType: complex(p.defaultType),
-			params: p.params?.map(parameter),
+			params: p.params == null ? null : [for (tp in p.params) parameter(tp)],
 			meta: metadata(p.meta)
 		};
 
@@ -117,7 +117,7 @@ class HxhxMacroInterpExpansion {
 			],
 			ret: complex(fn.ret),
 			expr: expr(fn.expr),
-			params: fn.params?.map(parameter)
+			params: fn.params == null ? null : [for (tp in fn.params) parameter(tp)]
 		};
 
 	function fieldType(kind:FieldType):FieldType
@@ -141,8 +141,11 @@ class HxhxMacroInterpExpansion {
 	public function typeDefinition(td:TypeDefinition):TypeDefinition {
 		final kind:TypeDefKind = switch td.kind {
 			case TDClass(base, interfaces, isInterface, isFinal, isAbstract):
-				TDClass(base == null ? null : path(base), interfaces?.map(path), isInterface, isFinal, isAbstract);
-			case TDAbstract(t, flags, from, to): TDAbstract(complex(t), flags, from?.map(complex), to?.map(complex));
+				TDClass(base == null ? null : path(base), interfaces == null ? null : [for (iface in interfaces) path(iface)], isInterface, isFinal,
+					isAbstract);
+			case TDAbstract(t, flags, from,
+				to): TDAbstract(complex(t), flags, from == null ? null : [for (item in from) complex(item)],
+					to == null ? null : [for (item in to) complex(item)]);
 			case TDField(k, access): TDField(fieldType(k), access);
 			case TDAlias(t): TDAlias(complex(t));
 			case TDStructure | TDEnum: td.kind;
@@ -153,10 +156,10 @@ class HxhxMacroInterpExpansion {
 			doc: td.doc,
 			pos: td.pos,
 			meta: metadata(td.meta),
-			params: td.params?.map(parameter),
+			params: td.params == null ? null : [for (tp in td.params) parameter(tp)],
 			isExtern: td.isExtern,
 			kind: kind,
-			fields: td.fields.map(field)
+			fields: [for (f in td.fields) field(f)]
 		};
 	}
 }

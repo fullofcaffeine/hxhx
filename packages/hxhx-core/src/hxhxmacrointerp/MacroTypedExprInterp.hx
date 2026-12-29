@@ -84,7 +84,7 @@ class MacroTypedExprInterp {
 			spend(1);
 			final cls = program.find(classPath) ?? throw new Unsupported('Unregistered macro class $classPath');
 			cls.initialize(this);
-			return call(program.lookup(classPath, methodName), args);
+			return call(cls.macroEntries.get(methodName) ?? program.lookup(classPath, methodName), args);
 		});
 	}
 
@@ -395,7 +395,7 @@ class MacroTypedExprInterp {
 			case Local(cell):
 				cell.value = value;
 			case Byte(b, i):
-				MacroInterpBinary.writeByte(b, i, integer(value));
+				MacroInterpByteStreams.writeByte(b, i, integer(value));
 			case Index(items, i):
 				if (i < 0)
 					throw MacroInterpControl.ThrowSignal(VString('Negative array index: $i'));

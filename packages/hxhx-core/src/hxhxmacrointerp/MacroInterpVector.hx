@@ -86,7 +86,9 @@ function invoke(vm:MacroTypedExprInterp, name:String, args:Array<Value>):Value {
 		case ["map", [_, fn]]:
 			vm.spend(a.length);
 			VVector(new MacroInterpVector([for (i in 0...a.length) vm.call(fn, [a[i]])]));
-		case ["iterator", [_]]: MacroInterpCollections.cursor(a.iterator(), x -> x);
+		case ["iterator", [_]]:
+			final it = a.iterator();
+			MacroInterpCollections.cursor(() -> it.hasNext(), () -> it.next());
 		default: throw new Unsupported('Unsupported Vector.$name');
 	}
 }

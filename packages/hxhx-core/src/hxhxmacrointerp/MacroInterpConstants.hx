@@ -26,7 +26,7 @@ function evaluate(vm:VM, e:Expr, depth:Int = 0):Value {
 		case EConst(CIdent("false")): VBool(false);
 		case EConst(CIdent("null")): VNull;
 		case EParenthesis(x) | EMeta(_, x) | EUntyped(x): child(x);
-		case EArrayDecl(xs): VArray(xs.map(child));
+		case EArrayDecl(xs): VArray([for (x in xs) child(x)]);
 		case EObjectDecl(fields): VObject([for (field in fields) field.field => child(field.expr)]);
 		case EIf(_, _, null):
 			throw ThrowSignal(VString("If statements only have a value if the else clause is defined"));

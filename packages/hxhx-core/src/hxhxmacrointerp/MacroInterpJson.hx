@@ -273,7 +273,7 @@ private class JsonWriter {
 			case VEnum(_, _, index, _):
 				out.add(index);
 			case VDate(t):
-				quote(MacroInterpDate.local(t).toString());
+				quote(MacroInterpDate.formatLocal(t));
 			case VInt64({high: hi, low: lo}):
 				emit(VObject(["high" => VInt(hi), "low" => VInt(lo)]), depth);
 			case VFloat(n):
@@ -294,8 +294,13 @@ private class JsonWriter {
 					indent(depth);
 				out.add("]");
 			case VObject(fields) | VStringMap(fields):
-				final keys = MacroInterpSerializer.fieldNames(vm, fields)
-					.filter(k -> !fields.get(k).match(VClosure(_, _, _) | VBoundMethod(_, _, _) | VNative(_, _) | VBuiltin(_, _)));
+				final keys = [
+					for (k in MacroInterpSerializer.fieldNames(vm, fields))
+						if (!switch (fields.get(k).getName()) {
+								case "VClosure" | "VBoundMethod" | "VNative" | "VBuiltin": true;
+								default: false;
+							}) k
+				];
 				out.add("{");
 				for (i => key in keys) {
 					if (i > 0)

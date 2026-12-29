@@ -1,6 +1,5 @@
 package hxhxmacrointerp;
 
-import haxe.Constraints.IMap;
 import haxe.ds.ObjectMap;
 import haxe.ds.StringMap;
 import hxhxmacrointerp.MacroInterpValue as Value;
@@ -26,6 +25,15 @@ private class IsolatedRef {
 	nesting wrappers across repeated host calls. Metadata handles stay live
 	and copy their entries at the API boundary. */
 function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
+	function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
+		final previous = seen.get(key);
+		if (previous != null)
+			return previous;
+		final result = create();
+		seen.set(key, result);
+		return result;
+	}
+
 	// The mutable payloads, rather than their enum wrappers, are object keys.
 	final wide = new ObjectMap<MacroInterpValue.MacroInterpInt64Cell, Value>();
 	final arrays = new ObjectMap<Array<Value>, Value>();
@@ -34,7 +42,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	final objects = new ObjectMap<StringMap<Value>, Value>();
 	final instances = new ObjectMap<StringMap<Value>, Value>();
 	final strings = new ObjectMap<StringMap<Value>, Value>();
-	final ints = new ObjectMap<IMap<Int, Value>, Value>();
+	final ints = new ObjectMap<MacroInterpIntMap, Value>();
 	final keyed = new ObjectMap<MacroInterpKeyMap, Value>();
 	final lists = new ObjectMap<MacroInterpList, Value>();
 	final stacks = new ObjectMap<MacroInterpStack, Value>();
@@ -43,14 +51,14 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 	final vectors = new ObjectMap<MacroInterpVector, Value>();
 	final writers = new ObjectMap<MacroInterpSerializer, Value>();
 	final readers = new ObjectMap<MacroInterpUnserializer, Value>();
-	final inputs = new ObjectMap<MacroInterpStreams.ByteSource, Value>();
-	final outputs = new ObjectMap<MacroInterpStreams.ByteSink, Value>();
+	final inputs = new ObjectMap<MacroInterpByteStreams.ByteReader, Value>();
+	final outputs = new ObjectMap<MacroInterpByteStreams.ByteWriter, Value>();
 	final xml = new ObjectMap<Xml, Xml>();
 	final nodes = new ObjectMap<Xml, Value>();
 	final crcs = new ObjectMap<haxe.crypto.Crc32, Value>();
 	final adlers = new ObjectMap<haxe.crypto.Adler32, Value>();
 	final bytes = new ObjectMap<haxe.io.Bytes, Value>();
-	final regexes = new ObjectMap<EReg, Value>();
+	final regexes = new ObjectMap<MacroInterpRegex, Value>();
 	final buffers = new ObjectMap<StringBuf, Value>();
 	final pending:Array<() -> Void> = [];
 	function copy(value:Value):Value {
@@ -139,20 +147,20 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 					return VKeyMap(target);
 				});
 			case VIntMap(map): remember(ints, map, () -> {
+					final ks = map.keyList();
 					if (vm != null)
-						for (_ in map.keys())
-							vm.spend(1);
+						vm.spend(ks.length);
 					final target = map.copy();
 					pending.push(() -> {
-						for (key => child in map)
-							target.set(key, copy(child));
+						for (key in ks)
+							target.set(key, copy(map.get(key)));
 					});
 					return VIntMap(target);
 				});
 			case VList(list): remember(lists, list, () -> {
 					final target = new MacroInterpList();
 					pending.push(() -> {
-						for (item in list)
+						for (item in list.toArray())
 							target.add(copy(item));
 					});
 					return VList(target);
@@ -178,7 +186,7 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 			default: value;
 		}
 	}
-	final result = values.map(copy);
+	final result = [for (v in values) copy(v)];
 	while (pending.length > 0)
 		pending.pop()();
 	return result;
@@ -186,12 +194,3 @@ function snapshot(values:Array<Value>, ?vm:MacroTypedExprInterp):Array<Value> {
 
 function snapshotValue(value:Value, ?vm:MacroTypedExprInterp):Value
 	return snapshot([value], vm)[0];
-
-private inline function remember<K:{}>(seen:ObjectMap<K, Value>, key:K, create:() -> Value):Value {
-	final previous = seen.get(key);
-	if (previous != null)
-		return previous;
-	final result = create();
-	seen.set(key, result);
-	return result;
-}

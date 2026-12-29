@@ -103,9 +103,16 @@ class MacroInterpKeyMap {
 			case "clear":
 				entries.resize(0);
 				VNull;
-			case "keys": cursor(entries.copy().iterator(), e -> e.key);
-			case "keyValueIterator": cursor(entries.copy().iterator(), e -> VObject(["key" => e.key, "value" => e.value]));
-			case "iterator": cursor(entries.copy().iterator(), e -> e.value);
+			case "keys" | "keyValueIterator" | "iterator":
+				final it = entries.copy().iterator();
+				cursor(() -> it.hasNext(), () -> {
+					final e = it.next();
+					return switch name {
+						case "keys": e.key;
+						case "keyValueIterator": VObject(["key" => e.key, "value" => e.value]);
+						default: e.value;
+					}
+				});
 			case "toString": VString("[" + [for (e in entries) render(e.key, vm) + " => " + render(e.value, vm)].join(", ") + "]");
 			default: throw new Unsupported('Unsupported map method $name');
 		}

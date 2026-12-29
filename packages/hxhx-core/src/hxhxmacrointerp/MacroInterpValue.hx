@@ -1,7 +1,6 @@
 package hxhxmacrointerp;
 
 import haxe.ds.StringMap;
-import haxe.Constraints.IMap;
 import haxe.macro.Type.TFunc;
 import haxe.macro.Type.TypedExpr;
 
@@ -39,7 +38,7 @@ enum MacroInterpValue {
 	VSuper(receiver:MacroInterpValue, base:MacroInterpClass);
 	VBoundMethod(receiver:MacroInterpValue, owner:MacroInterpClass, fn:TFunc);
 	VNative(name:String, impl:(MacroTypedExprInterp, Array<MacroInterpValue>) -> MacroInterpValue);
-	VEReg(regex:EReg);
+	VEReg(regex:MacroInterpRegex);
 	VBytes(bytes:haxe.io.Bytes);
 	VList(list:MacroInterpList);
 	VVector(vector:MacroInterpVector);
@@ -48,13 +47,13 @@ enum MacroInterpValue {
 	VTree(tree:MacroInterpTree);
 	VSerializer(writer:MacroInterpSerializer);
 	VUnserializer(reader:MacroInterpUnserializer);
-	VInput(input:MacroInterpStreams.ByteSource);
-	VOutput(output:MacroInterpStreams.ByteSink);
+	VInput(input:MacroInterpByteStreams.ByteReader);
+	VOutput(output:MacroInterpByteStreams.ByteWriter);
 	VEof(error:haxe.io.Eof);
 	VStringBuf(buf:StringBuf);
 	VPrinter(tab:String);
 	VStringMap(map:StringMap<MacroInterpValue>);
-	VIntMap(map:IMap<Int, MacroInterpValue>);
+	VIntMap(map:MacroInterpIntMap);
 	VKeyMap(map:MacroInterpKeyMap);
 	VObject(fields:StringMap<MacroInterpValue>);
 

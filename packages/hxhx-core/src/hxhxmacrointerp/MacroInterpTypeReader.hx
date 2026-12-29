@@ -26,7 +26,7 @@ function decodeType(value:Value, depth:Int = 0):Type {
 			// an unforced lazy handle to its native decoder.
 			child(force([]));
 		case VEnum(_, name, _, [ref, VArray(params)]):
-			final ts = params.map(child);
+			final ts = [for (p in params) child(p)];
 			switch [name, MacroInterpCompilerRef.resolve(ref)] {
 				case ["TInst", ClassRef(c)]: TInst(c, ts);
 				case ["TEnum", EnumRef(e)]: TEnum(e, ts);

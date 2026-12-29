@@ -151,7 +151,7 @@ class MacroInterpSerializer {
 				buffer.add("h");
 			case VList(list):
 				buffer.add("l");
-				for (item in list)
+				for (item in list.toArray())
 					child(item);
 				buffer.add("h");
 			case VObject(m):
@@ -210,7 +210,13 @@ function sortStrings(vm:Null<VM>, keys:Array<String>) {
 	}
 	haxe.ds.ArraySort.sort(keys, (a, b) -> {
 		vm?.spend(1);
-		return bytes.get(b).compare(bytes.get(a));
+		final rawRight = bytes.get(b);
+		final rawLeft = bytes.get(a);
+		if (rawRight == null || rawLeft == null)
+			return 0;
+		final right:Bytes = rawRight;
+		final left:Bytes = rawLeft;
+		return right.compare(left);
 	});
 }
 
@@ -227,15 +233,14 @@ function stringKeys(vm:VM, map:StringMap<Value>):Array<String> {
 
 /** Eval enumerates integer hash buckets from high to low, starting at
 	sixteen buckets. Only VM-created maps have insertion history. */
-function integerKeys(vm:VM, map:haxe.Constraints.IMap<Int, Value>):Array<Int> {
+function integerKeys(vm:VM, map:MacroInterpIntMap):Array<Int> {
 	final keys = [
-		for (k in map.keys()) {
+		for (k in map.keyList()) {
 			vm.spend(1);
 			k;
 		}
 	];
-	final ordered = Std.downcast(map, MacroInterpIntMap);
-	var buckets = ordered?.buckets ?? 16;
+	var buckets = map.buckets;
 	while (keys.length > 2 * buckets) {
 		vm.spend(1);
 		buckets *= 2;
@@ -245,9 +250,9 @@ function integerKeys(vm:VM, map:haxe.Constraints.IMap<Int, Value>):Array<Int> {
 	haxe.ds.ArraySort.sort(keys, (a, b) -> {
 		vm.spend(1);
 		final diff = bucket(b) - bucket(a);
-		if (diff == 0 && ordered != null)
-			return ordered.rank(a) - ordered.rank(b);
-		return diff != 0 ? diff : a < b ? -1 : a > b ? 1 : 0;
+		if (diff == 0)
+			return map.rank(a) - map.rank(b);
+		return diff;
 	});
 	return keys;
 }

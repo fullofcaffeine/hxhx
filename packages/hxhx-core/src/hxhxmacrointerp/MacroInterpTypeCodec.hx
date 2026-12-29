@@ -7,19 +7,9 @@ import hxhxmacrointerp.MacroInterpExprCodec.encodePosition;
 import hxhxmacrointerp.MacroInterpValue as Value;
 import hxhxmacrointerp.MacroInterpUnsupportedError as Unsupported;
 
-function reference<T>(r:Ref<T>, write:T->Value, ?identity:CompilerIdentity):Value {
-	if (r == null)
-		throw new Unsupported("Missing type reference");
-	if (identity != null)
-		return VRef(new MacroInterpCompilerRef(identity, () -> write(r.get()), () -> r.toString()));
-	return VRef({get: () -> write(r.get()), toString: () -> r.toString()});
-}
-
-function tag(e:EnumValue, args:Array<Value>):Value
+/** Expand the linked enum metadata at each call site so no erased enum crosses the VM module boundary. */
+extern inline function tag(e:EnumValue, args:Array<Value>):Value
 	return VEnum(Type.getEnumName(Type.getEnum(e)), e.getName(), e.getIndex(), args);
-
-function optional<T>(x:Null<T>, write:T->Value):Value
-	return x == null ? VNull : write(x);
 
 /** Keep the host's capability live across repeated projections. Only decoded
 	syntax crosses back through add, and reads encode fresh syntax trees. */
@@ -27,8 +17,9 @@ function encodeMeta(m:MetaAccess):Value {
 	if (m == null)
 		return VNull;
 	function clone(entries:haxe.macro.Expr.Metadata):haxe.macro.Expr.Metadata {
+		final writer = new MacroInterpExprWriter();
 		final reader = new MacroInterpExprReader();
-		return entries.map(new MacroInterpExprWriter().metadataEntry).map(reader.metadataEntry);
+		return [for (entry in entries) reader.metadataEntry(writer.metadataEntry(entry))];
 	}
 	return VMeta({
 		get: () -> clone(m.get()),
@@ -69,6 +60,16 @@ class TypeWriter {
 		this.map = map;
 	}
 
+	public extern inline function reference<T>(r:Ref<T>, write:T->Value, ?identity:CompilerIdentity):Value {
+		if (r == null)
+			throw new Unsupported("Missing type reference");
+		return identity != null ? VRef(new MacroInterpCompilerRef(identity, () -> write(r.get()),
+			() -> r.toString())) : VRef({get: () -> write(r.get()), toString: () -> r.toString()});
+	}
+
+	public extern inline function optional<T>(x:Null<T>, write:T->Value):Value
+		return x == null ? VNull : write(x);
+
 	/** Only the compiler can allocate its opaque anonymous references. Let
 		it visit the fields directly because its callback order depends on the
 		declaration, even when two fields have the same type. */
@@ -96,9 +97,9 @@ class TypeWriter {
 			throw new Unsupported("Missing macro type");
 		return tag(t, switch t {
 			case TMono(r): [reference(r, v -> optional(v, encodeType), MonoRef(r))];
-			case TEnum(r, params): [reference(r, encodeEnum, EnumRef(r)), VArray(params.map(child))];
-			case TInst(r, params): [encodeClassRef(r), VArray(params.map(child))];
-			case TType(r, params): [reference(r, definition, AliasRef(r)), VArray(params.map(child))];
+			case TEnum(r, params): [reference(r, encodeEnum, EnumRef(r)), VArray([for (p in params) child(p)])];
+			case TInst(r, params): [encodeClassRef(r), VArray([for (p in params) child(p)])];
+			case TType(r, params): [reference(r, definition, AliasRef(r)), VArray([for (p in params) child(p)])];
 			case TFun(args, ret):
 				[
 					VArray([
@@ -110,7 +111,7 @@ class TypeWriter {
 			case TAnonymous(r): [anonymousRef(r)];
 			case TDynamic(inner): [optional(inner, child)];
 			case TLazy(f): [VBuiltin("TLazy", _ -> encodeType(f()))];
-			case TAbstract(r, params): [reference(r, abstractType, AbstractRef(r)), VArray(params.map(child))];
+			case TAbstract(r, params): [reference(r, abstractType, AbstractRef(r)), VArray([for (p in params) child(p)])];
 		});
 	}
 
@@ -132,7 +133,7 @@ class TypeWriter {
 		return reference(r, encodeClass, ClassRef(r));
 
 	public function types(ts:Array<Type>):Value
-		return VArray(ts.map(encodeType));
+		return VArray([for (t in ts) encodeType(t)]);
 
 	public function parameters(params:Array<TypeParameter>):Value
 		return VArray([
@@ -147,11 +148,11 @@ class TypeWriter {
 	private function base(t:BaseType):StringMap<Value> {
 		return [
 			"name" => VString(t.name),
-			"pack" => VArray(t.pack.map(VString)),
+			"pack" => VArray(t.pack.map(s -> VString(s))),
 			"module" => VString(t.module),
 			"isExtern" => VBool(t.isExtern),
 			"isPrivate" => VBool(t.isPrivate),
-			"doc" => optional(t.doc, VString),
+			"doc" => optional(t.doc, s -> VString(s)),
 			"pos" => encodePosition(t.pos),
 			"meta" => encodeMeta(t.meta),
 			"exclude" => VNative("BaseType.exclude", (_, _) -> throw new Unsupported("BaseType.exclude requires host generation control")),
@@ -175,8 +176,8 @@ class TypeWriter {
 		final writer = new MacroInterpExprWriter();
 		data.set("type", encodeType(t.type));
 		data.set("impl", optional(t.impl, encodeClassRef));
-		data.set("from", VArray(t.from.map(conversion)));
-		data.set("to", VArray(t.to.map(conversion)));
+		data.set("from", VArray([for (c in t.from) conversion(c)]));
+		data.set("to", VArray([for (c in t.to) conversion(c)]));
 		data.set("binops", VArray([
 			for (b in t.binops)
 				VObject(["op" => writer.binop(b.op), "field" => encodeClassField(b.field)])
@@ -230,7 +231,7 @@ class TypeWriter {
 			"index" => VInt(f.index),
 			"type" => encodeType(f.type),
 			"params" => parameters(f.params),
-			"doc" => optional(f.doc, VString),
+			"doc" => optional(f.doc, s -> VString(s)),
 			"pos" => encodePosition(f.pos),
 			"meta" => encodeMeta(f.meta)
 		]);
@@ -240,7 +241,7 @@ class TypeWriter {
 		final constructs = new StringMap<Value>();
 		for (name => f in t.constructs)
 			constructs.set(name, encodeEnumField(f));
-		data.set("names", VArray(t.names.map(VString)));
+		data.set("names", VArray(t.names.map(s -> VString(s))));
 		data.set("constructs", VStringMap(constructs));
 		return VObject(data);
 	}
@@ -249,7 +250,7 @@ class TypeWriter {
 		return VObject(["t" => encodeClassRef(link.t), "params" => types(link.params)]);
 
 	private function fields(fs:Array<ClassField>):Value
-		return VArray(fs.map(encodeClassField));
+		return VArray([for (f in fs) encodeClassField(f)]);
 
 	public function fieldRef(r:Ref<ClassField>):Value
 		return reference(r, encodeClassField, FieldRef(r));
@@ -268,18 +269,18 @@ class TypeWriter {
 		data.set("isFinal", VBool(t.isFinal));
 		data.set("isAbstract", VBool(t.isAbstract));
 		data.set("superClass", optional(t.superClass, parent));
-		data.set("interfaces", VArray(t.interfaces.map(parent)));
+		data.set("interfaces", VArray([for (link in t.interfaces) parent(link)]));
 		data.set("fields", reference(t.fields, fields));
 		data.set("statics", reference(t.statics, fields));
 		data.set("constructor", optional(t.constructor, fieldRef));
 		data.set("init", optional(t.init, typed));
-		data.set("overrides", VArray(t.overrides.map(fieldRef)));
+		data.set("overrides", VArray([for (ov in t.overrides) fieldRef(ov)]));
 		return VObject(data);
 	}
 
 	private function access(a:VarAccess):Value
 		return tag(a, switch a {
-			case AccRequire(r, msg): [VString(r), optional(msg, VString)];
+			case AccRequire(r, msg): [VString(r), optional(msg, s -> VString(s))];
 			default: [];
 		});
 
@@ -298,7 +299,7 @@ class TypeWriter {
 			"isFinal" => VBool(f.isFinal),
 			"isAbstract" => VBool(f.isAbstract),
 			"pos" => encodePosition(f.pos),
-			"doc" => optional(f.doc, VString),
+			"doc" => optional(f.doc, s -> VString(s)),
 			"meta" => encodeMeta(f.meta),
 			"expr" => VNative("ClassField.expr", (_, args) -> {
 				if (args.length != 0)

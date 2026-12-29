@@ -119,7 +119,7 @@ class Stage3ClassBuildRunner {
 	public function beforePublish(module:ResolvedModule, index:TyperIndex, loader:ModuleLoader):ResolvedModule {
 		if (module == null)
 			return module;
-		if (config.typeOnly || config.runtimeMode != MacroRuntimeMode.INPROC)
+		if (config.typeOnly || !MacroRuntimeMode.supportsProjectMacros(config.runtimeMode))
 			return module;
 
 		final modulePath = ResolvedModule.getModulePath(module);

@@ -26,6 +26,38 @@ class MacroInterpExprReader {
 		traversal.enter();
 	}
 
+	extern inline function optional<T>(v:Value, read:Value->T):Null<T>
+		return v == VNull ? null : read(v);
+
+	extern inline function tag<T:EnumValue>(v:Value, kind:Enum<T>):{name:String, args:Array<Value>} {
+		return checkedTag(v, Type.getEnumName(kind), Type.getEnumConstructs(kind));
+	}
+
+	function checkedTag(v:Value, expected:String, constructors:Array<String>):{name:String, args:Array<Value>} {
+		if (v == null)
+			throw new Unsupported("Missing " + expected);
+		return switch v {
+			case VEnum(owner, name, index, args) if (owner == expected && name != null && constructors[index] == name && args != null):
+				// TDClass has the widest payload in the syntax vocabulary. Bound the
+				// raw-null scan before matching the exact arity of each constructor.
+				if (args.length > 5 || args.contains(null))
+					throw new Unsupported("Invalid payload for " + name);
+				{name: name, args: args};
+			default: throw new Unsupported("Invalid constructor for " + expected);
+		}
+	}
+
+	/** Only zero-argument constructors can be selected by index alone. */
+	extern inline function atom<T:EnumValue>(v:Value, kind:Enum<T>, values:Array<T>):T {
+		final t = tag(v, kind);
+		var found:Null<T> = null;
+		if (t.args.length == 0)
+			for (value in values)
+				if (value.getName() == t.name)
+					found = value;
+		return found ?? throw new Unsupported("Invalid arguments for " + t.name);
+	}
+
 	function list<T>(v:Value, read:Value->T):Array<T> {
 		return switch v {
 			case VArray(items) if (items != null):
@@ -41,8 +73,8 @@ class MacroInterpExprReader {
 	public function expr(v:Value):Expr {
 		vm?.spend(1);
 		final r = record(v, ["expr", "pos"]);
-		final result:Expr = {expr: null, pos: decodePosition(r.get("pos"))};
-		traversal.schedule(() -> result.expr = exprDef(r.get("expr")));
+		final result:Expr = {expr: null, pos: decodePosition(member(r, "pos"))};
+		traversal.schedule(() -> result.expr = exprDef(member(r, "expr")));
 		sources?.set(result, v);
 		return result;
 	}
@@ -53,7 +85,7 @@ class MacroInterpExprReader {
 			case ["EConst", [c]]: EConst(constant(c));
 			case ["EArray", [a, b]]: EArray(expr(a), expr(b));
 			case ["EBinop", [op, a, b]]: EBinop(binop(op), expr(a), expr(b));
-			case ["EField", [e, f, k]]: EField(expr(e), text(f), optional(k, x -> atom(x, EFieldKind)));
+			case ["EField", [e, f, k]]: EField(expr(e), text(f), optional(k, x -> atom(x, EFieldKind, Type.allEnums(EFieldKind))));
 			case ["EParenthesis", [e]]: EParenthesis(expr(e));
 			case ["EObjectDecl", [fields]]: EObjectDecl(list(fields, objectField));
 			case ["EArrayDecl", [xs]]: EArrayDecl(list(xs, expr));
@@ -86,8 +118,8 @@ class MacroInterpExprReader {
 	/** Recognize the empty default marker only in its dedicated enum slot. */
 	function switchDefault(v:Value):Expr {
 		final r = record(v, ["expr", "pos"]);
-		if (r.get("expr") == VNull)
-			return {expr: null, pos: optional(r.get("pos"), decodePosition)};
+		if (member(r, "expr") == VNull)
+			return {expr: null, pos: optional(member(r, "pos"), decodePosition)};
 		return expr(v);
 	}
 
@@ -96,7 +128,7 @@ class MacroInterpExprReader {
 		return switch [t.name, t.args] {
 			case ["CInt", [n, s]]: CInt(text(n), optional(s, text));
 			case ["CFloat", [n, s]]: CFloat(text(n), optional(s, text));
-			case ["CString", [s, k]]: CString(text(s), optional(k, x -> atom(x, StringLiteralKind)));
+			case ["CString", [s, k]]: CString(text(s), optional(k, x -> atom(x, StringLiteralKind, Type.allEnums(StringLiteralKind))));
 			case ["CIdent", [s]]: CIdent(text(s));
 			case ["CRegexp", [r, opt]]: CRegexp(text(r), text(opt));
 			default: throw new Unsupported("Malformed Constant " + t.name);
@@ -108,23 +140,23 @@ class MacroInterpExprReader {
 		final t = tag(v, Binop);
 		final result = switch [t.name, t.args] {
 			case ["OpAssignOp", [inner]]: OpAssignOp(binop(inner));
-			default: atom(v, Binop);
+			default: atom(v, Binop, Type.allEnums(Binop));
 		}
 		traversal.leave();
 		return result;
 	}
 
 	public function unop(v:Value):Unop
-		return atom(v, Unop);
+		return atom(v, Unop, Type.allEnums(Unop));
 
 	public function access(v:Value):Access
-		return atom(v, Access);
+		return atom(v, Access, Type.allEnums(Access));
 
 	function functionKind(v:Value):FunctionKind {
 		final t = tag(v, FunctionKind);
 		return switch [t.name, t.args] {
 			case ["FNamed", [n, b]]: FNamed(text(n), optional(b, boolean));
-			default: atom(v, FunctionKind);
+			default: atom(v, FunctionKind, Type.allEnums(FunctionKind));
 		}
 	}
 
@@ -132,51 +164,51 @@ class MacroInterpExprReader {
 		final t = tag(v, DisplayKind);
 		return switch [t.name, t.args] {
 			case ["DKPattern", [b]]: DKPattern(boolean(b));
-			default: atom(v, DisplayKind);
+			default: atom(v, DisplayKind, Type.allEnums(DisplayKind));
 		}
 	}
 
 	public function branch(v:Value):Case {
 		final r = record(v, ["values", "guard", "expr"]);
-		final c:Case = {values: list(r.get("values"), expr)};
+		final c:Case = {values: list(member(r, "values"), expr)};
 		if (r.exists("guard"))
-			c.guard = optional(r.get("guard"), expr);
+			c.guard = optional(member(r, "guard"), expr);
 		if (r.exists("expr"))
-			c.expr = optional(r.get("expr"), expr);
+			c.expr = optional(member(r, "expr"), expr);
 		return c;
 	}
 
 	public function handler(v:Value):Catch {
 		final r = record(v, ["name", "type", "expr"]);
-		final c:Catch = {name: text(r.get("name")), expr: expr(r.get("expr"))};
+		final c:Catch = {name: text(member(r, "name")), expr: expr(member(r, "expr"))};
 		if (r.exists("type"))
-			c.type = optional(r.get("type"), complexType);
+			c.type = optional(member(r, "type"), complexType);
 		return c;
 	}
 
 	public function objectField(v:Value):ObjectField {
 		final r = record(v, ["field", "expr", "quotes"]);
-		final f:ObjectField = {field: text(r.get("field")), expr: expr(r.get("expr"))};
+		final f:ObjectField = {field: text(member(r, "field")), expr: expr(member(r, "expr"))};
 		if (r.exists("quotes"))
-			f.quotes = optional(r.get("quotes"), x -> atom(x, QuoteStatus));
+			f.quotes = optional(member(r, "quotes"), x -> atom(x, QuoteStatus, Type.allEnums(QuoteStatus)));
 		return f;
 	}
 
 	public function variable(v:Value):Var {
 		final r = record(v, ["name", "namePos", "type", "expr", "isFinal", "isStatic", "meta"]);
-		final x:Var = {name: text(r.get("name"))};
+		final x:Var = {name: text(member(r, "name"))};
 		if (r.exists("namePos"))
-			x.namePos = optional(r.get("namePos"), decodePosition);
+			x.namePos = optional(member(r, "namePos"), decodePosition);
 		if (r.exists("type"))
-			x.type = optional(r.get("type"), complexType);
+			x.type = optional(member(r, "type"), complexType);
 		if (r.exists("expr"))
-			x.expr = optional(r.get("expr"), expr);
+			x.expr = optional(member(r, "expr"), expr);
 		if (r.exists("isFinal"))
-			x.isFinal = optional(r.get("isFinal"), boolean);
+			x.isFinal = optional(member(r, "isFinal"), boolean);
 		if (r.exists("isStatic"))
-			x.isStatic = optional(r.get("isStatic"), boolean);
+			x.isStatic = optional(member(r, "isStatic"), boolean);
 		if (r.exists("meta"))
-			x.meta = metadata(r.get("meta"));
+			x.meta = metadata(member(r, "meta"));
 		return x;
 	}
 
@@ -200,11 +232,11 @@ class MacroInterpExprReader {
 
 	public function typePath(v:Value):TypePath {
 		final r = record(v, ["pack", "name", "params", "sub"]);
-		final p:TypePath = {pack: list(r.get("pack"), text), name: text(r.get("name"))};
+		final p:TypePath = {pack: list(member(r, "pack"), text), name: text(member(r, "name"))};
 		if (r.exists("params"))
-			p.params = optional(r.get("params"), x -> list(x, typeParam));
+			p.params = optional(member(r, "params"), x -> list(x, typeParam));
 		if (r.exists("sub"))
-			p.sub = optional(r.get("sub"), text);
+			p.sub = optional(member(r, "sub"), text);
 		return p;
 	}
 
@@ -220,42 +252,42 @@ class MacroInterpExprReader {
 	function declaration(v:Value):TypeParamDecl {
 		enter();
 		final r = record(v, ["name", "constraints", "defaultType", "params", "meta"]);
-		final p:TypeParamDecl = {name: text(r.get("name"))};
+		final p:TypeParamDecl = {name: text(member(r, "name"))};
 		if (r.exists("constraints"))
-			p.constraints = optional(r.get("constraints"), x -> list(x, complexType));
+			p.constraints = optional(member(r, "constraints"), x -> list(x, complexType));
 		if (r.exists("defaultType"))
-			p.defaultType = optional(r.get("defaultType"), complexType);
+			p.defaultType = optional(member(r, "defaultType"), complexType);
 		if (r.exists("params"))
-			p.params = optional(r.get("params"), x -> list(x, declaration));
+			p.params = optional(member(r, "params"), x -> list(x, declaration));
 		if (r.exists("meta"))
-			p.meta = metadata(r.get("meta"));
+			p.meta = metadata(member(r, "meta"));
 		traversal.leave();
 		return p;
 	}
 
 	public function func(v:Value):Function {
 		final r = record(v, ["args", "ret", "expr", "params"]);
-		final f:Function = {args: list(r.get("args"), functionArg)};
+		final f:Function = {args: list(member(r, "args"), functionArg)};
 		if (r.exists("ret"))
-			f.ret = optional(r.get("ret"), complexType);
+			f.ret = optional(member(r, "ret"), complexType);
 		if (r.exists("expr"))
-			f.expr = optional(r.get("expr"), expr);
+			f.expr = optional(member(r, "expr"), expr);
 		if (r.exists("params"))
-			f.params = optional(r.get("params"), x -> list(x, declaration));
+			f.params = optional(member(r, "params"), x -> list(x, declaration));
 		return f;
 	}
 
 	public function functionArg(v:Value):FunctionArg {
 		final r = record(v, ["name", "opt", "type", "value", "meta"]);
-		final a:FunctionArg = {name: text(r.get("name"))};
+		final a:FunctionArg = {name: text(member(r, "name"))};
 		if (r.exists("opt"))
-			a.opt = optional(r.get("opt"), boolean);
+			a.opt = optional(member(r, "opt"), boolean);
 		if (r.exists("type"))
-			a.type = optional(r.get("type"), complexType);
+			a.type = optional(member(r, "type"), complexType);
 		if (r.exists("value"))
-			a.value = optional(r.get("value"), expr);
+			a.value = optional(member(r, "value"), expr);
 		if (r.exists("meta"))
-			a.meta = metadata(r.get("meta"));
+			a.meta = metadata(member(r, "meta"));
 		return a;
 	}
 
@@ -264,24 +296,24 @@ class MacroInterpExprReader {
 
 	public function metadataEntry(v:Value):MetadataEntry {
 		final r = record(v, ["name", "params", "pos"]);
-		final m:MetadataEntry = {name: text(r.get("name")), pos: decodePosition(r.get("pos"))};
+		final m:MetadataEntry = {name: text(member(r, "name")), pos: decodePosition(member(r, "pos"))};
 		if (r.exists("params"))
-			m.params = optional(r.get("params"), x -> list(x, expr));
+			m.params = optional(member(r, "params"), x -> list(x, expr));
 		return m;
 	}
 
 	public function importExpr(v:Value):ImportExpr {
 		final r = record(v, ["path", "mode"]);
-		final mode = r.get("mode");
+		final mode = member(r, "mode");
 		final t = tag(mode, ImportMode);
 		return {
-			path: list(r.get("path"), item -> {
+			path: list(member(r, "path"), item -> {
 				final part = record(item, ["name", "pos"]);
-				return {name: text(part.get("name")), pos: decodePosition(part.get("pos"))};
+				return {name: text(member(part, "name")), pos: decodePosition(member(part, "pos"))};
 			}),
 			mode: switch [t.name, t.args] {
 				case ["IAsName", [alias]]: IAsName(text(alias));
-				default: atom(mode, ImportMode);
+				default: atom(mode, ImportMode, Type.allEnums(ImportMode));
 			}
 		};
 	}
@@ -290,20 +322,20 @@ class MacroInterpExprReader {
 	public function typeDefinition(v:Value):TypeDefinition {
 		final r = record(v, ["pack", "name", "doc", "pos", "meta", "params", "isExtern", "kind", "fields"]);
 		final td:TypeDefinition = {
-			pack: list(r.get("pack"), text),
-			name: text(r.get("name")),
-			pos: decodePosition(r.get("pos")),
-			kind: definitionKind(r.get("kind")),
-			fields: list(r.get("fields"), field)
+			pack: list(member(r, "pack"), text),
+			name: text(member(r, "name")),
+			pos: decodePosition(member(r, "pos")),
+			kind: definitionKind(member(r, "kind")),
+			fields: list(member(r, "fields"), field)
 		};
 		if (r.exists("doc"))
-			td.doc = optional(r.get("doc"), text);
+			td.doc = optional(member(r, "doc"), text);
 		if (r.exists("meta"))
-			td.meta = metadata(r.get("meta"));
+			td.meta = metadata(member(r, "meta"));
 		if (r.exists("params"))
-			td.params = optional(r.get("params"), x -> list(x, declaration));
+			td.params = optional(member(r, "params"), x -> list(x, declaration));
 		if (r.exists("isExtern"))
-			td.isExtern = optional(r.get("isExtern"), boolean);
+			td.isExtern = optional(member(r, "isExtern"), boolean);
 		return td;
 	}
 
@@ -318,7 +350,7 @@ class MacroInterpExprReader {
 				TDAbstract(optional(ct, complexType), optional(flags, x -> list(x, abstractFlag)), optional(from, x -> list(x, complexType)),
 					optional(to, x -> list(x, complexType)));
 			case ["TDField", [kind, modifiers]]: TDField(fieldType(kind), optional(modifiers, x -> list(x, access)));
-			default: atom(v, TypeDefKind);
+			default: atom(v, TypeDefKind, Type.allEnums(TypeDefKind));
 		}
 	}
 
@@ -327,19 +359,19 @@ class MacroInterpExprReader {
 		return switch [t.name, t.args] {
 			case ["AbFrom", [ct]]: AbFrom(complexType(ct));
 			case ["AbTo", [ct]]: AbTo(complexType(ct));
-			default: atom(v, AbstractFlag);
+			default: atom(v, AbstractFlag, Type.allEnums(AbstractFlag));
 		}
 	}
 
 	public function field(v:Value):Field {
 		final r = record(v, ["name", "doc", "access", "kind", "pos", "meta"]);
-		final f:Field = {name: text(r.get("name")), pos: decodePosition(r.get("pos")), kind: fieldType(r.get("kind"))};
+		final f:Field = {name: text(member(r, "name")), pos: decodePosition(member(r, "pos")), kind: fieldType(member(r, "kind"))};
 		if (r.exists("doc"))
-			f.doc = optional(r.get("doc"), text);
+			f.doc = optional(member(r, "doc"), text);
 		if (r.exists("access"))
-			f.access = optional(r.get("access"), x -> list(x, access));
+			f.access = optional(member(r, "access"), x -> list(x, access));
 		if (r.exists("meta"))
-			f.meta = metadata(r.get("meta"));
+			f.meta = metadata(member(r, "meta"));
 		return f;
 	}
 
@@ -355,13 +387,10 @@ class MacroInterpExprReader {
 }
 
 /** A missing required member must never reach an enum match as host null. */
-@:forward(exists)
-private abstract SyntaxRecord(StringMap<Value>) from StringMap<Value> {
-	public function get(name:String):Value
-		return this.get(name) ?? throw new Unsupported("Missing syntax member " + name);
-}
+private function member(fields:StringMap<Value>, name:String):Value
+	return fields.get(name) ?? throw new Unsupported("Missing syntax member " + name);
 
-private function record(v:Value, names:Array<String>):SyntaxRecord {
+private function record(v:Value, names:Array<String>):StringMap<Value> {
 	if (v == null)
 		throw new Unsupported("Missing syntax object");
 	return switch v {
@@ -379,35 +408,4 @@ private function text(v:Value):String {
 		case VString(s) if (s != null): s;
 		default: throw new Unsupported("Expected syntax string");
 	}
-}
-
-private function optional<T>(v:Value, read:Value->T):Null<T>
-	return v == VNull ? null : read(v);
-
-private function tag<T:EnumValue>(v:Value, kind:Enum<T>):{name:String, args:Array<Value>} {
-	final expected = Type.getEnumName(kind);
-	if (v == null)
-		throw new Unsupported("Missing " + expected);
-	return switch v {
-		case VEnum(owner, name, index, args) if (owner == expected
-			&& name != null
-			&& Type.getEnumConstructs(kind)[index] == name
-			&& args != null):
-			// TDClass has the widest payload in the syntax vocabulary. Bound the
-			// raw-null scan before matching the exact arity of each constructor.
-			if (args.length > 5 || args.contains(null))
-				throw new Unsupported("Invalid payload for " + name);
-			{name: name, args: args};
-		default: throw new Unsupported("Invalid constructor for " + expected);
-	}
-}
-
-/** Only zero-argument constructors can be selected by index alone. */
-private function atom<T:EnumValue>(v:Value, kind:Enum<T>):T {
-	final t = tag(v, kind);
-	if (t.args.length == 0)
-		for (value in Type.allEnums(kind))
-			if (value.getName() == t.name)
-				return value;
-	throw new Unsupported("Invalid arguments for " + t.name);
 }

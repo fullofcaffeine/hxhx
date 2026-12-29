@@ -9,25 +9,24 @@ import hxhxmacrointerp.MacroTypedExprInterp as VM;
 	constructor inputs so a snapshot starts with its own empty match state.
 	Matching and backtracking run inside the host engine, outside VM steps.
 	Unicode word classes such as \w can therefore differ on eval and Node. */
-class MacroInterpRegex extends EReg {
+class MacroInterpRegex {
+	/** Some hosts seal EReg. Keep the engine alongside its original inputs. */
+	public final engine:EReg;
+
 	final pattern:String;
 	final options:String;
 
 	public function new(pattern:String, options:String) {
-		super(checkedPattern(pattern), options);
+		engine = new EReg(checkedPattern(pattern), options);
 		this.pattern = pattern;
 		this.options = options;
 	}
 
-	public static function describe(source:EReg):String {
-		final r = Std.downcast(source, MacroInterpRegex);
-		return r == null ? Std.string(source) : "~/" + r.pattern + "/" + r.options;
-	}
+	public static function describe(source:MacroInterpRegex):String
+		return "~/" + source.pattern + "/" + source.options;
 
-	public static function fresh(source:EReg):EReg {
-		final r = Std.downcast(source, MacroInterpRegex) ?? throw new Unsupported("Cannot snapshot a host EReg without its constructor inputs");
-		return new MacroInterpRegex(r.pattern, r.options);
-	}
+	public static function fresh(source:MacroInterpRegex):MacroInterpRegex
+		return new MacroInterpRegex(source.pattern, source.options);
 }
 
 function compile(pattern:String, options:String):Value {
@@ -144,7 +143,8 @@ function escapeString(vm:VM, args:Array<Value>):Value {
 
 /** JS reports an invalid group and a missing match with the same error.
 	Check match state independently, including inside EReg.map callbacks. */
-private function capture(r:EReg, name:String, index:Int):Value {
+private function capture(regex:MacroInterpRegex, name:String, index:Int):Value {
+	final r = regex.engine;
 	final p = try r.matchedPos() catch (signal:MacroInterpControl) {
 		throw signal;
 	} catch (e:haxe.Exception) {
@@ -164,7 +164,8 @@ private function capture(r:EReg, name:String, index:Int):Value {
 	}
 }
 
-function method(vm:VM, receiver:Value, r:EReg, name:String, args:Array<Value>):Value {
+function method(vm:VM, receiver:Value, regex:MacroInterpRegex, name:String, args:Array<Value>):Value {
+	final r = regex.engine;
 	switch (args[0] ?? VNull) {
 		case VString(s):
 			vm.spend(s.length);
@@ -172,11 +173,11 @@ function method(vm:VM, receiver:Value, r:EReg, name:String, args:Array<Value>):V
 	}
 	return switch [name, args] {
 		case ["match", [VString(s)]]: VBool(r.match(s));
-		case ["matched", [VInt(i)]]: capture(r, name, i);
-		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(r, name, 0);
+		case ["matched", [VInt(i)]]: capture(regex, name, i);
+		case ["matchedLeft" | "matchedRight" | "matchedPos", []]: capture(regex, name, 0);
 		case ["matchSub", [VString(s), VInt(pos)] | [VString(s), VInt(pos), VNull]]: VBool(r.matchSub(s, pos));
 		case ["matchSub", [VString(s), VInt(pos), VInt(len)]]: VBool(r.matchSub(s, pos, len));
-		case ["split", [VString(s)]]: VArray(r.split(s).map(VString));
+		case ["split", [VString(s)]]: VArray(r.split(s).map(part -> VString(part)));
 		case ["replace", [VString(s), VString(by)]]: VString(r.replace(s, by));
 		case ["map", [VString(s), fn]]:
 			MacroInterpMacroApi.requireCallback(fn);

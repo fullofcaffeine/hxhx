@@ -139,13 +139,13 @@ class HxhxMacroInterpStoredExpr {
 			return switch fa {
 				case FInstance(c, params, f):
 					final owner = cls(c);
-					FInstance(owner, params.map(convert), field(f, owner));
+					FInstance(owner, [for (p in params) convert(p)], field(f, owner));
 				case FStatic(c, f):
 					final owner = cls(c);
 					FStatic(owner, field(f, owner, true));
 				case FAnon(f): FAnon(field(f));
 				case FClosure(c, f):
-					final owner = c == null ? null : {c: cls(c.c), params: c.params.map(convert)};
+					final owner = c == null ? null : {c: cls(c.c), params: [for (p in c.params) convert(p)]};
 					FClosure(owner, field(f, owner?.c));
 				case FEnum(e, f): FEnum(enumeration(e), constructor(f));
 				case FDynamic(_): fa;
@@ -178,7 +178,7 @@ class HxhxMacroInterpStoredExpr {
 		visit = e -> {
 			final def:TypedExprDef = switch e.expr {
 				case TParenthesis(child): TParenthesis(visit(child));
-				case TNew(c, params, args): TNew(cls(c), params.map(convert), args.map(visit));
+				case TNew(c, params, args): TNew(cls(c), [for (p in params) convert(p)], [for (arg in args) visit(arg)]);
 				case TTypeExpr(m): TTypeExpr(module(m));
 				case TCast(child, m): TCast(visit(child), m == null ? null : module(m));
 				case TField(child, fa): TField(visit(child), access(fa));

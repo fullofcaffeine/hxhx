@@ -40,11 +40,11 @@ class Stage3SetupSupport {
 		return NullableRuntimeString.trimToEmpty(value);
 	}
 
-	public static function resolveLibraries(parsedLibs:Array<String>, cwd:String):Array<HaxelibSpec> {
+	public static function resolveLibraries(parsedLibs:Array<String>, cwd:String, allowProcesses:Bool = true):Array<HaxelibSpec> {
 		final seen = new Map<String, Bool>();
 		final out = new Array<HaxelibSpec>();
 		for (lib in parsedLibs)
-			out.push(LibraryResolver.resolve(lib, cwd, seen, 0));
+			out.push(LibraryResolver.resolve(lib, cwd, seen, 0, allowProcesses));
 		return out;
 	}
 

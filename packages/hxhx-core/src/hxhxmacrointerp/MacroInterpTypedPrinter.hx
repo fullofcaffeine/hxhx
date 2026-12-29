@@ -48,7 +48,7 @@ class MacroInterpTypedPrinter {
 	}
 
 	function applied(r:Value, params:Array<Value>):String
-		return text(r) + (params.length == 0 ? "" : "<" + params.map(type).join(", ") + ">");
+		return text(r) + (params.length == 0 ? "" : "<" + [for (p in params) type(p)].join(", ") + ">");
 
 	/** The statics typedef points at the implementation class. Its public
 		printed type uses the abstract's qualified name. Following the typedef
@@ -256,12 +256,15 @@ class MacroInterpTypedPrinter {
 			case ["TObjectDecl", [VArray(fs)]]:
 				final parts = [for (f in fs) name(f) + (pretty ? " : " : ": ") + print(member(f, "expr"))];
 				pretty ? "{" + parts.join(", ") + "}" : node(parts);
-			case ["TArrayDecl", [VArray(xs)]]: pretty ? "[" + xs.map(print).join(", ") + "]" : node(xs.map(print));
+			case ["TArrayDecl", [VArray(xs)]]:
+				final parts = [for (x in xs) print(x)];
+				pretty ? "[" + parts.join(", ") + "]" : node(parts);
 			case ["TCall", [fn, VArray(args)]]:
-				final values = args.map(print);
+				final values = [for (arg in args) print(arg)];
 				pretty ? print(fn) + "(" + values.join(", ") + ")" : node([print(fn)].concat(values));
 			case ["TNew", [r, VArray(params), VArray(args)]]:
-				pretty ? "new " + text(r) + "(" + args.map(print).join(", ") + ")" : node([applied(r, params)].concat(args.map(print)));
+				final values = [for (arg in args) print(arg)];
+				pretty ? "new " + text(r) + "(" + values.join(", ") + ")" : node([applied(r, params)].concat(values));
 			case ["TUnop", [op, VBool(post), e]]:
 				final symbol = syntax.printUnop(reader.unop(op));
 				pretty ? (post ? print(e) + " " + symbol : symbol + " " + print(e)) : node([symbol, post ? "Postfix" : "Prefix", print(e)]);
@@ -285,7 +288,7 @@ class MacroInterpTypedPrinter {
 				final body = print(member(f, "expr"));
 				pretty ? "function(" + args.join(", ") + ") " + body : node(args.concat([body]));
 			case ["TBlock", [VArray(xs)]]:
-				final parts = xs.map(print);
+				final parts = [for (x in xs) print(x)];
 				pretty ? (parts.length == 0 ? "{}" : "{" + indent(parts.join(";\n") + ";") + "\n}") : node(parts);
 			case ["TFor", [v, it, body]]:
 				final loop = print(body);
@@ -311,7 +314,7 @@ class MacroInterpTypedPrinter {
 					for (c in cases) {
 						final body = member(c, "expr");
 						final rendered = print(body);
-						final values = items(member(c, "values")).map(print);
+						final values = [for (v in items(member(c, "values"))) print(v)];
 						pretty ? "case " + values.join(", ") + ": " + rendered + ";" : dump("Case", type(member(body, "t")), values.concat([rendered]));
 					}
 				];

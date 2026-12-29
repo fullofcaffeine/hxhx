@@ -27,6 +27,9 @@ import hxhx.macro.ExprMacroDispatch;
 	  backend-sensitive object layout through the public session contract.
 **/
 typedef MacroRuntimeSession = {
+	/** Only interpreted sessions can prepare source declarations without native artifacts. */
+	final ?interp:HxhxMacroInterpRuntime;
+
 	function run(expr:String):String;
 
 	/** Project plugins share the program and type handles from after typing until close. */

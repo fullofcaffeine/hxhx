@@ -72,7 +72,7 @@ private class TypedWriter {
 		final result = VObject(fields);
 		variables.set(v, result);
 		locals?.remember(v);
-		fields.set("extra", optional(v.extra, x -> VObject(["params" => writer.parameters(x.params), "expr" => optional(x.expr, expr)])));
+		fields.set("extra", writer.optional(v.extra, x -> VObject(["params" => writer.parameters(x.params), "expr" => writer.optional(x.expr, expr)])));
 		return result;
 	}
 
@@ -80,7 +80,7 @@ private class TypedWriter {
 		return VObject([
 			"args" => VArray([
 				for (a in f.args)
-					VObject(["v" => variable(a.v), "value" => optional(a.value, expr)])
+					VObject(["v" => variable(a.v), "value" => writer.optional(a.value, expr)])
 			]),
 			"t" => writer.encodeType(f.t),
 			"expr" => expr(f.expr)
@@ -101,14 +101,14 @@ private class TypedWriter {
 			case FAnon(f): [writer.fieldRef(f)];
 			case FDynamic(name): [VString(name)];
 			case FClosure(c, f): [
-					optional(c, x -> VObject(["c" => writer.encodeClassRef(x.c), "params" => writer.types(x.params)])),
+					writer.optional(c, x -> VObject(["c" => writer.encodeClassRef(x.c), "params" => writer.types(x.params)])),
 					writer.fieldRef(f)
 				];
-			case FEnum(e, f): [reference(e, writer.encodeEnum, EnumRef(e)), writer.encodeEnumField(f)];
+			case FEnum(e, f): [writer.reference(e, writer.encodeEnum, EnumRef(e)), writer.encodeEnumField(f)];
 		});
 
 	function list(es:Array<TypedExpr>):Value
-		return VArray(es.map(expr));
+		return VArray([for (e in es) expr(e)]);
 
 	function definition(d:TypedExprDef):Value
 		return tag(d, switch d {
@@ -127,22 +127,22 @@ private class TypedWriter {
 			case TNew(c, params, args): [writer.encodeClassRef(c), writer.types(params), list(args)];
 			case TUnop(op, post, e): [syntax.unop(op), VBool(post), expr(e)];
 			case TFunction(f): [func(f)];
-			case TVar(v, e): [variable(v), optional(e, expr)];
+			case TVar(v, e): [variable(v), writer.optional(e, expr)];
 			case TFor(v, it, body): [variable(v), expr(it), expr(body)];
-			case TIf(test, yes, no): [expr(test), expr(yes), optional(no, expr)];
+			case TIf(test, yes, no): [expr(test), expr(yes), writer.optional(no, expr)];
 			case TWhile(test, body, normal): [expr(test), expr(body), VBool(normal)];
 			case TSwitch(e, cases, other): [
 					expr(e),
 					VArray([for (c in cases) VObject(["values" => list(c.values), "expr" => expr(c.expr)])]),
-					optional(other, expr)
+					writer.optional(other, expr)
 				];
 			case TTry(e, catches): [
 					expr(e),
 					VArray([for (c in catches) VObject(["v" => variable(c.v), "expr" => expr(c.expr)])])
 				];
-			case TReturn(e): [optional(e, expr)];
+			case TReturn(e): [writer.optional(e, expr)];
 			case TBreak | TContinue: [];
-			case TCast(e, m): [expr(e), optional(m, writer.encodeModuleType)];
+			case TCast(e, m): [expr(e), writer.optional(m, writer.encodeModuleType)];
 			case TMeta(m, e): [syntax.metadataEntry(m), expr(e)];
 			case TEnumParameter(e, f, i): [expr(e), writer.encodeEnumField(f), VInt(i)];
 			case TIdent(name): [VString(name)];

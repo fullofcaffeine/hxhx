@@ -18,6 +18,11 @@ class MacroInterpClass {
 	public final base:Null<MacroInterpClass>;
 	public final statics = new StringMap<Value>();
 
+	/** Macro bodies are compiler entry points. A static read by interpreted
+		code must fail only when reached, even in a shared target module. */
+	@:allow(hxhxmacrointerp.MacroTypedExprInterp)
+	final macroEntries = new StringMap<Value>();
+
 	final source:Null<ClassType>;
 	final interfaces = new StringMap<Bool>();
 	final excludedBase:Bool;
@@ -148,6 +153,7 @@ class MacroInterpClass {
 
 	function resetStatics() {
 		statics.clear();
+		macroEntries.clear();
 		state = Uninitialized;
 	}
 
@@ -157,9 +163,14 @@ class MacroInterpClass {
 		final vars = [];
 		for (f in source.statics.get()) {
 			switch f.kind {
-				case FMethod(_):
+				case FMethod(kind):
 					final expr = methodBody(f);
-					statics.set(f.name, expr == null ? unavailable(f.name) : vm.run(expr, env));
+					final method = expr == null ? unavailable(f.name) : vm.run(expr, env);
+					if (kind == MethMacro) {
+						macroEntries.set(f.name, method);
+						statics.set(f.name, VUnsupportedField('macro-in-macro: macro code cannot call $name.${f.name}'));
+					} else
+						statics.set(f.name, method);
 				case FVar(_, _):
 					if (!physical(f, true))
 						continue;

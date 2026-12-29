@@ -128,7 +128,7 @@ class HxhxMacroInterpSyntax {
 			case TTypeExpr(m): typeExpr(m, pos);
 			case TParenthesis(e): EParenthesis(expr(e));
 			case TArray(a, i): EArray(operand(a), expr(i));
-			case TArrayDecl(es): EArrayDecl(es.map(expr));
+			case TArrayDecl(es): EArrayDecl([for (item in es) expr(item)]);
 			case TObjectDecl(fields):
 				EObjectDecl([
 					for (f in fields)
@@ -149,8 +149,8 @@ class HxhxMacroInterpSyntax {
 					case FDynamic(field): field;
 				};
 				EField(operand(e, null, false, true), name, Normal);
-			case TCall(e, args): ECall(operand(e), args.map(expr));
-			case TNew(c, params, args): ENew(path(c.get(), params), args.map(expr));
+			case TCall(e, args): ECall(operand(e), [for (arg in args) expr(arg)]);
+			case TNew(c, params, args): ENew(path(c.get(), params), [for (arg in args) expr(arg)]);
 			case TVar(v, init): EVars([
 					{
 						name: v.name,
@@ -167,13 +167,15 @@ class HxhxMacroInterpSyntax {
 					ret: annotation(fn.t),
 					params: []
 				});
-			case TBlock(es): EBlock(es.map(expr));
+			case TBlock(es): EBlock([for (item in es) expr(item)]);
 			case TReturn(e): EReturn(maybe(e));
 			case TIf(c, yes, no): EIf(expr(c), expr(yes), maybe(no));
 			case TWhile(c, body, normal): EWhile(expr(c), expr(body), normal);
 			case TFor(v, items, body): EFor(at(EBinop(OpIn, at(EConst(CIdent(v.name))), expr(items))), expr(body));
-			case TSwitch(subject, cases,
-				otherwise): ESwitch(expr(subject), [for (c in cases) {values: c.values.map(expr), guard: null, expr: expr(c.expr)}], maybe(otherwise));
+			case TSwitch(subject, cases, otherwise): ESwitch(expr(subject), [
+					for (c in cases)
+						{values: [for (v in c.values) expr(v)], guard: null, expr: expr(c.expr)}
+				], maybe(otherwise));
 			case TTry(body, catches): ETry(expr(body), [for (c in catches) {name: c.v.name, type: annotation(c.v.t), expr: expr(c.expr)}]);
 			case TBreak: EBreak;
 			case TContinue: EContinue;

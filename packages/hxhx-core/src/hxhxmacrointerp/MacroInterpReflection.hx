@@ -48,7 +48,7 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			final cls = program.find(path) ?? throw new Unsupported('Missing class $path');
 			final fields = cls.names(name == "getClassFields");
 			vm.spend(fields.length);
-			VArray(fields.map(VString));
+			VArray(fields.map(s -> VString(s)));
 		case ["enumEq", _]: VBool(MacroInterpStdlib.enumEq(vm, v, args[1]));
 		case ["enumIndex", VEnum(_, _, index, _)]: VInt(index);
 		case ["enumConstructor", VEnum(_, ctor, _, _)]: VString(ctor);
@@ -110,7 +110,7 @@ private function enumOperation(vm:VM, name:String, path:String, args:Array<Value
 	if (name == "allEnums" || name == "getEnumConstructs") {
 		vm.spend(en.names.length);
 		if (name == "getEnumConstructs")
-			return VArray(en.names.map(VString));
+			return VArray(en.names.map(s -> VString(s)));
 		return VArray([
 			for (n in en.names) {
 				final f = en.constructs[n];
