@@ -1,0 +1,12 @@
+# The running compiler alone receives the application class path.
+-cp packages/reflaxe.ocaml/std
+-cp packages/reflaxe.ocaml/std/ocaml/_std
+-cp packages/hxhx/src
+test/reflaxe_host/host.hxml
+-D ocaml
+-D retain-untyped-meta
+--macro reflaxe.ReflectCompiler.Start()
+--macro reflaxe.ocaml.CompilerInit.Start()
+-main HxhxProbe
+-dce full
+-D ocaml_no_build

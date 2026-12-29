@@ -859,6 +859,11 @@ class CompilationContext {
 	}
 
 	#if (macro || reflaxe_host)
+	/** Package-filtered builds can throw tagged values without emitting the standard exception wrapper. */
+	public function hasValueException():Bool {
+		return primaryTypeNameByModule.get("haxe.ValueException") == "ValueException";
+	}
+
 	/**
 		Records why one sealed catch chain needs the private Haxe exception signal.
 
@@ -867,7 +872,7 @@ class CompilationContext {
 		that decision instead of scanning the generated pattern and rethrow call.
 	**/
 	public function recordCatchChainRuntimeRequirements(chain:OcamlCatchChainDecision):Void {
-		runtimeRequirements.recordCatchChain(chain);
+		runtimeRequirements.recordCatchChain(chain, hasValueException());
 	}
 
 	/**

@@ -14,6 +14,20 @@ receives the fixture path. It types the application and externs needed for
 inlining, using SDK declarations for other dependencies. The first class
 path selects the application modules visible to generation and `getModule`.
 
+Run `node test/reflaxe_host/hxhx-native-probe.js` for the longer native test.
+It compiles the hxhx frontend and the standalone OCaml target into one
+executable with Haxe 4.3.7 and `dune build -j 2`. The executable reads
+the report sources and standard library from disk with an empty `PATH`.
+It needs no stock compiler process or captured application. This build
+stays separate from `run-probe.js` because it can take several minutes.
+
+Both probes run the report with stock Haxe first. The report reads an
+anonymous record, boxes its amount and stores the value in a `StringMap`.
+A missing key triggers a typed catch. An interface call reaches an override
+that calls its parent, then a closure subtracts the captured fallback.
+The resulting offset feeds an array calculation and an exhaustive enum
+switch. The report prints `total=17` and `empty` on separate lines.
+
 Both builds must produce identical ML and Dune files and print the expected
 lines from native executables with an empty PATH. Source ranges and derived
 IDs in JSON reports can differ. The fixture reads an initialized field inside

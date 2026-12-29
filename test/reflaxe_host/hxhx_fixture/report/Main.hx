@@ -12,7 +12,7 @@ class Main {
 	}
 
 	static function main():Void {
-		final tally = new Tally(5);
+		final tally = new Tally(Adjustment.initial(new Adjustment(1), {name: "start", amount: 2}));
 		Sys.println(label(tally.measure([1, 2, 3])));
 		Sys.println(label(tally.measure([])));
 	}

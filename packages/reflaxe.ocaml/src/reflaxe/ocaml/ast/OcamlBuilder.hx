@@ -1538,9 +1538,10 @@ class OcamlBuilder {
 		}
 		if (chain.clauses.length != catches.length)
 			return controlPlanInvariant('catch chain "${chain.id}" has ${chain.clauses.length} clauses, but the typed try has ${catches.length}', position);
+		final valueExceptionAvailable = ctx.hasValueException();
 		final runtimeUsePlan = try {
-			final selected = OcamlCatchRuntimeUseContract.forChain(chain);
-			OcamlCatchRuntimeUseContract.requireForChain(chain, selected);
+			final selected = OcamlCatchRuntimeUseContract.forChain(chain, valueExceptionAvailable);
+			OcamlCatchRuntimeUseContract.requireForChain(chain, selected, valueExceptionAvailable);
 			selected;
 		} catch (error:Dynamic) {
 			return controlPlanInvariant(Std.string(error), position);
@@ -1748,7 +1749,7 @@ class OcamlBuilder {
 			case _:
 				return controlPlanInvariant('catch chain "${chain.id}" selected invalid Haxe unmatched policy ${chain.haxeUnmatchedPolicy}', position);
 		};
-		final unwrapsValueException = OcamlCatchRuntimeUseContract.unwrapsValueException(chain);
+		final unwrapsValueException = OcamlCatchRuntimeUseContract.unwrapsValueException(chain, valueExceptionAvailable);
 		var unwrapCheckProof:Null<OcamlExpr> = null;
 		var unwrapTagsProof:Null<OcamlExpr> = null;
 		final haxeHandler = if (unwrapsValueException) {
