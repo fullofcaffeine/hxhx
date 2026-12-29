@@ -4,6 +4,7 @@ class M14CallMethodConversionTest {
 		#if call_conversion_native
 		run('direct');
 		#else
+		M14ConversionPositionTest.verify();
 		for (kind in ['direct', 'optional', 'rest', 'generic', 'extension', 'nullable'])
 			run(kind);
 		for (kind in ['missing', 'input', 'bound'])

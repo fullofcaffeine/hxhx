@@ -128,11 +128,17 @@ class TypedIndexedUpdateLowering {
 					|| expected[offset].isUnknown()
 					|| value.getType().getSemanticKey() == expected[offset].getSemanticKey()) value; else {
 					final converted = conversions.length == 0 || conversions[offset] == null ? value : conversions[offset].apply(value);
-					input.resolver.convertValue(converted, expected[offset]);
+					input.resolver.convertValue(converted, expected[offset],
+						{source: sources[offset], environment: input.environment, fallback: input.diagnosticPosition});
 				}
 			}
 		];
 		final name = declaration.getSignature().getName();
+		if (declaration.hasCallerPosition) {
+			final caller = input.resolver.callerPosition({source: input.expression, environment: input.environment, fallback: input.diagnosticPosition});
+			arguments.push(caller);
+			expected.push(caller.getType());
+		}
 		final callable = TyType.functionType(expected, resultType);
 		final callee = declaration.getIsStatic() ? TypedExpr.staticMethodRead(name, declaration, callable, input.position,
 			true) : TypedExpr.instanceMethodRead(operand(receiverSource), name, declaration, callable, input.position);
@@ -215,7 +221,9 @@ class TypedIndexedUpdateLowering {
 			final plans = getter.call.getArgumentConversions();
 			final converted = plans.length == 0
 				|| plans[sources.indexOf(keySource)] == null ? keyValue : plans[sources.indexOf(keySource)].apply(keyValue);
-			save("key", expected.isUnknown() ? converted : input.resolver.convertValue(converted, expected));
+			save("key",
+				expected.isUnknown() ? converted : input.resolver.convertValue(converted, expected,
+					{source: keySource, environment: input.environment, fallback: input.diagnosticPosition}));
 		}
 		if (!unary)
 			requireSavedKeyFitsSetter(key);

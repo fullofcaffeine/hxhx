@@ -186,8 +186,15 @@ class TypedNamedCallPlan {
 		final callable = TyCallableSignature.fromFunctionValue(TyType.functionSignature(parameters, result));
 		final kinds = TypedExpr.operandKinds(values);
 		final types = TypedExpr.operandTypes(values, kinds);
+		// An indexer binds only its written operands during inference. Fill its
+		// omitted final position without realigning any earlier argument.
+		var written = sources;
+		if (declaration.hasCallerPosition && values.length == sources.length + 1 && slots[slots.length - 1].match(Omitted)) {
+			slots[slots.length - 1] = Supplied(sources.length);
+			written = sources.concat([TypedSourceSyntax.expression(values[sources.length])]);
+		}
 		return new TypedNamedCallBinding(declaration, extensionProvider,
-			TyCallbackArgumentContext.publishSelected(callable, sources, types, index, order,
+			TyCallbackArgumentContext.publishSlots(callable, written, types, index, slots,
 				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]));
 	}
 

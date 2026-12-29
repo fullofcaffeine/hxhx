@@ -129,6 +129,14 @@ class TypedRuntimeTypeResolver {
 	/** Resolve a dotted type qualifier path, expanding `@:genericBuild` targets to their static owner. */
 	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext, ?member:String,
 			?position:HxPos):Null<TyNominalInfo> {
+		// Direct member calls also enter here during inference and replay. A visible
+		// field owns its receiver even if a type with the same name was loaded later.
+		if (path.indexOf(".") < 0 && !HxRootedPath.isRooted(path)) {
+			final owner = context.currentClass();
+			final field = owner == null ? null : owner.fieldInfo(path);
+			if (field != null && (field.getIsStatic() || !environment.isStaticContext()))
+				return null;
+		}
 		final resolved = member == null ? context.resolveType(path) : memberOwner(path, member, context, environment, position);
 		final index = context.getIndex();
 		if (resolved != null && index != null && index.isGenericBuild(resolved.getIdentity()) && index.hasGenericBuildExpander()) {

@@ -1631,6 +1631,13 @@ class TyperIndex {
 						args.push(underlying);
 					else
 						args.push(semanticType(effectiveHint, packagePath, moduleName, directives, functionParams, position));
+					// A root-only index has no provider for the canonical caller record.
+					final parameter = args[argumentIndex];
+					if (!isMacroMethod
+						&& parameter.isUnresolved()
+						&& parameter.getUnresolvedPath() == "haxe.PosInfos"
+						&& parameter.getTypeArguments().length == 0)
+						args[argumentIndex] = TyConversionPosition.literalType();
 					if (position.getIndex() >= 0)
 						argumentAnchor = new HxPos(position.getIndex() + 1, position.getLine(), position.getColumn() + 1);
 					argOptional.push(isOptional);
@@ -1703,6 +1710,22 @@ class TyperIndex {
 					allowTargets: TyNominalInfo.parseAllowTargets(classMetadata)
 				});
 			catalogOperators(abstractInfo, ResolvedModule.getFilePath(module), operatorEntries);
+			final indexed = abstractInfo.getIndexedDeclarations();
+			for (method in declarations) {
+				final metadata = method.getMetadata();
+				final conversion = hasMetadata(metadata, "from")
+					|| (hasMetadata(metadata, "to") && abstractInfo.getMultiTypePolicy() == null);
+				if (TyMacroCallSignature.isMacro(method) || (!conversion && indexed.indexOf(method) < 0))
+					continue;
+				method.hasCallerPosition = TyConversionPosition.check(this, method, conversion, {
+					packagePath: packagePath,
+					modulePath: semanticModulePath,
+					directives: directives,
+					filePath: ResolvedModule.getFilePath(module),
+					position: method.getPosition(),
+					parameters: parameterIds.concat(method.getTypeParameterIds())
+				});
+			}
 			final info:TyNominalInfo = abstractInfo;
 			return info;
 		}

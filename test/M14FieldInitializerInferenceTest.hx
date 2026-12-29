@@ -1,6 +1,7 @@
 /** Inferred callable storage must retain its value type before argument control is lowered. */
 class M14FieldInitializerInferenceTest {
 	static function main():Void {
+		shadowedType();
 		for (entry in [
 			{
 				name: 'explicit',
@@ -80,6 +81,21 @@ class M14FieldInitializerInferenceTest {
 		crossModule();
 		cycles();
 		Sys.println('FIELD_INITIALIZER_INFERENCE:PASS');
+	}
+
+	/** A field receiver keeps its inferred array type even when a class can be found by that name. */
+	static function shadowedType():Void {
+		for (member in ["", "public static function join(sep:String):Int return 9;"]) {
+			final source = 'class Harvest { $member }
+				class Main {
+					static var Early = ["quince"];
+					static var Harvest = Early.concat(["fig"]);
+					static function show<T>(example:T, observed:T) { Sys.println(observed); }
+					static function main() { show("fruit", Harvest.join("/")); }
+				}';
+			final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: "Main.hx", root: "."});
+			JsRuntimeFixture.assertRuntime(typed, "Main", "quince/fig\n");
+		}
 	}
 
 	/** A reader can request an inferred field before its provider module's bodies are typed. */

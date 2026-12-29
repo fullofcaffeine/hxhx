@@ -41,7 +41,7 @@ class TyAbstractMethodConversion {
 		return callable.getFunctionReturn();
 
 	/** Preserve the exact source operand once, and make the selected method visible to every backend. */
-	public function apply(expression:TypedExpr):TypedExpr {
+	public function apply(expression:TypedExpr, ?caller:TypedExpr):TypedExpr {
 		if (expression.getType().getSemanticKey() != actual.getSemanticKey())
 			throw "abstract method conversion received a different source type";
 		final position = expression.getPosition();
@@ -54,12 +54,17 @@ class TyAbstractMethodConversion {
 			&& hasConversion(declaration.getMetadata(),
 				"to") ? TypedExpr.castValue(expression, getInputType().getDisplay(), getInputType(), position, true) : expression;
 		final values = declaration.getIsStatic() ? [input] : [];
+		if (declaration.hasCallerPosition) {
+			if (caller == null)
+				throw "abstract conversion requires the caller position";
+			values.push(caller);
+		}
 		final binding = new TypedNamedCallBinding(declaration, null,
 			TyCallbackArgumentContext.publish(TyCallableSignature.fromFunctionValue(callable), values.map(TypedSourceSyntax.expression),
 				values.map(value -> value.getType()), index));
 		if (!declaration.getIsStatic()) {
 			final receiver = TypedExpr.instanceMethodRead(expression, declaration.getSignature().getName(), declaration, callable, position);
-			return TypedExpr.call(receiver, [], declaration, getResultType(), position).withNamedArguments(binding);
+			return TypedExpr.call(receiver, values, declaration, getResultType(), position).withNamedArguments(binding);
 		}
 		final callee = TypedExpr.staticMethodRead(declaration.getSignature().getName(), declaration, callable, position, true);
 		return TypedExpr.call(callee, values, declaration, getResultType(), position, true).withNamedArguments(binding);
@@ -132,12 +137,9 @@ class TyAbstractMethodConversion {
 			// A static `@:to` method takes the underlying value as its only argument, as
 			// Map's `@:to static function toStringMap<K:String, V>(t:IMap<K, V>):StringMap<V>`.
 			final staticOutput = output && declaration.getIsStatic();
-			if (output ? !hasConversion(declaration.getMetadata(), "to")
-				|| (staticOutput ? parameters.length != 1 || parameters[0].isOptional || parameters[0].isRest : parameters.length != 0) : !declaration.getIsStatic()
-				|| !hasConversion(declaration.getMetadata(), "from")
-				|| parameters.length != 1
-				|| parameters[0].isOptional
-				|| parameters[0].isRest)
+			if (!hasConversion(declaration.getMetadata(), output ? "to" : "from")
+				|| (!output && !declaration.getIsStatic())
+				|| !acceptsOperands(declaration))
 				continue;
 			final candidate = solver.fork();
 			final variables = new StringMap<TyInferenceTerm>();
@@ -324,6 +326,13 @@ class TyAbstractMethodConversion {
 			return callable;
 		final inferred = index.getMethodBodyResults().signature(declaration).getReturnType();
 		return inferred.hasUnknownComponent() ? callable : callable.withFunctionTypes(callable.getFunctionArguments(), inferred);
+	}
+
+	/** The receiver supplies the operand for an instance method. An optional static input is still supplied. */
+	public static function acceptsOperands(declaration:TyDeclarationInfo):Bool {
+		final signature = declaration.getSignature();
+		final count = declaration.explicitArgumentCount();
+		return signature.getIsStatic() ? count == 1 && !signature.getArgRest()[0] : count == 0;
 	}
 
 	/** Bounds require semantic proof; equal display names and an abstract's backing storage are insufficient. */

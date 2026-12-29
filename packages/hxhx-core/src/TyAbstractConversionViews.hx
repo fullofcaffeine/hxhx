@@ -13,7 +13,7 @@
 
 	What
 	- `outputs(actual)` includes the declared `to` types, selected multi-type storage and
-	  instance `@:to` results with the abstract's arguments applied.
+	  instance and storage-compatible static `@:to` results with the abstract's arguments applied.
 	- `inputs(expected)`: the declared `from` types, and the parameter type of each static `@:from`
 	  method, after its own type parameters are bound by matching its result against `expected`
 	  (`ofConst<T>(c:T):Lazy<T>` for `Lazy<A>` gives `A`).
@@ -66,11 +66,18 @@ final class TyAbstractConversionViews {
 				default:
 			}
 		for (declaration in info.getDeclarations()) {
-			if (declaration.getIsStatic() || TyMacroCallSignature.isMacro(declaration) || !hasConversion(declaration.getMetadata(), "to"))
+			if (TyMacroCallSignature.isMacro(declaration) || !hasConversion(declaration.getMetadata(), "to"))
 				continue;
 			final callable = TyCallableSignature.fromDeclaration(declaration).getFunctionType();
-			if (callable.getFunctionArguments().length != 0 || declaration.getTypeParameterIds().length != 0)
+			if (!TyAbstractMethodConversion.acceptsOperands(declaration) || declaration.getTypeParameterIds().length != 0)
 				continue;
+			if (declaration.getIsStatic()) {
+				final storage = underlyingStorage(index, actual);
+				if (storage == null
+					|| info.getMultiTypePolicy() != null
+					|| storage.getSemanticKey() != TyTypeSubstitution.apply(callable.getFunctionArguments()[0], bindings).getSemanticKey())
+					continue;
+			}
 			final result = TyTypeSubstitution.apply(callable.getFunctionReturn(), bindings);
 			if (!result.hasUnknownComponent())
 				views.push(result);
@@ -97,7 +104,7 @@ final class TyAbstractConversionViews {
 				continue;
 			final callable = TyCallableSignature.fromDeclaration(declaration).getFunctionType();
 			final parameters = callable.getFunctionArguments();
-			if (parameters.length != 1)
+			if (!TyAbstractMethodConversion.acceptsOperands(declaration))
 				continue;
 			final own = declaration.getTypeParameterIds();
 			final result = TyTypeSubstitution.apply(callable.getFunctionReturn(), bindings);

@@ -1493,6 +1493,7 @@ class TyperStage {
 	} {
 		final typeResolver:TypedExprTypeResolver = {
 			tracesDisabled: context.hasDefine("no-traces"),
+			callerPosition: site -> TyConversionPosition.argument(context, site),
 			enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
 			callRewrite: (expression, position, environment) -> callRewrite(expression, environment, context, position),
 			// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
@@ -1571,7 +1572,7 @@ class TyperStage {
 				final signature = TyCallableSignature.fromFunctionValue(binding.getFunctionType());
 				return TyCallbackArgumentContext.publishSlots(signature, arguments, types, context.getIndex(), binding.getSlots());
 			},
-			convertValue: function(value, expected) {
+			convertValue: function(value, expected, ?site) {
 				if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
 					final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
 					if (scheme != null && scheme.accepts(expected)) {
@@ -1587,7 +1588,8 @@ class TyperStage {
 					return classContext;
 				final conversion = TyAbstractMethodConversion.select(context.getIndex(), expected, value.getType());
 				if (conversion != null)
-					return conversion.apply(value);
+					return conversion.apply(value, site != null && conversion.getDeclaration()
+						.hasCallerPosition ? TyConversionPosition.argument(context, site) : null);
 				// Initializers and returns must materialize declared header conversions
 				// too; accepting their type does not unwrap the target's stored value.
 				// Nullable storage admits the converted non-null value; literal
@@ -3158,7 +3160,7 @@ class TyperStage {
 		if (owner == null || owner.getIndexedDeclarations().length == 0)
 			throw new TyperError(ctx.getFilePath(), pos, "Indexed update requires declared getter and setter helpers (haxe_ocaml-rgmu4)");
 		final getterCandidates = owner.getIndexedDeclarations()
-			.filter(declaration -> declaration.getSignature().getArgs().length == (declaration.getIsStatic() ? 2 : 1));
+			.filter(declaration -> declaration.explicitArgumentCount() == (declaration.getIsStatic() ? 2 : 1));
 		final contexts = indexedArgumentContexts(getterCandidates, owner, TyAliasExpansion.revealNonNullable(receiverType), 1, ctx);
 		final indexType = inferExprType(operands.subscript, scope, ctx, pos, contexts[0]);
 		final rightType = operands.right == null ? null : inferExprType(operands.right, scope, ctx, pos);
@@ -3361,7 +3363,7 @@ class TyperStage {
 			}
 			return {type: result, declaration: null};
 		}
-		final candidates = binding == null ? catalog.filter(declaration -> declaration.getSignature().getArgs().length == operands.length
+		final candidates = binding == null ? catalog.filter(declaration -> declaration.explicitArgumentCount() == operands.length
 			+ (declaration.getIsStatic() ? 1 : 0)) : [binding.declaration];
 		final contexts = indexedArgumentContexts(candidates, owner, revealed, operands.length, ctx);
 		final actual = retained == null ? [
@@ -3379,7 +3381,8 @@ class TyperStage {
 					declaration.getSignature());
 				final parameters = signature.getArgs();
 				final last = supplied.length - 1;
-				if (parameters.length == supplied.length && TyIndexedNullValue.admits(supplied[last], parameters[last], ctx.getIndex())) {
+				if (declaration.explicitArgumentCount() == supplied.length
+					&& TyIndexedNullValue.admits(supplied[last], parameters[last], ctx.getIndex())) {
 					supplied[last] = TyType.nullable(parameters[last]);
 				}
 			}
@@ -3415,9 +3418,10 @@ class TyperStage {
 		final signature = TyNominalApplication.signature(ctx.getIndex(), owner,
 			declaration.getIsStatic() ? null : inference.expressionType(receiver, revealed, scope), declaration.getSignature());
 		final parameters = TyMethodGenericBinding.specializeParameters(declaration, signature, selection.order.rankedTypes(selection.actual), ctx.getIndex());
-		if (value != null && parameters.length > 0)
-			TyIndexedNullValue.checkTarget(actual[actual.length - 1], parameters[parameters.length - 1],
-				TyBasicNullArgument.sourceHint(declaration, declaration.getSignature().getArgs().length - 1), ctx, pos);
+		if (value != null && parameters.length > 0) {
+			final slot = selection.order.parameterIndex(selection.actual.length - 1);
+			TyIndexedNullValue.checkTarget(actual[actual.length - 1], parameters[slot], TyBasicNullArgument.sourceHint(declaration, slot), ctx, pos);
+		}
 		if ((retained != null && inference.sourceTerm(source, scope) == null)
 			|| declaration.getTypeParameterIds().length > 0
 			&& (result.hasUnknownComponent() || parameters.filter(type -> type.hasUnknownComponent()).length > 0)) {
@@ -7447,7 +7451,7 @@ class TyperStage {
 									final sig = d.getSignature();
 									final arity = d.getIsStatic() ? 3 : 2;
 									final opt = sig.getArgOptional();
-									sig.getArgs().length == arity
+									d.explicitArgumentCount() == arity
 									&& (opt.length < arity || !opt[arity - 1]);
 								}).length > 0;
 								if (recvAbs != null && !hasSetter) getterOnlyUnaryOp = hasApplicableValueUnaryOp(inferExprType(e, scope.copyForInference(),

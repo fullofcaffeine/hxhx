@@ -23,6 +23,7 @@ class TyperContext {
 	final directives:Array<HxModuleDirective>;
 	final resolvedDirectives:Array<TyModuleDirective>;
 	final classFullName:String;
+	var sourceLines:Null<HxLineTable>;
 	final inferredReturnTypes:haxe.ds.StringMap<TyType>;
 	final settledOpenFunctionReturns:haxe.ds.StringMap<Bool>;
 	final loweredQuotations:Array<{quote:HxExpr, lowered:HxExpr}>;
@@ -112,6 +113,15 @@ class TyperContext {
 
 	public function getClassFullName():String
 		return classFullName;
+
+	/** Map operand offsets against the parsed input, including in-memory sources. */
+	public function sourceLine(offset:Int):Int {
+		if (sourceLines == null) {
+			final module = index.getRegisteredModule(modulePath);
+			sourceLines = HxLineTable.fromText(module == null ? null : ResolvedModule.getParsed(module).getSource());
+		}
+		return sourceLines.line(offset);
+	}
 
 	/** Load a requested declaration before resolving its nominal provider; generic aliases retain their own binders. */
 	/** Whether this module is typed with a module loader, that is, against a classpath. */

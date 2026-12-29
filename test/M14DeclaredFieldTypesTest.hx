@@ -26,6 +26,9 @@ class M14DeclaredFieldTypesTest {
 	}
 
 	static function main():Void {
+		rejects("Cannot access this or other member field", () -> typeSources([
+			{name: "Invalid", source: 'class Invalid {public var seed:Int; public var copy=seed;}'}
+		]));
 		final sources = [
 			{name: "Provider", source: 'class Provider {public static var value=7;}'},
 			{
@@ -42,7 +45,8 @@ class Main {
  public function new() {}
  public static function read():Int {return count+copied+callback(2);}
 }
-class Box<T> {public var value:T; public var copy=value; public function new(value:T) {this.value=value;}}'
+class Box<T> {public var value:T; public var copy=new Source<T>().value; public function new(value:T) {this.value=value;}}
+class Source<T> {public var value:T; public function new(){}}'
 			}
 		];
 		final typed = typeSources(sources);
