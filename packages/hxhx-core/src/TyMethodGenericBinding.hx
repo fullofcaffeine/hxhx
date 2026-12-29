@@ -980,7 +980,7 @@ class TyMethodGenericBinding {
 			&& !expectedResult.isNoNormalCompletion())
 			bindFromExpectedResult(declaration, signature, expectedResult, methodTypeParameters, inferred, index, applyBound, acceptsBound);
 		if (inferred != null && hasUnbound(signature.getReturnType(), methodTypeParameters, inferred))
-			closeFromBounds(declaration, signature, argTypes, inferred, index);
+			closeFromBounds(declaration, signature, argTypes, inferred, index, applyBound);
 		if (inferred == null || hasUnbound(signature.getReturnType(), methodTypeParameters, inferred))
 			return TyType.unknown();
 		return substitute(signature.getReturnType(), methodTypeParameters, inferred);
@@ -1047,20 +1047,22 @@ class TyMethodGenericBinding {
 		`closeUnreached`), so a call's parameter and result types agree with the check.
 	**/
 	static function closeFromBounds(declaration:TyDeclarationInfo, signature:TyFunSig, argTypes:Array<TyType>, inferred:haxe.ds.StringMap<TyType>,
-			index:TyperIndex):Void {
+			index:TyperIndex, ?applyBound:TyType->TyType):Void {
 		closeFromBoundsForParameters(declaration.getTypeParameterIds(), declaration.getResolvedTypeParameterConstraints(), signature, argTypes, inferred,
-			index);
+			index, applyBound);
 	}
 
 	static function closeFromBoundsForParameters(parameters:Array<TyTypeParameterId>, constraints:haxe.ds.StringMap<Array<TyType>>, signature:TyFunSig,
-			argTypes:Array<TyType>, inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
+			argTypes:Array<TyType>, inferred:haxe.ds.StringMap<TyType>, index:TyperIndex, ?applyBound:TyType->TyType):Void {
 		final open = [for (type in argTypes) type.isOpenMethodParameter()];
 		final arguments = new TyBoundArguments([
 			for (slot in 0...argTypes.length)
 				open[slot] ? TyType.unknown() : openPartsUnknown(argTypes[slot])
 		], open);
-		closeFromDependentBoundsForParameters(parameters, constraints, signature, arguments, bound -> bound, inferred, index);
-		closeUnreachedForParameters(parameters, constraints, signature, arguments, bound -> bound, inferred);
+		// Bounds live on the declaration, even when the signature already has its receiver applied.
+		final apply = applyBound == null ? bound->bound : applyBound;
+		closeFromDependentBoundsForParameters(parameters, constraints, signature, arguments, apply, inferred, index);
+		closeUnreachedForParameters(parameters, constraints, signature, arguments, apply, inferred);
 		fillOpenBindingsForParameters(parameters, constraints, inferred);
 	}
 

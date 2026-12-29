@@ -19,14 +19,16 @@ typedef ExprMacroSelectionScope = {
 	through `Stage3ExprMacroPass`; executing the selected macro is a later owner.
 	Mixed field/method imports fail explicitly until their shared lookup owner
 	provides one ordered member result; independent queries cannot prove a winner.
+	Ordinary mode uses the same visibility rules for a helper whose parameters
+	can supply an implicit macro's destination. Overload groups stay with the typer.
 **/
-function select(callee:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope):Null<TyDeclarationInfo> {
+function select(callee:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, ordinary:Bool = false):Null<TyDeclarationInfo> {
 	final names = switch scope.visibility {
 		case Known(names): names;
 		case Unavailable(reason): throw reason;
 	};
 	return switch callee {
-		case EParenthesized(inner, _): select(inner, context, scope);
+		case EParenthesized(inner, _): select(inner, context, scope, ordinary);
 		case EIdent(name):
 			if (names.indexOf(name) >= 0) {
 				null;
@@ -37,14 +39,17 @@ function select(callee:HxExpr, context:TyperContext, scope:ExprMacroSelectionSco
 					|| (field != null && (field.getIsStatic() || !scope.isStaticContext))) {
 					null;
 				} else if (owner != null && owner.staticMethodCandidates(name).length > 0) {
-					declaration(owner, owner.staticMethodCandidates(name), true);
+					declaration(owner, owner.staticMethodCandidates(name), true, ordinary);
 				} else if (context.moduleEnumConstructorMethod(name) != null) {
 					null;
 				} else {
 					final imported = context.importedStaticMethod(name);
-					final selected = imported == null ? null : declaration(imported.getProvider(), imported.getCandidates(), false);
-					if (selected != null && context.importedStaticField(name) != null)
+					final selected = imported == null ? null : declaration(imported.getProvider(), imported.getCandidates(), false, ordinary);
+					if (selected != null && context.importedStaticField(name) != null) {
+						if (ordinary)
+							return null;
 						throw "expression macro selection does not yet resolve mixed field and method imports";
+					}
 					selected;
 				}
 			}
@@ -62,7 +67,7 @@ function select(callee:HxExpr, context:TyperContext, scope:ExprMacroSelectionSco
 				} else {
 					final current = context.currentClass();
 					final ownClass = current != null && current.getFullName() == owner.getFullName();
-					declaration(owner, owner.staticMethodCandidates(name), ownClass);
+					declaration(owner, owner.staticMethodCandidates(name), ownClass, ordinary);
 				}
 			}
 		case _: null;
@@ -234,7 +239,7 @@ private function unwrapParens(expression:HxExpr):HxExpr {
 	return current;
 }
 
-private function inferReceiverType(receiver:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, loader:Null<ModuleLoader>):Null<TyType> {
+function inferReceiverType(receiver:HxExpr, context:TyperContext, scope:ExprMacroSelectionScope, loader:Null<ModuleLoader>):Null<TyType> {
 	if (scope.snapshotCallSite == null)
 		return null;
 	final callSite = scope.snapshotCallSite();
@@ -434,8 +439,12 @@ private function typeExposesMember(type:Null<TyType>, name:String, index:TyperIn
 	legal when the call is made from its own class (`ownClass`), matching upstream
 	visibility; from any other class only a public static macro is selectable.
 **/
-private function declaration(owner:TyNominalInfo, candidates:Array<TyFunSig>, ownClass:Bool):Null<TyDeclarationInfo> {
+private function declaration(owner:TyNominalInfo, candidates:Array<TyFunSig>, ownClass:Bool, ordinary:Bool):Null<TyDeclarationInfo> {
 	final declarations = [for (candidate in candidates) owner.declarationForSignature(candidate)];
+	if (ordinary) {
+		final method = declarations.length == 1 ? declarations[0] : null;
+		return method != null && !TyMacroCallSignature.isMacro(method) && (ownClass || method.getIsPublic()) ? method : null;
+	}
 	final macros = declarations.filter(value -> value != null && value.getMetadata().indexOf("macro") >= 0);
 	if (macros.length == 0)
 		return null;

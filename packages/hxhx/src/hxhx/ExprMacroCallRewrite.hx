@@ -8,7 +8,7 @@ enum ExprMacroCallRewrite {
 	Consume(replacement:HxExpr);
 
 	/** Visit receiver and arguments in order, then transform the rebuilt call once. */
-	Recurse(afterChildren:HxExpr->HxExpr);
+	Recurse(afterChildren:HxExpr->HxExpr, ?convertArgument:(Int, HxExpr) -> HxExpr);
 }
 
 /** Callers prepare semantic context themselves when selecting declarations; traversal supplies syntax ownership only. */

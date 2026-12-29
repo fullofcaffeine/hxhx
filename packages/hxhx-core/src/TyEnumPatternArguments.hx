@@ -39,6 +39,23 @@ function resolve(input:TyType, name:String, arity:Int, context:TyperContext, pos
 		reject("missing enum declaration binders");
 	final enumOwner:TyClassInfo = cast owner;
 	final substitutions = TyTypeSubstitution.bind(enumOwner.getTypeParameterIds(), type.getTypeArguments(), identity.getCanonicalName());
+	// A constructor can introduce its own parameters underneath the enum's
+	// result arguments. Match the entire result before exposing any solution
+	// to the payload, keeping same-named binders distinct by declaration.
+	final parameters = declaration.getTypeParameterIds();
+	if (parameters.length > enumOwner.getTypeParameterIds().length) {
+		final solver = new TyInferenceSolver(declaration.getIdentity().getCanonicalKey());
+		final variables = new haxe.ds.StringMap<TyInferenceTerm>();
+		for (parameter in parameters)
+			variables.set(parameter.getCanonicalKey(), solver.fresh());
+		final result = TyInferenceSubstitution.apply(signature.getReturnType(), variables);
+		if (solver.constrain(result, TyInferenceSolver.fromType(type)))
+			for (key in variables.keys()) {
+				final value = solver.preview(variables.get(key));
+				if (!value.hasUnknownComponent())
+					substitutions.set(key, value);
+			}
+	}
 	final optional = signature.getArgOptional();
 	// An omitted enum argument remains null in the stored payload. Pattern locals
 	// must retain that possibility, including after generic substitution.

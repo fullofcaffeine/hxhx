@@ -118,6 +118,10 @@ class TyAbstractMethodConversion {
 		final openOutput = output && (!sourceComplete || sourceType.hasOpenMethodParameter());
 		final ownerBindings = TyTypeSubstitution.bind(owner.getTypeParameterIds(), ownerType.getTypeArguments(), identity.getCanonicalName());
 		for (declaration in owner.getDeclarations()) {
+			// A macro must have replaced the operand before body typing. It has
+			// no runtime method, even when ExprOf gives it a concrete target view.
+			if (TyMacroCallSignature.isMacro(declaration))
+				continue;
 			final signature = effectiveCallable(index, declaration);
 			final parameters = signature.getFunctionParameters();
 			// A static `@:to` method takes the underlying value as its only argument, as

@@ -388,11 +388,125 @@ class M14Stage3MacroInterpModeTest {
 			throw 'Expected a local library diagnostic\n$log';
 	}
 
+	/** A conversion consumes syntax. Only expressions spliced into its result can run. */
+	static function argumentMacros():Void {
+		function badge(annotation:String, result:String, input:String = "Expr"):Void {
+			File.saveContent(src + "/Badge.hx", 'import haxe.macro.Expr;
+				abstract Badge(String) {
+					public inline function new(mark:String) this = mark;
+					$annotation static macro function tag(term:$input):ExprOf<Badge> {
+						var label = haxe.macro.TypeTools.toString(haxe.macro.Context.typeof(term));
+						return macro $result;
+					}
+				}');
+		}
+		function reject(main:String, expansions:Int):Void {
+			final result = request(main, ["--hxhx-no-emit"]);
+			if (result.code != 2 || !result.log.contains("type failed:") || !result.log.contains('expr_macros_expanded=$expansions'))
+				throw 'Expected a typing failure for $main\n${result.log}';
+		}
+		badge("@:from", "new Badge($v{label})");
+		File.saveContent(src + "/Store.hx", 'class Store {
+			static function save(b:Badge):Void trace(b);
+			static function sample():Bool { trace("discarded"); return false; }
+			static function main() {
+				var flags:Array<Bool> = [false,true];
+				save(sample()); save(0.375); save(flags); save("raw"); save(new Badge("direct"));
+			}
+		}');
+		final result = request("Store", ["--hxhx-backend", "js-native", "-js", "store.js"]);
+		if (result.code != 0 || !result.log.contains("expr_macros_expanded=4"))
+			throw 'Missing implicit conversions\n${result.log}';
+		final js = File.getContent(root + "/store.js");
+		if (js.contains(".sample(") || js.contains(".tag("))
+			throw "A discarded operand or a conversion macro reached runtime";
+		for (label in ["Bool", "Float", "Array<Bool>", "String", "direct"])
+			if (!js.contains('"${label}"'))
+				throw 'Missing label $label\n$js';
+		File.saveContent(src + "/Raw.hx", 'class Raw {
+			static function save(b:Badge):Void {}
+			static function main() save("raw");
+		}');
+		badge("@:from", "{ $term; new Badge($v{label}); }");
+		final reuse = request("Store", ["--hxhx-backend", "js-native", "-js", "reuse.js"]);
+		if (reuse.code != 0 || File.getContent(root + "/reuse.js").split(".sample(").length != 2)
+			throw 'Expected exactly one spliced call\n${reuse.log}';
+		badge("", "new Badge($v{label})");
+		reject("Store", 0);
+		reject("Raw", 0);
+		badge("@:from", "new Badge($v{label})", "ExprOf<Bool>");
+		reject("Raw", 0);
+		badge("@:from", '"invalid"');
+		reject("Raw", 1);
+		File.saveContent(src + "/Slots.hx", 'import haxe.macro.Context;
+			abstract Slots(Int) {
+				public inline function new(count:Int) this = count;
+				@:from static macro function count(fn:haxe.macro.Expr) {
+					var size = switch Context.follow(Context.typeof(fn)) {
+						case TFun(items, _): items.length;
+						default: throw "callable required";
+					};
+					return macro new Slots($$v{size});
+				}
+			}');
+		File.saveContent(src + "/Survey.hx", 'class Survey {
+			public function new() {}
+			static function describe(n:Slots) trace(n);
+			function run() {
+				describe(run); describe(describe); describe(function(p,q,r) {});
+			}
+			static function main() new Survey().run();
+		}');
+		final arities = request("Survey", ["--hxhx-no-emit"]);
+		if (arities.code != 0 || !arities.log.contains("expr_macros_expanded=3"))
+			throw 'Missing callable conversions\n${arities.log}';
+		File.saveContent(src + "/Route.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			import haxe.macro.Type;
+			abstract Route<F>(Int) {
+				public inline function new(n:Int) this = n;
+				@:from static macro function connect(input:Expr) {
+					var choice = Context.typeExpr(input);
+					var parts = switch Context.follow(choice.t) {
+						case TEnum(_, _): [];
+						case TFun(fields, _): fields;
+						default: throw "need variant";
+					};
+					switch Context.getExpectedType() {
+						case TAbstract(_, [callback]):
+							if (!Context.unify(callback, TFun(parts, Context.typeof(macro (null:Void))))) throw "callback";
+						default: throw "route expected";
+					}
+					return macro new Route($$v{parts.length});
+				}
+			}');
+		File.saveContent(src + "/Parcel.hx", 'enum Parcel { Weight(kg:Float); Blank; }');
+		function factory(body:String):Void {
+			File.saveContent(src + "/Factory.hx", 'class Factory {
+				static function pair<F>(key:Route<F>, act:F):Route<F> return key;
+				static function main() {
+					function number(f:Float):Void {}
+					function none():Void {}
+					$body
+				}
+			}');
+		}
+		factory("pair(Parcel.Weight,number); pair(Parcel.Blank,none);");
+		final valid = request("Factory", ["--hxhx-no-emit"]);
+		if (valid.code != 0 || !valid.log.contains("expr_macros_expanded=2"))
+			throw 'Missing generic conversions\n${valid.log}';
+		for (body in ["pair(Parcel.Weight,none);", "pair(Parcel.Blank,number);"]) {
+			factory(body);
+			reject("Factory", 1);
+		}
+	}
+
 	static function main():Void {
 		writeFixtures();
 		Sys.putEnv("PATH", "");
 		Sys.putEnv("HXHX_RUN_HAXELIB_MACROS", "1");
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", "external-host");
+		argumentMacros();
 		jsTarget();
 		defineOnly();
 		malformedOwner();

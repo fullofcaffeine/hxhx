@@ -88,7 +88,9 @@ final class TyAbstractConversionViews {
 				TyTypeSubstitution.apply(type, bindings)
 		];
 		for (declaration in info.getDeclarations()) {
-			if (!declaration.getIsStatic() || !hasConversion(declaration.getMetadata(), "from"))
+			if (!declaration.getIsStatic()
+				|| TyMacroCallSignature.isMacro(declaration)
+				|| !hasConversion(declaration.getMetadata(), "from"))
 				continue;
 			final callable = TyCallableSignature.fromDeclaration(declaration).getFunctionType();
 			final parameters = callable.getFunctionArguments();

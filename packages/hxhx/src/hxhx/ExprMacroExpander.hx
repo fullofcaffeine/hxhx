@@ -99,36 +99,45 @@ class ExprMacroExpander {
 		final unexecuted = new Array<ExprMacroUnexecutedCall>();
 		final trace = isTrueEnv("HXHX_TRACE_EXPR_MACROS");
 		final typerContexts = new haxe.ds.ObjectMap<HxClassDecl, TyperContext>();
+		function expand(selected:SelectedExprMacroCall, context:ExprMacroSourceContext, scope:ExprMacroSelectionScope, ?expectedType:TyType,
+				?variables:hxhx.macro.MacroTypeVariables):Null<HxExpr> {
+			final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
+			final typerContext = typerContextFor(context, selection, typerContexts);
+			final currentNominal = typerContext.currentClass();
+			final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
+			final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
+			if (expectedType == null)
+				expectedType = resolveCallSiteExpectedType(context, typerContext, typeParameters);
+			final macroArguments = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(selected.getArguments(), context.singleQuotedStrings);
+			switch dispatchSelected(selected, macroArguments, context, session, trace, {
+				context: typerContext,
+				loader: selection.loader,
+				localType: localType,
+				expectedType: expectedType,
+				variables: variables,
+				callArguments: macroArguments,
+				callSite: callSite
+			}) {
+				case Expanded(expression):
+					count++;
+					return expression;
+				case Unavailable(reason):
+					final owner = selection.index.getRegisteredModule(selected.getDeclaration().getModulePath());
+					unexecuted.push({
+						filePath: context.filePath,
+						declaration: describeDeclaration(selected.getDeclaration()),
+						reason: reason,
+						ownerFilePath: owner == null ? "" : ResolvedModule.getFilePath(owner)
+					});
+			}
+			return null;
+		}
 		final fieldRewriter:Null<ExprMacroCallRewriter> = selection == null ? null : (original, context, scope) -> {
 			final selected = selectResolveFieldDeclaration(original, context, scope, selection, typerContexts);
 			if (selected != null) {
-				final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
-				final typerContext = typerContextFor(context, selection, typerContexts);
-				final currentNominal = typerContext.currentClass();
-				final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
-				final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
-				final expectedType = resolveCallSiteExpectedType(context, typerContext, typeParameters);
-				final macroArguments = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(selected.getArguments(), context.singleQuotedStrings);
-				switch dispatchSelected(selected, macroArguments, context, session, trace, {
-					context: typerContext,
-					loader: selection.loader,
-					localType: localType,
-					expectedType: expectedType,
-					callArguments: macroArguments,
-					callSite: callSite
-				}) {
-					case Expanded(expression):
-						count++;
-						return Consume(expression);
-					case Unavailable(reason):
-						final owner = selection.index.getRegisteredModule(selected.getDeclaration().getModulePath());
-						unexecuted.push({
-							filePath: context.filePath,
-							declaration: describeDeclaration(selected.getDeclaration()),
-							reason: reason,
-							ownerFilePath: owner == null ? "" : ResolvedModule.getFilePath(owner)
-						});
-				}
+				final expanded = expand(selected, context, scope);
+				if (expanded != null)
+					return Consume(expanded);
 			}
 			return Recurse(fieldExpr -> fieldExpr);
 		};
@@ -143,34 +152,17 @@ class ExprMacroExpander {
 			final selected = registered != null
 				|| selection == null ? null : selectDeclaration(original, context, scope, selection, typerContexts);
 			if (selected != null) {
-				final callSite = scope.snapshotCallSite == null ? null : scope.snapshotCallSite();
-				final typerContext = typerContextFor(context, selection, typerContexts);
-				final currentNominal = typerContext.currentClass();
-				final localType = currentNominal == null ? null : hxhx.macro.MacroTypeServices.nominalTypeOf(currentNominal);
-				final typeParameters = callSite == null ? null : TyMacroCallSiteBuilder.callSiteTypeParameters(callSite, typerContext);
-				final expectedType = resolveCallSiteExpectedType(context, typerContext, typeParameters);
-				final macroArguments = hxhx.macro.MacroSingleQuotedStringRestore.restoreAll(selected.getArguments(), context.singleQuotedStrings);
-				switch dispatchSelected(selected, macroArguments, context, session, trace, {
-					context: typerContext,
-					loader: selection.loader,
-					localType: localType,
-					expectedType: expectedType,
-					callArguments: macroArguments,
-					callSite: callSite
-				}) {
-					case Expanded(expression):
-						count++;
-						return Consume(expression);
-					case Unavailable(reason):
-						final owner = selection.index.getRegisteredModule(selected.getDeclaration().getModulePath());
-						unexecuted.push({
-							filePath: context.filePath,
-							declaration: describeDeclaration(selected.getDeclaration()),
-							reason: reason,
-							ownerFilePath: owner == null ? "" : ResolvedModule.getFilePath(owner)
-						});
-				}
+				final expanded = expand(selected, context, scope);
+				if (expanded != null)
+					return Consume(expanded);
 			}
+			final convert = registered != null
+				|| selected != null
+				|| selection == null
+				|| !selection.index.hasFromMacro()
+				|| !scope.visibility.match(Known(_)) ? null : ExprMacroArgumentConversion.conversions(original,
+					typerContextFor(context, selection, typerContexts), scope, selection.loader,
+					entry -> expand(entry.call, context, scope, entry.expected, entry.variables));
 			return Recurse(call -> {
 				return switch call {
 					case ECall(callee, arguments):
@@ -192,7 +184,7 @@ class ExprMacroExpander {
 						}
 					case _: throw "source call continuation received a non-call";
 				};
-			});
+			}, convert);
 		}, fieldRewriter,
 			selection == null ? null : () -> selection.index.hasResolveMacro());
 		return {
@@ -750,12 +742,15 @@ class ExprMacroExpander {
 				switch rewriter(e, context, scope.snapshot()) {
 					case Consume(replacement):
 						replacement == e ? e : rewriteExpr(replacement, rewriter, context, scope, depth + 1, returnHint, fieldRewriter);
-					case Recurse(afterChildren):
+					case Recurse(afterChildren, convert):
 						final receiver = rewriteExpr(callee, rewriter, plainContext, scope, depth, returnHint, fieldRewriter, true, false);
 						final arguments = new Array<HxExpr>();
 						var changed = receiver != callee;
 						for (argument in args) {
-							final rewritten = rewriteExpr(argument, rewriter, plainContext, scope, depth, returnHint, fieldRewriter);
+							final child = rewriteExpr(argument, rewriter, plainContext, scope, depth, returnHint, fieldRewriter);
+							final converted = convert == null ? child : convert(arguments.length, child);
+							final rewritten = converted == child ? child : rewriteExpr(converted, rewriter, plainContext, scope, depth + 1, returnHint,
+								fieldRewriter);
 							if (rewritten != argument)
 								changed = true;
 							arguments.push(rewritten);

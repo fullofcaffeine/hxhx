@@ -165,7 +165,7 @@ class MacroTypeServices {
 		return hookPayload;
 	}
 
-	final variables = new MacroTypeVariables();
+	final variables:MacroTypeVariables;
 	// Only the exact imported statics token has anonymous presentation. Its
 	// semantic key still matches the typedef for ordinary type comparisons.
 	final followedStatics = new haxe.ds.ObjectMap<TyType, Int>();
@@ -186,7 +186,9 @@ class MacroTypeServices {
 	var cachedCallSiteScopeError:Null<TyperError> = null;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
-			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv, generationPhase:Bool = false) {
+			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv, generationPhase:Bool = false,
+			?variables:MacroTypeVariables) {
+		this.variables = variables ?? new MacroTypeVariables();
 		this.baseContext = context;
 		this.activeContext = context;
 		this.importScopeStack = [];

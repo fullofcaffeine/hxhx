@@ -6,6 +6,7 @@ package hxhx;
 	argument collections. It is not a runtime registration, typed call, or cache.
 **/
 @:allow(hxhx.ExprMacroDeclarationSelector)
+@:allow(hxhx.ExprMacroArgumentConversion)
 class SelectedExprMacroCall {
 	final declaration:TyDeclarationInfo;
 	final call:HxExpr;

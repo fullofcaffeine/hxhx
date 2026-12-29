@@ -88,8 +88,21 @@ class TyMacroCallSiteBuilder {
 			position:HxPos):TyType {
 		TyperStage.configureLazyInference(context, loader);
 		final forked = baseScope.copyForInference();
-		final result = TyperStage.inferExprType(expression, forked, context, position);
-		forked.sealInference();
+		var result = TyType.unknown();
+		function probe():TyFunctionEnv {
+			result = TyperStage.inferExprType(expression, forked, context, position);
+			forked.sealInference();
+			return forked;
+		}
+		// A reference to the enclosing method has its declared arity but
+		// its result can still be open. Re-entering its unexpanded body
+		// here would try to type the very conversion we are selecting.
+		final method = baseScope.getDeclaration();
+		final results = context.getIndex().getMethodBodyResults();
+		if (method != null && method.getSignature().getReturnType().isUnknown() && !results.isActive(method))
+			results.trackDirect(method, _ -> probe());
+		else
+			probe();
 		return result;
 	}
 
