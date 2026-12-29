@@ -513,6 +513,154 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		success("Guarded.install()", ["macro_run[0]=ok"]);
 	}
 
+	/** Stock 4.3.7 observes both the value and the order of side effects.
+		A rejected guard keeps the computed result, even across alternatives.
+		Separate payloads and separate calls must never share it. */
+	static function extractors():Void {
+		File.saveContent(root + "/Prism.hx", 'class Prism {
+				static var notes = "";
+				static function brighter(n:Int):Int { notes += "b" + n; return n + 1; }
+				static function dimmer(n:Int):Int { notes += "d" + n; return n - 1; }
+				static function reject(n:Int):Bool { notes += "r" + n; return false; }
+				static function read(n:Int):Int { notes += "s"; return n; }
+				static function score(n:Int):Int {
+					var level = 50;
+					final value = switch read(n) {
+						case brighter(_) => 6: 11;
+						case brighter(_) => level if (reject(level)): 12;
+						case dimmer(_) => 7: 13;
+						case original = (brighter(_) => level): original + level;
+					};
+					return level + value;
+				}
+				static function duo(item:Packet):Int {
+					return switch item {
+						case Point(brighter(_) => 2, 99): 99;
+						case Point(brighter(_) => left, dimmer(_) => 6) if (reject(left)): 77;
+						case Point(brighter(_) => left, brighter(_) => right): left * right;
+						default: 0;
+					}
+				}
+				static function select(n:Int):Int {
+					return switch n {
+						case (brighter(_) => picked) | (dimmer(_) => picked) if (reject(picked)): 44;
+						case brighter(_) => dimmer(_) => picked: picked;
+					}
+				}
+				static function scaled(n:Int):Int {
+					final extra = 3;
+					return switch n {
+						case (_ + _ + extra) => product: product;
+					}
+				}
+				public static function run():String {
+					var scores = [score(5),score(8),score(2),duo(Packet.Clear),duo(Packet.Point(2,7)),select(4),scaled(6)];
+					return scores.join("/") + "/" + notes;
+				}
+			}');
+		success("Prism.run()", ["macro_run[0]=61/63/55/0/24/4/15/sb5sb8r9d8sb2r3d2d7b2r3b7b4r5d4r3d5"]);
+
+		File.saveContent(root + "/Tint.hx", 'typedef Reading = { tag:String, points:Array<Int> };
+			typedef Dial = { function sample():Reading; }
+			enum Panel { Lit(sensor:Dial); Dark; }
+			class Tint {
+				static var count = 0;
+				static function read(panel:Panel):Int {
+					return switch panel {
+						case Lit(_.sample() => {tag:"cold",points:[x]}): x;
+						case Lit(_.sample() => {points:[v,w]}) if (v == w): w;
+						case Lit(_.sample() => record): record.points[0];
+						case Dark: -1;
+					}
+				}
+				public static function run():String {
+					var data:Reading = {tag:"warm",points:[9,5]};
+					var sensor:Dial = {sample: function() {count++;return data;}};
+					var result = [read(Dark),read(Lit(sensor))];
+					data = {tag:"cold",points:[8]};
+					result.push(read(Lit(sensor)));
+					result.push(count);
+					return result.join("/");
+				}
+			}');
+		success("Tint.run()", ["macro_run[0]=-1/9/8/2"]);
+
+		File.saveContent(root + "/Spectrum.hx", 'class Spectrum {
+				static var journal = "";
+				static function mark(x:Int):Int {journal += "m" + x; return x+1;}
+				static function tag(x:Int):Int {journal += "t" + x; return x+2;}
+				static function skip(x:Int):Bool {journal+="r"+x; return false;}
+				static function row(v:{z:Int, a:Int}):Int {
+					return switch v {
+						case {z:tag(_) => 8, a:mark(_) => 3}: 100;
+						case {z:tag(_) => n, a:mark(_) => m}: m+n;
+					}
+				}
+				static function keep(v:Int):Int {
+					return switch v {
+						case (mark(_) => u) | (tag(_) => u) if (skip(u)): 55;
+						case mark(_) => _: 9;
+					}
+				}
+				static function loop():Int {
+					var sum=0;
+					for (n in 1...5) {
+						switch n {
+							case mark(_) => 2: continue;
+							case mark(_) => 4: break;
+							case mark(_) => amount: sum+=amount;
+						}
+					}
+					return sum;
+				}
+				static function shade(s:Int):Int {
+					var sum=0;
+					var saved = function() return 0;
+					switch s {
+						case mark(_) => s if ({saved = function() return s; false;}): sum = 5;
+						case tag(_) => s: sum=s;
+					}
+					return saved()*100 + sum*10 + s;
+				}
+				static function mute(n:Int):Int {
+					return switch n { case tag(_) => _: 33; }
+				}
+				static function boxed(n:Int):Int {
+					return switch n {
+						case mark(_) => tag(_) => 0: 18;
+						case 8 if (skip(n)): 9;
+						case mark(_) => tag(_) => k: k;
+					}
+				}
+				public static function run():String {
+					var scores = [row({z:6,a:2}),row({z:5,a:3}),keep(7),loop(),shade(4),mute(1),boxed(8)];
+					return scores.join("/") + "/" + journal;
+				}
+			}');
+		success("Spectrum.run()", ["macro_run[0]=100/11/9/3/564/33/11/m2t6m3t5m7r8t7r9m1m2m3m4t4m8t9r8"]);
+
+		// Qualification names the same method, but declarations inside
+		// identical blocks introduce different local identities.
+		File.saveContent(root + "/Hue.hx", 'class Hue {
+				static var calls = 0;
+				static function flash(x:Int):Int { calls++; return x; }
+				static function plain(n:Int):Int {
+					return switch n {
+						case flash(_) => 0: 0;
+						case Hue.flash(_) => x: x+calls;
+					}
+				}
+				static function scoped(n:Int):Int {
+					return switch n {
+						case ({ var k = _; flash(k); }) => 0: 0;
+						case ({ var k = _; flash(k); }) => x: x+calls;
+					}
+				}
+				public static function run():String return plain(3) + "/" + scoped(5);
+			}');
+		success("Hue.run()", ["macro_run[0]=4/8"]);
+	}
+
 	/** No unresolved pattern may silently acquire wildcard behavior. */
 	static function rejected():Void {
 		File.saveContent(root + "/AmbiguousSubject.hx", 'class AmbiguousSubject {
@@ -532,6 +680,17 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		final ambiguous = compile("AmbiguousSubject.run()");
 		if (ambiguous.code != 2 || !ambiguous.log.contains("Ambiguous macro switch subject item"))
 			throw 'Expected an ambiguous subject diagnostic\n${ambiguous.log}';
+
+		// A discarded result suppresses evaluation, never validation.
+		File.saveContent(root + "/Incomplete.hx", 'class Incomplete {
+			static function dormant(n:Int):Int {
+				return switch n { case absent(_) => _: 1; }
+			}
+			public static function run():String return "entered";
+		}');
+		final incomplete = compile("Incomplete.run()");
+		if (incomplete.code != 2 || !incomplete.log.contains("Incomplete.dormant") || !incomplete.log.contains("absent"))
+			throw 'Expected an unresolved extractor in an uncalled method\n${incomplete.log}';
 	}
 
 	static function repeatedSubject():Void {
@@ -630,6 +789,7 @@ class M14Stage3MacroInterpUpstreamParityTest {
 		environment();
 		diagnostics();
 		packets();
+		extractors();
 		bindings();
 		quotations();
 		repeatedSubject();

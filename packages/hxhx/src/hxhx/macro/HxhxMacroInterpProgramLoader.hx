@@ -160,7 +160,7 @@ class HxhxMacroInterpProgramLoader {
 		final owner = info.getFullName();
 		final context = new TyperContext(index, file, path, pack, dirs, owner, loader, TyperStage.resolveModuleDirectives(dirs, pack, path, index, loader));
 		final services = MacroContextHostServices.forCall(file, null, {context: context, loader: loader});
-		final records = new ProgramRecords(owner, services);
+		final records = new ProgramRecords(owner, services, resolve);
 		final wire = records.wire;
 		final sourceType = wire.getType(owner);
 		final t = switch sourceType {
@@ -416,15 +416,19 @@ private class ProgramRecords {
 	final records = new Map<String, String>();
 	final patterns = new Map<String, TypedGuardedPatternPlan>();
 	var services:Null<MacroContextServices>;
+	var resolveOperand:Null<TypedExpr->Void>;
 
-	public function new(owner:String, services:MacroContextServices) {
+	public function new(owner:String, services:MacroContextServices, resolve:TypedExpr->Void) {
 		this.owner = owner;
 		this.services = services;
-		wire = new MacroTypeWire(answer, (wire, handle) -> HxhxMacroInterpPatterns.method(wire, handle, patterns));
+		resolveOperand = resolve;
+		wire = new MacroTypeWire(answer,
+			(wire, handle) -> HxhxMacroInterpPatterns.method(wire, handle, patterns, resolveOperand ?? throw "Expired macro operand resolver"));
 	}
 
 	public function freeze():Void {
 		patterns.clear();
+		resolveOperand = null;
 		services = null;
 	}
 

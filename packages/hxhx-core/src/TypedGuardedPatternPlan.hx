@@ -1,9 +1,18 @@
 /** A column reads one value after its enclosing structural test succeeds. */
 enum GuardedPatternRead {
+	/** The subject, or a computed input supplied by an extractor-aware caller. */
 	Input;
+
 	ArrayItem(parent:Int, index:Int);
 	ObjectField(parent:Int, name:String);
 	EnumArgument(parent:Int, constructor:HxSwitchPattern, index:Int);
+}
+
+/** Index into the switch's packed operands. Each result belongs to one
+	parent column, even if two payloads have the same runtime value. */
+typedef GuardedPatternExtractor = {
+	final parent:Int;
+	final operand:Int;
 }
 
 /** Named constructors retain their exact selected declaration, not just a source label. */
@@ -67,15 +76,20 @@ class TypedGuardedPatternPlan {
 	final canCompleteNormally:Bool;
 	final exhaustive:Bool;
 	final caseCompletion:Array<Bool>;
+	final extractorPatterns:Array<HxSwitchPattern> = [];
+	final extractorKeys:Array<String> = [];
+	final computed:Map<Int, GuardedPatternExtractor> = [];
 
 	public function new(patterns:Array<HxSwitchPattern>, named:HxSwitchPattern->TypedNamedPattern, canCompleteNormally:Bool, exhaustive:Bool,
-			caseCompletion:Array<Bool>) {
+			caseCompletion:Array<Bool>, ?extractors:Array<TypedExpr>) {
 		if (caseCompletion.length != patterns.length)
 			throw "guarded plan requires one accepted-body completion fact per case";
 		this.patterns = patterns.copy();
 		this.canCompleteNormally = canCompleteNormally;
 		this.exhaustive = exhaustive;
 		this.caseCompletion = caseCompletion.copy();
+		if (extractors != null && extractors.length > 0)
+			indexExtractors(extractors);
 		namedPatterns = TypedSwitchPatterns.named(this.patterns);
 		// Snapshot every selected declaration before literal normalization or
 		// unreachable-case pruning can erase it from the execution decisions.
@@ -112,12 +126,15 @@ class TypedGuardedPatternPlan {
 	public function getColumns():Array<GuardedPatternRead>
 		return columns.copy();
 
+	public function getExtractor(column:Int):Null<GuardedPatternExtractor>
+		return computed.get(column);
+
 	public function getPatterns():Array<HxSwitchPattern>
 		return patterns.copy();
 
 	/** Pair projected occurrences with the declarations already selected by typing. */
 	public static function fromSelected(patterns:Array<HxSwitchPattern>, selections:Array<Null<TypedNamedPattern>>, canCompleteNormally:Bool, exhaustive:Bool,
-			caseCompletion:Array<Bool>):TypedGuardedPatternPlan {
+			caseCompletion:Array<Bool>, ?extractors:Array<TypedExpr>):TypedGuardedPatternPlan {
 		final occurrences = TypedSwitchPatterns.named(patterns);
 		if (occurrences.length != selections.length)
 			throw "guarded plan lost named pattern occurrences";
@@ -126,7 +143,7 @@ class TypedGuardedPatternPlan {
 			if (index < 0 || selections[index] == null)
 				throw "guarded plan has no exact selected named pattern";
 			return selections[index];
-		}, canCompleteNormally, exhaustive, caseCompletion);
+		}, canCompleteNormally, exhaustive, caseCompletion, extractors);
 	}
 
 	/** Include executable decisions and exact pattern membership in projection freshness checks. */
@@ -138,7 +155,7 @@ class TypedGuardedPatternPlan {
 				case PArray(children) | POr(children) | PObject(_, children) | PEnumExtract(_, children):
 					for (child in children)
 						visit(child);
-				case PCapture(_, child):
+				case PCapture(_, child) | PExtractor(_, child):
 					visit(child);
 				case _:
 			}
@@ -164,10 +181,19 @@ class TypedGuardedPatternPlan {
 			parts.push(occurrence(namedPatterns[index]));
 			parts.push(namedSelections[index].getSemanticKey());
 		}
-		for (read in columns)
+		for (index => read in columns)
 			switch read {
 				case Input:
 					parts.push("input");
+					final source = computed.get(index);
+					if (source != null)
+						for (part in [
+							"extract",
+							Std.string(source.parent),
+							Std.string(source.operand),
+							extractorKeys[source.operand]
+						])
+							parts.push(part);
 				case ArrayItem(parent, index):
 					for (part in ["array", Std.string(parent), Std.string(index)])
 						parts.push(part);
@@ -238,6 +264,70 @@ class TypedGuardedPatternPlan {
 		final index = columns.length;
 		columns.push(read);
 		return {index: index, nonNull: false};
+	}
+
+	/** Keep the pre-order operand index even when a parent constructor
+		fails or a record's fields are inspected in a different order. */
+	function indexExtractors(operands:Array<TypedExpr>):Void {
+		function visit(pattern:HxSwitchPattern):Void {
+			switch pattern {
+				case PExtractor(_, inner):
+					final operand = operands[extractorPatterns.length] ?? throw "Missing typed extractor result";
+					extractorPatterns.push(pattern);
+					extractorKeys.push(TypedSwitchExtractors.comparisonKey(operand));
+					visit(inner);
+				case PArray(children) | POr(children) | PObject(_, children) | PEnumExtract(_, children):
+					for (child in children)
+						visit(child);
+				case PCapture(_, inner):
+					visit(inner);
+				case PUnsupportedPattern(_) | PGuard(_, _):
+					throw "Unsupported guarded extractor pattern";
+				case _:
+			}
+		}
+		for (pattern in patterns)
+			visit(pattern);
+		if (extractorPatterns.length != operands.length)
+			throw "Misaligned typed extractor results";
+	}
+
+	/** Give each distinct extractor on this column one lazy input. Ordinary
+		patterns still match the original value. Keeping every row in this
+		matrix shares nested observations through guard retries and OR arms. */
+	function splitExtractors(rows:Array<GuardedPatternRow>, values:Array<GuardedPatternColumn>, index:Int):GuardedPatternDecision {
+		final keys = new Array<String>();
+		final inputs = [values[index]];
+		final destinations = [
+			for (row in rows)
+				switch row.patterns[index] {
+					case PExtractor(_, _):
+						final operand = extractorPatterns.indexOf(row.patterns[index]);
+						if (operand < 0)
+							throw "Missing selected extractor operand";
+						final key = extractorKeys[operand];
+						if (!keys.contains(key)) {
+							keys.push(key);
+							final input = addColumn(Input);
+							computed.set(input.index, {parent: values[index].index, operand: operand});
+							inputs.push(input);
+						}
+						keys.indexOf(key) + 1;
+					case _:
+						0;
+				}
+		];
+		final expanded = [
+			for (i => row in rows) {
+				final cells:Array<HxSwitchPattern> = [for (_ in inputs) PWildcard];
+				cells[destinations[i]] = switch row.patterns[index] {
+					case PExtractor(_, inner): inner;
+					case other: other;
+				};
+				replace(row, index, cells);
+			}
+		];
+		return compile(expanded, replaceColumns(values, index, inputs));
 	}
 
 	static function replace(row:GuardedPatternRow, index:Int, patterns:Array<HxSwitchPattern>):GuardedPatternRow
@@ -370,12 +460,37 @@ class TypedGuardedPatternPlan {
 			index++;
 		if (index == values.length)
 			return Attempt(rows[0].caseIndex, rows[0].captures, compile(rows.slice(1), values));
+		// Test ordinary constraints before computing extractors. The chosen
+		// column moves to the front and retains precedence during retries.
+		if (extractorPatterns.length > 0) {
+			for (i in index...values.length)
+				if (!rows[0].patterns[i].match(PWildcard | PExtractor(_, _))) {
+					index = i;
+					break;
+				}
+			if (index != 0) {
+				for (row in rows) {
+					final first = row.patterns[0];
+					row.patterns[0] = row.patterns[index];
+					row.patterns[index] = first;
+				}
+				values = values.copy();
+				final first = values[0];
+				values[0] = values[index];
+				values[index] = first;
+				index = 0;
+			}
+		}
 		if (rows.filter(row -> row.patterns[index].match(POr(_))).length > 0) {
 			final expanded = new Array<GuardedPatternRow>();
 			for (row in rows)
 				alternatives(row, index, row.patterns[index], expanded);
 			return compile(expanded, values);
 		}
+		if (extractorPatterns.length > 0)
+			for (row in rows)
+				if (row.patterns[index].match(PExtractor(_, _)))
+					return splitExtractors(rows, values, index);
 		final column = values[index];
 		if (rows.filter(row -> row.patterns[index].match(PNull)).length > 0) {
 			final nullRows = [
