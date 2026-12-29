@@ -121,7 +121,8 @@ class MacroTypedExprInterp {
 			case TMeta({name: ":mergeBlock"}, {expr: TBlock(exprs)}):
 				spend(1); // Account for the inner block without entering a child scope.
 				sequence(exprs, env);
-			case TParenthesis(x) | TMeta(_, x) | TCast(x, null): run(x, env);
+			case TParenthesis(x) | TMeta(_, x): run(x, env);
+			case TCast(x, null): asDeclared(run(x, env), e.t);
 			// Reified source positions enter the VM as a checked record.
 			case TCast(x = {expr: TObjectDecl(_)}, TAbstract(a)) if (typeName(a.get()) == "haxe.macro.Position"
 				&& a.get().module == "haxe.macro.Expr"):
@@ -141,11 +142,11 @@ class MacroTypedExprInterp {
 				MacroInterpBinary.invoke(this, "haxe.io.Bytes.alloc", [run(length, env)]);
 			case TNew(c, [key, _], []) if (typeName(c.get()) == "haxe.ds._Map.Map_Impl_"):
 				program.construct(this, MacroInterpKeyMap.storage(key), []);
-			case TNew(c, _, args): program.construct(this, typeName(c.get()), [for (arg in args) run(arg, env)]);
+			case TNew(c, _, args): program.construct(this, typeName(c.get()), arguments(args, env));
 			case TVar(v, init):
 				final cell = env.bind(v.id, VNull);
 				if (init != null)
-					cell.value = run(init, env);
+					cell.value = asDeclared(run(init, env), v.t);
 				VNull;
 			case TBlock(exprs): sequence(exprs, new MacroInterpEnv(env));
 			case TField(_, FEnum(owner, field)):
@@ -254,6 +255,18 @@ class MacroTypedExprInterp {
 						final old = read(this, target);
 						write(target, binary(op, old, run(b, env), this));
 				}
+			// JS inlines the brackets around the native array method. The VM
+			// already renders them, so consume the one compiler-generated pair.
+			case TBinop(OpAdd, {
+				expr: TBinop(OpAdd, {expr: TConst(TString("["))}, call = {
+					expr: TCall({expr: TField({expr: TCast(_, null)}, FInstance(owner, _, method))}, [])
+				})
+			},
+				{expr: TConst(TString("]"))})
+				if (typeName(owner.get()) == "Array"
+					&& method.get().name == "toString"
+					&& MacroInterpExprCodec.encodePosition(call.pos).equals(MacroInterpExprCodec.encodePosition(e.pos))):
+				run(call, env);
 			case TBinop(op, a, b):
 				final left = run(a, env);
 				binary(op, left, run(b, env), this);
@@ -318,7 +331,7 @@ class MacroTypedExprInterp {
 				MacroInterpRegex.escapeString(this, [run(input, env)]);
 			case TCall(fn, args):
 				final callee = run(fn, env);
-				call(callee, [for (arg in args) run(arg, env)]);
+				call(callee, arguments(args, env));
 			case TReturn(x): throw new MacroInterpControl(ReturnSignal(x == null ? VNull : run(x, env)));
 			case TBreak: throw new MacroInterpControl(BreakSignal);
 			case TContinue: throw new MacroInterpControl(ContinueSignal);
@@ -363,6 +376,36 @@ class MacroTypedExprInterp {
 		}
 	}
 
+	/** Both the upstream inliner and local declarations can erase Rest.of.
+		Only the destination type distinguishes that conversion from an array element. */
+	function asDeclared(value:Value, type:Type):Value {
+		return switch value {
+			case VArray(items) if (isRest(type)): VRest(items);
+			default: value;
+		}
+	}
+
+	/** Spread is legal only in argument position. Evaluate each operand once,
+		after the callee, and account for the slots before copying them. */
+	function arguments(nodes:Array<TypedExpr>, env:MacroInterpEnv):Array<Value> {
+		final values = new Array<Value>();
+		for (node in nodes)
+			switch node.expr {
+				case TUnop(OpSpread, false, operand):
+					spend(1);
+					switch run(operand, env) {
+						case VArray(items) | VRest(items):
+							spend(items.length);
+							for (item in items)
+								values.push(item);
+						default: throw new Unsupported("Expected Array or Rest spread");
+					}
+				default:
+					values.push(run(node, env));
+			}
+		return values;
+	}
+
 	function loopBody(body:TypedExpr, env:MacroInterpEnv):Bool {
 		try {
 			run(body, env);
@@ -397,6 +440,7 @@ class MacroTypedExprInterp {
 			case TArray(base, index): switch run(base, env) {
 					case map = VIntMap(_) | VStringMap(_) | VKeyMap(_): MapIndex(map, run(index, env));
 					case VArray(items): Index(items, integer(run(index, env)));
+					case VRest(items): RestIndex(items, integer(run(index, env)));
 					case VVector(vector): VectorIndex(vector, integer(run(index, env)));
 					default: throw new Unsupported("TArray requires an array");
 				}
@@ -513,6 +557,17 @@ class MacroTypedExprInterp {
 				final frame = new MacroInterpEnv(captured);
 				for (i in 0...params.length) {
 					final p = params[i];
+					if (p.isRest) {
+						// Eval already packed its tail. An ordinary array can itself be one element.
+						if (args.length == i + 1 && args[i].match(VRest(_))) {
+							frame.bind(p.id, args[i]);
+							continue;
+						}
+						if (args.length > i)
+							spend(args.length - i);
+						frame.bind(p.id, VRest(args.slice(i)));
+						continue;
+					}
 					var value = args[i] ?? VNull;
 					if (value == VNull && p.defaultValue != null)
 						value = run(p.defaultValue, frame);
@@ -533,6 +588,14 @@ class MacroTypedExprInterp {
 }
 
 private function closure(fn:TFunc, env:MacroInterpEnv):Value {
-	final params = [for (a in fn.args) {id: a.v.id, name: a.v.name, defaultValue: a.value}];
+	final params = [
+		for (i => a in fn.args)
+			{
+				id: a.v.id,
+				name: a.v.name,
+				defaultValue: a.value,
+				isRest: i == fn.args.length - 1 && isRest(a.v.t)
+			}
+	];
 	return VClosure(params, fn.expr, env);
 }

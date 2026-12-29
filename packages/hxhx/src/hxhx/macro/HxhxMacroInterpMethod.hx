@@ -16,7 +16,8 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 		throw "Macro method outside its declaring class";
 	final file = context.getFilePath();
 	final positions = new MacroSyntaxPositions(file);
-	final exporter = new QuotationExport(positions);
+	final module = context.getIndex().getRegisteredModule(declaration.getModulePath());
+	final exporter = new QuotationExport(positions, ResolvedModule.getParsed(module).getSingleQuotedStrings());
 	final field = @:privateAccess MacroBuildFieldsExport.exportFunctionDecl(source, file, false, exporter);
 	final fn = switch field.kind {
 		case FFun(value): value;
@@ -43,20 +44,66 @@ function executableMethod(types:MacroTypeServices, declaration:TyDeclarationInfo
 	return writer.toString();
 }
 
+/** A field can contain the same quotations and value splices as a method.
+	Keep rooted constructors and opaque positions through standalone typing. */
+function initializer(types:MacroTypeServices, wire:hxhxmacrohost.MacroTypeWire, module:ResolvedModule, init:HxExpr, pos:Position):haxe.macro.Type.TypedExpr {
+	final positions = new MacroSyntaxPositions(ResolvedModule.getFilePath(module));
+	final exporter = new QuotationExport(positions, ResolvedModule.getParsed(module).getSingleQuotedStrings());
+	final expr = exporter.quotation(init, pos);
+	if (!exporter.quotes.keys().hasNext())
+		return hxhxmacrohost.MacroTypedExprWire.typeExpr(wire, expr);
+	final syntax = new QuotationImport(positions, exporter.quotes).result(expr);
+	final built = TyperStage.typeAndBuildStandaloneExpression(syntax, types.getActiveContext(), @:privateAccess types.loader,
+		positions.resolve(pos) ?? HxPos.unknown());
+	final writer = MacroContextWire.response();
+	MacroTypedExprExport.write(@:privateAccess types.typedExprExportHost(), writer, built.typed, built.type, pos);
+	return hxhxmacrohost.MacroTypedExprWire.decode(wire, MacroContextWire.value(writer.toString()), pos);
+}
+
 /** The exporter and importer exchange the same syntax objects in memory.
 	Use object identity so even identical quotes with shared positions stay distinct. */
 private class QuotationExport extends MacroSyntaxExport {
 	public final quotes = new haxe.ds.ObjectMap<Expr, HxExpr>();
 
+	final strings:Null<haxe.ds.StringMap<String>>;
+
+	public function new(positions:MacroSyntaxPositions, strings:Null<haxe.ds.StringMap<String>>) {
+		super(positions);
+		this.strings = strings;
+	}
+
 	override function convert(expression:HxExpr, inherited:Position):Expr {
 		final result = super.convert(expression, inherited);
 		switch expression {
 			case EMacroExpr(quoted, wrappers):
-				final lowering = new RuntimeQuotation(positions, result.pos);
+				final lowering = new AuthoredQuotation(positions, result.pos, strings);
 				quotes.set(result, lowering.lower(quoted, wrappers));
 			default:
 		}
 		return result;
+	}
+}
+
+/** Restore literals as the reifier visits syntax. A splice consumes its payload
+	without traversing it, so interpolation there still runs in the method. */
+private class AuthoredQuotation extends RuntimeQuotation {
+	final strings:Null<haxe.ds.StringMap<String>>;
+
+	public function new(positions:MacroSyntaxPositions, at:Position, strings:Null<haxe.ds.StringMap<String>>) {
+		super(positions, at);
+		this.strings = strings;
+	}
+
+	override function splice(expression:HxExpr, child:HxExpr->Expr):Null<ExprDef> {
+		if (strings != null)
+			switch expression {
+				case EString(_, _, range) | EBinop("+", _, _, range):
+					final raw = @:privateAccess MacroSingleQuotedStringRestore.lookup(strings, range);
+					if (raw != null)
+						return EConst(CString(raw, SingleQuotes));
+				default:
+			}
+		return super.splice(expression, child);
 	}
 }
 
@@ -85,6 +132,19 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	if (node.getTag() == EnumValue && node.getType().isFunction())
 		return node.withType(node.getType().getFunctionReturn());
 	final children = node.getExpressions();
+	// TFor binds one variable. Replay the typer's selected pair protocol
+	// so key and value are read from the same next() result.
+	if (node.getTag() == SourceFor && children.length == 3 && node.getLocalBindings().length == 2) {
+		final target = node.getControlTarget();
+		return prepare(TypedIteratorProtocol.lowerExpression({
+			protocol: children[2],
+			body: children[1],
+			bindings: node.getLocalBindings(),
+			target: target,
+			position: node.getPosition(),
+			owner: target.getOwnerIdentity()
+		}), patterns);
+	}
 	if (children.length == 0)
 		return node;
 	var changed = false;

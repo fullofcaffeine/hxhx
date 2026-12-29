@@ -282,8 +282,8 @@ class M14MacroTypedExprInterpObjectsTest {
 	#if !macro
 	/** Build real typed nodes on the executing host. The JavaScript run has no macro
 		context, serialized interpreter results or dependency on compiler internals. */
-	static function node(expr:TypedExprDef):TypedExpr
-		return {expr: expr, t: TDynamic(null), pos: {file: "objects", min: 0, max: 0}};
+	static function node(expr:TypedExprDef, ?t:Type):TypedExpr
+		return {expr: expr, t: t ?? TDynamic(null), pos: {file: "objects", min: 0, max: 0}};
 
 	static function ref<T>(x:T):Ref<T>
 		return {get: () -> x, toString: () -> "fixture"};

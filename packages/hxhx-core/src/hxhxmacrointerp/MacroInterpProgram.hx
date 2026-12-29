@@ -122,6 +122,10 @@ class MacroInterpProgram {
 					case [array = VArray(_)]: VObject(["array" => array, "current" => VInt(0)]);
 					default: throw new Unsupported("Expected array iterator source");
 				}
+			case "haxe.iterators.RestIterator" | "haxe.iterators.RestKeyValueIterator": switch args {
+					case [VRest(items) | VArray(items)]: MacroInterpCollections.restIterator(items, name == "haxe.iterators.RestKeyValueIterator");
+					default: throw new Unsupported("Expected rest iterator source");
+				}
 			case "haxe.iterators.MapKeyValueIterator": switch args {
 					case [VTree(tree)]: tree.invoke(vm, "keyValueIterator", []);
 					case [m = VStringMap(_) | VIntMap(_) | VKeyMap(_)]: MacroInterpCollections.container(vm, m, "keyValueIterator", []);

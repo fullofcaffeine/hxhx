@@ -518,7 +518,7 @@ private class ProjectMacroCallDispatch {
 				+ key
 				+ "` is not a project macro; ordinary typing checks the call and the target backend lowers it");
 		}
-		final source = declaration.getSourceDeclaration();
+		final source = target.interp == null ? declaration.getSourceDeclaration() : hxhx.macro.HxhxMacroInterpRunner.bindingSource(request);
 		final unsupported = source == null ? "project macro declaration `" + key +
 			"` has no source declaration" : backend.ocaml.Stage3OcamlMacroPluginEntry.unsupportedDeclarationShape(key, source);
 		if (unsupported != null)

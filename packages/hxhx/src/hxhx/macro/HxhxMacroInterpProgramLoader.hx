@@ -6,7 +6,6 @@ import hxhx.macro.MacroContextHostServices.MacroContextServices;
 import hxhx.macro.HxhxMacroInterpScope.protect;
 import hxhx.macro.HxhxMacroInterpScope.scoped;
 import hxhxmacrohost.MacroTypeWire;
-import hxhxmacrohost.MacroTypedExprWire;
 import hxhxmacrointerp.MacroInterpProgram.typeName;
 import hxhxmacrointerp.MacroInterpLoader;
 import hxhxmacrointerp.MacroInterpSession;
@@ -234,7 +233,6 @@ class HxhxMacroInterpProgramLoader {
 	function prepareFields(types:MacroTypeServices, info:TyNominalInfo, cls:ClassType, module:ResolvedModule, wire:MacroTypeWire):Void {
 		final index = types.getActiveContext().getIndex();
 		final owner = info.getFullName();
-		final file = ResolvedModule.getFilePath(module);
 		final decl = ResolvedModule.getParsed(module).getDecl();
 		final source = [
 			for (c in HxModuleDecl.getClasses(decl))
@@ -260,8 +258,7 @@ class HxhxMacroInterpProgramLoader {
 			if (init == null)
 				return materialize(field, field.expr());
 			initializers.remove(field.name);
-			final expr = new MacroSyntaxExport(new MacroSyntaxPositions(file)).quotation(init, field.pos);
-			return materialize(field, MacroTypedExprWire.typeExpr(wire, expr));
+			return materialize(field, HxhxMacroInterpMethod.initializer(types, wire, module, init, field.pos));
 		}
 		function fields(raw:Array<ClassField>, initializers:Map<String, HxExpr>):Ref<Array<ClassField>> {
 			final out = [for (field in raw) member(owner, field.name, () -> prepare(field, initializers))];
@@ -428,7 +425,15 @@ class HxhxMacroInterpProgramLoader {
 				return;
 			case TBinop(OpArrow, _, _):
 				throw "OpArrow outside a map literal";
+			case TVar(v, _):
+				hxhxmacrointerp.MacroInterpTypes.isRest(v.t);
+			case TCast(_, null):
+				hxhxmacrointerp.MacroInterpTypes.isRest(e.t);
 			case TFunction(fn):
+				// Resolve the final abstract while its type handle is still live.
+				// The VM checks the same formal when it creates the closure.
+				if (fn.args.length > 0)
+					hxhxmacrointerp.MacroInterpTypes.isRest(fn.args[fn.args.length - 1].v.t);
 				// TypedExprTools.iter visits only the function body.
 				for (arg in fn.args)
 					if (arg.value != null)

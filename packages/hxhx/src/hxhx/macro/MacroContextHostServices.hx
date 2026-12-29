@@ -403,7 +403,9 @@ class MacroContextHostServices {
 				// The filter keeps every offset, so positions inside the text stay where they were.
 				final active = HxConditionalCompilation.filterSource(code, MacroState.contextDefines());
 				final parsed = try {
-					HxParser.parseExprText(active);
+					final parser = new HxParser(active, false, position.file);
+					final syntax = parser.parseStandaloneExpression();
+					MacroSingleQuotedStringRestore.restore(syntax, parser.getSingleQuotedStrings());
 				} catch (error:HxParseError) {
 					throw new MacroContextParseError(error.message);
 				} catch (error:String) {

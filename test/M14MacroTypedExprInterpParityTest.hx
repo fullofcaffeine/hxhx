@@ -172,6 +172,99 @@ class M14MacroTypedExprInterpParityTest {
 		check(stringify(Tree.node(TArrayDecl([fn, Tree.get(Tree.local(2), "fn")]))).match(VString('["<fun>","<fun>"]')), "callable array elements");
 	}
 
+	/** Only the outer literal kind matters. Neither the spelling nor a
+		wrapper around a single-quoted string makes another format string. */
+	static function formatPredicate() {
+		final vm = new MacroTypedExprInterp();
+		final env = new MacroInterpEnv();
+		final pos:Position = {file: "Postcard.hx", min: 23, max: 41};
+		function predicate(args:Array<TypedExpr>)
+			return vm.eval(Tree.builtin("haxe.macro.MacroStringTools", "isFormatExpr", args), env);
+		var id = 0;
+		function sample(def:ExprDef, expected:Bool) {
+			final value = encodeExpr({expr: def, pos: pos});
+			final before = Std.string(value);
+			env.bind(++id, value);
+			check(predicate([Tree.local(id)]).equals(VBool(expected)), "format predicate " + def);
+			check(Std.string(value) == before, "format query changed syntax");
+		}
+		for (s in ["", "lake", "$shore"]) {
+			sample(EConst(CString(s, SingleQuotes)), true);
+			sample(EConst(CString(s, DoubleQuotes)), false);
+			sample(EConst(CString(s)), false);
+		}
+		for (c in [CInt("8"), CFloat("0.25"), CIdent("shell"), CRegexp("x", "")])
+			sample(EConst(c), false);
+		final inner:Expr = {expr: EConst(CString("bay", SingleQuotes)), pos: pos};
+		sample(EParenthesis(inner), false);
+		sample(EMeta({name: ":mark", params: [], pos: pos}, inner), false);
+		sample(ECall(inner, []), false);
+		rejects(() -> predicate([]));
+		rejects(() -> predicate([Tree.local(1), Tree.local(2)]));
+		rejects(() -> predicate([Tree.str("lake")]));
+		rejects(() -> predicate([Tree.node(TConst(TNull))]));
+		rejects(() -> predicate([Tree.node(TObjectDecl([]))]));
+		final wrongKind = tag(SingleQuotes, []);
+		final malformed = tag(EConst(CString("x")), [tag(CString("x"), [VString("x"), VString("SingleQuotes")])]);
+		env.bind(++id, VObject(["expr" => malformed, "pos" => encodePosition(pos)]));
+		rejects(() -> predicate([Tree.local(id)]));
+		env.bind(++id, VObject(["expr" => wrongKind, "pos" => encodePosition(pos)]));
+		rejects(() -> predicate([Tree.local(id)]));
+	}
+
+	/** Method and index access must enforce receiver identity even when
+		handed a typed tree that source-level checks would normally reject. */
+	static function restAccess() {
+		final env = new MacroInterpEnv();
+		final vm = new MacroTypedExprInterp();
+		final items = [VInt(3), VInt(7)];
+		env.bind(1, VRest(items));
+		env.bind(2, VArray(items.copy()));
+		final rest = Tree.local(1);
+		final index = Tree.node(TArray(rest, Tree.num(0)));
+		rejects(() -> vm.eval(Tree.method(Tree.local(2), "toArray", []), env));
+		rejects(() -> vm.eval(Tree.method(rest, "push", [Tree.num(8)]), env));
+		rejects(() -> vm.eval(Tree.method(rest, "toArray", [Tree.num(8)]), env));
+		rejects(() -> vm.eval(Tree.method(rest, "append", []), env));
+		rejects(() -> vm.eval(Tree.method(rest, "prepend", [Tree.num(1), Tree.num(2)]), env));
+		rejects(() -> vm.eval(Tree.node(TBinop(OpAssign, index, Tree.num(10))), env));
+		rejects(() -> vm.eval(Tree.node(TBinop(OpAssign, Tree.get(rest, "length"), Tree.num(0))), env));
+		check(vm.eval(index, env).match(VInt(3)) && items.length == 2, "rest write escaped");
+		check(vm.eval(Tree.method(Tree.method(rest, "iterator", []), "next", []), env).match(VInt(3)), "rest iterator");
+		// Some compiler targets inline the entire operation. Exercise the
+		// static calls directly too, including the receiver at argument zero.
+		function impl(name:String, args:Array<TypedExpr>)
+			return Tree.builtin("haxe._Rest.Rest_Impl_", name, args);
+		check(vm.eval(impl("of", [Tree.local(2)]), env).match(VRest([VInt(3), VInt(7)])), "rest conversion");
+		check(vm.eval(impl("get_length", [rest]), env).match(VInt(2)), "rest length");
+		check(vm.eval(impl("get", [rest, Tree.num(1)]), env).match(VInt(7)), "rest index");
+		check(vm.eval(impl("toString", [rest]), env).match(VString("[3,7]")), "rest text");
+		final extended = impl("prepend", [impl("append", [rest, Tree.num(9)]), Tree.num(1)]);
+		check(vm.eval(impl("toArray", [extended]), env).match(VArray([VInt(1), VInt(3), VInt(7), VInt(9)])), "rest operations");
+		check(vm.eval(Tree.method(impl("iterator", [rest]), "next", []), env).match(VInt(3)), "static iterator");
+		final pair = Tree.method(impl("keyValueIterator", [rest]), "next", []);
+		check(vm.eval(Tree.get(pair, "key"), env).match(VInt(0)) && vm.eval(Tree.get(pair, "value"), env).match(VInt(3)), "static pair");
+		rejects(() -> vm.eval(impl("toArray", [Tree.local(2)]), env));
+		var cycle:Type = null;
+		cycle = TLazy(() -> cycle);
+		rejects(() -> hxhxmacrointerp.MacroInterpTypes.isRest(cycle));
+		final child = VObject(["color" => VString("ochre")]);
+		final saved = hxhxmacrointerp.MacroInterpSnapshot.snapshotValue(VRest([child, child]));
+		switch saved {
+			case VRest([left, right]):
+				check(left == right && left != child, "rest snapshot lost sharing or leaked a mutable element");
+			default:
+				throw "lost rest snapshot";
+		}
+		env.bind(3, VRest([for (i in 0...80) VInt(i)]));
+		final bounded = new MacroTypedExprInterp(null, 30);
+		M14MacroTypedExprInterpBridgeTest.limited(() -> bounded.eval(Tree.method(Tree.local(3), "toArray", []), env));
+		function spread(operand:TypedExpr)
+			return Tree.call(Tree.fn([], Tree.num(1)), [Tree.node(TUnop(OpSpread, false, operand))]);
+		rejects(() -> vm.eval(spread(Tree.num(1)), env));
+		M14MacroTypedExprInterpBridgeTest.limited(() -> new MacroTypedExprInterp(null, 30).eval(spread(Tree.local(3)), env));
+	}
+
 	static function syntax() {
 		final env = new MacroInterpEnv();
 		final parsed = [];
@@ -266,6 +359,8 @@ class M14MacroTypedExprInterpParityTest {
 		errors();
 		bytes();
 		json();
+		formatPredicate();
+		restAccess();
 		syntax();
 		inlined();
 		M14MacroTypedExprInterpPrinterTest.run();

@@ -893,6 +893,36 @@ class MacroTypedExprExport {
 		return null;
 	}
 
+	/** Project interior omissions from the typer's checked slots. A spread
+		keeps its operand until the evaluator reaches that argument. */
+	function writeArguments(node:TypedExpr, args:Array<TypedExpr>, pos:Position, ?receiver:TypedExpr):Void {
+		var binding = node.getNamedArguments()?.getArguments() ?? node.getArgumentBinding();
+		final ctor = node.getConstructorApplication();
+		if (ctor != null) {
+			final kinds = @:privateAccess TypedExpr.operandKinds(args);
+			binding = ctor.requireArgumentBinding(@:privateAccess TypedExpr.operandTypes(args, kinds), kinds);
+		}
+		if (binding != null)
+			args = TyCallArgumentProjection.project(binding.getSlots(), args, TypedExpr.nullValue(TyType.unknown(), node.getPosition()),
+				binding.getOperandTypes().length);
+		writer.count(args.length + (receiver == null ? 0 : 1));
+		if (receiver != null)
+			writeNode(receiver, pos, false);
+		final kinds = @:privateAccess TypedExpr.operandKinds(args);
+		for (i => arg in args)
+			switch kinds[i] {
+				case Value:
+					writeNode(arg, pos, false);
+				case Spread:
+					final at = nodePosition(arg, pos);
+					writer.string("TUnop");
+					writer.unop(OpSpread);
+					writer.bool(false);
+					writeNode(arg.getExpressions()[1], at, false);
+					writeTrailer(at, arg.getType());
+			}
+	}
+
 	function writeCall(node:TypedExpr, pos:Position, nodeType:TyType):Void {
 		final exprs = node.getExpressions();
 		final callee = exprs[0];
@@ -912,7 +942,7 @@ class MacroTypedExprExport {
 				writeClassRef(providerInfo);
 				host.writeMethodField(writer, providerInfo, decl, [], host.declarationPosition(providerInfo));
 				writeTrailer(pos, callee.getType());
-				writeNodeList([receiver].concat(args), pos);
+				writeArguments(node, args, pos, receiver);
 				writeTrailer(pos, nodeType);
 				return;
 			}
@@ -924,7 +954,7 @@ class MacroTypedExprExport {
 			writeFieldRead(callee, nodePosition(callee, pos), callee.getType(), true, decl);
 		else
 			writeNode(callee, pos, false);
-		writeNodeList(args, pos);
+		writeArguments(node, args, pos);
 		writeTrailer(pos, nodeType);
 	}
 
@@ -955,7 +985,7 @@ class MacroTypedExprExport {
 			writer.string("TNew");
 			writeClassRef(info);
 			host.writeTypes(writer, params);
-			writeNodeList(exprs, pos);
+			writeArguments(node, exprs, pos);
 			writeTrailer(pos, nodeType);
 			return;
 		}
@@ -968,7 +998,7 @@ class MacroTypedExprExport {
 			writer.string("FDynamic");
 			writer.string("_new");
 			writeTrailer(pos, TyType.unknown());
-			writeNodeList(exprs, pos);
+			writeArguments(node, exprs, pos);
 			writeTrailer(pos, nodeType);
 			return;
 		}

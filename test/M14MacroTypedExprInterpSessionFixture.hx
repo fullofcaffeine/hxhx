@@ -45,7 +45,7 @@ class M14MacroTypedExprInterpSessionFixture {
 			case TFunction(fn):
 				final args = [
 					for (a in fn.args)
-						macro {v: Tree.variable($v{a.v.id}), value: $e{project(a.value)}}
+						macro {v: Tree.variable($v{a.v.id}, $e{restType(a.v.t)}), value: $e{project(a.value)}}
 				];
 				macro Tree.node(TFunction({
 					args: [$a{args}],
@@ -53,7 +53,7 @@ class M14MacroTypedExprInterpSessionFixture {
 					expr: $e{project(fn.expr)}
 				}));
 			case TReturn(x): macro Tree.node(TReturn($e{project(x)}));
-			case TCast(x, null): macro Tree.node(TCast($e{project(x)}, null));
+			case TCast(x, null): macro Tree.node(TCast($e{project(x)}, null), $e{restType(e.t)});
 			case TCast(x, TClassDecl(c)): macro Tree.node(TCast($e{project(x)}, TClassDecl(Tree.cls($v{typeName(c.get())}))));
 			case TCast(x, TAbstract(a)):
 				macro Tree.node(TCast($e{project(x)}, M14MacroTypedExprInterpSessionFixture.target($v{typeName(a.get())})));
@@ -117,6 +117,10 @@ class M14MacroTypedExprInterpSessionFixture {
 				macro Tree.node(TTry($e{project(body)}, [$a{handlers}]));
 			default: throw "unexpected fixture node " + haxe.macro.TypedExprTools.toString(e);
 		}
+	}
+
+	static function restType(t:Type):Expr {
+		return hxhxmacrointerp.MacroInterpTypes.isRest(t) ? macro M14MacroTypedExprInterpSessionFixture.primitive("haxe.Rest", [TDynamic(null)]) : macro null;
 	}
 
 	static function constructor(f:EnumField):Expr {

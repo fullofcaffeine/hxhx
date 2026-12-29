@@ -439,7 +439,7 @@ private function makeExpr(vm:VM, value:Value, pos:Position, depth:Int):Expr {
 		case VFloat(f):
 			final field = Math.isNaN(f) ? "NaN" : f < 0 ? "NEGATIVE_INFINITY" : "POSITIVE_INFINITY";
 			qualified(["std", "Math", field]).expr;
-		case VArray(items): EArrayDecl([for (item in items) child(item)]);
+		case VArray(items) | VRest(items): EArrayDecl([for (item in items) child(item)]);
 		case VStringMap(map): EArrayDecl([
 				for (k in MacroInterpSerializer.stringKeys(vm, map))
 					entry(VString(k), map.get(k))

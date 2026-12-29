@@ -111,29 +111,33 @@ class HxhxMacroInterpRunner {
 		});
 	}
 
-	/** The binder decides which arguments are syntax. In particular, a
-		variadic syntax parameter is a VM array of expressions. */
+	/** Keep Array<Expr> packed. Forward each Rest argument as syntax in
+		source order so the VM binds it exactly as it does a helper call. */
 	static function values(bound:Array<ProjectMacroArgument>, file:String, parameters:Array<MacroPluginParameter>, export:(HxExpr, Int) -> Expr):Array<Value> {
-		return [
-			for (i => arg in bound)
-				switch arg {
-					case Syntax(e):
-						encodeExpr(export(e, i));
-					case SyntaxArray(items):
-						VArray([for (offset => e in items) encodeExpr(export(e, i + offset))]);
-					case Constant(EConst(CIdent(name))) if (name == MacroDeclarationPlugin.OMITTED_DEFAULT_SENTINEL):
-						VNull;
-					// The binder uses a null literal for both omitted constants and
-					// omitted syntax. Only the latter receives an expression node.
-					case Constant(def = EConst(CIdent("null"))) if (parameters[i].match(SyntaxParameter(_, _))):
-						encodeExpr({expr: def, pos: {file: file, min: 0, max: 0}});
-					case Constant(def):
-						switch parameters[i] {
-							case ConstantParameter(t, _): constant(def, t);
-							default: throw "Expected a constant parameter";
-						}
-				}
-		];
+		final result = new Array<Value>();
+		for (i => arg in bound) {
+			switch arg {
+				case SyntaxArray(items) if (parameters[i].match(SyntaxRestParameter)):
+					for (offset => item in items)
+						result.push(encodeExpr(export(item, i + offset)));
+				case Syntax(e):
+					result.push(encodeExpr(export(e, i)));
+				case SyntaxArray(items):
+					result.push(VArray([for (offset => e in items) encodeExpr(export(e, i + offset))]));
+				case Constant(EConst(CIdent(name))) if (name == MacroDeclarationPlugin.OMITTED_DEFAULT_SENTINEL):
+					result.push(VNull);
+				// The binder uses a null literal for both omitted constants and
+				// omitted syntax. Only the latter receives an expression node.
+				case Constant(def = EConst(CIdent("null"))) if (parameters[i].match(SyntaxParameter(_, _))):
+					result.push(encodeExpr({expr: def, pos: {file: file, min: 0, max: 0}}));
+				case Constant(def):
+					result.push(switch parameters[i] {
+						case ConstantParameter(t, _): constant(def, t);
+						default: throw "Expected a constant parameter";
+					});
+			}
+		}
+		return result;
 	}
 
 	public function runBuildDeclaration(key:String, arguments:Array<HxExpr>, site:BuildMacroCallContext):Null<Array<Field>> {
@@ -183,6 +187,30 @@ class HxhxMacroInterpRunner {
 		});
 	}
 
+	/** The shared syntax binder reads written hints. Give it a signature-only
+		view when the selected declaration proves an alias denotes Rest<Expr>.
+		Keep the original declaration and method body intact. */
+	public static function bindingSource(request:ExprMacroDispatchRequest):Null<HxFunctionDecl> {
+		final selected = request.getDeclaration();
+		final source = selected.getSourceDeclaration();
+		if (source == null || source.args.length == 0)
+			return source;
+		final last = source.args.length - 1;
+		final declared = selected.getMacroSignature().getArgs()[last];
+		if (declared == null || source.args[last].isRest)
+			return source;
+		final tail = TyAliasExpansion.reveal(declared);
+		final elements = tail.getTypeArguments();
+		if (tail.getNominalIdentity()?.getCanonicalName() != "haxe.Rest" || elements.length != 1)
+			return source;
+		final syntax = TyperStage.resolveTypeHintInContext("haxe.macro.Expr", request.getTyper()?.context);
+		if (syntax == null || elements[0].getSemanticKey() != syntax.getSemanticKey())
+			return source;
+		final args = source.args.copy();
+		args[last] = new HxFunctionArg(args[last].name, "haxe.Rest<haxe.macro.Expr>", NoDefault);
+		return new HxFunctionDecl(source.name, source.visibility, source.isStatic, args, source.returnTypeHint, [], "", source.metadata);
+	}
+
 	public function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
 		final selected = request.getDeclaration();
 		final key = selected.getOwner().getCanonicalName() + "." + selected.getSignature().getName();
@@ -192,7 +220,7 @@ class HxhxMacroInterpRunner {
 		final file = request.getFilePath();
 		return atCall('$file: expression macro $key: ', () -> {
 			final arguments = request.getArguments();
-			final source = selected.getSourceDeclaration();
+			final source = bindingSource(request);
 			final bound = ProjectMacroArguments.bind(key, source, arguments, file);
 			final positions = new MacroSyntaxPositions(file);
 			final exporter = new MacroSyntaxExport(positions);

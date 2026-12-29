@@ -27,6 +27,10 @@ function invoke(vm:VM, name:String, args:Array<Value>):Value {
 			final p = args[1] ?? VNull;
 			final e = MacroStringTools.toFieldExpr(path(parts), p == VNull ? null : decodePosition(p));
 			e == null ? VNull : encodeExpr(e);
+		case ["isFormatExpr", [value]]:
+			// Quoting belongs to the outer node, even for strings without splices.
+			final expression = new MacroInterpExprReader(vm).expr(value);
+			VBool(expression.expr.match(EConst(CString(_, SingleQuotes))));
 		case ["formatString", [VString(s), p]]: encodeExpr(format(vm, s, unpackPosition(p)));
 		default: throw new Unsupported('Invalid MacroStringTools.$name call');
 	}

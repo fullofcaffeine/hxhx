@@ -20,7 +20,7 @@ private function buildSignatureEnumTree(vm:MacroTypedExprInterp, map:MacroInterp
 			return 0;
 		return switch [a, b] {
 			case [VEnum(_, _, i, _), VEnum(_, _, j, _)] if (i != j): i < j ? -1 : 1;
-			case [VEnum(_, _, _, xs), VEnum(_, _, _, ys)] | [VArray(xs), VArray(ys)]:
+			case [VEnum(_, _, _, xs), VEnum(_, _, _, ys)] | [VArray(xs) | VRest(xs), VArray(ys) | VRest(ys)]:
 				if (xs.length != ys.length)
 					return xs.length - ys.length;
 				for (i in 0...xs.length) {
@@ -180,7 +180,7 @@ function signature(vm:MacroTypedExprInterp, root:Value):String {
 				vm.spend(b.length);
 				final data = StringTools.replace(StringTools.replace(haxe.crypto.Base64.encode(b, false), "+", "%"), "/", ":");
 				output.add("s" + data.length + ":" + data);
-			case VArray(values):
+			case VArray(values) | VRest(values):
 				if (reference(arrays, values))
 					return;
 				output.add("a");
