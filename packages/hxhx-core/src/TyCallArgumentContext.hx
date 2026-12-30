@@ -10,14 +10,15 @@
 	for `start(callback:() -> Void, ms:Int, ?repeat:Int)` gives the callback its context,
 	as upstream Haxe 4.3.7 does. Rest and optional-argument skipping keep their own owner.
  */
-function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<Array<TyTypeParameterId>>, ?declarationIndex:TyperIndex):Array<Null<TyType>> {
+function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<Array<TyTypeParameterId>>, ?declarationIndex:TyperIndex,
+		?operands:Array<HxExpr>):Array<Null<TyType>> {
 	if (methodParameters != null && methodParameters.length != signatures.length)
 		throw "call context requires method binders for each signature";
 	final positional = sharedPositionalCount(signatures, arity);
 	if (positional == 0)
 		return [for (_ in 0...arity) null];
 	final arguments = substitutedArguments(signatures, methodParameters);
-	final contexts = agreed([for (types in arguments) types.slice(0, positional)], positional, declarationIndex);
+	final contexts = agreed(arguments, positional, declarationIndex, operands);
 	return [for (index in 0...arity) index < positional ? contexts[index] : null];
 }
 
@@ -34,10 +35,7 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		return null;
 	if (methodParameters != null && methodParameters.length != signatures.length)
 		throw "call context requires method binders for each signature";
-	final isClosureLiteral = switch (unwrapParenthesized(argument)) {
-		case ELambda(_, _, _) | ESourceFunction(_, _, _, _): true;
-		case _: false;
-	};
+	final literalArity = callbackArity(argument);
 	var agreedExpected:Null<TyType> = null;
 	for (candidateIndex in 0...signatures.length) {
 		final signature = signatures[candidateIndex];
@@ -58,9 +56,10 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		}
 		final raw = TyTypeSubstitution.apply(signature.getArgs()[slot], bindings);
 		final expected = argumentContext(raw);
-		final admissible = if (expected.isFunction()) {
-			isClosureLiteral
-			&& expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0;
+		final admissible = if (literalArity >= 0) {
+			if (!acceptsCallback(expected, literalArity, declarationIndex))
+				continue;
+			expected.isFunction() ? expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0 : concreteDestination(expected);
 		} else {
 			TypedCollectionExpectation.context(expected) != null || (!expected.hasUnknownComponent()
 				&& (TyperContext.expectedEnumOwner(declarationIndex, expected) != null
@@ -74,6 +73,78 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 			return null;
 	}
 	return agreedExpected;
+}
+
+/** A nullable callback argument can choose between a literal and null. */
+private function callbackArity(argument:HxExpr):Int {
+	return switch unwrapParenthesized(argument) {
+		case ELambda(names, _, _): names.length;
+		case ESourceFunction(facts, _, _, _): facts.getArguments().length;
+		case ESourceGroup([inner], _): callbackArity(inner);
+		case ETernary(_, ENull, value) | ETernary(_, value, ENull) | ESourceIf(_, ENull, value, _) | ESourceIf(_, value, ENull, _):
+			final branch = value ?? return -1;
+			callbackArity(branch);
+		case _: -1;
+	};
+}
+
+/** Open and catch-all overloads remain contenders, but supply no signature of their own. */
+private function concreteDestination(expected:TyType):Bool {
+	final type = TyAliasExpansion.revealNonNullable(expected);
+	return !type.hasUnknownComponent()
+		&& !type.isDynamic()
+		&& !type.isTypeParameter()
+		&& !TyFunctionConstraint.isFunctionConstraint(type);
+}
+
+private function acceptsCallback(expected:TyType, arity:Int, index:TyperIndex):Bool {
+	return expected.isFunction() || !concreteDestination(expected) || callbackInputs(expected, arity, index).length > 0;
+}
+
+/** Keep the abstract as the destination. Its conversion still has to accept the inferred function. */
+private function callbackInputs(destination:TyType, arity:Int, index:TyperIndex):Array<TyType> {
+	final matches = new Array<TyType>();
+	for (input in TyAbstractConversionViews.inputs(index, TyAliasExpansion.revealNonNullable(destination))) {
+		final candidate = TyAliasExpansion.revealNonNullable(input);
+		if (candidate.isFunction() && candidate.getFunctionArguments().length == arity)
+			matches.push(candidate);
+	}
+	return matches;
+}
+
+/**
+	Only a declared conversion can supply a callback signature. A shared backing
+	type alone gives no permission to pass a function. If two inputs disagree,
+	leave inference open and let ordinary conversion selection check the value.
+**/
+function callback(destination:Null<TyType>, names:Array<String>, body:HxExpr, index:TyperIndex):Null<TyType> {
+	final raw = destination ?? return null;
+	final target = TyAliasExpansion.revealNonNullable(raw);
+	if (target.isFunction())
+		return target.getFunctionArguments().length == names.length ? target : null;
+	final candidates = callbackInputs(target, names.length, index);
+	final selected = candidates.shift() ?? return null;
+	for (candidate in candidates)
+		if (!TyAssignmentCompatibility.sameType(selected, candidate))
+			return null;
+	// A header's property requirements must be checked on its inference fork.
+	// Method calls and forwarded members need the concrete receiver immediately.
+	final parameters = selected.getFunctionArguments();
+	for (slot in 0...parameters.length) {
+		final id = TyAliasExpansion.revealNonNullable(parameters[slot]).getNominalIdentity();
+		final owner = id == null ? null : index.getAbstractByFullName(id.getCanonicalName());
+		if (owner == null || owner.isCoreType())
+			continue;
+		var property = false;
+		TypedBackendSourceWalk.expression(body, expr -> switch expr {
+			case EField(EIdent(receiver), field) if (receiver == names[slot] && owner.instanceMethod(field) == null && !owner.forwardsField(field)):
+				property = true;
+			case _:
+		});
+		if (property)
+			return null;
+	}
+	return selected;
 }
 
 private function unwrapParenthesized(expr:HxExpr):HxExpr {
@@ -180,11 +251,11 @@ private function positionalArguments(signature:TyFunSig, arity:Int):Int {
 }
 
 /** A known function value supplies its existing parameter row; omission and rest selection stay with call alignment. */
-function functionValue(signature:TyCallableSignature, arity:Int, declarationIndex:TyperIndex):Array<Null<TyType>> {
+function functionValue(signature:TyCallableSignature, arity:Int, declarationIndex:TyperIndex, ?operands:Array<HxExpr>):Array<Null<TyType>> {
 	final parameters = signature.getParameters();
 	if (parameters.length != arity || parameters.filter(parameter -> parameter.isRest).length > 0)
 		return [for (_ in 0...arity) null];
-	return agreed([parameters.map(parameter -> parameter.type)], arity, declarationIndex);
+	return agreed([parameters.map(parameter -> parameter.type)], arity, declarationIndex, operands);
 }
 
 /**
@@ -193,21 +264,29 @@ function functionValue(signature:TyCallableSignature, arity:Int, declarationInde
 	throws. Argument selection still checks the original nullable parameter.
 **/
 private function argumentContext(parameter:TyType):TyType {
-	final callback = parameter.unwrapNull();
+	final callback = TyAliasExpansion.revealNonNullable(parameter);
 	if (!callback.isFunction())
 		return parameter;
 	return callback.getFunctionReturn().hasUnknownComponent() ? callback.withFunctionTypes(callback.getFunctionArguments(), TyType.unknown()) : callback;
 }
 
 /** Share the same admission and equality rules after each callable owner supplies its own binder view. */
-private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIndex:TyperIndex):Array<Null<TyType>> {
+private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIndex:TyperIndex, operands:Null<Array<HxExpr>>):Array<Null<TyType>> {
 	final contexts:Array<Null<TyType>> = [for (_ in 0...arity) null];
 	if (arguments.length == 0)
 		return contexts;
 	for (index in 0...arity) {
-		final expected = argumentContext(arguments[0][index]);
+		final literalArity = operands == null ? -1 : callbackArity(operands[index]);
+		final candidates = literalArity < 0 ? arguments : arguments.filter(types -> acceptsCallback(argumentContext(types[index]), literalArity,
+			declarationIndex));
+		if (candidates.length == 0)
+			continue;
+		final expected = argumentContext(candidates[0][index]);
 		if (expected.isFunction()) {
 			if (expected.getFunctionArguments().filter(type -> type.hasUnknownComponent()).length > 0)
+				continue;
+		} else if (literalArity >= 0) {
+			if (!concreteDestination(expected))
 				continue;
 		} else if (TypedCollectionExpectation.context(expected) == null
 			&& (expected.hasUnknownComponent()
@@ -216,7 +295,7 @@ private function agreed(arguments:Array<Array<TyType>>, arity:Int, declarationIn
 			continue;
 		}
 		var agreed = true;
-		for (types in arguments) {
+		for (types in candidates) {
 			final comparable = argumentContext(types[index]);
 			if (comparable.getSemanticKey() != expected.getSemanticKey())
 				agreed = false;

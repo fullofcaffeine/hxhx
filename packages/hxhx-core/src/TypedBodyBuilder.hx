@@ -1330,7 +1330,7 @@ class TypedBodyBuilder {
 					}
 					// A resolved `using` extension call keeps its receiver field shape so `@:resolve`
 					// on an abstract receiver does not intercept the extension method name.
-					final typedCallee = switch (callee) {
+					var typedCallee = switch (callee) {
 						// A module path has no runtime receiver. The selected overload already owns its exact holder.
 						case EField(_, name) | EIdent(name) if (moduleMethod != null):
 							final decl:TyDeclarationInfo = moduleMethod;
@@ -1342,6 +1342,20 @@ class TypedBodyBuilder {
 						case _:
 							buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, null, callable);
 					};
+					// A bare overloaded name has no unique value type. Keep the call's
+					// selected static method when an argument block needs its own steps.
+					if (selected != null
+						&& selected.getIsStatic()
+						&& !selected.getIsEnumConstructor()
+						&& resolution.getExtensionProvider() == null
+						&& typedCallee.getType().isUnknown()
+						&& typedCallee.getDeclaration() == null
+						&& (typedCallee.getTag() == NameRead
+							|| (typedCallee.getTag() == FieldRead && typedCallee.getExpressions()[0].getTag() == RuntimeTypeValue))) {
+						typedCallee = TypedExpr.staticMethodRead(selected.getSignature().getName(), selected,
+							TyCallableSignature.fromDeclaration(selected).getFunctionType(), typedCallee.getPosition(),
+							resolution.getRequiresOwnerQualification(), typedCallee.getTag() == FieldRead ? typedCallee.getExpressions()[0] : null);
+					}
 					// Inspect the callable shape without changing a nested call's exact
 					// result type: its own argument binding still owns that result.
 					final revealedCalleeType = TyAliasExpansion.revealNonNullable(typedCallee.getType());

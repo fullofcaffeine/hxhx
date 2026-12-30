@@ -647,8 +647,9 @@ class TyFunctionInference {
 		final retained = sourceTerm(value, environment);
 		if (retained != null || solver.isSealed())
 			return retained;
-		if (type.isAnonymous())
-			return literalTerm(value, type, environment);
+		final literal = callbackLiteralTerm(value, type, environment);
+		if (literal != null)
+			return literal;
 		if (!type.isUnknown())
 			return null;
 		switch value {
@@ -1476,6 +1477,35 @@ class TyFunctionInference {
 		};
 	}
 
+	/**
+		An open callback result can refer to its input, as in x -> [x].
+		Keep the element variable so each conversion can test both sides together.
+	**/
+	public function callbackLiteralTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
+		if (type.isAnonymous())
+			return literalTerm(expression, type, environment);
+		return switch expression {
+			case EParenthesized(inner, _): callbackLiteralTerm(inner, type, environment);
+			case EArrayDecl(elements) if (type.hasUnknownComponent() && !solver.isSealed()):
+				final array = type.getNominalIdentity() ?? return null;
+				if (array.getCanonicalName() != "Array" || elements.length == 0)
+					return null;
+				final first = sourceTerm(elements[0], environment) ?? return null;
+				if (elements.length > 1) {
+					// Bind all open elements together or leave the literal unchanged.
+					final candidate = solver.fork();
+					for (i in 1...elements.length) {
+						final term = sourceTerm(elements[i], environment) ?? return null;
+						if (!candidate.constrain(first, term))
+							return null;
+					}
+					solver.commit(candidate);
+				}
+				Nominal(array, [first]);
+			case _: null;
+		};
+	}
+
 	/** Build a structural term from an object literal's existing field terms without registering an occurrence. */
 	function buildLiteralTerm(expression:HxExpr, type:TyType, environment:TyFunctionEnv, ?targetSolver:TyInferenceSolver):Null<TyInferenceTerm> {
 		final activeSolver = targetSolver == null ? solver : targetSolver;
@@ -1633,14 +1663,12 @@ class TyFunctionInference {
 		final retained = occurrence(expression);
 		if (retained != null)
 			return solver.isSealed() ? publishTerm(retained) : solver.preview(retained);
-		if (solver.isSealed() || index == null || leftType.isNullable() || rightType.isNullable())
+		if (solver.isSealed() || index == null)
 			return null;
-		final left = TyAliasExpansion.reveal(leftType);
-		final right = TyAliasExpansion.reveal(rightType);
+		final left = TyAliasExpansion.revealNonNullable(leftType);
+		final right = TyAliasExpansion.revealNonNullable(rightType);
 		final array = index.getByFullName("Array");
 		if (!Std.isOfType(array, TyClassInfo)
-			|| left.isNullable()
-			|| right.isNullable()
 			|| left.getNominalIdentity() == null
 			|| right.getNominalIdentity() == null
 			|| !left.getNominalIdentity().equals(array.getIdentity())
@@ -1663,17 +1691,22 @@ class TyFunctionInference {
 			case _: return null;
 		};
 		final completeType = left.hasUnknownComponent() ? right : left;
-		final completeTerm = left.hasUnknownComponent() ? rightTerm : leftTerm;
+		final peer = left.hasUnknownComponent() ? rightType : leftType;
+		final nullable = TyAliasExpansion.reveal(peer).isNullable();
+		final completeTerm = (left.hasUnknownComponent() ? rightTerm : leftTerm) ?? TyInferenceSolver.fromType(completeType);
 		final fingerprint = TypedBodyFingerprint.exactExpression(expression);
 		final candidate = solver.fork();
-		if (!TyStructuralConstraint.constrainTerms(index, candidate, original, completeTerm == null ? TyInferenceSolver.fromType(completeType) : completeTerm))
+		final target = nonNullableReceiver(candidate.follow(completeTerm));
+		if (!TyStructuralConstraint.constrainTerms(index, candidate, original, target))
 			return null;
 		final result = candidate.preview(original);
 		if (result.hasUnknownComponent() || !TyAliasEquivalence.equivalentTypes(result, completeType))
 			return null;
 		solver.commit(candidate);
-		occurrences.push({expression: expression, term: original, sourceFingerprint: fingerprint});
-		return result;
+		// The empty literal is always non-null when evaluated.
+		// Wrap only the joined occurrence so aliases of [] keep their original type.
+		occurrences.push({expression: expression, term: nullable ? Nullable(original) : original, sourceFingerprint: fingerprint});
+		return nullable ? TyType.nullable(result) : result;
 	}
 
 	/**
@@ -1690,13 +1723,14 @@ class TyFunctionInference {
 		if (!Std.isOfType(array, TyClassInfo))
 			return null;
 		var complete:Null<TyType> = null;
+		var nullable = false;
 		final incomplete = new Array<TyInferenceTerm>();
 		for (branch in 0...types.length) {
-			final type = TyAliasExpansion.reveal(types[branch]);
+			final type = TyAliasExpansion.revealNonNullable(types[branch]);
 			if (type.isNoNormalCompletion())
 				continue;
-			if (type.isNullable()
-				|| type.getNominalIdentity() == null
+			nullable = nullable || TyAliasExpansion.reveal(types[branch]).isNullable();
+			if (type.getNominalIdentity() == null
 				|| !type.getNominalIdentity().equals(array.getIdentity())
 				|| type.getTypeArguments().length != 1)
 				return null;
@@ -1714,18 +1748,19 @@ class TyFunctionInference {
 					return null;
 			}
 		}
-		if (complete == null || incomplete.length == 0)
+		final completeType = complete ?? return null;
+		if (incomplete.length == 0)
 			return null;
 		final candidate = solver.fork();
 		for (term in incomplete) {
-			if (!TyStructuralConstraint.constrainTerms(index, candidate, term, TyInferenceSolver.fromType(complete)))
+			if (!TyStructuralConstraint.constrainTerms(index, candidate, term, TyInferenceSolver.fromType(completeType)))
 				return null;
 			final result = candidate.preview(term);
-			if (result.hasUnknownComponent() || !TyAliasEquivalence.equivalentTypes(result, complete))
+			if (result.hasUnknownComponent() || !TyAliasEquivalence.equivalentTypes(result, completeType))
 				return null;
 		}
 		solver.commit(candidate);
-		return complete;
+		return nullable ? TyType.nullable(completeType) : completeType;
 	}
 
 	/**
@@ -2902,11 +2937,12 @@ class TyFunctionInference {
 		calls and sealed replay. The source occurrence still owns its implementation.
 	 */
 	public function recordLocal(symbol:TySymbol, term:TyInferenceTerm, ?written:TyType):Void {
+		final nullable = written != null && TyAliasExpansion.reveal(written).isNullable();
+		if (nullable && TypedArrayLiteral.elementType(written) != null && term.match(Nominal(_, _)))
+			term = Nullable(term);
 		// Reading a nullable result into a written local constrains its content, but
 		// the destination keeps its own type (for example String after a Null<String> call).
-		if (written != null
-			&& !written.hasUnknownComponent()
-			&& (written.isFunction() || (term.match(Nullable(_)) && !written.isNullable())))
+		if (written != null && !written.hasUnknownComponent() && (written.isFunction() || (term.match(Nullable(_)) && !nullable)))
 			term = TyInferenceSolver.fromType(written);
 		if (solver.isSealed()) {
 			// A speculative resolver may allocate temporary declarations in its own

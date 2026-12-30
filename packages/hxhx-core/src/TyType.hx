@@ -948,7 +948,8 @@ class TyType {
 	/**
 		Join peer branch or literal element types (upstream Haxe `unify_min` semantics).
 
-		Matches `unify` except on anonymous structures, where one structure whose fields are
+		Reveals aliases on a failed join, including inside nullable wrappers.
+		For anonymous structures, one structure whose fields are
 		a subset of the other's joins to that narrower supertype recursively (for example,
 		`{id: {deep: Int}}` and `{id: {}}` join to `{id: {}}`, as in `unit.issues.Issue4196`).
 		Disjoint structures (`{a: Int}` vs `{b: String}`) and mismatched field types still
@@ -1033,6 +1034,13 @@ class TyType {
 			return a;
 		if (b.display == "Dynamic")
 			return b;
+		// Replay can expose a written alias only after peeling Null from a solved branch.
+		if (allowStructuralWidth && (a.getAliasDefinition() != null || b.getAliasDefinition() != null)) {
+			final left = TyAliasExpansion.reveal(a);
+			final right = TyAliasExpansion.reveal(b);
+			if (left.getSemanticKey() != a.getSemanticKey() || right.getSemanticKey() != b.getSemanticKey())
+				return unifyWithMode(left, right, allowStructuralWidth);
+		}
 		return null;
 	}
 

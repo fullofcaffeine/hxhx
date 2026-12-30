@@ -5,7 +5,8 @@
 	conversion planner must prove that the selected route preserves representation.
 	A Dynamic input records a deferred fallback, so later concrete uses still win.
  */
-function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyType, ?expression:HxExpr):Bool {
+function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, destination:TyType, ?expression:HxExpr):Bool {
+	final expected = TyAliasExpansion.revealNonNullable(destination);
 	final identity = expected.getNominalIdentity();
 	final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 	if (owner == null || owner.getTypeParameterIds().length != expected.getTypeArguments().length)
@@ -18,7 +19,9 @@ function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenc
 		if (declared.isDynamic()) {
 			candidate.observeDynamicUse(actual, true);
 		} else if (callback.isFunction() && isFunctionLiteral(expression)) {
-			if (!candidate.constrain(actual, TyInferenceSolver.fromType(callback),
+			// Omitted parameters enter the literal's body as nullable values.
+			final signature = TyImplicitConversionPlan.callbackStorage(callback);
+			if (!candidate.constrain(actual, TyInferenceSolver.fromType(signature),
 				(receiver, name) -> callbackMember(index, candidate, callback, receiver, name)))
 				continue;
 		} else {

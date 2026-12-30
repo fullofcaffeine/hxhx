@@ -6,6 +6,8 @@
 class M14ConditionalArrayInferenceTest {
 	static function main():Void {
 		checkOccurrences();
+		checkNullable();
+		checkArrayPeers();
 		final declarations = 'typedef Rows<T>=Array<T>;class Item{public var value:Int;public function new(value:Int){this.value=value;}}'
 			+ 'class Holder{public var rows:Null<Array<Item>>;public function new(rows:Null<Array<Item>>){this.rows=rows;}}'
 			+ 'class Owner<T>{var rows:Rows<T>;public function new(rows:Rows<T>){this.rows=rows;}'
@@ -84,7 +86,10 @@ class M14ConditionalArrayInferenceTest {
 						if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
 							for (local in method.getEnvironment().getLocals())
 								if (["items", "selected", "left"].indexOf(local.getName()) >= 0) {
-									final type = TyAliasExpansion.reveal(local.getType());
+									final result = TyAliasExpansion.reveal(local.getType());
+									if (result.isNullable() != (entry.name == "optional_field"))
+										throw "conditional Array nullability differs: " + entry.name;
+									final type = result.unwrapNull();
 									final expected = entry.name == "explicit_dynamic" ? "dynamic" : entry.name.indexOf("alias") >= 0
 										|| entry.name == "branch_declarations" ? "primitive:Int" : "nominal:Main.Item";
 									if (type.getNominalIdentity() == null
@@ -102,13 +107,178 @@ class M14ConditionalArrayInferenceTest {
 		checkRuntime();
 	}
 
+	/** Only the result can be null. Both the literal and the loop keep the exact element type. */
+	static function checkNullable():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final declarations = 'import haxe.ds.ReadOnlyArray;
+			typedef MaybeInts = Null<Array<Int>>;
+			typedef Ints = Array<Int>;
+			class Item { public function new() {} }
+			class Other { public function new() {} }
+			class Main {
+			static function read():Null<Array<Int>> return [7];
+			static function readItems():Null<Array<Item>> return [];';
+		final source = declarations
+			+ '
+			// A written Dynamic result accepts each branch independently.
+			static function mixed(n:Int):Dynamic return switch (n) {
+				case 0: (null:Null<Item>);
+				case 1: "absent";
+				default: [1];
+			};
+			static function main() {
+				final box:{rows:Null<Array<Int>>} = {rows:read()};
+				final guarded = box.rows == null ? [] : box.rows;
+				final mirrored = box.rows != null ? box.rows : [];
+				final plain:Array<Int> = [];
+				final written:MaybeInts = plain;
+				final copied = written;
+				final selected = switch (1) { case 0: []; default: (read():MaybeInts); };
+				final alias:Null<Ints> = [1];
+				final chosen = switch (1) { case 0: []; default: alias; };
+				for (item in chosen) trace(item);
+				final map = new haxe.ds.StringMap<Array<String>>();
+				map.set("key", ["pear"]);
+				final nested:Null<Array<Array<Int>>> = [[3]];
+				final right = true ? read() : [];
+				final left = false ? [] : read();
+				final reversed = if (false) [] else read();
+				final words = if (map.exists("key")) map.get("key") else [];
+				final rows = switch (1) { case 0: []; case 1: nested; default: []; };
+				for (number in right) trace(number);
+				for (word in words) trace(word);
+				for (row in rows) trace(row);
+			}
+		}';
+		sys.io.File.saveContent(path, source);
+		upstream(root, true);
+		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+		typed.getBackendProjection();
+		final expected = [
+			"guarded" => "Null<Array<Int>>",
+			"mirrored" => "Null<Array<Int>>",
+			"plain" => "Array<Int>",
+			"copied" => "Null<Array<Int>>",
+			"selected" => "Null<Array<Int>>",
+			"chosen" => "Null<Array<Int>>",
+			"item" => "Int",
+			"right" => "Null<Array<Int>>",
+			"left" => "Null<Array<Int>>",
+			"reversed" => "Null<Array<Int>>",
+			"words" => "Null<Array<String>>",
+			"rows" => "Null<Array<Array<Int>>>",
+			"number" => "Int",
+			"word" => "String",
+			"row" => "Array<Int>"
+		];
+		var replayed = false;
+		for (owner in typed.getTypedClasses())
+			for (method in owner.getFunctions()) {
+				for (statement in method.getBody().getStatements())
+					if (statement.getTag() == TypedStmt.TypedStmtTag.Var && statement.getNames()[0] == "chosen") {
+						final result = statement.getExpressions()[0].getType();
+						if (!result.isNullable() || TyAliasExpansion.revealNonNullable(result).getCanonicalDisplay() != "Array<Int>")
+							throw "switch replay lost the nullable array alias";
+						replayed = true;
+					}
+				final environment = method.getEnvironment() ?? throw "missing environment for nullable array checks";
+				for (local in environment.getLocals()) {
+					final name = local.getName();
+					if (expected.exists(name) && expected.get(name) != TyAliasExpansion.reveal(local.getType()).getCanonicalDisplay())
+						throw name + " got " + local.getType().getCanonicalDisplay();
+					expected.remove(name);
+				}
+			}
+		if (!replayed || expected.iterator().hasNext())
+			throw "missing nullable Array observation";
+		for (body in [
+			'final values = switch (1) { case 0: read(); case 1: []; default: ["wrong"]; };',
+			'final values = switch (1) { case 0: ["wrong"]; case 1: []; default: read(); };',
+			'final values = true ? (read():MaybeInts) : ["wrong"];',
+			'final values = true ? read() : [new Item()];',
+			'final values = true ? readItems() : [new Other()];',
+			'final values = true ? (null:Null<Item>) : [];',
+			'final values = true ? read() : ["wrong"];',
+			'final values = true ? (null:Null<Int>) : [];',
+			'var text:Null<String> = "x"; final values = text != null ? text : [1];',
+			'var view:Null<ReadOnlyArray<Int>> = [1]; final values = view != null ? view : ["wrong"];',
+			'var view:Null<ReadOnlyArray<Int>> = [1]; var n:Null<Int> = 1; final values = switch (1) { case 0: view; case 1: n; default: []; };',
+			'var record:Null<{length:Int}> = null; final values = record != null ? record : [];',
+			'function choose<T:String>(?xs:T) return xs == null ? [] : xs; choose("x");',
+			'for (x in (null:Null<Int>)) trace(x);'
+		]) {
+			reject(root, declarations, body);
+		}
+		Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS nullable");
+	}
+
+	/** An array can satisfy a structural contract or a declared conversion even when its element is still open. */
+	static function checkArrayPeers():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final declarations = 'import haxe.ds.ReadOnlyArray;
+			typedef Entry = {name:String, ?active:Bool};
+			abstract Input(Array<Int>) from Array<Int> {}
+			abstract Output(Array<Int>) to Array<Int> {}
+			abstract Converted(Array<Int>) {
+				function new(values:Array<Int>) this = values;
+				@:from public static function make(values:Array<Int>):Converted return new Converted(values);
+			}
+			class Main {';
+		final source = declarations
+			+ '
+				static function iterable(?xs:Iterable<Int>) return xs != null ? xs : [1];
+				static function size(?xs:{var length(default,null):Int;}) return xs == null ? [] : xs;
+				static function view(?xs:ReadOnlyArray<Int>) return xs != null ? xs : [];
+				static function entries(?xs:Array<Entry>) return xs != null ? xs : [{name:"first"}];
+				static function bounded<T:Array<Int>>(?xs:T) return xs != null ? xs : [];
+				static function input(?xs:Input) return xs != null ? xs : [];
+				static function output(?xs:Output) return xs == null ? [] : xs;
+				static function converted(?xs:Converted):Converted return xs != null ? xs : [];
+				static function main() {
+					iterable(); size(); view(); entries(); bounded(); input(); output(); converted();
+				}
+			}';
+		sys.io.File.saveContent(path, source);
+		upstream(root, true);
+		M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root}).getBackendProjection();
+		// A conversion method needs a declared result. Its backing array alone cannot select it.
+		reject(root, declarations, 'var xs:Null<Converted> = null; final values = xs != null ? xs : [];');
+		Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS array_peers");
+	}
+
+	static function reject(root:String, declarations:String, body:String):Void {
+		final path = root + "/Main.hx";
+		final invalid = declarations + 'static function main() {' + body + '}}';
+		sys.io.File.saveContent(path, invalid);
+		upstream(root, false);
+		try {
+			M14Stage3RuntimeFixture.typeMain({source: invalid, path: path, root: root});
+			throw "accepted incompatible array branch or loop " + body;
+		} catch (error:TyperError) {
+			if (error.message.indexOf("not compatible") < 0 && error.message.indexOf("no field iterator") < 0)
+				throw error;
+		}
+	}
+
 	/** Original terms survive aliasing, failed late fields and read-only replay. */
 	static function checkOccurrences():Void {
 		final index = TyperIndex.build([
-			new ResolvedModule("Array", "Array.hx", ParserStage.parse("extern class Array<T>{}", "Array.hx"))
+			new ResolvedModule("Array", "Array.hx", ParserStage.parse("extern class Array<T>{}", "Array.hx")),
+			new ResolvedModule("Ints", "Ints.hx", ParserStage.parse("typedef Ints = Array<Int>;", "Ints.hx"))
 		]);
 		final array = new TyNominalTypeId("Array");
 		final intArray = TyType.nominal(array, [TyType.fromHintText("Int")]);
+		// Ordinary source resolution can expand Ints before replay. Keep its declaration here.
+		final aliasType = TyType.nullable(index.resolveAliasDeclaration(index.getModuleDeclarations("Ints")[0]));
+		if (aliasType.unwrapNull().getAliasDefinition() == null || TyType.unify(aliasType, intArray) != null)
+			throw "ordinary unification must leave the written alias alone";
+		for (candidate in [TyType.unifyMin(aliasType, intArray), TyType.unifyMin(intArray, aliasType)]) {
+			final joined = candidate ?? throw "a solved literal did not join with an alias inside Null";
+			if (!joined.isNullable() || TyAliasExpansion.revealNonNullable(joined).getSemanticKey() != intArray.getSemanticKey())
+				throw "alias join lost nullability or the array element type";
+		}
 		final stringArray = TyType.nominal(array, [TyType.fromHintText("String")]);
 		final scope = new TyFunctionEnv("conditional-array", [], [], TyType.unknown(), TyType.unknown());
 		final inference = scope.getInference();
@@ -186,12 +356,21 @@ class M14ConditionalArrayInferenceTest {
 			throw "incompatible record field committed the empty array or the literal";
 		if (declined.conditionalArrayResult(ETernary(EBool(true), left, rightEmpty), leftType, leftTerm, rightType,
 			declined.sourceTerm(rightEmpty, declinedScope), index) != null
-			|| declined.conditionalArrayResult(ETernary(EBool(true), left, peer), leftType, leftTerm, TyType.nullable(intArray), null, index) != null)
+			|| declined.conditionalArrayResult(ETernary(EBool(true), left, peer), leftType, leftTerm, TyType.nullable(TyType.fromHintText("Int")), null,
+				index) != null)
 			throw "unsupported conditional gained inferred Array permission";
 		final candidate = declinedScope.copyForInference();
-		if (candidate.getInference().conditionalArrayResult(source, leftType, leftTerm, intArray, null, index) == null
+		final nullable = TyType.nullable(intArray);
+		final selection:HxExpr = ETernary(EBool(true), left, peer);
+		final joined = candidate.getInference().conditionalArrayResult(selection, leftType, leftTerm, nullable, TyInferenceSolver.fromType(nullable), index);
+		if (joined == null
+			|| joined.getSemanticKey() != nullable.getSemanticKey()
+			|| candidate.getInference().expressionType(left, leftType, candidate).getSemanticKey() != intArray.getSemanticKey()
 			|| !declined.expressionType(left, TyType.unknown(), declinedScope).hasUnknownComponent())
 			throw "speculative conditional leaked its child solution";
+		candidate.getInference().seal([]);
+		if (candidate.getInference().expressionType(selection, leftType, candidate).getSemanticKey() != nullable.getSemanticKey())
+			throw "replay lost the conditional's nullable wrapper";
 		final fixed:HxExpr = EArrayDecl([]);
 		declined.contextualCollection(fixed, intArray);
 		if (declined.conditionalArrayResult(ETernary(EBool(true), left, fixed), leftType, leftTerm, stringArray, declined.sourceTerm(fixed, declinedScope),
