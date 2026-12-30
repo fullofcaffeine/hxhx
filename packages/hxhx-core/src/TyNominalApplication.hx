@@ -41,12 +41,10 @@ function fieldType(index:TyperIndex, field:TyFieldInfo, receiver:TyType):TyType 
 		if (owner == null || !owner.getIsEnum())
 			return effective;
 		// A nullary constructor can fix some result arguments and leave others
-		// free. Give each read its own inference holes without changing the
-		// declaration or discarding constraints on bounded parameters.
+		// free. A bound restricts possible solutions without fixing the argument.
 		final bindings = new haxe.ds.StringMap<TyType>();
 		for (parameter in parameterIds(owner))
-			if (index.getParameterBounds(parameter).length == 0)
-				bindings.set(parameter.getCanonicalKey(), TyType.unknown());
+			bindings.set(parameter.getCanonicalKey(), TyType.unknown());
 		return TyTypeSubstitution.apply(effective, bindings);
 	}
 	final owner = index.getByFullName(field.getOwner().getCanonicalName());

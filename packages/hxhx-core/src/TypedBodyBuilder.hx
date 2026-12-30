@@ -1239,7 +1239,7 @@ class TypedBodyBuilder {
 						final receiver = buildExpr(callee, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 						final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 						final application = typeResolver == null ? null : typeResolver.constructorApplication(receiver.getType(),
-							TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments);
+							TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments, environment);
 						return TypedExpr.superConstructorCall(receiver, typedArguments, position, application);
 					case ELambda(names, body, signature) if (names.length == arguments.length):
 						final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
@@ -1570,7 +1570,7 @@ class TypedBodyBuilder {
 				final typedArguments = buildExpressions(arguments, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, contexts);
 				// A spread contributes its checked container type, as it does for calls.
 				final constructor = typeResolver == null ? null : typeResolver.constructorApplication(nodeType,
-					TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments);
+					TypedExpr.operandTypes(typedArguments, TypedExpr.operandKinds(typedArguments)), arguments, environment);
 				final multiType = constructor == null ? null : constructor.getMultiTypeConstruction();
 				multiType == null ? TypedExpr.newValue(typePath, typedArguments, nodeType, position,
 					constructor) : multiType.apply(typedArguments, nodeType, position);
@@ -1758,7 +1758,7 @@ class TypedBodyBuilder {
 				} else {
 					final arguments = [typedStart, typedEnd];
 					final constructor = typeResolver.constructorApplication(nodeType, TypedExpr.operandTypes(arguments, TypedExpr.operandKinds(arguments)),
-						[start, end]);
+						[start, end], environment);
 					if (constructor == null || nodeType.getNominalIdentity() == null)
 						throw new TyperError("<typed-body>", diagnosticPosition, "interval requires its exact core constructor application");
 					TypedExpr.newValue(nodeType.getNominalIdentity().getCanonicalName(), arguments, nodeType, position, constructor);

@@ -1676,11 +1676,11 @@ class TyperStage {
 					result: indexed.type
 				};
 			},
-			constructorApplication: function(constructed, arguments, sources) {
+			constructorApplication: function(constructed, arguments, sources, environment) {
 				return TypedConstructorSelection.select(context.getIndex(), constructed, arguments, sources,
 					(signature, actual,
 							parameters) -> overloadCandidateScore(signature, TyBasicNullArgument.scoringTypes(signature, actual, context), actual.length,
-							parameters, context.getIndex()));
+							parameters, context.getIndex()), environment == null || arguments.length == 0 ? null : environment.getInference());
 			},
 			constructorArgumentContexts: function(expression, path, sources, environment) {
 				return constructorArgumentContexts(path, constructorPathType(path, context, environment, null, sources, expression).contextual, sources,
@@ -1740,6 +1740,7 @@ class TyperStage {
 							throw "selected extension lost its receiver";
 					}
 				var signature = appliedCallSignature(declaration, callee, inferenceEnvironment, context, position);
+				signature = lexicalEnvironment.getInference().enumSignature(declaration, signature, context.getIndex());
 				final replayParams = [declaration.getTypeParameterIds()];
 				final replayShared = TyCallArgumentContext.shared([signature], supplied.length, replayParams, context.getIndex());
 				// Open callback inputs as selection did, so generic bindings come from the same evidence.
@@ -2012,7 +2013,11 @@ class TyperStage {
 						final expected = scope.getInference().localType(parameter);
 						final actual = inferExprType(expression, scope, ctx, HxFunctionDecl.getPos(fn), expected);
 						if (expected.hasUnknownComponent()) {
-							if (!scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex()))
+							final accepted = TyEnumDefault.isOpen(actual,
+								ctx.getIndex()) ? scope.getInference()
+								.bindEnumDefault(parameter, expression,
+									scope) : scope.getInference().constrain([EIdent(parameter.getName())], [actual], scope, ctx.getIndex());
+							if (!accepted)
 								throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default conflicts with parameter inference");
 						} else if (isStrict() && overloadArgScore(expected, actual, [], ctx.getIndex()) < 0) {
 							throw new TyperError(ctx.getFilePath(), HxFunctionDecl.getPos(fn), "function default is not compatible with its parameter");
@@ -2036,12 +2041,15 @@ class TyperStage {
 		var completeReturnEvidence = true;
 		var settledOpenFunctionReturn = false;
 		var selfBound = false;
-		final returnExprTy = inferReturnType(semanticBody, scope, ctx, complete ->
+		var returnedParameter:Null<TySymbol> = null;
+		var returnExprTy = inferReturnType(semanticBody, scope, ctx, complete ->
 			completeReturnEvidence = complete, retHintText != null && retHintText.length > 0 ? null : () -> {
 			final candidate = semanticDeclaration == null ? null : ctx.getIndex().getMethodBodyResults().selfBoundCandidate(semanticDeclaration);
 			candidate != null ? candidate : scope.getInference().selfBoundResult();
-		}, () -> selfBound = true, () -> settledOpenFunctionReturn = true);
-		final retTy = if (constructorBody && Std.isOfType(ctx.currentClass(), TyAbstractInfo)) {
+		},
+			() -> selfBound = true, () -> settledOpenFunctionReturn = true,
+			terms -> returnedParameter = scope.getInference().returnedParameter(terms, scope.getParams(), ctx.getIndex()));
+		var retTy = if (constructorBody && Std.isOfType(ctx.currentClass(), TyAbstractInfo)) {
 			// An abstract constructor initializes its backing value and completes with
 			// Void. Haxe permits a written result annotation, but that annotation does
 			// not describe body completion. The indexed signature independently owns
@@ -2086,6 +2094,18 @@ class TyperStage {
 			for (entry in scope.getInference().solvedActiveMethodResults())
 				ctx.getIndex().getMethodBodyResults().observeActiveResult(entry.declaration, entry.type);
 		scope.sealInference();
+		if (ctx.getIndex() != null && !scope.isSpeculative())
+			scope.getInference().publishEnumInputs(ctx.getIndex().getMethodInputs());
+		// The body's preview predates sealing. Only a returned parameter carries the
+		// same proven binder from its default into the checked method result.
+		if (returnedParameter != null && scope.getReturnType().isUnknown() && TyEnumDefault.isOpen(retTy, ctx.getIndex())) {
+			final sealed = returnedParameter.getType();
+			if (sealed.hasOpenMethodParameter() && !sealed.hasUnknownComponent()) {
+				final published = retTy.isNullable() && !sealed.isNullable() ? TyType.nullable(sealed) : sealed;
+				retTy = returnExprTy = published;
+				completeReturnEvidence = true;
+			}
+		}
 		final settledOpen = settledOpenFunctionReturn && retTy.hasUnknownComponent();
 		if (onResult != null)
 			onResult({
@@ -2308,7 +2328,7 @@ class TyperStage {
 		exit. Missing evidence still prevents publication of a checked method result.
 	 */
 	static function inferReturnType(statements:Array<HxStmt>, scope:TyFunctionEnv, ctx:TyperContext, ?onEvidence:Bool->Void, ?boundResult:Void->Null<TyType>,
-			?onBound:Void->Void, ?onSettledOpenFunction:Void->Void):TyType {
+			?onBound:Void->Void, ?onSettledOpenFunction:Void->Void, ?onReturns:Array<TyInferenceTerm>->Void):TyType {
 		var out:Null<TyType> = null;
 		var sawUnresolvedValueReturn = false;
 		var sawIncompleteReturnType = false;
@@ -2349,12 +2369,28 @@ class TyperStage {
 				out = TyType.fromHintText("Dynamic");
 				return;
 			}
-			out = u;
+			// The ordinary join discards a bare null. Keep that return path on
+			// the enum result, including when a later pass has solved its payload.
+			out = (out.isNullLiteral() || t.isNullLiteral())
+				&& TyEnumValueCompatibility.isConcreteEnum(ctx.getIndex(), u) ? TyType.nullable(u) : u;
 		}
 
 		for (s in statements)
 			typeStatementInScope(s, scope, ctx);
 		final finished = controls.finishReturns(rootTarget);
+		if (finished.length > 0 && onReturns != null && scope.getParams().length > 0)
+			onReturns([for (returned in finished) returned.term]);
+		// After a caller specializes the input, an empty constructor on another
+		// return path still has to acquire the same payload before the join.
+		if (finished.length > 1) {
+			final types = [for (returned in finished) scope.getInference().termType(returned.term)];
+			final known = Lambda.find(types, type -> !type.hasUnknownComponent()
+				&& TyEnumValueCompatibility.isConcreteEnum(ctx.getIndex(), type));
+			if (known != null)
+				for (i in 0...types.length)
+					if (TyEnumDefault.isOpen(types[i], ctx.getIndex()))
+						scope.getInference().constrainTerm(finished[i].term, known, ctx.getIndex());
+		}
 		// A result the method's own call bound before any return is Haxe 4.3.7's bound result
 		// monomorph: each return unifies with it, through `Null`, instead of joining.
 		final bound = boundResult == null ? null : boundResult();
@@ -2780,7 +2816,10 @@ class TyperStage {
 			return implicitConversion.getScore();
 		// Declared parameters compare by identity, never by a coincidentally equal
 		// class or binder spelling. Preserve the existing incomplete-input policy.
-		if (expected.isTypeParameter() || actual.isTypeParameter())
+		if (expected.isTypeParameter()
+			|| actual.isTypeParameter()
+			|| expected.hasOpenMethodParameter()
+			|| actual.hasOpenMethodParameter())
 			return expected.isUnknown() || actual.isUnknown() || expected.isDynamic() || actual.isDynamic() ? 0 : -1;
 		final exp = normalizeOverloadTypeName(expected);
 		final act = normalizeOverloadTypeName(actual);
@@ -3423,10 +3462,11 @@ class TyperStage {
 			c = overloadOwners[0];
 		// Selection scores the contract callers satisfy. A macro receives syntax at
 		// its Expr positions; every other declaration keeps its resolved signature.
-		function callableFor(owner:TyNominalInfo, candidate:TyFunSig, receiverType:Null<TyType>):TyFunSig {
+		function callableFor(owner:TyNominalInfo, candidate:TyFunSig, receiverType:Null<TyType>, selected:Bool = false):TyFunSig {
 			final declaration = owner.declarationForSignature(candidate);
-			return macroCallSignature(declaration,
+			final applied = macroCallSignature(declaration,
 				TyNominalApplication.signature(ctx.getIndex(), owner, receiverType, TyMacroCallSignature.written(declaration, candidate)), ctx, scope, pos);
+			return selected ? applied : scope.getInference().enumSignature(declaration, applied, ctx.getIndex());
 		}
 		function inputTrial(declaration:TyDeclarationInfo, signature:TyFunSig, actual:Array<TyType>):Null<TyMethodInputState.TyMethodInputTrial> {
 			// Positional evidence is unambiguous only after every fixed slot is supplied.
@@ -3459,8 +3499,14 @@ class TyperStage {
 					effectiveReceiverType = refinedReceiver;
 			}
 			final boundReceiver = receiver == null ? (isStatic ? null : currentThisType(ctx)) : effectiveReceiverType;
-			var applied = callableFor(owner, signature, receiver == null ? (isStatic ? expectedEnum : boundReceiver) : effectiveReceiverType);
+			final checked = callableFor(owner, signature, receiver == null ? (isStatic ? expectedEnum : boundReceiver) : effectiveReceiverType, true);
 			final declaration = owner.declarationForSignature(signature);
+			if (!inference.constrainEnumInputs(declaration, checked, {expressions: args, order: order}, actual, scope, ctx.getIndex())) {
+				if (probe)
+					return {type: TyType.unknown(), declaration: null};
+				throw new TyperError(ctx.getFilePath(), pos, "argument conflicts with inferred enum default");
+			}
+			var applied = inference.enumSignature(declaration, checked, ctx.getIndex());
 			final trial = inputTrial(declaration, applied, ranked);
 			if (trial != null) {
 				applied = trial.getSignature();
@@ -4632,6 +4678,9 @@ class TyperStage {
 				final selected = parameterType.isNullable() && !valueType.isNullable() ? TyType.nullable(valueType) : valueType;
 				argumentTypes[parameterIndex] = selected;
 				parameterSymbols[parameterIndex].setType(selected);
+				if (TyEnumDefault.isOpen(valueType, ctx.getIndex())
+					&& !scope.getInference().bindEnumDefault(parameterSymbols[parameterIndex], defaults[index], scope))
+					throw new TyperError(ctx.getFilePath(), pos, "function default conflicts with parameter inference");
 			} else if (valueType.isNullLiteral() && !parameterType.isNullable()) {
 				// An explicit null default supplies null even without question-mark syntax.
 				final selected = TyType.nullable(parameterType);
@@ -5353,12 +5402,15 @@ class TyperStage {
 
 	/** Apply only a selected enum singleton's owner arguments; ordinary static storage has no receiver. */
 	static function selectedFieldType(field:TyFieldInfo, receiver:Null<TyType>, expected:Null<TyType>, ctx:TyperContext):TyType {
-		final contextual = ctx.expectedEnumConstructorField(field.getName(), expected);
-		if (contextual == field) {
-			final expectedEnum = TyperContext.expectedEnumType(ctx.getIndex(), expected);
+		// Lookup needs a complete context to disambiguate bare names. Once the
+		// field is selected, even a partial application can fix some payloads.
+		if (field.getIsStatic() && expected != null) {
 			final owner = TyperContext.expectedEnumOwner(ctx.getIndex(), expected);
-			return TyNominalApplication.applyType(ctx.getIndex(), owner, expectedEnum == null ? TyAliasExpansion.revealNonNullable(expected) : expectedEnum,
-				field.getType());
+			if (owner != null && owner.fieldInfo(field.getName()) == field && isDeclaredEnumConstructor(owner, field.getName())) {
+				final expectedEnum = TyperContext.expectedEnumType(ctx.getIndex(), expected);
+				if (expectedEnum != null)
+					return TyNominalApplication.applyType(ctx.getIndex(), owner, expectedEnum, field.getType());
+			}
 		}
 		return TyNominalApplication.fieldType(ctx.getIndex(), field, receiver);
 	}
@@ -5539,8 +5591,9 @@ class TyperStage {
 		final hasSpread = args.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0;
 		if (hasSpread || declarations.indexOf(null) >= 0)
 			return [for (_ in args) null];
-		final signatures = candidates.map(signature -> TyNominalApplication.signature(ctx.getIndex(), contextPath.getOwner(), contextPath.getOwnerType(),
-			signature));
+		final signatures = candidates.map(signature -> scope.getInference()
+			.enumSignature(contextPath.getOwner().declarationForSignature(signature),
+				TyNominalApplication.signature(ctx.getIndex(), contextPath.getOwner(), contextPath.getOwnerType(), signature), ctx.getIndex()));
 		final parameters = declarations.map(declaration -> declaration.getTypeParameterIds());
 		final contexts = TyCallArgumentContext.shared(signatures, args.length, parameters, ctx.getIndex());
 		// Bare enum constructors inside fresh fields need the same agreed context in inference and replay.
@@ -5555,6 +5608,17 @@ class TyperStage {
 			&& scope.getInference().isSealed() ? null : type);
 	}
 
+	/** Both new and super need the selected constructor's enum inputs before sealed body replay. */
+	static function hasEnumConstructorDefault(path:TypedConstructorPath, index:TyperIndex):Bool {
+		final owner = path.getOwner();
+		return Lambda.exists(owner.instanceMethodCandidates("new"), candidate -> {
+			final declaration = owner.declarationForSignature(candidate);
+			return declaration != null
+				&& candidate.getArgOptional().indexOf(true) >= 0
+				&& TyEnumDefault.slots(declaration, index.getMethodBodyResults().signature(declaration).getArgs(), index, false).length > 0;
+		});
+	}
+
 	/** Validate result-producing branches before their types are merged, without revisiting lexical declarations. */
 	static function inferExprType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, ?expectedResult:TyType):TyType {
 		final protocolSourceType = scope.protocolSourceType(expr);
@@ -5562,6 +5626,20 @@ class TyperStage {
 			return scope.getInference().expressionType(expr, protocolSourceType, scope);
 		final capture:Null<TyMethodCallCapture> = expr.match(ECall(_, _)) ? {selection: null} : null;
 		var result = inferExprValueType(expr, scope, ctx, pos, expectedResult, capture);
+		if (result.getNominalIdentity() != null && !scope.getInference().isSealed() && result.hasUnknownComponent())
+			switch expr {
+				case EIdent(_) | EEnumValue(_) | EField(_, _):
+					final owner = ctx.getIndex() == null ? null : ctx.getIndex().getByFullName(result.getNominalIdentity().getCanonicalName());
+					if (owner != null && owner.getIsEnum()) {
+						final field = resolveFieldDeclaration(expr, scope, ctx, pos, expectedResult);
+						if (field != null
+							&& field.getIsStatic()
+							&& field.getOwner().equals(owner.getIdentity())
+							&& isDeclaredEnumConstructor(owner, field.getName()))
+							scope.getInference().enumSingleton(expr, field, owner, result);
+					}
+				default:
+			}
 		final classScheme = result.getClassValueScheme();
 		if (classScheme != null
 			&& expectedResult != null
@@ -5600,6 +5678,8 @@ class TyperStage {
 			case ECall(callee, arguments):
 				final selection = capture.selection;
 				final declaration = selection == null ? null : selection.declaration;
+				if (declaration != null && result.hasOpenMethodParameter())
+					result = scope.getInference().enumDefaultResult(expr, declaration, result);
 				if (declaration != null)
 					switch callee {
 						case EField(receiver, _) | ENullSafeField(receiver, _):
@@ -5612,8 +5692,8 @@ class TyperStage {
 				// An omitted result annotation belongs to body inference. Once body inference
 				// refines that result to a type mentioning a method type parameter (e.g.
 				// `Lambda.filter<A>` -> `Array<A>`), instantiate it through `inferDirectCall`
-				// just like a written generic return type; concrete non-generic refined returns
-				// (such as `eq<T>` -> `Void`) stay on the ordinary path.
+				// just like a written generic return type. Even a concrete result needs that
+				// path when the operands share an open enum payload through a generic slot.
 				final declaredReturn = declaration == null ? TyType.unknown() : declaration.getSignature().getReturnType();
 				final refinedGenericReturn = declaration == null
 					|| declaration.getTypeParameterIds().length == 0 ? TyType.unknown() : ctx.refinedMethodReturnType(declaration, declaredReturn);
@@ -5622,7 +5702,11 @@ class TyperStage {
 					&& TyTypeSubstitution.parameterIdentities(refinedGenericReturn)
 						.filter(id -> declaration.getTypeParameterIds().filter(owned -> owned.equals(id)).length > 0)
 						.length > 0;
-				final usesRefinedGenericReturn = refinedMentionsMethodParam
+				final openEnumOperand = declaredReturn.isUnknown()
+					&& !refinedGenericReturn.hasUnknownComponent()
+					&& selection.actual != null
+					&& Lambda.exists(selection.actual, type -> TyEnumDefault.containsOpen(type, ctx.getIndex()));
+				final usesRefinedGenericReturn = (refinedMentionsMethodParam || openEnumOperand)
 					&& (!scope.getInference().isSealed() || scope.getInference().directCallType(expr, declaration) != null);
 				selectedGenericResult = declaration != null
 					&& declaration.getTypeParameterIds().length > 0
@@ -5706,8 +5790,9 @@ class TyperStage {
 						&& !scope.getInference().constrain([unwrappedExpr], [expectedResult], scope, ctx.getIndex()))
 						throw new TyperError(ctx.getFilePath(), pos, "callback conflicts with its expected type");
 					result = scope.getInference().expressionType(unwrappedExpr, result, scope);
-				} else if (method.getTypeParameterIds().length > 0) {
-					result = scope.getInference().captureMethod(unwrappedExpr, result, method.getTypeParameterIds(), method.getSignature());
+				} else if (method.getTypeParameterIds().length > 0 || result.hasOpenMethodParameter()) {
+					result = scope.getInference()
+						.captureMethod(unwrappedExpr, result, method.getTypeParameterIds(), method.getSignature(), false, method, ctx.getIndex());
 					if (expectedResult != null
 						&& !scope.getInference().constrain([unwrappedExpr], [expectedResult], scope, ctx.getIndex()))
 						throw new TyperError(ctx.getFilePath(), pos, "generic callback conflicts with its expected type");
@@ -5731,7 +5816,11 @@ class TyperStage {
 		if (expectedResult != null
 			&& !expectedResult.hasUnknownComponent()
 			&& !result.hasUnknownComponent()
-			&& (selectedGenericResult || scope.getInference().canReceiveContext(expr, scope))
+			&& (selectedGenericResult
+				|| scope.getInference().canReceiveContext(expr, scope)
+				|| (capture != null
+					&& result.hasTypeParameter()
+					&& TyEnumValueCompatibility.isConcreteEnum(ctx.getIndex(), result.unwrapNull())))
 			&& !functionValueFits(expectedResult, result, ctx.getIndex()))
 			throw new TyperError(ctx.getFilePath(), pos, "inferred value "
 				+ result.getDisplay()
@@ -6774,8 +6863,13 @@ class TyperStage {
 				switch (callee) {
 					case ESuper:
 						// Parent construction completes with Void; it never produces a new receiver.
-						for (argument in args)
-							inferExprType(argument, scope, ctx, pos);
+						final actual = [for (argument in args) inferExprType(argument, scope, ctx, pos)];
+						final parent = TypedConstructorPath.select(ctx.getIndex(), TySuperType.resolve(ctx.currentClass(), scope.isStaticContext()));
+						if (parent != null && args.length > 0 && hasEnumConstructorDefault(parent, ctx.getIndex()))
+							resolveMethodCall(parent.getOwner(), "new", false, args, scope, ctx, pos, null, {
+								expression: callee,
+								type: parent.getOwnerType()
+							}, actual);
 						return TyType.fromHintText("Void");
 					case EIdent("__hxhx_throw") if (args.length == 1):
 						inferExprType(args[0], scope, ctx, pos);
@@ -7197,17 +7291,16 @@ class TyperStage {
 				// Constructor parameters constrain omitted inputs just like ordinary
 				// method parameters. Reuse the nearest declared owner's selection and
 				// optional/rest alignment without traversing operand declarations again.
-				if (args.filter(argument -> scope.getInference().canReceiveContext(argument, scope)).length > 0) {
-					final constructor = TypedConstructorPath.select(ctx.getIndex(), applied);
-					if (constructor != null)
-						resolveMethodCall(constructor.getOwner(), "new", false, args, scope, ctx, pos, null, {
-							expression: expr,
-							type: constructor.getOwnerType()
-						}, argumentTypes);
-				}
-				validateClassArguments(applied, ctx, pos);
 				final selectedConstructor = TypedConstructorPath.select(ctx.getIndex(), applied);
 				final constructors = selectedConstructor == null ? [] : selectedConstructor.getOwner().instanceMethodCandidates("new");
+				if (selectedConstructor != null
+					&& ((args.length > 0 && hasEnumConstructorDefault(selectedConstructor, ctx.getIndex()))
+						|| Lambda.exists(args, argument -> scope.getInference().canReceiveContext(argument, scope))))
+					resolveMethodCall(selectedConstructor.getOwner(), "new", false, args, scope, ctx, pos, null, {
+						expression: expr,
+						type: selectedConstructor.getOwnerType()
+					}, argumentTypes);
+				validateClassArguments(applied, ctx, pos);
 				if (constructors.length == 1) {
 					final signature = TyNominalApplication.signature(ctx.getIndex(), selectedConstructor.getOwner(), selectedConstructor.getOwnerType(),
 						constructors[0]);

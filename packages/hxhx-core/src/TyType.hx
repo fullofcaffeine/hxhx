@@ -305,6 +305,9 @@ class TyType {
 		return new TyType({display: "Open<" + identity.getName() + ">", kind: KIND_OPEN_METHOD_PARAMETER, openMethodParameterIdentity: identity});
 	}
 
+	public function getOpenMethodParameterIdentity():Null<TyOpenMethodParameterId>
+		return openMethodParameterIdentity;
+
 	public function isOpenMethodParameter():Bool
 		return kind == KIND_OPEN_METHOD_PARAMETER;
 
@@ -317,6 +320,7 @@ class TyType {
 		return containsComponent(type -> type.isTypeParameter(), []);
 
 	/** Walk each definition once; application arguments remain separate children. */
+	@:allow(TyEnumDefault)
 	function containsComponent(predicate:TyType->Bool, visited:Array<TyAliasDefinition>):Bool {
 		if (predicate(this))
 			return true;

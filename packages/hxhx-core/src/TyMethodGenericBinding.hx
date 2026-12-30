@@ -264,6 +264,7 @@ class TyMethodGenericBinding {
 	}
 
 	/** Replace each nested call-local open parameter (`Open<T>`) with Unknown. **/
+	@:allow(TyEnumDefault)
 	static function openPartsUnknown(type:TyType):TyType {
 		if (type == null || type.isOpenMethodParameter())
 			return TyType.unknown();
@@ -278,6 +279,8 @@ class TyMethodGenericBinding {
 		if (arguments.length == 0)
 			return type;
 		final replaced = [for (argument in arguments) openPartsUnknown(argument)];
+		if (type.getAliasDefinition() != null)
+			return TyType.aliasApplication(type.getAliasDefinition(), replaced);
 		final identity = type.getNominalIdentity();
 		if (identity != null)
 			return TyType.nominal(identity, replaced, substitutedGenericDisplay(type, replaced));
@@ -738,6 +741,24 @@ class TyMethodGenericBinding {
 		if (left.isNullable() || right.isNullable()) {
 			final inner = unifyBinding(left.unwrapNull(), right.unwrapNull());
 			return inner == null ? null : TyType.nullable(inner);
+		}
+		// Repeated generic arguments may be records with an open payload on only
+		// one side. Join leaves only when names, access and optionality agree.
+		if (left.isAnonymous() && right.isAnonymous()) {
+			final a = left.getAnonymousFieldTypes();
+			final b = right.getAnonymousFieldTypes();
+			final holes = [for (_ in a) TyType.unknown()];
+			if (a.length != b.length
+				|| left.withAnonymousTypes(holes).getSemanticKey() != right.withAnonymousTypes(holes).getSemanticKey())
+				return null;
+			final fields:Array<TyType> = [];
+			for (i in 0...a.length) {
+				final field = unifyBinding(a[i], b[i]);
+				if (field == null)
+					return null;
+				fields.push(field);
+			}
+			return left.withAnonymousTypes(fields);
 		}
 		final leftId = left.getNominalIdentity();
 		final rightId = right.getNominalIdentity();
