@@ -1105,7 +1105,38 @@ class M14TypedBodyBoundaryIntegrationTest {
 		});
 	}
 
+	/** Use real Array declarations so map's method type parameter participates in selection. */
+	static function chainedCallbacks():Void {
+		final root = "test/fixtures/chained_callback_replay";
+		final path = root + "/Main.hx";
+		final expected = "2,3\n7\n1,5\n2,3\nv8!,v9!\n47\n";
+		M14Stage3RuntimeFixture.observe({command: "node_modules/.bin/haxe", arguments: ["-cp", root, "--run", "Main"], expected: expected});
+		final source = sys.io.File.getContent(path);
+		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+		final main = findFunction(findClass(typed, "Main"), "main");
+		final locals = main.getEnvironment().getLocals();
+		final names = [for (local in locals) local.getName()].join(",");
+		assertTrue(names == "xs,n,n,key,a,b,c,ys,left,right,both,n,keep,n,t,blocks,outer,x,x,inner,y,y,labels,value,nested,n,a,b,total",
+			"unexpected callback declaration order " + names);
+		// The two filter calls inside the same callback must be distinguishable at export.
+		final filters = new Array<String>();
+		function inspect(node:TypedExpr):Void {
+			final method = node.getDeclaration();
+			if (node.getTag() == Call && method != null && method.getSignature().getName() == "filter") {
+				final range = node.getPosition()?.getSourceRange();
+				assertTrue(range != null, "missing nested call range");
+				filters.push(source.substring(range.min, range.max));
+			}
+			for (child in node.getExpressions())
+				inspect(child);
+		}
+		inspect(variableInitializer(main.getBody(), "nested"));
+		assertTrue(filters.join(";") == "ys.filter(x -> x > outer);inner.filter(y -> y > 0)", "nested filter ranges " + filters);
+		JsRuntimeFixture.assertRuntime(typed, "Main", expected);
+	}
+
 	static function main():Void {
+		chainedCallbacks();
 		final filePath = "checks/TypedBodyMain.hx";
 		final source = [
 			"package demo;",

@@ -120,7 +120,7 @@ generation first and fails on any compiler error, file difference or runtime
 mismatch. The full graph now types `TyFunctionParameter.copy` in `TyType.new`
 and the guarded comprehension in `TypedGuardedPatternPlan`.
 
-### Remaining standalone typing failures
+### Standalone compiler progress
 
 Slice 10 clears the loop in `TyperIndex` and the call to `bindProject` in
 `HxhxMacroInterpRuntime`. Haxe 4.3.7 reports `Null<Array<T>>` for a choice
@@ -223,13 +223,11 @@ class Main {
 
 #### Slice 12 reproduction
 
-`ParserProbe`, `TyperProbe` and `hxhx.Main` all stop before generation in
-`TyMethodGenericBinding.collect` (lines 563–569). The typer expects variable
-`key` but recorded lambda parameter `parameter`. There are no generated ML
-files or native output to compare for the parser yet. Save this example as
-`Main.hx` and run the two compiler commands above. Stock prints `[2,3]`.
-Standalone reports `typed local declaration replay mismatch for Main#static:main()->unknown#0: expected variable key but typing recorded lambda-parameter n`.
-Either array operation alone passes typing.
+Save this example as `Main.hx` and run the commands above. Stock eval and
+the standalone executable with an empty `PATH` both print `[2,3]`.
+Node prints `[ 2, 3 ]` for the array in both JavaScript builds. The stock
+JS comparison uses `js.Browser.console.log` in place of `Sys.println`.
+Printing `Std.string(key)` also gives `[2,3]` on Node.
 
 ```haxe
 class Main {
@@ -240,6 +238,111 @@ class Main {
   }
 }
 ```
+
+The typer checks the receiver, including the parameter of `filter`, before
+it selects `map`. Rebuilding the generic signature used to visit that
+parameter again after the second `n`. The typer now reuses the selected
+instance signature. Both passes see `xs`, `n`, `n`, then `key`.
+This also covers the chain in `TyMethodGenericBinding.collect`.
+
+Copy `test/fixtures/chained_callback_replay/Main.hx` into a fresh `$CASE`
+directory to test longer chains, block callbacks, captures and a generic
+method with a two-argument callback. The two
+chains inside one callback need distinct source ranges so the OCaml
+compiler can distinguish repeated calls to the same method.
+`nice -n 5 haxe test/m14_typed_body_boundary_integration_test.hxml` checks the local
+order and ranges, then runs generated JavaScript under Node. Stock eval,
+Node and the standalone executable agree on all six lines.
+
+#### Slice 13 reproductions
+
+All three probes pass the chain in `TyMethodGenericBinding.collect`.
+Each now stops before writing OCaml files, so none has a Dune build or
+native stdout to compare. Save each reduction as `Main.hx` in its own
+directory. Use the stock and standalone commands from Slice 11.
+
+**ParserProbe** reaches required inline expansion. In
+`TyAliasExpansion.hx:84`, `StringMap.set` receives a record literal for
+`AliasExpansionArgument`. The destination has three `final` fields.
+`TypedRequiredInlineLowering.storedValue` rejects the difference in field
+mutability before the helper enters the expansion stack. A single field
+reproduces the failure without a map or recursive type. Stock prints `7`.
+
+```haxe
+class Main {
+  static extern inline function read(row:{final size:Int;}):Int return row.size;
+  static function main() Sys.println(read({size: 7}));
+}
+```
+
+Standalone reports
+`inline storage requires a proven conversion from anonymous:{size:primitive:Int} to anonymous:{size:final:primitive:Int} while expanding`.
+
+**TyperProbe** stops at `TyperStage.hx:3141:4` in `selectIndexedUpdate`.
+The constructor argument `finalSources` fails with
+`value Array<Dynamic> is not compatible with Array<HxExpr>`.
+The switch that builds `operands` sets `right` to null in one branch.
+The smaller example needs neither the constructor nor the array method
+chain. Stock prints `2`.
+
+```haxe
+class Main {
+  static function count(xs:Array<Int>) Sys.println(xs.length);
+  static function main() {
+    final row = true ? {x: 1, y: null} : {x: 2, y: 3};
+    final xs = [row.x, 4];
+    count(xs);
+  }
+}
+```
+
+Standalone reports `value Array<Dynamic> is not compatible with Array<Int>`.
+The typer loses the type of `x` when it combines the two records.
+Using an integer for both values of `y` preserves `Array<Int>`.
+
+**hxhx.Main** stops at `HxhxMacroInterpRunner.hx:89:13` when it builds an
+`Expr` with the position returned by `host.adapter.currentPos()`. Stock
+prints `2` for this example.
+
+```haxe
+import haxe.macro.Expr;
+typedef Point = {file:String, min:Int, max:Int};
+class Main {
+  static function point():Point return {file: "a", min: 2, max: 3};
+  static function main() {
+    final e:Expr = {expr: EConst(CInt("7")), pos: point()};
+    Sys.println(e.pos.min);
+  }
+}
+```
+
+Both the driver and the small program report
+`object literal field pos: {var file:String; var max:Int; var min:Int;} is not compatible with haxe.macro.Expr.Position`.
+
+To rerun the large probes, use `nice -n 5 node test/reflaxe_host/hxhx-probe.js --parser`
+for the parser. For the typer, save the following as `$CASE/TyperProbe.hx`.
+Stock eval prints `value=Int`.
+
+```haxe
+class TyperProbe {
+  static function main():Void {
+    final source = "class Step { static function next(n:Int):Int { final value = n + 1; return value; } }";
+    final module = new ResolvedModule("Step", "Step.hx", ParserStage.parse(source, "Step.hx"));
+    final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+    final method = typed.getTypedClasses()[0].getFunctions()[0];
+    final local = method.getEnvironment().getLocals()[0];
+    Sys.println(local.getName() + "=" + local.getType().getDisplay());
+  }
+}
+```
+
+In the Slice 11 standalone command, replace `-cp "$CASE" -main Main` with the
+corresponding application arguments. Use a fresh output directory for each run.
+
+| Probe | Application arguments |
+| --- | --- |
+| Typer | `-cp packages/hxhx-core/src -cp "$CASE" -main TyperProbe` |
+| Driver | `-cp packages/hxhx/src -cp packages/hxhx-core/src -cp packages/reflaxe.ocaml/src -main hxhx.Main` |
 
 ### Backend dependencies
 
