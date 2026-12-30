@@ -5831,8 +5831,13 @@ class TyperStage {
 					final expectedEnum = contextualEnum != null
 						&& (!scope.getInference().isSealed()
 							|| scope.getInference().directCallType(expr, declaration) != null) ? contextualEnum : null;
-					final signature = expectedEnum != null
-						&& selection.signature != null ? selection.signature : appliedCallSignature(declaration, callee, scope, ctx, pos);
+					// Selection already applied the instance receiver. Inferring it again here
+					// would append its callback locals after the outer arguments. Only ordinary
+					// static calls need a fresh signature for body-inferred return types.
+					final signature = declaration.getIsStatic()
+						&& expectedEnum == null ? appliedCallSignature(declaration, callee, scope, ctx, pos) : selection.signature;
+					if (signature == null)
+						throw "selected generic call lost its applied signature";
 					final actual = selection.actual;
 					if (actual == null || actual.length != arguments.length)
 						throw "selected generic call lost its typed source operands";

@@ -1040,6 +1040,13 @@ class M14MacroSourcePositionsTest {
 		final unreadable = HxLineTable.forFile(root + "/Nope.hx");
 		require(unreadable.line(5) == 1, "an unreadable file is not one line");
 		equal(unreadable.describe(new HxSourceRange("Nope.hx", 5, 2)), "Nope.hx:1: characters 6-3", "unreadable file");
+		final synthetic = new HxSourceRange(root + "/Nope.hx", 42, 54);
+		require(HxLineTable.tryForFile(synthetic.file) == null, "missing source must not override a known diagnostic line");
+		final nested = HxPos.fromSourceRange(synthetic, new HxPos(31, 8, 4));
+		require(nested.getIndex() == 42 && nested.getSourceRange() == synthetic, "nested position lost its own range");
+		require(nested.getLine() == 8 && nested.getColumn() == 4, "nested position lost the statement coordinates");
+		final unknown = HxPos.fromSourceRange(synthetic, HxPos.unknown());
+		require(unknown.getLine() == 1 && unknown.getColumn() == 1, "an unknown statement cannot supply coordinates");
 
 		// Every macro argument upstream printed, with the position text it gave.
 		final argument = ~/ARG [\s\S]*? min=([0-9]+) max=([0-9]+) #pos\(([^)]+)\)/;

@@ -29,14 +29,14 @@ class HxPos {
 	}
 
 	/**
-		Position carrying an explicit source range for macro-imported syntax whose
-		node stores only an `HxPos`, without changing the 3-argument constructor used
-		by the lexer and parser.
+		Keep the exact range for macro export. A range has no line or column,
+		so retain the enclosing diagnostic coordinates when available.
 	**/
-	public static function fromSourceRange(range:HxSourceRange):HxPos {
+	public static function fromSourceRange(range:HxSourceRange, ?fallback:HxPos):HxPos {
 		if (range == null)
 			return unknown();
-		final pos = new HxPos(range.min, 1, 1);
+		final pos = if (fallback != null && fallback.getLine() > 0) new HxPos(range.min, fallback.getLine(),
+			fallback.getColumn()); else new HxPos(range.min, 1, 1);
 		pos.sourceRange = range;
 		return pos;
 	}

@@ -1474,7 +1474,12 @@ class TypedBodyBuilder {
 						}
 						TypedExpr.functionValueCall(effectiveCallee, typedArguments, nodeType, position, effectiveCallback);
 					} else {
-						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, position,
+						// Nested method calls lack a statement position. Keep their own ranges so
+						// repeated calls in a callback do not all inherit the enclosing initializer.
+						final callPosition = position == null
+							&& callRange != null
+							&& !callRange.isUnknown() ? HxPos.fromSourceRange(callRange, diagnosticPosition) : position;
+						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, callPosition,
 							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider());
 						final named = resolution.getNamedArguments();
 						named == null ? call : call.withNamedArguments(named.publish(typedArguments, nodeType));

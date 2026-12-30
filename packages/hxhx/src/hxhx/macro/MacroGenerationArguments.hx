@@ -22,12 +22,21 @@ function constructor(node:TypedExpr, args:Array<TypedExpr>, caller:TyDeclaration
 		final type = TyFunctionParameter.macroType(parameter);
 		final hint = HxFunctionArg.getTypeHint(source[i]);
 		if ((hint == "haxe.PosInfos" || hint == "PosInfos") && pos != null) {
+			// A nested call can start below the statement supplying its diagnostic
+			// coordinates. Synthetic modules may have no readable source file.
+			var line = pos.getLine();
+			final range = pos.getSourceRange();
+			if (range != null && !range.isUnknown()) {
+				final table = HxLineTable.tryForFile(range.getFile());
+				if (table != null)
+					line = table.line(range.getMin());
+			}
 			final names = ["fileName", "lineNumber", "className", "methodName"];
 			final text = TyType.fromHintText("String");
 			final integer = TyType.fromHintText("Int");
 			final fields = [
 				TypedExpr.stringLiteral(file, text, pos),
-				TypedExpr.intLiteral(pos.getLine(), integer, pos),
+				TypedExpr.intLiteral(line, integer, pos),
 				TypedExpr.stringLiteral(caller.getOwner().getCanonicalName(), text, pos),
 				TypedExpr.stringLiteral(caller.getSignature().getName(), text, pos)
 			];
