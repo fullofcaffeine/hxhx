@@ -9,6 +9,11 @@
 	location of the complete construct.
 **/
 class TypedBodyBuilder {
+	static function isMapType(type:TyType):Bool {
+		final identity = type.unwrapNull().getNominalIdentity();
+		return identity != null && identity.getCanonicalName() == "haxe.ds.Map";
+	}
+
 	/** Eta-expand a payload enum constructor used as a first-class function value (`list.map(A)`, `var f = E.A`). */
 	static function buildEnumConstructorValue(declaration:TyDeclarationInfo, nodeType:TyType, position:Null<HxPos>, environment:Null<TyFunctionEnv>):TypedExpr {
 		final sig = TyCallableSignature.fromDeclaration(declaration);
@@ -1656,8 +1661,7 @@ class TypedBodyBuilder {
 				final opPos = typeResolver != null
 					&& (op == Increment || op == Decrement)
 					&& typedInner.getTag() == ArrayAccess
-					&& TypedMapProviderLowering.isMap(typedInner.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression,
-						diagnosticPosition) : position;
+					&& isMapType(typedInner.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
 				TypedExpr.unary(op, fixity, typedInner, nodeType, opPos);
 			case EBinop("is", value, operand):
 				final target = typeResolver == null
@@ -1698,8 +1702,7 @@ class TypedBodyBuilder {
 						site(expression, environment, diagnosticPosition));
 				final opPos = typeResolver != null
 					&& typedLeft.getTag() == ArrayAccess
-					&& TypedMapProviderLowering.isMap(typedLeft.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression,
-						diagnosticPosition) : position;
+					&& isMapType(typedLeft.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
 				TypedExpr.assign(typedLeft, converted, nodeType, opPos);
 			case EBinop(op, left, right) if (isCompoundAssignment(op)):
 				final update = buildIndexedUpdate(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
@@ -1708,7 +1711,7 @@ class TypedBodyBuilder {
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final opPos = typeResolver != null
-					&& ((typedLeft.getTag() == ArrayAccess && TypedMapProviderLowering.isMap(typedLeft.getExpressions()[0].getType()))
+					&& ((typedLeft.getTag() == ArrayAccess && isMapType(typedLeft.getExpressions()[0].getType()))
 						|| typeResolver.isAbstractType(typedLeft.getType())
 						|| typeResolver.isAbstractType(typedRight.getType())) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
 				TypedExpr.compoundAssign(op, typedLeft, typedRight, nodeType, opPos);
@@ -1845,7 +1848,7 @@ class TypedBodyBuilder {
 				final typedArray = buildExpr(array, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedIndex = buildExpr(index, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final opPos = typeResolver != null
-					&& TypedMapProviderLowering.isMap(typedArray.getType()) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
+					&& isMapType(typedArray.getType()) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
 				TypedExpr.arrayAccess(typedArray, typedIndex, nodeType, opPos);
 			case ERange(start, end):
 				final typedStart = buildExpr(start, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
