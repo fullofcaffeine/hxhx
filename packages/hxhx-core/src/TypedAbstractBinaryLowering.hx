@@ -466,7 +466,9 @@ class TypedAbstractBinaryLowering {
 		final argument = binding.getReverseArguments() ? left : right;
 		final place = TypedAbstractUnaryInlinePlace.prepare({
 			place: placeFor(receiver, index, filePath, receiver.getPosition() == null ? HxPos.unknown() : receiver.getPosition(), allocator),
-			receiver: receiver.getType(),
+			// Equality may select the exact abstract through a nullable place.
+			// Only the declaration view changes. The place still reads the original value.
+			receiver: receiver.getType().unwrapNull(),
 			abstractInfo: index.getAbstractByFullName(declaration.getOwner().getCanonicalName()),
 			declaration: declaration,
 			allocator: allocator

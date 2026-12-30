@@ -478,9 +478,13 @@ class TyMethodGenericBinding {
 					final bound = applyBound(constraint);
 					if (!hasUnbound(bound, open, inferred))
 						continue;
+					// A previous bound in this pass may have fixed the first input
+					// of an abstract. Let the next bound infer a different input
+					// instead of discarding evidence for an already fixed parameter.
+					final remaining = open.filter(id -> !inferred.exists(id.getCanonicalKey()));
 					final closed = new haxe.ds.StringMap<TyType>();
 					// A conflict adds nothing; the ordinary bound check reports it.
-					if (!collect(bound, supplied, open, closed, index))
+					if (!collect(bound, supplied, remaining, closed, index))
 						continue;
 					for (key in closed.keys())
 						if (!inferred.exists(key)) {

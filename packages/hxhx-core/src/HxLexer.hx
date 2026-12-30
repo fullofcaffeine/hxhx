@@ -199,6 +199,20 @@ class HxLexer {
 		}
 	}
 
+	/** Object keys follow the language's reserved words. The parser also
+		uses contextual tokens for as and super, and reads some keywords as names. */
+	public static function isIdentifierKey(text:String):Bool {
+		if (text.length == 0 || !isIdentStart(StringTools.fastCodeAt(text, 0)))
+			return false;
+		final lexer = new HxLexer(text);
+		return switch lexer.readIdent(lexer.pos()).kind {
+			case TKeyword(KAs | KSuper): lexer.eof();
+			case TIdent("abstract" | "dynamic" | "enum" | "extends" | "extern" | "implements" | "interface" | "macro" | "operator" | "overload" | "override" | "typedef"): false;
+			case TIdent(_): lexer.eof();
+			default: false;
+		};
+	}
+
 	function readIdent(startPos:HxPos):HxToken {
 		final start = index;
 		bump(); // first char

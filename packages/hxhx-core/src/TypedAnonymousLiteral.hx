@@ -22,9 +22,8 @@ function fieldTypes(names:Array<String>, expected:Null<TyType>):Array<TyType> {
 
 /**
 	Check each written field against its destination before selecting storage.
-	Only present fields enter the literal type: an omitted optional field must
-	remain absent. Child inference receives context for nested literals, while
-	ordinary child expressions keep their own source types for later conversion.
+	Only identifier keys enter the structural type. All values still participate
+	in element checking and remain in source order for evaluation.
  */
 function infer(input:{
 	names:Array<String>,
@@ -39,15 +38,18 @@ function infer(input:{
 		throw "anonymous literal names do not cover its values";
 	final context = input.expected == null ? null : TyAliasExpansion.revealNonNullable(input.expected);
 	final fields = context == null || !context.isAnonymous() ? [] : context.getAnonymousFields();
+	final element = TyImplicitConversionPlan.dynamicElementType(context);
 	final contexts = fieldTypes(input.names, context);
+	final names = new Array<String>();
 	final types = new Array<TyType>();
 	for (index in 0...input.names.length) {
 		final name = input.names[index];
 		if (input.names.indexOf(name) != index)
 			throw new TyperError(input.filePath, input.position, "duplicate object literal field " + name);
-		if (fields.length > 0 && context.getAnonymousFieldNames().indexOf(name) < 0)
+		final identifier = HxLexer.isIdentifierKey(name);
+		if (identifier && fields.length > 0 && context.getAnonymousFieldNames().indexOf(name) < 0)
 			throw new TyperError(input.filePath, input.position, "unexpected object literal field " + name);
-		final expected = contexts[index].isUnknown() ? null : contexts[index];
+		final expected = contexts[index].isUnknown() ? element : contexts[index];
 		final actual = input.typeExpression(input.values[index], expected);
 		if (expected != null && !expected.hasUnknownComponent() && !actual.hasUnknownComponent() && !input.accepts(expected, actual))
 			throw new TyperError(input.filePath, input.position,
@@ -57,10 +59,13 @@ function infer(input:{
 				+ actual.getDisplay()
 				+ " is not compatible with "
 				+ expected.getDisplay());
-		types.push(expected == null || expected.hasUnknownComponent() ? actual : expected);
+		if (identifier) {
+			names.push(name);
+			types.push(expected == null || expected.hasUnknownComponent() ? actual : expected);
+		}
 	}
 	for (field in fields)
 		if (!field.isOptional && input.names.indexOf(field.name) < 0)
 			throw new TyperError(input.filePath, input.position, "missing object literal field " + field.name);
-	return TyType.anonymous(input.names, types);
+	return TyType.anonymous(names, types);
 }

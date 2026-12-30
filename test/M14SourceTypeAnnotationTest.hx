@@ -82,6 +82,11 @@ class M14SourceTypeAnnotationTest {
 
 		final fields = "class Main { static var box:Box<Int> = 7; static var value:Int = ";
 		final tail = "; static function main():Void {} } ";
+		final stamp = 'class Main { static var stamp:Stamp<String> = "parcel"; static var value:String = stamp' + tail;
+		final projected = value(stamp + "abstract Stamp<T>(Dynamic) from T to T {}");
+		if (projected.getTag() != Cast || projected.getType().getDisplay() != "String" || projected.isRepresentationPreservingCast())
+			throw "field lost its declared output conversion";
+		rejected(stamp + "abstract Stamp<T>(Dynamic) from T to Int {}", "should be String");
 		rejected(fields + "(box:Int)" + tail + "abstract Box<T>(T) from T {}", "should be Int");
 		rejected("class Main { static var value:String = (7:String); static function main():Void {} }", "should be String");
 		final castValue = value(fields + "cast(box,Int)" + tail + "abstract Box<T>(T) from T {}");
@@ -101,6 +106,23 @@ class M14SourceTypeAnnotationTest {
 			|| call.getDeclaration() == null
 			|| call.getDeclaration().getSignature().getName() != "toInt")
 			throw "annotation erased its executable output conversion";
+
+		// Ordinary null handling permits this assignment. The conversion call
+		// retains its own nullable result beneath the written destination.
+		final mark = "abstract Mark(Int) from Int { @:to public function amount():Null<Int> return this + 7; }";
+		final sample = "class Main { static var sample:Mark = 30; static var value:Int = (sample:Int); static function main() {} }";
+		final amount = value(mark + sample);
+		final output = amount.getExpressions()[0];
+		if (amount.getTag() != CheckType
+			|| amount.getType().getDisplay() != "Int"
+			|| output.getTag() != Call
+			|| !output.getType().isNullable()
+			|| output.getType().unwrapNull().getDisplay() != "Int"
+			|| output.getDeclaration() == null
+			|| output.getDeclaration().getSignature().getName() != "amount")
+			throw "annotation changed the nullable conversion result";
+		rejected(mark + "class Main { static function main() { var sample:Mark = 30; var invalid = (sample:Bool); } }", "should be Bool");
+		rejected("abstract Mark(Int) from Int { @:to public function amount():Null<Int> return false; }" + sample, "Bool should be Null<Int>");
 
 		typed("class Main { static function main():Void { var f = ((function(x) { return x + 1; }):Int->Int); var result:Int = f(6); } }");
 		typed("class Main { static var value:String = untyped (7:String); static function main():Void {} }");

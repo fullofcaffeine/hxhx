@@ -84,8 +84,197 @@ class M14GenericAbstractConversionTest {
 		JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", "31\n82\n");
 	}
 
+	/** Dynamic is the fixture's erased storage. Only an explicit output header
+		can project it to the exact applied payload at a call site. */
+	static function erasedOutput():Void {
+		for (header in ["to Payload", "", "to Int"]) {
+			for (call in [
+				'read(strip("parcel"))',
+				'fn(strip("parcel"))',
+				'optional(strip("parcel"))',
+				'nullable(strip("parcel"))',
+				'send("ticket", strip("parcel"))',
+				'(strip("parcel"):String)'
+			]) {
+				final source = 'abstract Stamp<Payload>(Dynamic) from Payload $header {}
+					class Main {
+						static function send<Slot>(baseline:Slot, other:Slot):Slot return other;
+						static function strip(note:Stamp<String>):Stamp<String> return note;
+						static function read(v:String):String return v;
+						static function optional(?v:String):String return v;
+						static function nullable(v:Null<String>):String return v;
+						static function main() { var fn:String->String = read; Sys.println($call); }
+					}';
+				final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+				final index = TyperIndex.build([module]);
+				try {
+					final typed = TyperStage.typeResolvedModule(module, index);
+					require(header == "to Payload", "undeclared output admitted at " + call);
+					final stamp = TyType.nominal(new TyNominalTypeId("Main.Stamp"), [TyType.fromHintText("String")]);
+					final target = TyType.fromHintText(StringTools.startsWith(call, "nullable") ? "Null<String>" : "String");
+					final plan = TyImplicitConversionPlan.select(index, target, stamp);
+					require(plan != null
+						&& plan.canConvertAbstractValue()
+						&& !plan.canConvertAbstractValue(true)
+						&& !plan.isRepresentationPreservingAbstractConversion(),
+						"erased output claimed identical storage");
+					JsRuntimeFixture.assertRuntime(typed, "Main", "parcel\n");
+				} catch (error:TyperError) {
+					final message = StringTools.startsWith(call,
+						"(") ? "should be String" : StringTools.startsWith(call, "fn(") ? "argument" : "No compatible method signature";
+					if (header == "to Payload" || error.message.indexOf(message) < 0)
+						throw error;
+				}
+			}
+		}
+	}
+
+	/** A whole value can change its applied arguments only through a declared conversion.
+		The method's bound must be satisfied independently by the supplied paint. */
+	static function appliedConversion():Void {
+		final method = "@:from public static function reverse<P,C,S:Shade<P,C>,R:Shade<P,C>>(sample:Shade<S,R>):Shade<C,P> return cast sample;";
+		for (route in ["from Shade<Canvas,Paint>", "to Shade<Canvas,Paint>", "method", "call", ""]) {
+			final useMethod = route == "method" || route == "call";
+			final header = useMethod ? "" : route;
+			final body = useMethod ? method : "";
+			final rhs = route == "call" ? "Shade.reverse(input)" : "input";
+			for (paint in ["Bool", "Int"]) {
+				final accepted = route != "" && paint == "Bool";
+				final source = 'abstract Shade<Paint,Canvas>(Dynamic) from Paint from Canvas $header { $body }
+					class Main { static function main() {
+						var input:Shade<Bool,Float> = true;
+						var output:Shade<Float,$paint> = 0.1;
+						output = $rhs;
+					} }';
+				try {
+					@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+				} catch (error:TyperError) {
+					if (accepted || error.message.indexOf("not compatible") < 0)
+						throw error;
+					continue;
+				}
+				require(accepted, "conversion ignored missing header or wrong argument at " + route + "/" + paint);
+			}
+		}
+		for (use in [
+			"var out:Null<Shade<Float,Bool>> = input;",
+			"var out:Flipped = input;",
+			"var x:Null<Shade<Bool,Float>> = input; var out:Flipped = x;",
+			"var fn:Flipped->Void = read; fn(input);"
+		]) {
+			for (header in ["to Shade<C,P>", "from Shade<C,P>", ""]) {
+				final source = 'abstract Shade<P,C>(Dynamic) from P from C $header {}
+					typedef Flipped = Shade<Float,Bool>;
+					class Main {
+						static function read(v:Flipped):Void {}
+						static function main() { var input:Shade<Bool,Float> = true; $use }
+					}';
+				try {
+					@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+					require(header != "", "undeclared conversion in " + use);
+				} catch (error:TyperError) {
+					if (header != "")
+						throw error;
+				}
+			}
+		}
+	}
+
+	/** A header conversion must check the fresh record before its abstract view hides the fields. */
+	static function recordInputs():Void {
+		for (type in ["Dynamic<Int>", "haxe.DynamicAccess<Int>"])
+			for (use in ['var bag:$type = ', "post(", 'var fn:$type->Void = post; fn('])
+				for (value in ["7", '"bad"']) {
+					final close = StringTools.endsWith(use, "(") ? ")" : "";
+					final source = 'class Main { static function post(x:$type) {} static function main() { $use{"route.number":$value}$close; } }';
+					try {
+						@:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+						if (value != "7")
+							throw 'unchecked quoted value for $type';
+					} catch (error:TyperError) {
+						if (value == "7" || error.message.indexOf("String") < 0)
+							throw error;
+					}
+				}
+		function check(field:String, value:String, ?options:{?failure:String, ?nested:Bool, ?noHeader:Bool}):Void {
+			final failure = options == null ? null : options.failure;
+			final nested = options != null && options.nested == true;
+			final record = value == "" ? "{weight:23}" : '{weight:23,tags:$value}';
+			final element = nested ? '{crate:$record}' : record;
+			final destination = nested ? "Load" : "Crate<String>";
+			final input = options != null && options.noHeader == true ? "" : "from Packing<T>";
+			final source = '
+				typedef Packing<T> = {var weight:Int; var $field:Array<T>;}
+				abstract Crate<T>(Packing<T>) $input {}
+				typedef Shipment = {var crate:Crate<String>;}
+				abstract Load(Shipment) from Shipment {}
+				class Main {
+					static function main() {
+						var boxes:Array<$destination> = [$element];
+					}
+				}';
+			var typed:TypedModule;
+			try {
+				typed = @:privateAccess M14GenericDynamicInferenceTest.typeSource(source, ".", "Main.hx");
+			} catch (error:TyperError) {
+				if (failure == null || error.message.indexOf(failure) < 0)
+					throw error;
+				return;
+			}
+			if (failure != null)
+				throw 'accepted invalid $field in $element';
+			var observed = false;
+			function inspect(expr:TypedExpr):Void {
+				final children = expr.getExpressions();
+				if (expr.getTag() == Anonymous && expr.getType().getAnonymousFieldNames().indexOf("weight") >= 0) {
+					observed = true;
+					final names = expr.getType().getAnonymousFieldNames();
+					final slot = names.indexOf("tags");
+					if ((slot < 0) != (value == "") || children.length != names.length)
+						throw "optional omission changed the allocated record";
+					if (slot >= 0) {
+						final type = expr.getType().getAnonymousFieldTypes()[slot];
+						final item = TypedArrayLiteral.elementType(type);
+						if (item == null || item.getSemanticKey() != "primitive:String")
+							throw "lost the declared element type";
+						final child = children[expr.getTexts().indexOf("tags")];
+						if (value == "null") {
+							if (!child.getType().isNullLiteral())
+								throw "explicit null lost its source type";
+						} else if (child.getTag() != ArrayDecl || !TyAssignmentCompatibility.sameType(type, child.getType()))
+							throw "nested array lost its element type during typed body construction";
+					}
+				}
+				for (child in children)
+					inspect(child);
+			}
+			for (owner in typed.getTypedClasses())
+				for (fn in owner.getFunctions())
+					for (statement in fn.getBody().getStatements())
+						for (expr in statement.getExpressions())
+							inspect(expr);
+			if (!observed)
+				throw "missing record input";
+		}
+		for (field in ["tags", "?tags"]) {
+			check(field, "[]");
+			check(field, "null");
+			check(field, '["green"]');
+			check(field, "[true]", {failure: "Bool"});
+			check(field, "[]", {nested: true});
+			check(field, "null", {nested: true});
+			check(field, "[false]", {failure: "Bool", nested: true});
+		}
+		check("?tags", "");
+		check("tags", "", {failure: "missing object literal field tags"});
+		check("tags", "[]", {failure: "array element", noHeader: true});
+	}
+
 	static function main():Void {
+		appliedConversion();
+		erasedOutput();
 		M14StructuralAbstractFields.verify();
+		recordInputs();
 		sharedStorage();
 		transitiveInputs();
 		callbackProperties();

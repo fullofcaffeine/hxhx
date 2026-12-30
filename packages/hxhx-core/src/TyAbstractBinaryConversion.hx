@@ -2,7 +2,9 @@
 private enum BinaryConversionEvidence {
 	Implicit(plan:TyImplicitConversionPlan);
 	Method(plan:TyAbstractMethodConversion, result:TyImplicitConversionPlan);
+	NullableMethod(plan:TyAbstractMethodConversion);
 	Structural;
+	NullableComparison;
 	ViaHeader(via:TyType, headerPlan:TyImplicitConversionPlan);
 }
 
@@ -37,13 +39,29 @@ class TyAbstractBinaryConversion {
 		return false;
 	}
 
+	/** Equality overloads can receive literal null only on a nullable side.
+		A typed operand of the same underlying type keeps its original value. */
+	@:allow(TyAbstractBinaryBinding)
+	static function comparison(index:TyperIndex, expected:TyType, actual:TyType):Null<TyAbstractBinaryConversion> {
+		if (actual.isNullLiteral())
+			return expected.isNullable() ? new TyAbstractBinaryConversion(actual, expected, NullableComparison) : null;
+		if (actual.isNullable() != expected.isNullable() && TyAssignmentCompatibility.sameType(actual.unwrapNull(), expected.unwrapNull()))
+			return new TyAbstractBinaryConversion(actual, expected, NullableComparison);
+		return select(index, expected, actual);
+	}
+
 	public static function select(index:TyperIndex, expected:TyType, actual:TyType):Null<TyAbstractBinaryConversion> {
 		final implicit = TyImplicitConversionPlan.select(index, expected, actual);
 		if (implicit != null)
 			return new TyAbstractBinaryConversion(actual, expected, Implicit(implicit));
 		final method = TyAbstractMethodConversion.select(index, expected, actual);
 		if (method != null) {
-			final result = TyImplicitConversionPlan.select(index, expected, method.getResultType());
+			final output = method.getResultType();
+			// The call keeps its declared result, including any outer nullability.
+			if (output.isNullable() != expected.isNullable()
+				&& TyAssignmentCompatibility.sameType(output.unwrapNull(), expected.unwrapNull()))
+				return new TyAbstractBinaryConversion(actual, expected, NullableMethod(method));
+			final result = TyImplicitConversionPlan.select(index, expected, output);
 			return result == null ? null : new TyAbstractBinaryConversion(actual, expected, Method(method, result));
 		}
 		if (index == null || expected == null || actual == null || expected.hasUnknownComponent() || actual.hasUnknownComponent())
@@ -59,10 +77,10 @@ class TyAbstractBinaryConversion {
 		// Keep `expected` nullability intact (matching `TyImplicitConversionPlan`) and compose
 		// the intermediate conversion with the exact `from` header plan so backends receive an
 		// explicit widening/structural step followed by the representation-preserving header cast.
-		final expectedIdentity = expected.getNominalIdentity();
+		final expectedIdentity = revealedExpected.getNominalIdentity();
 		final expectedAbstract = expectedIdentity == null ? null : index.getAbstractByFullName(expectedIdentity.getCanonicalName());
-		if (expectedAbstract != null && expectedAbstract.getTypeParameterIds().length == expected.getTypeArguments().length) {
-			final bindings = TyTypeSubstitution.bind(expectedAbstract.getTypeParameterIds(), expected.getTypeArguments(),
+		if (expectedAbstract != null && expectedAbstract.getTypeParameterIds().length == revealedExpected.getTypeArguments().length) {
+			final bindings = TyTypeSubstitution.bind(expectedAbstract.getTypeParameterIds(), revealedExpected.getTypeArguments(),
 				expectedAbstract.getIdentity().getCanonicalName());
 			var matched:Null<TyType> = null;
 			for (declared in expectedAbstract.getImplicitFromTypes()) {
@@ -86,8 +104,8 @@ class TyAbstractBinaryConversion {
 	public function getScore():Int
 		return switch evidence {
 			case Implicit(plan): plan.getScore();
-			case Method(_, _): 2;
-			case Structural | ViaHeader(_, _): 2;
+			case NullableComparison: 4; // Equal underlying types tie an exact match, preserving source order.
+			default: 2;
 		};
 
 	public function getExpectedType():TyType
@@ -101,6 +119,11 @@ class TyAbstractBinaryConversion {
 	public function apply(expression:TypedExpr):TypedExpr
 		return switch evidence {
 			case Implicit(plan): plan.apply(expression);
+			case NullableComparison:
+				if (!TyAssignmentCompatibility.sameType(expression.getType(), actual))
+					throw "equality operand changed after overload selection";
+				actual.isNullLiteral() ? expression.withType(expected) : expression;
+			case NullableMethod(plan): plan.apply(expression);
 			case Method(plan, result): result.apply(plan.apply(expression));
 			case Structural:
 				TypedExpr.castValue(expression, expected.getDisplay(), expected, expression.getPosition(), false);
