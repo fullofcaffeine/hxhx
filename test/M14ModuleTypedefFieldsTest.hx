@@ -107,8 +107,86 @@ class M14ModuleTypedefFieldsTest {
 			{imports: "import pkg.Row as Item;", body: 'var r = Item.duplicate({label:"bad"});', error: "not a value"}
 		])
 			check(entry.imports + 'class Main {static function main() {' + entry.body + '}}', entry.error);
+		checkSiblings();
 		checkEntry();
+		checkQualifiers();
 		Sys.println("M14_MODULE_TYPEDEF_FIELDS:PASS");
+	}
+
+	/** Test short names without a root module masking the imported type in stock Haxe. */
+	static function checkQualifiers():Void {
+		final values = 'function ok(n:Int):Bool return n > 0; var count:Int = 2;';
+		final guarded = 'class Main {static function main() {switch 2 {case n if (Rules.ok(n)): case _:}}}';
+		for (decl in ["private class Rules {}", "private abstract Rules(Int) {}"]) {
+			File.saveContent(root + "/Rules.hx", values + decl);
+			check(guarded, "");
+			sys.FileSystem.deleteFile(root + "/Rules.hx");
+			File.saveContent(root + "/pkg/Rules.hx", "package pkg;" + values + decl);
+			check("import pkg.*;" + guarded, "");
+		}
+		for (entry in [
+			{decl: "abstract Rules(Int) {}", kind: "Abstract"},
+			{decl: "interface Rules {}", kind: "Class"}
+		]) {
+			File.saveContent(root + "/pkg/Rules.hx", "package pkg;" + entry.decl + values);
+			final error = entry.kind + "<pkg.Rules> has no field ";
+			check('class Main {static function main() {var n = pkg.Rules.count; var valid = pkg.Rules.ok(n);}}', "");
+			check('import pkg.Rules; class Main {static function main() Rules.ok(1);}', error + "ok");
+			check('import pkg.Rules as Item; class Main {static function main() Item.ok(1);}', error + "ok");
+			check('import pkg.Rules; class Main {static function main() {var x = Rules.count;}}', error + "count");
+			check('import pkg.Rules as Item; class Main {static function main() {var x = Item.count;}}', error + "count");
+		}
+		final header = HxModuleDecl.getMainClass(ParserStage.parse('@:keep abstract Rules<T>(T) {}' + values, "Rules.hx").getDecl());
+		if (HxClassDecl.getMetadata(header).indexOf("@:keep") < 0 || HxClassDecl.getTypeParameters(header).length != 1)
+			throw "module fields displaced the authored abstract header";
+		final local = values + 'private class Local {public static function positive(n:Int):Bool return Rules.ok(n);}
+			function main() Local.positive(1);';
+		check("package pkg;" + local, "", false, null, "pkg.Rules");
+		check(local, "", false, null, "Rules");
+		check("typedef Row = {final id:Int;}" + values + "function main() Row.ok(1);", "Row is not a value", false, null, "Row");
+		check("import Card as Item; enum Card { Ace; }" + values + "function main() Item.ok(1);", "Enum<Card> has no field ok", false, null, "Card");
+	}
+
+	/** Constructors and module values share a spelling only when the qualifier names the module. */
+	static function checkSiblings():Void {
+		final card = 'enum Card { Ace; Rank(n:Int); }
+			var count:Int = 7;
+			private function hidden():Int return count;
+			function create():Card return Rank(hidden());
+			class Deck {public static function value():Card return create();}';
+		File.saveContent(root + "/Card.hx", card);
+		File.saveContent(root + "/pkg/Card.hx", "package pkg; " + card);
+		File.saveContent(root + "/pkg/Rules.hx", 'package pkg;
+			function ok(n:Int):Bool return n > 0;
+			private class Local {public static function test():Bool return ok(1);}');
+		for (entry in [
+			{prefix: "import pkg.*;", path: "Main"},
+			{prefix: "package pkg.sub;", path: "pkg.sub.Main"}
+		])
+			check(entry.prefix
+				+ 'class Main {static function main() {
+				var slot = Card.create(); var n = Card.count; var valid = Rules.ok(n);
+			}}', "", false, null, entry.path);
+		for (sibling in [
+			"private class Local {}",
+			"private enum Local { One; }",
+			"private typedef Local = Int;",
+			"private abstract Local(Int) {}",
+			"class Other {}"
+		]) {
+			File.saveContent(root + "/Rules.hx", 'function ok(n:Int):Bool return n > 0; ' + sibling);
+			check('class Main {static function main() {switch 2 {case n if (Rules.ok(n)): case _:}}}', "");
+		}
+		check('class Main {static function main() {var v = std.Card.create(); var w = Card.Rank(4); var a = Card.Ace; var n = @:privateAccess Card.hidden();}}',
+			"");
+		check('import pkg.Card; class Main {static function main() {var v = create(); var w = Card.Rank(count);}}', "");
+		check('import pkg.Card.create as deal; class Main {static function main() {var v = deal();}}', "");
+		File.saveContent(root + "/pkg/Piece.hx", "package pkg; " + StringTools.replace(card, "Card", "Piece"));
+		check('import pkg.Piece; class Main {static function main() Piece.create();}', "has no field create");
+		check('import pkg.Card as Item; class Main {static function main() Item.create();}', "has no field create");
+		check('class Main {static function main() Card.hidden();}', "Cannot access private field hidden");
+		check('class Main {static function main() {var n:Int = Card.create();}}', "should be Int");
+		check('class Main {static function main() {var n:Int = pkg.Rules.ok(1);}}', "should be Int");
 	}
 
 	/** One standalone entry exercises both collection providers and calls through a sibling class. */
@@ -135,17 +213,20 @@ class M14ModuleTypedefFieldsTest {
 				Sys.println(pkg.Row.Helper.run({label:pkg.Row.make("ok")}).label);
 				Sys.println(pkg.Row.count);
 				Sys.println(Link.pick(1));
+				Sys.println(pkg.Card.create());
+				Sys.println(pkg.Card.Deck.value());
+				Sys.println(pkg.Rules.ok(2));
 			}';
 		File.saveContent(file, source);
 		final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", ["-cp", root, "-main", "Entry", "--interp"]);
-		if (!stock.succeeded() || stock.stdout != "20\n10,21\n20\n2,3\n2\n2\n2\n1\n1,2\n1,2\n1\n4\nok\n9\n1\n")
+		if (!stock.succeeded() || stock.stdout != "20\n10,21\n20\n2,3\n2\n2\n2\n1\n1,2\n1,2\n1\n4\nok\n9\n1\nRank(7)\nRank(7)\ntrue\n")
 			throw stock.stderr + stock.stdout;
 		final entry = new ResolvedModule("Entry", file, ParserStage.parse(source, file));
 		final index = TyperIndex.buildHeaders([entry]);
 		final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
 		loader.markResolvedAlready([entry]);
 		final modules = [TyperStage.typeResolvedModule(entry, index, loader, true)];
-		for (provider in ["pkg.Row", "Link", "PrivateLink"]) {
+		for (provider in ["pkg.Row", "Link", "PrivateLink", "pkg.Card", "pkg.Rules"]) {
 			final module = index.getRegisteredModule(provider) ?? throw "missing " + provider;
 			modules.push(TyperStage.typeResolvedModule(module, index, loader, true));
 		}
@@ -167,7 +248,7 @@ class M14ModuleTypedefFieldsTest {
 				case TFor(_, _, _):
 					throw "lost key/value loop bindings";
 				case TCall({expr: TField({expr: TTypeExpr(TClassDecl(receiver))}, FStatic(owner, method))}, _)
-					if (method.get().name == "make" || method.get().name == "pick"):
+					if (method.get().name == "make" || method.get().name == "pick" || method.get().name == "create" || method.get().name == "ok"):
 					if (receiver.get().name != owner.get().name)
 						throw "overload receiver differs from owner";
 					selected.push(owner.get().name);
@@ -184,7 +265,7 @@ class M14ModuleTypedefFieldsTest {
 				default:
 			}
 		MacroState.reset();
-		if (selected.join(",") != "PrivateLink_Fields_,Row_Fields_,Link_Fields_")
+		if (selected.join(",") != "PrivateLink_Fields_,Row_Fields_,Link_Fields_,Card_Fields_,Rules_Fields_")
 			throw "wrong overload owners " + selected;
 	}
 

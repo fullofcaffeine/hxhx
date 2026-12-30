@@ -64,6 +64,7 @@ function probe(buildNative) {
 		const framework = ['-cp', source, '-D', 'reflaxe=' + version]
 		checkDisabled()
 		const native = buildNative && buildNative({run, framework, root, minimal})
+		if (process.argv.includes('--module-values')) return checkModuleValues(root, framework, native)
 		// The full parser pulls in the typer and macro reification. Keep its
 		// slow differential explicit until both compilers can build it in CI.
 		if (process.argv.includes('--parser')) {
@@ -88,14 +89,67 @@ function probe(buildNative) {
 		})
 		checkComponent(root, framework, native, {
 			name: 'lexer', main: 'LexerProbe', modules: ['HxLexer', 'HxToken', 'HxTokenKind'],
-			// Stock unrolls short loops, inlines more helpers and names module-level fields differently.
-			runtimeOnly: ['HxIntegerLiteral.ml', 'HxLexer.ml', 'HxStringEscape.ml', 'HxTypeRegistry.ml'],
+			// Stock optimizes branches, unrolls short loops and inlines more helpers.
+			runtimeOnly: ['HxIntegerLiteral.ml', 'HxLexer.ml', 'HxStringEscape.ml'],
 			stdout: 'line 1, col 1 TIdent(pear)\nline 1, col 5 TDot\nline 1, col 7 TInt(42)\nline 1, col 10 TOther(64)\n'
 				+ 'line 1, col 12 TFloat(0.5)\nline 1, col 15 TRegex(ab,i)\nline 1, col 22 TOther(126)\nline 1, col 24 string=ABC double\nline 1, col 42 TEof\n'
 		})
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
+}
+
+// Use a real expression macro and a target branch in the same module. A
+// leaked macro define or a runtime syntax tree changes the observed output.
+function checkModuleValues(root, framework, native) {
+	const dir = path.join(root, 'values')
+	fs.mkdirSync(dir)
+	const write = (name, body) => fs.writeFileSync(path.join(dir, name + '.hx'), body)
+	write('Token', `enum Token { Empty; Slot(n:Int); }
+		function create():Token return Slot(7);
+		var count:Int = 4;`)
+	write('Rules', `function ok(n:Int):Bool return n > 0;
+		private class Local { public static function positive(n:Int):Bool return ok(n); }
+		function again(n:Int):Bool return Local.positive(n);`)
+	const provider = `#if macro
+		import haxe.macro.Expr;
+		#end
+		class Factory {
+			public static macro function make():Expr {
+				final items = new Array<Expr>();
+				function add():Void { items.push(macro 3); }
+				add();
+				return items[0];
+			}
+			public static function mode():String return #if macro "macro" #else "target" #end;
+		}`
+	write('Factory', provider)
+	write('Values', `class Values {
+		static function take(x:Token) Sys.println(x);
+		static function main() {
+			take(Token.create());
+			take(Token.Slot(Token.count));
+			final all = Type.allEnums(Token);
+			Sys.println(all);
+			Sys.println(Type.enumConstructor(all[0]));
+			switch 2 {
+				case n if (Rules.ok(n) && Rules.again(n)): Sys.println(n);
+				case _:
+			}
+			Sys.println(Factory.make());
+			Sys.println(Factory.mode());
+		}
+	}`)
+	const flags = ['-cp', dir, '-main', 'Values']
+	const expected = run(interp, [...flags, '--interp'], {env: interpEnv})
+	assert.equal(expected.toString(), 'Slot(7)\nSlot(4)\n[Empty]\nEmpty\n2\n3\ntarget\n')
+	const out = path.join(dir, 'app')
+	emitCli(framework, native, [...flags, '--ocaml-output', out])
+	assert.deepEqual(execute(out), expected)
+	write('Factory', provider.replace('push(macro 3)', 'push(3)'))
+	assert.throws(() => run(interp, [...flags, '--interp'], {env: interpEnv}), /Int should be haxe.macro.Expr/)
+	assert.throws(() => emitCli(framework, native, [...flags, '--ocaml-output', out]), /No compatible method signature for push/)
+	console.log('HXHX_MODULE_VALUES_OK', JSON.stringify(expected.toString()))
 }
 
 // Use a real executable to observe both the argument boundary and the effects of full DCE.

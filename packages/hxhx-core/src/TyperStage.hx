@@ -651,16 +651,22 @@ class TyperStage {
 		named `PI`, which would recreate the backend spelling guess this layer removes.
 	**/
 	static function exactDirectiveProvider(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex, loader:ModuleLoader,
-			memberImport:Bool = false):Null<TyNominalInfo> {
+			?memberImport:String):Null<TyNominalInfo> {
 		if (index == null || path == null || path.length == 0)
 			return null;
 		var provider = index.getByFullName(path);
 		if (provider == null && loader != null) {
-			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
+			if (memberImport != null)
+				loader.ensureModuleAvailable(path);
+			else
+				loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
 			provider = index.getByFullName(path);
 		}
-		if (provider == null && memberImport)
-			return index.moduleFields(path);
+		if (memberImport != null) {
+			final holder = index.moduleFields(path);
+			if (providerDefinesStaticMember(holder, memberImport))
+				return holder;
+		}
 		return provider != null && provider.getVisibility() == HxVisibility.Public ? provider : null;
 	}
 
@@ -704,12 +710,11 @@ class TyperStage {
 	}
 
 	/** Load one module path and return every type that its current source declares. **/
-	static function moduleDirectiveProviders(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex,
-			loader:ModuleLoader):Array<TyNominalInfo> {
+	static function moduleDirectiveProviders(path:String, index:TyperIndex, loader:ModuleLoader):Array<TyNominalInfo> {
 		if (path == null || path.length == 0 || index == null)
 			return [];
 		if (loader != null)
-			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
+			loader.ensureModuleAvailable(path);
 		final providers = index.getByModulePath(path);
 		final holder = index.moduleFields(path);
 		if (holder != null)
@@ -850,7 +855,7 @@ class TyperStage {
 					out.push(provider == null ? new TyModuleDirective(source,
 						PackageWildcardImport) : new TyModuleDirective(source, StaticWildcardImport, [provider.getIdentity()]));
 				case ImportNormal:
-					final moduleProviders = moduleDirectiveProviders(path, packagePath, sourceDirectives, index, loader);
+					final moduleProviders = moduleDirectiveProviders(path, index, loader);
 					if (moduleProviders.length > 0) {
 						out.push(new TyModuleDirective(source, TypeImport, providerIdentities(moduleProviders)));
 						continue;
@@ -865,7 +870,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, memberName);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -882,7 +887,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, memberName);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -2343,7 +2348,7 @@ class TyperStage {
 				// A declared return type is an authored destination: `return x + y` must fit `String`.
 				if (!expected.isUnknown())
 					TyAuthoredAssignmentCheck.check(expected, t, scope.isUntypedContext() || TyFieldAssignment.explicitlyUntyped(e), ctx.getFilePath(), pos,
-						null, () -> writtenReturnDisplay(expected, scope, ctx));
+						null, () -> writtenReturnDisplay(expected, scope, ctx), ctx.getIndex());
 				final term = scope.getInference().sourceTerm(e, scope);
 				scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 				if (refined != null)
@@ -5582,7 +5587,8 @@ class TyperStage {
 		if (expected == null || !scope.isUntypedContext()) {
 			final actual = inferExprType(initializer, scope, ctx, pos, expected);
 			// A written local type is an authored destination: `var g:Float->Int = f` must fit.
-			TyAuthoredAssignmentCheck.check(expected, actual, TyFieldAssignment.explicitlyUntyped(initializer), ctx.getFilePath(), pos, writtenType);
+			TyAuthoredAssignmentCheck.check(expected, actual, TyFieldAssignment.explicitlyUntyped(initializer), ctx.getFilePath(), pos, writtenType, null,
+				ctx.getIndex());
 			return actual;
 		}
 		final actual = inferExprType(initializer, scope, ctx, pos);

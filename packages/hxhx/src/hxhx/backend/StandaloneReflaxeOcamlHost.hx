@@ -7,6 +7,9 @@ import haxe.macro.ContextHost;
 import haxe.macro.Type;
 import hxhx.macro.MacroContextHostServices;
 import hxhx.macro.MacroState;
+import hxhx.macro.HxhxMacroInterpRuntime;
+import hxhx.macro.MacroRuntimeMode;
+import hxhx.Stage3ExprMacroPass;
 import hxhx.macro.MacroTypeHandles;
 import hxhx.macro.MacroTypeServices;
 import hxhxmacrohost.MacroTypeWire;
@@ -72,14 +75,45 @@ private function requestSources(paths:Array<String>):CompilerSourceProvider {
 		direct.prepareFinish, direct.finish, direct.report);
 }
 
+/**
+	Select calls in target scope. Only the interpreter reopens their owners with
+	macro imports and the SDK image, excluding OCaml target overrides. Rebuild
+	the index after expansion so retained declarations refer to the new bodies.
+**/
+private function expandMacros(roots:Array<ResolvedModule>, paths:Array<String>, input:Application, sources:CompilerSourceProvider,
+		target:MacroCompilationContext):Stage3ExprMacroPassResult {
+	final sdk = Path.normalize(sys.FileSystem.absolutePath(input.standardRoot));
+	final project = paths.slice(0, input.projectPaths);
+	final session = HxhxMacroInterpRuntime.openStandalone(project.concat([sdk]), MacroRuntimeMode.fileReads(Sys.getCwd()));
+	final runtime = session.interp ?? throw "missing expression macro interpreter";
+	runtime.configure(() -> {
+		classPaths: paths,
+		macroClassPaths: project,
+		standardRoot: sdk,
+		defines: [for (key => value in input.defines) key + "=" + value]
+	}, new hxhx.CompilationRequestOutput(true));
+	function open(index:TyperIndex):ModuleLoader {
+		final loader = new ModuleLoader(paths, input.defines, index, null, true, sources, null, target);
+		runtime.bindProject(index, loader);
+		return loader;
+	}
+	final result = hxhx.macro.HxhxMacroInterpScope.protect(() -> Stage3ExprMacroPass.run(roots, session, [], open), _ -> session.close());
+	for (call in result.unexecuted)
+		if (!StringTools.startsWith(call.ownerFilePath, Path.addTrailingSlash(sdk)))
+			throw call.filePath + ": " + call.declaration + ": " + call.reason;
+	return result;
+}
+
 private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type>->Void):Void {
 	MacroState.setCompilationDefines(input.defines);
 	final paths = [for (path in input.paths) Path.normalize(sys.FileSystem.absolutePath(path))];
 	final sources = requestSources(paths);
-	final resolved = ResolverStage.parseProjectRoots(paths, [input.main].concat(input.roots ?? []), input.defines, sources);
-	final index = TyperIndex.buildHeaders(resolved);
-	final loader = new ModuleLoader(paths, input.defines, index, null, true, sources);
-	loader.markResolvedAlready(resolved);
+	final target = MacroCompilationContext.standardMacroModulesOnly(true);
+	final roots = ResolverStage.parseProjectRoots(paths, [input.main].concat(input.roots ?? []), input.defines, sources, target);
+	final expanded = expandMacros(roots, paths, input, sources, target);
+	final resolved = expanded.modules;
+	final index = expanded.index;
+	final loader = expanded.loader;
 	// The filter controls output. Resolved library helpers still supply bodies to callers.
 	function inputs(batch:Array<ResolvedModule>):Array<ResolvedModule> {
 		if (input.applicationOnly != true)

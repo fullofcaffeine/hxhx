@@ -107,11 +107,10 @@ Both branches execute. The nonempty one reports the token's source position.
 `LexerProbe` calls `HxLexer.next()` through the end of input. Both Dune
 executables run with an empty PATH and must print the same nine token
 positions and values as Haxe 4.3.7. The probe compares the file inventory,
-Dune files and ML bytes. It reports differences in four modules separately.
+Dune files and ML bytes. It reports differences in three modules separately.
 Stock optimizes branches in `HxIntegerLiteral`, inlines more helpers in
-`HxLexer`, unrolls a short loop in `HxStringEscape` and records its module
-fields under a different class name in `HxTypeRegistry`. Any other byte
-difference fails the probe.
+`HxLexer` and unrolls a short loop in `HxStringEscape`. The other 78 ML files,
+including `HxTypeRegistry`, must match byte for byte.
 
 Run `node test/reflaxe_host/hxhx-probe.js --parser` separately to compare
 the full `ParserStage.parse` path. It reads a method declaration and counts
@@ -137,8 +136,11 @@ invokes the callback prints `3`, all matching stock eval.
 
 #### Slice 11 reproductions
 
-All three larger probes stop before OCaml generation. There is no ML count
-or executable output to compare for `ParserProbe` yet. Save each example in a
+Stock eval and standalone executables with an empty `PATH` agree on all three
+examples. Run `node test/reflaxe_host/hxhx-probe.js --module-values` to check
+them together, including a macro type error. It also checks that
+`Type.allEnums` returns only nullary constructors and that an enum value
+keeps its name in the array and after indexing. Save each example in a
 separate temporary directory, splitting the files at the filename comments.
 Set `CASE` to that directory and `REFLAXE_SRC` to the pinned framework's
 `src` directory. Use the raw SDK compiler for the host so the package shim
@@ -151,14 +153,13 @@ HXHX_FORBID_STAGE0=1 nice -n 5 "$HAXE_STD_PATH/../haxe" \
   -D hxhx_stage0_no_internal_tools -D hxhx_stage0_no_external_macro_host \
   packages/hxhx/reflaxe-host.hxml --run hxhx.Main --hxhx-ocaml-backend=reflaxe \
   -cp "$CASE" -main Main --ocaml-output "$CASE/app" -D ocaml_no_build
+(cd "$CASE/app" && nice -n 5 dune build -j 2 ./app.exe && PATH='' ./_build/default/app.exe)
 ```
 
-**ParserProbe** reports
-`selected call conversion does not satisfy its retained parameter: unknown -> nominal:HxForBinding`.
-The diagnostic omits the location. Tracing the operand identifies
-`HxForBinding.fromNames(expression.getTexts())` as the first argument to
-`TypedExpr.controlFor` in `TypedControlLowering.hx:1096`. Passing the result
-of a module function beside an enum reproduces the error. Stock prints `Slot(7)`.
+**ParserProbe** now resolves `HxForBinding.fromNames(expression.getTexts())`
+in `TypedControlLowering.hx:1096`. The function belongs to
+`HxForBinding_Fields_`, while the constructor belongs to the enum.
+This example prints `Slot(7)`.
 
 ```haxe
 // HxForBinding.hx
@@ -173,10 +174,9 @@ class Main {
 ```
 
 **TyperProbe** parses a class with one method and calls
-`TyperStage.typeResolvedModule` with a single-module index. It stops at
-`TyStructuralConstraint.hx:499:3` with `Unknown should be Bool in a switch guard`.
-Stock prints `2` below. Removing the private class also lets the standalone
-compiler generate OCaml.
+`TyperStage.typeResolvedModule` with a single-module index. The guard at
+`TyStructuralConstraint.hx:499:3` now sees a `Bool`. This example prints `2`
+with the private class present.
 
 ```haxe
 // Rules.hx
@@ -194,16 +194,12 @@ class Main {
 }
 ```
 
-**hxhx.Main** stops at `CompilerBundledSourcesMacro.hx:12:47` with
-`No compatible method signature for push`. Calling
-`CompilerBundledSourcesMacro.files()` with `-cp packages/hxhx-core/src`
-reproduces the stop. Stock reports 23 files.
-
-For the smaller example below, add `-cp "$CASE/packages/hxhx-core/src"`
-before `-main Main` in both commands. Keep this path suffix in
-the temporary directory because `MacroCompilationContext` uses it to identify
-the one macro body compiled with the target. Stock prints `3`. Making the
-`Expr` import unconditional lets standalone generation proceed.
+**hxhx.Main** gets past `CompilerBundledSourcesMacro.hx:12:47`.
+Printing `CompilerBundledSourcesMacro.files().length` with
+`-cp packages/hxhx-core/src` reports 23 files under both compilers.
+For the smaller example, add `-cp "$CASE/packages/hxhx-core/src"` before
+`-main Main` in both commands. Only the macro interpreter sees the guarded
+import. The expanded call prints `3`.
 
 ```haxe
 // packages/hxhx-core/src/CompilerBundledSourcesMacro.hx
@@ -222,6 +218,26 @@ class CompilerBundledSourcesMacro {
 // Main.hx
 class Main {
   static function main() Sys.println(CompilerBundledSourcesMacro.files());
+}
+```
+
+#### Slice 12 reproduction
+
+`ParserProbe`, `TyperProbe` and `hxhx.Main` all stop before generation in
+`TyMethodGenericBinding.collect` (lines 563–569). The typer expects variable
+`key` but recorded lambda parameter `parameter`. There are no generated ML
+files or native output to compare for the parser yet. Save this example as
+`Main.hx` and run the two compiler commands above. Stock prints `[2,3]`.
+Standalone reports `typed local declaration replay mismatch for Main#static:main()->unknown#0: expected variable key but typing recorded lambda-parameter n`.
+Either array operation alone passes typing.
+
+```haxe
+class Main {
+  static function main() {
+    final xs = [1,2];
+    final key = xs.filter(n -> n > 0).map(n -> n + 1);
+    Sys.println(key);
+  }
 }
 ```
 

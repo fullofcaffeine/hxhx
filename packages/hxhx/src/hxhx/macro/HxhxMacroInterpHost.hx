@@ -116,6 +116,19 @@ class HxhxMacroInterpHost {
 			define: (key, value) -> frame.services.compilerDefine(key, value),
 			addClassPath: path -> frame.services.compilerAddClassPath(path),
 			getClassPath: () -> MacroState.listClassPaths().concat(baseClassPaths),
+			resolvePath: file -> {
+				final files = fileReads ?? throw "Path resolution requires a file reader";
+				if (haxe.io.Path.isAbsolute(file)) {
+					if (files.exists(file) && !files.isDirectory(file))
+						return file;
+				} else
+					for (root in MacroState.listClassPaths().concat(baseClassPaths)) {
+						final path = haxe.io.Path.join([root, file]);
+						if (files.exists(path) && !files.isDirectory(path))
+							return path;
+					}
+				throw "File not found " + file;
+			},
 			include: (pack, rec, ignored, paths, strict) -> unit(Wire.requestCompilerInclude(pack, rec, ignored, paths, strict)),
 			addMetadata: (meta, path, field,
 				_) -> frame.services.compilerAddGlobalMetadata(field == null ? path : path + "." + field, meta, false, field == null, field != null),

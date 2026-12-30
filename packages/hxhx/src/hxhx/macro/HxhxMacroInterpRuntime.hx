@@ -1,6 +1,7 @@
 package hxhx.macro;
 
 import hxhx.CompilationRequestOutput;
+import hxhx.macro.ExprMacroDispatch;
 
 /** Read the latest search paths without depending on the native plugin builder. */
 typedef InterpSources = {
@@ -26,9 +27,19 @@ class HxhxMacroInterpRuntime {
 		return wrap(runtime.runner, runtime);
 	}
 
+	/** A standalone host discovers project macros through selected calls. */
+	public static function openStandalone(paths:Array<String>, files:hxhxmacrointerp.MacroInterpFileReads):MacroRuntimeSession {
+		final runtime = new HxhxMacroInterpRuntime(paths, () -> Sys.environment(), files);
+		return session(runtime.runner, runtime, true);
+	}
+
 	/** Accept project init calls and structured macro dispatch. Native
 		artifacts and text-only expressions cannot enter the interpreter. */
 	public static function wrap(runner:HxhxMacroInterpRunner, ?runtime:HxhxMacroInterpRuntime):MacroRuntimeSession {
+		return session(runner, runtime, false);
+	}
+
+	static function session(runner:HxhxMacroInterpRunner, runtime:Null<HxhxMacroInterpRuntime>, onDemand:Bool):MacroRuntimeSession {
 		function rejectPlugin(path:String, id:String):Array<String>
 			throw "Native plugin loading is unavailable in the interpreter";
 		return {
@@ -59,7 +70,7 @@ class HxhxMacroInterpRuntime {
 			},
 			runTypeNotFoundHook: runner.runTypeNotFoundHook,
 			expandExpr: expr -> runtime != null ? runtime.builtins.expandExpr(expr) : throw "Use selected expression macro dispatch",
-			expandSelected: runner.expandSelected,
+			expandSelected: onDemand && runtime != null ? runtime.expandSelected : runner.expandSelected,
 			loadProjectMacroPlugin: rejectPlugin,
 			loadInitMacroPlugin: rejectPlugin,
 			runInitDeclaration: (key, args) -> {
@@ -89,6 +100,23 @@ class HxhxMacroInterpRuntime {
 				standardRoot: ""
 			};
 		};
+	}
+
+	/** A standalone expression pass has no plugin discovery round. Load the
+		selected project owner on demand in the interpreter's own frontend. */
+	function expandSelected(request:ExprMacroDispatchRequest):ExprMacroDispatchResult {
+		final declaration = request.getDeclaration();
+		final key = declaration.getOwner().getCanonicalName() + "." + declaration.getSignature().getName();
+		if (!runner.hasDeclaration(key)) {
+			final owner = request.getTyper()?.context.getIndex().getRegisteredModule(declaration.getModulePath());
+			final sdk = sources().standardRoot;
+			if (owner != null
+				&& sdk.length > 0
+				&& StringTools.startsWith(ResolvedModule.getFilePath(owner), haxe.io.Path.addTrailingSlash(sdk)))
+				return StdlibExprMacros.tryExpand(key, request, false) ?? Unavailable("standard library macro");
+			ensure([key], "expr");
+		}
+		return runner.expandSelected(request);
 	}
 
 	public function configure(sources:() -> InterpSources, output:Null<CompilationRequestOutput>):Void {

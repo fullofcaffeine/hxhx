@@ -408,13 +408,15 @@ class TyperIndex {
 		return byFullName.exists(fullName) ? byFullName.get(fullName) : null;
 	}
 
-	/** Only the parser's private module holder exposes top-level values alongside a typedef. */
+	/** An enum can be the main declaration while its module values have a different owner. */
 	public function moduleFields(path:String):Null<TyNominalInfo> {
 		final source = registeredModules.get(path);
 		if (source == null)
 			return null;
-		final holder = HxModuleDecl.getMainClass(ResolvedModule.getParsed(source).getDecl());
-		return HxClassDecl.getMetadata(holder).indexOf("__hxhx_module_fields") < 0 ? null : bySourceClass.get(holder);
+		for (cls in HxModuleDecl.getClasses(ResolvedModule.getParsed(source).getDecl()))
+			if (HxClassDecl.getMetadata(cls).indexOf("__hxhx_module_fields") >= 0)
+				return bySourceClass.get(cls);
+		return null;
 	}
 
 	public function getAbstractByFullName(fullName:String):Null<TyAbstractInfo> {
@@ -1576,7 +1578,7 @@ class TyperIndex {
 				&& macroContext.typesMacroBodies(ResolvedModule.getModulePath(module), ResolvedModule.getFilePath(module));
 			final targetView = macroContext != null
 				&& !typesMacroBody
-				&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module));
+				&& TyMacroTargetView.applies(functionDeclaration, shortName, ResolvedModule.getFilePath(module), macroContext);
 			final effectiveStatic = isStatic || (isMacroMethod && typesMacroBody);
 			if (isMacroMethod && !isStatic)
 				instanceMacroNames.set(functionName, true);

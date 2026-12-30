@@ -41,13 +41,17 @@ import haxe.io.Path;
 class MacroCompilationContext {
 	final roots:Array<MacroClassPathRoot>;
 
-	function new(roots:Array<MacroClassPathRoot>) {
+	/** An interpreter expands project macros separately, including the bootstrap source bundle. */
+	public final interpretsMacros:Bool;
+
+	function new(roots:Array<MacroClassPathRoot>, interpretsMacros:Bool = false) {
+		this.interpretsMacros = interpretsMacros;
 		this.roots = roots;
 	}
 
 	/** The context of an ordinary compile: only `haxe.macro.*` modules are macro modules. */
-	public static function standardMacroModulesOnly():MacroCompilationContext {
-		return new MacroCompilationContext([]);
+	public static function standardMacroModulesOnly(interpretsMacros:Bool = false):MacroCompilationContext {
+		return new MacroCompilationContext([], interpretsMacros);
 	}
 
 	/**

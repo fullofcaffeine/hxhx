@@ -133,17 +133,14 @@ class TyperContext {
 	}
 
 	/**
-		Whether `name` names a module in this package, such as a module that
-		declares only module-level functions (`CounterOps.total`).
+		A module qualifier can also come from a wildcard or enclosing package.
+		A plain import brings in bare values without introducing a type name.
 	**/
 	public function namesModule(name:String):Bool {
 		if (loader == null)
 			return false;
-		// Only a module of the current package: upstream accepts `CounterOps.total()`
-		// for a same-package module of module-level functions, but rejects an
-		// imported one (`import pack.Ops; Ops.total()`: "Type not found : Ops").
 		final qualified = packagePath == null || packagePath.length == 0 ? name : packagePath + "." + name;
-		return loader.hasModuleSource(qualified);
+		return loader.hasModuleSource(qualified) || moduleValueHolder(name, true) != null;
 	}
 
 	/**
@@ -368,8 +365,8 @@ class TyperContext {
 		}
 	}
 
-	/** Search the headers visited by declaration lookup in the same order, even when the primary typedef is private. */
-	public function privateAliasHolder(path:String, unqualified:Bool):Null<TyNominalInfo> {
+	/** Search the headers visited by declaration lookup in the same order, including modules without a visible primary type. */
+	public function moduleValueHolder(path:String, unqualified:Bool):Null<TyNominalInfo> {
 		if (unqualified) {
 			for (offset in 0...directives.length) {
 				final directive = directives[directives.length - 1 - offset];
@@ -378,31 +375,27 @@ class TyperContext {
 				final imported = HxModuleDirective.getPath(directive);
 				if (index.getTypeDeclaration(imported) != null)
 					continue;
-				final holder = privateAliasAt(imported + "." + path);
+				final holder = holderAt(imported + "." + path);
 				if (holder != null)
 					return holder;
 			}
 			var pkg = packagePath;
 			while (pkg.length > 0) {
-				final holder = privateAliasAt(pkg + "." + path);
+				final holder = holderAt(pkg + "." + path);
 				if (holder != null)
 					return holder;
 				final dot = pkg.lastIndexOf(".");
 				pkg = dot < 0 ? "" : pkg.substr(0, dot);
 			}
 		}
-		return privateAliasAt(path);
+		return holderAt(path);
 	}
 
-	/** A hidden primary typedef does not hide public module values. Publish their signatures on demand. */
-	function privateAliasAt(path:String):Null<TyNominalInfo> {
-		final declaration = index.getTypeDeclaration(path);
-		if (declaration == null
-			|| declaration.getVisibility() != Private
-			|| !declaration.getKind().match(Alias(_))
-			|| declaration.getModulePath() != path)
+	/** A hidden or absent primary type does not hide public module values. Publish their signatures on demand. */
+	function holderAt(path:String):Null<TyNominalInfo> {
+		if (index.getRegisteredModule(path) == null && (loader == null || !loader.hasModuleSource(path)))
 			return null;
-		if (loader != null)
+		if (loader != null && !index.isModulePublished(path))
 			loader.ensureModuleAvailable(path);
 		return index.moduleFields(path);
 	}
@@ -1083,6 +1076,13 @@ class TyperContext {
 		return out;
 	}
 
+	/** A plain import may supply the module's public types alone. Its
+		private holder still contributes public values to that import. */
+	function valueProviders(directive:TyModuleDirective):Array<TyNominalTypeId> {
+		final holder = index.moduleFields(HxModuleDirective.getPath(directive.getSource()));
+		return holder == null ? directive.getProviders() : [holder.getIdentity()];
+	}
+
 	/**
 		A plain module import exposes its public top-level fields. The parser
 		retains their scope even when a class-shaped holder also contains ordinary
@@ -1092,7 +1092,7 @@ class TyperContext {
 		if (!directive.getKind().match(TypeImport) || !HxModuleDirective.getKind(directive.getSource()).match(ImportNormal))
 			return null;
 		var selected:Null<TyFieldInfo> = null;
-		for (identity in directive.getProviders()) {
+		for (identity in valueProviders(directive)) {
 			final provider = index.getByFullName(identity.getCanonicalName());
 			if (provider == null || provider.getModulePath() != HxModuleDirective.getPath(directive.getSource()))
 				continue;
@@ -1148,7 +1148,7 @@ class TyperContext {
 		if (!directive.getKind().match(TypeImport) || !HxModuleDirective.getKind(directive.getSource()).match(ImportNormal))
 			return null;
 		var selected:Null<TyImportedStaticMethod> = null;
-		for (identity in directive.getProviders()) {
+		for (identity in valueProviders(directive)) {
 			final provider = index.getByFullName(identity.getCanonicalName());
 			if (provider == null || provider.getModulePath() != HxModuleDirective.getPath(directive.getSource()))
 				continue;

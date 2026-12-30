@@ -251,7 +251,7 @@ class ParserStage {
 				// Prefer the parser-owned header, enriched below, so selecting
 				// an abstract as the module entry cannot discard its metadata.
 				if (nm == expectedMainClass && mainName != expectedMainClass) {
-					main = c;
+					main = Lambda.find(HxModuleDecl.getClasses(parsed), header -> HxClassDecl.getName(header) == nm) ?? c;
 					mainName = nm;
 					changed = true;
 					break;
@@ -310,6 +310,6 @@ class ParserStage {
 		compiler process now has exactly one parser.
 	**/
 	public static function cacheConfigurationRevision():String {
-		return "hxhx-parser-schema-v15|frontend=haxe";
+		return "hxhx-parser-schema-v16|frontend=haxe";
 	}
 }

@@ -90,7 +90,7 @@ class MacroTypeServices {
 
 	/** Use the same declaration for full DCE and Context.getMainExpr. */
 	public function mainDeclaration(path:String):TyDeclarationInfo {
-		final owner = index.getByFullName(path) ?? index.moduleFields(path);
+		final owner = index.moduleFields(path) ?? index.getByFullName(path);
 		final signature = owner == null ? null : owner.staticMethod("main");
 		final method = signature == null ? null : owner.declarationForSignature(signature);
 		if (method == null || signature.getArgs().length != 0)

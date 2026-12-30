@@ -2,7 +2,8 @@ package hxhx.macro;
 
 import hxhx.runtime.NullableRuntimeString;
 import hxhx.CompilationRequestOutput;
-#if !hxhx_stage0_no_external_macro_host
+// The standalone frontend bridge can be built without threads. Only the external RPC client requires them.
+#if (!hxhx_stage0_no_external_macro_host && (!reflaxe_host || target.threaded))
 import hxhx.macro.MacroHostClient;
 #end
 
@@ -33,7 +34,7 @@ class MacroRuntimeMode {
 
 	/** Resolve relative reads against the request without changing the process
 		directory. Let the OS handle symlinks and parent components in order. */
-	static function fileReads(cwd:String):hxhxmacrointerp.MacroInterpFileReads {
+	public static function fileReads(cwd:String):hxhxmacrointerp.MacroInterpFileReads {
 		final base = haxe.io.Path.addTrailingSlash(cwd);
 		function path(p:String):String
 			return p == "" || haxe.io.Path.isAbsolute(p) ? p : base + p;
@@ -64,8 +65,8 @@ class MacroRuntimeMode {
 			case INTERP:
 				return HxhxMacroInterpRuntime.openSession(baseClassPaths, () -> Sys.environment(), fileReads(cwd ?? Sys.getCwd()));
 			case EXTERNAL_HOST:
-				#if hxhx_stage0_no_external_macro_host
-				throw "invalid macro runtime mode `" + mode + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";
+				#if (hxhx_stage0_no_external_macro_host || (reflaxe_host && !target.threaded))
+				throw "invalid macro runtime mode `" + mode + "` (external-host unavailable in this build; expected inproc|interp)";
 				#else
 				final impl = MacroHostClient.openSession();
 				return {
@@ -132,8 +133,8 @@ class MacroRuntimeMode {
 			case INTERP:
 				INTERP;
 			case EXTERNAL_HOST:
-				#if hxhx_stage0_no_external_macro_host
-				throw "invalid macro runtime mode `" + raw + "` (external-host disabled in stage0 profiling lane; expected inproc|interp)";
+				#if (hxhx_stage0_no_external_macro_host || (reflaxe_host && !target.threaded))
+				throw "invalid macro runtime mode `" + raw + "` (external-host unavailable in this build; expected inproc|interp)";
 				#else
 				EXTERNAL_HOST;
 				#end
