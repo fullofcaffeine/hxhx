@@ -122,7 +122,44 @@ class M14MethodInputStateTest {
 		Sys.println("METHOD_INPUT_CALLBACK_REFERENCE:PASS");
 	}
 
+	/** A forwarded local input can stay open. A later invocation can still determine its type. */
+	static function forwardedInput(argument:String):Void {
+		final root = ".tmp/forwarded-input";
+		sys.FileSystem.createDirectory(root);
+		final path = root + "/Main.hx";
+		for (mode in ["open", "called", "conflict"]) {
+			final hint = mode == "conflict" ? ":Int" : "";
+			final annotation = mode == "conflict" ? ":String" : "";
+			final call = mode == "called" ? "relay(12);" : "";
+			final source = 'class Main {
+				static function accept(item$hint) {}
+				static function main() {
+					function relay(parcel$annotation) { accept($argument); }
+					$call
+				}
+			}';
+			sys.io.File.saveContent(path, source);
+			final stock = ObservedProcess.run("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--interp"]);
+			require(mode == "conflict" ? !stock.succeeded()
+				&& stock.stderr.indexOf("String should be Int") >= 0 : stock.succeeded(), stock.stderr);
+			final module = new ResolvedModule("Main", path, ParserStage.parse(source, path));
+			final index = TyperIndex.build([module]);
+			if (mode == "conflict") {
+				rejects(() -> TyperStage.typeResolvedModule(module, index), "No compatible method signature for accept");
+				continue;
+			}
+			final typed = TyperStage.typeResolvedModule(module, index);
+			final owner = index.getByFullName("Main");
+			final method = owner.declarationForSignature(owner.staticMethod("accept"));
+			final input = index.getMethodInputs().signature(method, method.getSignature()).getArgs()[0];
+			require(mode == "open" ? input.isUnknown() : input.getDisplay() == "Int", "unexpected forwarded input " + input.getDisplay());
+			JsRuntimeFixture.assertRuntime(typed, "Main", "");
+		}
+	}
+
 	static function main():Void {
+		forwardedInput("(parcel)");
+		forwardedInput("parcel");
 		final method = declaration("");
 		final original = method.getSignature();
 		final state = new TyMethodInputState();

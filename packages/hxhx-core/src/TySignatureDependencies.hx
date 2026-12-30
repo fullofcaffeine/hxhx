@@ -54,6 +54,8 @@ function declared(module:HxModuleDecl, filePath:String = "", typesMacroBodies:Bo
 			if (StringTools.startsWith(entry, "__hxhx_type_params="))
 				for (name in entry.substr("__hxhx_type_params=".length).split(","))
 					parameters.push(StringTools.trim(name));
+		// Class bounds are resolved during indexing, before any use can load their providers.
+		visitParameters(HxClassDecl.getTypeParameters(declaration), parameters, paths);
 		hint(HxClassDecl.getExtendsPath(declaration), parameters);
 		for (path in HxClassDecl.getImplementsPaths(declaration).concat(HxClassDecl.getInterfaceExtendsPaths(declaration)))
 			hint(path, parameters);

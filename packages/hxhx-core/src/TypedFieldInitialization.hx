@@ -16,9 +16,13 @@ function expectedType(field:TyFieldInfo, ?inferred:TyType):Null<TyType> {
 	value without a public `from` conversion. The exact field and constant evidence
 	bound this permission; ordinary assignments still use declared conversions.
  */
-function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePath:String):TypedExpr {
-	if (!field.getIsStatic())
-		rejectInstanceReceiver(expression, filePath);
+function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePath:String, resolve:TyDeclarationInfo->Null<TypedFunction>):TypedExpr {
+	if (!field.getIsStatic() && instanceReceiver(expression) != null) {
+		expression = TypedRequiredInlineLowering.initializer(expression, field, index, resolve);
+		final receiver = instanceReceiver(expression);
+		if (receiver != null)
+			throw new TyperError(filePath, receiver.getPosition(), "Cannot access this or other member field in variable initialization");
+	}
 	if (field.getConstant().isEnumValue()) {
 		final owner = index == null ? null : index.getAbstractByFullName(field.getOwner().getCanonicalName());
 		if (owner == null || owner.getEnumDomain() == null || owner.fieldInfo(field.getName()) != field)
@@ -60,12 +64,26 @@ function adapt(index:TyperIndex, field:TyFieldInfo, expression:TypedExpr, filePa
 }
 
 /** Typed identities distinguish an implicit receiver from a shadowing local or another object's field. */
-private function rejectInstanceReceiver(expression:TypedExpr, filePath:String):Void {
+private function instanceReceiver(expression:TypedExpr):Null<TypedExpr> {
 	final field = expression.getFieldInfo();
 	if (expression.getTag() == ThisValue
 		|| expression.getTag() == SuperValue
 		|| (expression.getTag() == NameRead && field != null && !field.getIsStatic()))
-		throw new TyperError(filePath, expression.getPosition(), "Cannot access this or other member field in variable initialization");
-	for (child in expression.getExpressions())
-		rejectInstanceReceiver(child, filePath);
+		return expression;
+	// A bare overloaded name can lack field info. Its call still identifies the selected method.
+	final children = expression.getExpressions();
+	final method = expression.getDeclaration();
+	if (expression.getTag() == Call
+		&& method != null
+		&& !method.getIsStatic()
+		&& expression.getExtensionProvider() == null
+		&& children.length > 0
+		&& children[0].getTag() == NameRead)
+		return expression;
+	for (child in children) {
+		final access = instanceReceiver(child);
+		if (access != null)
+			return access;
+	}
+	return null;
 }

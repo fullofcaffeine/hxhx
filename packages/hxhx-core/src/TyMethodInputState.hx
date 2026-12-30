@@ -158,6 +158,7 @@ class TyMethodInputState {
 		]);
 	}
 
+	@:allow(TypedNamedCallPlan)
 	static function omitted(declaration:TyDeclarationInfo, index:Int):Bool {
 		final source = declaration.getSourceDeclaration();
 		if (source == null || !HxFunctionDecl.getHasBody(source))
