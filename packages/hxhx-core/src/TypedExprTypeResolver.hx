@@ -4,6 +4,7 @@ typedef TypedExprTypeResolver = {
 	final tracesDisabled:Bool;
 
 	final operationPosition:(Null<HxExpr>, HxPos) -> HxPos;
+	final isAbstractType:(type:TyType) -> Bool;
 	final callerPosition:TyConversionPosition.Site->TypedExpr;
 
 	/** The switch that `subject.match(pattern)` stands for on an enum value (`TyEnumMatch`); null for an ordinary call. */

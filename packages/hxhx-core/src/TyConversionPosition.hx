@@ -47,12 +47,13 @@ function check(index:TyperIndex, declaration:TyDeclarationInfo, conversion:Bool,
 		input ? "@:from requires one operand" : signature.getIsStatic() ? "static @:to requires one operand" : "@:to takes no operands");
 }
 
-private final fields = ["fileName", "className", "methodName", "lineNumber"];
+private function fieldNames():Array<String>
+	return ["fileName", "className", "methodName", "lineNumber"];
 
 /** Root-only typing can lack the standard typedef. The generated literal still has four concrete fields. */
 function literalType():TyType {
 	final text = TyType.fromHintText("String");
-	return TyType.anonymous(fields, [text, text, text, TyType.fromHintText("Int")]);
+	return TyType.anonymous(fieldNames(), [text, text, text, TyType.fromHintText("Int")]);
 }
 
 /** Resolve written operands against one parsed source, including in-memory modules.
@@ -95,5 +96,5 @@ function member(owner:Null<TyNominalInfo>, method:String, position:Null<HxPos>):
 			TypedExpr.stringLiteral(text, TyType.fromHintText("String"), position)
 	];
 	values.push(TypedExpr.intLiteral(position == null ? 1 : position.getLine(), TyType.fromHintText("Int"), position));
-	return TypedExpr.anonymous(fields, values, literalType(), position);
+	return TypedExpr.anonymous(fieldNames(), values, literalType(), position);
 }

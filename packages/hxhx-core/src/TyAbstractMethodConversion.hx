@@ -79,10 +79,13 @@ class TyAbstractMethodConversion {
 			&& actual.isNullLiteral()
 			&& (expected.isNullable() || TyNullArgument.acceptsLiteral(expected, index)))
 			return null;
-		if (expected != null && expected.isNullable())
-			return actual == null ? null : select(index, expected.unwrapNull(), actual);
-		if (!complete(expected) || !complete(actual) || expected.getSemanticKey() == actual.getSemanticKey())
+		if (!complete(expected)
+			|| !complete(actual)
+			|| expected.getSemanticKey() == actual.getSemanticKey()
+			|| expected.unwrapNull().getSemanticKey() == actual.unwrapNull().getSemanticKey())
 			return null;
+		if (expected.isNullable())
+			return select(index, expected.unwrapNull(), actual);
 		// Dynamic erasure has no computation and must not suppress an authored
 		// output method. Other header conversions retain their normal priority.
 		if (!expected.isDynamic() && TyImplicitConversionPlan.select(index, expected, actual) != null)
@@ -95,6 +98,8 @@ class TyAbstractMethodConversion {
 		if (!complete(expected))
 			return null;
 		final source = solver.preview(actual);
+		if (complete(source) && expected.unwrapNull().getSemanticKey() == source.unwrapNull().getSemanticKey())
+			return null;
 		if (!expected.isDynamic() && complete(source) && TyImplicitConversionPlan.select(index, expected, source) != null)
 			return null;
 		final output = choose(index, solver, actual, expected, true);

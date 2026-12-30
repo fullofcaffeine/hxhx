@@ -1501,6 +1501,12 @@ class TyperStage {
 		final typeResolver:TypedExprTypeResolver = {
 			tracesDisabled: context.hasDefine("no-traces"),
 			operationPosition: positionOf,
+			isAbstractType: function(type) {
+				final identity = TyAliasExpansion.revealNonNullable(type).getNominalIdentity();
+				return identity != null
+					&& context.getIndex() != null
+					&& context.getIndex().getAbstractByFullName(identity.getCanonicalName()) != null;
+			},
 			callerPosition: caller,
 			enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
 			callRewrite: (expression, position, environment) -> callRewrite(expression, environment, context, position),
@@ -1604,6 +1610,8 @@ class TyperStage {
 				final conversion = TyAbstractMethodConversion.select(context.getIndex(), expected, value.getType());
 				if (conversion != null)
 					return conversion.apply(value, site != null && conversion.getDeclaration().hasCallerPosition ? caller(site) : null);
+				if (expected.unwrapNull().getSemanticKey() == value.getType().unwrapNull().getSemanticKey())
+					return value;
 				// Initializers and returns must materialize declared header conversions
 				// too; accepting their type does not unwrap the target's stored value.
 				// Nullable storage admits the converted non-null value; literal

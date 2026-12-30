@@ -1036,10 +1036,8 @@ class TypedBodyBuilder {
 				return typeResolver.convertValue(literal, nodeType, site(expression, environment, diagnosticPosition));
 			}
 		}
-		// Later passes convert operands at the operation, even when it is nested in a call.
-		if (typeResolver != null
-			&& (expression.match(EBinop(_, _, _)) || expression.match(EArrayAccess(_, _)) || expression.match(EUnop(_, _, _))))
-			position = typeResolver.operationPosition(expression, diagnosticPosition);
+		// Later passes convert operands at the operation only for Map indexing and abstract
+		// binary operations; ordinary nested nodes keep their original position contract.
 		final value = switch (expression) {
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(name), EString(arguments), inner]):
 				TypedExpr.metadata(name, arguments,
@@ -1654,8 +1652,13 @@ class TypedBodyBuilder {
 						callResolver, memberResolver);
 				if (update != null)
 					return update;
-				TypedExpr.unary(op, fixity, buildExpr(inner, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver), nodeType,
-					position);
+				final typedInner = buildExpr(inner, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
+				final opPos = typeResolver != null
+					&& (op == Increment || op == Decrement)
+					&& typedInner.getTag() == ArrayAccess
+					&& TypedMapProviderLowering.isMap(typedInner.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression,
+						diagnosticPosition) : position;
+				TypedExpr.unary(op, fixity, typedInner, nodeType, opPos);
 			case EBinop("is", value, operand):
 				final target = typeResolver == null
 					|| environment == null ? null : typeResolver.runtimeTypeTarget(operand, environment, TypeOperand);
@@ -1693,14 +1696,22 @@ class TypedBodyBuilder {
 					|| (environment != null && environment.isUntypedContext())
 					|| TyFieldAssignment.explicitlyUntyped(right) ? typedRight : typeResolver.convertValue(typedRight, typedLeft.getType(),
 						site(expression, environment, diagnosticPosition));
-				TypedExpr.assign(typedLeft, converted, nodeType, position);
+				final opPos = typeResolver != null
+					&& typedLeft.getTag() == ArrayAccess
+					&& TypedMapProviderLowering.isMap(typedLeft.getExpressions()[0].getType()) ? typeResolver.operationPosition(expression,
+						diagnosticPosition) : position;
+				TypedExpr.assign(typedLeft, converted, nodeType, opPos);
 			case EBinop(op, left, right) if (isCompoundAssignment(op)):
 				final update = buildIndexedUpdate(expression, nodeType, position, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				if (update != null)
 					return update;
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				TypedExpr.compoundAssign(op, typedLeft, typedRight, nodeType, position);
+				final opPos = typeResolver != null
+					&& ((typedLeft.getTag() == ArrayAccess && TypedMapProviderLowering.isMap(typedLeft.getExpressions()[0].getType()))
+						|| typeResolver.isAbstractType(typedLeft.getType())
+						|| typeResolver.isAbstractType(typedRight.getType())) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
+				TypedExpr.compoundAssign(op, typedLeft, typedRight, nodeType, opPos);
 			case EBinop(op, left, right) if (op == "??" || op == "??="):
 				final typedLeft = buildExpr(left, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final leftType = typedLeft.getType();
@@ -1740,7 +1751,11 @@ class TypedBodyBuilder {
 					&& typeResolver != null
 					&& environment != null ? typeResolver.contextualEnumExpected(right, typedLeft.getType(), environment) : null;
 				final typedRight = buildExpr(right, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, rightExpected);
-				TypedExpr.binary(op, typedLeft, typedRight, nodeType, position);
+				final opPos = typeResolver != null
+					&& (op == "=>"
+						|| typeResolver.isAbstractType(typedLeft.getType())
+						|| typeResolver.isAbstractType(typedRight.getType())) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
+				TypedExpr.binary(op, typedLeft, typedRight, nodeType, opPos);
 			case ETernary(condition, whenTrue, whenFalse):
 				final typedCondition = buildExpr(condition, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedWhenTrue = buildExpr(whenTrue, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver, expected);
@@ -1829,7 +1844,9 @@ class TypedBodyBuilder {
 					return indexed;
 				final typedArray = buildExpr(array, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedIndex = buildExpr(index, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
-				TypedExpr.arrayAccess(typedArray, typedIndex, nodeType, position);
+				final opPos = typeResolver != null
+					&& TypedMapProviderLowering.isMap(typedArray.getType()) ? typeResolver.operationPosition(expression, diagnosticPosition) : position;
+				TypedExpr.arrayAccess(typedArray, typedIndex, nodeType, opPos);
 			case ERange(start, end):
 				final typedStart = buildExpr(start, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
 				final typedEnd = buildExpr(end, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver);
