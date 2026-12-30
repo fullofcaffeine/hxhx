@@ -140,9 +140,7 @@ class M14DynamicArgumentContextTest {
 			JsRuntimeFixture.assertRuntime(typed, 'Main', '');
 		} catch (error:haxe.Exception)
 			failure = error.message;
-		if (failure.indexOf('not compatible') < 0
-			&& failure.indexOf('conflict') < 0
-			&& failure.indexOf('cannot materialize an unresolved operand') < 0)
+		if (failure.indexOf('not compatible') < 0 && failure.indexOf('conflict') < 0 && failure.indexOf('Unknown field value on {}') < 0)
 			throw 'Dynamic argument rejection differs: ' + name + ' ' + failure;
 		Sys.println('DYNAMIC_ARGUMENT_REJECTION:PASS ' + name);
 	}

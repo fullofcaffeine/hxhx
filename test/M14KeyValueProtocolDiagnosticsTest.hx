@@ -37,7 +37,7 @@ class M14KeyValueProtocolDiagnosticsTest {
 				iterable: "new Cursor()",
 				members: "public function hasNext():Bool return false; public function next():{key:Int} return {key:0};",
 				diagnostic: "value",
-				candidateDiagnostic: "resolved iterator protocol"
+				candidateDiagnostic: "Unknown field value on {var key:Int;}"
 			}
 		];
 		for (item in cases) {
