@@ -3513,7 +3513,8 @@ class TyperStage {
 			}
 			if (declaration != null || applied.getArgs().length > 0) {
 				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
-					ctx.getIndex()) : applied.getArgs());
+					ctx.getIndex(),
+					bound -> boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), owner, boundReceiver, bound)) : applied.getArgs());
 				for (expectedType in expected)
 					ensurePrimitiveProviders(expectedType, ctx);
 				// A complete update result retains its source type until its selected
@@ -3816,6 +3817,13 @@ class TyperStage {
 			final rankedTrial = inputTrial(declaration, applied, ranked);
 			if (rankedTrial != null)
 				applied = rankedTrial.getSignature();
+			// The receiver has been applied to the signature, but its method bounds
+			// still belong to the declaration. Use the same view for every candidate check.
+			final boundReceiver = receiver == null && isStatic ? null : postConstraintReceiver;
+			function applyBound(bound:TyType):TyType
+				return boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), candidateOwner, boundReceiver, bound);
+			final expected = order.sourceContexts(declaration == null ? applied.getArgs() : TyMethodGenericBinding.specializeParameters(declaration, applied,
+				ranked, ctx.getIndex(), applyBound));
 			// Each candidate supplies its own collection and unchecked-cast context. Keep normal
 			// scoring and ambiguity checks when more than one accepts the literal.
 			final contextual = argTypes.copy();
@@ -3824,8 +3832,6 @@ class TyperStage {
 					|| args.filter(TypedCastExpectation.isUnchecked).length > 0
 					|| args.filter(TypedMapLiteral.isLiteral).length > 0
 					|| args.filter(TypedAnonymousLiteral.isLiteral).length > 0)) {
-				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
-					ctx.getIndex()) : applied.getArgs());
 				final rest = candidate.getArgRest();
 				for (index in 0...args.length)
 					if (index < expected.length && !(order.parameterIndex(index) < rest.length && rest[order.parameterIndex(index)])) {
@@ -3839,8 +3845,6 @@ class TyperStage {
 			// An un-erased static class value (`C` or `var s = C`) satisfying an anonymous structural
 			// parameter (`callApi(MathBox)`) adapts to that structural parameter for overload scoring.
 			if (!retainedUpdateOperands && args.length > 0) {
-				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
-					ctx.getIndex()) : applied.getArgs());
 				for (index in 0...args.length) {
 					if (index < expected.length && TyAliasExpansion.revealNonNullable(expected[index]).isAnonymous()) {
 						final classOwner = staticClassValueOwner(args[index], pass1Scope, ctx);
@@ -3855,8 +3859,6 @@ class TyperStage {
 			// a single direct candidate defers constraint checking to `selectCandidate` so
 			// nominal member diagnostics stay exact.
 			final candidateCheckInference = candidates.length > 1 || probe ? candidateInference.fork() : null;
-			final candidateExpected = candidateCheckInference == null ? null : order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration,
-				applied, ranked, ctx.getIndex()) : applied.getArgs());
 			var openConstraintFailed = false;
 			for (index in 0...args.length) {
 				final opened = candidateInference.openCallbackInputs(args[index], contextual[index], pass1Scope);
@@ -3864,8 +3866,8 @@ class TyperStage {
 					contextual[index] = opened;
 				} else if (candidateInference.isOpenStructuralVariable(args[index], contextual[index], pass1Scope)) {
 					if (candidateCheckInference != null
-						&& index < candidateExpected.length
-						&& !candidateCheckInference.constrain([args[index]], [candidateExpected[index]], pass1Scope, ctx.getIndex())) {
+						&& index < expected.length
+						&& !candidateCheckInference.constrain([args[index]], [expected[index]], pass1Scope, ctx.getIndex())) {
 						openConstraintFailed = true;
 						break;
 					}
@@ -3878,8 +3880,6 @@ class TyperStage {
 			}
 			final contextualRanked = order.rankedTypes(contextual);
 			if (declaration != null && applied.acceptsArity(args.length)) {
-				final boundReceiver = receiver == null ? (isStatic ? null : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
-					receiver.type, pass1Scope);
 				// An unchecked `cast null` whose slot names a still-open parameter fixes no
 				// type, like upstream's fresh monomorph. Mark it instead of passing its
 				// Unknown slot placeholder as unresolved evidence.
@@ -3887,8 +3887,7 @@ class TyperStage {
 					for (source in order.rankedSources())
 						source >= 0 && TypedCastExpectation.isUnchecked(args[source]) && contextual[source].isUnknown()
 				];
-				final failure = TyMethodGenericBinding.constraintFailure(declaration, applied, contextualRanked,
-					bound -> TyNominalApplication.applyType(ctx.getIndex(), candidateOwner, boundReceiver, bound),
+				final failure = TyMethodGenericBinding.constraintFailure(declaration, applied, contextualRanked, applyBound,
 					(expected, supplied) -> constraintAccepts(expected, supplied, ctx.getIndex()), ctx.getIndex(), unconstrainedSlots);
 				if (failure != null) {
 					rejectedMethodConstraint = failure;

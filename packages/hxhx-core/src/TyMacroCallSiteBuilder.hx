@@ -72,9 +72,11 @@ class TyMacroCallSiteBuilder {
 				env;
 		};
 
-		for (frame in callSite.getFrames())
-			replayFrame(frame, scope, context);
-		return scope;
+		return probe(scope, context, () -> {
+			for (frame in callSite.getFrames())
+				replayFrame(frame, scope, context);
+			return scope;
+		});
 	}
 
 	/**
@@ -88,9 +90,31 @@ class TyMacroCallSiteBuilder {
 			position:HxPos):TyType {
 		TyperStage.configureLazyInference(context, loader);
 		final forked = baseScope.copyForInference();
-		final result = TyperStage.inferExprType(expression, forked, context, position);
-		forked.sealInference();
-		return result;
+		return probe(baseScope, context, () -> {
+			final result = TyperStage.inferExprType(expression, forked, context, position);
+			forked.sealInference();
+			return result;
+		});
+	}
+
+	/** Reading an enclosing method with an inferred input or result must not re-enter
+		its unexpanded body, even when the reference is in an earlier statement. */
+	public static function probe<T>(scope:Null<TyFunctionEnv>, context:TyperContext, run:Void->T):T {
+		final method = scope == null ? null : scope.getDeclaration();
+		final results = context.getIndex().getMethodBodyResults();
+		if (method != null && !results.isActive(method)) {
+			final signature = method.getSignature();
+			var open = signature.getReturnType().isUnknown();
+			if (!open)
+				for (arg in signature.getArgs())
+					if (arg.isUnknown()) {
+						open = true;
+						break;
+					}
+			if (open)
+				return results.trackDirect(method, _ -> run());
+		}
+		return run();
 	}
 
 	static function resolveMethodDeclaration(declaration:HxFunctionDecl, context:TyperContext):Null<TyDeclarationInfo> {

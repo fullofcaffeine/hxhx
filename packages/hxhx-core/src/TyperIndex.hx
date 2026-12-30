@@ -71,6 +71,7 @@ class TyperIndex {
 	final typeUsing = new StringMap<TyTypeUsing>();
 	final instanceMacroNames = new StringMap<Bool>();
 	var resolveMacroSeen = false;
+	var fromMacroSeen = false;
 	final genericBuildMetadataByFullName = new StringMap<String>();
 	final suppressedGenericBuildTargets = new Array<String>();
 	final activeGenericBuildKeys = new Array<String>();
@@ -565,6 +566,10 @@ class TyperIndex {
 	public function hasResolveMacro():Bool
 		return resolveMacroSeen;
 
+	/** Avoid inspecting ordinary helper parameters until a conversion macro is visible. */
+	public function hasFromMacro():Bool
+		return fromMacroSeen;
+
 	function noteClassMacroFlags(classDeclaration:HxClassDecl):Void {
 		if (classDeclaration == null)
 			return;
@@ -573,6 +578,8 @@ class TyperIndex {
 			final metadata = HxFunctionDecl.getMetadata(fn);
 			if (metadata.indexOf("macro") < 0)
 				continue;
+			if (isAbstract && HxFunctionDecl.getIsStatic(fn) && hasMetadata(metadata, "from"))
+				fromMacroSeen = true;
 			if (!HxFunctionDecl.getIsStatic(fn)) {
 				instanceMacroNames.set(HxFunctionDecl.getName(fn), true);
 				if (isAbstract && hasResolveOrFieldAccessMetadata(metadata))

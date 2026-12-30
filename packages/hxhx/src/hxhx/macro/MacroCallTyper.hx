@@ -24,6 +24,10 @@ typedef MacroCallTyper = {
 	final loader:Null<ModuleLoader>;
 	final ?localType:TyType;
 	final ?expectedType:TyType;
+
+	/** Call-local expected monomorphs shared with the conversion's result check. */
+	final ?variables:MacroTypeVariables;
+
 	final ?buildTargetClass:HxClassDecl;
 	final ?buildFields:Array<Field>;
 	final ?callArguments:Array<HxExpr>;

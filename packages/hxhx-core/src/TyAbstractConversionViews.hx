@@ -66,7 +66,7 @@ final class TyAbstractConversionViews {
 				default:
 			}
 		for (declaration in info.getDeclarations()) {
-			if (declaration.getIsStatic() || !hasConversion(declaration.getMetadata(), "to"))
+			if (declaration.getIsStatic() || TyMacroCallSignature.isMacro(declaration) || !hasConversion(declaration.getMetadata(), "to"))
 				continue;
 			final callable = TyCallableSignature.fromDeclaration(declaration).getFunctionType();
 			if (callable.getFunctionArguments().length != 0 || declaration.getTypeParameterIds().length != 0)
@@ -78,7 +78,8 @@ final class TyAbstractConversionViews {
 		return views;
 	}
 
-	public static function inputs(index:Null<TyperIndex>, expected:TyType):Array<TyType> {
+	/** A macro candidate competes only with headers and earlier methods on its owner. */
+	public static function inputs(index:Null<TyperIndex>, expected:TyType, ?before:TyDeclarationInfo):Array<TyType> {
 		final info = abstractInfo(index, expected);
 		if (info == null)
 			return [];
@@ -88,7 +89,11 @@ final class TyAbstractConversionViews {
 				TyTypeSubstitution.apply(type, bindings)
 		];
 		for (declaration in info.getDeclarations()) {
-			if (!declaration.getIsStatic() || !hasConversion(declaration.getMetadata(), "from"))
+			if (declaration == before)
+				break;
+			if (!declaration.getIsStatic()
+				|| TyMacroCallSignature.isMacro(declaration)
+				|| !hasConversion(declaration.getMetadata(), "from"))
 				continue;
 			final callable = TyCallableSignature.fromDeclaration(declaration).getFunctionType();
 			final parameters = callable.getFunctionArguments();

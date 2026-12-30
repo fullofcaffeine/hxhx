@@ -388,11 +388,247 @@ class M14Stage3MacroInterpModeTest {
 			throw 'Expected a local library diagnostic\n$log';
 	}
 
+	static function conversions(main:String, expansions:Int, valid:Bool = true):Void {
+		final result = request(main, ["--hxhx-no-emit"]);
+		if (result.code != (valid ? 0 : 2)
+			|| (!valid && !result.log.contains("type failed:"))
+			|| !result.log.split("\n").contains('expr_macros_expanded=$expansions'))
+			throw 'Expected $expansions conversions for $main (valid=$valid)\n${result.log}';
+	}
+
+	/** Input and result must agree on one instantiation before a macro gets to run. */
+	static function conversionSignatures():Void {
+		File.saveContent(src + "/Box.hx", 'import haxe.macro.Expr;
+			abstract Box<F>(String) {
+				public inline function new(s:String) this = s;
+				@:from static macro function count(e:ExprOf<Bool>):ExprOf<Box<Int>> return macro new Box<Int>("count");
+				@:from static macro function text(e:ExprOf<Bool>):ExprOf<Box<String>> return macro new Box<String>("text");
+				@:from static macro function words<T:String>(e:ExprOf<Array<T>>):ExprOf<Box<T>> return macro new Box<String>("words");
+				@:from static macro function many<T>(e:ExprOf<Array<T>>):ExprOf<Box<T>> return macro new Box<Int>("many");
+				@:from static macro function parent(e:ExprOf<Plant>):ExprOf<Box<String>> return macro new Box<String>("parent");
+				@:from static macro function record(e:ExprOf<{x:Int}>):ExprOf<Box<String>> return macro new Box<String>("record");
+			}');
+		File.saveContent(src + "/Plant.hx", "class Plant { public function new() {} }");
+		function boxes(body:String, valid:Bool, count:Int):Void {
+			File.saveContent(src + "/Boxes.hx", 'class Fern extends Plant {}
+				abstract Flag(Bool) from Bool to Bool {}
+				class Boxes {
+					static function text(b:Box<String>) trace(b);
+					static function number(b:Box<Int>) trace(b);
+					static function main() { $body }
+				}');
+			conversions("Boxes", count, valid);
+		}
+		boxes('text(true); number(false); text(["a"]); number([2]); text(new Fern()); var pair = {x:1,y:2}; text(pair);', true, 6);
+		boxes('text([1]);', false, 0);
+		boxes('text({y:2});', false, 0);
+		boxes('var flag:Flag = true; text(flag);', false, 0);
+		File.saveContent(src + "/Badge.hx", 'import haxe.macro.Expr;
+			abstract Badge(String) {
+				public inline function new(s:String) this = s;
+				@:from static macro function bad(e:Expr):ExprOf<Int> return macro new Badge("wrong");
+			}');
+		conversions("Raw", 0, false);
+	}
+
+	/** Generic helper parameters are still open when header and method casts compete. */
+	static function conversionOrder():Void {
+		for (entry in [
+			{storage: "(F) from F", first: "", arg: "4"},
+			{storage: "(Array<F>) from Array<F>", first: "", arg: "[4]"},
+			{storage: "(String)", first: '@:from static function make<T>(a:Array<T>):Wrap<T> return cast "ordinary";', arg: "[4]"}
+		]) {
+			File.saveContent(src + "/Wrap.hx", 'abstract Wrap<F>${entry.storage} {
+				${entry.first}
+				@:from static macro function fallback(e:haxe.macro.Expr) throw "unexpected conversion";
+			}');
+			File.saveContent(src + "/Order.hx", 'class Order {
+				static function keep<F>(w:Wrap<F>) trace(w);
+				static function main() keep(${entry.arg});
+			}');
+			conversions("Order", 0);
+		}
+		File.saveContent(src + "/Wrap.hx", 'import haxe.macro.Expr;
+			abstract Wrap<F>(String) {
+				public inline function new(s:String) this = s;
+				@:from static macro function first<T>(e:ExprOf<Array<T>>):ExprOf<Wrap<T>> return macro new Wrap<Int>("first");
+				@:from static function second<T>(a:Array<T>):Wrap<T> return new Wrap("second");
+				@:from static macro function fallback(e:Expr) throw "unexpected conversion";
+			}');
+		File.saveContent(src + "/Order.hx", 'abstract Ready(Wrap<Int>) from Wrap<Int> to Wrap<Int> {}
+			class Order {
+				static function keep<F>(w:Wrap<F>) trace(w);
+				static function main() {
+					var value:Ready = new Wrap<Int>("ready");
+					keep(value); keep([4]);
+				}
+			}');
+		conversions("Order", 1);
+	}
+
+	/** A conversion consumes syntax. Only expressions spliced into its result can run. */
+	static function argumentMacros():Void {
+		function badge(annotation:String, result:String, input:String = "Expr"):Void {
+			File.saveContent(src + "/Badge.hx", 'import haxe.macro.Expr;
+				abstract Badge(String) {
+					public inline function new(mark:String) this = mark;
+					$annotation static macro function tag(term:$input):ExprOf<Badge> {
+						var label = haxe.macro.TypeTools.toString(haxe.macro.Context.typeof(term));
+						return macro $result;
+					}
+				}');
+		}
+		badge("@:from", "new Badge($v{label})");
+		File.saveContent(src + "/Existing.hx", 'typedef BadgeAlias = Badge;
+			class Existing {
+				static function save(b:Badge) trace(b);
+				static function saveNullable(b:Null<Badge>) trace(b);
+				static function main() {
+					var n:Null<Badge> = new Badge("nullable");
+					var a:BadgeAlias = new Badge("alias");
+					save(n); save(a); saveNullable(n); saveNullable(a);
+				}
+			}');
+		conversions("Existing", 0);
+		File.saveContent(src + "/Empty.hx", 'class Empty {
+			static function save(b:Badge) {}
+			static function nothing():Void {}
+			static function main() save(nothing());
+		}');
+		conversions("Empty", 0, false);
+		File.saveContent(src + "/Store.hx", 'class Store {
+			static function save(b:Badge):Void trace(b);
+			static function sample():Bool { trace("discarded"); return false; }
+			static function main() {
+				var flags:Array<Bool> = [false,true];
+				save(sample()); save(0.375); save(flags); save("raw"); save(new Badge("direct"));
+			}
+		}');
+		final result = request("Store", ["--hxhx-backend", "js-native", "-js", "store.js"]);
+		if (result.code != 0 || !result.log.contains("expr_macros_expanded=4"))
+			throw 'Missing implicit conversions\n${result.log}';
+		final js = File.getContent(root + "/store.js");
+		if (js.contains(".sample(") || js.contains(".tag("))
+			throw "A discarded operand or a conversion macro reached runtime";
+		for (label in ["Bool", "Float", "Array<Bool>", "String", "direct"])
+			if (!js.contains('"${label}"'))
+				throw 'Missing label $label\n$js';
+		File.saveContent(src + "/Raw.hx", 'class Raw {
+			static function save(b:Badge):Void {}
+			static function main() save("raw");
+		}');
+		badge("@:from", "{ $term; new Badge($v{label}); }");
+		final reuse = request("Store", ["--hxhx-backend", "js-native", "-js", "reuse.js"]);
+		if (reuse.code != 0 || File.getContent(root + "/reuse.js").split(".sample(").length != 2)
+			throw 'Expected exactly one spliced call\n${reuse.log}';
+		badge("", "new Badge($v{label})");
+		conversions("Store", 0, false);
+		conversions("Raw", 0, false);
+		badge("@:from", "new Badge($v{label})", "ExprOf<Bool>");
+		conversions("Raw", 0, false);
+		badge("@:from", '"invalid"');
+		conversions("Raw", 1, false);
+		conversionSignatures();
+		conversionOrder();
+		function slots(query:String):Void {
+			File.saveContent(src + "/Slots.hx", 'import haxe.macro.Context;
+			abstract Slots(Int) {
+				public inline function new(count:Int) this = count;
+				@:from static macro function count(fn:haxe.macro.Expr) {
+					var size = switch Context.follow($query) {
+						case TFun(items, _): items.length;
+						default: throw "callable required";
+					};
+					return macro new Slots($$v{size});
+				}
+			}');
+		}
+		slots("Context.typeof(fn)");
+		File.saveContent(src + "/Survey.hx", 'class Survey {
+			public function new() {}
+			static function describe(n:Slots) trace(n);
+			function run() {
+				describe(run); describe(describe); describe(function(p,q,r) {});
+			}
+			static function main() new Survey().run();
+		}');
+		conversions("Survey", 3);
+		function survey(method:String):Void {
+			File.saveContent(src + "/Survey.hx", 'class Survey {
+				static function describe(n:Slots) trace(n);
+				function $method
+				static function main() {}
+			}');
+			conversions("Survey", 1);
+		}
+		survey("run(x):Void { describe(run); }");
+		survey("run() { var f = run; describe(f); }");
+		slots("Context.typeExpr(fn).t");
+		survey("run() { describe(run); }");
+		function route(parameters:String):Void {
+			File.saveContent(src + "/Route.hx", 'import haxe.macro.Context;
+			import haxe.macro.Expr;
+			import haxe.macro.Type;
+			abstract Route<F>(Int) {
+				public inline function new(n:Int) this = n;
+				@:from static macro function connect(input:Expr) {
+					var choice = Context.typeExpr(input);
+					var parts = switch Context.follow(choice.t) {
+						case TEnum(_, _): [];
+						case TFun(fields, _): fields;
+						default: throw "need variant";
+					};
+					switch Context.getExpectedType() {
+						case TAbstract(_, [callback]):
+							if (!Context.unify(callback, TFun($parameters, Context.typeof(macro (null:Void))))) throw "callback";
+						default: throw "route expected";
+					}
+					return macro new Route($$v{parts.length});
+				}
+			}');
+		}
+		route("parts");
+		File.saveContent(src + "/Parcel.hx", 'enum Parcel { Weight(kg:Float); Blank; }');
+		function factory(body:String):Void {
+			File.saveContent(src + "/Factory.hx", 'class Factory {
+				static function pair<F>(key:Route<F>, act:F):Route<F> return key;
+				static function main() {
+					function number(f:Float):Void {}
+					function none():Void {}
+					$body
+				}
+			}');
+		}
+		factory("pair(Parcel.Weight,number); pair(Parcel.Blank,none);");
+		conversions("Factory", 2);
+		for (body in ["pair(Parcel.Weight,none);", "pair(Parcel.Blank,number);"]) {
+			factory(body);
+			conversions("Factory", 1, false);
+		}
+		route('[{name:"",opt:false,t:Context.typeof(macro (0.5:Float))}]');
+		factory("pair(Parcel.Weight,number);");
+		conversions("Factory", 1);
+		factory("pair(Parcel.Weight,none);");
+		conversions("Factory", 1, false);
+		final unnamed = TyType.functionSignature([
+			{
+				name: "",
+				type: TyType.fromHintText("Float"),
+				isOptional: false,
+				isRest: false,
+				metadata: []
+			}
+		], TyType.fromHintText("Void"));
+		if (unnamed.getDisplay() != "(Float)->Void" || unnamed.getCanonicalDisplay() != "(Float)->Void")
+			throw "invalid unnamed callback hint";
+	}
+
 	static function main():Void {
 		writeFixtures();
 		Sys.putEnv("PATH", "");
 		Sys.putEnv("HXHX_RUN_HAXELIB_MACROS", "1");
 		Sys.putEnv("HXHX_MACRO_RUNTIME_MODE", "external-host");
+		argumentMacros();
 		jsTarget();
 		defineOnly();
 		malformedOwner();

@@ -27,6 +27,7 @@ class M14ConstraintOpenPartsTest {
 	static inline final ROOT = "test/fixtures/constraint_open_parts";
 
 	static function main():Void {
+		resultReceiver();
 		recursiveReceiver();
 		iteratorReceiver();
 		final expected = run("node_modules/.bin/haxe", ["-cp", ROOT, "-main", "Main", "--interp"]);
@@ -59,6 +60,42 @@ class M14ConstraintOpenPartsTest {
 		]);
 		require(run("node", [out + "/js/out.js"]) == expected, "js-native output differs from upstream");
 		Sys.println("M14_CONSTRAINT_OPEN_PARTS:PASS");
+	}
+
+	/** A result-only method parameter defaults to its bound on the actual receiver. */
+	static function resultReceiver():Void {
+		function check(first:String):Void {
+			final typed = typeModule("Main", 'class Rack<Product> {
+				public function new() {}
+				public function empty<Made:Product>():Made return null;
+				public function fill<Made:Array<Product>>(xs:Made):Made return xs;
+			}
+			class Cup { public function new() {} }
+			class Main {
+				static function together<P>(first:P, second:P) {}
+				static function main() {
+					var source = new Rack<Cup>();
+					var piece = source.empty();
+					var cups = new Rack<Cup>().fill([]);
+					together($first, piece);
+				}
+			}');
+			final types = [
+				for (cls in typed.getTypedClasses())
+					for (fn in cls.getFunctions())
+						for (local in fn.getEnvironment().getLocals())
+							if (local.getName() == "cups")
+								local.getType().getDisplay()
+			];
+			require(types.join(",") == "Array<Main.Cup>", "empty array kept the receiver binder " + types);
+		}
+		check("new Cup()");
+		try {
+			check("false");
+			throw "receiver bound was lost";
+		} catch (error:TyperError) {
+			require(error.getMessage().indexOf("together") >= 0, error.toString());
+		}
 	}
 
 	/** Recursive field checks must terminate even when the payload gives no concrete evidence. */

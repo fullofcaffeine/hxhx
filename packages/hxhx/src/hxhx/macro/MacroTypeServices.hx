@@ -165,7 +165,7 @@ class MacroTypeServices {
 		return hookPayload;
 	}
 
-	final variables = new MacroTypeVariables();
+	final variables:MacroTypeVariables;
 	// Only the exact imported statics token has anonymous presentation. Its
 	// semantic key still matches the typedef for ordinary type comparisons.
 	final followedStatics = new haxe.ds.ObjectMap<TyType, Int>();
@@ -186,7 +186,9 @@ class MacroTypeServices {
 	var cachedCallSiteScopeError:Null<TyperError> = null;
 
 	public function new(context:TyperContext, loader:Null<ModuleLoader>, callFile:String, ?localType:TyType, ?expectedType:TyType,
-			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv, generationPhase:Bool = false) {
+			?metadataOverlay:MacroTypeMetadataOverlay, ?callSite:TyMacroCallSiteScope, ?useScope:TyFunctionEnv, generationPhase:Bool = false,
+			?variables:MacroTypeVariables) {
+		this.variables = variables ?? new MacroTypeVariables();
 		this.baseContext = context;
 		this.activeContext = context;
 		this.importScopeStack = [];
@@ -563,7 +565,8 @@ class MacroTypeServices {
 		final built = try {
 			syncPendingDefinedModules();
 			final baseScope = useScope != null ? useScope : resolveCallSiteScope();
-			TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope);
+			TyMacroCallSiteBuilder.probe(baseScope, activeContext,
+				() -> TyperStage.typeAndBuildStandaloneExpression(syntax, activeContext, loader, resolvedAnchor, baseScope));
 		} catch (error:Stage3BuildMacroPreparationError) {
 			if (error.cancelled)
 				throw error;
@@ -1948,7 +1951,7 @@ class MacroTypeServices {
 					final optional = reader.bool();
 					final type = importType(reader);
 					parameters.push({
-						name: name,
+						name: name.length == 0 ? null : name,
 						type: type,
 						isOptional: optional,
 						preserveOptionalType: true,

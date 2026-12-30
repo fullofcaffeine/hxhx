@@ -360,7 +360,7 @@ class MacroContextHostServices {
 			MacroTypeHandles.beginCall();
 		final effectiveCallArguments:Null<Array<HxExpr>> = callArguments != null ? callArguments : (typer == null ? null : typer.callArguments);
 		final typeServices = typer == null ? hookTypes : new MacroTypeServices(typer.context, typer.loader, filePath, typer.localType, typer.expectedType,
-			typer.metadataOverlay, typer.callSite, typer.useScope, typer.generationPhase == true);
+			typer.metadataOverlay, typer.callSite, typer.useScope, typer.generationPhase == true, typer.variables);
 		return {
 			currentPos: () -> {
 				final start = anchor == null || !MacroSyntaxPositions.isKnown(anchor) ? 0 : anchor.getIndex();

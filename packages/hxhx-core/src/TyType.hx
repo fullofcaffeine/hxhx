@@ -208,8 +208,8 @@ class TyType {
 		final normalized = [for (parameter in parameters) TyFunctionParameter.normalizeRest(parameter)];
 		final shown = "(" + [
 			for (parameter in normalized)
-				(parameter.isRest ? "..." : parameter.isOptional ? "?" : "") + (parameter.name == null ? "" : parameter.name + ":") +
-				parameter.type.getCanonicalDisplay()
+				(parameter.isRest ? "..." : parameter.isOptional ? "?" : "") + (parameter.name == null
+					|| parameter.name.length == 0 ? "" : parameter.name + ":") + parameter.type.getCanonicalDisplay()
 		].join(",") + ")->" + (result.isFunction() ? "(" + result.getCanonicalDisplay() + ")" : result.getCanonicalDisplay());
 		return new TyType({
 			display: shown,
@@ -575,8 +575,8 @@ class TyType {
 		if (kind == KIND_FUNCTION) {
 			final arguments = [
 				for (parameter in functionParameters)
-					(parameter.isRest ? "..." : parameter.isOptional ? "?" : "") + (parameter.name == null ? "" : parameter.name + ":") +
-					parameter.type.getCanonicalDisplay()
+					(parameter.isRest ? "..." : parameter.isOptional ? "?" : "") + (parameter.name == null
+						|| parameter.name.length == 0 ? "" : parameter.name + ":") + parameter.type.getCanonicalDisplay()
 			];
 			final result = functionReturn == null ? "Dynamic" : functionReturn.getCanonicalDisplay();
 			return "("
