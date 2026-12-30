@@ -5883,10 +5883,16 @@ class HxParser {
 		expect(TEof, "end of input");
 
 		final expected = expectedMainClass == null ? "" : StringTools.trim(expectedMainClass);
+		final hasValues = moduleFunctions.length > 0 || moduleFields.length > 0;
 		var chosen:Null<HxClassDecl> = null;
 		if (expected.length > 0) {
 			for (c in classes) {
 				if (c != null && HxClassDecl.getName(c) == expected) {
+					if (hasValues
+						&& (HxClassDecl.getVisibility(c) != Public
+							|| HxClassDecl.getIsInterface(c)
+							|| HxClassDecl.getMetadata(c).indexOf("__hxhx_abstract") >= 0))
+						continue;
 					chosen = c;
 					break;
 				}
@@ -5894,7 +5900,6 @@ class HxParser {
 		}
 		// Only a primary class can own the merged fields. A sibling is a distinct
 		// type, and enum enrichment must never replace a same-named value holder.
-		final hasValues = moduleFunctions.length > 0 || moduleFields.length > 0;
 		if (hasValues && chosen == null && expected.length > 0 && (hasEnum || classes.length > 0 || typedefs.length > 0)) {
 			final holder = new HxClassDecl(expected + "_Fields_", hasToplevelMain, moduleFunctions, moduleFields, "", ["__hxhx_module_fields"], false, [],
 				HxVisibility.Private);

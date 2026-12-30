@@ -393,7 +393,7 @@ class TyperContext {
 
 	/** A hidden or absent primary type does not hide public module values. Publish their signatures on demand. */
 	function holderAt(path:String):Null<TyNominalInfo> {
-		if (index.getRegisteredModule(path) == null)
+		if (index.getRegisteredModule(path) == null && (loader == null || !loader.hasModuleSource(path)))
 			return null;
 		if (loader != null && !index.isModulePublished(path))
 			loader.ensureModuleAvailable(path);

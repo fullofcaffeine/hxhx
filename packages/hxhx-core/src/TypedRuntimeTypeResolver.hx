@@ -100,8 +100,7 @@ class TypedRuntimeTypeResolver {
 			final module = holder.getModulePath();
 			final qualified = !unqualified && direct == module;
 			final shortName = unqualified
-				&& (declaration == null || path == declaration.getShortName())
-				&& module != context.getModulePath()
+				&& (declaration == null || (path == declaration.getShortName() && module != context.getModulePath()))
 				&& !context.importsLocalName(path)
 				&& !context.getDirectives().exists(d -> HxModuleDirective.getKind(d).match(Using)
 					&& HxModuleDirective.getPath(d) == module);
@@ -121,8 +120,13 @@ class TypedRuntimeTypeResolver {
 			}
 		}
 		final provider = index.resolveDeclarationNominalProvider(declaration);
-		if (holder != null && position != null && provider != null && provider.getIsEnum() && hasMember(holder, member) && !hasMember(provider, member))
-			throw new TyperError(context.getFilePath(), position, "Enum<" + provider.getFullName() + "> has no field " + member);
+		if (holder != null && position != null && provider != null && hasMember(holder, member) && !hasMember(provider, member)) {
+			final isAbstract = Std.isOfType(provider, TyAbstractInfo);
+			if (provider.getIsEnum() || isAbstract || Std.downcast(provider, TyClassInfo)?.getIsInterface() == true) {
+				final kind = provider.getIsEnum() ? "Enum" : isAbstract ? "Abstract" : "Class";
+				throw new TyperError(context.getFilePath(), position, kind + "<" + provider.getFullName() + "> has no field " + member);
+			}
+		}
 		if (holder != null && provider == null && position != null)
 			throw new TyperError(context.getFilePath(), position, holder.getModulePath() + " is not a value");
 		return provider;

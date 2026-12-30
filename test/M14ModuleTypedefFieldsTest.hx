@@ -109,7 +109,42 @@ class M14ModuleTypedefFieldsTest {
 			check(entry.imports + 'class Main {static function main() {' + entry.body + '}}', entry.error);
 		checkSiblings();
 		checkEntry();
+		checkQualifiers();
 		Sys.println("M14_MODULE_TYPEDEF_FIELDS:PASS");
+	}
+
+	/** Test short names without a root module masking the imported type in stock Haxe. */
+	static function checkQualifiers():Void {
+		final values = 'function ok(n:Int):Bool return n > 0; var count:Int = 2;';
+		final guarded = 'class Main {static function main() {switch 2 {case n if (Rules.ok(n)): case _:}}}';
+		for (decl in ["private class Rules {}", "private abstract Rules(Int) {}"]) {
+			File.saveContent(root + "/Rules.hx", values + decl);
+			check(guarded, "");
+			sys.FileSystem.deleteFile(root + "/Rules.hx");
+			File.saveContent(root + "/pkg/Rules.hx", "package pkg;" + values + decl);
+			check("import pkg.*;" + guarded, "");
+		}
+		for (entry in [
+			{decl: "abstract Rules(Int) {}", kind: "Abstract"},
+			{decl: "interface Rules {}", kind: "Class"}
+		]) {
+			File.saveContent(root + "/pkg/Rules.hx", "package pkg;" + entry.decl + values);
+			final error = entry.kind + "<pkg.Rules> has no field ";
+			check('class Main {static function main() {var n = pkg.Rules.count; var valid = pkg.Rules.ok(n);}}', "");
+			check('import pkg.Rules; class Main {static function main() Rules.ok(1);}', error + "ok");
+			check('import pkg.Rules as Item; class Main {static function main() Item.ok(1);}', error + "ok");
+			check('import pkg.Rules; class Main {static function main() {var x = Rules.count;}}', error + "count");
+			check('import pkg.Rules as Item; class Main {static function main() {var x = Item.count;}}', error + "count");
+		}
+		final header = HxModuleDecl.getMainClass(ParserStage.parse('@:keep abstract Rules<T>(T) {}' + values, "Rules.hx").getDecl());
+		if (HxClassDecl.getMetadata(header).indexOf("@:keep") < 0 || HxClassDecl.getTypeParameters(header).length != 1)
+			throw "module fields displaced the authored abstract header";
+		final local = values + 'private class Local {public static function positive(n:Int):Bool return Rules.ok(n);}
+			function main() Local.positive(1);';
+		check("package pkg;" + local, "", false, null, "pkg.Rules");
+		check(local, "", false, null, "Rules");
+		check("typedef Row = {final id:Int;}" + values + "function main() Row.ok(1);", "Row is not a value", false, null, "Row");
+		check("import Card as Item; enum Card { Ace; }" + values + "function main() Item.ok(1);", "Enum<Card> has no field ok", false, null, "Card");
 	}
 
 	/** Constructors and module values share a spelling only when the qualifier names the module. */

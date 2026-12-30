@@ -251,7 +251,7 @@ class ParserStage {
 				// Prefer the parser-owned header, enriched below, so selecting
 				// an abstract as the module entry cannot discard its metadata.
 				if (nm == expectedMainClass && mainName != expectedMainClass) {
-					main = c;
+					main = Lambda.find(HxModuleDecl.getClasses(parsed), header -> HxClassDecl.getName(header) == nm) ?? c;
 					mainName = nm;
 					changed = true;
 					break;
