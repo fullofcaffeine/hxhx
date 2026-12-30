@@ -986,7 +986,8 @@ class TyperStage {
 			(input, name, arity, suffix) -> TyEnumPatternArguments.resolve(input, name, arity, ctx, pos, suffix), elements,
 			(extractorPattern, text,
 					matched) -> TySwitchPatternBindings.typeExtractor(extractorPattern, text, matched, scope,
-					(expression, env) -> inferExprType(expression, env, ctx, pos)));
+					(expression, env) -> inferExprType(expression, env, ctx, pos)),
+			new TyEnumCaseRefinement(scope, ctx, pos));
 	}
 
 	/** Guards share ordinary expression inference, but must supply a Boolean condition. */
@@ -1531,6 +1532,7 @@ class TyperStage {
 			enumPatternArguments: function(input, name, arity, position, suffix) {
 				return TyEnumPatternArguments.resolve(input, name, arity, context, position, suffix);
 			},
+			caseEquations: (scope, position) -> new TyEnumCaseRefinement(scope, context, position),
 			switchPatterns: function(input, patterns, position, ?extractorType) {
 				return TyNamedPatternResolver.resolve(input, patterns, context, position, extractorType);
 			},
@@ -2334,7 +2336,9 @@ class TyperStage {
 				scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 				controls.currentReturns().record(Known(TyType.fromHintText("Void")), pos);
 			case SReturn(e, pos):
-				final expected = scope.getReturnType();
+				final declared = scope.getReturnType();
+				final refined = scope.caseOverride(declared);
+				final expected = refined ?? declared;
 				final t = inferExprType(e, scope, ctx, pos, expected.isUnknown() ? null : expected);
 				// A declared return type is an authored destination: `return x + y` must fit `String`.
 				if (!expected.isUnknown())
@@ -2342,7 +2346,10 @@ class TyperStage {
 						null, () -> writtenReturnDisplay(expected, scope, ctx));
 				final term = scope.getInference().sourceTerm(e, scope);
 				scope.getInference().noteReturn(activeBoundFor(scope, ctx));
-				controls.currentReturns().record(term == null ? Known(t) : term, pos);
+				if (refined != null)
+					controls.currentReturns().record(Known(caseResult(declared, refined, t, ctx, pos)), pos);
+				else
+					controls.currentReturns().record(term == null ? Known(t) : term, pos);
 			case SExpr(e, pos):
 				inferExprType(e, scope, ctx, pos);
 			case SThrow(expr, pos):
@@ -4484,7 +4491,14 @@ class TyperStage {
 			case _:
 		}
 		var calleeType = selectedCallable == null ? inferExprType(callee, scope, ctx, pos) : selectedCallable;
-		final contextType = TyReceiverMemberLookup.callableTarget(scope.getInference().expressionType(callee, calleeType, scope), ctx.getIndex());
+		// Re-reading a captured inference term recovers its declaration type.
+		// Use the case's callable view without binding that shared term globally.
+		final local = scope.hasCaseEquations() && switch callee {
+			case EIdent(name) | EEnumValue(name): scope.resolveSymbol(name) != null;
+			case _: false;
+		};
+		final inferred = scope.getInference().expressionType(callee, calleeType, scope);
+		final contextType = TyReceiverMemberLookup.callableTarget(local ? scope.caseType(inferred) : inferred, ctx.getIndex());
 		// Calling an abstract value dispatches to its operator even if the
 		// implementation method is private. Reuse the inferred receiver and
 		// preserve the exact method syntax for typed-body replay.
@@ -4538,7 +4552,9 @@ class TyperStage {
 				}
 		];
 		scope.getInference().constrainInferredCallable(callee, args, argumentTypes, scope);
-		final rawCalleeType = TyAliasExpansion.revealNonNullable(scope.getInference().expressionType(callee, calleeType, scope));
+		final original = scope.getInference().expressionType(callee, calleeType, scope);
+		final refined = local ? scope.caseOverride(original) : null;
+		final rawCalleeType = TyAliasExpansion.revealNonNullable(refined ?? original);
 		calleeType = TyReceiverMemberLookup.callableTarget(rawCalleeType, ctx.getIndex());
 		if (scope.getInference().isUncheckedCallable(callee, scope)
 			&& !calleeType.isUnknown()
@@ -4551,7 +4567,7 @@ class TyperStage {
 			throw new TyperError(ctx.getFilePath(), pos, rawCalleeType.getDisplay() + " cannot be called");
 		// Inference owns shared constraints; this source boundary supplies the
 		// diagnostic location and preserves ordinary typed-error handling.
-		final captured = try {
+		final captured = refined != null ? null : try {
 			scope.getInference()
 				.callCaptured(callee, args, argumentTypes, scope, ctx.getIndex(),
 					(expected, supplied) -> overloadArgScore(expected, supplied, [], ctx.getIndex()) >= 0);
@@ -4725,8 +4741,11 @@ class TyperStage {
 		if (namedResult)
 			scope.getInference().declareNamedFunction(declared, parameterSymbols);
 		controls.beginReturns(target, expected);
-		final bodyType = TyEmptySourceGroup.isEmpty(body) ? TyType.fromHintText("Void") : inferExprType(body, scope, ctx, pos,
-			facts.getKind() == Arrow ? expected : null);
+		// A Void callback discards an arrow's implicit result. An explicit return
+		// still belongs to the return target above and must satisfy its contract.
+		final discardResult = expected != null && written == null && expected.isVoid();
+		final implicitResult = facts.getKind() == Arrow && !discardResult ? expected : null;
+		final bodyType = TyEmptySourceGroup.isEmpty(body) ? TyType.fromHintText("Void") : inferExprType(body, scope, ctx, pos, implicitResult);
 		final returned = new Array<TyType>();
 		final returnTerms = new Array<TyInferenceTerm>();
 		for (evidence in controls.finishReturns(target)) {
@@ -4735,8 +4754,8 @@ class TyperStage {
 			returned.push(type);
 			returnTerms.push(evidence.term);
 		}
-		if (facts.getKind() == Arrow && !bodyType.isNoNormalCompletion()) {
-			TyLambdaResultContract.check(bodyType, expected, ctx.getFilePath(), pos, isStrict());
+		if (facts.getKind() == Arrow && !discardResult && !bodyType.isNoNormalCompletion()) {
+			TyLambdaResultContract.check(bodyType, implicitResult, ctx.getFilePath(), pos, isStrict());
 			returned.push(bodyType);
 			final bodyTerm = scope.getInference().closureReturn(body, bodyType, scope);
 			returnTerms.push(bodyTerm == null ? TyInferenceSolver.fromType(bodyType) : bodyTerm);
@@ -5645,6 +5664,15 @@ class TyperStage {
 		});
 	}
 
+	/** Check the concrete arm before joining in the enclosing scope, where its equality no longer holds. */
+	static function caseResult(declared:TyType, expected:TyType, actual:TyType, ctx:TyperContext, pos:HxPos):TyType {
+		if (actual.isNoNormalCompletion())
+			return actual;
+		if (!functionValueFits(expected, actual, ctx.getIndex()))
+			throw new TyperError(ctx.getFilePath(), pos, actual.getDisplay() + " should be " + expected.getDisplay());
+		return declared;
+	}
+
 	/** Validate result-producing branches before their types are merged, without revisiting lexical declarations. */
 	static function inferExprType(expr:HxExpr, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos, ?expectedResult:TyType):TyType {
 		final protocolSourceType = scope.protocolSourceType(expr);
@@ -5697,6 +5725,14 @@ class TyperStage {
 		// Field requirements belong to the receiver's inference variable, including
 		// reads through aliases. Resolve that shared fact before applying context.
 		result = scope.getInference().expressionType(expr, result, scope);
+		// A case specializes lexical values. The class receiver, including an
+		// unqualified field read, keeps its declared parameters in Haxe 4.3.7.
+		if (scope.hasCaseEquations())
+			switch expr {
+				case EIdent(name) | EEnumValue(name) if (scope.resolveSymbol(name) != null):
+					result = scope.caseType(result);
+				case _:
+			}
 		var selectedGenericResult = false;
 		// A concrete result does not prove that a selected generic call's input
 		// parameters are solved. Inspect the whole selected callable before seal.
@@ -5843,6 +5879,9 @@ class TyperStage {
 			&& !expectedResult.hasUnknownComponent()
 			&& !result.hasUnknownComponent()
 			&& (selectedGenericResult
+				|| (scope.hasCaseEquations()
+					&& (expectedResult.hasTypeParameter() || result.hasTypeParameter())
+					&& !result.isNoNormalCompletion())
 				|| scope.getInference().canReceiveContext(expr, scope)
 				|| (capture != null
 					&& result.hasTypeParameter()
@@ -7045,13 +7084,16 @@ class TyperStage {
 				if (scope.getRootControlTarget() != null)
 					scope.requireControlScope().returnTarget();
 				final returns = scope.currentSourceReturns();
-				final expectedReturn = !scope.isUntypedContext()
+				final declared = scope.getReturnType();
+				final refined = returns != null && returns.target == scope.getRootControlTarget() ? scope.caseOverride(declared) : null;
+				final expectedReturn = refined != null ? refined : !scope.isUntypedContext()
 					&& returns != null
 					&& returns.expected != null
 					&& !returns.expected.isUnknown() ? returns.expected : null;
 				final valueType = value == null ? TyType.fromHintText("Void") : inferExprType(value, scope, ctx, pos, expectedReturn);
 				if (returns != null) {
-					TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
+					if (refined == null)
+						TyLambdaResultContract.check(valueType, returns.expected, ctx.getFilePath(), pos, isStrict());
 					if (!valueType.isNoNormalCompletion()) {
 						// Root-method returns seal independently. A nested function
 						// shares the enclosing method's local and literal variables.
@@ -7064,7 +7106,10 @@ class TyperStage {
 						final term = returnTerm();
 						if (returns.target == scope.getRootControlTarget())
 							scope.getInference().noteReturn(activeBoundFor(scope, ctx));
-						returns.record(term == null ? Known(valueType) : term, pos);
+						if (refined != null)
+							returns.record(Known(caseResult(declared, refined, valueType, ctx, pos)), pos);
+						else
+							returns.record(term == null ? Known(valueType) : term, pos);
 					}
 					TyType.noNormalCompletion();
 				} else {
@@ -7214,8 +7259,12 @@ class TyperStage {
 							final guard = TypedSwitchGuards.condition(pattern);
 							if (guard != null)
 								inferSwitchGuard(guard, scope, ctx, pos);
-							branchTy = inferExprType(branchExpr, scope, ctx, pos, expectedResult);
-							branchTerm = scope.getInference().sourceTerm(branchValue, scope);
+							final refined = expectedResult == null ? null : scope.caseOverride(expectedResult);
+							branchTy = inferExprType(branchExpr, scope, ctx, pos, refined ?? expectedResult);
+							if (refined != null && expectedResult != null)
+								branchTy = caseResult(expectedResult, refined, branchTy, ctx, pos);
+							else
+								branchTerm = scope.getInference().sourceTerm(branchValue, scope);
 							branchIsOpen = branchTerm != null
 								&& branchValue.match(EIdent(_))
 								&& (branchTy.isUnknown() || scope.getInference().isOpenStructuralVariable(branchValue, branchTy, scope));
@@ -7338,6 +7387,13 @@ class TyperStage {
 						type: selectedConstructor.getOwnerType()
 					}, argumentTypes);
 				validateClassArguments(applied, ctx, pos);
+				// Later uses can still constrain omitted specialization arguments.
+				// Check complete applications immediately, including macro type queries.
+				if (ctx.getIndex() != null && (!applied.hasUnknownComponent() || scope.getInference().isSealed()))
+					switch TyMultiTypeSelection.construction(ctx.getIndex(), applied, args, argumentTypes) {
+						case Rejected(reason): throw new TyperError(ctx.getFilePath(), pos, reason);
+						case Ordinary | Selected(_):
+					}
 				if (constructors.length == 1) {
 					final signature = TyNominalApplication.signature(ctx.getIndex(), selectedConstructor.getOwner(), selectedConstructor.getOwnerType(),
 						constructors[0]);
@@ -7652,11 +7708,13 @@ class TyperStage {
 							case EIdent(name):
 								final sym = scope.resolveSymbol(name);
 								if (sym != null) {
+									final refined = scope.caseOverride(sym.getType());
+									final storage = refined ?? sym.getType();
 									// The first assignment to an unannotated local that is
 									// uninitialized or only `null` must retain the RHS inference
 									// identity, just as an initializer does. Later uses constrain
 									// that same term.
-									if ((sym.getType().isUnknown() || sym.getType().isNullLiteral())
+									if ((storage.isUnknown() || storage.isNullLiteral())
 										&& scope.getInference().sourceTerm(a, scope) == null) {
 										final retainedTerm = scope.getInference().sourceTerm(b, scope);
 										final assignedTerm = retainedTerm != null ? retainedTerm : scope.getInference().literalTerm(b, rhs, scope);
@@ -7664,7 +7722,7 @@ class TyperStage {
 											scope.getInference().recordLocal(sym, assignedTerm);
 									}
 									if (scope.getInference().sourceTerm(a, scope) != null) {
-										final inferred = scope.getInference().expressionType(a, sym.getType(), scope);
+										final inferred = scope.caseType(scope.getInference().expressionType(a, storage, scope));
 										// A value that still has unknown parts shares its own term, so its
 										// variables (such as `new Array()`'s element) reach the destination.
 										// For an anonymous-record local (`var x = {a: [], b: 1}`), constrain
@@ -7683,11 +7741,11 @@ class TyperStage {
 										if (!compatible)
 											throw new TyperError(ctx.getFilePath(), pos, "assignment conflicts with inferred generic result");
 									}
-									final u = assignedLocalType(sym.getType(), rhs);
+									final u = assignedLocalType(storage, rhs);
 									if (u == null) {
-										if (isStrict()) {
+										if (refined != null || isStrict()) {
 											throw new TyperError(ctx.getFilePath(), pos,
-												"assigned type " + rhs + " is not compatible with local " + name + ":" + sym.getType());
+												"assigned type " + rhs + " is not compatible with local " + name + ":" + storage);
 										}
 										// An already-known local type remains the semantic contract
 										// in permissive bring-up mode. Conversion typing is incomplete,
@@ -7699,12 +7757,14 @@ class TyperStage {
 										// value's conversion), not the value's: `(ratio = 5)` with
 										// `ratio:Float` is a Float. A local whose type is still unknown, or
 										// only the type of a bare `null` initializer, keeps the value's type.
-										(sym.getType().isUnknown() || sym.getType().isNullLiteral()) ? rhs : sym.getType();
+										(storage.isUnknown() || storage.isNullLiteral()) ? rhs : storage;
 									} else {
 										// An assignment used as a value has the local's type, as in Haxe.
-										if (u.getSemanticKey() != sym.getType().getSemanticKey())
-											scope.getInference().noteLocalBindingChange();
-										sym.setType(u);
+										if (refined == null) {
+											if (u.getSemanticKey() != storage.getSemanticKey())
+												scope.getInference().noteLocalBindingChange();
+											sym.setType(u);
+										}
 										(u.isUnknown() || u.isNullLiteral()) ? rhs : u;
 									}
 								} else {

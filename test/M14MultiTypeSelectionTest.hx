@@ -40,7 +40,101 @@ class M14MultiTypeSelectionTest {
 		}
 	}
 
+	/** A parameterless instance conversion receives the initial backing value as its receiver. */
+	static function instanceFactory():Void {
+		function pipe(input:{
+			parameters:String,
+			result:String,
+			value:String,
+			arguments:String
+		}):String {
+			return 'typedef Whistle = { function pitch(${input.parameters}):${input.result}; }
+				extern class Tin { public inline function pitch(${input.parameters}):Int return ${input.value}; }
+				@:multiType abstract Pipe(Whistle) {
+					public function new();
+					@:to extern inline function asMetal():Tin return null;
+					public inline function ring():${input.result} return this.pitch(${input.arguments});
+				}
+				class Main { static function main() trace(new Pipe().ring()); }';
+		}
+		final source = pipe({
+			parameters: "",
+			result: "Int",
+			value: "73",
+			arguments: ""
+		});
+		for (entry in [
+			{program: StringTools.replace(source, "asMetal()", "asMetal(note:Int)"), excess: false},
+			{program: StringTools.replace(source, "@:to", ""), excess: false},
+			{program: StringTools.replace(source, "new Pipe()", "new Pipe(1)"), excess: true}
+		]) {
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(entry.program, "Main.hx"));
+			final index = TyperIndex.build([module]);
+			final owner = index.getAbstractByFullName("Main.Pipe");
+			if (owner == null)
+				throw "missing multi-type abstract";
+			if (!entry.excess)
+				require(TyMultiTypeSelection.select(index, TyType.nominal(owner.getIdentity(), [])).match(Rejected(_)), "invalid factory selected");
+			final context = new TyperContext(index, "Main.hx", "Main", "", [], "Main");
+			// A type-only macro request must diagnose the constructor without waiting for body replay.
+			for (standalone in [true, false]) {
+				try {
+					if (standalone)
+						TyperStage.typeStandaloneExpression(ENew("Pipe", entry.excess ? [EInt(1)] : []), context, null, new HxPos(0, 1, 1));
+					else
+						TyperStage.typeResolvedModule(module, index);
+					throw "invalid multi-type construction accepted";
+				} catch (error:TyperError) {
+					require(error.filePath == "Main.hx" && error.pos.line > 0 && error.pos.column > 0, "missing construction location");
+					require(error.message.indexOf(entry.excess ? "Too many arguments" : "no applicable declared conversion") >= 0, error.message);
+				}
+			}
+		}
+		for (entry in [
+			{
+				parameters: "",
+				result: "Int",
+				value: "73",
+				arguments: "",
+				output: "73"
+			},
+			{
+				parameters: "offset:Int",
+				result: "Int",
+				value: "73 + offset",
+				arguments: "2",
+				output: "75"
+			},
+			{
+				parameters: "offset:Int, step:Int",
+				result: "Int",
+				value: "73 + offset - step",
+				arguments: "2, 4",
+				output: "71"
+			},
+			{
+				parameters: "?offset:Int",
+				result: "Int",
+				value: "offset == null ? 72 : offset",
+				arguments: "",
+				output: "72"
+			},
+			{
+				parameters: "offset:Int",
+				result: "Float",
+				value: "73 + offset",
+				arguments: "2",
+				output: "75"
+			}
+		]) {
+			final program = pipe(entry);
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(program, "Main.hx"));
+			JsRuntimeFixture.assertRuntime(TyperStage.typeResolvedModule(module, TyperIndex.build([module])), "Main", entry.output + "\n");
+		}
+	}
+
 	static function main():Void {
+		instanceFactory();
 		structuralProvider();
 		final source = File.getContent("test/fixtures/multitype_specialization/Main.hx");
 		final alternate = ' @:to static inline function alternate<T:String>(unused:Storage<T>):TextStorage return new TextStorage();\n';

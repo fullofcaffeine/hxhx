@@ -80,9 +80,9 @@ class TypedConstructorApplication {
 		argumentBinding = operands == null ? null : TyCallbackArgumentContext.publish(callableSignature, operands.arguments, operands.types, operands.index);
 		this.underlyingType = Std.isOfType(owner,
 			TyAbstractInfo) ? TyTypeSubstitution.apply((cast owner : TyAbstractInfo).getUnderlyingType(), bindings) : null;
-		multiType = operands == null ? null : switch TyMultiTypeSelection.select(operands.index, constructedType) {
+		multiType = operands == null ? null : switch TyMultiTypeSelection.construction(operands.index, constructedType, operands.arguments, operands.types) {
 			case Ordinary: null;
-			case Rejected(reason): throw reason;
+			case Rejected(reason): throw new TyperError(declaration.getModulePath(), declaration.getPosition(), reason);
 			case Selected(selection): new TypedMultiTypeConstruction(selection, operands.index, operands.arguments, operands.types);
 		};
 	}

@@ -3,6 +3,7 @@ import sys.io.File;
 /** Prove callback context solves the original argument without replaying either operand. */
 class M14CallbackArgumentContextTest {
 	static function main():Void {
+		discardedArrow();
 		omittedMethodCallback();
 		collectionContexts();
 		final root = "test/fixtures/callback_argument_context";
@@ -28,6 +29,49 @@ class M14CallbackArgumentContextTest {
 		conflictingArgument('enum Signal { Ready; } class Main { static function notify(send:Bool->Void) send(Signal.Ready); static function main() {} }',
 			"Signal", "Bool");
 		Sys.println("CALLBACK_ARGUMENT_CONTEXT:PASS");
+	}
+
+	/** A Void callback runs the body for its effects without constraining a generic call to return Void. */
+	static function discardedArrow():Void {
+		final prefix = 'class Main {
+			static function note<T>(v:T):T { trace(v); return v; }
+			static function run(job:()->Void):Void job();
+			static function want(job:()->Bool):Bool return job();
+			static function main() {';
+		final source = prefix
+			+ 'run(() -> note("gold"));
+			var again:()->Void = () -> note(23);
+			again();
+			run(() -> true ? note(3) : note(1));
+			var flag = false;
+			var x = 1;
+			run(() -> { if (flag) return; note("gold"); });
+			run(() -> switch x { case 1: note("one"); });
+			run(() -> if (flag) note("one") else trace("two"));
+		}}';
+		final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+		final typed = TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		var lambdas = 0;
+		function inspect(node:TypedExpr):Void {
+			if (node.getTag() == Lambda && node.getType().getFunctionReturn().isVoid())
+				lambdas++;
+			if (node.getTag() == ReturnExpr && node.getExpressions().length != 0)
+				throw "Void arrow lowered with a value return";
+			for (child in node.getExpressions())
+				inspect(child);
+		}
+		for (owner in typed.getTypedClasses())
+			for (fn in owner.getFunctions())
+				if (HxFunctionDecl.getName(fn.getSourceDeclaration()) == "main")
+					for (statement in TypedControlLowering.functionBody(fn).getBody().getStatements())
+						for (expression in statement.getExpressions())
+							inspect(expression);
+		if (lambdas != 6)
+			throw "lost discarded arrows including the local initializer: " + lambdas;
+		JsRuntimeFixture.assertRuntime(typed, "Main", "gold\n23\n3\ngold\none\ntwo\n");
+		conflictingArgument(prefix + 'run(() -> {return note(8);});}}', "Int", "Void");
+		conflictingArgument(prefix + 'run(function():Void return note(9));}}', "Int", "Void");
+		conflictingArgument(prefix + 'want(() -> note("gold"));}}', "String", "Bool");
 	}
 
 	/** All callers constrain one declaration before its immutable parameter facts are published. */

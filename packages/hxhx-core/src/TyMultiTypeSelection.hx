@@ -82,16 +82,47 @@ class TyMultiTypeSelection {
 		return true;
 	}
 
+	/** Static factories take the implicit backing value before the written operands. */
+	public function factoryOperands(sources:Array<HxExpr>, types:Array<TyType>):{sources:Array<HxExpr>, types:Array<TyType>} {
+		return declaration.getIsStatic() ? {
+			sources: [HxExpr.ENull].concat(sources),
+			types: [callable.getFunctionArguments()[0]].concat(types)
+		} : {sources: sources, types: types};
+	}
+
+	/** Check the selected conversion before a type-only request can publish the allocation. */
+	public static function construction(index:TyperIndex, type:TyType, sources:Array<HxExpr>, types:Array<TyType>):TyMultiTypeSelectionResult {
+		final result = select(index, type);
+		switch result {
+			case Selected(plan):
+				final inputs = plan.factoryOperands(sources, types);
+				final signature = TyCallableSignature.fromFunctionValue(plan.getCallableType());
+				switch TyCallbackArgumentContext.align(signature, inputs.sources, inputs.types, index) {
+					case Rejected(failure):
+						return Rejected(TyCallValidation.describeFailure(failure, signature, inputs.types, [
+							for (arg in inputs.sources)
+								arg.match(ECall(EIdent("__hxhx_spread"), [_])) ? Spread : Value
+						]));
+					case Aligned(_):
+				}
+			case Ordinary | Rejected(_):
+		}
+		return result;
+	}
+
 	public static function select(index:TyperIndex, type:TyType):TyMultiTypeSelectionResult {
 		final identity = type.getNominalIdentity();
 		final owner = identity == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
-		if (owner == null || owner.getMultiTypePolicy() == null)
+		if (owner == null)
+			return Ordinary;
+		final policy = owner.getMultiTypePolicy();
+		if (policy == null)
 			return Ordinary;
 		final arguments = type.getTypeArguments();
 		final parameters = owner.getTypeParameterIds();
 		if (parameters.length != arguments.length)
 			return Rejected("multi-type owner arguments are incomplete");
-		for (selected in owner.getMultiTypePolicy().getParameters()) {
+		for (selected in policy.getParameters()) {
 			final ordinal = selected.parameter.getOrdinal();
 			if (!TyAbstractMethodConversion.complete(arguments[ordinal]) || arguments[ordinal].isTypeParameter())
 				return Rejected("multi-type specialization parameters must be known");
@@ -108,10 +139,21 @@ class TyMultiTypeSelection {
 			|| underlying.hasUnresolvedComponent())
 			return Rejected("multi-type backing arguments are unresolved");
 		for (declaration in owner.getDeclarations()) {
-			if (!declaration.getIsStatic() || !TyAbstractMethodConversion.hasConversion(declaration.getMetadata(), "to"))
+			if (!TyAbstractMethodConversion.hasConversion(declaration.getMetadata(), "to"))
 				continue;
 			final signature = TyTypeSubstitution.apply(TyCallableSignature.fromDeclaration(declaration).getFunctionType(), bindings);
 			final inputs = signature.getFunctionParameters();
+			// An instance conversion already has the applied backing type as its receiver.
+			if (!declaration.getIsStatic()) {
+				if (inputs.length == 0
+					&& declaration.getTypeParameterIds().length == 0
+					&& !TyMacroCallSignature.isMacro(declaration)
+					&& TyAbstractMethodConversion.complete(signature)
+					&& !signature.hasOpenMethodParameter()
+					&& preservesSuppliedParameters(signature, arguments, policy))
+					return Selected(new TyMultiTypeSelection(owner, type, declaration, signature));
+				continue;
+			}
 			if (inputs.length == 0 || inputs[0].isOptional || inputs[0].isRest)
 				continue;
 			final solver = new TyInferenceSolver("multi-type-candidate");
@@ -155,7 +197,7 @@ class TyMultiTypeSelection {
 			if (callable.isUnknown()
 				|| callable.hasUnresolvedComponent()
 				|| callable.hasOpenMethodParameter()
-				|| !preservesSuppliedParameters(callable, arguments, owner.getMultiTypePolicy()))
+				|| !preservesSuppliedParameters(callable, arguments, policy))
 				continue;
 			return Selected(new TyMultiTypeSelection(owner, type, declaration, callable));
 		}

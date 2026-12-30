@@ -76,12 +76,13 @@ class TySwitchPatternBindings {
 	}
 
 	static function analyzeOr(patterns:Array<HxSwitchPattern>, baseType:TyType, enumArguments:Null<(TyType, String, Int, Bool) -> Null<Array<TyType>>>,
-			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
+			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>,
+			?equations:TyEnumCaseRefinement):TySwitchPatternBindingAnalysis {
 		if (patterns == null || patterns.length == 0)
 			return emptyAnalysis();
 		final alternatives = [
 			for (pattern in patterns)
-				analyze(pattern, baseType, enumArguments, elements, extractorType)
+				analyze(pattern, baseType, enumArguments, elements, extractorType, equations)
 		];
 		final declarations = [
 			for (fact in alternatives[0].declarations)
@@ -132,16 +133,19 @@ class TySwitchPatternBindings {
 		binds each element with its own type, not with the array's joined element type.
 	**/
 	static function analyze(pattern:HxSwitchPattern, baseType:TyType, enumArguments:Null<(TyType, String, Int, Bool) -> Null<Array<TyType>>>,
-			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):TySwitchPatternBindingAnalysis {
+			?elements:Array<TyType>, ?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>,
+			?equations:TyEnumCaseRefinement):TySwitchPatternBindingAnalysis {
 		if (pattern == null)
 			return emptyAnalysis();
+		if (equations != null && (pattern.match(PEnumValue(_)) || pattern.match(PEnumExtract(_, _))))
+			equations.match(baseType, pattern);
 		return switch (pattern) {
 			case PBind(name):
 				bindingFact(name, baseType);
 			case PCapture(name, inner):
 				mergeIndependent([
 					bindingFact(name, baseType),
-					analyze(inner, baseType, enumArguments, elements, extractorType)
+					analyze(inner, baseType, enumArguments, elements, extractorType, equations)
 				]);
 			case PEnumExtract(name, arguments, provenance):
 				final children = arguments == null ? [] : arguments;
@@ -151,7 +155,7 @@ class TySwitchPatternBindings {
 					throw "enum pattern argument types do not match its payload patterns";
 				mergeIndependent([
 					for (i in 0...children.length)
-						analyze(children[i], types == null ? TyType.fromHintText("Dynamic") : types[i], enumArguments, null, extractorType)
+						analyze(children[i], types == null ? TyType.fromHintText("Dynamic") : types[i], enumArguments, null, extractorType, equations)
 				]);
 			case PObject(fieldNames, fieldPatterns):
 				if (fieldNames == null || fieldPatterns == null || fieldNames.length != fieldPatterns.length)
@@ -159,29 +163,29 @@ class TySwitchPatternBindings {
 				mergeIndependent([
 					for (i in 0...fieldPatterns.length)
 						analyze(fieldPatterns[i], effectiveType(TyStructuralFieldRead.resolve(effectiveType(baseType), fieldNames[i])), enumArguments, null,
-							extractorType)
+							extractorType, equations)
 				]);
 			case PArray(items):
 				final children = items == null ? [] : items;
 				if (elements != null && elements.length == children.length) mergeIndependent([
 					for (i in 0...children.length)
-						analyze(children[i], elements[i], enumArguments, null, extractorType)
+						analyze(children[i], elements[i], enumArguments, null, extractorType, equations)
 				]); else {
 					final itemType = arrayItemType(baseType);
 					mergeIndependent([
 						for (item in children)
-							analyze(item, itemType, enumArguments, null, extractorType)
+							analyze(item, itemType, enumArguments, null, extractorType, equations)
 					]);
 				}
 			case PExtractor(extractorText, resultPattern):
 				// `_.get() => items` binds `items` with the extractor's result, where `_` is the
 				// matched value. Without a typing callback the result stays Dynamic.
 				final extracted = extractorType == null ? null : extractorType(pattern, extractorText, effectiveType(baseType));
-				analyze(resultPattern, extracted == null ? TyType.fromHintText("Dynamic") : extracted, enumArguments, null, extractorType);
+				analyze(resultPattern, extracted == null ? TyType.fromHintText("Dynamic") : extracted, enumArguments, null, extractorType, equations);
 			case PGuard(inner, _), PUnsupportedPattern(inner):
-				analyze(inner, baseType, enumArguments, elements, extractorType);
+				analyze(inner, baseType, enumArguments, elements, extractorType, equations);
 			case POr(patterns):
-				analyzeOr(patterns, baseType, enumArguments, elements, extractorType);
+				analyzeOr(patterns, baseType, enumArguments, elements, extractorType, equations);
 			case _:
 				emptyAnalysis();
 		}
@@ -269,16 +273,16 @@ class TySwitchPatternBindings {
 	**/
 	public static function declare(environment:Null<TyFunctionEnv>, pattern:HxSwitchPattern, baseType:TyType,
 			?enumArguments:(TyType, String, Int, Bool) -> Null<Array<TyType>>, ?elements:Array<TyType>,
-			?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>):Array<TyLocalBinding> {
+			?extractorType:(HxSwitchPattern, String, TyType) -> Null<TyType>, ?equations:TyEnumCaseRefinement):Array<TyLocalBinding> {
 		if (environment == null) {
 			if (extractorType != null && TypedSwitchExtractors.hasInPattern(pattern))
-				analyze(pattern, baseType, enumArguments, elements, extractorType);
+				analyze(pattern, baseType, enumArguments, elements, extractorType, equations);
 			return [];
 		}
-		final analysis = analyze(pattern, baseType, enumArguments, elements, extractorType);
+		final analysis = analyze(pattern, baseType, enumArguments, elements, extractorType, equations);
 		final symbols = new StringMap<TySymbol>();
 		for (fact in analysis.declarations)
-			symbols.set(fact.name, environment.declareLocal(fact.name, fact.type, PatternVariable));
+			symbols.set(fact.name, environment.declareLocal(fact.name, environment.caseType(fact.type), PatternVariable));
 		return [
 			for (fact in analysis.occurrences) {
 				final symbol = symbols.get(fact.name);
