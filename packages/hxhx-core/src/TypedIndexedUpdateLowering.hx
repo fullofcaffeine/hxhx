@@ -128,11 +128,17 @@ class TypedIndexedUpdateLowering {
 					|| expected[offset].isUnknown()
 					|| value.getType().getSemanticKey() == expected[offset].getSemanticKey()) value; else {
 					final converted = conversions.length == 0 || conversions[offset] == null ? value : conversions[offset].apply(value);
-					input.resolver.convertValue(converted, expected[offset]);
+					input.resolver.convertValue(converted, expected[offset],
+						{source: input.expression, environment: input.environment, fallback: input.diagnosticPosition});
 				}
 			}
 		];
 		final name = declaration.getSignature().getName();
+		if (declaration.hasCallerPosition) {
+			final argument = caller();
+			arguments.push(argument);
+			expected.push(argument.getType());
+		}
 		final callable = TyType.functionType(expected, resultType);
 		final callee = declaration.getIsStatic() ? TypedExpr.staticMethodRead(name, declaration, callable, input.position,
 			true) : TypedExpr.instanceMethodRead(operand(receiverSource), name, declaration, callable, input.position);
@@ -148,6 +154,9 @@ class TypedIndexedUpdateLowering {
 		return value.getType()
 			.getSemanticKey() == type.getSemanticKey() ? value : TypedExpr.castValue(value, type.getCanonicalDisplay(), type, input.position, true);
 
+	function caller():TypedExpr
+		return input.resolver.callerPosition({source: input.expression, environment: input.environment, fallback: input.diagnosticPosition});
+
 	function computed(old:TypedExpr):TypedExpr {
 		return switch plan.step {
 			case Primitive(op, result):
@@ -156,7 +165,8 @@ class TypedIndexedUpdateLowering {
 				final viewType = result.isNullable() ? TyType.nullable(storage) : storage;
 				view(TypedExpr.binary(op, view(old, viewType), rightOperand(), viewType, input.position), result);
 			case Selected(binding, left, right, result):
-				selectedCall(binding, left == null ? old : left.apply(old), right == null ? rightOperand() : right.apply(rightOperand()), result);
+				selectedCall(binding, left == null ? old : left.apply(old, caller), right == null ? rightOperand() : right.apply(rightOperand(), caller),
+					result);
 		};
 	}
 
@@ -182,8 +192,8 @@ class TypedIndexedUpdateLowering {
 
 	/** Apply only the retained executable conversions between the computed value, the place and the setter parameter. */
 	function written(value:TypedExpr):TypedExpr {
-		final placed = plan.placeConversion == null ? value : plan.placeConversion.apply(value);
-		return plan.setterConversion == null ? placed : plan.setterConversion.apply(placed);
+		final placed = plan.placeConversion == null ? value : plan.placeConversion.apply(value, caller);
+		return plan.setterConversion == null ? placed : plan.setterConversion.apply(placed, caller);
 	}
 
 	/**
@@ -215,7 +225,9 @@ class TypedIndexedUpdateLowering {
 			final plans = getter.call.getArgumentConversions();
 			final converted = plans.length == 0
 				|| plans[sources.indexOf(keySource)] == null ? keyValue : plans[sources.indexOf(keySource)].apply(keyValue);
-			save("key", expected.isUnknown() ? converted : input.resolver.convertValue(converted, expected));
+			save("key",
+				expected.isUnknown() ? converted : input.resolver.convertValue(converted, expected,
+					{source: input.expression, environment: input.environment, fallback: input.diagnosticPosition}));
 		}
 		if (!unary)
 			requireSavedKeyFitsSetter(key);

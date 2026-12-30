@@ -886,8 +886,12 @@ class TyFunctionInference {
 		// A cast result or an open enum default can still be solved by later uses.
 		// Rest alignment must not freeze the closure's temporary Unknown payload.
 		final original = sourceTerm(callee, environment);
+		// An optional argument can route a recursive local call through alignment.
+		// Keep its pending return term so replay sees the result selected by the body.
+		final pending = original == null ? null : solver.inferredCallResult(original);
 		final callable = if (original != null
 			&& (solver.isInferredCallableResult(original)
+				|| (pending != null && solver.hasOpenFunctionResultOrigin(pending))
 				|| Lambda.exists(signature.getParameters(), p -> p.isOptional && TyEnumDefault.isOpen(p.type, index)))) {
 			original;
 		} else {

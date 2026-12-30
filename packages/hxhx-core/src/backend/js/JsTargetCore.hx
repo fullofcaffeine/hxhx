@@ -1056,7 +1056,10 @@ class JsTargetCore implements ITargetCore {
 	}
 
 	static function emitInstanceFieldInitializers(writer:JsWriter, unit:JsClassUnit, scope:JsFunctionScope):Void {
-		for (field in HxClassDecl.getFields(unit.decl)) {
+		// Haxe 4.3.7 prepends each instance initializer, including effectful conversions.
+		final fields = HxClassDecl.getFields(unit.decl).copy();
+		fields.reverse();
+		for (field in fields) {
 			if (HxFieldDecl.getIsStatic(field))
 				continue;
 			if (unit.receiverPlan.virtualInstanceFields.indexOf(HxFieldDecl.getName(field)) >= 0)

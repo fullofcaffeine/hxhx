@@ -8,6 +8,13 @@
 	key.
 **/
 class TyDeclarationInfo {
+	/** Only the declaration index can validate an omitted position before aliases disappear. */
+	@:allow(TyperIndex)
+	public var hasCallerPosition(default, null):Bool = false;
+
+	public function explicitArgumentCount():Int
+		return signature.getArgs().length - (hasCallerPosition ? 1 : 0);
+
 	final identity:TyDeclarationId;
 	final owner:TyNominalTypeId;
 	final signature:TyFunSig;

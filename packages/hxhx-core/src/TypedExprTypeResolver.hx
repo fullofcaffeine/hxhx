@@ -3,6 +3,10 @@ typedef TypedExprTypeResolver = {
 	/** Request-local language policy, applied before operand inference and binding replay. */
 	final tracesDisabled:Bool;
 
+	final operationPosition:(Null<HxExpr>, HxPos) -> HxPos;
+	final isAbstractType:(type:TyType) -> Bool;
+	final callerPosition:TyConversionPosition.Site->TypedExpr;
+
 	/** The switch that `subject.match(pattern)` stands for on an enum value (`TyEnumMatch`); null for an ordinary call. */
 	final enumMatch:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Null<HxExpr>;
 
@@ -64,14 +68,14 @@ typedef TypedExprTypeResolver = {
 	final matchedTypeHasSwitchConstant:(matchedType:Null<TyType>, name:String) -> Bool;
 
 	/** Select an applied constructor using typed arguments without replaying their effects or lexical declarations. */
-	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>,
-		environment:Null<TyFunctionEnv>) -> Null<TypedConstructorApplication>;
+	final constructorApplication:(constructed:TyType, arguments:Array<TyType>, sources:Array<HxExpr>, environment:Null<TyFunctionEnv>,
+		?selected:{declaration:TyDeclarationInfo, slots:Array<TyCallArgumentSlot>}) -> Null<TypedConstructorApplication>;
 
 	/** Replay constructor operand context from its authored path; Unknown denotes a declined positional context. */
 	final constructorArgumentContexts:(expression:HxExpr, path:String, sources:Array<HxExpr>, environment:TyFunctionEnv) -> Array<TyType>;
 
 	/** Materialize a selected executable conversion at a written value boundary, retaining the original typed operand. */
-	final convertValue:(value:TypedExpr, expected:TyType) -> TypedExpr;
+	final convertValue:(value:TypedExpr, expected:TyType, ?site:TyConversionPosition.Site) -> TypedExpr;
 
 	/** Undeclared extern members have a written contract even though they own no field storage. */
 	final isDynamicMemberWrite:(expression:HxExpr, diagnosticPosition:HxPos, environment:TyFunctionEnv) -> Bool;

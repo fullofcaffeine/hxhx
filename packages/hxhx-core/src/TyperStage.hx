@@ -1082,8 +1082,8 @@ class TyperStage {
 				final fieldType = index == null ? fieldInfo.getType() : index.getFieldInitializerTypes().initializerExpectedType(fieldInfo);
 				final initializerType = TypedFieldInitialization.expectedType(fieldInfo, fieldType);
 				final fieldControls = new TyControlScope(fieldInfo.getCanonicalKey(), TypedBodyFingerprint.forExpression(initializer), Initializer);
-				final fieldEnvironment = new TyFunctionEnv("<field-initializer:" + fieldInfo.getName() + ">", [], [], fieldType, fieldType,
-					fieldInfo.getCanonicalKey(), null, false, 0, fieldInfo.getIsStatic(), fieldControls);
+				final fieldEnvironment = new TyFunctionEnv(fieldInfo.getName(), [], [], fieldType, fieldType, fieldInfo.getCanonicalKey(), null, false, 0,
+					fieldInfo.getIsStatic(), fieldControls);
 				// Record declarations and control destinations before building immutable nodes.
 				// The initializer owns this traversal; only nested source functions accept returns.
 				final initial = inferExprType(initializer, fieldEnvironment, context, HxFieldDecl.getPos(field), initializerType);
@@ -1104,8 +1104,13 @@ class TyperStage {
 				final typedInitializer = TypedBodyBuilder.buildExpression(initializer, HxFieldDecl.getPos(field), fieldReplay, typeResolver, callResolver,
 					memberResolver, initializerType);
 				typedFieldInitializers.push(new TypedFieldInitializer(fieldInfo,
-					TypedFieldInitialization.adapt(context.getIndex(), fieldInfo, typedInitializer, context.getFilePath(),
-						method -> initializerBody(method, index, loader))));
+					TypedFieldInitialization.adapt(context.getIndex(),
+						fieldInfo, initializerType == null || TyFieldAssignment.explicitlyUntyped(initializer) ? typedInitializer : typeResolver.convertValue(typedInitializer,
+							initializerType, {
+						source: null,
+						environment: fieldReplay,
+						fallback: HxFieldDecl.getPos(field)
+					}), context.getFilePath(), method -> initializerBody(method, index, loader))));
 				fieldReplay.assertReplayComplete();
 			}
 			final authoredFunctions = HxClassDecl.getFunctions(classDeclaration);
@@ -1364,9 +1369,8 @@ class TyperStage {
 		final initializer = HxFieldDecl.getInit(source);
 		final owner = context.currentClass();
 		final parameters = field.getIsStatic() || owner == null ? [] : TyNominalApplication.parameterIds(owner);
-		final scope = new TyFunctionEnv('<field-initializer:' + field.getName() + '>', [], [], field.getType(), field.getType(), field.getCanonicalKey(),
-			null, false, 0, field.getIsStatic(), new TyControlScope(field.getCanonicalKey(), TypedBodyFingerprint.forExpression(initializer), Initializer),
-			null, parameters);
+		final scope = new TyFunctionEnv(field.getName(), [], [], field.getType(), field.getType(), field.getCanonicalKey(), null, false, 0,
+			field.getIsStatic(), new TyControlScope(field.getCanonicalKey(), TypedBodyFingerprint.forExpression(initializer), Initializer), null, parameters);
 		final result = inferExprType(initializer, scope, context, HxFieldDecl.getPos(source));
 		if (field.getType().isUnknown() && initializer != null) {
 			final staticsOwner = classStaticsOwner(initializer, scope, context);
@@ -1496,8 +1500,19 @@ class TyperStage {
 		callResolver:TypedCallDeclarationResolver,
 		memberResolver:TypedMemberDeclarationResolver
 	} {
+		final positionOf = TyConversionPosition.resolver(context);
+		function caller(site:TyConversionPosition.Site):TypedExpr
+			return TyConversionPosition.member(context.currentClass(), site.environment.getName(), positionOf(site.source, site.fallback));
 		final typeResolver:TypedExprTypeResolver = {
 			tracesDisabled: context.hasDefine("no-traces"),
+			operationPosition: positionOf,
+			isAbstractType: function(type) {
+				final identity = TyAliasExpansion.revealNonNullable(type).getNominalIdentity();
+				return identity != null
+					&& context.getIndex() != null
+					&& context.getIndex().getAbstractByFullName(identity.getCanonicalName()) != null;
+			},
+			callerPosition: caller,
 			enumMatch: (expression, position, environment) -> enumMatchSwitch(expression, environment, context, position),
 			callRewrite: (expression, position, environment) -> callRewrite(expression, environment, context, position),
 			// Reads the receiver in a copied environment, so the typed-body replay is unchanged.
@@ -1508,7 +1523,14 @@ class TyperStage {
 				return inferLambdaType(names, body, argumentTypes, lexicalEnvironment.copyForInference(), context, position, signature);
 			},
 			expressionType: function(expression, position, lexicalEnvironment, expected) {
-				return inferExprType(expression, lexicalEnvironment.copyForInference(), context, position, expected);
+				final type = inferExprType(expression, lexicalEnvironment.copyForInference(), context, position, expected);
+				// A contextual method conversion runs in the completing branch, at its own source line.
+				if (expected != null
+					&& !expected.isDynamic()
+					&& (expression.match(ESourceIf(_, _, _, _)) || expression.match(ESourceTry(_, _, _)))
+					&& TyAbstractMethodConversion.select(context.getIndex(), expected, type) != null)
+					return expected;
+				return type;
 			},
 			macroQuotation: function(quote, position, lexicalEnvironment) {
 				return lowerMacroQuotation(quote, lexicalEnvironment.copyForInference(), context, position);
@@ -1576,7 +1598,7 @@ class TyperStage {
 				final signature = TyCallableSignature.fromFunctionValue(binding.getFunctionType());
 				return TyCallbackArgumentContext.publishSlots(signature, arguments, types, context.getIndex(), binding.getSlots());
 			},
-			convertValue: function(value, expected) {
+			convertValue: function(value, expected, ?site) {
 				if (value.getTag() == RuntimeTypeValue && expected.getClassValueScheme() == null) {
 					final scheme = TyClassValueScheme.select(value.getRuntimeTypeTarget(), context.getIndex());
 					if (scheme != null && scheme.accepts(expected)) {
@@ -1592,7 +1614,9 @@ class TyperStage {
 					return classContext;
 				final conversion = TyAbstractMethodConversion.select(context.getIndex(), expected, value.getType());
 				if (conversion != null)
-					return conversion.apply(value);
+					return conversion.apply(value, site != null && conversion.getDeclaration().hasCallerPosition ? caller(site) : null);
+				if (expected.unwrapNull().getSemanticKey() == value.getType().unwrapNull().getSemanticKey())
+					return value;
 				// Initializers and returns must materialize declared header conversions
 				// too; accepting their type does not unwrap the target's stored value.
 				// Nullable storage admits the converted non-null value; literal
@@ -1688,11 +1712,25 @@ class TyperStage {
 					result: indexed.type
 				};
 			},
-			constructorApplication: function(constructed, arguments, sources, environment) {
+			constructorApplication: function(constructed, arguments, sources, environment, ?selected) {
+				final inference = environment == null || arguments.length == 0 ? null : environment.getInference();
+				if (selected != null) {
+					final path = TypedConstructorPath.select(context.getIndex(), constructed);
+					if (path == null)
+						throw "converted constructor lost its owner";
+					return new TypedConstructorApplication(path.getOwner(), selected.declaration, constructed, {
+						index: context.getIndex(),
+						arguments: sources,
+						types: arguments,
+						inference: inference,
+						slots: selected.slots
+					}, path);
+				}
 				return TypedConstructorSelection.select(context.getIndex(), constructed, arguments, sources,
 					(signature, actual,
 							parameters) -> overloadCandidateScore(signature, TyBasicNullArgument.scoringTypes(signature, actual, context), actual.length,
-							parameters, context.getIndex()), environment == null || arguments.length == 0 ? null : environment.getInference());
+							parameters, context.getIndex()),
+					inference);
 			},
 			constructorArgumentContexts: function(expression, path, sources, environment) {
 				return constructorArgumentContexts(path, constructorPathType(path, context, environment, null, sources, expression).contextual, sources,
@@ -3163,7 +3201,7 @@ class TyperStage {
 		if (owner == null || owner.getIndexedDeclarations().length == 0)
 			throw new TyperError(ctx.getFilePath(), pos, "Indexed update requires declared getter and setter helpers (haxe_ocaml-rgmu4)");
 		final getterCandidates = owner.getIndexedDeclarations()
-			.filter(declaration -> declaration.getSignature().getArgs().length == (declaration.getIsStatic() ? 2 : 1));
+			.filter(declaration -> declaration.explicitArgumentCount() == (declaration.getIsStatic() ? 2 : 1));
 		final contexts = indexedArgumentContexts(getterCandidates, owner, TyAliasExpansion.revealNonNullable(receiverType), 1, ctx);
 		final indexType = inferExprType(operands.subscript, scope, ctx, pos, contexts[0]);
 		final rightType = operands.right == null ? null : inferExprType(operands.right, scope, ctx, pos);
@@ -3366,7 +3404,7 @@ class TyperStage {
 			}
 			return {type: result, declaration: null};
 		}
-		final candidates = binding == null ? catalog.filter(declaration -> declaration.getSignature().getArgs().length == operands.length
+		final candidates = binding == null ? catalog.filter(declaration -> declaration.explicitArgumentCount() == operands.length
 			+ (declaration.getIsStatic() ? 1 : 0)) : [binding.declaration];
 		final contexts = indexedArgumentContexts(candidates, owner, revealed, operands.length, ctx);
 		final actual = retained == null ? [
@@ -3384,7 +3422,8 @@ class TyperStage {
 					declaration.getSignature());
 				final parameters = signature.getArgs();
 				final last = supplied.length - 1;
-				if (parameters.length == supplied.length && TyIndexedNullValue.admits(supplied[last], parameters[last], ctx.getIndex())) {
+				if (declaration.explicitArgumentCount() == supplied.length
+					&& TyIndexedNullValue.admits(supplied[last], parameters[last], ctx.getIndex())) {
 					supplied[last] = TyType.nullable(parameters[last]);
 				}
 			}
@@ -3420,9 +3459,10 @@ class TyperStage {
 		final signature = TyNominalApplication.signature(ctx.getIndex(), owner,
 			declaration.getIsStatic() ? null : inference.expressionType(receiver, revealed, scope), declaration.getSignature());
 		final parameters = TyMethodGenericBinding.specializeParameters(declaration, signature, selection.order.rankedTypes(selection.actual), ctx.getIndex());
-		if (value != null && parameters.length > 0)
-			TyIndexedNullValue.checkTarget(actual[actual.length - 1], parameters[parameters.length - 1],
-				TyBasicNullArgument.sourceHint(declaration, declaration.getSignature().getArgs().length - 1), ctx, pos);
+		if (value != null && parameters.length > 0) {
+			final slot = selection.order.parameterIndex(selection.actual.length - 1);
+			TyIndexedNullValue.checkTarget(actual[actual.length - 1], parameters[slot], TyBasicNullArgument.sourceHint(declaration, slot), ctx, pos);
+		}
 		if ((retained != null && inference.sourceTerm(source, scope) == null)
 			|| declaration.getTypeParameterIds().length > 0
 			&& (result.hasUnknownComponent() || parameters.filter(type -> type.hasUnknownComponent()).length > 0)) {
@@ -7453,7 +7493,7 @@ class TyperStage {
 									final sig = d.getSignature();
 									final arity = d.getIsStatic() ? 3 : 2;
 									final opt = sig.getArgOptional();
-									sig.getArgs().length == arity
+									d.explicitArgumentCount() == arity
 									&& (opt.length < arity || !opt[arity - 1]);
 								}).length > 0;
 								if (recvAbs != null && !hasSetter) getterOnlyUnaryOp = hasApplicableValueUnaryOp(inferExprType(e, scope.copyForInference(),
@@ -8038,6 +8078,8 @@ class TyperStage {
 						|| TyImplicitConversionPlan.select(ctx.getIndex(), expected.unwrapNull(), actual.unwrapNull()) != null
 						|| TyAbstractMethodConversion.select(ctx.getIndex(), expected, actual) != null
 						|| (actual.isNullLiteral() && TyNullArgument.acceptsLiteral(expected, ctx.getIndex()));
+				// As with repeated Map.set calls, the first yield fixes the key and value slots.
+				var mapYield:Null<TyType> = null;
 				final comprehension = TyArrayComprehension.infer({
 					values: values,
 					expected: expectedResult,
@@ -8051,7 +8093,7 @@ class TyperStage {
 					typeMapEntry: entry -> {
 						final map = TypedMapLiteral.infer({
 							values: [entry],
-							expected: null,
+							expected: mapYield,
 							typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 							accepts: (expected,
 								actual) -> actual.isDynamic()
@@ -8064,11 +8106,19 @@ class TyperStage {
 						});
 						if (map == null)
 							throw "map comprehension requires an authored arrow entry";
+						mapYield = map;
 						return map;
 					},
 					resolveArray: element -> resolveTypeInContext(TyType.unresolved("Array", [element]), ctx)
 				});
 				if (comprehension != null) {
+					// A destination type cannot retroactively convert the keys already inserted.
+					final target = mapYield == null ? null : TypedMapLiteral.context(expectedResult);
+					final yielded = target == null ? null : TypedMapLiteral.context(comprehension);
+					if (target != null
+						&& yielded != null
+						&& TyAbstractMethodConversion.select(ctx.getIndex(), target.key, yielded.key) != null)
+						throw new TyperError(ctx.getFilePath(), pos, yielded.key.getDisplay() + " should be " + target.key.getDisplay());
 					if (TypedArrayLiteral.elementType(expectedResult) != null && TypedArrayLiteral.elementType(comprehension) != null)
 						return scope.getInference()
 							.isSealed() ? scope.getInference()

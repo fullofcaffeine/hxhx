@@ -30,7 +30,8 @@ class TypedConstructorApplication {
 		index:TyperIndex,
 		arguments:Array<HxExpr>,
 		types:Array<TyType>,
-		?inference:TyFunctionInference
+		?inference:TyFunctionInference,
+		?slots:Array<TyCallArgumentSlot>
 	}, ?path:TypedConstructorPath) {
 		if (path != null)
 			path.assertOwner(owner, constructedType);
@@ -77,7 +78,9 @@ class TypedConstructorApplication {
 				signature.getArgRest(), TyTypeSubstitution.apply(signature.getReturnType(), bindings), signature.getPos()));
 		// Freeze shared structural and ancestor evidence while the typing index is
 		// available. A backend must not reclassify nominal assignments by shape alone.
-		argumentBinding = operands == null ? null : TyCallbackArgumentContext.publish(callableSignature, operands.arguments, operands.types, operands.index);
+		argumentBinding = operands == null ? null : operands.slots == null ? TyCallbackArgumentContext.publish(callableSignature, operands.arguments,
+			operands.types,
+			operands.index) : TyCallbackArgumentContext.publishSlots(callableSignature, operands.arguments, operands.types, operands.index, operands.slots);
 		this.underlyingType = Std.isOfType(owner,
 			TyAbstractInfo) ? TyTypeSubstitution.apply((cast owner : TyAbstractInfo).getUnderlyingType(), bindings) : null;
 		multiType = operands == null ? null : switch TyMultiTypeSelection.construction(operands.index, constructedType, operands.arguments, operands.types) {

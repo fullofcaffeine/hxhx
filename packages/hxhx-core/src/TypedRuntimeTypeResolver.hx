@@ -46,7 +46,7 @@ class TypedRuntimeTypeResolver {
 			return null;
 		if (namespace == ValueExpression) {
 			final parts = name.split(".");
-			if (environment.resolveSymbol(parts[0]) != null)
+			if (environment.resolveSymbol(parts[0]) != null || shadowsType(parts[0], environment, context))
 				return null;
 			if (parts.length == 1) {
 				if (hasMember(context.currentClass(), name)
@@ -132,9 +132,24 @@ class TypedRuntimeTypeResolver {
 		return provider;
 	}
 
+	/** Direct member calls and runtime class values must agree on the first visible receiver. */
+	static function shadowsType(first:String, environment:TyFunctionEnv, context:TyperContext):Bool {
+		final owner = context.currentClass();
+		if (owner == null || HxRootedPath.isRooted(first))
+			return false;
+		final instance = !environment.isStaticContext();
+		final own = owner.fieldInfo(first);
+		final property = owner.propertyInfo(first);
+		return (own != null && (instance || own.getIsStatic()))
+			|| (property != null && (instance || property.getIsStatic()))
+			|| (instance && context.instanceField(first, owner) != null);
+	}
+
 	/** Resolve a dotted type qualifier path, expanding `@:genericBuild` targets to their static owner. */
 	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext, ?member:String,
 			?position:HxPos):Null<TyNominalInfo> {
+		if (shadowsType(path.split(".")[0], environment, context))
+			return null;
 		final resolved = member == null ? context.resolveType(path) : memberOwner(path, member, context, environment, position);
 		final index = context.getIndex();
 		if (resolved != null && index != null && index.isGenericBuild(resolved.getIdentity()) && index.hasGenericBuildExpander()) {

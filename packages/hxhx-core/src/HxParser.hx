@@ -210,7 +210,7 @@ class HxParser {
 		falling back to `fallback` for legacy `HxPos` or unpositioned singleton nodes. Used when
 		assignment or ternary reassociation moves an inner operand out of a prefix wrapper.
 	**/
-	static function exprRangeMin(expr:Null<HxExpr>, fallback:Int):Int {
+	public static function exprRangeMin(expr:Null<HxExpr>, fallback:Int):Int {
 		if (expr == null)
 			return fallback;
 		final range:Null<HxSourceRange> = switch (expr) {

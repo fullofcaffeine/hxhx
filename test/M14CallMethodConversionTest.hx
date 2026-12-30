@@ -4,12 +4,46 @@ class M14CallMethodConversionTest {
 		#if call_conversion_native
 		run('direct');
 		#else
+		shadowedType();
+		M14ConversionPositionTest.verify();
 		for (kind in ['direct', 'optional', 'rest', 'generic', 'extension', 'nullable'])
 			run(kind);
 		for (kind in ['missing', 'input', 'bound'])
 			reject(kind);
 		#end
 		Sys.println('CALL_METHOD_CONVERSION:PASS');
+	}
+
+	/** A field receiver keeps its inferred array type even when a class can be found by that name. */
+	static function shadowedType():Void {
+		for (member in ["", "public static function join(sep:String):Int return 9;"]) {
+			final source = 'class Harvest { $member }
+				class Main {
+					static var Early = ["quince"];
+					static var Harvest = Early.concat(["fig"]);
+					static function show<T>(example:T, observed:T) { Sys.println(observed); }
+					static function main() { show("fruit", Harvest.join("/")); }
+				}';
+			final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: "Main.hx", root: "."});
+			JsRuntimeFixture.assertRuntime(typed, "Main", "quince/fig\n");
+		}
+		final inherited = 'class Box {public static function join(s:String):Int return 1;}
+			class Tree {public static var Inner = ["wrong"];}
+			class Base {
+			 public var Box:Array<String> = ["a","b"];
+			 public var Tree:{Inner:Array<String>} = {Inner:["c","d"]};
+			 public function new() {}
+			}
+			class Child extends Base {
+			 public function read() {Sys.println(Box.join("/")); Sys.println(Tree.Inner.join("/"));}
+			}
+			class Main {
+			 var Box(get,never):Array<String>;
+			 function get_Box() return ["e","f"];
+			 public function new() {Sys.println(Box.join("/"));}
+			 static function main() {new Child().read(); new Main();}
+			}';
+		JsRuntimeFixture.assertRuntime(M14Stage3RuntimeFixture.prepareMain({source: inherited, path: "Main.hx", root: "."}), "Main", "a/b\nc/d\ne/f\n");
 	}
 
 	/** Backing storage and rejected method bounds do not authorize argument conversion. */

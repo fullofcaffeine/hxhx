@@ -11,7 +11,10 @@ class TypedMapProviderLowering {
 	final index:TyperIndex;
 	final allocator:TyCompilerTemporaryAllocator;
 
-	public function new(index:TyperIndex, owner:String) {
+	final caller:Null<Null<HxPos>->TypedExpr>;
+
+	public function new(index:TyperIndex, owner:String, ?caller:Null<HxPos>->TypedExpr) {
+		this.caller = caller;
 		this.index = index;
 		allocator = new TyCompilerTemporaryAllocator(owner, "map-providers-v1", "__hxhx_map_");
 	}
@@ -22,7 +25,16 @@ class TypedMapProviderLowering {
 	}
 
 	/** Preserve existing typed owners when this pass changes none of their children. */
-	static function same<T>(before:Array<T>, after:Array<T>):Bool {
+	static function sameExpressions(before:Array<TypedExpr>, after:Array<TypedExpr>):Bool {
+		if (before.length != after.length)
+			return false;
+		for (ordinal in 0...before.length)
+			if (before[ordinal] != after[ordinal])
+				return false;
+		return true;
+	}
+
+	static function sameStatements(before:Array<TypedStmt>, after:Array<TypedStmt>):Bool {
 		if (before.length != after.length)
 			return false;
 		for (ordinal in 0...before.length)
@@ -51,23 +63,25 @@ class TypedMapProviderLowering {
 		final callable = TyCallableSignature.fromDeclaration(declaration, signature).getFunctionType();
 		final converted = [
 			for (ordinal in 0...arguments.length)
-				convert(arguments[ordinal], signature.getArgs()[ordinal])
+				convert(arguments[ordinal], signature.getArgs()[ordinal], position)
 		];
 		final callee = TypedExpr.instanceMethodRead(receiver, name, declaration, callable, position);
 		final value = TypedExpr.call(callee, converted, declaration, signature.getReturnType(), position);
-		return convert(value, result);
+		return convert(value, result, position);
 	}
 
 	/** Declared abstract conversions execute once at their original operand position. */
-	function convert(value:TypedExpr, expected:TyType):TypedExpr {
+	function convert(value:TypedExpr, expected:TyType, position:Null<HxPos>):TypedExpr {
 		if (value.getType().getSemanticKey() == expected.getSemanticKey())
 			return value;
 		final header = TyImplicitConversionPlan.select(index, expected, value.getType());
 		if (header != null)
 			return header.apply(value);
 		final conversion = TyAbstractMethodConversion.select(index, expected, value.getType());
-		if (conversion != null)
-			return conversion.apply(value);
+		if (conversion != null) {
+			final site = caller;
+			return conversion.apply(value, conversion.getDeclaration().hasCallerPosition && site != null ? site(position) : null);
+		}
 		if (TyAssignmentCompatibility.classify(expected, value.getType(), Unchecked) != Compatible)
 			throw "Map syntax operand differs from its selected method type";
 		return TypedExpr.castValue(value, "", expected, value.getPosition());
@@ -153,7 +167,7 @@ class TypedMapProviderLowering {
 		final sourceKey = lower(address[1]);
 		// Compound access converts its saved key once before the receiver. Unary
 		// access instead performs the conversion separately at get and arrayWrite.
-		final key = save(unary ? sourceKey : convert(sourceKey, context.key), "key", steps);
+		final key = save(unary ? sourceKey : convert(sourceKey, context.key, expression.getPosition()), "key", steps);
 		final receiver = save(lower(address[0]), "receiver", steps);
 		final before = save(call(receiver, "get", [key], valueType, place.getPosition()), "before", steps);
 		// Keep += intact so shared abstract-operator selection can distinguish it
@@ -195,43 +209,62 @@ class TypedMapProviderLowering {
 		if (tag == MapInsert)
 			return call(lower(children[0]), "set", [lower(children[1]), lower(children[2])], expression.getType(), expression.getPosition());
 		final rewritten = [for (child in children) lower(child)];
-		return same(children, rewritten) ? expression : expression.withExpressions(rewritten);
+		return sameExpressions(children, rewritten) ? expression : expression.withExpressions(rewritten);
 	}
 
 	function statement(value:TypedStmt):TypedStmt {
 		final expressions = [for (expression in value.getExpressions()) lower(expression)];
 		final statements = [for (child in value.getStatements()) statement(child)];
-		return same(value.getExpressions(), expressions)
-			&& same(value.getStatements(), statements) ? value : value.withChildren(expressions, statements);
+		return sameExpressions(value.getExpressions(), expressions)
+			&& sameStatements(value.getStatements(), statements) ? value : value.withChildren(expressions, statements);
 	}
 
 	/** Run while the index is available, before provider bodies are inlined or reference closure selects their dependencies. */
 	public static function lowerClasses(classes:Array<TypedClass>, index:TyperIndex):Array<TypedClass> {
 		return [
 			for (owner in classes) {
+				var functionsChanged = false;
 				final functions = [
 					for (fn in owner.getFunctions()) {
-						final pass = new TypedMapProviderLowering(index, fn.getStableIdentity());
+						final pass = new TypedMapProviderLowering(index, fn.getStableIdentity(),
+							pos -> TyConversionPosition.member(owner.getSemanticInfo(), HxFunctionDecl.getName(fn.getSourceDeclaration()), pos));
 						final statements = [for (stmt in fn.getBody().getStatements()) pass.statement(stmt)];
+						var defaultsChanged = false;
 						final defaults = [
 							for (value in fn.getDefaults()) {
 								final expression = pass.lower(value.getExpression());
-								expression == value.getExpression() ? value : new TypedFunctionDefault(value.getParameterIndex(), expression);
+								if (expression == value.getExpression()) {
+									value;
+								} else {
+									defaultsChanged = true;
+									new TypedFunctionDefault(value.getParameterIndex(), expression);
+								}
 							}
 						];
-						same(fn.getBody().getStatements(), statements)
-					&& same(fn.getDefaults(), defaults) ? fn : fn.withBody(new TypedFunctionBody(statements, fn.getBody().getSourceFingerprint()), defaults);
+						if (sameStatements(fn.getBody().getStatements(), statements) && !defaultsChanged) {
+							fn;
+						} else {
+							functionsChanged = true;
+							fn.withBody(new TypedFunctionBody(statements, fn.getBody().getSourceFingerprint()), defaults);
+						}
 					}
 				];
+				var initializersChanged = false;
 				final initializers = [
 					for (initializer in owner.getFieldInitializers()) {
-						final pass = new TypedMapProviderLowering(index, initializer.getField().getCanonicalKey());
+						final pass = new TypedMapProviderLowering(index, initializer.getField().getCanonicalKey(),
+							pos -> TyConversionPosition.member(owner.getSemanticInfo(), initializer.getField().getName(), pos));
 						final expression = pass.lower(initializer.getExpression());
-						expression == initializer.getExpression() ? initializer : new TypedFieldInitializer(initializer.getField(), expression);
+						if (expression == initializer.getExpression()) {
+							initializer;
+						} else {
+							initializersChanged = true;
+							new TypedFieldInitializer(initializer.getField(), expression);
+						}
 					}
 				];
-				same(owner.getFunctions(), functions)
-			&& same(owner.getFieldInitializers(), initializers) ? owner : owner.withMembers({
+				!functionsChanged
+			&& !initializersChanged ? owner : owner.withMembers({
 				functions: functions,
 				fields: owner.getFields(),
 				initializers: initializers
