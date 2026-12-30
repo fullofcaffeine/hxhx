@@ -566,6 +566,23 @@ class M14HxhxMacroInterpBridgeTest {
 				}
 			}')
 		]), "Unsupported catch type parameter"));
+		probe("Any promotion evaluates each initializer once", () -> {
+			final runner = load([
+				module("Parcel", 'class Parcel {
+					static var reads = 0;
+					static function pull():Any {
+						reads++;
+						return reads == 1 ? "mint" : null;
+					}
+					public static function run():String {
+						final first:String = pull();
+						final last:String = pull();
+						return first + "/" + (last == null) + "/" + reads;
+					}
+				}')
+			]);
+			check(runner.runInitDeclaration("Parcel.run", []) == "mint/true/2", "lost value or repeated read");
+		});
 		probe("cyclic returns and throws", () -> {
 			final runner = load([
 				module("Cycles", 'import haxe.ds.StringMap;

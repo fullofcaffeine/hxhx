@@ -1027,6 +1027,18 @@ class MacroTypedExprExport {
 		final callee = exprs[0];
 		final args = exprs.slice(1);
 		final decl = node.getDeclaration();
+		// The standard Any promotion is an unchecked cast. Its payload (including null)
+		// has no abstract method to dispatch, and the receiver must run exactly once.
+		if (decl != null
+			&& decl.getOwner().getCanonicalName() == "Any"
+			&& decl.getSignature().getName() == "__promote"
+			&& !decl.getIsStatic()
+			&& callee.getTag() == FieldRead
+			&& args.length == 0
+			&& host.index.getAbstractByFullName("Any")?.getUnderlyingType().isDynamic()) {
+			writeReceiverWithForwardCasts(callee.getExpressions()[0], [nodeType], pos);
+			return;
+		}
 		if (crossGeneration && decl != null && decl.getIsEnumConstructor()) {
 			final params = decl.getSignature().getArgs();
 			for (i in 0...args.length)
