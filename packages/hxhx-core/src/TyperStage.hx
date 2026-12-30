@@ -3593,12 +3593,9 @@ class TyperStage {
 				applied = trial.getSignature();
 			}
 			if (declaration != null || applied.getArgs().length > 0) {
-				final parameters = declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked, ctx.getIndex(),
-					bound -> boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), owner, boundReceiver, bound)) : applied.getArgs();
-				// A generic input can be concrete even if the method leaves its result unannotated.
-				if (declaration != null && declaration.getTypeParameterIds().length > 0 && TyBasicNullArgument.isStaticTarget(ctx))
-					TyBasicNullArgument.check(parameters, applied.getArgOptional(), ranked, ctx, pos);
-				final expected = order.sourceContexts(parameters);
+				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
+					ctx.getIndex(),
+					bound -> boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), owner, boundReceiver, bound)) : applied.getArgs());
 				for (expectedType in expected)
 					ensurePrimitiveProviders(expectedType, ctx);
 				// A complete update result retains its source type until its selected
@@ -4906,7 +4903,7 @@ class TyperStage {
 			case Bound(callable, open):
 				if (TyBasicNullArgument.isStaticTarget(ctx))
 					TyBasicNullArgument.check(callable.getFunctionArguments(), scheme.getSignature().getArgOptional(), argumentTypes, ctx, pos);
-				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, scope);
+				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, argumentTypes, scope, ctx.getIndex());
 		};
 	}
 
@@ -4953,7 +4950,7 @@ class TyperStage {
 			case Bound(callable, open):
 				if (TyBasicNullArgument.isStaticTarget(ctx))
 					TyBasicNullArgument.check(callable.getFunctionArguments(), sig.getArgOptional(), argumentTypes, ctx, pos);
-				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, scope);
+				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, argumentTypes, scope, ctx.getIndex());
 		};
 	}
 
@@ -5831,10 +5828,11 @@ class TyperStage {
 					&& Lambda.exists(selection.actual, type -> TyEnumDefault.containsOpen(type, ctx.getIndex()));
 				final usesRefinedGenericReturn = (refinedMentionsMethodParam || openEnumOperand)
 					&& (!scope.getInference().isSealed() || scope.getInference().directCallType(expr, declaration) != null);
-				selectedGenericResult = declaration != null
-					&& declaration.getTypeParameterIds().length > 0
-					&& (!declaredReturn.isUnknown() || usesRefinedGenericReturn);
-				if (selectedGenericResult) {
+				final generic = declaration != null && declaration.getTypeParameterIds().length > 0;
+				selectedGenericResult = generic && (!declaredReturn.isUnknown() || usesRefinedGenericReturn);
+				// Only a selected call checks basic null inputs, even when its result is inferred.
+				final checkNull = generic && !scope.isUntypedContext() && TyBasicNullArgument.isStaticTarget(ctx);
+				if (selectedGenericResult || checkNull) {
 					if (selection.order == null)
 						throw new TyperError(ctx.getFilePath(), pos, "generic call requires a complete selected argument mapping");
 					// An enum constructor selected through its expected enum type already has its
@@ -5858,9 +5856,12 @@ class TyperStage {
 						throw "selected generic call lost its typed source operands";
 					final ranked = selection.order.rankedTypes(actual);
 					final contexts = TyMethodGenericBinding.specializeParameters(declaration, signature, ranked, ctx.getIndex());
-					if (expectedEnum != null
-						|| result.hasUnknownComponent()
-						|| contexts.filter(type -> type.hasUnknownComponent()).length > 0) {
+					if (checkNull)
+						TyBasicNullArgument.check(contexts, signature.getArgOptional(), ranked, ctx, pos);
+					if (selectedGenericResult
+						&& (expectedEnum != null
+							|| result.hasUnknownComponent()
+							|| contexts.filter(type -> type.hasUnknownComponent()).length > 0)) {
 						result = scope.getInference().inferDirectCall({
 							expression: expr,
 							declaration: declaration,

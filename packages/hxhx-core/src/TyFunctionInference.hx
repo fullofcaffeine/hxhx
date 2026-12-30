@@ -1898,8 +1898,8 @@ class TyFunctionInference {
 	}
 
 	/** Each open binder shares one variable with its result, including through local aliases. */
-	public function recordLocalGenericCall(expression:HxExpr, callable:TyType, open:Array<TyTypeParameterId>, arguments:Array<HxExpr>,
-			scope:TyFunctionEnv):TyType {
+	public function recordLocalGenericCall(expression:HxExpr, callable:TyType, open:Array<TyTypeParameterId>, arguments:Array<HxExpr>, actual:Array<TyType>,
+			scope:TyFunctionEnv, index:TyperIndex):TyType {
 		if (solver.isSealed())
 			return localResult(callable);
 		for (index in 0...localGenericCalls.length) {
@@ -1922,10 +1922,19 @@ class TyFunctionInference {
 				// A literal such as [null] owns its own element variable. Link it
 				// before either the operand or the result is published.
 				for (slot in 0...arguments.length) {
-					if (slot >= parameters.length || !solver.preview(parameters[slot]).hasUnknownComponent())
+					if (slot >= parameters.length)
 						continue;
-					final source:TyInferenceTerm = sourceTerm(arguments[slot], scope) ?? continue;
-					if (solver.preview(source).hasUnknownComponent() && !solver.constrain(parameters[slot], source))
+					final wanted = solver.preview(parameters[slot]);
+					if (!wanted.hasUnknownComponent())
+						continue;
+					final source:TyInferenceTerm = sourceTerm(arguments[slot], scope) ?? buildLiteralTerm(arguments[slot], actual[slot], scope) ?? continue;
+					if (!solver.preview(source).hasUnknownComponent())
+						continue;
+					final expected = switch solver.follow(parameters[slot]) {
+						case Nullable(inner) if (!solver.follow(source).match(Nullable(_))): inner;
+						case other: other;
+					};
+					if (!TyDirectGenericCallConstraints.constrainOpen(index, solver, source, expected, wanted))
 						throw "conflicting open local generic argument";
 				}
 				occurrences.push({expression: expression, term: result});

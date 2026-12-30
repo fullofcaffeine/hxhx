@@ -11,6 +11,7 @@ class M14GenericNullArgumentTest {
 		+ 'static function id<T>(x:T):T return x; static function apply<A,B>(seed:A,f:Array<A>->B):B return f([seed]);'
 		+ 'static function checkPair<T>(a:T,b:T) {} static function unbox<T>(x:{value:T},y:T):Array<T> return [x.value,y];';
 	static final extra = 'class Pocket<K> { public var key:K; public function new(k:K) key=k; public function store<V>(v:V):Array<V> return [v]; }'
+		+ 'typedef Box<T> = { value:T } class Base<T> { public function new() {} } class Sub<T> extends Base<T> {}'
 		+ 'class BoundedPocket<K:String> { public function new(k:K) {} } abstract Meter(Int) from Int {}'
 		+ 'class Optional<K> { public var key:K; public function new(?k:K) key=k; }'
 		+ 'class Wrapped<K> { public var key:K; public function new(k:Null<K>) key=k; }';
@@ -92,7 +93,16 @@ class M14GenericNullArgumentTest {
 		JsRuntimeFixture.assertRuntime(type(opt + 'Sys.println(spare(null)[0]==null); Sys.println(fallback(null)[0]==null);', "eval"), "Main", "true\ntrue\n");
 		final callback = 'var ok=apply(null, items -> { items.push(3); return items[0]==null; });';
 		JsRuntimeFixture.assertRuntime(type(callback + 'Sys.println(ok);', "eval"), "Main", "true\n");
+		final containers = 'function optArr<T>(?x:Array<T>):Array<T> return x; function wrapNull<T>(x:Null<Array<T>>):Array<T> return x;'
+			+ 'function iter<T>(items:Iterable<T>):Array<T> return [for (item in items) item];';
+		final take = 'function take<T>(x:{value:Array<T>}):Array<T> return x.value; ';
 		for (target in ["eval", "js", "cpp", "hl"]) {
+			type(containers + 'var a=optArr([]); a.push(1); var b=optArr([null]); b.push(2); b.push(null); var c=wrapNull([]); c.push(3);', target);
+			type(containers + 'var d=iter([]); d.push(4); var e=iter([null]); e.push(5); e.push(null);', target);
+			type('function up<T>(b:Base<T>):Base<T> return b; var f=up(new Sub()); var base:Base<String>=f;', target);
+			type(take + 'var wide={value:[],tag:1}; var g=take(wide); g.push(6); var h=take({value:[]}); h.push("ink");', target);
+			reject(take + 'var g=take({value:[],tag:1});', target, "unexpected object literal field tag");
+			type('function take<T>(x:Box<T>,y:T):Array<T> return [x.value,y]; var a=take({value:null},3); a.push(null);', target);
 			reject('var a=wrap(null); var it:Iterable<Dynamic>=a; a.push("ink"); a.push(3);', target, "conflicts with generic constructor constraints");
 			type('var p=new BoundedPocket(null); var a=new Array(); a.push(null); a.push(3); var check=a[0]==null;', target);
 			type('var x=id(null); x=3; var check=x==null; var y:Int=id(null);', target);

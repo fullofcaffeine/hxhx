@@ -809,14 +809,25 @@ class TyMethodGenericBinding {
 	/** A later scalar fills the content of a leading null. Reference types already carry null. */
 	static function retainLeadingNull(signature:TyFunSig, actual:Array<TyType>, arity:Int, parameters:Array<TyTypeParameterId>,
 			inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
-		if (parameters.length == 0 || arity < 2 || !Lambda.exists(actual, type -> type.isNullLiteral() || type.isAnonymous()))
+		if (parameters.length == 0
+			|| arity < 2
+			|| !Lambda.exists(actual, t -> t.isNullLiteral() || t.isAnonymous() || t.getAliasDefinition() != null))
 			return;
 		final seen = new haxe.ds.StringMap<Bool>();
-		function visit(expected:TyType, supplied:TyType):Void {
+		function visit(expected:TyType, supplied:TyType, path:Array<TyAliasDefinition>):Void {
+			// Follow recursive field declarations once, but still descend through Box<Box<T>>.
+			final alias = expected.getAliasDefinition();
+			if (alias != null && TyAliasExpansion.containsApplication(alias.getBody())) {
+				if (path.indexOf(alias) >= 0)
+					return;
+				path = path.concat([alias]);
+			}
+			expected = TyAliasExpansion.reveal(expected);
+			supplied = TyAliasExpansion.reveal(supplied);
 			if (expected.isAnonymous() && supplied.isAnonymous()) {
 				for (field in expected.getAnonymousFields()) {
 					final member:TyType = TyStructuralConstraint.argumentMember(index, supplied, field) ?? continue;
-					visit(field.type, member);
+					visit(field.type, member, path);
 				}
 				return;
 			}
@@ -835,7 +846,7 @@ class TyMethodGenericBinding {
 				break;
 			final input:TyFunctionParameter = TyCallableSignature.argumentParameter(signature, i) ?? continue;
 			if (!input.isOptional || !actual[i].isNullLiteral())
-				visit(input.type, actual[i]);
+				visit(input.type, actual[i], []);
 		}
 	}
 
