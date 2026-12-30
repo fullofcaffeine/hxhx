@@ -1427,7 +1427,7 @@ class TypedBodyBuilder {
 						// repeated calls in a callback do not all inherit the enclosing initializer.
 						final callPosition = position == null
 							&& callRange != null
-							&& !callRange.isUnknown() ? HxPos.fromSourceRange(callRange) : position;
+							&& !callRange.isUnknown() ? HxPos.fromSourceRange(callRange, diagnosticPosition) : position;
 						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, callPosition,
 							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider());
 						final named = resolution.getNamedArguments();

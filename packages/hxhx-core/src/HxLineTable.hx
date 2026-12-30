@@ -52,7 +52,11 @@ class HxLineTable {
 	}
 
 	/** The table of the file at `path`, or the one-line table when it cannot be read. */
-	public static function forFile(path:String):HxLineTable {
+	public static function forFile(path:String):HxLineTable
+		return tryForFile(path) ?? fromText(null);
+
+	/** Distinguish a missing source from a real first line when the caller has a fallback. */
+	public static function tryForFile(path:String):Null<HxLineTable> {
 		var text:Null<String> = null;
 		try {
 			if (path != null && path.length > 0 && sys.FileSystem.exists(path) && !sys.FileSystem.isDirectory(path))
@@ -64,7 +68,7 @@ class HxLineTable {
 		} catch (_:haxe.Exception) {
 			text = null;
 		}
-		return fromText(text);
+		return text == null ? null : fromText(text);
 	}
 
 	/** The 1-based line of `offset`. */

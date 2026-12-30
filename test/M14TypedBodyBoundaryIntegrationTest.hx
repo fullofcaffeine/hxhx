@@ -1123,7 +1123,9 @@ class M14TypedBodyBoundaryIntegrationTest {
 		function inspect(node:TypedExpr):Void {
 			final method = node.getDeclaration();
 			if (node.getTag() == Call && method != null && method.getSignature().getName() == "filter") {
-				final range = node.getPosition()?.getSourceRange();
+				final pos = node.getPosition();
+				assertTrue(pos != null && pos.getLine() > 1 && pos.getColumn() > 1, "lost nested call diagnostic coordinates");
+				final range = pos.getSourceRange();
 				assertTrue(range != null, "missing nested call range");
 				filters.push(source.substring(range.min, range.max));
 			}

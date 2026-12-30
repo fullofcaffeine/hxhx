@@ -73,6 +73,7 @@ function probe(buildNative) {
 				stdout: 'orchard.Pear.count\nargs=1 statements=2\n'
 			})
 		}
+		checkNestedCallPositions(root, framework, native)
 		for (const mode of ['filtered', 'full', 'std']) {
 			const start = Date.now()
 			compare({root, host, framework, native, forbidden, mode})
@@ -97,6 +98,36 @@ function probe(buildNative) {
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
+}
+
+// The second constructor starts below its enclosing call. A statement line
+// alone cannot recover its PosInfos, and the two callbacks must still replay once.
+function checkNestedCallPositions(root, framework, native) {
+	const dir = path.join(root, 'positions')
+	fs.mkdirSync(dir)
+	const file = path.join(dir, 'Main.hx')
+	fs.writeFileSync(file, `class Main {
+	static function wrap(s:String):String return s;
+
+	static function main():Void {
+		Sys.println(new haxe.exceptions.NotImplementedException().toString());
+		Sys.println(wrap(
+			new haxe.exceptions.NotImplementedException().toString()
+		));
+		final xs = [1, 2];
+		final key = xs.filter(n -> n > 0).map(n -> n + 1);
+		Sys.println(key.join(","));
+	}
+}`)
+	// Match the standalone host's class path spelling in stock PosInfos.
+	const flags = ['-cp', dir, '-main', 'Main', '-D', 'absolute-path']
+	const expected = run(interp, [...flags, '--interp'], {env: interpEnv}).toString()
+	const message = 'Not implemented in Main.main at ' + file
+	assert.equal(expected, message + ':5\n' + message + ':7\n2,3\n')
+	const out = path.join(dir, 'app')
+	emitCli(framework, native, [...flags, '--ocaml-output', out])
+	assert.equal(execute(out).toString(), expected)
+	console.log('HXHX_NESTED_CALL_POSITIONS_OK lines 5 and 7, chained callbacks')
 }
 
 // Use a real expression macro and a target branch in the same module. A

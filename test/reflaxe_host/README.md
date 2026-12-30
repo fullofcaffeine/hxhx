@@ -254,6 +254,13 @@ compiler can distinguish repeated calls to the same method.
 order and ranges, then runs generated JavaScript under Node. Stock eval,
 Node and the standalone executable agree on all six lines.
 
+`node test/reflaxe_host/hxhx-probe.js` also checks the line numbers that
+Haxe supplies to an exception constructor inside a method call. The first
+constructor is on line 5. The second starts on line 7, one line below its
+wrapper. The probe uses `-D absolute-path` so stock Haxe and the standalone
+host print the same file name, then checks both messages and the chained
+callback result against the executable with an empty `PATH`.
+
 #### Slice 13 reproductions
 
 All three probes pass the chain in `TyMethodGenericBinding.collect`.
