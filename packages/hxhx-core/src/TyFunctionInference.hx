@@ -517,7 +517,10 @@ class TyFunctionInference {
 
 	/** A member result shares the receiver's type variables even when it allocates a different runtime value. */
 	public function recordReceiverResult(source:HxExpr, receiver:HxExpr, declaration:TyDeclarationInfo, environment:TyFunctionEnv, index:TyperIndex):Void {
-		if (declaration.getIsStatic() || declaration.getTypeParameterIds().length > 0)
+		// A generic method can still return the receiver's own parameter.
+		// Mixed results belong to direct-call inference.
+		final result = declaration.getSignature().getReturnType();
+		if (declaration.getIsStatic() || (declaration.getTypeParameterIds().length > 0 && !result.isTypeParameter()))
 			return;
 		for (entry in occurrences)
 			if (entry.expression == source
@@ -531,7 +534,6 @@ class TyFunctionInference {
 		if (original == null || owner == null)
 			return;
 		final parameters = TyNominalApplication.parameterIds(owner);
-		final result = declaration.getSignature().getReturnType();
 		if (result.hasUnknownComponent()
 			|| TyTypeSubstitution.parameterIdentities(result).filter(parameter -> parameters.filter(owned -> owned.equals(parameter)).length > 0).length == 0)
 			return;
@@ -630,6 +632,34 @@ class TyFunctionInference {
 					case _: throw "source function signature requires its authored function occurrence";
 				};
 			}
+		return null;
+	}
+
+	/**
+		Keep a closure's return tied to the variable it reads. An uninitialized
+		local has no initializer term yet, so share the open result with that
+		exact symbol before a later assignment supplies its type.
+	**/
+	public function closureReturn(value:HxExpr, type:TyType, environment:TyFunctionEnv):Null<TyInferenceTerm> {
+		final retained = sourceTerm(value, environment);
+		if (retained != null || solver.isSealed())
+			return retained;
+		if (type.isAnonymous())
+			return literalTerm(value, type, environment);
+		if (!type.isUnknown())
+			return null;
+		switch value {
+			case EParenthesized(inner, _) | EPrivateAccess(inner, _) | ECall(EIdent("__hxhx_expr_meta"), [_, _, inner]):
+				return closureReturn(inner, type, environment);
+			case EIdent(name):
+				final symbol = environment.resolveSymbol(name);
+				if (symbol != null && symbol.getKind() == Variable && symbol.getType().isUnknown()) {
+					final result = solver.freshOpenFunctionResult();
+					recordLocal(symbol, result);
+					return result;
+				}
+			default:
+		}
 		return null;
 	}
 
@@ -1010,9 +1040,9 @@ class TyFunctionInference {
 		return candidate;
 	}
 
-	function occurrence(expression:HxExpr):Null<TyInferenceTerm> {
+	function occurrence(expression:HxExpr, ?callDeclarationKey:String):Null<TyInferenceTerm> {
 		for (entry in occurrences)
-			if (entry.expression == expression) {
+			if (entry.expression == expression && (callDeclarationKey == null || entry.callDeclarationKey == callDeclarationKey)) {
 				if (entry.sourceFingerprint != null && entry.sourceFingerprint != TypedBodyFingerprint.exactExpression(expression))
 					throw "inferred result source changed during inference";
 				return entry.term;
@@ -1913,11 +1943,15 @@ class TyFunctionInference {
 			}))
 				throw "selected direct generic call has conflicting operand constraints";
 			switch instantiated {
-				case Function(_, result, _):
+				case Function(arguments, result, shape):
 					solver.commit(candidate.solver);
 					classValueUses = candidate.classValueUses;
-					directCalls.push({expression: expression, declaration: declaration, callable: instantiated});
-					occurrences.push({expression: expression, term: result});
+					// A receiver-owned result must stay linked through generic call publication.
+					final retained = declaration.getIsStatic() ? null : occurrence(expression, declaration.getIdentity().getCanonicalKey());
+					final callable = retained == null ? instantiated : Function(arguments, retained, shape);
+					directCalls.push({expression: expression, declaration: declaration, callable: callable});
+					if (retained == null)
+						occurrences.push({expression: expression, term: result});
 				case _:
 					throw "direct generic call requires a callable type";
 			}
@@ -2475,8 +2509,9 @@ class TyFunctionInference {
 			// may accept a conversion such as Int to Float without rebinding T.
 			if (!candidate.preview(expectedTerm).hasUnknownComponent())
 				continue;
-			if (actual[argumentIndex].hasUnknownComponent()) {
-				var original = argumentIndex < sourceTerms.length ? sourceTerms[argumentIndex] : null;
+			final open = actual[argumentIndex].hasUnknownComponent();
+			var original = argumentIndex < sourceTerms.length ? sourceTerms[argumentIndex] : null;
+			if (open) {
 				if (original == null && actual[argumentIndex].isAnonymous() && supplied != null) {
 					final slots = supplied.order.getSlots();
 					if (argumentIndex < slots.length)
@@ -2490,6 +2525,13 @@ class TyFunctionInference {
 					original = fromTypePreservingOpen(candidate, actual[argumentIndex]);
 				if (original == null)
 					continue;
+			}
+			// Structural inputs can be implemented by nominal members. Share
+			// both sides' variables so later uses also constrain the source.
+			if (TyAliasExpansion.revealNonNullable(expected[argumentIndex]).isAnonymous()
+				&& TyStructuralConstraint.constrainTerm(index, candidate, open ? original : TyInferenceSolver.fromType(actual[argumentIndex]), expectedTerm))
+				continue;
+			if (open) {
 				final projected = TyInferenceNominalContext.view(index, original, candidate.preview(expectedTerm));
 				if (projected == null || !candidate.constrainNullableInput(expectedTerm, projected))
 					return false;
@@ -2542,23 +2584,35 @@ class TyFunctionInference {
 						final paramBounds = constraints.get(key);
 						if (suppliedType == null || suppliedType.isUnknown() || suppliedType.isDynamic() || suppliedType.isNullLiteral() || paramBounds == null)
 							continue;
+						// Keep a direct argument's variable even when the callback has
+						// already closed the receiver, or both previews are still open.
+						var retained:Null<TyInferenceTerm> = null;
+						if (suppliedType.hasUnknownComponent())
+							for (slot in 0...sourceTerms.length)
+								if (slot < expected.length
+									&& methodParam.equals(expected[slot].unwrapNull().getTypeParameterIdentity())
+									&& sourceTerms[slot] != null) {
+									retained = sourceTerms[slot];
+									break;
+								}
 						for (rawBound in paramBounds) {
 							final rawReferenced = TyTypeSubstitution.parameterIdentities(rawBound);
-							var hasOpenOwnerParam = false;
+							final structural = TyAliasExpansion.revealNonNullable(rawBound).isAnonymous();
+							var linksOwner = false;
 							var hasUnresolvedParam = false;
 							for (param in rawReferenced) {
 								final paramKey = param.getCanonicalKey();
 								final ownerTerm = bindings.get(paramKey);
 								if (ownerTerm != null) {
-									if (candidate.preview(ownerTerm).hasUnknownComponent())
-										hasOpenOwnerParam = true;
+									if (candidate.preview(ownerTerm).hasUnknownComponent() || (structural && retained != null))
+										linksOwner = true;
 								} else {
 									final boundType = methodBindings.get(paramKey);
 									if (boundType == null || boundType.isUnknown() || boundType.isNullLiteral())
 										hasUnresolvedParam = true;
 								}
 							}
-							if (!hasOpenOwnerParam || hasUnresolvedParam)
+							if (!linksOwner || hasUnresolvedParam)
 								continue;
 							// Substitute owner and method parameters in one pass so a method
 							// parameter instantiated with an outer class's same-owner type
@@ -2575,7 +2629,12 @@ class TyFunctionInference {
 							function boundTerm(type:TyType):TyInferenceTerm
 								return TyInferenceSubstitution.apply(type, combinedBindings);
 							final expectedTerm = boundTerm(rawBound.unwrapNull());
-							final matched = if (suppliedType.hasUnknownComponent()) {
+							// A nominal iterator supplies its element through next(), not
+							// through an inheritance edge to the structural bound.
+							final matched = if (structural) {
+								final input = retained == null ? fromTypePreservingOpen(boundCandidate, suppliedType) : retained;
+								TyStructuralConstraint.constrainTerm(index, boundCandidate, input, expectedTerm);
+							} else if (suppliedType.hasUnknownComponent()) {
 								final openTerm = fromTypePreservingOpen(boundCandidate, suppliedType);
 								final projected = TyInferenceNominalContext.view(index, openTerm, boundCandidate.preview(expectedTerm));
 								projected != null
@@ -2599,7 +2658,7 @@ class TyFunctionInference {
 									index: index
 								});
 							};
-							var ownerImproved = !suppliedType.hasUnknownComponent();
+							var ownerImproved = (structural && retained != null) || !suppliedType.hasUnknownComponent();
 							if (matched && !ownerImproved) {
 								for (param in rawReferenced) {
 									final ownerTerm = bindings.get(param.getCanonicalKey());

@@ -116,10 +116,10 @@ class TyMacroCallSiteBuilder {
 					TyperStage.typeStatementInScope(statement, scope, ctx);
 			case ExprBlock(expressions):
 				scope.enterLexicalScope();
-				for (expression in expressions)
+				for (expression in TyBlockElements.elements(expressions))
 					TyperStage.inferExprType(expression, scope, ctx, HxPos.unknown());
 			case ExprPrefix(expressions):
-				for (expression in expressions)
+				for (expression in TyBlockElements.elements(expressions))
 					TyperStage.inferExprType(expression, scope, ctx, HxPos.unknown());
 			case LoopBody:
 				scope.requireControlScope().enter(Loop, "<macro-call-site-loop>");

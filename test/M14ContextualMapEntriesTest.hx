@@ -1,5 +1,49 @@
 /** Inspect real-provider literal facts before target storage can hide a contextual typing error. */
 class M14ContextualMapEntriesTest {
+	/** A concrete map provider fixes the key even when values are heterogeneous. */
+	static function providerEntries():Void {
+		final source = 'enum Rack { North; South; }
+			class Ticket { public function new() {} }
+			typedef Orders = haxe.ds.IntMap<Dynamic>;
+			class Main {
+				static function main() {
+					var ticket = new Ticket();
+					var order:haxe.ds.IntMap<Dynamic> = [71 => true, 84 => "herbs"];
+					var crates:haxe.ds.StringMap<Dynamic> = ["top" => false, "base" => 96];
+					var tags:haxe.ds.ObjectMap<Ticket,Dynamic> = [ticket => "lime", new Ticket() => false];
+					var bins:haxe.ds.EnumValueMap<Rack,Dynamic> = [North => 87, South => true];
+					var alias:Orders = [7 => 99, 8 => "alias"];
+					trace(order.get(84));
+					trace(crates.get("base"));
+					trace(tags.get(ticket));
+					trace(bins.get(North));
+					trace(alias.get(8));
+				}
+			}';
+		final program = JsSourceProgramFixture.build({
+			sources: [{path: "Main.hx", source: source}],
+			requiredModules: [
+				"haxe.ds.IntMap",
+				"haxe.ds.StringMap",
+				"haxe.ds.ObjectMap",
+				"haxe.ds.EnumValueMap"
+			],
+			mode: "full"
+		});
+		JsRuntimeFixture.assertProgramRuntime(program, "Main", "herbs\n96\nlime\n87\nalias\n");
+		for (hint in ["", ":haxe.ds.IntMap<Bool>", ":haxe.ds.StringMap<Dynamic>"]) {
+			final invalid = 'class Main { static function main() { var order$hint = [71 => true, 84 => "herbs"]; } }';
+			try {
+				@:privateAccess M14GenericDynamicInferenceTest.typeSource(invalid, ".", "Main.hx");
+			} catch (error:TyperError) {
+				if (error.message.indexOf("compatible") < 0)
+					throw error;
+				continue;
+			}
+			throw 'invalid literal accepted with hint "$hint"';
+		}
+	}
+
 	static function functionEntries():Void {
 		for (entry in ["(n:Int) -> n - 1", "39"]) {
 			final source = 'class Main {
@@ -21,6 +65,7 @@ class M14ContextualMapEntriesTest {
 	}
 
 	public static function run():Void {
+		providerEntries();
 		functionEntries();
 		final fixture = CppResolvedFixture.load({
 			sourceRoot: "test/oracle/shared_map_literal_typing_seed/entries",

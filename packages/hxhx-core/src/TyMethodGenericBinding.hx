@@ -109,6 +109,15 @@ class TyMethodGenericBinding {
 			final supplied = inferred.get(key);
 			for (constraint in constraints.get(key)) {
 				final bound = applyBound(constraint);
+				// A structural bound can share a still-open receiver variable with
+				// a supplied member. Check its shape before later uses close it.
+				if (supplied != null
+					&& bound.hasUnknownComponent()
+					&& !constraint.hasUnknownComponent()
+					&& !bound.hasUnresolvedComponent()
+					&& !hasUnbound(bound, parameters, inferred)
+					&& TyStructuralArgument.fitsOpenReceiver(index, substitute(bound, parameters, inferred), supplied))
+					continue;
 				if (bound.hasUnknownComponent() || bound.isUnresolved())
 					return failure(signature, parameter);
 				if (supplied == null) {

@@ -6,7 +6,7 @@
 function context(expected:Null<TyType>, ?unbound:Array<TyTypeParameterId>):Null<{type:TyType, key:TyType, value:TyType}> {
 	if (expected == null)
 		return null;
-	final type = expected.unwrapNull();
+	final type = TyAliasExpansion.revealNonNullable(expected);
 	final identity = type.getNominalIdentity();
 	final arguments = type.getTypeArguments();
 	if (unbound != null)
@@ -14,10 +14,18 @@ function context(expected:Null<TyType>, ?unbound:Array<TyTypeParameterId>):Null<
 			for (parameter in unbound)
 				if (parameter.equals(identity))
 					return null;
-	return identity != null
-		&& identity.getCanonicalName() == "haxe.ds.Map"
-		&& arguments.length == 2
-		&& !type.hasUnknownComponent() ? {type: type, key: arguments[0], value: arguments[1]} : null;
+	if (identity == null || type.hasUnknownComponent())
+		return null;
+	// The concrete providers with fixed key types take only a value argument.
+	return switch identity.getCanonicalName() {
+		case "haxe.ds.IntMap" if (arguments.length == 1):
+			{type: type, key: TyType.fromHintText("Int"), value: arguments[0]};
+		case "haxe.ds.StringMap" if (arguments.length == 1):
+			{type: type, key: TyType.fromHintText("String"), value: arguments[0]};
+		case "haxe.ds.Map" | "haxe.ds.ObjectMap" | "haxe.ds.EnumValueMap" if (arguments.length == 2):
+			{type: type, key: arguments[0], value: arguments[1]};
+		default: null;
+	}
 }
 
 /** Only authored arrow literals receive fresh-literal context during overload trials. */
@@ -72,8 +80,14 @@ function infer(input:{
 			case _:
 				throw new TyperError(input.filePath, input.position, "Map literal entries must all contain a key and value");
 		}
-	if (selected != null)
-		return selected.type;
+	// Use the ordinary Map constructor and its declared conversion to the
+	// destination provider. Both must select storage from the same key type.
+	if (selected != null) {
+		if (selected.type.getNominalIdentity().getCanonicalName() == "haxe.ds.Map")
+			return selected.type;
+		keyType = selected.key;
+		valueType = selected.value;
+	}
 	final provider = input.resolveProvider();
 	final arguments = [keyType, valueType];
 	return provider != null

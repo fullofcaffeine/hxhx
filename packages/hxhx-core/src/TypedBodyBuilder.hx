@@ -617,7 +617,20 @@ class TypedBodyBuilder {
 	public static function expandStructuralStatements(statements:Array<HxStmt>):Array<HxStmt> {
 		if (statements == null)
 			return [];
-		return [for (statement in statements) expandStatement(statement)];
+		final result = new Array<HxStmt>();
+		for (statement in statements)
+			switch statement {
+				case SExpr(expression, position):
+					final children = TyBlockElements.statements(expression, position);
+					if (children == null)
+						result.push(expandStatement(statement));
+					else
+						for (child in children)
+							result.push(expandStatement(child));
+				default:
+					result.push(expandStatement(statement));
+			}
+		return result;
 	}
 
 	/**
@@ -1060,7 +1073,8 @@ class TypedBodyBuilder {
 			case EThrow(value, sourcePosition):
 				final typedValue = buildExpr(value, null, sourcePosition, environment, typeResolver, callResolver, memberResolver);
 				TypedExpr.throwExpr(typeResolver == null ? typedValue : typeResolver.convertThrownValue(typedValue), exactPosition(sourcePosition));
-			case ESourceGroup(children, sourcePosition):
+			case ESourceGroup(entries, sourcePosition):
+				final children = typeResolver == null ? entries : TyBlockElements.elements(entries);
 				if (environment != null)
 					environment.enterLexicalScope();
 				final typedChildren = new Array<TypedExpr>();
@@ -1418,7 +1432,8 @@ class TypedBodyBuilder {
 				final target = controls == null ? null : controls.enter(Loop, TypedBodyFingerprint.forExpression(expression));
 				if (environment != null)
 					environment.enterLexicalScope();
-				final typedBody = buildExpressions(body, loopPosition, environment, typeResolver, callResolver, memberResolver);
+				final entries = bodyIsBlock && typeResolver != null ? TyBlockElements.elements(body) : body;
+				final typedBody = buildExpressions(entries, loopPosition, environment, typeResolver, callResolver, memberResolver);
 				if (environment != null)
 					environment.exitLexicalScope();
 				if (controls != null)

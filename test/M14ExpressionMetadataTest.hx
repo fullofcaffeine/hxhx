@@ -4,6 +4,7 @@ import sys.io.File;
 class M14ExpressionMetadataTest {
 	static function main():Void {
 		quoteContract();
+		mergedBlocks();
 		final root = "test/fixtures/expression_metadata";
 		final output = JsRuntimeFixture.reserveOutput();
 		@:privateAccess M14JsExprEmitterTryCatchIntegrationTest.command("haxe", ["-cp", root, "-main", "Main", "-js", output + "/upstream.js"]);
@@ -32,6 +33,42 @@ class M14ExpressionMetadataTest {
 		JsRuntimeFixture.assertRuntime(typed, "Main", "");
 		@:privateAccess JsRuntimeFixture.removeOutput(output);
 		Sys.println("EXPRESSION_METADATA_RUNTIME:PASS");
+	}
+
+	/** Only a compiler-marked block contributes its elements to the containing lexical scope. */
+	static function mergedBlocks():Void {
+		final context = new TyperContext(TyperIndex.build([]), "Main.hx", "Main", "", [], "Main");
+		function inferred(text:String):TyType
+			return TyperStage.typeStandaloneExpression(HxParser.parseCompleteExprText(text), context, null, HxPos.unknown());
+		if (!inferred("{}").isAnonymous() || !inferred("{ @:mergeBlock {} }").isVoid())
+			throw "an empty merged block must yield Void while authored {} is a record";
+		function typeBody(body:String):TypedModule {
+			final source = 'class Main {
+				static function score<N>(quantity:N, benchmark:N):N return quantity;
+				static function main() { $body }
+			}';
+			final module = new ResolvedModule("Main", "Main.hx", ParserStage.parse(source, "Main.hx"));
+			return TyperStage.typeResolvedModule(module, TyperIndex.build([module]));
+		}
+		final merged = 'var total = score({ @:mergeBlock {var seed = 37; var scale = 5;} seed *= scale; seed; }, 9);';
+		JsRuntimeFixture.assertRuntime(typeBody(merged + 'trace(total);'), "Main", "185\n");
+		JsRuntimeFixture.assertRuntime(typeBody('@:mergeBlock {var width = 23;} trace(width);'), "Main", "23\n");
+		JsRuntimeFixture.assertRuntime(typeBody('var result = { @:mergeBlock { @:mergeBlock {var side = 23;} } side; }; trace(result);'), "Main", "23\n");
+		JsRuntimeFixture.assertRuntime(typeBody('var rounds = 0;
+			var work = () -> { while (rounds < 1) { @:mergeBlock {var step = 4;} rounds += step; } };
+			work(); trace(rounds);'), "Main", "4\n");
+		JsRuntimeFixture.assertRuntime(typeBody('var width = "linen";
+			{var width = 23;} trace(width);
+			@mergeBlock {var width = 24;} trace(width);
+			var value = { @:mergeBlock {var width = 25;} width; };
+			trace(value); trace(width);'), "Main", "linen\nlinen\n25\nlinen\n");
+		try {
+			typeBody('score({ @:mergeBlock {var width = 23;} width; }, "bad");');
+			throw "merged result lost its type";
+		} catch (error:TyperError) {
+			if (error.getMessage().indexOf("No compatible") < 0)
+				throw error;
+		}
 	}
 
 	/** Quotation keeps names, arguments, nesting, and revision identity until a macro consumes them. */
