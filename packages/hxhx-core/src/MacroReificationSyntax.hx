@@ -520,7 +520,12 @@ class MacroReificationSyntax {
 			if (value.params == null || value.params.length == 0)
 				return payload;
 			final params = list([for (p in value.params) typeParam(p)]);
-			return record(["pack", "name", "sub", "params"], [EField(payload, "pack"), EField(payload, "name"), EField(payload, "sub"), params]);
+			return record(["pack", "name", "sub", "params"], [
+				HxExpr.EField(payload, "pack"),
+				HxExpr.EField(payload, "name"),
+				HxExpr.EField(payload, "sub"),
+				params
+			]);
 		}
 		final names = ["pack", "name", "params"];
 		final values:Array<HxExpr> = [

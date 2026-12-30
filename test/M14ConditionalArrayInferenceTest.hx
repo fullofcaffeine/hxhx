@@ -7,11 +7,22 @@ class M14ConditionalArrayInferenceTest {
 	static function main():Void {
 		checkOccurrences();
 		final declarations = 'typedef Rows<T>=Array<T>;class Item{public var value:Int;public function new(value:Int){this.value=value;}}'
+			+ 'class Holder{public var rows:Null<Array<Item>>;public function new(rows:Null<Array<Item>>){this.rows=rows;}}'
 			+ 'class Owner<T>{var rows:Rows<T>;public function new(rows:Rows<T>){this.rows=rows;}'
 			+ 'public function select(flag:Bool):Rows<T>{var selected=flag?[]:rows;return selected;}}';
 		final helpers = 'class Main{static function members():{items:Array<Item>}{return {items:[new Item(7)]};}'
 			+ 'static function take(items:Array<Item>):Void{for(item in items)trace(item.value);}';
 		for (entry in [
+			{
+				name: "optional_field",
+				body: 'var box:{?rows:Array<Item>}={};var items=box.rows==null?[]:box.rows;for(item in items)trace(item.value);',
+				accepted: true
+			},
+			{
+				name: "nullable_class_field",
+				body: 'var holder=new Holder([new Item(7)]);var items:Array<Item>=holder.rows==null?[]:holder.rows;for(item in items)trace(item.value);',
+				accepted: true
+			},
 			{name: "empty_left", body: 'var member=members();var items=member.items==null?[]:member.items;take(items);', accepted: true},
 			{name: "empty_right", body: 'var member=members();var items=member.items!=null?member.items:[];take(items);', accepted: true},
 			{name: "source_if_left", body: 'var member=members();var items=if(false) [] else member.items;take(items);', accepted: true},

@@ -26,17 +26,22 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch, isEnum:Bool):Null<TypedExp
 			&& parts[1].getTag() == LocalRead
 			&& patterns[0].match(PArray(_))
 			&& patterns[patterns.length - 1] == PWildcard
-			&& !TypedSwitchGuards.has(patterns))
-			return pair(node, temps, parts);
+			&& !TypedSwitchGuards.has(patterns)) {
+			switch pair(node, temps, parts) {
+				case null:
+				case tree:
+					return tree;
+			}
+		}
 		return new MacroGenerationPatterns(node, temps).lower(input);
 	}
-	if (isEnum && MacroGenerationPatterns.needsPlan(patterns))
+	if (isEnum && (temps.needsNullTest(node) || MacroGenerationPatterns.needsPlan(patterns)))
 		return new MacroGenerationPatterns(node, temps).lower(input);
-	if (!isEnum && patterns.length > 0 && patterns[patterns.length - 1].match(PBind(_)))
+	if (!isEnum && needsNonEnumPlan(patterns))
 		return new MacroGenerationPatterns(node, temps).lower(input);
 	if (!TypedSwitchGuards.has(patterns))
 		return null;
-	if (input.getType().unwrapNull().getDisplay() != "Int")
+	if (input.getType().unwrapNull().getDisplay() != "Int" || !literalRows(patterns))
 		return new MacroGenerationPatterns(node, temps).lower(input);
 	// A guard can introduce side effects, including mutations of the original subject.
 	// Evaluate a computed subject once, before splitting it into independent literal paths.
@@ -46,6 +51,28 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch, isEnum:Bool):Null<TypedExp
 	final save = TypedExpr.temporary("_g", "", input, TyType.fromHintText("Void"), pos, temp);
 	final read = TypedExpr.localRead("_g", temp.getType(), pos, temp);
 	return TypedExpr.block([save, literals(node, read)], result, pos);
+}
+
+/** Only unbound integer alternatives can share a dispatch key without copying capture scopes. */
+private function needsNonEnumPlan(patterns:Array<HxSwitchPattern>):Bool {
+	for (pattern in patterns)
+		switch TypedSwitchGuards.pattern(pattern) {
+			case PBind(_) | PArray(_) | PCapture(_, _):
+				return true;
+			case _:
+		}
+	return false;
+}
+
+private function literalRows(patterns:Array<HxSwitchPattern>):Bool {
+	for (pattern in patterns)
+		switch TypedSwitchGuards.pattern(pattern) {
+			case PInt(_) | PWildcard:
+			case POr(parts) if (literalRows(parts)):
+			default:
+				return false;
+		}
+	return true;
 }
 
 /**
@@ -114,7 +141,7 @@ private function nullBranch(input:TypedExpr, yes:TypedExpr, no:TypedExpr, source
 }
 
 /** Split pairs of local enum values by the left constructor, then the right. Bind payloads only after both tests succeed. */
-private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedExpr>):TypedExpr {
+private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedExpr>):Null<TypedExpr> {
 	final patterns = node.getPatterns();
 	final facts = node.getSwitchPatterns();
 	final branches = node.getSwitchBranches();
@@ -122,7 +149,7 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 	final type = node.getType();
 	final last = patterns.length - 1;
 	if (facts == null || patterns[last] != PWildcard || inputs[0].getTag() != LocalRead || inputs[1].getTag() != LocalRead)
-		throw new MacroTypeUnsupported("pair pattern requires two local inputs and a default");
+		return null;
 	final fallback = branches[last];
 	final selections = facts.getSelections();
 	final bindings = node.getLocalBindings();
@@ -140,7 +167,7 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 				onNull = nullBranch(inputs[1], branches[i], fallback, node);
 				continue;
 			case PArray(parts) if (parts.length == 2): parts;
-			case _: throw new MacroTypeUnsupported("expected enum pair");
+			case _: return null;
 		};
 		final body = new Array<TypedExpr>();
 		final rightBindings = new Array<TyLocalBinding>();
@@ -148,10 +175,10 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 		for (side in 0...2) {
 			final selected = selections[cursor++];
 			if (selected == null)
-				throw new MacroTypeUnsupported("unresolved enum pair");
+				return null;
 			final ordinal = switch selected.getKind() {
 				case Constructor(_, _, index, _): index;
-				case _: throw new MacroTypeUnsupported("expected selected enum constructor in pair");
+				case _: return null;
 			};
 			final target = side == 0 ? leftBindings : rightBindings;
 			final aliases = new Array<TypedExpr>();
@@ -162,7 +189,7 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 					final parameters = new Array<HxSwitchPattern>();
 					for (arg in args) {
 						if (!arg.match(PBind(_)))
-							throw new MacroTypeUnsupported("expected a named enum payload");
+							return null;
 						final local = bindings[slot++];
 						final temp = temps.payload(local.getType(), parameters.length + (side == 1 ? body.length : 0));
 						target.push(temp);
@@ -172,11 +199,11 @@ private function pair(node:TypedExpr, temps:MacroEnumSwitch, inputs:Array<TypedE
 					}
 					matched.push(PEnumExtract(name, parameters));
 				case _:
-					throw new MacroTypeUnsupported("expected enum constructor in pair");
+					return null;
 			}
 			if (side == 0) {
 				if (seenLeft.exists(ordinal))
-					throw new MacroTypeUnsupported("repeated left constructor in pair");
+					return null;
 				seenLeft.set(ordinal, true);
 				leftFacts.push(selected);
 			}

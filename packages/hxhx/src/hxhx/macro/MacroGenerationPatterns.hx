@@ -15,6 +15,7 @@ class MacroGenerationPatterns {
 	final result:TyType;
 	final pos:Null<HxPos>;
 	final unit = TyType.fromHintText("Void");
+	final intType = TyType.fromHintText("Int");
 	final columns:Array<GuardedPatternRead>;
 	final values = new haxe.ds.IntMap<TypedExpr>();
 	final elements = new Array<TypedExpr>();
@@ -113,18 +114,46 @@ class MacroGenerationPatterns {
 				decision(other);
 			case Test(0, ArrayLength(length), yes, no) if (elements.length != 0):
 				decision(length == elements.length ? yes : no);
+			case Test(column, ArrayLength(length), yes, no):
+				final size = TypedExpr.fieldRead(value(column), "length", intType, pos);
+				final check = TypedExpr.binary("==", size, TypedExpr.intLiteral(length, intType, pos), TyType.fromHintText("Bool"), pos);
+				TypedExpr.controlBranch(check, decision(yes), decision(no), result, pos);
 			case Read(ids, next):
+				// Observe each requested element once, after its length test and before any guard can mutate the array.
+				final items = new Array<TypedExpr>();
 				for (id in ids)
 					switch columns[id] {
 						case ArrayItem(0, index) if (index < elements.length): values.set(id, elements[index]);
+						case ArrayItem(parent, index):
+							final array = value(parent);
+							final element = TypedArrayLiteral.elementType(array.getType()) ?? throw new MacroTypeUnsupported("array pattern requires a known element type");
+							final read = TypedExpr.arrayAccess(array, TypedExpr.intLiteral(index, intType, pos), element, pos);
+							final local = temps.payload(element, index);
+							items.push(TypedExpr.temporary(local.getSourceName(), "", read, unit, pos, local));
+							values.set(id, TypedExpr.localRead(local.getSourceName(), element, pos, local));
 						default: throw new MacroTypeUnsupported("unsupported pattern observation");
 					}
-				decision(next);
+				if (items.length == 0)
+					return decision(next);
+				items.push(decision(next));
+				TypedExpr.block(items, result, pos);
 			case Test(column, IsNull, NullAccess, other):
-				// An ordinary enum index read owns the implicit null failure.
-				if (value(column).getType().isNullable())
-					throw new MacroTypeUnsupported("nullable enum requires an explicit null case");
-				decision(other);
+				// For a nullable subject, null misses every constructor. The remaining
+				// wildcard/bind rows still run their guards in source order.
+				final subject = value(column);
+				if (!subject.getType().isNullable())
+					return decision(other);
+				var fallback = other;
+				while (true)
+					switch fallback {
+						case Test(id, EnumConstructor(_, _) | ArrayLength(_), _, next) if (id == column): fallback = next;
+						default: break;
+					}
+				final check = TypedExpr.binary("==", subject, TypedExpr.nullValue(subject.getType(), pos), TyType.fromHintText("Bool"), pos);
+				// A constructor-only exhaustive match has no default. Stock eval raises Null Access there.
+				final onNull = fallback.match(Exhausted) ? TypedExpr.throwExpr(TypedExpr.stringLiteral("Null Access", TyType.fromHintText("String"), pos),
+					pos) : decision(fallback);
+				TypedExpr.controlBranch(check, onNull, decision(other), result, pos);
 			case Test(column, EnumConstructor(_, _), _, _):
 				constructors(column, step);
 			case Test(column, test, yes, no):

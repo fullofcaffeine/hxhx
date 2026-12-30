@@ -472,7 +472,8 @@ class MacroTypedExprExport {
 			final singleOwner = enumOwner(flattened[0]);
 			if (singleOwner != null
 				&& MacroEnumSwitch.subject(flattened[0]).getTag() == LocalRead
-				&& (!crossGeneration || !MacroGenerationPatterns.needsPlan(flattened[0].getPatterns()))
+				&& (!crossGeneration
+					|| (!enumSwitch.needsNullTest(flattened[0]) && !MacroGenerationPatterns.needsPlan(flattened[0].getPatterns())))
 				&& isSingleConstructorEnum(singleOwner)) {
 				writeEnumSwitch(flattened[0], singleOwner, pos, nodeType, true);
 				return;
