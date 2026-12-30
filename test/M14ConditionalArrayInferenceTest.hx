@@ -6,6 +6,7 @@
 class M14ConditionalArrayInferenceTest {
 	static function main():Void {
 		checkOccurrences();
+		checkNullable();
 		final declarations = 'typedef Rows<T>=Array<T>;class Item{public var value:Int;public function new(value:Int){this.value=value;}}'
 			+ 'class Holder{public var rows:Null<Array<Item>>;public function new(rows:Null<Array<Item>>){this.rows=rows;}}'
 			+ 'class Owner<T>{var rows:Rows<T>;public function new(rows:Rows<T>){this.rows=rows;}'
@@ -102,6 +103,69 @@ class M14ConditionalArrayInferenceTest {
 		checkRuntime();
 	}
 
+	/** Only the result can be null. Both the literal and the loop keep the exact element type. */
+	static function checkNullable():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final source = 'class Main {
+			static function read():Null<Array<Int>> return [7];
+			static function main() {
+				final map = new haxe.ds.StringMap<Array<String>>();
+				map.set("key", ["pear"]);
+				final nested:Null<Array<Array<Int>>> = [[3]];
+				final right = true ? read() : [];
+				final left = false ? [] : read();
+				final reversed = if (false) [] else read();
+				final words = if (map.exists("key")) map.get("key") else [];
+				final rows = switch (1) { case 0: []; case 1: nested; default: []; };
+				for (number in right) trace(number);
+				for (word in words) trace(word);
+				for (row in rows) trace(row);
+			}
+		}';
+		sys.io.File.saveContent(path, source);
+		upstream(root, true);
+		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+		typed.getBackendProjection();
+		final expected = [
+			"right" => "Null<Array<Int>>",
+			"left" => "Null<Array<Int>>",
+			"reversed" => "Null<Array<Int>>",
+			"words" => "Null<Array<String>>",
+			"rows" => "Null<Array<Array<Int>>>",
+			"number" => "Int",
+			"word" => "String",
+			"row" => "Array<Int>"
+		];
+		for (owner in typed.getTypedClasses())
+			for (method in owner.getFunctions())
+				for (local in method.getEnvironment().getLocals()) {
+					final name = local.getName();
+					if (expected.exists(name) && expected.get(name) != local.getType().getCanonicalDisplay())
+						throw name + " got " + local.getType().getCanonicalDisplay();
+					expected.remove(name);
+				}
+		if (expected.iterator().hasNext())
+			throw "missing nullable Array observation";
+		for (body in [
+			'final values = true ? read() : ["wrong"];',
+			'final values = true ? (null:Null<Int>) : [];',
+			'for (x in (null:Null<Int>)) trace(x);'
+		]) {
+			final invalid = 'class Main {static function read():Null<Array<Int>> return [7]; static function main() {' + body + '}}';
+			sys.io.File.saveContent(path, invalid);
+			upstream(root, false);
+			try {
+				M14Stage3RuntimeFixture.typeMain({source: invalid, path: path, root: root});
+				throw "accepted incompatible array branch or loop " + body;
+			} catch (error:TyperError) {
+				if (error.message.indexOf("not compatible") < 0 && error.message.indexOf("no field iterator") < 0)
+					throw error;
+			}
+		}
+		Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS nullable");
+	}
+
 	/** Original terms survive aliasing, failed late fields and read-only replay. */
 	static function checkOccurrences():Void {
 		final index = TyperIndex.build([
@@ -186,12 +250,21 @@ class M14ConditionalArrayInferenceTest {
 			throw "incompatible record field committed the empty array or the literal";
 		if (declined.conditionalArrayResult(ETernary(EBool(true), left, rightEmpty), leftType, leftTerm, rightType,
 			declined.sourceTerm(rightEmpty, declinedScope), index) != null
-			|| declined.conditionalArrayResult(ETernary(EBool(true), left, peer), leftType, leftTerm, TyType.nullable(intArray), null, index) != null)
+			|| declined.conditionalArrayResult(ETernary(EBool(true), left, peer), leftType, leftTerm, TyType.nullable(TyType.fromHintText("Int")), null,
+				index) != null)
 			throw "unsupported conditional gained inferred Array permission";
 		final candidate = declinedScope.copyForInference();
-		if (candidate.getInference().conditionalArrayResult(source, leftType, leftTerm, intArray, null, index) == null
+		final nullable = TyType.nullable(intArray);
+		final selection:HxExpr = ETernary(EBool(true), left, peer);
+		final joined = candidate.getInference().conditionalArrayResult(selection, leftType, leftTerm, nullable, TyInferenceSolver.fromType(nullable), index);
+		if (joined == null
+			|| joined.getSemanticKey() != nullable.getSemanticKey()
+			|| candidate.getInference().expressionType(left, leftType, candidate).getSemanticKey() != intArray.getSemanticKey()
 			|| !declined.expressionType(left, TyType.unknown(), declinedScope).hasUnknownComponent())
 			throw "speculative conditional leaked its child solution";
+		candidate.getInference().seal([]);
+		if (candidate.getInference().expressionType(selection, leftType, candidate).getSemanticKey() != nullable.getSemanticKey())
+			throw "replay lost the conditional's nullable wrapper";
 		final fixed:HxExpr = EArrayDecl([]);
 		declined.contextualCollection(fixed, intArray);
 		if (declined.conditionalArrayResult(ETernary(EBool(true), left, fixed), leftType, leftTerm, stringArray, declined.sourceTerm(fixed, declinedScope),

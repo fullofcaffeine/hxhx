@@ -4629,9 +4629,7 @@ class TyperStage {
 		final signature = facts.getSignature();
 		final parameters = signature.getParameters();
 		final names = facts.getArguments();
-		final contextual = context != null
-			&& context.isFunction()
-			&& context.getFunctionArguments().length == names.length ? context : null;
+		final contextual = TyCallArgumentContext.callback(context, names.length, ctx.getIndex());
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...parameters.length) {
 			final parameter = parameters[index];
@@ -6702,6 +6700,8 @@ class TyperStage {
 				} else {
 					final inferred = scope.getInference().conditionalArrayResult(expr, trueType, trueTerm, falseType, falseTerm, ctx.getIndex());
 					final joined = inferred == null ? TyConditionalResult.join(trueType, falseType, expectedResult, ctx.getIndex()) : inferred;
+					if (joined == null)
+						TyConditionalResult.checkArrayConflict(trueType, falseType, ctx, sourcePosition);
 					joined == null ? TyType.fromHintText("Dynamic") : joined;
 				}
 			case EThrow(value, sourcePosition):
@@ -7101,9 +7101,7 @@ class TyperStage {
 			case ELambda(argNames, body, signature):
 				// Lambda parameters shadow outer names while unresolved reads still
 				// select the captured declaration from the enclosing scope.
-				final context = expectedResult != null
-					&& expectedResult.isFunction()
-					&& expectedResult.getFunctionArguments().length == argNames.length ? expectedResult : null;
+				final context = TyCallArgumentContext.callback(expectedResult, argNames.length, ctx.getIndex());
 				inferLambdaType(argNames, body, context == null ? [for (_ in argNames) TyType.unknown()] : context.getFunctionArguments(), scope, ctx, pos,
 					signature, context == null ? null : context.getFunctionReturn());
 			case EMacroExpr(_, _) | EMacroType(_):
@@ -7232,6 +7230,7 @@ class TyperStage {
 							if (u != null)
 								out = u;
 							else {
+								TyConditionalResult.checkArrayConflict(out, branchTy, ctx, pos);
 								joinFailed = true;
 								if (!isStrict())
 									out = TyType.fromHintText("Dynamic");
@@ -7872,6 +7871,8 @@ class TyperStage {
 				final right = TyConditionalResult.arrayPeer(cond, elseExpr, t2, false, scope);
 				final inferred = scope.getInference().conditionalArrayResult(expr, left, term1, right, term2, ctx.getIndex());
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult, ctx.getIndex()) : inferred;
+				if (u == null)
+					TyConditionalResult.checkArrayConflict(t1, t2, ctx, pos);
 				u == null ? TyType.fromHintText("Dynamic") : u;
 			case EAnon(names, values):
 				// Upstream Haxe 4.3.7 defines `haxe.macro.Expr.Position` as

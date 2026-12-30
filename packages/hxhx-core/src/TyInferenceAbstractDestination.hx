@@ -18,7 +18,9 @@ function constrain(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenc
 		if (declared.isDynamic()) {
 			candidate.observeDynamicUse(actual, true);
 		} else if (callback.isFunction() && isFunctionLiteral(expression)) {
-			if (!candidate.constrain(actual, TyInferenceSolver.fromType(callback),
+			// Omitted parameters enter the literal's body as nullable values.
+			final signature = TyImplicitConversionPlan.callbackStorage(callback);
+			if (!candidate.constrain(actual, TyInferenceSolver.fromType(signature),
 				(receiver, name) -> callbackMember(index, candidate, callback, receiver, name)))
 				continue;
 		} else {

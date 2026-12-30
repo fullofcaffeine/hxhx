@@ -86,7 +86,27 @@ class TyImplicitConversionPlan {
 	static function sameUnderlyingStorage(index:Null<TyperIndex>, left:TyType, right:TyType):Bool {
 		final leftStorage = underlyingStorageType(index, left);
 		final rightStorage = underlyingStorageType(index, right);
-		return leftStorage != null && rightStorage != null && leftStorage.getSemanticKey() == rightStorage.getSemanticKey();
+		return leftStorage != null && rightStorage != null && sameSignature(leftStorage, rightStorage);
+	}
+
+	/**
+		A written (?n:Int) and a literal's (?n:Null<Int>) describe the same
+		optional input. Compare omission flags and all other types exactly.
+	**/
+	static function sameSignature(left:TyType, right:TyType):Bool {
+		if (left.getSemanticKey() == right.getSemanticKey())
+			return true;
+		if (!left.isFunction() || !right.isFunction())
+			return false;
+		return callbackStorage(left).getSemanticKey() == callbackStorage(right).getSemanticKey();
+	}
+
+	/** Match the nullable parameter types seen inside a literal with optional inputs. */
+	public static function callbackStorage(type:TyType):TyType {
+		return type.withFunctionTypes([
+			for (p in type.getFunctionParameters())
+				p.isOptional && !p.type.isNullable() ? TyType.nullable(p.type) : p.type
+		], type.getFunctionReturn());
 	}
 
 	/**
@@ -164,7 +184,7 @@ class TyImplicitConversionPlan {
 	static function nullableCompatible(expected:TyType, actual:TyType):Bool {
 		if (expected == null || actual == null)
 			return false;
-		if (expected.getSemanticKey() == actual.getSemanticKey())
+		if (sameSignature(expected, actual))
 			return true;
 		if (expected.isNullable())
 			return nullableCompatible(expected.getNullableInner(), actual);

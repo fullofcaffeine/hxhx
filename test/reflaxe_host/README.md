@@ -123,37 +123,105 @@ and the guarded comprehension in `TypedGuardedPatternPlan`.
 
 ### Remaining standalone typing failures
 
-Save each example separately as `Main.hx` and compare `haxe -main Main --interp`
-with the standalone frontend using `--hxhx-ocaml-backend=reflaxe`.
+Slice 10 clears the loop in `TyperIndex` and the call to `bindProject` in
+`HxhxMacroInterpRuntime`. Haxe 4.3.7 reports `Null<Array<T>>` for a choice
+between a nullable array and `[]` in either order on eval, C++, HashLink and
+OCaml. A plain array keeps `Array<T>`. The loop variable has type `T` in both
+cases. A nullable result can still be null at runtime.
 
-The parser and typer probes stop in `TyperIndex.hx` at the loop over
-`moduleIdentities`. One branch calls `StringMap.get` and the other returns
-`[]`. A method returning a nullable array also reproduces the error
-`value loop requires a resolved iterator protocol`. Stock Haxe prints `7`.
-Writing the type of `values` as `Array<Int>` lets the standalone typer proceed.
+An implicit function conversion on an abstract can supply the parameter types
+of a lambda. The conversion must still accept the complete function. The two
+original examples now run as standalone Dune executables with an empty `PATH`.
+The loop prints `7`, the empty collector prints nothing and a collector that
+invokes the callback prints `3`, all matching stock eval.
+
+#### Slice 11 reproductions
+
+All three larger probes stop before OCaml generation. There is no ML count
+or executable output to compare for `ParserProbe` yet. Save each example in a
+separate temporary directory, splitting the files at the filename comments.
+Set `CASE` to that directory and `REFLAXE_SRC` to the pinned framework's
+`src` directory. Use the raw SDK compiler for the host so the package shim
+leaves the application's class paths alone.
+
+```sh
+nice -n 5 haxe -cp "$CASE" -main Main --interp
+HXHX_FORBID_STAGE0=1 nice -n 5 "$HAXE_STD_PATH/../haxe" \
+  -cp "$REFLAXE_SRC" -D reflaxe=4.0.0-beta -D hxhx_stage0_no_stage3 \
+  -D hxhx_stage0_no_internal_tools -D hxhx_stage0_no_external_macro_host \
+  packages/hxhx/reflaxe-host.hxml --run hxhx.Main --hxhx-ocaml-backend=reflaxe \
+  -cp "$CASE" -main Main --ocaml-output "$CASE/app" -D ocaml_no_build
+```
+
+**ParserProbe** reports
+`selected call conversion does not satisfy its retained parameter: unknown -> nominal:HxForBinding`.
+The diagnostic omits the location. Tracing the operand identifies
+`HxForBinding.fromNames(expression.getTexts())` as the first argument to
+`TypedExpr.controlFor` in `TypedControlLowering.hx:1096`. Passing the result
+of a module function beside an enum reproduces the error. Stock prints `Slot(7)`.
 
 ```haxe
+// HxForBinding.hx
+enum HxForBinding { Slot(n:Int); }
+function create():HxForBinding return Slot(7);
+
+// Main.hx
 class Main {
-  static function read():Null<Array<Int>> return [7];
+  static function take(x:HxForBinding) Sys.println(x);
+  static function main() take(HxForBinding.create());
+}
+```
+
+**TyperProbe** parses a class with one method and calls
+`TyperStage.typeResolvedModule` with a single-module index. It stops at
+`TyStructuralConstraint.hx:499:3` with `Unknown should be Bool in a switch guard`.
+Stock prints `2` below. Removing the private class also lets the standalone
+compiler generate OCaml.
+
+```haxe
+// Rules.hx
+function ok(n:Int):Bool return n > 0;
+private class Local {}
+
+// Main.hx
+class Main {
   static function main() {
-    final values = true ? read() : [];
-    for (value in values) Sys.println(value);
+    switch 2 {
+      case n if (Rules.ok(n)): Sys.println(n);
+      case _:
+    }
   }
 }
 ```
 
-Compiling `hxhx.Main` stops at the call to `bindProject` in
-`HxhxMacroInterpRuntime.hx`. A function-backed abstract with an implicit
-conversion from a callback suffices to reproduce it. Stock Haxe accepts
-the program below. The standalone typer reports `No compatible method
-signature for collect` unless the lambda parameter has a written type
-such as `(seed:Int) -> [3]`.
+**hxhx.Main** stops at `CompilerBundledSourcesMacro.hx:12:47` with
+`No compatible method signature for push`. Calling
+`CompilerBundledSourcesMacro.files()` with `-cp packages/hxhx-core/src`
+reproduces the stop. Stock reports 23 files.
+
+For the smaller example below, add `-cp "$CASE/packages/hxhx-core/src"`
+before `-main Main` in both commands. Keep this path suffix in
+the temporary directory because `MacroCompilationContext` uses it to identify
+the one macro body compiled with the target. Stock prints `3`. Making the
+`Expr` import unconditional lets standalone generation proceed.
 
 ```haxe
-abstract Batch(Int->Array<Int>) from Int->Array<Int> {}
+// packages/hxhx-core/src/CompilerBundledSourcesMacro.hx
+#if macro
+import haxe.macro.Expr;
+#end
+class CompilerBundledSourcesMacro {
+  public static macro function files():Expr {
+    final items = new Array<Expr>();
+    function add():Void { items.push(macro 3); }
+    add();
+    return items[0];
+  }
+}
+
+// Main.hx
 class Main {
-  static function collect(batch:Batch):Void {}
-  static function main() collect(seed -> [3]);
+  static function main() Sys.println(CompilerBundledSourcesMacro.files());
 }
 ```
 

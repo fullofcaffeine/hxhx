@@ -31,6 +31,25 @@ function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Nu
 	return left.isNullLiteral() || right.isNullLiteral() ? TyType.nullable(selected) : selected;
 }
 
+/** A failed join must not erase a known scalar/array or invariant element conflict. */
+function checkArrayConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+	if (!left.isNullable() && !right.isNullable())
+		return;
+	final a = TyAliasExpansion.revealNonNullable(left);
+	final b = TyAliasExpansion.revealNonNullable(right);
+	function array(type:TyType):Bool {
+		final id = type.getNominalIdentity();
+		return id != null && id.getCanonicalName() == "Array";
+	}
+	if ((array(a) && b.isPrimitive())
+		|| (array(b) && a.isPrimitive())
+		|| (array(a)
+			&& array(b)
+			&& TyAssignmentCompatibility.classify(a, b, Unchecked) == Incompatible
+			&& TyAssignmentCompatibility.classify(b, a, Unchecked) == Incompatible))
+		throw new TyperError(ctx.getFilePath(), position, right.getDisplay() + " is not compatible with " + left.getDisplay());
+}
+
 /**
 	The non-null arm of a direct null test can supply an empty literal's element
 	type. Only a stored field of the same local is stable across the two reads.

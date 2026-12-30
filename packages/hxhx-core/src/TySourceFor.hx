@@ -243,9 +243,10 @@ function bindingTypes(binding:HxForBinding, iterable:HxExpr, type:TyType, ?resol
 			};
 		case _:
 	}
-	final identity = type.getNominalIdentity();
-	final path = identity == null ? type.getUnresolvedPath() : identity.getCanonicalName();
-	final arguments = type.getTypeArguments();
+	final receiver = TyAliasExpansion.revealNonNullable(type);
+	final identity = receiver.getNominalIdentity();
+	final path = identity == null ? receiver.getUnresolvedPath() : identity.getCanonicalName();
+	final arguments = receiver.getTypeArguments();
 	if ((path != "Array" && path != "haxe.Array") || arguments.length != 1 || arguments[0].hasUnknownComponent()) {
 		if (resolve == null || protocol == null)
 			return null;

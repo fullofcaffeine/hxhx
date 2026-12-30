@@ -34,10 +34,7 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		return null;
 	if (methodParameters != null && methodParameters.length != signatures.length)
 		throw "call context requires method binders for each signature";
-	final isClosureLiteral = switch (unwrapParenthesized(argument)) {
-		case ELambda(_, _, _) | ESourceFunction(_, _, _, _): true;
-		case _: false;
-	};
+	final literalArity = callbackArity(argument);
 	var agreedExpected:Null<TyType> = null;
 	for (candidateIndex in 0...signatures.length) {
 		final signature = signatures[candidateIndex];
@@ -58,12 +55,16 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		}
 		final raw = TyTypeSubstitution.apply(signature.getArgs()[slot], bindings);
 		final expected = argumentContext(raw);
+		// A primitive overload cannot receive a literal function.
+		if (literalArity >= 0 && expected.unwrapNull().isPrimitive())
+			continue;
 		final admissible = if (expected.isFunction()) {
-			isClosureLiteral
+			literalArity >= 0
 			&& expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0;
 		} else {
 			TypedCollectionExpectation.context(expected) != null || (!expected.hasUnknownComponent()
-				&& (TyperContext.expectedEnumOwner(declarationIndex, expected) != null
+				&& ((literalArity >= 0 && callbackInputs(expected, literalArity, declarationIndex).length > 0)
+					|| TyperContext.expectedEnumOwner(declarationIndex, expected) != null
 					|| TyperContext.expectedEnumAbstract(declarationIndex, expected) != null));
 		};
 		if (!admissible)
@@ -74,6 +75,53 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 			return null;
 	}
 	return agreedExpected;
+}
+
+/** A nullable callback argument can choose between a literal and null. */
+private function callbackArity(argument:HxExpr):Int {
+	return switch unwrapParenthesized(argument) {
+		case ELambda(names, _, _): names.length;
+		case ESourceFunction(facts, _, _, _): facts.getArguments().length;
+		case ETernary(_, ENull, value) | ETernary(_, value, ENull) | ESourceIf(_, ENull, value, _) | ESourceIf(_, value, ENull, _):
+			value == null ? -1 : callbackArity(value);
+		case _: -1;
+	};
+}
+
+/** Keep the abstract as the destination. Its conversion still has to accept the inferred function. */
+private function callbackInputs(destination:TyType, arity:Int, index:TyperIndex):Array<TyType> {
+	final matches = new Array<TyType>();
+	for (input in TyAbstractConversionViews.inputs(index, TyAliasExpansion.revealNonNullable(destination))) {
+		final candidate = TyAliasExpansion.revealNonNullable(input);
+		if (candidate.isFunction() && candidate.getFunctionArguments().length == arity)
+			matches.push(candidate);
+	}
+	return matches;
+}
+
+/**
+	Only a declared conversion can supply a callback signature. A shared backing
+	type alone gives no permission to pass a function. If two inputs disagree,
+	leave inference open and let ordinary conversion selection check the value.
+**/
+function callback(destination:Null<TyType>, arity:Int, index:TyperIndex):Null<TyType> {
+	if (destination == null)
+		return null;
+	final target = TyAliasExpansion.revealNonNullable(destination);
+	if (target.isFunction())
+		return target.getFunctionArguments().length == arity ? target : null;
+	var selected:Null<TyType> = null;
+	for (candidate in callbackInputs(target, arity, index)) {
+		if (selected != null && !TyAssignmentCompatibility.sameType(selected, candidate))
+			return null;
+		// The abstract destination solver checks property access on an abstract
+		// parameter against the literal's field requirements before binding it.
+		for (parameter in candidate.getFunctionArguments())
+			if (TyAbstractConversionViews.underlyingStorage(index, TyAliasExpansion.revealNonNullable(parameter)) != null)
+				return null;
+		selected = candidate;
+	}
+	return selected;
 }
 
 private function unwrapParenthesized(expr:HxExpr):HxExpr {

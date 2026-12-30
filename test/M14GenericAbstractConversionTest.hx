@@ -48,6 +48,94 @@ class M14GenericAbstractConversionTest {
 		check("final inspect = node -> report(node.reading); final plan:Slot<Meter<Int>> = inspect;", false);
 	}
 
+	/** Context must reach the literal before call selection, including a nullable argument. */
+	static function callbackDestinations():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final declarations = 'typedef Work<T> = T->Array<T>;
+			abstract Batch<T>(Work<T>) from Work<T> {}
+			typedef Jobs = Batch<Int>;
+			abstract Pair((Int, String)->Array<Int>) from (Int, String)->Array<Int> {}
+			abstract Hidden(Int->Array<Int>) {}
+			abstract Optional((?n:Int)->Array<Int>) from (?n:Int)->Array<Int> {}
+			abstract Wrapped(Int) {
+				public function new(v:Int) this = v;
+				@:from static function build(f:Int->Array<Int>):Wrapped return new Wrapped(f(2)[0]);
+			}
+			abstract Choice(Int) {
+				public function new(v:Int) this = v;
+				@:from static function numbers(f:Int->Array<Int>):Choice return new Choice(1);
+				@:from static function words(f:String->Array<String>):Choice return new Choice(2);
+			}
+			class Main {
+				@:overload(function(label:String):Void {}) static function collect(batch:Jobs):Void {}
+				static function bind(?batch:Jobs):Void {}
+				static function pair(batch:Pair):Void {}
+				static function wrap(batch:Wrapped):Void {}
+				static function choose(batch:Choice):Void {}
+				static function hide(batch:Hidden):Void {}
+				static function opt(batch:Optional):Void {}
+				static function make():Jobs return origin -> [3];
+				static function main() {';
+		function check(body:String, accepted:Bool):Void {
+			final source = declarations + body + '}}';
+			sys.io.File.saveContent(path, source);
+			final stock = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--no-output"]);
+			final errors = stock.stderr.readAll().toString();
+			final code = stock.exitCode();
+			stock.close();
+			require((code == 0) == accepted, "stock callback " + body + errors);
+			try {
+				final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+				typed.getBackendProjection();
+				require(accepted, "accepted invalid callback " + body);
+				final expected = [
+					"seed",
+					"full",
+					"local",
+					"origin",
+					"first",
+					"second",
+					"wire",
+					"input",
+					"optional",
+					"text",
+					"same"
+				];
+				for (owner in typed.getTypedClasses())
+					for (method in owner.getFunctions())
+						for (local in method.getEnvironment().getLocals()) {
+							final name = local.getName();
+							if (expected.remove(name))
+								require(local.getType()
+									.getCanonicalDisplay() == (name == "second"
+										|| name == "text" ? "String" : name == "optional" ? "Null<Int>" : "Int"),
+									name
+									+ " got "
+									+ local.getType().getCanonicalDisplay());
+						}
+				require(expected.length == 0, "missing callback parameters " + expected.join(", "));
+			} catch (error:TyperError) {
+				if (accepted
+					|| error.message.indexOf("No compatible") < 0
+					&& error.message.indexOf("not compatible") < 0
+					&& error.message != "generic value conflicts with its expected type")
+					throw error;
+			}
+		}
+		check('collect(seed -> [3]); collect(function(full) return [3]); final saved:Jobs = local -> [3];
+			pair((first, second) -> [3]); bind(true ? null : wire -> [3]); wrap(input -> [3]); opt(function(?optional) return [3]);
+			choose(text -> ["pear"]); choose(same -> [same]);', true);
+		for (body in [
+			'collect((a,b) -> [3]);',
+			'collect(x -> ["wrong"]);',
+			'hide(x -> [3]);',
+			'choose(x -> [true]);',
+			'opt(n -> [3]);'
+		])
+			check(body, false);
+	}
+
 	/** Compare the authored program with upstream and execute the shared typed result in Node. */
 	static function checkRuntime():Void {
 		final fixture = "test/generic_abstract_inputs";
@@ -277,6 +365,7 @@ class M14GenericAbstractConversionTest {
 		recordInputs();
 		sharedStorage();
 		transitiveInputs();
+		callbackDestinations();
 		callbackProperties();
 		final source = "abstract Box<T>(T) from T to T {} abstract Hidden<T>(T) {} abstract Wrong<T>(Bool) from T {}"
 			+ "class Carrier<T> {} abstract Nested<T>(Carrier<T>) from Carrier<T> to Carrier<T> {}";
