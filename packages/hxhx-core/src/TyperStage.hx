@@ -1742,7 +1742,7 @@ class TyperStage {
 				var signature = appliedCallSignature(declaration, callee, inferenceEnvironment, context, position);
 				signature = lexicalEnvironment.getInference().enumSignature(declaration, signature, context.getIndex());
 				final replayParams = [declaration.getTypeParameterIds()];
-				final replayShared = TyCallArgumentContext.shared([signature], supplied.length, replayParams, context.getIndex());
+				final replayShared = TyCallArgumentContext.shared([signature], supplied.length, replayParams, context.getIndex(), supplied);
 				// Open callback inputs as selection did, so generic bindings come from the same evidence.
 				// Reapply positional/prefix contexts so bare enum constructors (`eq(v, Ctor)`) and partial
 				// callbacks resolve identically to Pass 1 during sealed replay.
@@ -3596,7 +3596,7 @@ class TyperStage {
 				declaration == null ? [] : declaration.getTypeParameterIds();
 			}
 		];
-		final argumentContexts = TyCallArgumentContext.shared(appliedCandidates, args.length, candidateTypeParameters, ctx.getIndex());
+		final argumentContexts = TyCallArgumentContext.shared(appliedCandidates, args.length, candidateTypeParameters, ctx.getIndex(), args);
 		final sharedAnonymousContexts = TyCallArgumentContext.sharedAnonymous(appliedCandidates, args.length, candidateTypeParameters);
 		final usedArgumentContexts:Array<Null<TyType>> = [for (_ in 0...args.length) null];
 		final argSolverRevisions:Array<Int> = [for (_ in 0...args.length) -1];
@@ -4481,8 +4481,8 @@ class TyperStage {
 		}
 		final hasSpread = args.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0;
 		final contexts:Array<Null<TyType>> = contextType.isFunction()
-			&& !hasSpread ? TyCallArgumentContext.functionValue(TyCallableSignature.fromFunctionValue(contextType), args.length,
-				ctx.getIndex()) : [for (_ in args) null];
+			&& !hasSpread ? TyCallArgumentContext.functionValue(TyCallableSignature.fromFunctionValue(contextType), args.length, ctx.getIndex(),
+				args) : [for (_ in args) null];
 		final argumentTypes = [
 			for (index in 0...args.length)
 				switch (args[index]) {
@@ -4629,7 +4629,7 @@ class TyperStage {
 		final signature = facts.getSignature();
 		final parameters = signature.getParameters();
 		final names = facts.getArguments();
-		final contextual = TyCallArgumentContext.callback(context, names.length, ctx.getIndex());
+		final contextual = TyCallArgumentContext.callback(context, names, body, ctx.getIndex());
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...parameters.length) {
 			final parameter = parameters[index];
@@ -4819,7 +4819,7 @@ class TyperStage {
 		final params = callableSig.getParameters();
 		final sig = new TyFunSig(fieldName, false, [for (p in params) p.name], [for (p in params) p.type], [for (p in params) p.isOptional],
 			[for (p in params) p.isRest], callableSig.getResultType(), pos);
-		final sharedContexts = TyCallArgumentContext.shared([sig], args.length, [methodParams], ctx.getIndex());
+		final sharedContexts = TyCallArgumentContext.shared([sig], args.length, [methodParams], ctx.getIndex(), args);
 		final argumentTypes = new Array<TyType>();
 		for (index in 0...args.length) {
 			var expected = sharedContexts[index];
@@ -5593,7 +5593,7 @@ class TyperStage {
 			.enumSignature(contextPath.getOwner().declarationForSignature(signature),
 				TyNominalApplication.signature(ctx.getIndex(), contextPath.getOwner(), contextPath.getOwnerType(), signature), ctx.getIndex()));
 		final parameters = declarations.map(declaration -> declaration.getTypeParameterIds());
-		final contexts = TyCallArgumentContext.shared(signatures, args.length, parameters, ctx.getIndex());
+		final contexts = TyCallArgumentContext.shared(signatures, args.length, parameters, ctx.getIndex(), args);
 		// Bare enum constructors inside fresh fields need the same agreed context in inference and replay.
 		if (args.filter(TypedAnonymousLiteral.isLiteral).length > 0) {
 			final records = TyCallArgumentContext.sharedAnonymous(signatures, args.length, parameters);
@@ -7027,8 +7027,13 @@ class TyperStage {
 					if (!valueType.isNoNormalCompletion()) {
 						// Root-method returns seal independently. A nested function
 						// shares the enclosing method's local and literal variables.
-						final term = value == null ? null : returns.target == scope.getRootControlTarget() ? scope.getInference()
-							.sourceTerm(value, scope) : scope.getInference().closureReturn(value, valueType, scope);
+						function returnTerm():Null<TyInferenceTerm> {
+							final expression = value ?? return null;
+							if (returns.target == scope.getRootControlTarget())
+								return scope.getInference().sourceTerm(expression, scope);
+							return scope.getInference().closureReturn(expression, valueType, scope);
+						}
+						final term = returnTerm();
 						if (returns.target == scope.getRootControlTarget())
 							scope.getInference().noteReturn(activeBoundFor(scope, ctx));
 						returns.record(term == null ? Known(valueType) : term, pos);
@@ -7101,7 +7106,7 @@ class TyperStage {
 			case ELambda(argNames, body, signature):
 				// Lambda parameters shadow outer names while unresolved reads still
 				// select the captured declaration from the enclosing scope.
-				final context = TyCallArgumentContext.callback(expectedResult, argNames.length, ctx.getIndex());
+				final context = TyCallArgumentContext.callback(expectedResult, argNames, body, ctx.getIndex());
 				inferLambdaType(argNames, body, context == null ? [for (_ in argNames) TyType.unknown()] : context.getFunctionArguments(), scope, ctx, pos,
 					signature, context == null ? null : context.getFunctionReturn());
 			case EMacroExpr(_, _) | EMacroType(_):
@@ -7223,14 +7228,13 @@ class TyperStage {
 							// `inferReturnType`): Haxe 4.3.7 gives `switch` with a `default: fail()` arm
 							// (`fail():Dynamic`) the other arms' type. A written expected type instead
 							// casts each arm to it (`binary(...):Dynamic` keeps Dynamic).
-						} else if (open && out.isDynamic() && TyType.isConcreteJoinPeer(branchTy))
+						} else if (open && !joinFailed && out.isDynamic() && TyType.isConcreteJoinPeer(branchTy))
 							out = branchTy;
 						else {
 							final u = TyType.unifyMin(out, branchTy);
 							if (u != null)
 								out = u;
 							else {
-								TyConditionalResult.checkArrayConflict(out, branchTy, ctx, pos);
 								joinFailed = true;
 								if (!isStrict())
 									out = TyType.fromHintText("Dynamic");
@@ -7238,11 +7242,17 @@ class TyperStage {
 						}
 					}
 				}
+				// A written Dynamic destination admits unrelated case values. An
+				// inferred Dynamic fallback still needs the original conflict checks.
+				if (joinFailed && expectedResult != null && expectedResult.isDynamic())
+					return expectedResult;
 				// Empty array branches take the element type the complete branches share.
 				if (joinFailed || out.hasUnknownComponent()) {
 					final arrays = scope.getInference().completeArrayBranches(branchTypes, branchTerms, ctx.getIndex());
 					if (arrays != null)
 						out = arrays;
+					else if (joinFailed)
+						TyConditionalResult.checkSwitchArrayConflicts(branchTypes, ctx, pos);
 				}
 				out.isUnknown() ? TyType.fromHintText("Dynamic") : out;
 			case ENew(_typePath, args):
@@ -7867,9 +7877,7 @@ class TyperStage {
 					t2 = t1;
 				else if (joinOpenConditionalBranch(thenExpr, t1, t2, scope, ctx))
 					t1 = t2;
-				final left = TyConditionalResult.arrayPeer(cond, thenExpr, t1, true, scope);
-				final right = TyConditionalResult.arrayPeer(cond, elseExpr, t2, false, scope);
-				final inferred = scope.getInference().conditionalArrayResult(expr, left, term1, right, term2, ctx.getIndex());
+				final inferred = scope.getInference().conditionalArrayResult(expr, t1, term1, t2, term2, ctx.getIndex());
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult, ctx.getIndex()) : inferred;
 				if (u == null)
 					TyConditionalResult.checkArrayConflict(t1, t2, ctx, pos);

@@ -106,7 +106,7 @@ class TyImplicitConversionPlan {
 		return type.withFunctionTypes([
 			for (p in type.getFunctionParameters())
 				p.isOptional && !p.type.isNullable() ? TyType.nullable(p.type) : p.type
-		], type.getFunctionReturn());
+		], type.getFunctionReturn() ?? TyType.unknown());
 	}
 
 	/**

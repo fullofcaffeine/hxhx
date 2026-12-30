@@ -53,34 +53,68 @@ class M14GenericAbstractConversionTest {
 		final root = JsRuntimeFixture.reserveOutput();
 		final path = root + "/Main.hx";
 		final declarations = 'typedef Work<T> = T->Array<T>;
-			abstract Batch<T>(Work<T>) from Work<T> {}
+			abstract Batch<T>(Work<T>) from Work<T> {
+				public function first(x:T):T return this(x)[0];
+			}
 			typedef Jobs = Batch<Int>;
+			class Config {}
+			typedef Label = String;
+			enum Mode { Manual; }
+			class Runner { public function new(batch:Jobs) {} }
+			abstract NodeId(Int) {
+				public function doubled():Int return this + this;
+			}
+			abstract IdBatch(NodeId->Array<Int>) from NodeId->Array<Int> {}
+			abstract Meter<T>(T) {
+				public var reading(get, never):T;
+				inline function get_reading():T return this;
+			}
+			abstract Slot<T>(T->Void) from T->Void {}
 			abstract Pair((Int, String)->Array<Int>) from (Int, String)->Array<Int> {}
 			abstract Hidden(Int->Array<Int>) {}
 			abstract Optional((?n:Int)->Array<Int>) from (?n:Int)->Array<Int> {}
-			abstract Wrapped(Int) {
+			abstract Wrapped(Int) to Int {
 				public function new(v:Int) this = v;
 				@:from static function build(f:Int->Array<Int>):Wrapped return new Wrapped(f(2)[0]);
 			}
-			abstract Choice(Int) {
+			typedef MaybeChoice = Null<Choice>;
+			abstract Choice(Int) to Int {
 				public function new(v:Int) this = v;
-				@:from static function numbers(f:Int->Array<Int>):Choice return new Choice(1);
-				@:from static function words(f:String->Array<String>):Choice return new Choice(2);
+				@:from static function numbers(f:Int->Array<Int>):Choice return new Choice(f(5)[0]);
+				@:from static function words(f:String->Array<String>):Choice return new Choice(f("pear")[0].length);
+			}
+			abstract Hybrid(Int->Array<Int>) from Int->Array<Int> {
+				public function new(f:Int->Array<Int>) this = f;
+				public function first():Int return this(6)[0];
+				@:from static function words(f:String->Array<String>):Hybrid {
+					final size = f("apple")[0].length;
+					return new Hybrid(n -> [size]);
+				}
 			}
 			class Main {
+				@:overload(function(cfg:Config):Void {})
+				@:overload(function(rows:Array<Int>):Void {})
+				@:overload(function(mode:Mode):Void {})
+				@:overload(function(info:{size:Int}):Void {})
+				@:overload(function(label:Label):Void {})
 				@:overload(function(label:String):Void {}) static function collect(batch:Jobs):Void {}
 				static function bind(?batch:Jobs):Void {}
 				static function pair(batch:Pair):Void {}
 				static function wrap(batch:Wrapped):Void {}
 				static function choose(batch:Choice):Void {}
+				static function maybe(?batch:Choice):Void {}
+				static function alias(batch:MaybeChoice):Void {}
+				static function listen(?slot:Slot<Meter<Int>>):Void {}
+				static function collectId(batch:IdBatch):Void {}
+				static function hybrid(batch:Hybrid):Void {}
 				static function hide(batch:Hidden):Void {}
 				static function opt(batch:Optional):Void {}
 				static function make():Jobs return origin -> [3];
 				static function main() {';
-		function check(body:String, accepted:Bool):Void {
+		function check(body:String, accepted:Bool, ?output:String):Void {
 			final source = declarations + body + '}}';
 			sys.io.File.saveContent(path, source);
-			final stock = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "--no-output"]);
+			final stock = new sys.io.Process("node_modules/.bin/haxe", ["-cp", root, "-main", "Main", "-js", root + "/stock.js"]);
 			final errors = stock.stderr.readAll().toString();
 			final code = stock.exitCode();
 			stock.close();
@@ -89,6 +123,13 @@ class M14GenericAbstractConversionTest {
 				final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
 				typed.getBackendProjection();
 				require(accepted, "accepted invalid callback " + body);
+				if (output != null) {
+					final stockOutput = ObservedProcess.run("node", [root + "/stock.js"], 60);
+					require(stockOutput.succeeded() && StringTools.endsWith(stockOutput.stdout, ": " + output + "\n"), stockOutput.stdout
+						+ stockOutput.stderr);
+					JsRuntimeFixture.assertRuntime(typed, "Main", output + "\n");
+					return;
+				}
 				final expected = [
 					"seed",
 					"full",
@@ -100,19 +141,31 @@ class M14GenericAbstractConversionTest {
 					"input",
 					"optional",
 					"text",
-					"same"
+					"same",
+					"ctor",
+					"arg",
+					"grouped",
+					"multiple",
+					"parens",
+					"nullable",
+					"aliased",
+					"id",
+					"node",
+					"word",
+					"number"
 				];
 				for (owner in typed.getTypedClasses())
 					for (method in owner.getFunctions())
 						for (local in method.getEnvironment().getLocals()) {
 							final name = local.getName();
 							if (expected.remove(name))
-								require(local.getType()
-									.getCanonicalDisplay() == (name == "second"
-										|| name == "text" ? "String" : name == "optional" ? "Null<Int>" : "Int"),
-									name
-									+ " got "
-									+ local.getType().getCanonicalDisplay());
+								require(local.getType().getCanonicalDisplay() == switch name {
+									case "second" | "text" | "word" | "aliased": "String";
+									case "optional": "Null<Int>";
+									case "id": "Main.NodeId";
+									case "node": "Main.Meter<Int>";
+									case _: "Int";
+								}, name + " got " + local.getType().getCanonicalDisplay());
 						}
 				require(expected.length == 0, "missing callback parameters " + expected.join(", "));
 			} catch (error:TyperError) {
@@ -123,14 +176,22 @@ class M14GenericAbstractConversionTest {
 					throw error;
 			}
 		}
-		check('collect(seed -> [3]); collect(function(full) return [3]); final saved:Jobs = local -> [3];
+		check('new Runner(ctor -> [3]); final run:Wrapped->Void = _ -> {}; run(arg -> [3]);
+			collect(seed -> [3]); collect({grouped -> [3];}); collect(function(full) return [3]); final saved:Jobs = local -> [3];
 			pair((first, second) -> [3]); bind(true ? null : wire -> [3]); wrap(input -> [3]); opt(function(?optional) return [3]);
-			choose(text -> ["pear"]); choose(same -> [same]);', true);
+			choose(text -> ["pear"]); choose(same -> [same]); choose(multiple -> [multiple, multiple]); choose(parens -> ([parens]));
+			maybe(nullable -> [nullable]); alias(aliased -> ["pear"]); listen(node -> trace(node.reading));
+			collectId(id -> [id.doubled()]); hybrid(word -> ["pear"]); hybrid(number -> [number]);', true);
+		check('final batch:Jobs = x -> [x + 1]; final wrapped:Wrapped = x -> [x + 2];
+			final choice:Choice = x -> ["pear"]; final both:Hybrid = x -> ["apple"];
+			final w:Int = wrapped; final c:Int = choice;
+			trace(batch.first(2) + "/" + w + "/" + c + "/" + both.first());', true, "3/4/4/5");
 		for (body in [
 			'collect((a,b) -> [3]);',
 			'collect(x -> ["wrong"]);',
 			'hide(x -> [3]);',
 			'choose(x -> [true]);',
+			'hybrid(x -> [true]);',
 			'opt(n -> [3]);'
 		])
 			check(body, false);

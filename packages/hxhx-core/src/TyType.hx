@@ -955,7 +955,12 @@ class TyType {
 		return `null`.
 	**/
 	public static function unifyMin(a:TyType, b:TyType):Null<TyType> {
-		return unifyWithMode(a, b, true);
+		final joined = unifyWithMode(a, b, true);
+		// Replay sees solved literals beside the original written aliases.
+		// Reveal only the outer constructors, preserving recursive field types.
+		if (joined == null && a != null && b != null && (a.getAliasDefinition() != null || b.getAliasDefinition() != null))
+			return unifyWithMode(TyAliasExpansion.reveal(a), TyAliasExpansion.reveal(b), true);
+		return joined;
 	}
 
 	static function unifyWithMode(a:TyType, b:TyType, allowStructuralWidth:Bool):Null<TyType> {

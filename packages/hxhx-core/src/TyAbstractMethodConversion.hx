@@ -101,22 +101,27 @@ class TyAbstractMethodConversion {
 		final sourceType = solver.preview(actual);
 		if (output && sourceType.isNullLiteral())
 			return null;
-		final ownerType = output ? sourceType.unwrapNull() : expected;
+		final ownerType = output ? sourceType.unwrapNull() : TyAliasExpansion.revealNonNullable(expected);
 		final identity = ownerType.getNominalIdentity();
 		final owner = identity == null || index == null ? null : index.getAbstractByFullName(identity.getCanonicalName());
 		if (owner == null || owner.getTypeParameterIds().length != ownerType.getTypeArguments().length)
 			return null;
 		final sourceComplete = complete(sourceType);
+		final destination = output ? expected : ownerType;
+		final ownerBindings = TyTypeSubstitution.bind(owner.getTypeParameterIds(), ownerType.getTypeArguments(), identity.getCanonicalName());
 		if (sourceComplete) {
-			if (!expected.isDynamic() && TyImplicitConversionPlan.select(index, expected, sourceType) != null)
+			if (!destination.isDynamic() && TyImplicitConversionPlan.select(index, destination, sourceType) != null)
 				return null;
-		} else if (!output && owner.getImplicitFromTypes().length > 0) {
-			// Header-result inference owns this unresolved choice. A method cannot
-			// solve the source first and thereby displace a higher-priority header.
-			return null;
+		} else if (!output) {
+			// A header has priority only while it can still accept the open source.
+			// Probe on a fork so a rejected header cannot constrain a later method.
+			for (header in owner.getImplicitFromTypes()) {
+				final input = TyAliasExpansion.revealNonNullable(TyTypeSubstitution.apply(header, ownerBindings));
+				if (solver.fork().constrain(actual, TyInferenceSolver.fromType(input)))
+					return null;
+			}
 		}
 		final openOutput = output && (!sourceComplete || sourceType.hasOpenMethodParameter());
-		final ownerBindings = TyTypeSubstitution.bind(owner.getTypeParameterIds(), ownerType.getTypeArguments(), identity.getCanonicalName());
 		for (declaration in owner.getDeclarations()) {
 			final signature = effectiveCallable(index, declaration);
 			final parameters = signature.getFunctionParameters();
@@ -183,12 +188,12 @@ class TyAbstractMethodConversion {
 			// can supply T. Match the outer value only. Keep the original
 			// callable so the emitted call still returns its declared Null<T>.
 			final result = switch appliedReturn {
-				case Nullable(inner) if (output && !expected.isNullable()): inner;
+				case Nullable(inner) if (output && !destination.isNullable()): inner;
 				default: appliedReturn;
 			};
-			if (!candidate.constrain(result, TyInferenceSolver.fromType(expected))) {
-				final revealedExpected = TyAliasExpansion.revealNonNullable(expected);
-				if (!revealedExpected.isAnonymous() || !TyStructuralConstraint.constrain(index, candidate, appliedReturn, expected))
+			if (!candidate.constrain(result, TyInferenceSolver.fromType(destination))) {
+				final revealedExpected = TyAliasExpansion.revealNonNullable(destination);
+				if (!revealedExpected.isAnonymous() || !TyStructuralConstraint.constrain(index, candidate, appliedReturn, destination))
 					continue;
 			}
 			final input = output ? TyInferenceSolver.fromType(sourceType) : applied(parameters[0].type);

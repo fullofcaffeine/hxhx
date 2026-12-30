@@ -85,7 +85,10 @@ class M14ConditionalArrayInferenceTest {
 						if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
 							for (local in method.getEnvironment().getLocals())
 								if (["items", "selected", "left"].indexOf(local.getName()) >= 0) {
-									final type = TyAliasExpansion.reveal(local.getType());
+									final result = TyAliasExpansion.reveal(local.getType());
+									if (result.isNullable() != (entry.name == "optional_field"))
+										throw "conditional Array nullability differs: " + entry.name;
+									final type = result.unwrapNull();
 									final expected = entry.name == "explicit_dynamic" ? "dynamic" : entry.name.indexOf("alias") >= 0
 										|| entry.name == "branch_declarations" ? "primitive:Int" : "nominal:Main.Item";
 									if (type.getNominalIdentity() == null
@@ -107,9 +110,28 @@ class M14ConditionalArrayInferenceTest {
 	static function checkNullable():Void {
 		final root = JsRuntimeFixture.reserveOutput();
 		final path = root + "/Main.hx";
-		final source = 'class Main {
+		final declarations = 'typedef MaybeInts = Null<Array<Int>>;
+			class Item { public function new() {} }
+			class Other { public function new() {} }
+			class Main {
 			static function read():Null<Array<Int>> return [7];
+			static function readItems():Null<Array<Item>> return [];';
+		final source = declarations
+			+ '
+			// A written Dynamic result accepts each branch independently.
+			static function mixed(n:Int):Dynamic return switch (n) {
+				case 0: (null:Null<Item>);
+				case 1: "absent";
+				default: [1];
+			};
 			static function main() {
+				final box:{rows:Null<Array<Int>>} = {rows:read()};
+				final guarded = box.rows == null ? [] : box.rows;
+				final mirrored = box.rows != null ? box.rows : [];
+				final plain:Array<Int> = [];
+				final written:MaybeInts = plain;
+				final copied = written;
+				final selected = switch (1) { case 0: []; default: (read():MaybeInts); };
 				final map = new haxe.ds.StringMap<Array<String>>();
 				map.set("key", ["pear"]);
 				final nested:Null<Array<Array<Int>>> = [[3]];
@@ -128,6 +150,11 @@ class M14ConditionalArrayInferenceTest {
 		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
 		typed.getBackendProjection();
 		final expected = [
+			"guarded" => "Null<Array<Int>>",
+			"mirrored" => "Null<Array<Int>>",
+			"plain" => "Array<Int>",
+			"copied" => "Null<Array<Int>>",
+			"selected" => "Null<Array<Int>>",
 			"right" => "Null<Array<Int>>",
 			"left" => "Null<Array<Int>>",
 			"reversed" => "Null<Array<Int>>",
@@ -141,18 +168,24 @@ class M14ConditionalArrayInferenceTest {
 			for (method in owner.getFunctions())
 				for (local in method.getEnvironment().getLocals()) {
 					final name = local.getName();
-					if (expected.exists(name) && expected.get(name) != local.getType().getCanonicalDisplay())
+					if (expected.exists(name) && expected.get(name) != TyAliasExpansion.reveal(local.getType()).getCanonicalDisplay())
 						throw name + " got " + local.getType().getCanonicalDisplay();
 					expected.remove(name);
 				}
 		if (expected.iterator().hasNext())
 			throw "missing nullable Array observation";
 		for (body in [
+			'final values = switch (1) { case 0: read(); case 1: []; default: ["wrong"]; };',
+			'final values = switch (1) { case 0: ["wrong"]; case 1: []; default: read(); };',
+			'final values = true ? (read():MaybeInts) : ["wrong"];',
+			'final values = true ? read() : [new Item()];',
+			'final values = true ? readItems() : [new Other()];',
+			'final values = true ? (null:Null<Item>) : [];',
 			'final values = true ? read() : ["wrong"];',
 			'final values = true ? (null:Null<Int>) : [];',
 			'for (x in (null:Null<Int>)) trace(x);'
 		]) {
-			final invalid = 'class Main {static function read():Null<Array<Int>> return [7]; static function main() {' + body + '}}';
+			final invalid = declarations + 'static function main() {' + body + '}}';
 			sys.io.File.saveContent(path, invalid);
 			upstream(root, false);
 			try {

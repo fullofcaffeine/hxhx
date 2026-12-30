@@ -10,6 +10,8 @@
  */
 function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Null<TyType> {
 	var selected = TyType.unifyMin(left, right);
+	if (selected == null && expected != null && expected.isDynamic())
+		return expected;
 	if ((selected == null || selected.isDynamic())
 		&& expected != null
 		&& index != null
@@ -33,7 +35,7 @@ function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Nu
 
 /** A failed join must not erase a known scalar/array or invariant element conflict. */
 function checkArrayConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
-	if (!left.isNullable() && !right.isNullable())
+	if (!TyAliasExpansion.reveal(left).isNullable() && !TyAliasExpansion.reveal(right).isNullable())
 		return;
 	final a = TyAliasExpansion.revealNonNullable(left);
 	final b = TyAliasExpansion.revealNonNullable(right);
@@ -41,35 +43,28 @@ function checkArrayConflict(left:TyType, right:TyType, ctx:TyperContext, positio
 		final id = type.getNominalIdentity();
 		return id != null && id.getCanonicalName() == "Array";
 	}
-	if ((array(a) && b.isPrimitive())
-		|| (array(b) && a.isPrimitive())
-		|| (array(a)
-			&& array(b)
-			&& TyAssignmentCompatibility.classify(a, b, Unchecked) == Incompatible
-			&& TyAssignmentCompatibility.classify(b, a, Unchecked) == Incompatible))
+	final both = array(a) && array(b);
+	final conflict = both ? TyType.isConcreteJoinPeer(a)
+		&& TyType.isConcreteJoinPeer(b)
+		&& TyAssignmentCompatibility.classify(a, b, Unchecked) != Compatible
+		&& TyAssignmentCompatibility.classify(b, a,
+			Unchecked) != Compatible : (array(a) && TyType.isConcreteJoinPeer(b)) || (array(b) && TyType.isConcreteJoinPeer(a));
+	if (conflict)
 		throw new TyperError(ctx.getFilePath(), position, right.getDisplay() + " is not compatible with " + left.getDisplay());
 }
 
 /**
-	The non-null arm of a direct null test can supply an empty literal's element
-	type. Only a stored field of the same local is stable across the two reads.
-	A getter or repeated call could return a different array on its second read.
+	An empty case can make the running join Dynamic. Check the original cases
+	against the nullable peer before that fallback can hide a later conflict.
 **/
-function arrayPeer(condition:HxExpr, branch:HxExpr, type:TyType, whenTrue:Bool, scope:TyFunctionEnv):TyType {
-	if (!type.isNullable() || TypedArrayLiteral.elementType(type) == null)
-		return type;
-	return switch [condition, branch] {
-		case [EBinop(op, EField(EIdent(owner), field), ENull), EField(EIdent(other), read)]
-			if (op == (whenTrue ? "!=" : "==") && owner == other && field == read):
-			final resolved = TyStructuralFieldRead.resolveField(scope.resolveLocal(owner), field);
-			if (resolved == null)
-				return type;
-			switch resolved.kind {
-				case Variable(_, "" | "default", _): type.unwrapNull();
-				case _: type;
-			}
-		case _: type;
-	}
+function checkSwitchArrayConflicts(types:Array<TyType>, ctx:TyperContext, position:HxPos):Void {
+	for (peer in types)
+		if (TyAliasExpansion.reveal(peer).isNullable() && TyType.isConcreteJoinPeer(peer)) {
+			for (other in types)
+				if (other != peer)
+					checkArrayConflict(peer, other, ctx, position);
+			return;
+		}
 }
 
 private function isFunctionBranch(type:TyType):Bool

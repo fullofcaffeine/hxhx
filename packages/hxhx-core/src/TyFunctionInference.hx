@@ -1485,10 +1485,23 @@ class TyFunctionInference {
 		if (type.isAnonymous())
 			return literalTerm(expression, type, environment);
 		return switch expression {
-			case EArrayDecl([element]) if (type.hasUnknownComponent()):
+			case EParenthesized(inner, _): callbackLiteralTerm(inner, type, environment);
+			case EArrayDecl(elements) if (type.hasUnknownComponent() && !solver.isSealed()):
 				final array = type.getNominalIdentity() ?? return null;
-				final term = sourceTerm(element, environment) ?? return null;
-				array.getCanonicalName() == "Array" ? Nominal(array, [term]) : null;
+				if (array.getCanonicalName() != "Array" || elements.length == 0)
+					return null;
+				final first = sourceTerm(elements[0], environment) ?? return null;
+				if (elements.length > 1) {
+					// Bind all open elements together or leave the literal unchanged.
+					final candidate = solver.fork();
+					for (i in 1...elements.length) {
+						final term = sourceTerm(elements[i], environment) ?? return null;
+						if (!candidate.constrain(first, term))
+							return null;
+					}
+					solver.commit(candidate);
+				}
+				Nominal(array, [first]);
 			case _: null;
 		};
 	}
@@ -1680,10 +1693,10 @@ class TyFunctionInference {
 		final completeType = left.hasUnknownComponent() ? right : left;
 		final peer = left.hasUnknownComponent() ? rightType : leftType;
 		final nullable = TyAliasExpansion.reveal(peer).isNullable();
-		final completeTerm = left.hasUnknownComponent() ? rightTerm : leftTerm;
+		final completeTerm = (left.hasUnknownComponent() ? rightTerm : leftTerm) ?? TyInferenceSolver.fromType(completeType);
 		final fingerprint = TypedBodyFingerprint.exactExpression(expression);
 		final candidate = solver.fork();
-		final target = completeTerm == null ? TyInferenceSolver.fromType(completeType) : nonNullableReceiver(candidate.follow(completeTerm));
+		final target = nonNullableReceiver(candidate.follow(completeTerm));
 		if (!TyStructuralConstraint.constrainTerms(index, candidate, original, target))
 			return null;
 		final result = candidate.preview(original);
@@ -1735,18 +1748,19 @@ class TyFunctionInference {
 					return null;
 			}
 		}
-		if (complete == null || incomplete.length == 0)
+		final completeType = complete ?? return null;
+		if (incomplete.length == 0)
 			return null;
 		final candidate = solver.fork();
 		for (term in incomplete) {
-			if (!TyStructuralConstraint.constrainTerms(index, candidate, term, TyInferenceSolver.fromType(complete)))
+			if (!TyStructuralConstraint.constrainTerms(index, candidate, term, TyInferenceSolver.fromType(completeType)))
 				return null;
 			final result = candidate.preview(term);
-			if (result.hasUnknownComponent() || !TyAliasEquivalence.equivalentTypes(result, complete))
+			if (result.hasUnknownComponent() || !TyAliasEquivalence.equivalentTypes(result, completeType))
 				return null;
 		}
 		solver.commit(candidate);
-		return nullable ? TyType.nullable(complete) : complete;
+		return nullable ? TyType.nullable(completeType) : completeType;
 	}
 
 	/**
@@ -2923,13 +2937,12 @@ class TyFunctionInference {
 		calls and sealed replay. The source occurrence still owns its implementation.
 	 */
 	public function recordLocal(symbol:TySymbol, term:TyInferenceTerm, ?written:TyType):Void {
-		if (written != null && written.isNullable() && TypedArrayLiteral.elementType(written) != null && term.match(Nominal(_, _)))
+		final nullable = written != null && TyAliasExpansion.reveal(written).isNullable();
+		if (nullable && TypedArrayLiteral.elementType(written) != null && term.match(Nominal(_, _)))
 			term = Nullable(term);
 		// Reading a nullable result into a written local constrains its content, but
 		// the destination keeps its own type (for example String after a Null<String> call).
-		if (written != null
-			&& !written.hasUnknownComponent()
-			&& (written.isFunction() || (term.match(Nullable(_)) && !written.isNullable())))
+		if (written != null && !written.hasUnknownComponent() && (written.isFunction() || (term.match(Nullable(_)) && !nullable)))
 			term = TyInferenceSolver.fromType(written);
 		if (solver.isSealed()) {
 			// A speculative resolver may allocate temporary declarations in its own
