@@ -13,8 +13,9 @@
 	  written type and a function's declared return type. It does not run while
 	  call arguments are typed against candidate parameters, because overload
 	  selection may try a parameter type that the argument does not fit.
-	- It rejects only two well-understood shapes, and only when both types are
+	- It rejects only well-understood shapes, and only when both types are
 	  complete (no inference variables left):
+	  - an anonymous record used as a primitive, including through a typedef,
 	  - two different primitives among Int, Float, String, and Bool, including
 		a plain primitive entering a nullable primitive slot, except Int
 		entering Float (`String should be Int`);
@@ -84,6 +85,8 @@ class TyAuthoredAssignmentCheck {
 		final supplied = TyAliasExpansion.reveal(actual);
 		if (wanted.isDynamic() || supplied.isDynamic())
 			return null;
+		if (isPlainPrimitive(wanted) && supplied.isAnonymous())
+			return actual.getDisplay() + " should be " + expectedText;
 		if (isPlainPrimitive(wanted.unwrapNull()) && isPlainPrimitive(supplied)) {
 			if (TyAssignmentCompatibility.classify(wanted, supplied, Unchecked) == Compatible)
 				return null;

@@ -118,9 +118,46 @@ the full `ParserStage.parse` path. It reads a method declaration and counts
 its arguments and statements. The stock build includes the typer and macro
 reification and takes several minutes. This diagnostic tries standalone
 generation first and fails on any compiler error, file difference or runtime
-mismatch. The reduced parser methods export successfully. The full graph
-currently stops while typing the array comprehension in `TyType.new`.
-The call to `TyFunctionParameter.copy` yields an unknown element type.
+mismatch. The full graph now types `TyFunctionParameter.copy` in `TyType.new`
+and the guarded comprehension in `TypedGuardedPatternPlan`.
+
+### Remaining standalone typing failures
+
+Save each example separately as `Main.hx` and compare `haxe -main Main --interp`
+with the standalone frontend using `--hxhx-ocaml-backend=reflaxe`.
+
+The parser and typer probes stop in `TyperIndex.hx` at the loop over
+`moduleIdentities`. One branch calls `StringMap.get` and the other returns
+`[]`. A method returning a nullable array also reproduces the error
+`value loop requires a resolved iterator protocol`. Stock Haxe prints `7`.
+Writing the type of `values` as `Array<Int>` lets the standalone typer proceed.
+
+```haxe
+class Main {
+  static function read():Null<Array<Int>> return [7];
+  static function main() {
+    final values = true ? read() : [];
+    for (value in values) Sys.println(value);
+  }
+}
+```
+
+Compiling `hxhx.Main` stops at the call to `bindProject` in
+`HxhxMacroInterpRuntime.hx`. A function-backed abstract with an implicit
+conversion from a callback suffices to reproduce it. Stock Haxe accepts
+the program below. The standalone typer reports `No compatible method
+signature for collect` unless the lambda parameter has a written type
+such as `(seed:Int) -> [3]`.
+
+```haxe
+abstract Batch(Int->Array<Int>) from Int->Array<Int> {}
+class Main {
+  static function collect(batch:Batch):Void {}
+  static function main() collect(seed -> [3]);
+}
+```
+
+### Backend dependencies
 
 The isolated frontend and bridge must compile without the Stage3 emitter
 or `reflaxe.ocaml.target`. The shared standalone compiler still uses that

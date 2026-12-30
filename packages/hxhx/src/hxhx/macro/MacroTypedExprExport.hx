@@ -68,6 +68,7 @@ class MacroTypedExprExport {
 	final captured = new haxe.ds.StringMap<Bool>();
 	final declarationCopies = new haxe.ds.StringMap<Int>();
 	final enumSwitch = new MacroEnumSwitch();
+	var maps:Null<TypedMapProviderLowering>;
 	var untypedDepth:Int = 0;
 	var nextCompId:Int = 0;
 	var sourceFile:String;
@@ -275,7 +276,14 @@ class MacroTypedExprExport {
 				writeNode(exprs[1], pos, false);
 				writeTrailer(pos, nodeType);
 			case ArrayDecl:
-				if (exprs.length == 1 && (exprs[0].getTag() == SourceFor || exprs[0].getTag() == ControlFor)) {
+				if (crossGeneration && TypedMapProviderLowering.isMap(nodeType)) {
+					// Direct generation hooks can receive source trees before the standalone provider pass.
+					if (maps == null)
+						maps = new TypedMapProviderLowering(host.index, scopeKey ?? "macro");
+					writeNode(maps.lower(node.withType(nodeType)), pos, true, nodeType);
+				} else if (crossGeneration && exprs.length == 1 && exprs[0].getTag() == SourceFor) {
+					writeBlock(MacroGenerationLoop.comprehension(exprs[0], nodeType, enumSwitch), pos, nodeType);
+				} else if (exprs.length == 1 && (exprs[0].getTag() == SourceFor || exprs[0].getTag() == ControlFor)) {
 					writeSourceForComprehension(exprs[0], pos, nodeType);
 				} else {
 					writer.string("TArrayDecl");
@@ -349,7 +357,7 @@ class MacroTypedExprExport {
 			case Lambda:
 				writeLambda(node, pos, nodeType);
 			case SourceFor | ControlFor:
-				final loop = crossGeneration ? MacroGenerationLoop.indexed(node, enumSwitch) : null;
+				final loop = crossGeneration ? MacroGenerationLoop.lower(node, enumSwitch) : null;
 				if (loop != null)
 					writeBlock(loop, pos, TyType.fromHintText("Void"));
 				else
@@ -415,14 +423,13 @@ class MacroTypedExprExport {
 			case ArrayComprehension:
 				writeArrayComprehension(node, pos, nodeType);
 			case ArrayAppend:
+				final intType = TyType.fromHintText("Int");
+				final pushType = TyType.functionType([exprs[1].getType()], intType);
+				final push = TypedExpr.fieldRead(exprs[0], "push", pushType, node.getPosition());
 				writer.string("TCall");
-				writer.string("TField");
-				writeNode(exprs[0], pos, false);
-				writer.string("FDynamic");
-				writer.string("push");
-				writeTrailer(pos, TyType.unknown());
+				writeFieldRead(push, pos, pushType, true);
 				writeNodeList([exprs[1]], pos);
-				writeTrailer(pos, nodeType);
+				writeTrailer(pos, intType);
 			case MapInsert:
 				writer.string("TCall");
 				writer.string("TField");
@@ -990,6 +997,31 @@ class MacroTypedExprExport {
 			}
 	}
 
+	/** Structural iterator results retain the declared typedef and its applied receiver parameters on the wire. */
+	function declaredResult(decl:TyDeclarationInfo, receiver:TyType, result:TyType):TyType {
+		final owner = host.index.getByFullName(decl.getOwner().getCanonicalName());
+		final header = host.index.getTypeDeclaration(decl.getOwner().getCanonicalName());
+		final hint = HxFunctionDecl.getReturnTypeHint(decl.getSourceDeclaration());
+		if (header == null || owner == null || hint == null || hint == "" || decl.getTypeParameterIds().length > 0)
+			return result;
+		final ctx = header.getContext();
+		final declared = try host.index.resolveParsedMacroType(HxTypedefParser.parseTypeHint(hint), {
+			modulePath: ctx.modulePath,
+			packagePath: ctx.packagePath,
+			directives: ctx.directives,
+			filePath: ctx.filePath,
+			position: decl.getPosition(),
+			parameters: TyNominalApplication.parameterIds(owner)
+		}, decl.getIdentity().getCanonicalKey()).getType() catch (_:HxParseError) {
+			return result;
+		} catch (_:TyperError) {
+			return result;
+		}
+		final applied = TyNominalApplication.applyType(host.index, owner, receiver, declared);
+		return applied.getAliasDefinition() != null
+			&& TyAliasExpansion.reveal(applied).getSemanticKey() == result.getSemanticKey() ? applied : result;
+	}
+
 	function writeCall(node:TypedExpr, pos:Position, nodeType:TyType):Void {
 		final exprs = node.getExpressions();
 		final callee = exprs[0];
@@ -1001,6 +1033,8 @@ class MacroTypedExprExport {
 				if (args[i].getTag() == NullValue && i < params.length)
 					args[i] = args[i].withType(TyFunctionParameter.macroType(TyCallableSignature.argumentParameter(decl.getSignature(), i)));
 		}
+		if (crossGeneration && decl != null && !decl.getIsStatic() && callee.getTag() == FieldRead && nodeType.isAnonymous())
+			nodeType = declaredResult(decl, callee.getExpressions()[0].getType(), nodeType);
 		final abstractMethod = crossGeneration
 			&& decl != null
 			&& !decl.getIsStatic()

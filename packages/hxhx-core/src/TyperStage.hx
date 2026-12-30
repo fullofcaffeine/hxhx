@@ -650,8 +650,8 @@ class TyperStage {
 		short-name fallback here could misclassify `model.Api.PI` as an unrelated type
 		named `PI`, which would recreate the backend spelling guess this layer removes.
 	**/
-	static function exactDirectiveProvider(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex,
-			loader:ModuleLoader):Null<TyNominalInfo> {
+	static function exactDirectiveProvider(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex, loader:ModuleLoader,
+			memberImport:Bool = false):Null<TyNominalInfo> {
 		if (index == null || path == null || path.length == 0)
 			return null;
 		var provider = index.getByFullName(path);
@@ -659,6 +659,8 @@ class TyperStage {
 			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
 			provider = index.getByFullName(path);
 		}
+		if (provider == null && memberImport)
+			return index.moduleFields(path);
 		return provider != null && provider.getVisibility() == HxVisibility.Public ? provider : null;
 	}
 
@@ -708,7 +710,11 @@ class TyperStage {
 			return [];
 		if (loader != null)
 			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
-		return index.getByModulePath(path);
+		final providers = index.getByModulePath(path);
+		final holder = index.moduleFields(path);
+		if (holder != null)
+			providers.push(holder);
+		return providers;
 	}
 
 	/**
@@ -859,7 +865,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -876,7 +882,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -1711,6 +1717,10 @@ class TyperStage {
 				&& declaration.getOwner().getCanonicalName() != current.getIdentity().getCanonicalName();
 			final requiresOwnerQualification = inheritedInstanceCall
 				|| (declaration != null && declaration.getIsEnumConstructor())
+				|| (declaration != null
+					&& declaration.getIsModuleLevel()
+					&& context.getIndex().moduleFields(declaration.getModulePath()) != null
+					&& (callee.match(EField(_, _)) || current == null || !current.getIdentity().equals(declaration.getOwner())))
 				|| switch (callee) {
 					case EIdent(name) if (declaration != null
 						&& declaration.getIsStatic()
@@ -1843,15 +1853,18 @@ class TyperStage {
 					case _: false;
 				};
 				final nonRuntimeQualifier = switch (expression) {
-					case EField(receiver, _):
-						Std.isOfType(TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment, context), TyAbstractInfo);
+					case EField(receiver, _): (method.getIsModuleLevel()
+							&& context.getIndex()
+								.moduleFields(method.getModulePath()) != null) || Std.isOfType(TypedRuntimeTypeResolver.resolveQualifier(receiver,
+							lexicalEnvironment, context), TyAbstractInfo);
 					case _: false;
 				};
 				return TypedMemberResolution.method(method, qualifyBareMethod, nonRuntimeQualifier);
 			}
 			final importedBareField = switch (expression) {
 				case EIdent(name) | EEnumValue(name) if (lexicalEnvironment.resolveSymbol(name) == null): final current = context.currentClass(); (current == null
-						|| current.fieldInfo(name) == null) && (context.importedStaticField(name) == field
+						|| current.fieldInfo(name) == null) && (field.getIsModuleLevel()
+						|| context.importedStaticField(name) == field
 						|| context.moduleEnumConstructorField(name) == field
 						|| context.moduleEnumAbstractValueField(name) == field
 						|| context.expectedEnumConstructorField(name, expected) == field
@@ -1859,6 +1872,7 @@ class TyperStage {
 				case _: false;
 			};
 			final nonRuntimeQualifierField = switch (expression) {
+				case EField(_, _) if (field.getIsModuleLevel() && context.getIndex().moduleFields(field.getModulePath()) != null): true;
 				case EField(receiver, _) if (field.getIsStatic()): final owner = TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment,
 						context); Std.isOfType(owner, TyAbstractInfo) && !owner.getIdentity().equals(field.getOwner());
 				case _: false;
@@ -4280,12 +4294,14 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				if (scope.resolveSymbol(name) != null)
 					return null;
-				final owner = ctx.currentClass();
+				final owner = ctx.bareStaticOwner(name, scope);
 				final instanceOwner = !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 				if (instanceOwner != null)
 					return resolveCallSelectionCandidate(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, expectedResult);
 				if (owner != null && owner.staticMethodCandidates(name).length > 0)
 					return resolveCallSelectionCandidate(owner, name, true, args, scope, ctx, pos, null, null, null, expectedResult);
+				if (owner != null && owner.hasField(name))
+					return null;
 				final expectedConstructor = ctx.expectedEnumConstructorMethod(name, expectedResult);
 				final moduleEnumConstructor = expectedConstructor == null ? ctx.moduleEnumConstructorMethod(name) : expectedConstructor;
 				if (moduleEnumConstructor != null)
@@ -4303,7 +4319,7 @@ class TyperStage {
 						// A local or unannotated field holding a class/enum statics (`var s = Something`) calls its static members.
 						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
-							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx) : null;
+							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx, field, pos) : null;
 						if (staticOwner != null) {
 							final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 							return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
@@ -4315,7 +4331,7 @@ class TyperStage {
 							final parts = dotted.split(".");
 							final last = parts.length == 0 ? "" : parts[parts.length - 1];
 							if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 								if (staticOwner != null) {
 									final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 									return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
@@ -5003,8 +5019,8 @@ class TyperStage {
 			ctx.getIndex().getMethodInputs().commit(trial);
 	}
 
-	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
-		final c = ctx.currentClass();
+	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
+		final c = ctx.bareStaticOwner(name, scope);
 		if (c == null)
 			return null;
 		final candidates = c.staticMethodCandidates(name);
@@ -5090,25 +5106,19 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				if (scope.resolveSymbol(name) != null
 					|| currentFieldReferenceType(name, ctx) != null
-					|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null)
-					|| (ctx.importedStaticField(name) != null && !currentMethodShadowsExpectedEnum(name, scope, ctx, expected))) {
-					null;
-				} else {
-					final current = select(ctx.currentClass(), name);
-					if (current != null) {
-						current;
-					} else if (!currentMethodShadowsExpectedEnum(name, scope, ctx, expected)) {
-						final imported = ctx.importedStaticMethod(name);
-						final importedDecl = imported != null
-							&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
-						final enumCtor = bareEnumConstructorDeclaration(name, ctx, expected);
-						enumCtor != null ? enumCtor : importedDecl;
-					} else {
-						null;
-					}
-				}
+					|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null))
+					return null;
+				final owner = ctx.bareStaticOwner(name, scope);
+				if (owner != null)
+					return select(owner, name);
+				if (ctx.importedStaticField(name) != null)
+					return null;
+				final imported = ctx.importedStaticMethod(name);
+				final importedDecl = imported != null
+					&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
+				bareEnumConstructorDeclaration(name, ctx, expected) ?? importedDecl;
 			case EField(object, name):
-				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx), name, ctx), name);
+				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx, name), name, ctx), name);
 			case _: null;
 		};
 	}
@@ -5262,7 +5272,7 @@ class TyperStage {
 		return scope.resolveSymbol(name) != null
 			|| resolveFieldDeclaration(expression, scope, ctx, pos) != null
 			|| currentInstanceMethodReferenceType(name, scope, ctx) != null
-			|| currentStaticMethodReferenceType(name, ctx) != null
+			|| currentStaticMethodReferenceType(name, ctx, scope) != null
 			|| importedStaticMethodReferenceType(name, ctx) != null
 			|| TypedRuntimeTypeResolver.resolve(expression, scope, ctx, ValueExpression) != null;
 	}
@@ -5283,8 +5293,13 @@ class TyperStage {
 					final current = ctx.currentClass();
 					final own = current == null ? null : current.fieldInfo(name);
 					final localField = own != null || scope.isStaticContext() ? own : ctx.instanceField(name, current);
+					final holder = localField == null ? ctx.moduleMember(name) : null;
 					if (localField != null) {
 						localField;
+					} else if (holder != null) {
+						final shadowed = (current != null && current.staticMethod(name) != null)
+							|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null);
+						shadowed ? null : holder.fieldInfo(name);
 					} else if (currentMethodShadowsExpectedEnum(name, scope, ctx, expected)) {
 						null;
 					} else {
@@ -5306,7 +5321,7 @@ class TyperStage {
 				final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 				final staticOwner = alias != null ? alias : dotted.length == 0
 					|| scope.resolveSymbol(dottedParts[0]) != null
-					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 				if (staticOwner != null) {
 					final effectiveStatic = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 					final selected = effectiveStatic == null ? null : effectiveStatic.fieldInfo(field);
@@ -6221,7 +6236,7 @@ class TyperStage {
 			final parts = dotted.split(".");
 			final last = parts.length == 0 ? "" : parts[parts.length - 1];
 			if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-				final rawStatic = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+				final rawStatic = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, _field, pos);
 				final c = TyReceiverMemberLookup.forwardedStaticOwner(rawStatic, _field, ctx);
 				if (c != null) {
 					final field = c.fieldInfo(_field);
@@ -6335,7 +6350,7 @@ class TyperStage {
 		final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope, ctx);
 		final rawStaticOwner = alias != null ? alias : dotted.length == 0
 			|| scope.resolveSymbol(dottedParts[0]) != null
-			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 		final staticOwner = TyReceiverMemberLookup.forwardedStaticOwner(rawStaticOwner, field, ctx);
 		if (staticOwner != null) {
 			final staticField = staticOwner.fieldInfo(field);
@@ -6479,7 +6494,9 @@ class TyperStage {
 			case ERegexLiteral(_, _):
 				// Only authored parsing (the parse oracle) keeps the literal; ordinary parsing lowers it to `new EReg`.
 				throw "regex literal syntax must be lowered before this stage";
-			case EParenthesized(inner, sourcePosition) | EPrivateAccess(inner, sourcePosition):
+			case EPrivateAccess(inner, sourcePosition):
+				scope.withPrivateAccess(() -> inferExprType(inner, scope, ctx, sourcePosition, expectedResult));
+			case EParenthesized(inner, sourcePosition):
 				inferExprType(inner, scope, ctx, sourcePosition, expectedResult);
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(_), EString(_), inner]):
 				inferExprType(inner, scope, ctx, pos, expectedResult);
@@ -6856,8 +6873,9 @@ class TyperStage {
 						// methods. Keep local function values authoritative, then use the
 						// same declaration lookup as the structural typed-call builder so
 						// the expression result retains its nominal semantic type.
-						final owner = scope.resolveSymbol(name) == null ? ctx.currentClass() : null;
-						final instanceOwner = owner != null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
+						final local = scope.resolveSymbol(name);
+						final owner = local == null ? ctx.bareStaticOwner(name, scope) : null;
+						final instanceOwner = local == null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 						if (instanceOwner != null) {
 							selectedCallType(resolveMethodCall(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, false, false, null,
 								expectedResult),
@@ -6865,6 +6883,8 @@ class TyperStage {
 						} else if (owner != null && owner.staticMethodCandidates(name).length > 0) {
 							selectedCallType(resolveMethodCall(owner, name, true, args, scope, ctx, pos, null, null, null, false, false, null,
 								expectedResult), capture);
+						} else if (owner != null && owner.hasField(name)) {
+							inferFunctionValueCall(callee, args, scope, ctx, pos, null, null, expr);
 						} else {
 							final expectedConstructor = scope.resolveSymbol(name) == null ? ctx.expectedEnumConstructorMethod(name, expectedResult) : null;
 							final moduleEnumConstructor = expectedConstructor != null ? expectedConstructor : scope.resolveSymbol(name) == null ? ctx.moduleEnumConstructorMethod(name) : null;

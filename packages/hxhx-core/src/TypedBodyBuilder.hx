@@ -908,6 +908,18 @@ class TypedBodyBuilder {
 			typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
 			memberResolver:Null<TypedMemberDeclarationResolver>):TypedExpr {
 		return switch expression {
+			case EParenthesized(inner, sourcePosition):
+				TypedExpr.parenthesized(buildComprehensionYield(inner, element, sourcePosition, environment, typeResolver, callResolver, memberResolver),
+					exactPosition(sourcePosition));
+			case ESourceGroup(children, sourcePosition) if (children.length > 0):
+				if (environment != null)
+					environment.enterLexicalScope();
+				final last = children.length - 1;
+				final effects = buildExpressions(children.slice(0, last), sourcePosition, environment, typeResolver, callResolver, memberResolver);
+				effects.push(buildComprehensionYield(children[last], element, sourcePosition, environment, typeResolver, callResolver, memberResolver));
+				if (environment != null)
+					environment.exitLexicalScope();
+				TypedExpr.sourceGroup(effects, TyType.fromHintText("Void"), exactPosition(sourcePosition));
 			case ESourceFor(binding, iterable, body, sourcePosition):
 				final loopType = expressionType(expression, sourcePosition, environment, typeResolver);
 				buildSourceFor(expression, binding, iterable, body, sourcePosition, loopType, environment, typeResolver, callResolver, memberResolver, element);
@@ -1004,9 +1016,9 @@ class TypedBodyBuilder {
 			case ENull:
 				TypedExpr.nullValue(nodeType, position);
 			case EPrivateAccess(inner, sourcePosition):
-				TypedExpr.privateAccess(buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
-					selectedCallType),
-					exactPosition(sourcePosition));
+				final buildInner = () -> buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
+					selectedCallType);
+				TypedExpr.privateAccess(environment == null ? buildInner() : environment.withPrivateAccess(buildInner), exactPosition(sourcePosition));
 			case EParenthesized(inner, sourcePosition):
 				TypedExpr.parenthesized(buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
 					selectedCallType),
@@ -1299,14 +1311,31 @@ class TypedBodyBuilder {
 					}
 					final localGenericCall = selected == null
 						&& environment != null ? environment.getInference().localGenericCallType(expression) : null;
-					final callable = localGenericCall != null ? localGenericCall : selected != null
-						&& selected.getTypeParameterIds()
-							.length > 0 ? TyType.functionType(resolution.getExpectedArguments(),
-							nodeType) : selected != null && selected.getIsEnumConstructor() ? TyCallableSignature.fromDeclaration(selected).getFunctionType() : typeResolver == null
-							|| environment == null ? null : typeResolver.callTargetType(callee, diagnosticPosition, environment);
+					// Replaying an overloaded module name without its arguments loses the selected signature.
+					final moduleMethod = selected != null
+						&& resolution.getRequiresOwnerQualification()
+						&& selected.getIsModuleLevel()
+						&& resolution.getExtensionProvider() == null
+						&& callee.match(EField(_, _) | EIdent(_)) ? selected : null;
+					final callable = if (localGenericCall != null) {
+						localGenericCall;
+					} else if (selected != null && selected.getTypeParameterIds().length > 0) {
+						TyType.functionType(resolution.getExpectedArguments(), nodeType);
+					} else if (selected != null && selected.getIsEnumConstructor()) {
+						TyCallableSignature.fromDeclaration(selected).getFunctionType();
+					} else if (moduleMethod != null || typeResolver == null || environment == null) {
+						null;
+					} else {
+						typeResolver.callTargetType(callee, diagnosticPosition, environment);
+					}
 					// A resolved `using` extension call keeps its receiver field shape so `@:resolve`
 					// on an abstract receiver does not intercept the extension method name.
 					final typedCallee = switch (callee) {
+						// A module path has no runtime receiver. The selected overload already owns its exact holder.
+						case EField(_, name) | EIdent(name) if (moduleMethod != null):
+							final decl:TyDeclarationInfo = moduleMethod;
+							final methodType:TyType = callable ?? TyCallableSignature.fromDeclaration(decl).getFunctionType();
+							TypedExpr.staticMethodRead(name, decl, methodType, null, true);
 						case EField(extObject, extField) if (resolution.getExtensionProvider() != null):
 							TypedExpr.fieldRead(buildExpr(extObject, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
 								extField, callable == null ? TyType.unknown() : callable, null);

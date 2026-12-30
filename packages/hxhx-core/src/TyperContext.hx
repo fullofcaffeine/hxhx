@@ -368,6 +368,61 @@ class TyperContext {
 		}
 	}
 
+	/** Search the headers visited by declaration lookup in the same order, even when the primary typedef is private. */
+	public function privateAliasHolder(path:String, unqualified:Bool):Null<TyNominalInfo> {
+		if (unqualified) {
+			for (offset in 0...directives.length) {
+				final directive = directives[directives.length - 1 - offset];
+				if (!HxModuleDirective.getKind(directive).match(ImportAll))
+					continue;
+				final imported = HxModuleDirective.getPath(directive);
+				if (index.getTypeDeclaration(imported) != null)
+					continue;
+				final holder = privateAliasAt(imported + "." + path);
+				if (holder != null)
+					return holder;
+			}
+			var pkg = packagePath;
+			while (pkg.length > 0) {
+				final holder = privateAliasAt(pkg + "." + path);
+				if (holder != null)
+					return holder;
+				final dot = pkg.lastIndexOf(".");
+				pkg = dot < 0 ? "" : pkg.substr(0, dot);
+			}
+		}
+		return privateAliasAt(path);
+	}
+
+	/** A hidden primary typedef does not hide public module values. Publish their signatures on demand. */
+	function privateAliasAt(path:String):Null<TyNominalInfo> {
+		final declaration = index.getTypeDeclaration(path);
+		if (declaration == null
+			|| declaration.getVisibility() != Private
+			|| !declaration.getKind().match(Alias(_))
+			|| declaration.getModulePath() != path)
+			return null;
+		if (loader != null)
+			loader.ensureModuleAvailable(path);
+		return index.moduleFields(path);
+	}
+
+	/** Sibling types see all top-level declarations after their own members, before enums and imports. */
+	public function moduleMember(name:String):Null<TyNominalInfo> {
+		final holder = index == null ? null : index.moduleFields(modulePath);
+		return holder != null && (holder.hasField(name) || holder.staticMethodCandidates(name).length > 0) ? holder : null;
+	}
+
+	public function bareStaticOwner(name:String, scope:TyFunctionEnv):Null<TyNominalInfo> {
+		final current = currentClass();
+		if (current != null && (current.hasField(name) || current.staticMethodCandidates(name).length > 0))
+			return current;
+		final holder = moduleMember(name);
+		// A callable inherited field shadows a module function just like a field declared here.
+		final inherited = holder != null && !scope.isStaticContext() ? instanceField(name, current) : null;
+		return inherited == null ? holder : index.getByFullName(inherited.getOwner().getCanonicalName());
+	}
+
 	public function currentClass():Null<TyNominalInfo> {
 		return classFullName.length == 0 ? null : resolveType(classFullName);
 	}

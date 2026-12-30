@@ -33,6 +33,14 @@ function infer(input:{
 	}
 	function yieldedType(expression:HxExpr):TyType {
 		return switch expression {
+			case ESourceGroup(children, _) if (children.length > 0):
+				input.scope.enterLexicalScope();
+				final last = children.length - 1;
+				for (index in 0...last)
+					input.typeExpression(children[index], null);
+				final result = yieldedType(children[last]);
+				input.scope.exitLexicalScope();
+				result;
 			case ESourceFor(_, _, _, _):
 				TySourceFor.infer({
 					expression: expression,
@@ -62,8 +70,10 @@ function infer(input:{
 				select(MapEntry);
 				input.typeMapEntry(expression);
 			case _:
-				select(ArrayElement);
 				final actual = input.typeExpression(expression, expectedElement);
+				if (actual.isNoNormalCompletion())
+					return actual;
+				select(ArrayElement);
 				if (expectedElement != null && !input.accepts(expectedElement, actual))
 					throw new TyperError(input.filePath, input.position,
 						"array element "

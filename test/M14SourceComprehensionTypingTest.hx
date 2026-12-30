@@ -13,7 +13,12 @@ class M14SourceComprehensionTypingTest {
 
 	static function main():Void {
 		for (sample in [
+			{declaration: "final result = [for (item in [1, 2]) (if (item > 1) item)];", element: "primitive:Int"},
+			{declaration: "final result = [for (item in [1, 2]) { final yes = item > 1; (if (yes) item); }];", element: "primitive:Int"},
+			{declaration: "final result = [for (item in [1, 2]) if (item == 1) continue else item];", element: "primitive:Int"},
+			{declaration: "final result = [for (item in [1, 2]) { if (item == 1) continue; item; }];", element: "primitive:Int"},
 			{declaration: "final result = [for (item in [1, 2]) item];", element: "primitive:Int"},
+			{declaration: "final result = [for (item in [1, 2]) { final keep = item > 1; if (keep) item; }];", element: "primitive:Int"},
 			{declaration: "final result = [for (item in [1, 2]) (\"a=>b\")];", element: "primitive:String"},
 			{declaration: "final result:Array<String> = [for (item in [1, 2]) (\"a=>b\")];", element: "primitive:String"}
 		]) {

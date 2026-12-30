@@ -1,5 +1,7 @@
 import TyGenericBuildRequest.TyGenericBuildHelper;
 
+using Lambda;
+
 /**
 	Selects runtime class values from the same declaration context as ordinary typing.
 
@@ -48,6 +50,7 @@ class TypedRuntimeTypeResolver {
 				return null;
 			if (parts.length == 1) {
 				if (hasMember(context.currentClass(), name)
+					|| context.moduleMember(name) != null
 					|| context.importedStaticField(name) != null
 					|| context.importedStaticMethod(name) != null
 					|| hasModuleEnumValue(context, name))
@@ -66,17 +69,67 @@ class TypedRuntimeTypeResolver {
 		Abstracts can own static methods even though their type name is not a value.
 		The same lexical and member shadowing rules still apply to their qualifiers.
 	 */
-	public static function resolveQualifier(expression:HxExpr, environment:TyFunctionEnv, context:TyperContext):Null<TyNominalInfo> {
+	public static function resolveQualifier(expression:HxExpr, environment:TyFunctionEnv, context:TyperContext, ?member:String):Null<TyNominalInfo> {
 		final alias = staticsAlias(expression, environment, context);
 		if (alias != null)
 			return alias;
 		final name = visiblePath(expression, environment, context, ValueExpression);
-		return name == null ? null : resolveTypeQualifier(name, environment, context);
+		return name == null ? null : resolveTypeQualifier(name, environment, context, member);
+	}
+
+	/**
+		Package wildcards and enclosing packages can select a module by its short
+		name. Exact imports and using directives bind the type instead. Check
+		visibility after selection so a private member cannot expose a same-named
+		static on the alias target.
+	 */
+	static function memberOwner(path:String, member:String, context:TyperContext, environment:TyFunctionEnv, position:Null<HxPos>):Null<TyNominalInfo> {
+		final declaration = context.resolveTypeDeclaration(path);
+		final index = context.getIndex();
+		if (index == null)
+			return null;
+		final root = TyTypeDeclarationCatalog.rootQualifiedPath(path);
+		final direct = root ?? HxRootedPath.unrooted(path);
+		final unqualified = path == direct && path.indexOf(".") < 0;
+		final holder = if (declaration == null) {
+			context.privateAliasHolder(direct, unqualified);
+		} else if (declaration.getCanonicalName() == declaration.getModulePath() && declaration.getKind().match(Alias(_))) {
+			index.moduleFields(declaration.getModulePath());
+		} else null;
+		if (holder != null) {
+			final module = holder.getModulePath();
+			final qualified = !unqualified && direct == module;
+			final shortName = unqualified
+				&& (declaration == null || path == declaration.getShortName())
+				&& module != context.getModulePath()
+				&& !context.importsLocalName(path)
+				&& !context.getDirectives().exists(d -> HxModuleDirective.getKind(d).match(Using)
+					&& HxModuleDirective.getPath(d) == module);
+			if (qualified || shortName) {
+				final field = holder.fieldInfo(member);
+				final methods = holder.staticMethodCandidates(member);
+				if (field != null || methods.length > 0) {
+					final visible = field != null ? field.getIsPublic() : methods.exists(signature ->
+						holder.declarationForSignature(signature)?.getIsPublic() == true);
+					if (!visible
+						&& module != context.getModulePath()
+						&& position != null
+						&& (environment == null || !environment.privateAccess))
+						throw new TyperError(context.getFilePath(), position, "Cannot access private field " + member);
+					return holder;
+				}
+			}
+		}
+		final provider = index.resolveDeclarationNominalProvider(declaration);
+		if (holder != null && provider == null && position != null)
+			throw new TyperError(context.getFilePath(), position, holder.getModulePath() + " is not a value");
+		return provider;
 	}
 
 	/** Resolve a dotted type qualifier path, expanding `@:genericBuild` targets to their static owner. */
-	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext):Null<TyNominalInfo> {
-		final resolved = context.resolveType(path);
+	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext, ?member:String,
+			?position:HxPos):Null<TyNominalInfo> {
+		final resolved = member == null ? context.resolveType(path) : memberOwner(path, member, context, environment, position);
 		final index = context.getIndex();
 		if (resolved != null && index != null && index.isGenericBuild(resolved.getIdentity()) && index.hasGenericBuildExpander()) {
 			final expanded = index.expandGenericBuild(resolved.getIdentity(), [], null, context, environment, null);
