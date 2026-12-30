@@ -78,9 +78,10 @@ class TypedRuntimeTypeResolver {
 	}
 
 	/**
-		Only a direct module path selects its holder. Imports and using directives
-		bind the short type name. Check visibility after selecting the member so
-		a private declaration cannot expose a same-named static on the alias target.
+		Package wildcards and enclosing packages can select a module by its short
+		name. Exact imports and using directives bind the type instead. Check
+		visibility after selection so a private member cannot expose a same-named
+		static on the alias target.
 	 */
 	static function memberOwner(path:String, member:String, context:TyperContext, environment:TyFunctionEnv, position:Null<HxPos>):Null<TyNominalInfo> {
 		final declaration = context.resolveTypeDeclaration(path);
@@ -89,27 +90,27 @@ class TypedRuntimeTypeResolver {
 			return null;
 		final root = TyTypeDeclarationCatalog.rootQualifiedPath(path);
 		final direct = root ?? HxRootedPath.unrooted(path);
-		final pkg = context.getPackagePath();
-		final local = pkg.length == 0 ? direct : pkg + "." + direct;
+		final unqualified = path == direct && path.indexOf(".") < 0;
 		final holder = if (declaration == null) {
-			final nearby = root == null && path.indexOf(".") < 0 && local != direct ? context.privateAliasHolder(local) : null;
-			nearby ?? context.privateAliasHolder(direct);
+			context.privateAliasHolder(direct, unqualified);
 		} else if (declaration.getCanonicalName() == declaration.getModulePath() && declaration.getKind().match(Alias(_))) {
 			index.moduleFields(declaration.getModulePath());
 		} else null;
 		if (holder != null) {
 			final module = holder.getModulePath();
-			final qualified = direct == module && (root != null || direct.indexOf(".") >= 0);
-			final shortName = path.indexOf(".") < 0
+			final qualified = !unqualified && direct == module;
+			final shortName = unqualified
+				&& (declaration == null || path == declaration.getShortName())
 				&& module != context.getModulePath()
 				&& !context.importsLocalName(path)
 				&& !context.getDirectives().exists(d -> HxModuleDirective.getKind(d).match(Using)
 					&& HxModuleDirective.getPath(d) == module);
-			if (qualified || (shortName && (path == module || local == module))) {
+			if (qualified || shortName) {
 				final field = holder.fieldInfo(member);
 				final methods = holder.staticMethodCandidates(member);
 				if (field != null || methods.length > 0) {
-					final visible = field != null ? field.getIsPublic() : methods.exists(signature -> holder.declarationForSignature(signature).getIsPublic());
+					final visible = field != null ? field.getIsPublic() : methods.exists(signature ->
+						holder.declarationForSignature(signature)?.getIsPublic() == true);
 					if (!visible
 						&& module != context.getModulePath()
 						&& position != null

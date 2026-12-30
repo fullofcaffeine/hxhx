@@ -4286,7 +4286,7 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				if (scope.resolveSymbol(name) != null)
 					return null;
-				final owner = ctx.bareStaticOwner(name);
+				final owner = ctx.bareStaticOwner(name, scope);
 				final instanceOwner = !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 				if (instanceOwner != null)
 					return resolveCallSelectionCandidate(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, expectedResult);
@@ -5013,8 +5013,8 @@ class TyperStage {
 			ctx.getIndex().getMethodInputs().commit(trial);
 	}
 
-	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
-		final c = ctx.bareStaticOwner(name);
+	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
+		final c = ctx.bareStaticOwner(name, scope);
 		if (c == null)
 			return null;
 		final candidates = c.staticMethodCandidates(name);
@@ -5102,7 +5102,7 @@ class TyperStage {
 					|| currentFieldReferenceType(name, ctx) != null
 					|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null))
 					return null;
-				final owner = ctx.bareStaticOwner(name);
+				final owner = ctx.bareStaticOwner(name, scope);
 				if (owner != null)
 					return select(owner, name);
 				if (ctx.importedStaticField(name) != null)
@@ -5266,7 +5266,7 @@ class TyperStage {
 		return scope.resolveSymbol(name) != null
 			|| resolveFieldDeclaration(expression, scope, ctx, pos) != null
 			|| currentInstanceMethodReferenceType(name, scope, ctx) != null
-			|| currentStaticMethodReferenceType(name, ctx) != null
+			|| currentStaticMethodReferenceType(name, ctx, scope) != null
 			|| importedStaticMethodReferenceType(name, ctx) != null
 			|| TypedRuntimeTypeResolver.resolve(expression, scope, ctx, ValueExpression) != null;
 	}
@@ -6867,7 +6867,7 @@ class TyperStage {
 						// same declaration lookup as the structural typed-call builder so
 						// the expression result retains its nominal semantic type.
 						final local = scope.resolveSymbol(name);
-						final owner = local == null ? ctx.bareStaticOwner(name) : null;
+						final owner = local == null ? ctx.bareStaticOwner(name, scope) : null;
 						final instanceOwner = local == null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 						if (instanceOwner != null) {
 							selectedCallType(resolveMethodCall(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, false, false, null,

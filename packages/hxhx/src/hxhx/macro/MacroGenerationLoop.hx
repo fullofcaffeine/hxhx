@@ -38,7 +38,7 @@ function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<Array<TypedExpr>> {
 	if (!range && (identity == null || identity.getCanonicalName() != "Array")) {
 		if (parts.length != 3)
 			return null;
-		final target = node.getControlTarget();
+		final target:TyControlTarget = node.getControlTarget() ?? return null;
 		return TypedIteratorProtocol.lowerExpression({
 			protocol: parts[2],
 			bindings: locals,

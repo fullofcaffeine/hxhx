@@ -1297,23 +1297,31 @@ class TypedBodyBuilder {
 					}
 					final localGenericCall = selected == null
 						&& environment != null ? environment.getInference().localGenericCallType(expression) : null;
-					final callable = localGenericCall != null ? localGenericCall : selected != null
-						&& selected.getTypeParameterIds()
-							.length > 0 ? TyType.functionType(resolution.getExpectedArguments(),
-							nodeType) : selected != null && selected.getIsEnumConstructor() ? TyCallableSignature.fromDeclaration(selected).getFunctionType() : typeResolver == null
-							|| environment == null ? null : typeResolver.callTargetType(callee, diagnosticPosition, environment);
+					// Replaying an overloaded module name without its arguments loses the selected signature.
+					final moduleMethod = selected != null
+						&& resolution.getRequiresOwnerQualification()
+						&& selected.getIsModuleLevel()
+						&& resolution.getExtensionProvider() == null
+						&& callee.match(EField(_, _) | EIdent(_)) ? selected : null;
+					final callable = if (localGenericCall != null) {
+						localGenericCall;
+					} else if (selected != null && selected.getTypeParameterIds().length > 0) {
+						TyType.functionType(resolution.getExpectedArguments(), nodeType);
+					} else if (selected != null && selected.getIsEnumConstructor()) {
+						TyCallableSignature.fromDeclaration(selected).getFunctionType();
+					} else if (moduleMethod != null || typeResolver == null || environment == null) {
+						null;
+					} else {
+						typeResolver.callTargetType(callee, diagnosticPosition, environment);
+					}
 					// A resolved `using` extension call keeps its receiver field shape so `@:resolve`
 					// on an abstract receiver does not intercept the extension method name.
 					final typedCallee = switch (callee) {
 						// A module path has no runtime receiver. The selected overload already owns its exact holder.
-						case EField(_, name) | EIdent(name)
-							if (resolution.getRequiresOwnerQualification()
-								&& selected.getIsModuleLevel()
-								&& resolution.getExtensionProvider() == null):
-							final signature = selected.getTypeParameterIds()
-								.length > 0 ? callable : TyCallableSignature.fromDeclaration(selected)
-								.getFunctionType();
-							TypedExpr.staticMethodRead(name, selected, signature, null, true);
+						case EField(_, name) | EIdent(name) if (moduleMethod != null):
+							final decl:TyDeclarationInfo = moduleMethod;
+							final methodType:TyType = callable ?? TyCallableSignature.fromDeclaration(decl).getFunctionType();
+							TypedExpr.staticMethodRead(name, decl, methodType, null, true);
 						case EField(extObject, extField) if (resolution.getExtensionProvider() != null):
 							TypedExpr.fieldRead(buildExpr(extObject, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
 								extField, callable == null ? TyType.unknown() : callable, null);

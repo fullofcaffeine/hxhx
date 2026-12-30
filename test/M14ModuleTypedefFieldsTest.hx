@@ -20,7 +20,7 @@ class M14ModuleTypedefFieldsTest {
 		final tag:String = "fruit";';
 
 	public static function main():Void {
-		sys.FileSystem.createDirectory(root + "/pkg");
+		sys.FileSystem.createDirectory(root + "/pkg/sub");
 		File.saveContent(root + "/Row.hx", row);
 		File.saveContent(root
 			+ "/pkg/Row.hx", 'package pkg;'
@@ -34,6 +34,7 @@ class M14ModuleTypedefFieldsTest {
 				}
 			}');
 		File.saveContent(root + "/Secret.hx", 'private typedef Secret = {final id:Int;} function ping():Int return 9;');
+		File.saveContent(root + "/pkg/Vault.hx", 'package pkg; private typedef Vault = {final id:Int;} function ping():Int return 7;');
 		File.saveContent(root + "/PrivateLink.hx", 'private function pick():Int return 4;
 			typedef PrivateLink = PrivateTools;
 			class PrivateTools {public static function pick():String return "other";}');
@@ -41,6 +42,25 @@ class M14ModuleTypedefFieldsTest {
 			extern inline overload function pick(s:String):String return s;
 			typedef Link = Tools;
 			class Tools {public static function pick():String return "other"; public static function fallback():Int return 9;}');
+		check('typedef Main = {final id:Int;}
+			function f():String return "module";
+			class Base {public var f:()->Int = () -> 7; public function new() {}}
+			class Sub extends Base {public function read():Int return f();}
+			function main() {if (new Sub().read() != 7) throw "wrong f";}', "");
+		final lookup = 'class Main {static function main() {var r = Row.duplicate({label:"ok"}); var n = Vault.ping();}}';
+		for (entry in [
+			{prefix: "import pkg.*;", path: "Main"},
+			{prefix: "package pkg.sub;", path: "pkg.sub.Main"}
+		]) {
+			final typed = check(entry.prefix + lookup, "", false, null, entry.path) ?? throw "missing " + entry.path;
+			final statements = typed.getTypedClasses()[0].getFunctions()[0].getBody().getStatements();
+			final owners = [
+				for (statement in statements)
+					statement.getExpressions()[0].getDeclaration()?.getModulePath()
+			];
+			if (owners.join(",") != "pkg.Row,pkg.Vault")
+				throw entry.prefix + " selected " + owners;
+		}
 		check('class Main {
 			final items:Array<Row>;
 			public function new(input:{?rows:Array<Row>}) {
@@ -125,15 +145,18 @@ class M14ModuleTypedefFieldsTest {
 		final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
 		loader.markResolvedAlready([entry]);
 		final modules = [TyperStage.typeResolvedModule(entry, index, loader, true)];
-		for (provider in ["pkg.Row", "Link", "PrivateLink"])
-			modules.push(TyperStage.typeResolvedModule(index.getRegisteredModule(provider), index, loader, true));
+		for (provider in ["pkg.Row", "Link", "PrivateLink"]) {
+			final module = index.getRegisteredModule(provider) ?? throw "missing " + provider;
+			modules.push(TyperStage.typeResolvedModule(module, index, loader, true));
+		}
 		MacroState.reset();
 		MacroState.setCompilationDefines(HxDefineMap.fromRawDefines(["target.name=cross"]));
 		MacroTypeHandles.beginHookScope();
 		final types = MacroTypeServices.forHooks(modules, index, loader);
 		types.setGenerationPhase(true);
 		types.bindGeneration(modules);
-		if (!types.mainDeclaration("Entry").getOwner().equals(index.moduleFields("Entry").getIdentity()))
+		final holder = index.moduleFields("Entry") ?? throw "missing Entry module fields";
+		if (!types.mainDeclaration("Entry").getOwner().equals(holder.getIdentity()))
 			throw "entry point lost its module holder";
 		types.mainHandle("Entry");
 		final services = MacroContextHostServices.forCall(file, null, null, [root], null, null, types);
@@ -165,10 +188,10 @@ class M14ModuleTypedefFieldsTest {
 			throw "wrong overload owners " + selected;
 	}
 
-	static function check(source:String, error:String, exportCall:Bool = false, ?stockError:String):Void {
-		final file = root + "/Main.hx";
+	static function check(source:String, error:String, exportCall:Bool = false, ?stockError:String, modulePath:String = "Main"):Null<TypedModule> {
+		final file = root + "/" + StringTools.replace(modulePath, ".", "/") + ".hx";
 		File.saveContent(file, source);
-		final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", ["-cp", root, "-main", "Main", "--interp"]);
+		final stock = ObservedProcess.run(Sys.getEnv("HAXE_INTERP") ?? "haxe", ["-cp", root, "-main", modulePath, "--interp"]);
 		final diagnostic = stockError ?? switch error {
 			case "not compatible": "should be Int";
 			case "No compatible": "Int should be Row";
@@ -177,7 +200,7 @@ class M14ModuleTypedefFieldsTest {
 		if (error == "" ? !stock.succeeded()
 			|| stock.stdout != (exportCall ? "ok\n" : "") : stock.code != 1 || stock.stderr.indexOf(diagnostic) < 0)
 			throw source + stock.stderr + stock.stdout;
-		final main = new ResolvedModule("Main", file, ParserStage.parse(source, file));
+		final main = new ResolvedModule(modulePath, file, ParserStage.parse(source, file));
 		final index = TyperIndex.buildHeaders([main]);
 		final loader = new ModuleLoader([root, M14Stage0StdPath.locate()], new haxe.ds.StringMap<String>(), index);
 		loader.markResolvedAlready([main]);
@@ -186,7 +209,7 @@ class M14ModuleTypedefFieldsTest {
 		} catch (failure:TyperError) {
 			if (error == "" || failure.message.indexOf(error) < 0)
 				throw failure;
-			return;
+			return null;
 		}
 		if (error != "")
 			throw "accepted " + source;
@@ -202,6 +225,7 @@ class M14ModuleTypedefFieldsTest {
 			}
 		if (exportCall)
 			checkExport(typed, index, loader, file);
+		return typed;
 	}
 
 	/** Both the receiver and the selected static must name the private module holder. */
