@@ -15,7 +15,7 @@
 	  selection may try a parameter type that the argument does not fit.
 	- It rejects only well-understood shapes, and only when both types are
 	  complete (no inference variables left):
-	  - an anonymous record used as a primitive, including through a typedef,
+	  - an anonymous record or a declared enum used as a primitive, including through a typedef,
 	  - two different primitives among Int, Float, String, and Bool, including
 		a plain primitive entering a nullable primitive slot, except Int
 		entering Float (`String should be Int`);
@@ -35,17 +35,22 @@ class TyAuthoredAssignmentCheck {
 
 	/** Throw the upstream diagnostic when `actual` provably cannot enter `expected`. */
 	public static function check(expected:Null<TyType>, actual:Null<TyType>, untypedContext:Bool, filePath:String, position:HxPos, ?writtenExpected:String,
-			?writtenExpectedLater:Void->Null<String>):Void {
+			?writtenExpectedLater:Void->Null<String>, ?index:TyperIndex):Void {
 		if (expected == null || actual == null || untypedContext)
 			return;
 		if (expected.hasUnknownComponent() || actual.hasUnknownComponent())
 			return;
-		if (describe(expected, actual) == null)
+		final nominal = TyAliasExpansion.reveal(actual).getNominalIdentity();
+		final enumMismatch = nominal != null
+			&& isPlainPrimitive(TyAliasExpansion.reveal(expected))
+			&& index?.getByFullName(nominal.getCanonicalName())?.getIsEnum() == true;
+		if (!enumMismatch && describe(expected, actual) == null)
 			return;
 		// Name the destination as written only once a mismatch is certain; finding
 		// that name may resolve a type hint, which a passing check never needs.
 		final written = writtenExpected != null ? writtenExpected : writtenExpectedLater == null ? null : writtenExpectedLater();
-		throw new TyperError(filePath, position, describe(expected, actual, written));
+		throw new TyperError(filePath, position,
+			enumMismatch ? actual.getDisplay() + " should be " + (written ?? expected.getDisplay()) : describe(expected, actual, written));
 	}
 
 	/**

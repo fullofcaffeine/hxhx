@@ -5815,9 +5815,12 @@ class OcamlBuilder {
 																	continue;
 																final ctorExpr = isSameModule ? OcamlExpr.EIdent(name) : OcamlExpr.EField(OcamlExpr.EIdent(modName),
 																	name);
+																// Array reads expect the same boxed enum as an authored literal.
+																final element = OcamlGenericContainerCarrier.boxContainerElement(ef.type, ctorExpr,
+																	genericContainerCarrierServices());
 																pushes.push(OcamlExpr.EApp(OcamlExpr.EIdent("ignore"), [
 																	OcamlExpr.EApp(OcamlExpr.EField(OcamlExpr.EIdent("HxArray"), "push"),
-																		[OcamlExpr.EIdent(tmp), ctorExpr])
+																		[OcamlExpr.EIdent(tmp), element])
 																]));
 															}
 															OcamlExpr.ELet(tmp, init, OcamlExpr.ESeq(pushes.concat([OcamlExpr.EIdent(tmp)])), false);

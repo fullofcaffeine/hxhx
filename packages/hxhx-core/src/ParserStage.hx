@@ -310,6 +310,6 @@ class ParserStage {
 		compiler process now has exactly one parser.
 	**/
 	public static function cacheConfigurationRevision():String {
-		return "hxhx-parser-schema-v15|frontend=haxe";
+		return "hxhx-parser-schema-v16|frontend=haxe";
 	}
 }

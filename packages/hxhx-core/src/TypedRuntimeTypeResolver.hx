@@ -92,8 +92,8 @@ class TypedRuntimeTypeResolver {
 		final direct = root ?? HxRootedPath.unrooted(path);
 		final unqualified = path == direct && path.indexOf(".") < 0;
 		final holder = if (declaration == null) {
-			context.privateAliasHolder(direct, unqualified);
-		} else if (declaration.getCanonicalName() == declaration.getModulePath() && declaration.getKind().match(Alias(_))) {
+			context.moduleValueHolder(direct, unqualified);
+		} else if (declaration.getCanonicalName() == declaration.getModulePath()) {
 			index.moduleFields(declaration.getModulePath());
 		} else null;
 		if (holder != null) {
@@ -121,6 +121,8 @@ class TypedRuntimeTypeResolver {
 			}
 		}
 		final provider = index.resolveDeclarationNominalProvider(declaration);
+		if (holder != null && position != null && provider != null && provider.getIsEnum() && hasMember(holder, member) && !hasMember(provider, member))
+			throw new TyperError(context.getFilePath(), position, "Enum<" + provider.getFullName() + "> has no field " + member);
 		if (holder != null && provider == null && position != null)
 			throw new TyperError(context.getFilePath(), position, holder.getModulePath() + " is not a value");
 		return provider;

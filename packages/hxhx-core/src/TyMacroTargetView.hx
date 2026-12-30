@@ -27,13 +27,14 @@ final class TyMacroTargetView {
 	/**
 		Whether a compile that does not type this module's macro bodies
 		(`MacroCompilationContext.typesMacroBodies`) sees `fn`, a function of class `className` in
-		`filePath`, through its target view. hxhx's own bundled-sources macro keeps its body and its
-		written signature (`MacroCompilationContext.isBundledSourcesMacro`).
+		`filePath`, through its target view. Only a host without interpreted expansion retains the
+		bundled-sources macro body and written signature (`MacroCompilationContext.isBundledSourcesMacro`).
 	**/
-	public static function applies(fn:HxFunctionDecl, className:String, filePath:Null<String>):Bool {
+	public static function applies(fn:HxFunctionDecl, className:String, filePath:Null<String>, ?context:MacroCompilationContext):Bool {
 		return HxFunctionDecl.getMetadata(fn).indexOf("macro") >= 0
 			&& HxFunctionDecl.getHasBody(fn)
-			&& !MacroCompilationContext.isBundledSourcesMacro(className + "." + HxFunctionDecl.getName(fn), filePath);
+			&& (context?.interpretsMacros == true
+				|| !MacroCompilationContext.isBundledSourcesMacro(className + "." + HxFunctionDecl.getName(fn), filePath));
 	}
 
 	/** The bodyless declaration that a target compile types for the macro function `fn`. */
@@ -88,7 +89,7 @@ final class TyMacroTargetView {
 		for (cls in HxModuleDecl.getClasses(decl)) {
 			final className = HxClassDecl.getName(cls);
 			for (fn in HxClassDecl.getFunctions(cls)) {
-				if (!applies(fn, className, filePath))
+				if (!applies(fn, className, filePath, macroContext))
 					continue;
 				final span = omittedBodySpan(source, fn);
 				if (span != null)

@@ -5467,6 +5467,7 @@ class HxParser {
 		var packagePath = "";
 		final directives = new Array<HxModuleDirective>();
 		var hasToplevelMain = false;
+		var hasEnum = false;
 		final moduleFields = new Array<HxFieldDecl>();
 
 		if (acceptKeyword(KPackage)) {
@@ -5855,6 +5856,7 @@ class HxParser {
 					classes.push(new HxClassDecl(name, false, [], [], "", metadata, false, [], moduleMemberVisibility, [], typeIsExtern, null, parameters,
 						{start: start, end: end}));
 				case TIdent("enum"):
+					hasEnum = true;
 					pendingTypeMetadata = [];
 					bump();
 					skipScannedTypeDeclaration();
@@ -5890,6 +5892,15 @@ class HxParser {
 				}
 			}
 		}
+		// Only a primary class can own the merged fields. A sibling is a distinct
+		// type, and enum enrichment must never replace a same-named value holder.
+		final hasValues = moduleFunctions.length > 0 || moduleFields.length > 0;
+		if (hasValues && chosen == null && expected.length > 0 && (hasEnum || classes.length > 0 || typedefs.length > 0)) {
+			final holder = new HxClassDecl(expected + "_Fields_", hasToplevelMain, moduleFunctions, moduleFields, "", ["__hxhx_module_fields"], false, [],
+				HxVisibility.Private);
+			classes.push(holder);
+			return new HxModuleDecl(packagePath, directives, holder, classes, false, hasToplevelMain, typedefs);
+		}
 		if (chosen == null)
 			for (candidate in classes)
 				if (HxClassDecl.getMetadata(candidate).indexOf("__hxhx_abstract") < 0) {
@@ -5898,16 +5909,7 @@ class HxParser {
 				}
 		if (chosen == null && classes.length > 0)
 			chosen = classes[0];
-		if (moduleFunctions.length > 0 || moduleFields.length > 0) {
-			// A typedef owns the module's type name, even when a function appears first.
-			// Give its values a separate owner instead of merging them into a sibling class.
-			for (alias in typedefs)
-				if (alias.getName() == expected) {
-					final holder = new HxClassDecl(expected + "_Fields_", hasToplevelMain, moduleFunctions, moduleFields, "", ["__hxhx_module_fields"], false,
-						[], HxVisibility.Private);
-					classes.push(holder);
-					return new HxModuleDecl(packagePath, directives, holder, classes, false, hasToplevelMain, typedefs);
-				}
+		if (hasValues) {
 			final base = chosen == null ? new HxClassDecl(expected.length > 0 ? expected : "Unknown", false, [], []) : chosen;
 			final mergedFunctions = moduleFunctions.concat(HxClassDecl.getFunctions(base));
 			final mergedFields = moduleFields.concat(HxClassDecl.getFields(base));
