@@ -5899,6 +5899,15 @@ class HxParser {
 		if (chosen == null && classes.length > 0)
 			chosen = classes[0];
 		if (moduleFunctions.length > 0 || moduleFields.length > 0) {
+			// A typedef owns the module's type name, even when a function appears first.
+			// Give its values a separate owner instead of merging them into a sibling class.
+			for (alias in typedefs)
+				if (alias.getName() == expected) {
+					final holder = new HxClassDecl(expected + "_Fields_", hasToplevelMain, moduleFunctions, moduleFields, "", ["__hxhx_module_fields"], false,
+						[], HxVisibility.Private);
+					classes.push(holder);
+					return new HxModuleDecl(packagePath, directives, holder, classes, false, hasToplevelMain, typedefs);
+				}
 			final base = chosen == null ? new HxClassDecl(expected.length > 0 ? expected : "Unknown", false, [], []) : chosen;
 			final mergedFunctions = moduleFunctions.concat(HxClassDecl.getFunctions(base));
 			final mergedFields = moduleFields.concat(HxClassDecl.getFields(base));

@@ -650,8 +650,8 @@ class TyperStage {
 		short-name fallback here could misclassify `model.Api.PI` as an unrelated type
 		named `PI`, which would recreate the backend spelling guess this layer removes.
 	**/
-	static function exactDirectiveProvider(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex,
-			loader:ModuleLoader):Null<TyNominalInfo> {
+	static function exactDirectiveProvider(path:String, packagePath:String, sourceDirectives:Array<HxModuleDirective>, index:TyperIndex, loader:ModuleLoader,
+			memberImport:Bool = false):Null<TyNominalInfo> {
 		if (index == null || path == null || path.length == 0)
 			return null;
 		var provider = index.getByFullName(path);
@@ -659,6 +659,8 @@ class TyperStage {
 			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
 			provider = index.getByFullName(path);
 		}
+		if (provider == null && memberImport)
+			return index.moduleFields(path);
 		return provider != null && provider.getVisibility() == HxVisibility.Public ? provider : null;
 	}
 
@@ -708,7 +710,11 @@ class TyperStage {
 			return [];
 		if (loader != null)
 			loader.ensureTypeAvailable(path, packagePath, sourceDirectives);
-		return index.getByModulePath(path);
+		final providers = index.getByModulePath(path);
+		final holder = index.moduleFields(path);
+		if (holder != null)
+			providers.push(holder);
+		return providers;
 	}
 
 	/**
@@ -859,7 +865,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -876,7 +882,7 @@ class TyperStage {
 					while (separator > 0 && resolved == null) {
 						final ownerPath = path.substr(0, separator);
 						final memberName = path.substr(separator + 1);
-						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader);
+						final provider = exactDirectiveProvider(ownerPath, packagePath, sourceDirectives, index, loader, true);
 						if (provider != null && memberName.indexOf(".") < 0 && providerDefinesStaticMember(provider, memberName))
 							resolved = new TyModuleDirective(source, StaticMemberImport(memberName), [provider.getIdentity()]);
 						separator = ownerPath.lastIndexOf(".");
@@ -1843,8 +1849,10 @@ class TyperStage {
 					case _: false;
 				};
 				final nonRuntimeQualifier = switch (expression) {
-					case EField(receiver, _):
-						Std.isOfType(TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment, context), TyAbstractInfo);
+					case EField(receiver, _): (method.getIsModuleLevel()
+							&& context.getIndex()
+								.moduleFields(method.getModulePath()) != null) || Std.isOfType(TypedRuntimeTypeResolver.resolveQualifier(receiver,
+							lexicalEnvironment, context), TyAbstractInfo);
 					case _: false;
 				};
 				return TypedMemberResolution.method(method, qualifyBareMethod, nonRuntimeQualifier);
@@ -1859,6 +1867,7 @@ class TyperStage {
 				case _: false;
 			};
 			final nonRuntimeQualifierField = switch (expression) {
+				case EField(_, _) if (field.getIsModuleLevel() && context.getIndex().moduleFields(field.getModulePath()) != null): true;
 				case EField(receiver, _) if (field.getIsStatic()): final owner = TypedRuntimeTypeResolver.resolveQualifier(receiver, lexicalEnvironment,
 						context); Std.isOfType(owner, TyAbstractInfo) && !owner.getIdentity().equals(field.getOwner());
 				case _: false;
@@ -4295,7 +4304,7 @@ class TyperStage {
 						// A local or unannotated field holding a class/enum statics (`var s = Something`) calls its static members.
 						final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 						final staticOwner = alias != null ? alias : scope.resolveSymbol(typeOrValue) == null
-							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx) : null;
+							&& isUpperStartName(typeOrValue) ? TypedRuntimeTypeResolver.resolveTypeQualifier(typeOrValue, scope, ctx, field, pos) : null;
 						if (staticOwner != null) {
 							final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 							return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
@@ -4307,7 +4316,7 @@ class TyperStage {
 							final parts = dotted.split(".");
 							final last = parts.length == 0 ? "" : parts[parts.length - 1];
 							if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+								final staticOwner = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 								if (staticOwner != null) {
 									final effectiveStaticOwner = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 									return resolveCallSelectionCandidate(effectiveStaticOwner, field, true, args, scope, ctx, pos, null, null,
@@ -5102,7 +5111,7 @@ class TyperStage {
 					}
 				}
 			case EField(object, name):
-				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx), name, ctx), name);
+				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx, name), name, ctx), name);
 			case _: null;
 		};
 	}
@@ -5300,7 +5309,7 @@ class TyperStage {
 				final alias = TypedRuntimeTypeResolver.staticsAlias(object, scope, ctx);
 				final staticOwner = alias != null ? alias : dotted.length == 0
 					|| scope.resolveSymbol(dottedParts[0]) != null
-					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+					|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 				if (staticOwner != null) {
 					final effectiveStatic = TyReceiverMemberLookup.forwardedStaticOwner(staticOwner, field, ctx);
 					final selected = effectiveStatic == null ? null : effectiveStatic.fieldInfo(field);
@@ -6215,7 +6224,7 @@ class TyperStage {
 			final parts = dotted.split(".");
 			final last = parts.length == 0 ? "" : parts[parts.length - 1];
 			if (scope.resolveSymbol(parts[0]) == null && isUpperStartName(last)) {
-				final rawStatic = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+				final rawStatic = TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, _field, pos);
 				final c = TyReceiverMemberLookup.forwardedStaticOwner(rawStatic, _field, ctx);
 				if (c != null) {
 					final field = c.fieldInfo(_field);
@@ -6329,7 +6338,7 @@ class TyperStage {
 		final alias = TypedRuntimeTypeResolver.staticsAlias(obj, scope, ctx);
 		final rawStaticOwner = alias != null ? alias : dotted.length == 0
 			|| scope.resolveSymbol(dottedParts[0]) != null
-			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx);
+			|| !isUpperStartName(dottedLast) ? null : TypedRuntimeTypeResolver.resolveTypeQualifier(dotted, scope, ctx, field, pos);
 		final staticOwner = TyReceiverMemberLookup.forwardedStaticOwner(rawStaticOwner, field, ctx);
 		if (staticOwner != null) {
 			final staticField = staticOwner.fieldInfo(field);

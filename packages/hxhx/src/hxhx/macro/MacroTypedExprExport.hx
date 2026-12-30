@@ -275,7 +275,9 @@ class MacroTypedExprExport {
 				writeNode(exprs[1], pos, false);
 				writeTrailer(pos, nodeType);
 			case ArrayDecl:
-				if (exprs.length == 1 && (exprs[0].getTag() == SourceFor || exprs[0].getTag() == ControlFor)) {
+				if (crossGeneration && exprs.length == 1 && exprs[0].getTag() == SourceFor) {
+					writeBlock(MacroGenerationLoop.comprehension(exprs[0], nodeType, enumSwitch), pos, nodeType);
+				} else if (exprs.length == 1 && (exprs[0].getTag() == SourceFor || exprs[0].getTag() == ControlFor)) {
 					writeSourceForComprehension(exprs[0], pos, nodeType);
 				} else {
 					writer.string("TArrayDecl");
@@ -415,14 +417,13 @@ class MacroTypedExprExport {
 			case ArrayComprehension:
 				writeArrayComprehension(node, pos, nodeType);
 			case ArrayAppend:
+				final intType = TyType.fromHintText("Int");
+				final pushType = TyType.functionType([exprs[1].getType()], intType);
+				final push = TypedExpr.fieldRead(exprs[0], "push", pushType, node.getPosition());
 				writer.string("TCall");
-				writer.string("TField");
-				writeNode(exprs[0], pos, false);
-				writer.string("FDynamic");
-				writer.string("push");
-				writeTrailer(pos, TyType.unknown());
+				writeFieldRead(push, pos, pushType, true);
 				writeNodeList([exprs[1]], pos);
-				writeTrailer(pos, nodeType);
+				writeTrailer(pos, intType);
 			case MapInsert:
 				writer.string("TCall");
 				writer.string("TField");

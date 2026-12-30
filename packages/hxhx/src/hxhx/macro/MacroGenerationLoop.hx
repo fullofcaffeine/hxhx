@@ -1,6 +1,24 @@
 package hxhx.macro;
 
 /**
+	Source comprehensions must go through the same loop lowering as statements.
+	Each yield appends to one fresh array, including inside guards and nested loops.
+	The final read shares its binding with the declaration and all appends.
+**/
+function comprehension(loop:TypedExpr, type:TyType, temps:MacroEnumSwitch):Array<TypedExpr> {
+	final element = TypedArrayLiteral.elementType(type) ?? throw new MacroTypeUnsupported("missing comprehension element type");
+	final pos = loop.getPosition();
+	final binding = temps.temporary(type, "__hxhx_comp");
+	final name = binding.getSourceName();
+	final result = TypedExpr.localRead(name, type, pos, binding);
+	return [
+		TypedExpr.temporary(name, "", TypedExpr.arrayDecl([], type, pos), TyType.fromHintText("Void"), pos, binding),
+		TypedArrayComprehensionLowering.appendYields(loop, result, element),
+		result
+	];
+}
+
+/**
 	Cross generation exposes integer intervals and arrays as indexed loops.
 	Bounds are evaluated once, array length is re-read, and a continue cannot
 	bypass the increment. Keep the original loop binding and control target.
@@ -8,7 +26,8 @@ package hxhx.macro;
 function indexed(node:TypedExpr, temps:MacroEnumSwitch):Null<Array<TypedExpr>> {
 	final parts = node.getExpressions();
 	final locals = node.getLocalBindings();
-	if (locals.length != 1 || parts.length != 2)
+	// A nullable array can carry a third child describing its iterator fallback.
+	if (locals.length != 1 || (parts.length != 2 && !(parts.length == 3 && parts[2].getTag() == IteratorProtocol)))
 		return null;
 	final source = parts[0];
 	final range = source.getTag().match(Range | FixedRange);

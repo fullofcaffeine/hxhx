@@ -1430,7 +1430,11 @@ class MacroTypeServices {
 		writer.string("class");
 		final removed = pruned && !generation.hasClass(info);
 		nominalBase(writer, info, cls == null ? [] : cls.getTypeParameterIds(), removed || (cls != null && cls.getIsExtern()));
-		writer.string(index.isGenericBuild(info.getIdentity()) ? "KGenericBuild" : "KNormal");
+		if (index.moduleFields(info.getModulePath()) == info) {
+			writer.string("KModuleFields");
+			writer.string(info.getModulePath());
+		} else
+			writer.string(index.isGenericBuild(info.getIdentity()) ? "KGenericBuild" : "KNormal");
 		writer.bool(cls != null && cls.getIsInterface());
 		// hxhx's index does not record `final` or `abstract` classes yet.
 		writer.bool(false);

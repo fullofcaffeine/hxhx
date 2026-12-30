@@ -895,6 +895,15 @@ class TypedBodyBuilder {
 			typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
 			memberResolver:Null<TypedMemberDeclarationResolver>):TypedExpr {
 		return switch expression {
+			case ESourceGroup(children, sourcePosition) if (TyArrayComprehension.endsInControl(children)):
+				if (environment != null)
+					environment.enterLexicalScope();
+				final last = children.length - 1;
+				final effects = buildExpressions(children.slice(0, last), sourcePosition, environment, typeResolver, callResolver, memberResolver);
+				effects.push(buildComprehensionYield(children[last], element, sourcePosition, environment, typeResolver, callResolver, memberResolver));
+				if (environment != null)
+					environment.exitLexicalScope();
+				TypedExpr.sourceGroup(effects, TyType.fromHintText("Void"), exactPosition(sourcePosition));
 			case ESourceFor(binding, iterable, body, sourcePosition):
 				final loopType = expressionType(expression, sourcePosition, environment, typeResolver);
 				buildSourceFor(expression, binding, iterable, body, sourcePosition, loopType, environment, typeResolver, callResolver, memberResolver, element);

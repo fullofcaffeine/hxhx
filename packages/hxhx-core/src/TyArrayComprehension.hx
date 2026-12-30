@@ -4,6 +4,17 @@ private enum ComprehensionYieldKind {
 	MapEntry;
 }
 
+/** A block's final guard or loop controls whether a value is yielded. Earlier expressions are ordinary effects. */
+function endsInControl(children:Array<HxExpr>):Bool {
+	if (children.length == 0)
+		return false;
+	return switch children[children.length - 1] {
+		case ESourceIf(_, _, _, _) | ESourceFor(_, _, _, _): true;
+		case ESourceGroup(nested, _): endsInControl(nested);
+		case _: false;
+	};
+}
+
 /**
 	Infer collection elements from yielded values, not the Void result of a loop.
 	The authored tree stays intact. Loop and guard scopes follow typed-body replay,
@@ -33,6 +44,14 @@ function infer(input:{
 	}
 	function yieldedType(expression:HxExpr):TyType {
 		return switch expression {
+			case ESourceGroup(children, _) if (endsInControl(children)):
+				input.scope.enterLexicalScope();
+				final last = children.length - 1;
+				for (index in 0...last)
+					input.typeExpression(children[index], null);
+				final result = yieldedType(children[last]);
+				input.scope.exitLexicalScope();
+				result;
 			case ESourceFor(_, _, _, _):
 				TySourceFor.infer({
 					expression: expression,

@@ -324,7 +324,7 @@ class TyperIndex {
 		`TyAliasExpansion.revealNonNullable`, matching Haxe 4.3.7. Structural, function,
 		and primitive aliases have no nominal provider and return null.
 	**/
-	function resolveDeclarationNominalProvider(declaration:Null<TyTypeDeclaration>):Null<TyNominalInfo> {
+	public function resolveDeclarationNominalProvider(declaration:Null<TyTypeDeclaration>):Null<TyNominalInfo> {
 		if (declaration == null)
 			return null;
 		final identity = switch (declaration.getKind()) {
@@ -405,6 +405,15 @@ class TyperIndex {
 
 	public function getByFullName(fullName:String):Null<TyNominalInfo> {
 		return byFullName.exists(fullName) ? byFullName.get(fullName) : null;
+	}
+
+	/** Only the parser's private module holder exposes top-level values alongside a typedef. */
+	public function moduleFields(path:String):Null<TyNominalInfo> {
+		final source = registeredModules.get(path);
+		if (source == null)
+			return null;
+		final holder = HxModuleDecl.getMainClass(ResolvedModule.getParsed(source).getDecl());
+		return HxClassDecl.getMetadata(holder).indexOf("__hxhx_module_fields") < 0 ? null : bySourceClass.get(holder);
 	}
 
 	public function getAbstractByFullName(fullName:String):Null<TyAbstractInfo> {
