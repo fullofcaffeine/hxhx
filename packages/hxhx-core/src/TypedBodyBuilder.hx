@@ -895,7 +895,10 @@ class TypedBodyBuilder {
 			typeResolver:Null<TypedExprTypeResolver>, callResolver:Null<TypedCallDeclarationResolver>,
 			memberResolver:Null<TypedMemberDeclarationResolver>):TypedExpr {
 		return switch expression {
-			case ESourceGroup(children, sourcePosition) if (TyArrayComprehension.endsInControl(children)):
+			case EParenthesized(inner, sourcePosition):
+				TypedExpr.parenthesized(buildComprehensionYield(inner, element, sourcePosition, environment, typeResolver, callResolver, memberResolver),
+					exactPosition(sourcePosition));
+			case ESourceGroup(children, sourcePosition) if (children.length > 0):
 				if (environment != null)
 					environment.enterLexicalScope();
 				final last = children.length - 1;
@@ -1000,9 +1003,9 @@ class TypedBodyBuilder {
 			case ENull:
 				TypedExpr.nullValue(nodeType, position);
 			case EPrivateAccess(inner, sourcePosition):
-				TypedExpr.privateAccess(buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
-					selectedCallType),
-					exactPosition(sourcePosition));
+				final buildInner = () -> buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
+					selectedCallType);
+				TypedExpr.privateAccess(environment == null ? buildInner() : environment.withPrivateAccess(buildInner), exactPosition(sourcePosition));
 			case EParenthesized(inner, sourcePosition):
 				TypedExpr.parenthesized(buildExpr(inner, null, sourcePosition, environment, typeResolver, callResolver, memberResolver, expected,
 					selectedCallType),
@@ -1302,6 +1305,15 @@ class TypedBodyBuilder {
 					// A resolved `using` extension call keeps its receiver field shape so `@:resolve`
 					// on an abstract receiver does not intercept the extension method name.
 					final typedCallee = switch (callee) {
+						// A module path has no runtime receiver. The selected overload already owns its exact holder.
+						case EField(_, name) | EIdent(name)
+							if (resolution.getRequiresOwnerQualification()
+								&& selected.getIsModuleLevel()
+								&& resolution.getExtensionProvider() == null):
+							final signature = selected.getTypeParameterIds()
+								.length > 0 ? callable : TyCallableSignature.fromDeclaration(selected)
+								.getFunctionType();
+							TypedExpr.staticMethodRead(name, selected, signature, null, true);
 						case EField(extObject, extField) if (resolution.getExtensionProvider() != null):
 							TypedExpr.fieldRead(buildExpr(extObject, null, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
 								extField, callable == null ? TyType.unknown() : callable, null);

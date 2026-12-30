@@ -6,7 +6,8 @@ package hxhx.macro;
 	The final read shares its binding with the declaration and all appends.
 **/
 function comprehension(loop:TypedExpr, type:TyType, temps:MacroEnumSwitch):Array<TypedExpr> {
-	final element = TypedArrayLiteral.elementType(type) ?? throw new MacroTypeUnsupported("missing comprehension element type");
+	// A still-open Array element has no conversion contract yet.
+	final element = TypedArrayLiteral.elementType(type) ?? TyType.unknown();
 	final pos = loop.getPosition();
 	final binding = temps.temporary(type, "__hxhx_comp");
 	final name = binding.getSourceName();
@@ -21,24 +22,36 @@ function comprehension(loop:TypedExpr, type:TyType, temps:MacroEnumSwitch):Array
 /**
 	Cross generation exposes integer intervals and arrays as indexed loops.
 	Bounds are evaluated once, array length is re-read, and a continue cannot
-	bypass the increment. Keep the original loop binding and control target.
+	bypass the increment. Other iterables use the selected protocol, saving
+	each pair once before reading its key and value.
 **/
-function indexed(node:TypedExpr, temps:MacroEnumSwitch):Null<Array<TypedExpr>> {
+function lower(node:TypedExpr, temps:MacroEnumSwitch):Null<Array<TypedExpr>> {
 	final parts = node.getExpressions();
 	final locals = node.getLocalBindings();
 	// A nullable array can carry a third child describing its iterator fallback.
-	if (locals.length != 1 || (parts.length != 2 && !(parts.length == 3 && parts[2].getTag() == IteratorProtocol)))
+	if ((locals.length != 1 && locals.length != 2) || (parts.length != 2 && !(parts.length == 3 && parts[2].getTag() == IteratorProtocol)))
 		return null;
 	final source = parts[0];
 	final range = source.getTag().match(Range | FixedRange);
 	final applied = TyAliasExpansion.revealNonNullable(source.getType());
 	final identity = applied.getNominalIdentity();
-	if (!range && (identity == null || identity.getCanonicalName() != "Array"))
-		return null;
+	if (!range && (identity == null || identity.getCanonicalName() != "Array")) {
+		if (parts.length != 3)
+			return null;
+		final target = node.getControlTarget();
+		return TypedIteratorProtocol.lowerExpression({
+			protocol: parts[2],
+			bindings: locals,
+			body: parts[1],
+			position: node.getPosition(),
+			target: target,
+			owner: target.getOwnerIdentity()
+		}).getExpressions();
+	}
 	final pos = node.getPosition();
 	final intType = TyType.fromHintText("Int");
 	final voidType = TyType.fromHintText("Void");
-	final variable = locals[0];
+	final variable = locals[locals.length - 1];
 	final bounds = source.getExpressions();
 	final start = range ? bounds[0] : TypedExpr.intLiteral(0, intType, pos);
 	final end = range ? bounds[1] : source;
@@ -50,9 +63,10 @@ function indexed(node:TypedExpr, temps:MacroEnumSwitch):Null<Array<TypedExpr>> {
 	final condition = TypedExpr.binary("<", i, limit, TyType.fromHintText("Bool"), pos);
 	final increment = TypedExpr.unary(Increment, range ? Postfix : Prefix, i, intType, pos);
 	final current = range ? increment : TypedExpr.arrayAccess(stop, i, variable.getType(), pos);
-	final body = [
-		TypedExpr.temporary(variable.getSourceName(), "", current, voidType, pos, variable)
-	];
+	final body = new Array<TypedExpr>();
+	if (locals.length == 2)
+		body.push(TypedExpr.temporary(locals[0].getSourceName(), "", i, voidType, pos, locals[0]));
+	body.push(TypedExpr.temporary(variable.getSourceName(), "", current, voidType, pos, variable));
 	if (!range)
 		body.push(increment);
 	body.push(parts[1]);

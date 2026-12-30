@@ -1,5 +1,7 @@
 import TyGenericBuildRequest.TyGenericBuildHelper;
 
+using Lambda;
+
 /**
 	Selects runtime class values from the same declaration context as ordinary typing.
 
@@ -48,6 +50,7 @@ class TypedRuntimeTypeResolver {
 				return null;
 			if (parts.length == 1) {
 				if (hasMember(context.currentClass(), name)
+					|| context.moduleMember(name) != null
 					|| context.importedStaticField(name) != null
 					|| context.importedStaticMethod(name) != null
 					|| hasModuleEnumValue(context, name))
@@ -75,42 +78,57 @@ class TypedRuntimeTypeResolver {
 	}
 
 	/**
-		A module path selects its own public values before a typedef's underlying statics.
-		A short name bound by a local type or import names only the type. Never turn
-		the typedef itself into a runtime object, or follow it to another module's fields.
+		Only a direct module path selects its holder. Imports and using directives
+		bind the short type name. Check visibility after selecting the member so
+		a private declaration cannot expose a same-named static on the alias target.
 	 */
-	static function memberOwner(path:String, member:String, context:TyperContext, position:Null<HxPos>):Null<TyNominalInfo> {
+	static function memberOwner(path:String, member:String, context:TyperContext, environment:TyFunctionEnv, position:Null<HxPos>):Null<TyNominalInfo> {
 		final declaration = context.resolveTypeDeclaration(path);
-		if (declaration == null)
-			return null;
 		final index = context.getIndex();
-		final module = declaration.getModulePath();
-		final holder = declaration.getCanonicalName() == module
-			&& declaration.getKind().match(Alias(_)) ? index.moduleFields(module) : null;
+		if (index == null)
+			return null;
+		final root = TyTypeDeclarationCatalog.rootQualifiedPath(path);
+		final direct = root ?? HxRootedPath.unrooted(path);
+		final pkg = context.getPackagePath();
+		final local = pkg.length == 0 ? direct : pkg + "." + direct;
+		final holder = if (declaration == null) {
+			final nearby = root == null && path.indexOf(".") < 0 && local != direct ? context.privateAliasHolder(local) : null;
+			nearby ?? context.privateAliasHolder(direct);
+		} else if (declaration.getCanonicalName() == declaration.getModulePath() && declaration.getKind().match(Alias(_))) {
+			index.moduleFields(declaration.getModulePath());
+		} else null;
 		if (holder != null) {
-			final qualified = path == module && path.indexOf(".") >= 0;
-			if (qualified
-				|| (path == declaration.getShortName() && module != context.getModulePath() && !context.importsLocalName(path))) {
+			final module = holder.getModulePath();
+			final qualified = direct == module && (root != null || direct.indexOf(".") >= 0);
+			final shortName = path.indexOf(".") < 0
+				&& module != context.getModulePath()
+				&& !context.importsLocalName(path)
+				&& !context.getDirectives().exists(d -> HxModuleDirective.getKind(d).match(Using)
+					&& HxModuleDirective.getPath(d) == module);
+			if (qualified || (shortName && (path == module || local == module))) {
 				final field = holder.fieldInfo(member);
-				if (field != null && field.getIsPublic())
+				final methods = holder.staticMethodCandidates(member);
+				if (field != null || methods.length > 0) {
+					final visible = field != null ? field.getIsPublic() : methods.exists(signature -> holder.declarationForSignature(signature).getIsPublic());
+					if (!visible
+						&& module != context.getModulePath()
+						&& position != null
+						&& (environment == null || !environment.privateAccess))
+						throw new TyperError(context.getFilePath(), position, "Cannot access private field " + member);
 					return holder;
-				for (signature in holder.staticMethodCandidates(member)) {
-					final method = holder.declarationForSignature(signature);
-					if (method != null && method.getIsPublic())
-						return holder;
 				}
 			}
 		}
 		final provider = index.resolveDeclarationNominalProvider(declaration);
 		if (holder != null && provider == null && position != null)
-			throw new TyperError(context.getFilePath(), position, module + " is not a value");
+			throw new TyperError(context.getFilePath(), position, holder.getModulePath() + " is not a value");
 		return provider;
 	}
 
 	/** Resolve a dotted type qualifier path, expanding `@:genericBuild` targets to their static owner. */
 	public static function resolveTypeQualifier(path:String, environment:TyFunctionEnv, context:TyperContext, ?member:String,
 			?position:HxPos):Null<TyNominalInfo> {
-		final resolved = member == null ? context.resolveType(path) : memberOwner(path, member, context, position);
+		final resolved = member == null ? context.resolveType(path) : memberOwner(path, member, context, environment, position);
 		final index = context.getIndex();
 		if (resolved != null && index != null && index.isGenericBuild(resolved.getIdentity()) && index.hasGenericBuildExpander()) {
 			final expanded = index.expandGenericBuild(resolved.getIdentity(), [], null, context, environment, null);

@@ -90,7 +90,7 @@ class MacroTypeServices {
 
 	/** Use the same declaration for full DCE and Context.getMainExpr. */
 	public function mainDeclaration(path:String):TyDeclarationInfo {
-		final owner = index.getByFullName(path);
+		final owner = index.getByFullName(path) ?? index.moduleFields(path);
 		final signature = owner == null ? null : owner.staticMethod("main");
 		final method = signature == null ? null : owner.declarationForSignature(signature);
 		if (method == null || signature.getArgs().length != 0)
@@ -101,7 +101,7 @@ class MacroTypeServices {
 	/** Context.getMainExpr exposes a call to the selected static method, including its field and source position. */
 	public function mainHandle(path:String):Int {
 		final method = mainDeclaration(path);
-		final owner = index.getByFullName(path);
+		final owner = index.getByFullName(method.getOwner().getCanonicalName());
 		final signature = method.getSignature();
 		if (generation == null)
 			throw "Missing generation bodies for " + path;

@@ -41,6 +41,9 @@ class TyFunctionEnv {
 	final controlScope:Null<TyControlScope>;
 	final inference:TyFunctionInference;
 	var untypedContext:Bool = false;
+
+	public var privateAccess(default, null):Bool = false;
+
 	var speculative:Bool = false;
 	var indexedUpdateAllocator:Null<TyCompilerTemporaryAllocator> = null;
 	var enumEtaOrdinal:Int = 0;
@@ -228,17 +231,28 @@ class TyFunctionEnv {
 		return untypedContext;
 
 	/** Restore lexical permission on success and on every compiler diagnostic. */
-	public function withUntyped<T>(action:() -> T):T {
+	public function withUntyped<T>(action:() -> T):T
+		return withAccess(action, true, privateAccess);
+
+	/** @:privateAccess changes visibility only. It must not relax type checking. */
+	public function withPrivateAccess<T>(action:() -> T):T
+		return withAccess(action, untypedContext, true);
+
+	function withAccess<T>(action:() -> T, unchecked:Bool, allowPrivate:Bool):T {
 		final previous = untypedContext;
-		untypedContext = true;
+		final previousAccess = privateAccess;
+		untypedContext = unchecked;
+		privateAccess = allowPrivate;
 		try {
 			final result = action();
 			untypedContext = previous;
+			privateAccess = previousAccess;
 			return result;
 		} catch (error:Dynamic) {
 			// Haxe can throw values of any type. This cleanup boundary does not
 			// inspect or convert the payload; it restores state and rethrows it.
 			untypedContext = previous;
+			privateAccess = previousAccess;
 			throw error;
 		}
 	}
@@ -439,6 +453,7 @@ class TyFunctionEnv {
 		final nested = new TyFunctionEnv(input.name, nestedParams, [], input.returnType, input.returnExprType, nestedOwner, null, false, 0, staticContext,
 			null, null, generics);
 		nested.untypedContext = untypedContext;
+		nested.privateAccess = privateAccess;
 		nested.speculative = speculative;
 		for (symbol in enclosingSymbols)
 			nested.enclosingSymbols.push(symbol);
@@ -453,6 +468,7 @@ class TyFunctionEnv {
 	/** Preserve definition-time visibility when deriving a replay or sealed return environment. */
 	function withEnclosingSymbolsFrom(source:TyFunctionEnv):TyFunctionEnv {
 		untypedContext = source.untypedContext;
+		privateAccess = source.privateAccess;
 		speculative = source.speculative;
 		retainedBody = source.retainedBody;
 		for (symbol in source.enclosingSymbols)
@@ -676,6 +692,7 @@ class TyFunctionEnv {
 		final standalone = new TyFunctionEnv(name, [], [], returnType, returnExprType, ownerIdentity, [[]], false, 0, staticContext, standaloneControls,
 			new TyFunctionInference(ownerIdentity), typeParameters, settledOpenFunctionReturn);
 		standalone.untypedContext = untypedContext;
+		standalone.privateAccess = privateAccess;
 		standalone.speculative = true;
 		for (entry in protocolSources)
 			standalone.protocolSources.push(entry);
@@ -772,6 +789,7 @@ class TyFunctionEnv {
 		final copied = new TyFunctionEnv(name, copiedParams, copiedLocals, returnType, returnExprType, ownerIdentity, copiedScopes, false, 0, staticContext,
 			controlScope == null ? null : controlScope.copyForInference(), selectedInference, typeParameters, settledOpenFunctionReturn);
 		copied.untypedContext = untypedContext;
+		copied.privateAccess = privateAccess;
 		copied.speculative = true;
 		for (entry in protocolSources)
 			copied.protocolSources.push(entry);

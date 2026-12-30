@@ -1717,6 +1717,10 @@ class TyperStage {
 				&& declaration.getOwner().getCanonicalName() != current.getIdentity().getCanonicalName();
 			final requiresOwnerQualification = inheritedInstanceCall
 				|| (declaration != null && declaration.getIsEnumConstructor())
+				|| (declaration != null
+					&& declaration.getIsModuleLevel()
+					&& context.getIndex().moduleFields(declaration.getModulePath()) != null
+					&& (callee.match(EField(_, _)) || current == null || !current.getIdentity().equals(declaration.getOwner())))
 				|| switch (callee) {
 					case EIdent(name) if (declaration != null
 						&& declaration.getIsStatic()
@@ -1859,7 +1863,8 @@ class TyperStage {
 			}
 			final importedBareField = switch (expression) {
 				case EIdent(name) | EEnumValue(name) if (lexicalEnvironment.resolveSymbol(name) == null): final current = context.currentClass(); (current == null
-						|| current.fieldInfo(name) == null) && (context.importedStaticField(name) == field
+						|| current.fieldInfo(name) == null) && (field.getIsModuleLevel()
+						|| context.importedStaticField(name) == field
 						|| context.moduleEnumConstructorField(name) == field
 						|| context.moduleEnumAbstractValueField(name) == field
 						|| context.expectedEnumConstructorField(name, expected) == field
@@ -4281,12 +4286,14 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				if (scope.resolveSymbol(name) != null)
 					return null;
-				final owner = ctx.currentClass();
+				final owner = ctx.bareStaticOwner(name);
 				final instanceOwner = !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 				if (instanceOwner != null)
 					return resolveCallSelectionCandidate(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, expectedResult);
 				if (owner != null && owner.staticMethodCandidates(name).length > 0)
 					return resolveCallSelectionCandidate(owner, name, true, args, scope, ctx, pos, null, null, null, expectedResult);
+				if (owner != null && owner.hasField(name))
+					return null;
 				final expectedConstructor = ctx.expectedEnumConstructorMethod(name, expectedResult);
 				final moduleEnumConstructor = expectedConstructor == null ? ctx.moduleEnumConstructorMethod(name) : expectedConstructor;
 				if (moduleEnumConstructor != null)
@@ -5007,7 +5014,7 @@ class TyperStage {
 	}
 
 	static function currentStaticMethodReferenceType(name:String, ctx:TyperContext, ?scope:TyFunctionEnv, ?expectedResult:TyType):Null<TyType> {
-		final c = ctx.currentClass();
+		final c = ctx.bareStaticOwner(name);
 		if (c == null)
 			return null;
 		final candidates = c.staticMethodCandidates(name);
@@ -5093,23 +5100,17 @@ class TyperStage {
 			case EIdent(name) | EEnumValue(name):
 				if (scope.resolveSymbol(name) != null
 					|| currentFieldReferenceType(name, ctx) != null
-					|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null)
-					|| (ctx.importedStaticField(name) != null && !currentMethodShadowsExpectedEnum(name, scope, ctx, expected))) {
-					null;
-				} else {
-					final current = select(ctx.currentClass(), name);
-					if (current != null) {
-						current;
-					} else if (!currentMethodShadowsExpectedEnum(name, scope, ctx, expected)) {
-						final imported = ctx.importedStaticMethod(name);
-						final importedDecl = imported != null
-							&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
-						final enumCtor = bareEnumConstructorDeclaration(name, ctx, expected);
-						enumCtor != null ? enumCtor : importedDecl;
-					} else {
-						null;
-					}
-				}
+					|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null))
+					return null;
+				final owner = ctx.bareStaticOwner(name);
+				if (owner != null)
+					return select(owner, name);
+				if (ctx.importedStaticField(name) != null)
+					return null;
+				final imported = ctx.importedStaticMethod(name);
+				final importedDecl = imported != null
+					&& imported.getCandidates().length == 1 ? imported.getProvider().declarationForSignature(imported.getCandidates()[0]) : null;
+				bareEnumConstructorDeclaration(name, ctx, expected) ?? importedDecl;
 			case EField(object, name):
 				select(TyReceiverMemberLookup.forwardedStaticOwner(TypedRuntimeTypeResolver.resolveQualifier(object, scope, ctx, name), name, ctx), name);
 			case _: null;
@@ -5286,8 +5287,13 @@ class TyperStage {
 					final current = ctx.currentClass();
 					final own = current == null ? null : current.fieldInfo(name);
 					final localField = own != null || scope.isStaticContext() ? own : ctx.instanceField(name, current);
+					final holder = localField == null ? ctx.moduleMember(name) : null;
 					if (localField != null) {
 						localField;
+					} else if (holder != null) {
+						final shadowed = (current != null && current.staticMethod(name) != null)
+							|| (!scope.isStaticContext() && ctx.instanceMethodOwner(name) != null);
+						shadowed ? null : holder.fieldInfo(name);
 					} else if (currentMethodShadowsExpectedEnum(name, scope, ctx, expected)) {
 						null;
 					} else {
@@ -6482,7 +6488,9 @@ class TyperStage {
 			case ERegexLiteral(_, _):
 				// Only authored parsing (the parse oracle) keeps the literal; ordinary parsing lowers it to `new EReg`.
 				throw "regex literal syntax must be lowered before this stage";
-			case EParenthesized(inner, sourcePosition) | EPrivateAccess(inner, sourcePosition):
+			case EPrivateAccess(inner, sourcePosition):
+				scope.withPrivateAccess(() -> inferExprType(inner, scope, ctx, sourcePosition, expectedResult));
+			case EParenthesized(inner, sourcePosition):
 				inferExprType(inner, scope, ctx, sourcePosition, expectedResult);
 			case ECall(EIdent("__hxhx_expr_meta"), [EString(_), EString(_), inner]):
 				inferExprType(inner, scope, ctx, pos, expectedResult);
@@ -6858,8 +6866,9 @@ class TyperStage {
 						// methods. Keep local function values authoritative, then use the
 						// same declaration lookup as the structural typed-call builder so
 						// the expression result retains its nominal semantic type.
-						final owner = scope.resolveSymbol(name) == null ? ctx.currentClass() : null;
-						final instanceOwner = owner != null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
+						final local = scope.resolveSymbol(name);
+						final owner = local == null ? ctx.bareStaticOwner(name) : null;
+						final instanceOwner = local == null && !scope.isStaticContext() ? ctx.instanceMethodOwner(name) : null;
 						if (instanceOwner != null) {
 							selectedCallType(resolveMethodCall(instanceOwner, name, false, args, scope, ctx, pos, null, null, null, false, false, null,
 								expectedResult),
@@ -6867,6 +6876,8 @@ class TyperStage {
 						} else if (owner != null && owner.staticMethodCandidates(name).length > 0) {
 							selectedCallType(resolveMethodCall(owner, name, true, args, scope, ctx, pos, null, null, null, false, false, null,
 								expectedResult), capture);
+						} else if (owner != null && owner.hasField(name)) {
+							inferFunctionValueCall(callee, args, scope, ctx, pos, null, null, expr);
 						} else {
 							final expectedConstructor = scope.resolveSymbol(name) == null ? ctx.expectedEnumConstructorMethod(name, expectedResult) : null;
 							final moduleEnumConstructor = expectedConstructor != null ? expectedConstructor : scope.resolveSymbol(name) == null ? ctx.moduleEnumConstructorMethod(name) : null;

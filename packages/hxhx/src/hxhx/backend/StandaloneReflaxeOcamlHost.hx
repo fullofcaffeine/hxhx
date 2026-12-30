@@ -108,7 +108,12 @@ private function compile(input:Application, wire:MacroTypeWire, lower:Array<Type
 		loader: loader,
 		expandDiscovered: inputs
 	});
-	final lowered = TypedAbstractOperatorLowering.lowerModules(finished, index);
+	// Map factories and set calls must participate in required inlining and reachability.
+	final collections = [
+		for (module in finished)
+			module.withTypedClasses(TypedMapProviderLowering.lowerClasses(module.getTypedClasses(), index))
+	];
+	final lowered = TypedAbstractOperatorLowering.lowerModules(collections, index);
 	final sealed = hxhx.macro.MacroGenerationInline.lower(lowered, index);
 	final application = input.applicationOnly == true ? sealed.filter(module -> module.getSourceOrigin().selectedClassPathIndex < input.projectPaths) : sealed;
 	MacroTypeHandles.beginHookScope();

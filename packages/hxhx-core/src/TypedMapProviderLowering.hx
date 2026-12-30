@@ -1,7 +1,7 @@
 /**
 	Use the selected standard-library Map implementation for collection syntax.
 
-	JavaScript uses this provider route before ordinary abstract/inline lowering.
+	JavaScript and standalone OCaml select providers before abstract and inline lowering.
 	Allocation therefore makes the same key-storage choice as new Map(), and
 	literals, comprehensions, indexing, and methods share one object. Targets with
 	their own physical Map representation do not select this pass. Parsed source
@@ -11,12 +11,12 @@ class TypedMapProviderLowering {
 	final index:TyperIndex;
 	final allocator:TyCompilerTemporaryAllocator;
 
-	function new(index:TyperIndex, owner:String) {
+	public function new(index:TyperIndex, owner:String) {
 		this.index = index;
 		allocator = new TyCompilerTemporaryAllocator(owner, "map-providers-v1", "__hxhx_map_");
 	}
 
-	static function isMap(type:TyType):Bool {
+	public static function isMap(type:TyType):Bool {
 		final identity = type.unwrapNull().getNominalIdentity();
 		return identity != null && identity.getCanonicalName() == "haxe.ds.Map";
 	}
@@ -172,7 +172,7 @@ class TypedMapProviderLowering {
 		return TypedExpr.block(steps, expression.getType(), expression.getPosition());
 	}
 
-	function lower(expression:TypedExpr):TypedExpr {
+	public function lower(expression:TypedExpr):TypedExpr {
 		if (expression.getTag() == MacroExpr)
 			return expression;
 		final children = expression.getExpressions();

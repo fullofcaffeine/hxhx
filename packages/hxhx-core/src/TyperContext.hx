@@ -368,6 +368,31 @@ class TyperContext {
 		}
 	}
 
+	/** A hidden primary typedef does not hide public module values. Publish their signatures on demand. */
+	public function privateAliasHolder(path:String):Null<TyNominalInfo> {
+		final declaration = index.getTypeDeclaration(path);
+		if (declaration == null
+			|| declaration.getVisibility() != Private
+			|| !declaration.getKind().match(Alias(_))
+			|| declaration.getModulePath() != path)
+			return null;
+		if (loader != null)
+			loader.ensureModuleAvailable(path);
+		return index.moduleFields(path);
+	}
+
+	/** Sibling types see all top-level declarations after their own members, before enums and imports. */
+	public function moduleMember(name:String):Null<TyNominalInfo> {
+		final holder = index == null ? null : index.moduleFields(modulePath);
+		return holder != null && (holder.hasField(name) || holder.staticMethodCandidates(name).length > 0) ? holder : null;
+	}
+
+	public function bareStaticOwner(name:String):Null<TyNominalInfo> {
+		final current = currentClass();
+		return current != null
+			&& (current.hasField(name) || current.staticMethodCandidates(name).length > 0) ? current : moduleMember(name);
+	}
+
 	public function currentClass():Null<TyNominalInfo> {
 		return classFullName.length == 0 ? null : resolveType(classFullName);
 	}
