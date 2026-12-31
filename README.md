@@ -12,7 +12,7 @@
 
 [![CI](https://github.com/fullofcaffeine/hxhx/actions/workflows/ci.yml/badge.svg)](https://github.com/fullofcaffeine/hxhx/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-0.54.1-blue)](https://github.com/fullofcaffeine/hxhx/releases)
+[![Version](https://img.shields.io/badge/version-0.55.0-blue)](https://github.com/fullofcaffeine/hxhx/releases)
 
 [Quickstart](#compile-haxe-to-ocaml) · [Status](#status) · [Roadmap](#roadmap) · [Documentation](#documentation) · [Contributing](#contributing)
 
