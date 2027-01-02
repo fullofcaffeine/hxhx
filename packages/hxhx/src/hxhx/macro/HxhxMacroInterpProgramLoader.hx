@@ -224,8 +224,8 @@ class HxhxMacroInterpProgramLoader {
 				final classRef:Ref<ClassType> = {get: () -> cls, toString: ref.toString};
 				classes.set(typeName(cls), classRef);
 				types.push(TInst(classRef, params));
-				// Count source candidates independently of the single field selected by the wire.
-				if (info.instanceMethodCandidates("new").filter(d -> d.getImplementation() == d).length > 1)
+				// Count source implementations independently of the single field selected by the wire.
+				if (info.getDeclarations().filter(d -> d.getImplementation() == d && !d.getIsStatic() && d.getSignature().getName() == "new").length > 1)
 					throw 'Ambiguous macro declaration $owner.new';
 				if (cls.constructor != null) {
 					final field = cls.constructor.get();
