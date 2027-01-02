@@ -174,12 +174,22 @@ class M14ConditionalArrayInferenceTest {
 			f(true ? {y:1} : {y:2}, {x:3}); g(true ? {y:1} : {y:2}); h(true ? {x:1} : {x:2});
 			switch 1 { case 1: f1(); default: f2(); }
 			var ro:{var x(default,never):Int;} = {x:1}; var rw:Write = {x:2}; var m = true ? ro : rw;
+			var nro:Null<{var x(default,never):Int;}> = {x:1}; var nr1 = true ? nro : rw; var nr2 = true ? rw : nro;
+			var b2:Any = true ? {x:1,y:3} : {x:2,y:"a"};
 			final fixed:{final size:Int;} = {size:8}; read(true ? {size:7} : fixed);
 			trace(read(new Box(7)));
 		}}';
 		sys.io.File.saveContent(path, effects);
 		upstream(root, true);
-		JsRuntimeFixture.assertRuntime(M14Stage3RuntimeFixture.typeMain({source: effects, path: path, root: root}), "Main", "7\n");
+		final checked = M14Stage3RuntimeFixture.typeMain({source: effects, path: path, root: root});
+		for (cls in checked.getTypedClasses())
+			for (method in cls.getFunctions())
+				if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
+					for (local in method.getEnvironment().getLocals())
+						if (local.getName() == "nr1" || local.getName() == "nr2")
+							if (!local.getType().isNullable() || local.getType().unwrapNull().isNullable())
+								throw local.getName() + " double-wrapped: " + local.getType().getSemanticKey();
+		JsRuntimeFixture.assertRuntime(checked, "Main", "7\n");
 		for (body in [
 			'var a:Write={x:1}; var r:Read=true?a:{x:2};',
 			'var s:{x:Int,y:Float}={x:1,y:1.5}; var t:{x:Int,y:Int}={x:3,y:3}; var r=true?(false?{x:2,y:2.5}:s):t;',

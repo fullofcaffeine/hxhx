@@ -54,10 +54,13 @@ function minimum(left:TyType, right:TyType, index:TyperIndex, fresh:Bool):Null<T
 		if (field.kind.match(Variable(true, _, _)) != peer.kind.match(Variable(true, _, _)))
 			return null;
 	}
-	final nullable = TyAliasExpansion.reveal(left).isNullable() || TyAliasExpansion.reveal(right).isNullable();
+	final leftNullable = TyAliasExpansion.reveal(left).isNullable();
+	final rightNullable = TyAliasExpansion.reveal(right).isNullable();
+	final nullable = leftNullable || rightNullable;
 	if (TyStructuralArgument.compatibility(index, a, b) == Compatible)
-		return nullable ? TyType.nullable(left) : left;
-	return TyStructuralArgument.compatibility(index, b, a) == Compatible ? (nullable ? TyType.nullable(right) : right) : null;
+		return nullable && !leftNullable ? TyType.nullable(left) : left;
+	return TyStructuralArgument.compatibility(index, b, a) == Compatible ? (nullable
+		&& !rightNullable ? TyType.nullable(right) : right) : null;
 }
 
 function checkRecordConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
