@@ -155,6 +155,9 @@ function converts(source:TyType, target:TyType, index:TyperIndex):Bool {
 
 /** Only control expressions need to know that their branch values are discarded. */
 function discarded(expr:HxExpr):Null<TyType> {
-	return expr.match(ESourceIf(_, _, _,
-		_) | ETernary(_, _, _) | ESwitch(_, _, _) | ESourceGroup(_, _) | EParenthesized(_, _) | EPrivateAccess(_, _)) ? TyType.fromHintText("Void") : null;
+	return switch expr {
+		case EParenthesized(inner, _) | EPrivateAccess(inner, _): discarded(inner);
+		case ESourceIf(_, _, _, _) | ETernary(_, _, _) | ESwitch(_, _, _) | ESourceGroup(_, _): TyType.fromHintText("Void");
+		case _: null;
+	};
 }

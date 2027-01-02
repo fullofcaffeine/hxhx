@@ -8087,7 +8087,7 @@ class TyperStage {
 				TypedAnonymousLiteral.infer({
 					names: names,
 					values: values,
-					expected: expectedResult,
+					expected: TyImplicitConversionPlan.recordContext(ctx.getIndex(), expectedResult),
 					typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 					// Assignment has a direction: overload ranking alone permits
 					// numeric narrowing that a written field type must reject.
