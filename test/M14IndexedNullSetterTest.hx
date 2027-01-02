@@ -12,7 +12,7 @@ import hxhx.Stage3SetupSupport;
 	literal against `Int` like an ordinary call argument.
 
 	What: accepted cases share one program. Upstream JavaScript compiles it first,
-	then hxhx types it for the JavaScript and OCaml targets. Each C# case runs alone,
+	then hxhx types it for JavaScript, OCaml, C++, HashLink and Java. Each C# case runs alone,
 	because typing stops at the first rejection. A JavaScript runtime observer checks
 	the stored value and the setter result against upstream output.
 
@@ -52,7 +52,7 @@ class M14IndexedNullSetterTest {
 		final upstreamError = upstream(batched, ["-js", "upstream.js"]);
 		if (upstreamError != null)
 			throw "upstream JavaScript rejects indexed null setter cases: " + upstreamError;
-		for (target in ["js", "ocaml"]) {
+		for (target in ["js", "ocaml", "cpp", "hl", "java"]) {
 			final local = typingError(batched, target);
 			if (local != null)
 				throw "hxhx " + target + " rejects indexed null setter cases: " + local;

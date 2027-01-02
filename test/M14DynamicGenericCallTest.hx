@@ -210,15 +210,16 @@ class M14DynamicGenericCallTest {
 				final results = switch entry.name {
 					case "nullable_optional": [for (_ in 0...4) "primitive:Void"];
 					case "inferred_void": ["primitive:Void"];
-					case "bound_result" | "bound_rest_result" | "contextual_null": ["primitive:String"];
+					case "bound_result" | "bound_rest_result": ["primitive:String"];
+					case "contextual_null": ["nullable:primitive:String"];
 					case "echo": ["dynamic"];
 					case "independent": ["primitive:Int", "primitive:String"];
 					case _: ["primitive:Int"];
 				};
 				final input = switch entry.name {
 					case "inferred_void" | "only_null" | "nullable_optional": "null";
-					case "null_then_value": "primitive:Int";
-					case "contextual_null": "primitive:String";
+					case "null_then_value": "nullable:primitive:Int";
+					case "contextual_null": "nullable:primitive:String";
 					default: null;
 				};
 				assertPublished(typed, results, input);

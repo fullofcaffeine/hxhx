@@ -17,7 +17,7 @@
 	  complete (no inference variables left):
 	  - an anonymous record or a declared enum used as a primitive, including through a typedef,
 	  - two different primitives among Int, Float, String, and Bool, including
-		a plain primitive entering a nullable primitive slot, except Int
+		nullable primitives on either side, except Int
 		entering Float (`String should be Int`);
 	  - two function types whose arity differs, whose expected argument cannot
 		enter the supplied function's argument, or whose supplied result cannot
@@ -92,7 +92,7 @@ class TyAuthoredAssignmentCheck {
 			return null;
 		if (isPlainPrimitive(wanted) && supplied.isAnonymous())
 			return actual.getDisplay() + " should be " + expectedText;
-		if (isPlainPrimitive(wanted.unwrapNull()) && isPlainPrimitive(supplied)) {
+		if (isPlainPrimitive(wanted.unwrapNull()) && isPlainPrimitive(supplied.unwrapNull())) {
 			if (TyAssignmentCompatibility.classify(wanted, supplied, Unchecked) == Compatible)
 				return null;
 			return actual.getDisplay() + " should be " + expectedText;

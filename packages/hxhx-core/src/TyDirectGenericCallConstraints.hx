@@ -55,23 +55,31 @@ function constrain(input:TyDirectGenericCallConstraintInput):Bool {
 			input.solver.observeDynamicUse(actual);
 			continue;
 		}
-		if (supplied.isNullLiteral())
+		if (supplied.isNullLiteral()) {
+			// Only a required bare input makes the binder itself nullable.
+			if (!input.signature.getArgOptional()[parameter]
+				&& input.solver.follow(expected).match(Variable(_))
+				&& !input.solver.constrain(expected, Nullable(input.solver.freshWithOrigin(expected))))
+				return false;
 			continue;
+		}
 		if (!wanted.hasUnknownComponent() && !supplied.hasUnknownComponent()) {
 			if (!(input.acceptsAt == null ? input.accepts(wanted, supplied) : input.acceptsAt(source, wanted, supplied)))
 				return false;
 			continue;
 		}
-		if (TyAliasExpansion.revealNonNullable(wanted).isAnonymous()) {
-			if (!TyStructuralConstraint.constrainTerm(input.index, input.solver, actual, expected))
-				return false;
-			continue;
-		}
-		final projected = TyInferenceNominalContext.view(input.index, actual, wanted);
-		if (projected == null || !TyStructuralConstraint.constrainTerms(input.index, input.solver, projected, expected))
+		if (!constrainOpen(input.index, input.solver, actual, expected, wanted))
 			return false;
 	}
 	return true;
+}
+
+/** Share the operand's variables through the selected parameter's structural or inherited view. */
+function constrainOpen(index:TyperIndex, solver:TyInferenceSolver, actual:TyInferenceTerm, expected:TyInferenceTerm, wanted:TyType):Bool {
+	if (TyAliasExpansion.revealNonNullable(wanted).isAnonymous())
+		return TyStructuralConstraint.constrainTerm(index, solver, actual, expected);
+	final projected = TyInferenceNominalContext.view(index, actual, wanted);
+	return projected != null && TyStructuralConstraint.constrainTerms(index, solver, projected, expected);
 }
 
 /** Rest declarations store an Array in their bodies; spread operands retain Array or Rest element identities. */

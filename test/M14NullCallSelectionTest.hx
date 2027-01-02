@@ -39,8 +39,11 @@ class M14NullCallSelectionTest {
 		selected('class Main { static function choose<T>(first:T, second:T):T { return second; } static function main():Void { choose(null, "ok"); choose("ok", null); } }',
 			["String", "String"]);
 		final nullOnly = calls('class Main { static function choose<T>(value:T):T { return value; } static function main():Void { choose(null); } }');
-		if (nullOnly.length != 1 || nullOnly[0].getDeclaration() == null || !nullOnly[0].getType().isOpenMethodParameter())
-			throw "Null-only generic call must keep its declaration and an open type parameter";
+		if (nullOnly.length != 1 || nullOnly[0].getDeclaration() == null)
+			throw "Null-only generic call lost its declaration";
+		final inner:TyType = nullOnly[0].getType().getNullableInner() ?? throw "Null-only generic call lost its nullable wrapper";
+		if (!inner.isOpenMethodParameter())
+			throw "Null-only generic call must leave the content open";
 		selected('class Main { static function choose<T>(value:Array<T>, fallback:T):T { return fallback; } static function main():Void { choose(null, "ok"); } }',
 			["String"]);
 		selected('class Main { static function nullable(value:Null<Int>):Bool { return value == null; } static function optional(value:Int = 7):Int { return value; } static function main():Void { nullable(null); optional(null); optional(); } }',

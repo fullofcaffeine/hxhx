@@ -802,7 +802,52 @@ class TyMethodGenericBinding {
 			if (!collect(parameter.type, argTypes[argumentIndex], methodTypeParameters, result, index))
 				return null;
 		}
+		retainLeadingNull(sig, argTypes, suppliedArity, methodTypeParameters, result, index);
 		return result;
+	}
+
+	/** A later scalar fills the content of a leading null. Reference types already carry null. */
+	static function retainLeadingNull(signature:TyFunSig, actual:Array<TyType>, arity:Int, parameters:Array<TyTypeParameterId>,
+			inferred:haxe.ds.StringMap<TyType>, index:TyperIndex):Void {
+		if (parameters.length == 0
+			|| arity < 2
+			|| !Lambda.exists(actual, t -> t.isNullLiteral() || t.isAnonymous() || t.getAliasDefinition() != null))
+			return;
+		final seen = new haxe.ds.StringMap<Bool>();
+		function visit(expected:TyType, supplied:TyType, path:Array<TyAliasDefinition>):Void {
+			// Follow recursive field declarations once, but still descend through Box<Box<T>>.
+			final alias = expected.getAliasDefinition();
+			if (alias != null && TyAliasExpansion.containsApplication(alias.getBody())) {
+				if (path.indexOf(alias) >= 0)
+					return;
+				path = path.concat([alias]);
+			}
+			expected = TyAliasExpansion.reveal(expected);
+			supplied = TyAliasExpansion.reveal(supplied);
+			if (expected.isAnonymous() && supplied.isAnonymous()) {
+				for (field in expected.getAnonymousFields()) {
+					final member:TyType = TyStructuralConstraint.argumentMember(index, supplied, field) ?? continue;
+					visit(field.type, member, path);
+				}
+				return;
+			}
+			if (supplied.isNullLiteral() || (supplied.isNullable() && supplied.unwrapNull().isUnknown())) {
+				final id:TyTypeParameterId = parameterIdentity(expected, parameters) ?? return;
+				final key = id.getCanonicalKey();
+				final type:TyType = inferred.get(key) ?? return;
+				if (!seen.exists(key) && TyBasicNullArgument.requiresValue(type, false, index))
+					inferred.set(key, TyType.nullable(type));
+			}
+			for (id in TyTypeSubstitution.parameterIdentities(expected))
+				seen.set(id.getCanonicalKey(), true);
+		}
+		for (i in 0...arity) {
+			if (i >= actual.length)
+				break;
+			final input:TyFunctionParameter = TyCallableSignature.argumentParameter(signature, i) ?? continue;
+			if (!input.isOptional || !actual[i].isNullLiteral())
+				visit(input.type, actual[i], []);
+		}
 	}
 
 	/** Reject a candidate when repeated method parameters infer incompatible types. **/
@@ -1114,11 +1159,7 @@ class TyMethodGenericBinding {
 		index:TyperIndex,
 		acceptsConstraint:(TyType, TyType) -> Bool,
 		acceptsArgument:(TyType, TyType) -> Bool
-	}):{
-		final instantiatedCallable:Null<TyType>;
-		final expectedArguments:Array<TyType>;
-		final error:Null<String>;
-	} {
+	}):TyLocalGenericBinding {
 		final parameters = input.parameters;
 		final constraints = input.constraints;
 		final signature = input.signature;
@@ -1133,18 +1174,28 @@ class TyMethodGenericBinding {
 				continue;
 			if (!collect(parameter.type, actual[slot], inferable, inferred, input.index)) {
 				final expected = substitute(parameter.type, parameters, inferred, true);
-				return {
-					instantiatedCallable: null,
-					expectedArguments: [],
-					error: actual[slot].getDisplay() + " should be " + expected.getDisplay()
-				};
+				return Rejected(actual[slot].getDisplay() + " should be " + expected.getDisplay());
 			}
 		}
 		final boundError = constraintFailureForParameters(parameters, constraints, signature, actual, bound -> bound, input.acceptsConstraint, input.index);
 		if (boundError != null)
-			return {instantiatedCallable: null, expectedArguments: [], error: boundError};
+			return Rejected(boundError ?? throw "missing constraint failure");
 		closeWithDynamicEvidence(signature, actual, parameters, inferred);
 		closeFromBoundsForParameters(parameters, constraints, signature, actual, inferred, input.index);
+		retainLeadingNull(signature, actual, actual.length, inferable, inferred, input.index);
+		final open = new Array<TyTypeParameterId>();
+		// Keep the binder itself until the caller allocates a variable for this
+		// invocation. Substituting Unknown here loses the link from T to Array<T>.
+		for (id in parameters) {
+			final key = id.getCanonicalKey();
+			final bound = inferred.get(key);
+			if (bound != null && !bound.unwrapNull().isUnknown())
+				continue;
+			open.push(id);
+			final binder = TyType.typeParameter(id);
+			final nullable = (bound != null && bound.isNullable()) || receivesBareNull(signature, actual, id);
+			inferred.set(key, nullable ? TyType.nullable(binder) : binder);
+		}
 		final expectedArguments = [
 			for (argType in input.callableType.getFunctionArguments())
 				substitute(argType, parameters, inferred)
@@ -1155,20 +1206,27 @@ class TyMethodGenericBinding {
 			final expected = expectedArguments[slot];
 			if (expected.isUnknown() || expected.isDynamic() || actual[slot].isUnknown() || actual[slot].isDynamic())
 				continue;
+			if (actual[slot].isNullLiteral() && isInferableParameter(signature.getArgs()[slot], inferable))
+				continue;
 			if (!input.acceptsArgument(expected, actual[slot]))
-				return {
-					instantiatedCallable: null,
-					expectedArguments: [],
-					error: actual[slot].getDisplay() + " should be " + expected.getDisplay()
-				};
+				return Rejected(actual[slot].getDisplay() + " should be " + expected.getDisplay());
 		}
-		final resultType = substitute(input.callableType.getFunctionReturn(), parameters, inferred);
+		final result:TyType = input.callableType.getFunctionReturn() ?? throw "generic call requires a result";
+		final resultType = substitute(result, parameters, inferred);
 		final instantiatedCallable = input.callableType.withFunctionTypes(expectedArguments, resultType);
-		return {
-			instantiatedCallable: instantiatedCallable,
-			expectedArguments: expectedArguments,
-			error: null
-		};
+		return Bound(instantiatedCallable, open);
+	}
+
+	/** A null at a required T, unlike Null<T> or ?x:T, changes every use of this open binder. */
+	public static function receivesBareNull(signature:TyFunSig, actual:Array<TyType>, id:TyTypeParameterId):Bool {
+		for (slot in 0...actual.length) {
+			if (!actual[slot].isNullLiteral())
+				continue;
+			final parameter:TyFunctionParameter = TyCallableSignature.argumentParameter(signature, slot) ?? continue;
+			if (!parameter.isOptional && isInferableParameter(parameter.type, [id]))
+				return true;
+		}
+		return false;
 	}
 
 	/**
@@ -1260,4 +1318,10 @@ private enum TyParameterEvidence {
 
 	/** A `null` literal reaches it: upstream's nullable monomorph has already accepted its bounds. **/
 	NullOnly;
+}
+
+/** A checked local call still needs fresh variables for its unbound parameters. */
+enum TyLocalGenericBinding {
+	Bound(callable:TyType, open:Array<TyTypeParameterId>);
+	Rejected(message:String);
 }
