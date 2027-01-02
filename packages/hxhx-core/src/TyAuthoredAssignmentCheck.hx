@@ -40,6 +40,12 @@ class TyAuthoredAssignmentCheck {
 			return;
 		if (expected.hasUnknownComponent() || actual.hasUnknownComponent())
 			return;
+		final records = TypedArrayLiteral.elementType(expected)?.isAnonymous() == true
+			&& TypedArrayLiteral.elementType(actual)?.isAnonymous() == true;
+		if (index != null
+			&& ((records && !TyStructuralConstraint.assignsNominalArguments(index, expected, actual))
+				|| (actual.isAnonymous() && TyStructuralArgument.compatibility(index, expected, actual) == Incompatible)))
+			throw new TyperError(filePath, position, actual.getDisplay() + " is not compatible with " + expected.getDisplay());
 		final nominal = TyAliasExpansion.reveal(actual).getNominalIdentity();
 		final enumMismatch = nominal != null
 			&& isPlainPrimitive(TyAliasExpansion.reveal(expected))

@@ -112,7 +112,7 @@ class M14ConditionalArrayInferenceTest {
 	static function checkRecords():Void {
 		final root = JsRuntimeFixture.reserveOutput();
 		final path = root + "/Main.hx";
-		final prefix = 'enum Kind { Pear; } class Box { public function new() {} }
+		final prefix = 'enum Kind { Pear; Pair(a:{n:Int},b:{s:String}); } class Box { public final size:Int; public function new(n:Int) size=n; }
 			typedef Read = {final x:Int;}
 			typedef Write = {var x:Int;}
 			typedef Result = {final steps:Array<Int>; final done:Bool; final entry:Null<Int>;}
@@ -121,6 +121,9 @@ class M14ConditionalArrayInferenceTest {
 					final selected:Result = flag ? value : {steps:[], done:true, entry:null};
 					return selected.done;
 				}
+				static extern inline function read(row:{final size:Int;}):Int return row.size;
+				static function f1() return {x:1,y:"a"};
+				static function f2() return {x:2,y:3};
 				static function change(row:Write) row.x++;
 				static function count(xs:Array<Int>) return xs.length;';
 		final source = prefix
@@ -128,9 +131,13 @@ class M14ConditionalArrayInferenceTest {
 			final a = true ? {x:1,y:null} : {x:2,y:3};
 			final b = if (true) {x:1,y:"yes"} else {x:2,y:null};
 			final c = switch 1 {case 1: {x:1,y:null}; default: {x:2,y:Pear};};
-			final d = [{x:1,y:new Box()}, {x:2,y:null}][0];
+			final d = [{x:1,y:new Box(1)}, {x:2,y:null}][0];
 			final e = true ? {x:1,y:null} : {x:2,y:{n:1}};
 			final f = false ? {x:1,y:3} : {x:2,y:null};
+			final g = true ? {x:1,y:"a",z:3} : {x:2,y:null};
+			final h = true ? {x:1,y:2} : {x:2,y:3.5};
+			final i = true ? f : a;
+			final j = true ? a : f;
 			final xs = [a.x,b.x,c.x,d.x,e.x,f.x];
 			count(xs);
 		}}';
@@ -143,19 +150,35 @@ class M14ConditionalArrayInferenceTest {
 				if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
 					for (local in method.getEnvironment().getLocals()) {
 						final type = local.getType();
-						if (local.getName() == "xs") {
-							if (type.getTypeArguments()[0].getSemanticKey() != "primitive:Int")
+						if (local.getName() == "xs")
+							payloads.push(type.getSemanticKey());
+						else {
+							final field = TyStructuralFieldRead.resolveField(type, "y") ?? throw type.getSemanticKey();
+							if (field.isOptional)
 								throw type.getSemanticKey();
-							continue;
+							payloads.push(field.type.getCanonicalDisplay());
 						}
-						final field = TyStructuralFieldRead.resolveField(type, "y") ?? throw type.getSemanticKey();
-						if (field.isOptional || !field.type.isNullable())
-							throw type.getSemanticKey();
-						payloads.push(field.type.unwrapNull().getSemanticKey());
 					}
-		if (payloads.join(",") != "primitive:Int,primitive:String,nominal:Main.Kind,nominal:Main.Box,anonymous:{n:primitive:Int},primitive:Int")
+		if (payloads.join(",") != "Null<Int>,String,Null<Main.Kind>,Main.Box,Null<{var n:Int;}>,Int,Null<String>,Float,Int,Null<Int>,nominal:Array<primitive:Int>")
 			throw payloads;
+		final effects = prefix
+			+ 'static function main() {
+			var a:Dynamic = [{x:1,y:3},{x:2,y:"a"}]; var b:Any = [{x:1,y:3},{x:2,y:"a"}];
+			if(true) f1() else f2(); true ? f1() : f2(); final n = { if(true) f1() else f2(); 0; };
+			var rows:Array<{x:Int}> = [{x:7}]; var view:Array<Read> = rows;
+			final fixed:{final size:Int;} = {size:8}; read(true ? {size:7} : fixed);
+			trace(read(new Box(7)));
+		}}';
+		sys.io.File.saveContent(path, effects);
+		upstream(root, true);
+		JsRuntimeFixture.assertRuntime(M14Stage3RuntimeFixture.typeMain({source: effects, path: path, root: root}), "Main", "7\n");
 		for (body in [
+			'var a:Write={x:1}; var r:Read=true?a:{x:2};',
+			'final r=true?{y:[1]}:{y:["a"]};',
+			'final r=true?{y:new StringBuf()}:{y:new haxe.ds.List<Int>()};',
+			'var a:{y:Int}={y:2}; var b:{y:Float}={y:3.5}; final r=true?a:b;',
+			'var a:{function f():Int;}=null; var b:{final f:()->Int;}=null; final r=true?a:b;',
+			'var a:{var x(get,never):Int;}=null; var b:Write=null; final r=true?a:b;',
 			'final r = true ? {x:1,y:"a"} : {x:2,y:3};',
 			'final r = [{x:1,y:3},{x:2,y:"a"}];',
 			'final a:Read={x:1}; final b:Write={x:2}; final r=true?a:b;',

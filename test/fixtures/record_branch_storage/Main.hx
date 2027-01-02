@@ -7,9 +7,19 @@ typedef Sample = {
 
 typedef Point = {file:String, min:Int, max:Int};
 
+class Box {
+	public final size:Int;
+
+	public function new(n:Int)
+		size = n;
+}
+
 /** Exercise the same fields after inline expansion, branch selection and typedef resolution. */
 class Main {
 	static extern inline function read(row:{final size:Int;}):Int
+		return row.size;
+
+	static extern inline function view(row:{var size(default, null):Int;}):Int
 		return row.size;
 
 	static extern inline function nested(row:{final data:Sample;}):Int
@@ -38,6 +48,13 @@ class Main {
 	static function main() {
 		Sys.println(read({size: 7}));
 		Sys.println(nested({data: {size: 8}}));
+		final a:{var size:Int;} = {size: 6};
+		final b:{final size:Int; final extra:String;} = {size: 9, extra: "wider"};
+		Sys.println(view(a));
+		Sys.println(read(b));
+		Sys.println(read(new Box(7)));
+		a.size++;
+		Sys.println(view(a));
 		choose(true);
 		choose(false);
 		final e:Expr = {expr: EConst(CInt("7")), pos: point()};

@@ -263,17 +263,10 @@ callback result against the executable with an empty `PATH`.
 
 #### Slice 13 reproductions
 
-The three small programs below print `7`, `2` and `2` on Haxe 4.3.7 eval,
-JavaScript under Node and standalone OCaml with an empty `PATH`. Save each
-as `Main.hx` in its own directory and use the commands from Slice 11.
-Run `nice -n 5 node test/reflaxe_host/hxhx-probe.js --records` for a combined
-test that also reads nested fields and executes both branches.
+Haxe 4.3.7 eval, Node and standalone OCaml print `7`, `2` and `2`. Run
+`nice -n 5 node test/reflaxe_host/hxhx-probe.js --records` for combined output and byte parity on both branch orders.
 
-**ParserProbe** expands an inline call. In
-`TyAliasExpansion.hx:84`, `StringMap.set` receives a record literal for
-`AliasExpansionArgument`. The destination has three `final` fields.
-The inline helper now uses the same field access check as the call.
-It can read the original record without copying it.
+**ParserProbe** passes a fresh literal to `StringMap.set` in `TyAliasExpansion.hx`. Its fields inherit `final` from the parameter.
 
 ```haxe
 class Main {
@@ -282,15 +275,11 @@ class Main {
 }
 ```
 
-The fresh literal matters. Stock 4.3.7 rejects a stored `{var size:Int;}`
-or a wider mutable record with `Cannot unify final and non-final fields`.
-Standalone also accepts these stored records for read-only parameters.
-Both reject passing a record with a `final` field to a writable parameter.
+Both compilers reject stored mutable records even in a `final` local. Read them through `{var size(default, null):Int;}`.
+The original parameter accepts a wider `{final size:Int; final extra:String;}`.
 
-**TyperProbe** builds `operands` in `TyperStage.selectIndexedUpdate`.
-One switch branch sets `right` to null. The other fields keep their types,
-so `finalSources` remains an array of expressions. Here `row.x` stays
-`Int` and `xs` has type `Array<Int>`.
+**TyperProbe** keeps the other fields of `operands` when one branch sets
+`right` to null in `selectIndexedUpdate`. Here `xs` stays an `Array<Int>`.
 
 ```haxe
 class Main {
@@ -303,15 +292,10 @@ class Main {
 }
 ```
 
-Stock `$type` reports `Null<Int>` for `y` here and `Int` with the branches
-reversed. Either order can produce null at runtime. Standalone keeps
-`Null<Int>` in both orders. The field is still required.
+Both compilers infer `Null<Int>` for `y` here and `Int` with the branches
+reversed. The narrower record sets the field type. The first wins ties.
 
-**hxhx.Main** builds an `Expr` with the position from
-`host.adapter.currentPos()` in `HxhxMacroInterpRunner`. The target loader
-now parses the SDK's `haxe.macro.Expr` without adding `macro` or `eval`.
-This selects the `Position` record. The macro interpreter loads the same
-module with macro defines and sees the opaque abstract.
+**hxhx.Main** uses the SDK position record in target code and the opaque abstract in macros.
 
 ```haxe
 import haxe.macro.Expr;
@@ -327,39 +311,13 @@ class Main {
 
 #### Slice 14 reproductions
 
-**ParserProbe** now reaches generation. In
-`hxhx/macro/MacroGenerationPatterns.hx:203`, `constructors` reports
-`macro context: unsupported: invalid constructor observation`. It expects
-each read after a constructor test to select a payload slot of that same
-constructor. The diagnostic does not name the source switch. The host stops
-before publishing OCaml files, so there is no ML comparison or native stdout.
+**ParserProbe** reaches `MacroGenerationPatterns.hx:203` and reports
+`macro context: unsupported: invalid constructor observation`.
 
-**TyperProbe** reaches `TyperStage.hx:3280:4` in `resolveIndexedAccess`.
-The loop `for (candidate in candidates)` reports
-`value loop requires a resolved iterator protocol`. The conditional on
-line 3251 selects a filtered array of declarations or `[binding.declaration]`.
-The declaration field is nullable. This smaller program prints `7` on
-stock eval and produces the same iterator diagnostic in standalone.
+**TyperProbe** reports `value loop requires a resolved iterator protocol` in
+`TyperStage.resolveIndexedAccess` when iterating over the conditional array.
 
-```haxe
-class Entry {
-  public final size:Int;
-  public function new(n:Int) size = n;
-}
-class Main {
-  static function visit(entries:Array<Entry>, one:Null<Entry>) {
-    final selected = one == null ? entries.filter(e -> e.size > 0) : [one];
-    for (entry in selected) Sys.println(entry.size);
-  }
-  static function main() visit([new Entry(7)], null);
-}
-```
-
-**hxhx.Main** reaches `hxhxmacrointerp/MacroTypedExprInterp.hx:330:13`.
-The call `MacroInterpAccess.charCode(text, run(i, env))` reports
-`Enum<hxhxmacrointerp.MacroInterpAccess> has no field charCode`.
-`MacroInterpAccess.hx` declares the enum on line 10 and the module
-function on line 139. Both the typer and driver stop before emission.
+**hxhx.Main** reports `Enum<hxhxmacrointerp.MacroInterpAccess> has no field charCode` at `MacroTypedExprInterp.hx:330`.
 
 To rerun the large probes, use `nice -n 5 node test/reflaxe_host/hxhx-probe.js --parser`
 for the parser. For the typer, save the following as `$CASE/TyperProbe.hx`.

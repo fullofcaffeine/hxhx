@@ -11,22 +11,22 @@
 	nominal identity.
 **/
 class TyType {
-	static final KIND_UNKNOWN = "unknown";
-	static final KIND_PRIMITIVE = "primitive";
-	static final KIND_DYNAMIC = "dynamic";
-	static final KIND_NULL = "null";
-	static final KIND_NULLABLE = "nullable";
-	static final KIND_NOMINAL = "nominal";
-	static final KIND_ABSTRACT_META = "abstract-meta";
-	static final KIND_CLASS_VALUE = "class-value";
-	static final KIND_ALIAS_APPLICATION = "alias-application";
-	static final KIND_FUNCTION = "function";
-	static final KIND_ANONYMOUS = "anonymous";
-	static final KIND_TYPE_PARAMETER = "type-parameter";
-	static final KIND_OPEN_METHOD_PARAMETER = "open-method-parameter";
-	static final KIND_UNRESOLVED = "unresolved";
-	static final KIND_NO_NORMAL_COMPLETION = "no-normal-completion";
-	static final KIND_CONST_EXPR = "const-expr";
+	static inline final KIND_UNKNOWN = "unknown";
+	static inline final KIND_PRIMITIVE = "primitive";
+	static inline final KIND_DYNAMIC = "dynamic";
+	static inline final KIND_NULL = "null";
+	static inline final KIND_NULLABLE = "nullable";
+	static inline final KIND_NOMINAL = "nominal";
+	static inline final KIND_ABSTRACT_META = "abstract-meta";
+	static inline final KIND_CLASS_VALUE = "class-value";
+	static inline final KIND_ALIAS_APPLICATION = "alias-application";
+	static inline final KIND_FUNCTION = "function";
+	static inline final KIND_ANONYMOUS = "anonymous";
+	static inline final KIND_TYPE_PARAMETER = "type-parameter";
+	static inline final KIND_OPEN_METHOD_PARAMETER = "open-method-parameter";
+	static inline final KIND_UNRESOLVED = "unresolved";
+	static inline final KIND_NO_NORMAL_COMPLETION = "no-normal-completion";
+	static inline final KIND_CONST_EXPR = "const-expr";
 
 	public final display:String;
 
@@ -955,7 +955,9 @@ class TyType {
 		Disjoint structures (`{a: Int}` vs `{b: String}`) and mismatched field types still
 		return `null`.
 	**/
-	public static function unifyMin(a:TyType, b:TyType):Null<TyType> {
+	public static function unifyMin(a:TyType, b:TyType, freshRecords:Bool = false):Null<TyType> {
+		if (freshRecords && a.isAnonymous() && b.isAnonymous())
+			return unifyStructures(a, b, true, true);
 		return unifyWithMode(a, b, true);
 	}
 
@@ -1062,13 +1064,12 @@ class TyType {
 		Structures with the same fields join field by field when one side still has unknown
 		field types, as a callback's provisional input `{name:?, opt:?}` does against
 		`{name:String, opt:Bool}` from a later argument (haxe.rtti.CType passes such a callback
-		to `leq<T>`). Strict joins require matching names, optionality and kinds.
-		When `allowWidth` is true (used by `unifyMin` for map/array
+		to `leq<T>`). Field names, optionality and kinds must match; known field types must be
+		equal or join the same way. When `allowWidth` is true (used by `unifyMin` for map/array
 		literals and alternative branches), one structure whose field set is a subset of the
-		other's joins to that narrower supertype recursively. Keep the selected shape's
-		optional flags. A null value makes a field nullable without making it optional.
+		other's joins to that narrower shape with its optional flags. Only fresh records widen numeric fields.
 	**/
-	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool):Null<TyType> {
+	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool, fresh:Bool = false):Null<TyType> {
 		final left = a.getAnonymousFields();
 		final right = b.getAnonymousFields();
 		var narrower = left;
@@ -1096,7 +1097,9 @@ class TyType {
 				}
 			if (other == null || (!allowWidth && other.isOptional != field.isOptional) || !Type.enumEq(other.kind, field.kind))
 				return null;
-			final type = joinField(field.type, other.type, allowWidth);
+			final type = fresh
+				&& field.type.isNumeric()
+				&& other.type.isNumeric() ? unifyMin(field.type, other.type) : joinField(field.type, other.type, allowWidth);
 			if (type == null)
 				return null;
 			merged.push(TyAnonymousField.withType(field, type));
@@ -1104,20 +1107,16 @@ class TyType {
 		return declaredAnonymous(merged);
 	}
 
-	/** A null literal opens only its own field. Keep concrete siblings and writable field types intact. */
-	static function joinField(left:TyType, right:TyType, peers:Bool):Null<TyType> {
+	/** The narrower record wins ties by source order. Only a leading null opens nullable storage. */
+	public static function joinField(left:TyType, right:TyType, peers:Bool):Null<TyType> {
 		if (left.isUnknown())
 			return right;
 		if (right.isUnknown() || left.getSemanticKey() == right.getSemanticKey())
 			return left;
-		if (peers && (left.isNullLiteral() || right.isNullLiteral())) {
-			final value = left.isNullLiteral() ? right : left;
-			return value.isNullable() || value.isDynamic() ? value : nullable(value);
-		}
-		if (peers && (left.isNullable() || right.isNullable())) {
-			final inner = joinField(left.unwrapNull(), right.unwrapNull(), true);
-			return inner == null ? null : nullable(inner);
-		}
+		if (peers && left.isNullLiteral())
+			return right.isNullable() || right.isDynamic() ? right : nullable(right);
+		if (peers && (right.isNullLiteral() || TyAssignmentCompatibility.sameType(left.unwrapNull(), right.unwrapNull())))
+			return left;
 		return left.isAnonymous() && right.isAnonymous() ? unifyStructures(left, right, peers) : null;
 	}
 

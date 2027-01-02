@@ -47,11 +47,11 @@ function valueType(field:TyAnonymousField):TyType {
 }
 
 /** Object-literal fields have ordinary public read/write access and no generic method binders. */
-function inferred(name:String, type:TyType):TyAnonymousField {
+function inferred(name:String, type:TyType, isFinal:Bool = false):TyAnonymousField {
 	return {
 		name: name,
 		type: type,
-		kind: Variable(false, "", ""),
+		kind: Variable(isFinal, "", ""),
 		isOptional: false,
 		visibility: Public,
 		metadata: [],

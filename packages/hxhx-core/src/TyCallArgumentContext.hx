@@ -31,6 +31,13 @@ function shared(signatures:Array<TyFunSig>, arity:Int, ?methodParameters:Array<A
 **/
 function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParameters:Array<Array<TyTypeParameterId>>, prefixTypes:Array<TyType>, slot:Int,
 		declarationIndex:TyperIndex, argument:HxExpr):Null<TyType> {
+	// Give literal branches their field modifiers before joining them, even across optional slots.
+	if (signatures.length == 1 && argument.match(ETernary(_, _, _) | ESourceIf(_, _, _, _)) && TypedAnonymousLiteral.isLiteral(argument)) {
+		final args = signatures[0].getArgs();
+		final rows = args.slice(slot, slot + args.length - arity + 1).filter(t -> TyAliasExpansion.revealNonNullable(t).isAnonymous());
+		if (rows.length == 1 && !rows[0].hasUnknownComponent())
+			return rows[0];
+	}
 	if (signatures.length == 0 || slot < 0 || slot >= sharedPositionalCount(signatures, arity))
 		return null;
 	if (methodParameters != null && methodParameters.length != signatures.length)

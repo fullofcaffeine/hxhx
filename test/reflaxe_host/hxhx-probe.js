@@ -102,35 +102,39 @@ function probe(buildNative) {
 }
 
 function checkRecords(root, framework, native) {
-	const flags = ['-cp', 'test/fixtures/record_branch_storage', '-main', 'Main']
+	const combined = ['-cp', 'test/fixtures/record_branch_storage', '-main', 'Main']
+	const runtime = run(interp, [...combined, '--interp'], {env: interpEnv})
+	assert.equal(runtime.toString(), '7\n8\n6\n9\n7\n7\n2\nnull\n3\n2\n3\n3\n2\n')
+	const app = path.join(root, 'combined/app')
+	emitCli(framework, native, [...combined, '--ocaml-output', app])
+	assert.deepEqual(execute(app), runtime)
+
+	// Isolate both field orders from stock switch and inline optimizations.
+	fs.writeFileSync(path.join(root, 'Main.hx'), `class Main {
+		static function choose(flag:Bool):Void {
+			final first = flag ? {x:1,y:null} : {x:2,y:3};
+			final other = if (flag) {x:3,y:"yes"} else {x:4,y:null};
+			Sys.println(first.x); Sys.println(first.y); Sys.println(other.x); Sys.println(other.y);
+		}
+		static function main():Void { choose(true); choose(false); }
+	}`)
+	const flags = ['-cp', root, '-main', 'Main']
 	const expected = run(interp, [...flags, '--interp'], {env: interpEnv})
-	assert.equal(expected.toString(), '7\n8\n2\nnull\n3\n2\n3\n3\n2\n')
 	const out = path.join(root, 'app')
 	emitCli(framework, native, [...flags, '--ocaml-output', out])
-	assert.deepEqual(execute(out), expected)
+	const stock = path.join(root, 'stock/app')
+	run('haxe', [...flags, '-lib', 'reflaxe.ocaml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock])
+	const files = sources(stock)
+	assert.deepEqual(execute(stock), expected)
+	verify(stock, files, out, expected, 'records')
 
-	// Stock 4.3.7 accepts fresh literals but rejects these stored mutable inputs.
-	// Standalone allows a read-only view and keeps the original writable.
-	const dir = path.join(root, 'stored')
-	fs.mkdirSync(dir)
-	fs.writeFileSync(path.join(dir, 'Main.hx'), `typedef Count = {final size:Int;}
-		class Main {
-			static extern inline function read(row:Count) return row.size;
-			static extern inline function nested(row:{final child:Count;}) return row.child.size;
-			static function main() {
-				final a:{var size:Int;} = {size:6};
-				final b:{var size:Int; var extra:String;} = {size:9, extra:"wider"};
-				Sys.println(read(a));
-				Sys.println(read(b));
-				Sys.println(nested({child:b}));
-				b.size++;
-				Sys.println(read(b));
-			}
-		}`)
-	const stored = path.join(dir, 'app')
-	emitCli(framework, native, ['-cp', dir, '-main', 'Main', '--ocaml-output', stored])
-	assert.equal(execute(stored).toString(), '6\n9\n9\n10\n')
-	console.log('HXHX_RECORD_STORAGE_OK', JSON.stringify(expected.toString()))
+	fs.writeFileSync(path.join(root, 'Main.hx'), `class Main {
+		static extern inline function read(row:{final size:Int;}):Int return row.size;
+		static function main() { var r:{var size:Int;}={size:7}; read(r); }
+	}`)
+	assert.throws(() => run(interp, [...flags, '--interp'], {env: interpEnv}), /Cannot unify final and non-final fields/)
+	assert.throws(() => emitCli(framework, native, [...flags, '--ocaml-output', out]), /No compatible method signature for read/)
+	console.log('HXHX_RECORD_STORAGE_OK', files.length, 'ML and Dune files byte-identical', JSON.stringify(expected.toString()))
 }
 
 // The second constructor starts below its enclosing call. A statement line

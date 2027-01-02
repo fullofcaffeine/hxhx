@@ -413,7 +413,7 @@ private function assignArguments(index:TyperIndex, solver:TyInferenceSolver, act
 		// element is an anonymous structure (`Array<Dynamic>` must not assign to `Array<{a:Int}>`).
 		if (TyAliasExpansion.revealNonNullable(candidate.preview(received)).isDynamic())
 			return false;
-		if (!value(index, candidate, received, structure.type, Output, proof))
+		if (!value(index, candidate, received, structure.type, Exact, proof))
 			return false;
 	}
 	solver.commit(candidate);
@@ -638,8 +638,10 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 							continue;
 						return false;
 					}
-					if (!memberRules(wanted, supplied[found], false)
-						|| !value(index, solver, fields[found], wanted.type, memberDirection(wanted), proof, wanted))
+					// Invariant arguments compare equal shapes by accessor, treating final as a never setter.
+					final exact = direction == Exact && wantedFields.length == supplied.length;
+					if (!memberRules(wanted, supplied[found], false, exact)
+						|| !value(index, solver, fields[found], wanted.type, exact ? Exact : memberDirection(wanted), proof, wanted))
 						return false;
 				}
 				true;
@@ -717,7 +719,7 @@ private function access(mode:String):String
 	`instantiatesSupplied`: the caller gives a supplied class method's own type parameters fresh
 	variables, so generic methods compare by type there; a structure's generic methods do not match yet.
 **/
-private function memberRules(wanted:TyAnonymousField, supplied:TyAnonymousField, instantiatesSupplied:Bool):Bool {
+private function memberRules(wanted:TyAnonymousField, supplied:TyAnonymousField, instantiatesSupplied:Bool, exact:Bool = false):Bool {
 	if (supplied.visibility != Public)
 		return false;
 	return switch [wanted.kind, supplied.kind] {
@@ -732,13 +734,12 @@ private function memberRules(wanted:TyAnonymousField, supplied:TyAnonymousField,
 		case [
 			Variable(wantedFinal, wantedGet, wantedSet),
 			Variable(suppliedFinal, suppliedGet, suppliedSet)
-		]: (wantedGet == "never"
-			|| wantedGet == "null"
-			|| access(wantedGet) == access(suppliedGet)) && (wantedFinal
-				|| wantedSet == "never"
-				|| wantedSet == "null"
-				|| !suppliedFinal
-				&& access(wantedSet) == access(suppliedSet));
+		]: (wantedGet == "never" || wantedGet == "null" || access(wantedGet) == access(suppliedGet)) && switch wantedSet {
+			case _ if (wantedFinal): exact || suppliedFinal || suppliedSet == "never";
+			case "never": true;
+			case "null": !suppliedFinal;
+			case _: !suppliedFinal && access(wantedSet) == access(suppliedSet);
+			};
 		case _: false;
 	};
 }

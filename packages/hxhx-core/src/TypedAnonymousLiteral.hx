@@ -2,6 +2,7 @@
 function isLiteral(expression:HxExpr):Bool {
 	return switch expression {
 		case EAnon(_, _): true;
+		case ETernary(_, a, b) | ESourceIf(_, a, b, _): isLiteral(a) || (b != null && isLiteral(b));
 		case EParenthesized(inner, _) | EPrivateAccess(inner, _): isLiteral(inner);
 		case _: false;
 	};
@@ -40,14 +41,14 @@ function infer(input:{
 	final fields = context == null || !context.isAnonymous() ? [] : context.getAnonymousFields();
 	final element = TyImplicitConversionPlan.dynamicElementType(context);
 	final contexts = fieldTypes(input.names, context);
-	final names = new Array<String>();
-	final types = new Array<TyType>();
+	final literal = new Array<TyAnonymousField>();
 	for (index in 0...input.names.length) {
 		final name = input.names[index];
 		if (input.names.indexOf(name) != index)
 			throw new TyperError(input.filePath, input.position, "duplicate object literal field " + name);
 		final identifier = HxLexer.isIdentifierKey(name);
-		if (identifier && fields.length > 0 && context.getAnonymousFieldNames().indexOf(name) < 0)
+		final field = fields.length == 0 ? null : TyStructuralFieldRead.resolveField(context, name);
+		if (identifier && fields.length > 0 && field == null)
 			throw new TyperError(input.filePath, input.position, "unexpected object literal field " + name);
 		final expected = contexts[index].isUnknown() ? element : contexts[index];
 		final actual = input.typeExpression(input.values[index], expected);
@@ -60,12 +61,12 @@ function infer(input:{
 				+ " is not compatible with "
 				+ expected.getDisplay());
 		if (identifier) {
-			names.push(name);
-			types.push(expected == null || expected.hasUnknownComponent() ? actual : expected);
+			final type = expected == null || expected.hasUnknownComponent() ? actual : expected;
+			literal.push(TyAnonymousField.inferred(name, type, field != null && field.kind.match(Variable(true, _, _))));
 		}
 	}
 	for (field in fields)
 		if (!field.isOptional && input.names.indexOf(field.name) < 0)
 			throw new TyperError(input.filePath, input.position, "missing object literal field " + field.name);
-	return TyType.anonymous(names, types);
+	return TyType.declaredAnonymous(literal);
 }
