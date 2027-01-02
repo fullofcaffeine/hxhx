@@ -11,22 +11,22 @@
 	nominal identity.
 **/
 class TyType {
-	static inline final KIND_UNKNOWN = "unknown";
-	static inline final KIND_PRIMITIVE = "primitive";
-	static inline final KIND_DYNAMIC = "dynamic";
-	static inline final KIND_NULL = "null";
-	static inline final KIND_NULLABLE = "nullable";
-	static inline final KIND_NOMINAL = "nominal";
-	static inline final KIND_ABSTRACT_META = "abstract-meta";
-	static inline final KIND_CLASS_VALUE = "class-value";
-	static inline final KIND_ALIAS_APPLICATION = "alias-application";
-	static inline final KIND_FUNCTION = "function";
-	static inline final KIND_ANONYMOUS = "anonymous";
-	static inline final KIND_TYPE_PARAMETER = "type-parameter";
-	static inline final KIND_OPEN_METHOD_PARAMETER = "open-method-parameter";
-	static inline final KIND_UNRESOLVED = "unresolved";
-	static inline final KIND_NO_NORMAL_COMPLETION = "no-normal-completion";
-	static inline final KIND_CONST_EXPR = "const-expr";
+	static final KIND_UNKNOWN = "unknown";
+	static final KIND_PRIMITIVE = "primitive";
+	static final KIND_DYNAMIC = "dynamic";
+	static final KIND_NULL = "null";
+	static final KIND_NULLABLE = "nullable";
+	static final KIND_NOMINAL = "nominal";
+	static final KIND_ABSTRACT_META = "abstract-meta";
+	static final KIND_CLASS_VALUE = "class-value";
+	static final KIND_ALIAS_APPLICATION = "alias-application";
+	static final KIND_FUNCTION = "function";
+	static final KIND_ANONYMOUS = "anonymous";
+	static final KIND_TYPE_PARAMETER = "type-parameter";
+	static final KIND_OPEN_METHOD_PARAMETER = "open-method-parameter";
+	static final KIND_UNRESOLVED = "unresolved";
+	static final KIND_NO_NORMAL_COMPLETION = "no-normal-completion";
+	static final KIND_CONST_EXPR = "const-expr";
 
 	public final display:String;
 
