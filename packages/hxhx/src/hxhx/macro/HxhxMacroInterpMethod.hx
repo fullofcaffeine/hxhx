@@ -200,6 +200,16 @@ private function prepare(node:TypedExpr, patterns:Map<String, TypedGuardedPatter
 	if (node.getTag() == EnumValue && node.getType().isFunction())
 		return node.withType(node.getType().getFunctionReturn());
 	final children = node.getExpressions();
+	// The core Any promotion preserves the value. Looking up its conversion
+	// as an instance method on the erased receiver loses the original object.
+	final method = node.getDeclaration();
+	if (node.getTag() == Call
+		&& method != null
+		&& method.getOwner().getCanonicalName() == "Any"
+		&& method.getSignature().getName() == "__promote"
+		&& children.length == 1
+		&& children[0].getTag() == FieldRead)
+		return TypedExpr.castValue(prepare(children[0].getExpressions()[0], patterns), "", node.getType(), node.getPosition(), true);
 	// In value position the typer gives {} an anonymous type. Export it as
 	// a fresh object so two such keys cannot collapse to the empty block's null.
 	if (node.getTag() == SourceGroup && children.length == 0 && node.getType().isAnonymous())

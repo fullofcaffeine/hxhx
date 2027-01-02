@@ -1497,9 +1497,11 @@ class TypedBodyBuilder {
 							&& callRange != null
 							&& !callRange.isUnknown() ? HxPos.fromSourceRange(callRange, diagnosticPosition) : position;
 						final named = resolution.getNamedArguments();
-						TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, callPosition,
-							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider(),
-							named == null ? null : named.publish(typedArguments, nodeType));
+						final binding = named == null ? null : named.publish(typedArguments, nodeType);
+						final target = binding == null ? resolution.getDeclaration() : binding.getCallTarget();
+						final call = TypedExpr.call(typedCallee, typedArguments, target, nodeType, callPosition, resolution.getRequiresOwnerQualification(),
+							resolution.getExtensionProvider());
+						binding == null ? call : call.withNamedArguments(binding);
 					}
 				}
 			case EReturn(inner):

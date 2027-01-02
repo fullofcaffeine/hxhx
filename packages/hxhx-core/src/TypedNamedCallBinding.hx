@@ -24,9 +24,9 @@ class TypedNamedCallBinding {
 	public function getDeclaration():TyDeclarationInfo
 		return declaration;
 
-	/** Only the exact selected call can refer to its checked callback implementation. */
-	public function routesCallback(selected:TyDeclarationInfo):Bool
-		return selected == declaration && callbackBody == selected.getImplementation();
+	/** The call names the loaded body. Its argument binding retains the selected overload. */
+	public function getCallTarget():TyDeclarationInfo
+		return callbackBody ?? declaration;
 
 	/** The selected declaration stays fixed while its invocation facts follow the enclosing inline specialization. */
 	@:allow(TypedExpr)
@@ -36,7 +36,7 @@ class TypedNamedCallBinding {
 	/** Equal-looking declarations cannot borrow a call; structural rewrites must retain its final input and result types. */
 	public function assertCurrent(selected:TyDeclarationInfo, provider:Null<TyNominalTypeId>, types:Array<TyType>,
 			kinds:Array<TyCallAlignment.TyCallOperandKind>, result:TyType):Void {
-		if (selected != declaration
+		if (selected != getCallTarget()
 			|| provider != extensionProvider
 			|| declarationSignature != TyCallableSignature.fromDeclaration(declaration).getFunctionType().getSemanticKey())
 			throw "named call binding belongs to another or changed declaration";

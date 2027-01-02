@@ -5,6 +5,13 @@
  */
 function element(index:TyperIndex, receiver:TyType):Null<TyType> {
 	final actual = TyAliasExpansion.revealNonNullable(receiver);
+	// A rigid parameter can inherit an element type from a bound just as it inherits methods.
+	if (actual.isTypeParameter() && index != null)
+		for (name in ["Array", "StdTypes.ArrayAccess"]) {
+			final owner = index.getByFullName(name) ?? continue;
+			final bindings = TyNominalApplication.receiverBindings(index, owner, actual) ?? continue;
+			return bindings.get(TyNominalApplication.parameterIds(owner)[0].getCanonicalKey());
+		}
 	final contract = TyNominalAncestor.view(index, actual, new TyNominalTypeId("StdTypes.ArrayAccess"));
 	if (contract == null)
 		return null;
@@ -12,9 +19,12 @@ function element(index:TyperIndex, receiver:TyType):Null<TyType> {
 	return arguments.length == 1 ? arguments[0] : null;
 }
 
-/** Known classes need an array contract; abstracts and incomplete types have other owners. */
-function isClass(index:TyperIndex, receiver:TyType):Bool {
+/** Only dynamic storage and still-open inference variables can defer the array contract. */
+function isOpen(receiver:TyType, expression:HxExpr, scope:TyFunctionEnv):Bool {
 	final actual = TyAliasExpansion.revealNonNullable(receiver);
-	final identity = actual.getNominalIdentity();
-	return identity != null && Std.isOfType(index.getByFullName(identity.getCanonicalName()), TyClassInfo);
+	return actual.isDynamic()
+		|| TyImplicitConversionPlan.dynamicElementType(actual) != null
+		|| actual.isUnknown()
+		|| actual.isOpenMethodParameter()
+		|| scope.getInference().isOpenStructuralVariable(expression, actual, scope);
 }

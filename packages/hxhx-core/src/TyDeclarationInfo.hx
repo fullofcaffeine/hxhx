@@ -124,8 +124,8 @@ class TyDeclarationInfo {
 		return implementation == null ? this : implementation;
 
 	/** Do not publish a callable with an unproved body ABI as if it were a host extern. */
-	public function requireSupportedImplementation(?call:TypedNamedCallBinding):Void {
-		if (implementation != null && implementation.getHasBody() && (call == null || !call.routesCallback(this)))
+	public function requireSupportedImplementation():Void {
+		if (implementation != null && implementation.getHasBody())
 			throw "Overload implementation routing is not yet supported: " + identity.getCanonicalKey();
 	}
 

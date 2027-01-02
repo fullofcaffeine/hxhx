@@ -22,14 +22,13 @@ function accept(declaration:Null<TyDeclarationInfo>, selected:Array<TyDeclaratio
 	so the selected callback must read the same storage or an erased abstract
 	view. No packing, result conversion or method-value adapter is implied.
 **/
-function callbackImplementation(declaration:TyDeclarationInfo, index:TyperIndex, result:TyType):Null<TyDeclarationInfo> {
+function callbackImplementation(declaration:TyDeclarationInfo, index:TyperIndex, result:TyType, staticTarget:Bool):Null<TyDeclarationInfo> {
 	final primary = declaration.getImplementation();
 	if (primary == declaration || !primary.getHasBody())
 		return null;
 	final selected = declaration.getSignature();
 	final body = primary.getSignature();
 	if (index == null
-		|| !primary.getIsStatic()
 		|| primary.getIsDynamic()
 		|| primary.getIsInline()
 		|| primary.getTypeParameterIds().length != 0
@@ -49,6 +48,10 @@ function callbackImplementation(declaration:TyDeclarationInfo, index:TyperIndex,
 			return null;
 		if (from.getSemanticKey() == to.getSemanticKey())
 			continue;
+		if (from.isDynamic() && to.isFunction()) {
+			changed = true;
+			continue;
+		}
 		if (!from.isFunction() || !to.isFunction())
 			return null;
 		final originalResult:TyType = from.getFunctionReturn() ?? return null;
@@ -67,7 +70,10 @@ function callbackImplementation(declaration:TyDeclarationInfo, index:TyperIndex,
 			if (source.type.getSemanticKey() == destination.type.getSemanticKey())
 				continue;
 			final storage:TyType = TyAbstractConversionViews.underlyingStorage(index, destination.type) ?? return null;
-			if (storage.getSemanticKey() != source.type.getSemanticKey() && TyImplicitConversionPlan.dynamicElementType(storage) == null)
+			// A Dynamic<T> view cannot box a basic value supplied by a static callback.
+			if (storage.getSemanticKey() != source.type.getSemanticKey()
+				&& (TyImplicitConversionPlan.dynamicElementType(storage) == null
+					|| (staticTarget && TyBasicNullArgument.requiresValue(source.type, false, index))))
 				return null;
 			changed = true;
 		}

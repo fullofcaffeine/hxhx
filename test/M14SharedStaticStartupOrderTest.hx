@@ -34,6 +34,15 @@ class M14SharedStaticStartupOrderTest {
 		check([
 			{
 				name: "Main",
+				source: 'class Main { static var value:Int = send(e -> e["sky"]); static function main() {}
+				@:overload(function(f:Label->Int):Int {}) static function send(f:String->Int):Int return f("north") + Later.offset; }
+				abstract Label(String) { @:op([]) public function read(k:String):Int return 8; }
+				class Later { public static var offset:Int = 2; }'
+			}
+		], "Later,Main,Label");
+		check([
+			{
+				name: "Main",
 				source: 'class Main {static var own:Int=9; public static function mark(value:Int):Int{return value;} static function main():Void {}}
 class Alpha {public static var first:Int=Main.mark(1); public static var second:Int=Main.mark(Beta.value);}
 class Beta {public static var value:Int=Main.mark(2);}

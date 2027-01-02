@@ -180,13 +180,11 @@ function callback(destination:Null<TyType>, names:Array<String>, body:HxExpr, in
 /**
 	An omitted input can acquire an irreversible constraint from its body. For example,
 	indexing an open input makes it an Array before a keyed abstract can offer its getter.
-	Trial each conflicting positional callback contract on its own inference fork.
-	Optional skips, rest slots and still-open method inputs keep their existing inference.
+	Trial conflicting callback contracts on inference forks. A non-function sibling
+	cannot supply a shared context, but must not prevent another candidate doing so.
 **/
 function deferredCallbacks(signatures:Array<TyFunSig>, args:Array<HxExpr>, sharedContexts:Array<Null<TyType>>):Array<Int> {
 	final deferred = new Array<Int>();
-	if (signatures.length < 2)
-		return deferred;
 	for (slot in 0...args.length) {
 		if (sharedContexts[slot] != null)
 			continue;
@@ -197,25 +195,25 @@ function deferredCallbacks(signatures:Array<TyFunSig>, args:Array<HxExpr>, share
 		};
 		if (signature != null && !Lambda.exists(signature.getParameters(), parameter -> parameter.typeHint == null))
 			continue;
-		var viable = false;
 		for (candidate in signatures) {
 			if (!candidate.acceptsArity(args.length))
 				continue;
-			if (slot >= positionalArguments(candidate, args.length)) {
-				viable = false;
+			final parameter = TyCallableSignature.argumentParameter(candidate, slot) ?? continue;
+			if (TyAliasExpansion.revealNonNullable(parameter.type).isFunction()) {
+				deferred.push(slot);
 				break;
 			}
-			final context = candidate.getArgs()[slot];
-			if (!context.isFunction() || context.hasUnknownComponent() || context.hasTypeParameter()) {
-				viable = false;
-				break;
-			}
-			viable = true;
 		}
-		if (viable)
-			deferred.push(slot);
 	}
 	return deferred;
+}
+
+/** A bare anonymous expression can fall through to a later overload, unlike a block or return. */
+function commitsIndexError(source:HxExpr):Bool {
+	return switch unwrapParenthesized(source) {
+		case ESourceFunction(facts, body, _, _) if (facts.getKind() == Anonymous): body.match(ESourceGroup(_, _) | EReturn(_));
+		case _: true;
+	};
 }
 
 private function unwrapParenthesized(expr:HxExpr):HxExpr {
@@ -307,16 +305,13 @@ private function substitutedArguments(signatures:Array<TyFunSig>, methodParamete
 private function positionalArguments(signature:TyFunSig, arity:Int):Int {
 	final parameters = signature.getArgs();
 	final optional = signature.getArgOptional();
-	if (signature.getArgRest().indexOf(true) >= 0 || parameters.length < arity)
+	final rest = signature.getArgRest().indexOf(true);
+	if (!signature.acceptsArity(arity))
 		return 0;
-	if (parameters.length == arity)
+	if (rest < 0 && parameters.length == arity)
 		return arity;
-	// An omitted required parameter makes the call invalid: it gets no early context.
-	for (index in arity...parameters.length)
-		if (optional[index] != true)
-			return 0;
 	var count = 0;
-	while (count < arity && optional[count] != true)
+	while (count < arity && count != rest && optional[count] != true)
 		count++;
 	return count;
 }

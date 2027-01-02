@@ -1865,6 +1865,7 @@ class TyperStage {
 					sources: arguments,
 					index: context.getIndex(),
 					extensionProvider: extensionProvider,
+					staticTarget: TyBasicNullArgument.isStaticTarget(context) || context.hasDefine("ocaml"),
 					staticClassSources: [
 						for (argument in arguments)
 							staticClassValueOwner(argument, inferenceEnvironment, context) != null
@@ -3511,14 +3512,16 @@ class TyperStage {
 		if (elementType == null)
 			elementType = TyDeclaredArrayAccess.element(ctx.getIndex(), receiverType);
 		if (!scope.isUntypedContext()) {
-			final stringReceiver = TyAliasExpansion.revealNonNullable(receiverType).getSemanticKey() == "primitive:String";
-			if ((elementType != null || stringReceiver)
+			if (elementType == null && !TyDeclaredArrayAccess.isOpen(receiverType, receiver, scope)) {
+				final shown = receiverType.isAnonymous()
+					|| receiverType.isFunction() ? upstreamTypeDisplay(receiverType) : receiverType.getDisplay();
+				throw new TyperError(ctx.getFilePath(), pos, "Array access is not allowed on " + shown);
+			}
+			if (elementType != null
 				&& !indexType.hasUnknownComponent()
 				&& !TyFieldAssignment.explicitlyUntyped(subscript)
 				&& !TyValueCompatibility.accepts(ctx.getIndex(), TyType.fromHintText("Int"), indexType, subscript))
-				throw new TyperError(ctx.getFilePath(), pos, indexType.getDisplay() + " should be Int for an array index");
-			if (elementType == null && (stringReceiver || TyDeclaredArrayAccess.isClass(ctx.getIndex(), receiverType)))
-				throw new TyperError(ctx.getFilePath(), pos, "Array access is not allowed on " + receiverType.getDisplay());
+				throw new TyperError(ctx.getFilePath(), pos, indexType.getDisplay() + " should be Int");
 		}
 		scope.getInference().recordIndexedResult(source, receiver, scope, ctx.getIndex());
 		return scope.getInference().expressionType(source, elementType == null ? TyType.fromHintText("Dynamic") : elementType, scope);
@@ -3827,7 +3830,9 @@ class TyperStage {
 			final computed = try {
 				inferExprType(source, pass1Scope.copyForInference(), ctx, pos, expected);
 			} catch (error:TyperError) {
-				if (deferred.indexOf(sourceIndex) >= 0 && Std.isOfType(error, TyperError.TyIndexedAccessError))
+				if (deferred.indexOf(sourceIndex) >= 0
+					&& Std.isOfType(error, TyperError.TyIndexedAccessError)
+					&& TyCallArgumentContext.commitsIndexError(source))
 					throw error;
 				null;
 			};
@@ -3915,7 +3920,10 @@ class TyperStage {
 			final contextual = argTypes.copy();
 			var rejectedCallback = false;
 			for (index in deferred) {
-				final callback = literalType(index, expected[index]);
+				final slot = order.parameterIndex(index);
+				final context = expected[index].isUnknown() ? TyCallArgumentContext.prefixSpecialized([applied], ranked.length, [methodTypeParameters],
+					ranked.slice(0, slot), slot, semanticIndex, args[index]) : null;
+				final callback = literalType(index, context ?? expected[index]);
 				if (callback == null) {
 					rejectedCallback = true;
 					break;

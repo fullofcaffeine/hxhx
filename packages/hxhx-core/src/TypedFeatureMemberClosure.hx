@@ -227,7 +227,7 @@ function retain(input:TypedFeatureRoots.TypedFeatureRootSet, ?stringConversion:T
 				// primary owns the host member. A copied alternative cannot borrow it.
 				final provider = nominalClasses.get(declaration.getOwner().getCanonicalName());
 				if (provider != null && provider.getSemanticInfo().getDeclarations().indexOf(declaration) >= 0) {
-					declaration.requireSupportedImplementation(node.getNamedArguments());
+					declaration.requireSupportedImplementation();
 					fn = declarations.get(declaration.getImplementation());
 				}
 			}

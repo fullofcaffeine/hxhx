@@ -225,14 +225,21 @@ class HxhxMacroInterpProgramLoader {
 				classes.set(typeName(cls), classRef);
 				types.push(TInst(classRef, params));
 				// Count source candidates independently of the single field selected by the wire.
-				if (info.instanceMethodCandidates("new").length > 1)
+				if (info.instanceMethodCandidates("new").filter(d -> d.getImplementation() == d).length > 1)
 					throw 'Ambiguous macro declaration $owner.new';
 				if (cls.constructor != null) {
 					final field = cls.constructor.get();
 					final constructor = member(owner, "new", () -> materialize(field, field.expr()));
 					cls.constructor = {get: () -> constructor, toString: () -> "new"};
 				}
+				final abstractInfo = Std.downcast(info, TyAbstractInfo);
 				for (d in info.getDeclarations()) {
+					if (d.getImplementation() != d)
+						continue;
+					// The public abstract record exposes only statics. The VM also needs
+					// the instance helpers selected by indexed reads and writes.
+					if (abstractInfo != null && !d.getIsStatic() && abstractInfo.getIndexedDeclarations().contains(d))
+						cls.fields.get().push(member(owner, d.getSignature().getName(), () -> readMethod(services, wire, info, d, cls.pos)));
 					if (!d.getIsStatic())
 						continue;
 					final name = d.getSignature().getName();
@@ -314,7 +321,13 @@ class HxhxMacroInterpProgramLoader {
 			}
 		}
 		function prepare(field:ClassField, initializers:Map<String, FieldInitializer>):ClassField {
-			if (field.overloads.get().length != 0)
+			// Metadata adds signatures to a single executable field. Distinct bodies still conflict.
+			if (field.overloads.get().length != 0
+				&& info.getDeclarations()
+					.filter(d -> d.getImplementation() == d
+						&& d.getIsStatic() == (initializers == staticInitializers)
+						&& d.getSignature().getName() == field.name)
+					.length != 1)
 				throw "overloaded methods are unsupported";
 			final init = initializers.get(field.name);
 			if (init == null)
@@ -378,6 +391,16 @@ class HxhxMacroInterpProgramLoader {
 			throw label + error.message
 		catch (error:haxe.Exception)
 			throw label + error.message;
+	}
+
+	/** Use the normal delayed method codec for helpers omitted from public class records. */
+	function readMethod(services:MacroContextServices, wire:MacroTypeWire, info:TyNominalInfo, d:TyDeclarationInfo, at:haxe.macro.Expr.Position):ClassField {
+		final writer = MacroContextWire.response();
+		@:privateAccess services.types.writeMethodField(writer, info, d, [], at);
+		final reader = MacroContextWire.value(writer.toString());
+		final field = @:privateAccess wire.classField(reader);
+		reader.finish();
+		return materialize(field, field.expr());
 	}
 
 	/** Retain the typed body, never a closure over a call-scoped method handle. */
