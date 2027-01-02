@@ -65,6 +65,7 @@ function probe(buildNative) {
 		checkDisabled()
 		const native = buildNative && buildNative({run, framework, root, minimal})
 		if (process.argv.includes('--module-values')) return checkModuleValues(root, framework, native)
+		if (process.argv.includes('--records')) return checkRecords(root, framework, native)
 		// The full parser pulls in the typer and macro reification. Keep its
 		// slow differential explicit until both compilers can build it in CI.
 		if (process.argv.includes('--parser')) {
@@ -98,6 +99,38 @@ function probe(buildNative) {
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
+}
+
+function checkRecords(root, framework, native) {
+	const flags = ['-cp', 'test/fixtures/record_branch_storage', '-main', 'Main']
+	const expected = run(interp, [...flags, '--interp'], {env: interpEnv})
+	assert.equal(expected.toString(), '7\n8\n2\nnull\n3\n2\n3\n3\n2\n')
+	const out = path.join(root, 'app')
+	emitCli(framework, native, [...flags, '--ocaml-output', out])
+	assert.deepEqual(execute(out), expected)
+
+	// Stock 4.3.7 accepts fresh literals but rejects these stored mutable inputs.
+	// Standalone allows a read-only view and keeps the original writable.
+	const dir = path.join(root, 'stored')
+	fs.mkdirSync(dir)
+	fs.writeFileSync(path.join(dir, 'Main.hx'), `typedef Count = {final size:Int;}
+		class Main {
+			static extern inline function read(row:Count) return row.size;
+			static extern inline function nested(row:{final child:Count;}) return row.child.size;
+			static function main() {
+				final a:{var size:Int;} = {size:6};
+				final b:{var size:Int; var extra:String;} = {size:9, extra:"wider"};
+				Sys.println(read(a));
+				Sys.println(read(b));
+				Sys.println(nested({child:b}));
+				b.size++;
+				Sys.println(read(b));
+			}
+		}`)
+	const stored = path.join(dir, 'app')
+	emitCli(framework, native, ['-cp', dir, '-main', 'Main', '--ocaml-output', stored])
+	assert.equal(execute(stored).toString(), '6\n9\n9\n10\n')
+	console.log('HXHX_RECORD_STORAGE_OK', JSON.stringify(expected.toString()))
 }
 
 // The second constructor starts below its enclosing call. A statement line

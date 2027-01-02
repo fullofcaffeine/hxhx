@@ -2592,18 +2592,6 @@ class TyperStage {
 		return c >= "A".code && c <= "Z".code;
 	}
 
-	static function isMacroPositionType(type:Null<TyType>):Bool {
-		if (type == null || type.hasUnknownComponent())
-			return false;
-		final revealed = TyAliasExpansion.revealNonNullable(type);
-		final identity = revealed.getNominalIdentity();
-		return identity != null && identity.getCanonicalName() == "haxe.macro.Expr.Position" && revealed.getTypeArguments().length == 0;
-	}
-
-	/** Candidate alignment and its cache must see the same target-side record shape as literal inference. */
-	static function acceptsRecordLiteral(type:TyType, ctx:TyperContext):Bool
-		return TyAliasExpansion.revealNonNullable(type).isAnonymous() || (!ctx.isMacroModule() && isMacroPositionType(type));
-
 	static function helperCompileTimeProbeName(callee:HxExpr):Null<String> {
 		final path = dottedFieldPath(callee);
 		for (name in ["typeError", "typeErrorText", "getErrorMessage"])
@@ -2957,7 +2945,7 @@ class TyperStage {
 				return Incompatible;
 			if (openReceiver && TyStructuralArgument.fitsOpenReceiver(index, parameter.type, types[source]))
 				return Compatible;
-			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && acceptsRecordLiteral(parameter.type, ctx))
+			if ((TypedAnonymousLiteral.isLiteral(sources[source]) && TyAliasExpansion.revealNonNullable(parameter.type).isAnonymous())
 				|| (TypedMapLiteral.isLiteral(sources[source]) && TypedMapLiteral.context(parameter.type, parameters) != null)) {
 				// Infer from the original field values before a generic destination
 				// supplies their storage types. Each candidate keeps its own context.
@@ -3801,7 +3789,7 @@ class TyperStage {
 			final effectiveExpected:Null<TyType> = if (TypedAnonymousLiteral.isLiteral(source)) {
 				expected != null
 				&& !expected.isVoid()
-				&& acceptsRecordLiteral(expected, ctx) ? expected : null;
+				&& TyAliasExpansion.revealNonNullable(expected).isAnonymous() ? expected : null;
 			} else if (TypedMapLiteral.isLiteral(source)) {
 				expected != null
 				&& !expected.isVoid()
@@ -6871,7 +6859,7 @@ class TyperStage {
 					final inferred = scope.getInference().conditionalArrayResult(expr, trueType, trueTerm, falseType, falseTerm, ctx.getIndex());
 					final joined = inferred == null ? TyConditionalResult.join(trueType, falseType, expectedResult, ctx.getIndex()) : inferred;
 					if (joined == null)
-						TyConditionalResult.checkArrayConflict(trueType, falseType, ctx, sourcePosition);
+						TyConditionalResult.checkConflict(trueType, falseType, ctx, sourcePosition);
 					joined == null ? TyType.fromHintText("Dynamic") : joined;
 				}
 			case EThrow(value, sourcePosition):
@@ -7412,6 +7400,8 @@ class TyperStage {
 							out = branchTy;
 						else {
 							final u = TyType.unifyMin(out, branchTy);
+							if (u == null && open)
+								TyConditionalResult.checkRecordConflict(out, branchTy, ctx, pos);
 							if (u != null)
 								out = u;
 							else {
@@ -8081,25 +8071,13 @@ class TyperStage {
 				final inferred = scope.getInference().conditionalArrayResult(expr, t1, term1, t2, term2, ctx.getIndex());
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult, ctx.getIndex()) : inferred;
 				if (u == null)
-					TyConditionalResult.checkArrayConflict(t1, t2, ctx, pos);
+					TyConditionalResult.checkConflict(t1, t2, ctx, pos);
 				u == null ? TyType.fromHintText("Dynamic") : u;
 			case EAnon(names, values):
-				// Upstream Haxe 4.3.7 defines `haxe.macro.Expr.Position` as
-				// `typedef Position = {file:String, min:Int, max:Int}` outside `#if macro`, while
-				// hxhx compiles `haxe.macro.Expr` under macro defines (`@:coreType abstract Position`).
-				// When non-macro code constructs a position record against expected `Position`
-				// (including build-macro round-tripped `macro : { ... }` / `macro ...` quotations),
-				// validate `{file:String, min:Int, max:Int}` strictly and keep `Position`.
-				final targetPositionExpected = !ctx.isMacroModule() && isMacroPositionType(expectedResult);
-				final literalExpected = targetPositionExpected ? TyType.anonymous(["file", "min", "max"], [
-					TyType.fromHintText("String"),
-					TyType.fromHintText("Int"),
-					TyType.fromHintText("Int")
-				]) : TyImplicitConversionPlan.recordContext(ctx.getIndex(), expectedResult);
-				final inferredLiteral = TypedAnonymousLiteral.infer({
+				TypedAnonymousLiteral.infer({
 					names: names,
 					values: values,
-					expected: literalExpected,
+					expected: expectedResult,
 					typeExpression: (value, expected) -> inferExprType(value, scope, ctx, pos, expected),
 					// Assignment has a direction: overload ranking alone permits
 					// numeric narrowing that a written field type must reject.
@@ -8112,7 +8090,6 @@ class TyperStage {
 					filePath: ctx.getFilePath(),
 					position: pos
 				});
-				targetPositionExpected ? expectedResult : inferredLiteral;
 			case EArrayComprehension(name, iterable, guardExpr, yieldExpr):
 				// Bring-up: type the iterable and bind the loop variable for the yield expression.
 				final itTy = inferExprType(iterable, scope, ctx, pos);
@@ -8252,6 +8229,7 @@ class TyperStage {
 					}
 					final u = TyType.unifyMin(elem, vt);
 					if (u == null) {
+						TyConditionalResult.checkRecordConflict(elem, vt, ctx, pos);
 						elem = TyType.fromHintText("Dynamic");
 						break;
 					}

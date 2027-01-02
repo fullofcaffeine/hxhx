@@ -1062,11 +1062,11 @@ class TyType {
 		Structures with the same fields join field by field when one side still has unknown
 		field types, as a callback's provisional input `{name:?, opt:?}` does against
 		`{name:String, opt:Bool}` from a later argument (haxe.rtti.CType passes such a callback
-		to `leq<T>`). Field names, optionality and kinds must match; known field types must be
-		equal or join the same way. When `allowWidth` is true (used by `unifyMin` for map/array
+		to `leq<T>`). Strict joins require matching names, optionality and kinds.
+		When `allowWidth` is true (used by `unifyMin` for map/array
 		literals and alternative branches), one structure whose field set is a subset of the
-		other's joins to that narrower supertype recursively. No variance or numeric widening is
-		granted.
+		other's joins to that narrower supertype recursively. Keep the selected shape's
+		optional flags. A null value makes a field nullable without making it optional.
 	**/
 	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool):Null<TyType> {
 		final left = a.getAnonymousFields();
@@ -1094,16 +1094,31 @@ class TyType {
 					other = candidate;
 					break;
 				}
-			if (other == null || other.isOptional != field.isOptional || !Type.enumEq(other.kind, field.kind))
+			if (other == null || (!allowWidth && other.isOptional != field.isOptional) || !Type.enumEq(other.kind, field.kind))
 				return null;
-			final type = if (field.type.isUnknown()) other.type; else if (other.type.isUnknown()
-				|| field.type.getSemanticKey() == other.type.getSemanticKey()) field.type; else if (field.type.isAnonymous() && other.type.isAnonymous())
-				unifyStructures(field.type, other.type, allowWidth); else null;
+			final type = joinField(field.type, other.type, allowWidth);
 			if (type == null)
 				return null;
 			merged.push(TyAnonymousField.withType(field, type));
 		}
 		return declaredAnonymous(merged);
+	}
+
+	/** A null literal opens only its own field. Keep concrete siblings and writable field types intact. */
+	static function joinField(left:TyType, right:TyType, peers:Bool):Null<TyType> {
+		if (left.isUnknown())
+			return right;
+		if (right.isUnknown() || left.getSemanticKey() == right.getSemanticKey())
+			return left;
+		if (peers && (left.isNullLiteral() || right.isNullLiteral())) {
+			final value = left.isNullLiteral() ? right : left;
+			return value.isNullable() || value.isDynamic() ? value : nullable(value);
+		}
+		if (peers && (left.isNullable() || right.isNullable())) {
+			final inner = joinField(left.unwrapNull(), right.unwrapNull(), true);
+			return inner == null ? null : nullable(inner);
+		}
+		return left.isAnonymous() && right.isAnonymous() ? unifyStructures(left, right, peers) : null;
 	}
 
 	public function toString():String

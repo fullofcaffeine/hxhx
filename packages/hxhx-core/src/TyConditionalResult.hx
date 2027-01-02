@@ -26,7 +26,7 @@ function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Nu
 	return left.isNullLiteral() || right.isNullLiteral() ? TyType.nullable(selected) : selected;
 }
 
-/** An optional value of the declared type needs no conversion when the other arm uses a conversion method. */
+/** A written result can supply a read-only view to both arms, including a fresh record literal. */
 private function fitsDeclaredResult(left:TyType, right:TyType, destination:Null<TyType>, context:Null<TyperIndex>):Bool {
 	final expected = destination ?? return false;
 	final index = context ?? return false;
@@ -34,13 +34,37 @@ private function fitsDeclaredResult(left:TyType, right:TyType, destination:Null<
 		return false;
 	function fits(source:TyType):Bool {
 		return (source.isNullable() && TyAssignmentCompatibility.sameType(source.unwrapNull(), expected))
+			|| (TyAliasExpansion.revealNonNullable(expected).isAnonymous()
+				&& TyAliasExpansion.revealNonNullable(source).isAnonymous()
+				&& TyStructuralArgument.compatibility(index, expected, source) == Compatible)
 			|| converts(source, expected, index);
 	}
 	return fits(left) && fits(right);
 }
 
-/** A failed join must not erase a known scalar/array or invariant element conflict. */
-function checkArrayConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+/** A failed join must not erase conflicting access or primitive types on a shared record field. */
+function checkRecordConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+	final a = TyAliasExpansion.revealNonNullable(left);
+	final b = TyAliasExpansion.revealNonNullable(right);
+	if (!a.isAnonymous() || !b.isAnonymous())
+		return;
+	for (field in a.getAnonymousFields()) {
+		final peer = TyStructuralFieldRead.resolveField(b, field.name) ?? continue;
+		final differentAccess = switch [field.kind, peer.kind] {
+			case [Variable(first, _, _), Variable(second, _, _)]: first != second;
+			case _: false;
+		};
+		final x = field.type.unwrapNull();
+		final y = peer.type.unwrapNull();
+		if (differentAccess
+			|| (x.isPrimitive() && y.isPrimitive() && x.getSemanticKey() != y.getSemanticKey() && !(x.isNumeric() && y.isNumeric())))
+			throw new TyperError(ctx.getFilePath(), position, TyAnonymousField.display(peer) + " is not compatible with " + TyAnonymousField.display(field));
+	}
+}
+
+/** A failed join must not erase a known record, scalar/array or invariant element conflict. */
+function checkConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+	checkRecordConflict(left, right, ctx, position);
 	if (!TyAliasExpansion.reveal(left).isNullable() && !TyAliasExpansion.reveal(right).isNullable())
 		return;
 	final a = TyAliasExpansion.revealNonNullable(left);
@@ -106,7 +130,7 @@ function checkSwitchArrayConflicts(types:Array<TyType>, ctx:TyperContext, positi
 		if (peers[i])
 			for (j in 0...types.length)
 				if (types[i] != types[j] && (j > i || !peers[j]))
-					checkArrayConflict(types[i], types[j], ctx, position);
+					checkConflict(types[i], types[j], ctx, position);
 }
 
 private function isFunctionBranch(type:TyType):Bool

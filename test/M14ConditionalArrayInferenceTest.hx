@@ -8,6 +8,7 @@ class M14ConditionalArrayInferenceTest {
 		checkOccurrences();
 		checkNullable();
 		checkArrayPeers();
+		checkRecords();
 		final declarations = 'typedef Rows<T>=Array<T>;class Item{public var value:Int;public function new(value:Int){this.value=value;}}'
 			+ 'class Holder{public var rows:Null<Array<Item>>;public function new(rows:Null<Array<Item>>){this.rows=rows;}}'
 			+ 'class Owner<T>{var rows:Rows<T>;public function new(rows:Rows<T>){this.rows=rows;}'
@@ -105,6 +106,67 @@ class M14ConditionalArrayInferenceTest {
 			Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS " + entry.name);
 		}
 		checkRuntime();
+	}
+
+	/** A null field must not erase the element type inferred from a different field. */
+	static function checkRecords():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final prefix = 'enum Kind { Pear; } class Box { public function new() {} }
+			typedef Read = {final x:Int;}
+			typedef Write = {var x:Int;}
+			typedef Result = {final steps:Array<Int>; final done:Bool; final entry:Null<Int>;}
+			class Main {
+				static function choose(flag:Bool, value:Result) {
+					final selected:Result = flag ? value : {steps:[], done:true, entry:null};
+					return selected.done;
+				}
+				static function change(row:Write) row.x++;
+				static function count(xs:Array<Int>) return xs.length;';
+		final source = prefix
+			+ 'static function main() {
+			final a = true ? {x:1,y:null} : {x:2,y:3};
+			final b = if (true) {x:1,y:"yes"} else {x:2,y:null};
+			final c = switch 1 {case 1: {x:1,y:null}; default: {x:2,y:Pear};};
+			final d = [{x:1,y:new Box()}, {x:2,y:null}][0];
+			final e = true ? {x:1,y:null} : {x:2,y:{n:1}};
+			final f = false ? {x:1,y:3} : {x:2,y:null};
+			final xs = [a.x,b.x,c.x,d.x,e.x,f.x];
+			count(xs);
+		}}';
+		sys.io.File.saveContent(path, source);
+		upstream(root, true);
+		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+		final payloads = new Array<String>();
+		for (owner in typed.getTypedClasses())
+			for (method in owner.getFunctions())
+				if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
+					for (local in method.getEnvironment().getLocals()) {
+						final type = local.getType();
+						if (local.getName() == "xs") {
+							if (type.getTypeArguments()[0].getSemanticKey() != "primitive:Int")
+								throw type.getSemanticKey();
+							continue;
+						}
+						final field = TyStructuralFieldRead.resolveField(type, "y") ?? throw type.getSemanticKey();
+						if (field.isOptional || !field.type.isNullable())
+							throw type.getSemanticKey();
+						payloads.push(field.type.unwrapNull().getSemanticKey());
+					}
+		if (payloads.join(",") != "primitive:Int,primitive:String,nominal:Main.Kind,nominal:Main.Box,anonymous:{n:primitive:Int},primitive:Int")
+			throw payloads;
+		for (body in [
+			'final r = true ? {x:1,y:"a"} : {x:2,y:3};',
+			'final r = [{x:1,y:3},{x:2,y:"a"}];',
+			'final a:Read={x:1}; final b:Write={x:2}; final r=true?a:b;',
+			'final a:Read={x:1}; final b:Write={x:2}; final r=true?b:a;'
+		])
+			reject(root, prefix, body);
+		reject(root, prefix, 'final a:Read={x:1}; change(a);', "No compatible method signature for change");
+		reject(root, 'import haxe.macro.Expr; class Main {', 'final e:Expr={expr:EConst(CInt("1")),pos:{file:"a",min:"x",max:3}};');
+		for (name in sys.FileSystem.readDirectory(root))
+			sys.FileSystem.deleteFile(root + "/" + name);
+		sys.FileSystem.deleteDirectory(root);
 	}
 
 	/** Only the result can be null. Both the literal and the loop keep the exact element type. */
@@ -248,7 +310,7 @@ class M14ConditionalArrayInferenceTest {
 		Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS array_peers");
 	}
 
-	static function reject(root:String, declarations:String, body:String):Void {
+	static function reject(root:String, declarations:String, body:String, ?diagnostic:String):Void {
 		final path = root + "/Main.hx";
 		final invalid = declarations + 'static function main() {' + body + '}}';
 		sys.io.File.saveContent(path, invalid);
@@ -257,7 +319,8 @@ class M14ConditionalArrayInferenceTest {
 			M14Stage3RuntimeFixture.typeMain({source: invalid, path: path, root: root});
 			throw "accepted incompatible array branch or loop " + body;
 		} catch (error:TyperError) {
-			if (error.message.indexOf("not compatible") < 0 && error.message.indexOf("no field iterator") < 0)
+			if (diagnostic != null ? error.message.indexOf(diagnostic) < 0 : error.message.indexOf("not compatible") < 0
+				&& error.message.indexOf("no field iterator") < 0)
 				throw error;
 		}
 	}
