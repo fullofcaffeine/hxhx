@@ -647,6 +647,22 @@ class TyFunctionInference {
 		final retained = sourceTerm(value, environment);
 		if (retained != null || solver.isSealed())
 			return retained;
+		// A projected return shares the other branch's type even if its receiver is omitted.
+		switch value {
+			case ETernary(_, left, right) if (!type.isDynamic() && !type.isNullLiteral() && !type.isVoid()):
+				final fields = new Array<TyInferenceTerm>();
+				for (branch in [left, right])
+					if (branch.match(EField(EIdent(_), _))) {
+						final term = sourceTerm(branch, environment);
+						if (term != null && solver.hasOmittedInputOrigin(term))
+							fields.push(term);
+					}
+				if (fields.length == 2)
+					return sourceFunctionResult(fields);
+				if (fields.length == 1 && !type.hasUnknownComponent())
+					bindReturnedInputs(fields, TyInferenceSolver.fromType(type));
+			case _:
+		}
 		final literal = callbackLiteralTerm(value, type, environment);
 		if (literal != null)
 			return literal;
@@ -801,6 +817,16 @@ class TyFunctionInference {
 		if (assigned == null)
 			return true;
 		return TyStructuralConstraint.constrainTerm(index, solver, assigned, target);
+	}
+
+	/** A write through an alias strengthens the same open receiver as a read. */
+	public function requireWritableField(receiver:HxExpr, name:String, environment:TyFunctionEnv):Void {
+		if (!solver.isSealed())
+			switch sourceTerm(receiver, environment) {
+				case null:
+				case parent:
+					solver.field(parent, name, null, true);
+			}
 	}
 
 	/**
@@ -2134,10 +2160,7 @@ class TyFunctionInference {
 		final optional = signature == null ? [] : signature.getArgOptional();
 		return switch solver.inferredCallable(captured) {
 			case Function(parameters, result, shape):
-				// Written omission, rest, and spread rules belong to callback alignment. Only
-				// inferred fixed-arity positional calls (or unambiguous trailing optional omission
-				// where all supplied slots are required and all omitted slots are optional) use
-				// deferred constraints here.
+				// Spread containers still need the ordinary callback conversion path.
 				if (arguments.filter(argument -> argument.match(ECall(EIdent("__hxhx_spread"), [_]))).length > 0)
 					return null;
 				final shapeParams = shape.getFunctionParameters();
@@ -2145,11 +2168,48 @@ class TyFunctionInference {
 				// selected slots, including each operand of a trailing rest parameter.
 				var selectedSlots:Null<Array<TyCallArgumentSlot>> = null;
 				final positions = [for (i in 0...actual.length) i];
-				if (actual.length > 0 && Lambda.exists(shapeParams, p -> p.isOptional && TyEnumDefault.isOpen(p.type, index))) {
-					switch TyCallAlignment.align(shapeParams, [for (_ in actual) Value],
-						(source, slot,
-								_) -> (shapeParams[slot].isOptional && actual[source].isNullLiteral())
-								|| accepts(solver.preview(parameters[slot]), actual[source]) ? Compatible : Incompatible) {
+				function isOpenInput(term:TyInferenceTerm):Bool
+					return switch solver.follow(term) {
+						case Nullable(inner): solver.follow(inner).match(Variable(_));
+						case other: other.match(Variable(_));
+					};
+				final openInputs = signature == null
+					&& Lambda.exists(shapeParams, p -> p.isOptional || p.isRest)
+					&& Lambda.exists(parameters, isOpenInput);
+				// Keep literal field variables shared between the alignment trials and the selected call.
+				final terms:Array<Null<TyInferenceTerm>> = [];
+				if (!solver.isSealed())
+					for (i in 0...arguments.length) {
+						final term = sourceTerm(arguments[i], environment);
+						terms.push(term == null && actual[i].isAnonymous() ? literalTerm(arguments[i], actual[i], environment) : term);
+					}
+				function operand(source:Int):TyInferenceTerm
+					return switch terms[source] {
+						case null: TyInferenceSolver.fromType(actual[source]);
+						case term: term;
+					};
+				function fitsProjection(trial:TyInferenceSolver, term:TyInferenceTerm, supplied:TyType, view:TyInferenceTerm):Bool {
+					final source = TyStructuralArgument.memberSource(index, supplied);
+					return TyStructuralConstraint.constrainTerm(index, trial, source == supplied ? term : TyInferenceSolver.fromType(source), view);
+				}
+				if ((actual.length > 0 && Lambda.exists(shapeParams, p -> p.isOptional && TyEnumDefault.isOpen(p.type, index)))
+					|| openInputs) {
+					if (solver.isSealed())
+						return callbackBinding(callee) == null ? null : publishTerm(result);
+					function compatible(source:Int, slot:Int, _:Bool):TyCallArgumentCompatibility {
+						if (shapeParams[slot].isOptional && actual[source].isNullLiteral())
+							return Compatible;
+						final parameter = parameters[slot];
+						final expected = solver.preview(parameter);
+						if (!TyStructuralArgument.literalFits(arguments[source], expected))
+							return Incompatible;
+						return switch solver.projectedInput(parameter) {
+							case null: isOpenInput(parameter) || accepts(expected, actual[source]) ? Compatible : Incompatible;
+							case view: fitsProjection(solver.fork(), operand(source), actual[source], view) ? Compatible : Incompatible;
+						};
+					}
+					final kinds:Array<TyCallAlignment.TyCallOperandKind> = [for (_ in actual) Value];
+					switch TyCallAlignment.align(shapeParams, kinds, compatible) {
 						case Aligned(slots):
 							selectedSlots = slots;
 							for (slot in 0...slots.length)
@@ -2159,7 +2219,10 @@ class TyFunctionInference {
 											positions[source] = slot;
 									case _:
 								}
-						case Rejected(_): return null;
+						case Rejected(failure):
+							if (openInputs)
+								throw TyCallValidation.describeFailure(failure, TyCallableSignature.fromFunctionValue(shape), actual, kinds);
+							return null;
 					}
 				}
 				final hasUnambiguousTrailingOptionals = signature == null
@@ -2178,18 +2241,28 @@ class TyFunctionInference {
 				if (!solver.isSealed()) {
 					final semanticIndex = index;
 					final candidate = solver.fork();
+					// Empty rest packs need the same deferred element default as [].
+					final last = parameters.length - 1;
+					if (openInputs
+						&& shapeParams[last].isRest
+						&& positions.indexOf(last) < 0
+						&& candidate.hasOmittedInputOrigin(parameters[last]))
+						candidate.observeDynamicUse(parameters[last]);
 					for (argIndex in 0...actual.length) {
 						final slot = positions[argIndex];
 						final parameter = parameters[slot];
 						if (((slot < optional.length && optional[slot]) || (selectedSlots != null && shapeParams[slot].isOptional))
 							&& actual[argIndex].isNullLiteral())
 							continue;
-						final argument = sourceTerm(arguments[argIndex], environment);
+						final argument = terms[argIndex];
 						if (argument == null && actual[argIndex].isDynamic()) {
 							if (candidate.preview(parameter).hasUnknownComponent())
 								candidate.observeDynamicUse(parameter, false);
 							continue;
 						}
+						final expected = candidate.preview(parameter);
+						if (!TyStructuralArgument.literalFits(arguments[argIndex], expected))
+							throw "captured callback argument conflicts with its inferred type";
 						if (argument == null && actual[argIndex].hasUnknownComponent())
 							continue;
 						if (actual[argIndex].isNullLiteral()) {
@@ -2202,12 +2275,18 @@ class TyFunctionInference {
 								case _:
 							}
 						}
-						// Once inference has fixed a parameter, ordinary call compatibility
-						// decides admissible subtypes and conversions without rebinding it.
-						// An unsolved `Variable(_)` whose preview renders field requirements as
-						// a structure is still open and must bind via `constrainTerms`.
-						final expected = candidate.preview(parameter);
-						final supplied = argument == null ? actual[argIndex] : candidate.preview(argument);
+						final suppliedTerm = operand(argIndex);
+						final supplied = candidate.preview(suppliedTerm);
+						// Only concrete operands can close an input over the fields its body uses.
+						if (!candidate.follow(suppliedTerm).match(Variable(_)))
+							switch candidate.projectedInput(parameter) {
+								case null:
+								case view:
+									if (!fitsProjection(candidate, suppliedTerm, supplied, view)
+										|| !candidate.constrainNullableInput(parameter, view))
+										throw "captured callback argument conflicts with its inferred type";
+									continue;
+							}
 						if (!candidate.follow(parameter).match(Variable(_))
 							&& !expected.hasUnknownComponent()
 							&& !supplied.hasUnknownComponent()) {
@@ -2216,7 +2295,6 @@ class TyFunctionInference {
 									expected.getDisplay()) : "captured callback argument conflicts with its inferred type";
 							continue;
 						}
-						final suppliedTerm = argument == null ? TyInferenceSolver.fromType(actual[argIndex]) : argument;
 						if (!TyStructuralConstraint.constrainTerms(semanticIndex, candidate, parameter, suppliedTerm)
 							&& !candidate.constrainNullableInput(parameter, suppliedTerm))
 							throw localGenericCapture ? (supplied.getDisplay() + " should be " +
@@ -2236,7 +2314,7 @@ class TyFunctionInference {
 						callable: captured,
 						selectedSlots: selectedSlots,
 						arguments: arguments.copy(),
-						terms: [for (argument in arguments) sourceTerm(argument, environment)],
+						terms: terms,
 						types: actual.copy(),
 						index: index
 					});

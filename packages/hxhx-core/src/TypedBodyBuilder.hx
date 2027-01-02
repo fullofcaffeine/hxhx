@@ -1361,7 +1361,8 @@ class TypedBodyBuilder {
 					}
 					final localGenericCall = selected == null
 						&& environment != null ? environment.getInference().localGenericCallType(expression) : null;
-					// Replaying an overloaded module name without its arguments loses the selected signature.
+					// Replaying an overloaded module name without its arguments loses the selected signature,
+					// and a selected extension is a static method rather than a receiver field.
 					final moduleMethod = selected != null
 						&& resolution.getRequiresOwnerQualification()
 						&& selected.getIsModuleLevel()
@@ -1369,7 +1370,8 @@ class TypedBodyBuilder {
 						&& callee.match(EField(_, _) | EIdent(_)) ? selected : null;
 					final callable = if (localGenericCall != null) {
 						localGenericCall;
-					} else if (selected != null && selected.getTypeParameterIds().length > 0) {
+					} else if (selected != null
+						&& (resolution.getExtensionProvider() != null || selected.getTypeParameterIds().length > 0)) {
 						TyType.functionType(resolution.getExpectedArguments(), nodeType);
 					} else if (selected != null && selected.getIsEnumConstructor()) {
 						TyCallableSignature.fromDeclaration(selected).getFunctionType();

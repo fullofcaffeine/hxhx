@@ -1,3 +1,14 @@
+/** Use the declared String members for structural checks while preserving the primitive operand in call bindings. */
+function memberSource(index:TyperIndex, source:TyType):TyType {
+	if (index != null && source.getSemanticKey() == "primitive:String")
+		switch index.getByFullName("String") {
+			case null:
+			case provider:
+				return TyType.nominal(provider.getIdentity(), []);
+		}
+	return source;
+}
+
 /**
 	A stored structural value may contain additional fields. A fresh object literal
 	uses its expected record shape, so extra literal fields are a source error.
@@ -33,7 +44,8 @@ function literalFits(expression:HxExpr, expected:TyType):Bool {
  */
 function compatibility(index:TyperIndex, expected:TyType, actual:TyType, ?parameters:Array<TyTypeParameterId>):Null<TyCallArgumentCompatibility> {
 	var target = TyAliasExpansion.revealNonNullable(expected);
-	final source = TyAliasExpansion.revealNonNullable(actual);
+	final actualValue = TyAliasExpansion.revealNonNullable(actual);
+	final source = target.isAnonymous() ? memberSource(index, actualValue) : actualValue;
 	if (source.isAnonymous() && TyImplicitConversionPlan.satisfiesParameterizedDynamic(index, target, source))
 		return Compatible;
 	final sourceIdentity = source.getNominalIdentity();
