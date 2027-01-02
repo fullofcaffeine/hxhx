@@ -16,6 +16,7 @@ function acceptsLiteral(type:TyType, index:TyperIndex):Bool {
 			|| current.isTypeParameter()
 			|| current.isFunction()
 			|| current.isAnonymous()
+			|| current.getClassValueScheme() != null
 			|| current.getSemanticKey() == TyType.fromHintText("String").getSemanticKey())
 			return true;
 		if (current.isUnresolved())
