@@ -4,14 +4,16 @@ class TypedNamedCallBinding {
 	final declarationSignature:String;
 	final extensionProvider:Null<TyNominalTypeId>;
 	final arguments:TyCallArgumentBinding;
+	final callbackBody:Null<TyDeclarationInfo>;
 
 	@:allow(TypedNamedCallPlan)
 	@:allow(TypedMultiTypeConstruction)
 	@:allow(TyAbstractMethodConversion)
-	function new(declaration:TyDeclarationInfo, extensionProvider:Null<TyNominalTypeId>, arguments:TyCallArgumentBinding) {
+	function new(declaration:TyDeclarationInfo, extensionProvider:Null<TyNominalTypeId>, arguments:TyCallArgumentBinding, ?callbackBody:TyDeclarationInfo) {
 		this.declaration = declaration;
 		this.extensionProvider = extensionProvider;
 		this.arguments = arguments;
+		this.callbackBody = callbackBody;
 		declarationSignature = TyCallableSignature.fromDeclaration(declaration).getFunctionType().getSemanticKey();
 	}
 
@@ -22,15 +24,19 @@ class TypedNamedCallBinding {
 	public function getDeclaration():TyDeclarationInfo
 		return declaration;
 
+	/** The call names the loaded body. Its argument binding retains the selected overload. */
+	public function getCallTarget():TyDeclarationInfo
+		return callbackBody ?? declaration;
+
 	/** The selected declaration stays fixed while its invocation facts follow the enclosing inline specialization. */
 	@:allow(TypedExpr)
 	function substituteTypes(bindings:haxe.ds.StringMap<TyType>):TypedNamedCallBinding
-		return new TypedNamedCallBinding(declaration, extensionProvider, arguments.substituteTypes(bindings));
+		return new TypedNamedCallBinding(declaration, extensionProvider, arguments.substituteTypes(bindings), callbackBody);
 
 	/** Equal-looking declarations cannot borrow a call; structural rewrites must retain its final input and result types. */
 	public function assertCurrent(selected:TyDeclarationInfo, provider:Null<TyNominalTypeId>, types:Array<TyType>,
 			kinds:Array<TyCallAlignment.TyCallOperandKind>, result:TyType):Void {
-		if (selected != declaration
+		if (selected != getCallTarget()
 			|| provider != extensionProvider
 			|| declarationSignature != TyCallableSignature.fromDeclaration(declaration).getFunctionType().getSemanticKey())
 			throw "named call binding belongs to another or changed declaration";

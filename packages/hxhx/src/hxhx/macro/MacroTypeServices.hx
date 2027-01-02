@@ -594,7 +594,8 @@ class MacroTypeServices {
 			writeType: writeType,
 			writeTypes: writeTypes,
 			writeVariableField: writeVariableField,
-			writeMethodField: writeMethodField,
+			// Expressions refer to the member. Only ClassField.overloads exports the separate signatures.
+			writeMethodField: (writer, owner, method, overloads, pos) -> writeMethodField(writer, owner, method.getImplementation(), overloads, pos),
 			anonymousField: anonymousField,
 			writeEnumConstructorField: writeEnumConstructorField,
 			declarationPosition: declarationPosition,

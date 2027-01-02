@@ -31,6 +31,13 @@ class M14HxhxMacroInterpBridgeTest {
 		import haxe.macro.Expr;
 		class InitMacros {
 			static var hits:Int = 0;
+			@:overload(function(f:Label->Void):Void {})
+			static function send(f:String->Void):Void { f("north"); }
+			public static function keyed():String {
+				var value = "";
+				send(e -> value = e["sky"]);
+				return value;
+			}
 			public static function tick():String {
 				hits++;
 				var box = new Counter(hits);
@@ -72,6 +79,7 @@ class M14HxhxMacroInterpBridgeTest {
 				Context.onAfterGenerate(function() { Compiler.define("done", key); });
 			}
 		}
+		abstract Label(String) { @:op([]) public function read(k:String):String return this + k; }
 		enum Phase { Start; End; }
 		class Counter {
 			var delta:Int = 2;
@@ -874,6 +882,7 @@ class M14HxhxMacroInterpBridgeTest {
 		check(MacroState.listIncludedModules().indexOf("haxe.io.Bytes") >= 0, "include");
 		check(MacroState.getOcamlModuleSource("GeneratedCode") == "let value = 42", "compiler extension");
 		final runtime = HxhxMacroInterpRuntime.wrap(runner);
+		check(runtime.run("InitMacros.keyed()") == "northsky", "unqualified overloaded callback lost its implementation");
 		check(runtime.run("InitMacros.tick()") == "Start3", "enum, constructor and initializer");
 		clean();
 		check(runtime.run("InitMacros.tick()") == "Start4", "request static state");

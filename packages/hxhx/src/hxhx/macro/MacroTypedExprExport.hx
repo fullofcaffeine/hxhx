@@ -497,11 +497,11 @@ class MacroTypedExprExport {
 			writeNode(item, pos, false);
 	}
 
-	function writeNameRead(node:TypedExpr, pos:Position, nodeType:TyType):Void {
+	function writeNameRead(node:TypedExpr, pos:Position, nodeType:TyType, ?callDecl:TyDeclarationInfo):Void {
 		final texts = node.getTexts();
 		final name = texts.length > 0 ? texts[0] : "";
-		final decl = node.getDeclaration();
-		if (decl != null && decl.getIsStatic()) {
+		final decl = callDecl ?? node.getDeclaration();
+		if (decl != null && (decl.getIsStatic() || callDecl != null)) {
 			final owner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 			if (owner != null) {
 				if (owner.getIsEnum() || decl.getIsEnumConstructor()) {
@@ -515,9 +515,19 @@ class MacroTypedExprExport {
 					}
 				}
 				writer.string("TField");
-				writeNominalTypeExpr(owner, pos);
-				writer.string("FStatic");
-				writeClassRef(owner);
+				if (decl.getIsStatic()) {
+					writeNominalTypeExpr(owner, pos);
+					writer.string("FStatic");
+					writeClassRef(owner);
+				} else {
+					final current = host.nominalTypeOf(owner);
+					writer.string("TConst");
+					writer.string("TThis");
+					writeTrailer(pos, current);
+					writer.string("FInstance");
+					writeClassRef(owner);
+					host.writeTypes(writer, current.getTypeArguments());
+				}
 				host.writeMethodField(writer, owner, decl, [], host.declarationPosition(owner));
 				writeTrailer(pos, nodeType);
 				return;
@@ -639,7 +649,7 @@ class MacroTypedExprExport {
 		final fieldName = texts.length > 0 ? texts[0] : "";
 
 		// Static method or enum constructor access (e.g. `Math.max`, `Main.scale`, `Mode.Slow(10)`).
-		final decl = node.getDeclaration() != null ? node.getDeclaration() : callDecl;
+		final decl = callDecl ?? node.getDeclaration();
 		if (decl != null && decl.getIsStatic()) {
 			final owner = host.resolveNominalInfo(decl.getOwner().getCanonicalName());
 			if (owner != null) {
@@ -730,7 +740,12 @@ class MacroTypedExprExport {
 			final receiverClass = resolveClassForInstanceReceiver(revealed, declOwner);
 			writer.string("TField");
 			writeReceiverWithForwardCasts(receiver, unwrapped.castTypes, pos);
-			if (isCallTarget && receiverClass != null) {
+			final abstractOwner = Std.downcast(declOwner, TyAbstractInfo);
+			if (isCallTarget && abstractOwner != null && abstractOwner.getIndexedDeclarations().contains(decl)) {
+				writer.string("FInstance");
+				writeClassRef(declOwner);
+				host.writeTypes(writer, revealed.getTypeArguments());
+			} else if (isCallTarget && receiverClass != null) {
 				writer.string("FInstance");
 				writeClassRefOrPrimitive(receiverClass.info, receiverClass.primitiveName);
 				host.writeTypes(writer, receiverClass.params);
@@ -1075,6 +1090,8 @@ class MacroTypedExprExport {
 			writeEnumValue(callee, nodePosition(callee, pos), callee.getType(), decl);
 		else if (callee.getTag() == FieldRead || callee.getTag() == NullSafeFieldRead)
 			writeFieldRead(callee, nodePosition(callee, pos), callee.getType(), true, decl);
+		else if (callee.getTag() == NameRead && decl != null)
+			writeNameRead(callee, nodePosition(callee, pos), callee.getType(), decl);
 		else
 			writeNode(callee, pos, false);
 		writeArguments(node, args, pos);

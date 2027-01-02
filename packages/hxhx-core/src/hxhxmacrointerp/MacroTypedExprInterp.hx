@@ -211,6 +211,16 @@ class MacroTypedExprInterp {
 			case TBinop(OpAssign, {expr: TField(map, FInstance(owner, _, field))}, {expr: TObjectDecl([{name: "__keys__", expr: {expr: TObjectDecl([])}}])})
 				if (typeName(owner.get()) == "haxe.ds.ObjectMap" && field.get().name == "h"):
 				MacroInterpCollections.container(this, run(map, env), "clear", []);
+			// An abstract instance helper belongs to the implementation, while
+			// its receiver is the erased value and has no corresponding field.
+			case TField(base, FInstance(owner, _, field)) if (owner.get().kind.match(KAbstractImpl(_))
+				&& field.get().kind.match(FMethod(_))):
+				final impl = program.find(typeName(owner.get()));
+				final receiver = run(base, env);
+				final name = field.get().name;
+				impl?.initialize(this);
+				// Excluded standard implementations still use the receiver's builtin.
+				impl?.bind(receiver, name) ?? read(this, Field(receiver, name));
 			case TLocal(_) | TArray(_, _) | TField(_, _): read(this, resolve(e, env));
 			case TArrayDecl(items):
 				final storage = MacroInterpKeyMap.literalStorage(e.t);

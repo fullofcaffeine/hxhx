@@ -1865,6 +1865,7 @@ class TyperStage {
 					sources: arguments,
 					index: context.getIndex(),
 					extensionProvider: extensionProvider,
+					staticTarget: TyBasicNullArgument.isStaticTarget(context) || context.hasDefine("ocaml"),
 					staticClassSources: [
 						for (argument in arguments)
 							staticClassValueOwner(argument, inferenceEnvironment, context) != null
@@ -3436,7 +3437,7 @@ class TyperStage {
 			}
 		}
 		if (binding == null)
-			throw new TyperError(ctx.getFilePath(), pos, "No compatible declared indexed " + (value == null ? "getter" : "setter"));
+			throw new TyperError.TyIndexedAccessError(ctx.getFilePath(), pos, "No compatible declared indexed " + (value == null ? "getter" : "setter"));
 		final declaration = binding.declaration;
 		final selection = select(declaration, scope, false);
 		if (selection.declaration != declaration)
@@ -3511,13 +3512,16 @@ class TyperStage {
 		if (elementType == null)
 			elementType = TyDeclaredArrayAccess.element(ctx.getIndex(), receiverType);
 		if (!scope.isUntypedContext()) {
+			if (elementType == null && !TyDeclaredArrayAccess.isOpen(receiverType, receiver, scope)) {
+				final shown = receiverType.isAnonymous()
+					|| receiverType.isFunction() ? upstreamTypeDisplay(receiverType) : receiverType.getDisplay();
+				throw new TyperError(ctx.getFilePath(), pos, "Array access is not allowed on " + shown);
+			}
 			if (elementType != null
 				&& !indexType.hasUnknownComponent()
 				&& !TyFieldAssignment.explicitlyUntyped(subscript)
 				&& !TyValueCompatibility.accepts(ctx.getIndex(), TyType.fromHintText("Int"), indexType, subscript))
-				throw new TyperError(ctx.getFilePath(), pos, indexType.getDisplay() + " should be Int for an array index");
-			if (elementType == null && TyDeclaredArrayAccess.isClass(ctx.getIndex(), receiverType))
-				throw new TyperError(ctx.getFilePath(), pos, "Array access is not allowed on " + receiverType.getDisplay());
+				throw new TyperError(ctx.getFilePath(), pos, indexType.getDisplay() + " should be Int");
 		}
 		scope.getInference().recordIndexedResult(source, receiver, scope, ctx.getIndex());
 		return scope.getInference().expressionType(source, elementType == null ? TyType.fromHintText("Dynamic") : elementType, scope);
@@ -3550,7 +3554,13 @@ class TyperStage {
 					.getMethodInputs()
 					.trial(declaration, selfCallInputs(declaration, signature, scope), actual);
 		}
+		var deferred = new Array<Int>();
 		function select(owner:TyNominalInfo, signature:TyFunSig, actual:Array<TyType>, order:TyMethodArgumentOrder):TyMethodCallResolution {
+			// Only the winner may allocate callback locals or constrain captured values.
+			// Replay all arguments in source order so sibling closures retain their ordinals.
+			if (deferred.length > 0)
+				return resolveMethodCall(owner, field, isStatic, args, scope, ctx, pos, [signature], receiver, null, probe, false, expectedEnum,
+					expectedResult);
 			final inference = scope.getInference();
 			final ranked = order.rankedTypes(actual);
 			if (receiver != null
@@ -3674,7 +3684,9 @@ class TyperStage {
 		final usedArgumentContexts:Array<Null<TyType>> = [for (_ in 0...args.length) null];
 		final argSolverRevisions:Array<Int> = [for (_ in 0...args.length) -1];
 		final argIndexRevisions:Array<Int> = [for (_ in 0...args.length) -1];
-		var pass1Scope = scope;
+		if (candidates.length > 1 && retainedArgumentTypes == null && !scope.getInference().isSealed())
+			deferred = TyCallArgumentContext.deferredCallbacks(appliedCandidates, args, argumentContexts);
+		var pass1Scope = deferred.length == 0 ? scope : scope.copyForInference();
 		var literalCache:Null<haxe.ds.StringMap<TyType>> = null;
 		var literalRejected:Null<haxe.ds.StringMap<Bool>> = null;
 		function literalCacheKey(index:Int, expected:Null<TyType>):String {
@@ -3699,6 +3711,7 @@ class TyperStage {
 			final built = new Array<TyType>();
 			for (index in 0...args.length) {
 				final inferredArg = switch (args[index]) {
+					case _ if (deferred.indexOf(index) >= 0): TyType.unknown();
 					case ECall(EIdent("__hxhx_spread"), [container]):
 						inferExprType(container, pass1Scope, ctx, pos);
 					case argument:
@@ -3816,7 +3829,11 @@ class TyperStage {
 			}
 			final computed = try {
 				inferExprType(source, pass1Scope.copyForInference(), ctx, pos, expected);
-			} catch (_:TyperError) {
+			} catch (error:TyperError) {
+				if (deferred.indexOf(sourceIndex) >= 0
+					&& Std.isOfType(error, TyperError.TyIndexedAccessError)
+					&& TyCallArgumentContext.commitsIndexError(source))
+					throw error;
 				null;
 			};
 			recordLiteralResult(sourceIndex, effectiveExpected, computed);
@@ -3842,6 +3859,8 @@ class TyperStage {
 			final candidate = candidates[candidateIndex];
 			final candidateOwner = candidateOwners[candidateIndex];
 			final declaration = candidateOwner.declarationForSignature(candidate);
+			if (deferred.length > 0 && declaration != null && selectedGroups.indexOf(declaration.getImplementation()) >= 0)
+				continue;
 			final candidateInference = receiver == null ? pass1Scope.getInference() : pass1Scope.getInference().fork();
 			final candidateReceiverType = receiver == null ? (isStatic ? expectedEnum : currentThisType(ctx)) : candidateInference.expressionType(receiver.expression,
 				receiver.type, pass1Scope);
@@ -3899,6 +3918,22 @@ class TyperStage {
 			// Each candidate supplies its own collection and unchecked-cast context. Keep normal
 			// scoring and ambiguity checks when more than one accepts the literal.
 			final contextual = argTypes.copy();
+			var rejectedCallback = false;
+			for (index in deferred) {
+				final slot = order.parameterIndex(index);
+				final context = expected[index].isUnknown() ? TyCallArgumentContext.prefixSpecialized([applied], ranked.length, [methodTypeParameters],
+					ranked.slice(0, slot), slot, semanticIndex, args[index]) : null;
+				final callback = literalType(index, context ?? expected[index]);
+				if (callback == null) {
+					rejectedCallback = true;
+					break;
+				}
+				contextual[index] = callback;
+			}
+			if (rejectedCallback) {
+				rejectedArgumentTypes = true;
+				continue;
+			}
 			if (!retainedUpdateOperands
 				&& (args.filter(TypedCollectionExpectation.isEmpty).length > 0
 					|| args.filter(TypedCastExpectation.isUnchecked).length > 0

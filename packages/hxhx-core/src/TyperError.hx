@@ -52,3 +52,6 @@ class TyperError {
 	public function getMessage():String
 		return message;
 }
+
+/** A declared indexer with no applicable helper remains an error even during callback overload trials. */
+class TyIndexedAccessError extends TyperError {}

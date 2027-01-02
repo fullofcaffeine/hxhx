@@ -8,6 +8,7 @@ class TypedNamedCallPlan {
 	final index:TyperIndex;
 	final extensionProvider:Null<TyNominalTypeId>;
 	final staticClassSources:Null<Array<Bool>>;
+	final staticTarget:Bool;
 
 	public function new(input:{
 		declaration:TyDeclarationInfo,
@@ -17,7 +18,8 @@ class TypedNamedCallPlan {
 		sources:Array<HxExpr>,
 		index:TyperIndex,
 		extensionProvider:Null<TyNominalTypeId>,
-		?staticClassSources:Array<Bool>
+		?staticClassSources:Array<Bool>,
+		?staticTarget:Bool
 	}) {
 		declaration = input.declaration;
 		signature = input.signature;
@@ -27,6 +29,7 @@ class TypedNamedCallPlan {
 		index = input.index;
 		extensionProvider = input.extensionProvider;
 		staticClassSources = input.staticClassSources == null ? null : input.staticClassSources.copy();
+		staticTarget = input.staticTarget ?? true;
 	}
 
 	/**
@@ -196,7 +199,8 @@ class TypedNamedCallPlan {
 		}
 		return new TypedNamedCallBinding(declaration, extensionProvider,
 			TyCallbackArgumentContext.publishSlots(callable, written, types, index, slots,
-				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]));
+				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]),
+			extensionProvider == null ? TyMetadataOverloadOrder.callbackImplementation(declaration, index, result, staticTarget) : null);
 	}
 
 	static function mentionsDynamic(type:TyType):Bool {

@@ -177,6 +177,45 @@ function callback(destination:Null<TyType>, names:Array<String>, body:HxExpr, in
 	return selected;
 }
 
+/**
+	An omitted input can acquire an irreversible constraint from its body. For example,
+	indexing an open input makes it an Array before a keyed abstract can offer its getter.
+	Trial conflicting callback contracts on inference forks. A non-function sibling
+	cannot supply a shared context, but must not prevent another candidate doing so.
+**/
+function deferredCallbacks(signatures:Array<TyFunSig>, args:Array<HxExpr>, sharedContexts:Array<Null<TyType>>):Array<Int> {
+	final deferred = new Array<Int>();
+	for (slot in 0...args.length) {
+		if (sharedContexts[slot] != null)
+			continue;
+		final signature = switch unwrapParenthesized(args[slot]) {
+			case ESourceFunction(facts, _, _, _): facts.getSignature();
+			case ELambda(_, _, hint): hint;
+			case _: continue;
+		};
+		if (signature != null && !Lambda.exists(signature.getParameters(), parameter -> parameter.typeHint == null))
+			continue;
+		for (candidate in signatures) {
+			if (!candidate.acceptsArity(args.length))
+				continue;
+			final parameter = TyCallableSignature.argumentParameter(candidate, slot) ?? continue;
+			if (TyAliasExpansion.revealNonNullable(parameter.type).isFunction()) {
+				deferred.push(slot);
+				break;
+			}
+		}
+	}
+	return deferred;
+}
+
+/** A bare anonymous expression can fall through to a later overload, unlike a block or return. */
+function commitsIndexError(source:HxExpr):Bool {
+	return switch unwrapParenthesized(source) {
+		case ESourceFunction(facts, body, _, _) if (facts.getKind() == Anonymous): body.match(ESourceGroup(_, _) | EReturn(_));
+		case _: true;
+	};
+}
+
 private function unwrapParenthesized(expr:HxExpr):HxExpr {
 	var current = expr;
 	while (true)
@@ -266,16 +305,13 @@ private function substitutedArguments(signatures:Array<TyFunSig>, methodParamete
 private function positionalArguments(signature:TyFunSig, arity:Int):Int {
 	final parameters = signature.getArgs();
 	final optional = signature.getArgOptional();
-	if (signature.getArgRest().indexOf(true) >= 0 || parameters.length < arity)
+	final rest = signature.getArgRest().indexOf(true);
+	if (!signature.acceptsArity(arity))
 		return 0;
-	if (parameters.length == arity)
+	if (rest < 0 && parameters.length == arity)
 		return arity;
-	// An omitted required parameter makes the call invalid: it gets no early context.
-	for (index in arity...parameters.length)
-		if (optional[index] != true)
-			return 0;
 	var count = 0;
-	while (count < arity && optional[count] != true)
+	while (count < arity && count != rest && optional[count] != true)
 		count++;
 	return count;
 }
