@@ -43,16 +43,21 @@ private function fitsDeclaredResult(left:TyType, right:TyType, destination:Null<
 /** A compatible property or method may provide a common view even when the field kinds differ. */
 function minimum(left:TyType, right:TyType, index:TyperIndex, fresh:Bool):Null<TyType> {
 	final joined = TyType.unifyMin(left, right, fresh);
-	if (joined != null || index == null || !left.isAnonymous() || !right.isAnonymous())
+	if (joined != null || index == null)
 		return joined;
-	for (field in left.getAnonymousFields()) {
-		final peer = TyStructuralFieldRead.resolveField(right, field.name) ?? continue;
+	final a = TyAliasExpansion.revealNonNullable(left);
+	final b = TyAliasExpansion.revealNonNullable(right);
+	if (!a.isAnonymous() || !b.isAnonymous())
+		return null;
+	for (field in a.getAnonymousFields()) {
+		final peer = TyStructuralFieldRead.resolveField(b, field.name) ?? continue;
 		if (field.kind.match(Variable(true, _, _)) != peer.kind.match(Variable(true, _, _)))
 			return null;
 	}
-	if (TyStructuralArgument.compatibility(index, left, right) == Compatible)
-		return left;
-	return TyStructuralArgument.compatibility(index, right, left) == Compatible ? right : null;
+	final nullable = TyAliasExpansion.reveal(left).isNullable() || TyAliasExpansion.reveal(right).isNullable();
+	if (TyStructuralArgument.compatibility(index, a, b) == Compatible)
+		return nullable ? TyType.nullable(left) : left;
+	return TyStructuralArgument.compatibility(index, b, a) == Compatible ? (nullable ? TyType.nullable(right) : right) : null;
 }
 
 function checkRecordConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
@@ -147,5 +152,6 @@ function converts(source:TyType, target:TyType, index:TyperIndex):Bool {
 
 /** Only control expressions need to know that their branch values are discarded. */
 function discarded(expr:HxExpr):Null<TyType> {
-	return expr.match(ESourceIf(_, _, _, _) | ETernary(_, _, _) | ESourceGroup(_, _) | EParenthesized(_, _)) ? TyType.fromHintText("Void") : null;
+	return expr.match(ESourceIf(_, _, _,
+		_) | ETernary(_, _, _) | ESwitch(_, _, _) | ESourceGroup(_, _) | EParenthesized(_, _) | EPrivateAccess(_, _)) ? TyType.fromHintText("Void") : null;
 }

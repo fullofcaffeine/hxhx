@@ -8,6 +8,16 @@ function isLiteral(expression:HxExpr):Bool {
 	};
 }
 
+/** True when every branch of `expression` is a fresh anonymous literal (safe for numeric widening). */
+function isAllLiterals(expression:HxExpr):Bool {
+	return switch expression {
+		case EAnon(_, _): true;
+		case ETernary(_, a, b) | ESourceIf(_, a, b, _): isAllLiterals(a) && b != null && isAllLiterals(b);
+		case EParenthesized(inner, _) | EPrivateAccess(inner, _): isAllLiterals(inner);
+		case _: false;
+	};
+}
+
 /** Match by authored name after revealing recursive aliases; structural fields use a canonical sorted order. */
 function fieldTypes(names:Array<String>, expected:Null<TyType>):Array<TyType> {
 	final type = expected == null ? null : TyAliasExpansion.revealNonNullable(expected);

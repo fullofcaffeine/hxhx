@@ -33,10 +33,23 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		declarationIndex:TyperIndex, argument:HxExpr):Null<TyType> {
 	// Give literal branches their field modifiers before joining them, even across optional slots.
 	if (signatures.length == 1 && argument.match(ETernary(_, _, _) | ESourceIf(_, _, _, _)) && TypedAnonymousLiteral.isLiteral(argument)) {
-		final args = signatures[0].getArgs();
-		final rows = args.slice(slot, slot + args.length - arity + 1).filter(t -> TyAliasExpansion.revealNonNullable(t).isAnonymous());
-		if (rows.length == 1 && !rows[0].hasUnknownComponent())
-			return rows[0];
+		final sig = signatures[0];
+		final args = sig.getArgs();
+		final end = slot + args.length - arity + 1;
+		if (sig.getArgRest().indexOf(true) < 0 && slot >= 0 && slot < args.length && end > slot && end <= args.length) {
+			final opt = sig.getArgOptional();
+			var stop = slot + 1;
+			while (stop < end && stop - 1 < opt.length && opt[stop - 1])
+				stop++;
+			final rows = args.slice(slot, stop).filter(t -> TyAliasExpansion.revealNonNullable(t).isAnonymous());
+			if (rows.length == 1 && !rows[0].hasUnknownComponent() && TyStructuralArgument.literalFits(argument, rows[0])) {
+				final bindings = new haxe.ds.StringMap<TyType>();
+				if (methodParameters != null && methodParameters.length == 1)
+					for (parameter in methodParameters[0])
+						bindings.set(parameter.getCanonicalKey(), TyType.unknown());
+				return TyTypeSubstitution.apply(rows[0], bindings);
+			}
+		}
 	}
 	if (signatures.length == 0 || slot < 0 || slot >= sharedPositionalCount(signatures, arity))
 		return null;

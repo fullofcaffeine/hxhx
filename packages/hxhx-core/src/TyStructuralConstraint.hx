@@ -628,6 +628,11 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 				true;
 			case Structure(fields, signature):
 				final supplied = signature.getAnonymousFields();
+				var exact = direction == Exact && wantedFields.length == supplied.length;
+				if (exact)
+					for (item in supplied)
+						if (wantedFields.filter(w -> w.name == item.name).length == 0)
+							exact = false;
 				for (wanted in wantedFields) {
 					var found = -1;
 					for (i in 0...supplied.length)
@@ -639,7 +644,6 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 						return false;
 					}
 					// Invariant arguments compare equal shapes by accessor, treating final as a never setter.
-					final exact = direction == Exact && wantedFields.length == supplied.length;
 					if (!memberRules(wanted, supplied[found], false, exact)
 						|| !value(index, solver, fields[found], wanted.type, exact ? Exact : memberDirection(wanted), proof, wanted))
 						return false;

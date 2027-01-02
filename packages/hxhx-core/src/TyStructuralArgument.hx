@@ -20,6 +20,7 @@ function literalFits(expression:HxExpr, expected:TyType):Bool {
 		return true;
 	return switch expression {
 		case EParenthesized(inner, _) | EPrivateAccess(inner, _): literalFits(inner, expected);
+		case ETernary(_, a, b) | ESourceIf(_, a, b, _): literalFits(a, expected) && (b == null || literalFits(b, expected));
 		case EAnon(names, values):
 			final fields = target.getAnonymousFieldNames();
 			final types = target.getAnonymousFieldTypes();

@@ -6861,7 +6861,7 @@ class TyperStage {
 				} else {
 					final inferred = scope.getInference().conditionalArrayResult(expr, trueType, trueTerm, falseType, falseTerm, ctx.getIndex());
 					final joined = inferred == null ? TyConditionalResult.join(trueType, falseType, expectedResult,
-						ctx.getIndex(), TypedAnonymousLiteral.isLiteral(whenTrue) && TypedAnonymousLiteral.isLiteral(whenFalse)) : inferred;
+						ctx.getIndex(), TypedAnonymousLiteral.isAllLiterals(whenTrue) && TypedAnonymousLiteral.isAllLiterals(whenFalse)) : inferred;
 					if (joined == null && (expectedResult == null || !expectedResult.isVoid()))
 						TyConditionalResult.checkArrayConflict(trueType, falseType, ctx, sourcePosition);
 					joined == null ? TyType.fromHintText("Dynamic") : joined;
@@ -7391,7 +7391,7 @@ class TyperStage {
 								outFromOpenBranch = false;
 							}
 						}
-						fresh = fresh && TypedAnonymousLiteral.isLiteral(branchValue);
+						fresh = fresh && TypedAnonymousLiteral.isAllLiterals(branchValue);
 						branchTypes.push(branchTy);
 						branchTerms.push(branchTerm);
 
@@ -7421,7 +7421,9 @@ class TyperStage {
 				}
 				// A written Dynamic destination admits unrelated case values. An
 				// inferred Dynamic fallback still needs the original conflict checks.
-				if (joinFailed && expectedResult != null && expectedResult.isDynamic())
+				if (joinFailed
+					&& expectedResult != null
+					&& (expectedResult.isDynamic() || expectedResult.isVoid() || expectedResult.getSemanticKey() == "nominal:Any"))
 					return expectedResult;
 				// Empty array branches take the element type the complete branches share.
 				if (joinFailed || out.hasUnknownComponent()) {
@@ -8077,7 +8079,7 @@ class TyperStage {
 					t1 = t2;
 				final inferred = scope.getInference().conditionalArrayResult(expr, t1, term1, t2, term2, ctx.getIndex());
 				final u = inferred == null ? TyConditionalResult.join(t1, t2, expectedResult,
-					ctx.getIndex(), TypedAnonymousLiteral.isLiteral(thenExpr) && TypedAnonymousLiteral.isLiteral(elseExpr)) : inferred;
+					ctx.getIndex(), TypedAnonymousLiteral.isAllLiterals(thenExpr) && TypedAnonymousLiteral.isAllLiterals(elseExpr)) : inferred;
 				if (u == null && (expectedResult == null || !expectedResult.isVoid()))
 					TyConditionalResult.checkArrayConflict(t1, t2, ctx, pos);
 				u == null ? TyType.fromHintText("Dynamic") : u;
@@ -8230,7 +8232,7 @@ class TyperStage {
 				var saw = false;
 				var fresh = true;
 				for (v in values) {
-					fresh = fresh && TypedAnonymousLiteral.isLiteral(v);
+					fresh = fresh && TypedAnonymousLiteral.isAllLiterals(v);
 					final vt = inferExprType(v, scope, ctx, pos);
 					if (!saw) {
 						saw = true;

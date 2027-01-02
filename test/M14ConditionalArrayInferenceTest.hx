@@ -125,7 +125,10 @@ class M14ConditionalArrayInferenceTest {
 				static function f1() return {x:1,y:"a"};
 				static function f2() return {x:2,y:3};
 				static function change(row:Write) row.x++;
-				static function count(xs:Array<Int>) return xs.length;';
+			static function f(a:Dynamic,b:{final x:Int;},?c:Int):Void {}
+			static function g(?a:{final x:Int;},?b:Dynamic):Void {}
+			static function h<T>(a:{final x:T;},?b:Int):Void {}
+			static function count(xs:Array<Int>) return xs.length;';
 		final source = prefix
 			+ 'static function main() {
 			final a = true ? {x:1,y:null} : {x:2,y:3};
@@ -164,8 +167,13 @@ class M14ConditionalArrayInferenceTest {
 		final effects = prefix
 			+ 'static function main() {
 			var a:Dynamic = [{x:1,y:3},{x:2,y:"a"}]; var b:Any = [{x:1,y:3},{x:2,y:"a"}];
+			var a2:Any = switch 1 { case 1: (null:Null<Read>); default: ({x:2}:Read); };
 			if(true) f1() else f2(); true ? f1() : f2(); final n = { if(true) f1() else f2(); 0; };
 			var rows:Array<{x:Int}> = [{x:7}]; var view:Array<Read> = rows;
+			var setterRows:Array<{var x(default,set):Int;}> = []; var setterView:Array<Read> = setterRows;
+			f(true ? {y:1} : {y:2}, {x:3}); g(true ? {y:1} : {y:2}); h(true ? {x:1} : {x:2});
+			switch 1 { case 1: f1(); default: f2(); }
+			var ro:{var x(default,never):Int;} = {x:1}; var rw:Write = {x:2}; var m = true ? ro : rw;
 			final fixed:{final size:Int;} = {size:8}; read(true ? {size:7} : fixed);
 			trace(read(new Box(7)));
 		}}';
@@ -174,7 +182,9 @@ class M14ConditionalArrayInferenceTest {
 		JsRuntimeFixture.assertRuntime(M14Stage3RuntimeFixture.typeMain({source: effects, path: path, root: root}), "Main", "7\n");
 		for (body in [
 			'var a:Write={x:1}; var r:Read=true?a:{x:2};',
-			'final r=true?{y:[1]}:{y:["a"]};',
+			'var s:{x:Int,y:Float}={x:1,y:1.5}; var t:{x:Int,y:Int}={x:3,y:3}; var r=true?(false?{x:2,y:2.5}:s):t;',
+			'var xs:Array<{var x:Int; var y:String;}>=[]; var ys:Array<{@:optional var a:Int; final x:Int;}>=xs;',
+			'var r=true?{y:[1]}:{y:["a"]};',
 			'final r=true?{y:new StringBuf()}:{y:new haxe.ds.List<Int>()};',
 			'var a:{y:Int}={y:2}; var b:{y:Float}={y:3.5}; final r=true?a:b;',
 			'var a:{function f():Int;}=null; var b:{final f:()->Int;}=null; final r=true?a:b;',
@@ -186,6 +196,17 @@ class M14ConditionalArrayInferenceTest {
 		])
 			reject(root, prefix, body);
 		reject(root, prefix, 'final a:Read={x:1}; change(a);', "No compatible method signature for change");
+		reject(root, prefix, 'var w:Null<Write>={x:1}; var r:Read=w;', "not compatible");
+		final badReturn = 'typedef Read={final x:Int;} typedef Write={var x:Int;} class Main { static function bad():Read { var w:Write={x:1}; return w; } static function main() bad(); }';
+		sys.io.File.saveContent(path, badReturn);
+		upstream(root, false);
+		try {
+			M14Stage3RuntimeFixture.typeMain({source: badReturn, path: path, root: root});
+			throw "accepted Write return for Read";
+		} catch (error:TyperError) {
+			if (error.message.indexOf("not compatible") < 0)
+				throw error;
+		}
 		reject(root, 'import haxe.macro.Expr; class Main {', 'final e:Expr={expr:EConst(CInt("1")),pos:{file:"a",min:"x",max:3}};');
 		for (name in sys.FileSystem.readDirectory(root))
 			sys.FileSystem.deleteFile(root + "/" + name);
