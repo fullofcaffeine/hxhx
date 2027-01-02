@@ -18,14 +18,10 @@
 	boundary because an unboxed parameter cannot hold null. Indexed setters follow a
 	different upstream rule (`TyIndexedNullValue`).
 **/
-final STATIC_TARGETS = ["cpp", "hl", "java", "cs", "flash"];
 
 /** True for targets where upstream reports "null can't be used as basic type". */
 function isStaticTarget(ctx:TyperContext):Bool {
-	for (target in STATIC_TARGETS)
-		if (ctx.hasDefine(target))
-			return true;
-	return false;
+	return ctx.hasDefine("cpp") || ctx.hasDefine("hl") || ctx.hasDefine("java") || ctx.hasDefine("cs") || ctx.hasDefine("flash");
 }
 
 /** True when `parameter` is required and cannot ordinarily hold a null literal. */
