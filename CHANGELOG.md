@@ -1,3 +1,12 @@
+## [0.55.1](https://github.com/fullofcaffeine/hxhx/compare/v0.55.0...v0.55.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **typer:** inline final record fields, nullable record joins, and Expr.Position compatibility (haxe_ocaml-38gsp.1.13) ([#545](https://github.com/fullofcaffeine/hxhx/issues/545)) ([2f279cd](https://github.com/fullofcaffeine/hxhx/commit/2f279cd48ab82eba66107e418e77e5071cc41caf))
+* **typer:** publish null arguments to unconstrained generic parameters (haxe_ocaml-bkooh.35) ([#544](https://github.com/fullofcaffeine/hxhx/issues/544)) ([aacc1f5](https://github.com/fullofcaffeine/hxhx/commit/aacc1f537125c0dcacb5442a96b513aa8ce8625f))
+* **typer:** share constraints through projected callbacks and align captured open inputs (haxe_ocaml-bkooh.34) ([#543](https://github.com/fullofcaffeine/hxhx/issues/543)) ([309f76f](https://github.com/fullofcaffeine/hxhx/commit/309f76fd99dd6cfe49fe3bca72d6874879a33b17))
+
 # [0.55.0](https://github.com/fullofcaffeine/hxhx/compare/v0.54.1...v0.55.0) (2026-12-31)
 
 
