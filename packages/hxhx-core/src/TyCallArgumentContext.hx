@@ -177,6 +177,47 @@ function callback(destination:Null<TyType>, names:Array<String>, body:HxExpr, in
 	return selected;
 }
 
+/**
+	An omitted input can acquire an irreversible constraint from its body. For example,
+	indexing an open input makes it an Array before a keyed abstract can offer its getter.
+	Trial each conflicting positional callback contract on its own inference fork.
+	Optional skips, rest slots and still-open method inputs keep their existing inference.
+**/
+function deferredCallbacks(signatures:Array<TyFunSig>, args:Array<HxExpr>, sharedContexts:Array<Null<TyType>>):Array<Int> {
+	final deferred = new Array<Int>();
+	if (signatures.length < 2)
+		return deferred;
+	for (slot in 0...args.length) {
+		if (sharedContexts[slot] != null)
+			continue;
+		final signature = switch unwrapParenthesized(args[slot]) {
+			case ESourceFunction(facts, _, _, _): facts.getSignature();
+			case ELambda(_, _, hint): hint;
+			case _: continue;
+		};
+		if (signature != null && !Lambda.exists(signature.getParameters(), parameter -> parameter.typeHint == null))
+			continue;
+		var viable = false;
+		for (candidate in signatures) {
+			if (!candidate.acceptsArity(args.length))
+				continue;
+			if (slot >= positionalArguments(candidate, args.length)) {
+				viable = false;
+				break;
+			}
+			final context = candidate.getArgs()[slot];
+			if (!context.isFunction() || context.hasUnknownComponent() || context.hasTypeParameter()) {
+				viable = false;
+				break;
+			}
+			viable = true;
+		}
+		if (viable)
+			deferred.push(slot);
+	}
+	return deferred;
+}
+
 private function unwrapParenthesized(expr:HxExpr):HxExpr {
 	var current = expr;
 	while (true)

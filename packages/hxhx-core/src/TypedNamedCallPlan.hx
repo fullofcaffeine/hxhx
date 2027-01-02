@@ -196,7 +196,8 @@ class TypedNamedCallPlan {
 		}
 		return new TypedNamedCallBinding(declaration, extensionProvider,
 			TyCallbackArgumentContext.publishSlots(callable, written, types, index, slots,
-				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]));
+				staticClassSources == null ? null : source -> source < staticClassSources.length && staticClassSources[source]),
+			extensionProvider == null ? TyMetadataOverloadOrder.callbackImplementation(declaration, index, result) : null);
 	}
 
 	static function mentionsDynamic(type:TyType):Bool {

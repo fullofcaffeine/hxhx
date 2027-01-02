@@ -131,7 +131,7 @@ class TypedExpr {
 			?constructorApplication:TypedConstructorApplication, ?argumentBinding:TyCallArgumentBinding, ?namedArguments:TypedNamedCallBinding,
 			?switchPatterns:TypedSwitchPatterns) {
 		if (declaration != null)
-			declaration.requireSupportedImplementation();
+			declaration.requireSupportedImplementation(namedArguments);
 		if (constructorApplication != null) {
 			constructorApplication.getDeclaration().requireSupportedImplementation();
 			if (declaration != null)
@@ -310,9 +310,9 @@ class TypedExpr {
 		return new TypedExpr(NullSafeFieldRead, type, position, [field], [object]);
 
 	public static function call(callee:TypedExpr, arguments:Array<TypedExpr>, declaration:Null<TyDeclarationInfo>, type:TyType, position:Null<HxPos>,
-			requiresOwnerQualification:Bool = false, ?extensionProvider:TyNominalTypeId):TypedExpr
+			requiresOwnerQualification:Bool = false, ?extensionProvider:TyNominalTypeId, ?named:TypedNamedCallBinding):TypedExpr
 		return new TypedExpr(Call, type, position, null, [callee].concat(arguments == null ? [] : arguments), null, requiresOwnerQualification, 0, 0.0,
-			declaration, null, null, null, null, null, extensionProvider);
+			declaration, null, null, null, null, null, extensionProvider, null, null, null, null, null, null, null, null, named);
 
 	/**
 		Retain language logging separately from an ordinary function call.

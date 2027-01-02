@@ -1496,10 +1496,10 @@ class TypedBodyBuilder {
 						final callPosition = position == null
 							&& callRange != null
 							&& !callRange.isUnknown() ? HxPos.fromSourceRange(callRange, diagnosticPosition) : position;
-						final call = TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, callPosition,
-							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider());
 						final named = resolution.getNamedArguments();
-						named == null ? call : call.withNamedArguments(named.publish(typedArguments, nodeType));
+						TypedExpr.call(typedCallee, typedArguments, resolution.getDeclaration(), nodeType, callPosition,
+							resolution.getRequiresOwnerQualification(), resolution.getExtensionProvider(),
+							named == null ? null : named.publish(typedArguments, nodeType));
 					}
 				}
 			case EReturn(inner):
