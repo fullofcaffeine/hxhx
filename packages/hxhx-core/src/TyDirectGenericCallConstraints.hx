@@ -55,8 +55,15 @@ function constrain(input:TyDirectGenericCallConstraintInput):Bool {
 			input.solver.observeDynamicUse(actual);
 			continue;
 		}
-		if (supplied.isNullLiteral())
+		if (supplied.isNullLiteral()) {
+			// A bare result already publishes its open method parameter directly.
+			// A nested result must remember that its element can still hold null.
+			if (!input.signature.getReturnType().isTypeParameter()
+				&& input.solver.follow(expected).match(Variable(_))
+				&& !input.solver.constrain(expected, Nullable(input.solver.freshWithOrigin(expected))))
+				return false;
 			continue;
+		}
 		if (!wanted.hasUnknownComponent() && !supplied.hasUnknownComponent()) {
 			if (!(input.acceptsAt == null ? input.accepts(wanted, supplied) : input.acceptsAt(source, wanted, supplied)))
 				return false;

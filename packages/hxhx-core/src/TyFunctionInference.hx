@@ -90,7 +90,7 @@ class TyFunctionInference {
 	var extensionFieldCalls:Array<TyExtensionFieldCallSelection> = [];
 	var localGenericSchemes:StringMap<TyLocalGenericScheme> = new StringMap();
 	var sourceGenericSchemes:Array<{final source:HxExpr; final scheme:TyLocalGenericScheme;}> = [];
-	var localGenericCalls:Array<{final expression:HxExpr; final callable:TyType;}> = [];
+	var localGenericCalls:Array<{final expression:HxExpr; final callable:TyType; final ?term:TyInferenceTerm;}> = [];
 	var locals:StringMap<TyInferenceTerm> = new StringMap();
 	var speculativeReplay:Bool = false;
 	var backendRuntimeTypes:Bool = false;
@@ -849,8 +849,16 @@ class TyFunctionInference {
 					return;
 				final assigned = sourceTerm(value, environment);
 				final supplied = assigned != null ? assigned : valueType.hasUnknownComponent() ? null : TyInferenceSolver.fromType(valueType);
-				if (supplied != null && candidate.constrain(projected, supplied))
-					solver.commit(candidate);
+				switch supplied {
+					case null:
+					case term
+						if (candidate.constrain(projected, term)
+							|| (!valueType.isNullLiteral()
+								&& candidate.follow(projected).match(Nullable(_))
+								&& candidate.constrainNullableInput(projected, term))):
+						solver.commit(candidate);
+					case _:
+				}
 			case _:
 		}
 	}
@@ -1892,16 +1900,41 @@ class TyFunctionInference {
 		return localGenericSchemes.get(symbol.getIdentity().getCanonicalKey());
 	}
 
-	/** Retain the call-site instantiated callable type for a direct local generic function call. */
-	public function recordLocalGenericCall(expression:HxExpr, callable:TyType):Void {
-		if (solver.isSealed() || expression == null || callable == null)
-			return;
-		for (index in 0...localGenericCalls.length)
-			if (localGenericCalls[index].expression == expression) {
-				localGenericCalls[index] = {expression: expression, callable: callable};
-				return;
+	/** A null-only binder shares one variable with its result, including through local aliases. */
+	public function recordLocalGenericCall(expression:HxExpr, callable:TyType, open:Array<TyTypeParameterId>):TyType {
+		if (solver.isSealed())
+			return localResult(callable);
+		for (index in 0...localGenericCalls.length) {
+			final entry = localGenericCalls[index];
+			if (entry.expression != expression)
+				continue;
+			switch entry.term {
+				case null:
+					localGenericCalls[index] = {expression: expression, callable: callable};
+				case term:
+					return localResult(solver.preview(term));
 			}
-		localGenericCalls.push({expression: expression, callable: callable});
+			return localResult(callable);
+		}
+		if (open.length == 0) {
+			localGenericCalls.push({expression: expression, callable: callable});
+			return localResult(callable);
+		}
+		final term = instantiate(callable, open, id -> Nullable(solver.freshMethodParameter(id)));
+		localGenericCalls.push({expression: expression, callable: callable, term: term});
+		return switch term {
+			case Function(_, result, _):
+				occurrences.push({expression: expression, term: result});
+				solver.preview(result);
+			case _: throw "generic local requires a callable";
+		};
+	}
+
+	public static function localResult(callable:TyType):TyType {
+		return switch callable.getFunctionReturn() {
+			case null: throw "generic local requires a result";
+			case result: result;
+		};
 	}
 
 	/** Look up the call-site instantiated callable type for a direct local generic function call. */
@@ -1910,7 +1943,10 @@ class TyFunctionInference {
 			return null;
 		for (entry in localGenericCalls)
 			if (entry.expression == expression)
-				return entry.callable;
+				return switch entry.term {
+					case null: entry.callable;
+					case term: solver.isSealed() ? publishTerm(term) : solver.preview(term);
+				};
 		return null;
 	}
 
@@ -2142,8 +2178,9 @@ class TyFunctionInference {
 	}
 
 	/** Argument constraints apply to the captured function, so later calls and aliases see the same solution. */
-	public function callCaptured(callee:HxExpr, arguments:Array<HxExpr>, actual:Array<TyType>, environment:TyFunctionEnv, index:TyperIndex,
+	public function callCaptured(callee:HxExpr, arguments:Array<HxExpr>, actual:Array<TyType>, environment:TyFunctionEnv, ctx:TyperContext, pos:HxPos,
 			accepts:(TyType, TyType) -> Bool):Null<TyType> {
+		final index = ctx.getIndex();
 		final captured = sourceTerm(callee, environment);
 		if (captured == null)
 			return null;
@@ -2266,11 +2303,18 @@ class TyFunctionInference {
 						if (argument == null && actual[argIndex].hasUnknownComponent())
 							continue;
 						if (actual[argIndex].isNullLiteral()) {
+							final genericSlot = switch signature {
+								case null: false;
+								case declared: slot < declared.getArgs().length && declared.getArgs()[slot].isTypeParameter();
+							};
 							switch candidate.follow(parameter) {
 								case Variable(_):
 									candidate.constrain(parameter, Nullable(candidate.freshWithOrigin(parameter)));
 									continue;
 								case Nullable(inner) if (candidate.preview(inner).isUnknown()):
+									continue;
+								case _ if (expected.isPrimitive() || genericSlot):
+									TyBasicNullArgument.check([expected], [false], [actual[argIndex]], ctx, pos, false);
 									continue;
 								case _:
 							}
@@ -2737,8 +2781,19 @@ class TyFunctionInference {
 		final candidate = solver.fork();
 		final expected = signature.getArgs();
 		for (argumentIndex in 0...actual.length) {
-			if (argumentIndex >= expected.length || actual[argumentIndex].isNullLiteral() || actual[argumentIndex].isDynamic())
+			if (argumentIndex >= expected.length || actual[argumentIndex].isDynamic())
 				continue;
+			if (actual[argumentIndex].isNullLiteral()) {
+				// A constructor's omitted owner argument must remain nullable even
+				// when a later field write supplies a concrete scalar.
+				if (signature.getName() == "new" && expected[argumentIndex].isTypeParameter()) {
+					final input = term(expected[argumentIndex]);
+					if (candidate.follow(input).match(Variable(_))
+						&& !candidate.constrain(input, Nullable(candidate.freshWithOrigin(input))))
+						return false;
+				}
+				continue;
+			}
 			final referenced = TyTypeSubstitution.parameterIdentities(expected[argumentIndex]);
 			if (referenced.length == 0 || referenced.filter(parameter -> bindings.exists(parameter.getCanonicalKey())).length == 0)
 				continue;

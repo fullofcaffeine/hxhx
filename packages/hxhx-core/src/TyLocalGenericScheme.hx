@@ -76,15 +76,11 @@ class TyLocalGenericScheme {
 		constraint proofs to `TyMethodGenericBinding.bindLocalGenericCall`.
 	**/
 	public function instantiateCall(actual:Array<TyType>, index:TyperIndex, acceptsConstraint:(TyType, TyType) -> Bool,
-			acceptsArgument:(TyType, TyType) -> Bool):{
-		final instantiatedCallable:Null<TyType>;
-		final expectedArguments:Array<TyType>;
-		final error:Null<String>;
-	} {
+			acceptsArgument:(TyType, TyType) -> Bool):TyMethodGenericBinding.TyLocalGenericBinding {
 		if (!signature.acceptsArity(actual.length)) {
 			final expected = signature.getArgs().length;
 			final message = actual.length < expected ? "Not enough arguments" : "Too many arguments";
-			return {instantiatedCallable: null, expectedArguments: [], error: message};
+			return Rejected(message);
 		}
 		return TyMethodGenericBinding.bindLocalGenericCall({
 			parameters: typeParameters,

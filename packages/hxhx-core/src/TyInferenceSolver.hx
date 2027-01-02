@@ -216,7 +216,9 @@ class TyInferenceSolver {
 		assertOwned(term);
 		return switch follow(term) {
 			case Variable(identity):
-				final inner = allocate(null, identity.kind);
+				// Wrapping a method variable in Null moves its publication identity
+				// to the still-open content. The outer variable now holds the wrapper.
+				final inner = allocate(identity.openMethodParameter, identity.kind);
 				if (dynamicUses[identity.ordinal])
 					visitDynamicUse(inner, false);
 				inner;

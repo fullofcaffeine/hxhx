@@ -150,7 +150,9 @@ private function termValue(index:TyperIndex, solver:TyInferenceSolver, actual:Ty
 			};
 		case _:
 	}
-	if (direction != Input)
+	// When an iterator supplies Null<T> to an open method binder, keep the
+	// wrapper on the binder. Binding just T would let another null wrap T twice.
+	if (direction != Input && !expected.match(Variable(_)))
 		switch actual {
 			case Nullable(actualInner):
 				return termValue(index, solver, actualInner, expected, direction, proof, seenAbstracts, nextTermProof, field);
@@ -385,7 +387,13 @@ private function assignArguments(index:TyperIndex, solver:TyInferenceSolver, act
 		final identity = type.getNominalIdentity();
 		return identity == null ? TyInferenceSolver.fromType(type) : Nominal(identity, type.getTypeArguments().map(context));
 	}
-	if (!constrainTerms(index, candidate, actual, context(expected))) {
+	final target = context(expected);
+	// An open nullable element can learn its content from a concrete
+	// destination. Require the same invariant equality after binding.
+	if (!constrainTerms(index, candidate, actual, target)
+		&& !(candidate.preview(actual).hasUnknownComponent()
+			&& candidate.constrainNullableInput(actual, target)
+			&& TyInferenceSolver.typeEqual(candidate.preview(actual), expected))) {
 		// Haxe 4.3.7 compares invariant type arguments with `type_eq`, which follows `Null`
 		// (tUnification.ml:518-523; type arguments at :1085-1095): an `Array<Null<Int>>` is an
 		// `Array<Int>`. Complete types bind nothing, so the exact binding may fall back to it,
@@ -517,7 +525,7 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 	// known `T` are equal in invariant positions too: a writable `tag:Null<Int>` field matches
 	// `tag:Int` and `?tag:Int` (haxe.macro.ExprTools.map passes such an array as `EObjectDecl`).
 	// A variable on the actual side keeps the nullable type it would bind.
-	if (direction == Exact) {
+	if (direction == Exact || (direction == Output && solver.follow(actual).match(Nullable(_)))) {
 		final actualInner:Null<TyInferenceTerm> = switch solver.follow(actual) {
 			case Nullable(inner): inner;
 			case Known(type) if (type.isNullable()): TyInferenceSolver.fromType(type.unwrapNull());
