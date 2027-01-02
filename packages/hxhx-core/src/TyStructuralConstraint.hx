@@ -645,7 +645,7 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 					}
 					// Invariant arguments compare equal shapes by accessor, treating final as a never setter.
 					if (!memberRules(wanted, supplied[found], false, exact)
-						|| !value(index, solver, fields[found], wanted.type, exact ? Exact : memberDirection(wanted), proof, wanted))
+						|| !value(index, solver, fields[found], wanted.type, memberDirection(wanted), proof, wanted))
 						return false;
 				}
 				true;
