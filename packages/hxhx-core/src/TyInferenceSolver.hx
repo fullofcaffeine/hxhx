@@ -113,15 +113,9 @@ class TyInferenceSolver {
 		upstream Haxe 4.3.7 keeps a monomorph (haxe_ocaml-6a7w5).
 	**/
 	public function freshConstructorArgument(bound:Null<TyType>):TyInferenceTerm {
-		final term = allocate(null);
-		switch term {
-			case Variable(identity):
-				if (bound == null)
-					visitDynamicUse(term, false);
-				else
-					boundDefaults[identity.ordinal] = bound;
-			case _:
-		}
+		final term = allocate(null, Required, bound);
+		if (bound == null)
+			visitDynamicUse(term, false);
 		return term;
 	}
 
@@ -208,7 +202,7 @@ class TyInferenceSolver {
 	}
 
 	/**
-		A fresh variable with an unbound variable's origin and deferred Dynamic fallback, for a
+		A fresh variable with an unbound variable's origin and deferred defaults, for a
 		type placed inside it (`Null<fresh>` from `value == null`). An untyped result such as
 		`var e = a.__enum__; if (e == null)` (js Type.enumEq) may then stay unsolved, as before.
 	 */
@@ -218,7 +212,7 @@ class TyInferenceSolver {
 			case Variable(identity):
 				// Wrapping a method variable in Null moves its publication identity
 				// to the still-open content. The outer variable now holds the wrapper.
-				final inner = allocate(identity.openMethodParameter, identity.kind);
+				final inner = allocate(identity.openMethodParameter, identity.kind, boundDefaults[identity.ordinal]);
 				if (dynamicUses[identity.ordinal])
 					visitDynamicUse(inner, false);
 				inner;
@@ -267,13 +261,13 @@ class TyInferenceSolver {
 		return resolved.match(Function(_, _, _)) || isInferredCallableResult(term) ? resolved : term;
 	}
 
-	function allocate(openMethodParameter:Null<TyOpenMethodParameterId>, kind:TyInferenceVariableKind = Required):TyInferenceTerm {
+	function allocate(openMethodParameter:Null<TyOpenMethodParameterId>, kind:TyInferenceVariableKind = Required, ?bound:TyType):TyInferenceTerm {
 		requireMutable();
 		final identity = new TyInferenceVariable(owner, variables.length, openMethodParameter, kind);
 		variables.push(identity);
 		solutions.push(null);
 		dynamicUses.push(false);
-		boundDefaults.push(null);
+		boundDefaults.push(bound);
 		fieldRequirements.push([]);
 		revision++;
 		return Variable(identity);

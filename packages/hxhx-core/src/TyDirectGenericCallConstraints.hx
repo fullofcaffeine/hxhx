@@ -56,9 +56,8 @@ function constrain(input:TyDirectGenericCallConstraintInput):Bool {
 			continue;
 		}
 		if (supplied.isNullLiteral()) {
-			// A bare result already publishes its open method parameter directly.
-			// A nested result must remember that its element can still hold null.
-			if (!input.signature.getReturnType().isTypeParameter()
+			// Only a required bare input makes the binder itself nullable.
+			if (!input.signature.getArgOptional()[parameter]
 				&& input.solver.follow(expected).match(Variable(_))
 				&& !input.solver.constrain(expected, Nullable(input.solver.freshWithOrigin(expected))))
 				return false;

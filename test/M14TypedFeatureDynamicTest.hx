@@ -113,7 +113,7 @@ class M14TypedFeatureDynamicTest {
 			function inspectUnused(node:TypedExpr):Void {
 				final selected = node.getDeclaration();
 				if (node.getTag() == Call && selected != null && selected.getSignature().getName() == "echo")
-					callTypes.push(node.getType());
+					callTypes.push(node.getType().getNullableInner() ?? throw "null-only echo lost its nullable wrapper");
 				for (child in node.getExpressions())
 					inspectUnused(child);
 			}
@@ -149,7 +149,7 @@ class M14TypedFeatureDynamicTest {
 			function inspectNullCall(node:TypedExpr):Void {
 				final selected = node.getDeclaration();
 				if (node.getTag() == Call && selected != null && selected.getSignature().getName() == "echo")
-					results.push(node.getType().getSemanticKey());
+					results.push((node.getType().getNullableInner() ?? throw "context erased the nullable call result").getSemanticKey());
 				for (child in node.getExpressions())
 					inspectNullCall(child);
 			}

@@ -322,6 +322,7 @@ class TyFunctionInference {
 		directCalls = trial.candidate.directCalls.copy();
 		receiverCalls = trial.candidate.receiverCalls.copy();
 		capturedCalls = trial.candidate.capturedCalls.copy();
+		localGenericCalls = trial.candidate.localGenericCalls.copy();
 		extensionFieldCalls = trial.candidate.extensionFieldCalls.copy();
 		callbackArguments = trial.candidate.callbackArguments.copy();
 		sourceFunctions = trial.candidate.sourceFunctions.copy();
@@ -840,25 +841,21 @@ class TyFunctionInference {
 			return;
 		switch destination {
 			case EField(receiver, name):
-				final parent = sourceTerm(receiver, environment);
-				if (parent == null || !solver.follow(parent).match(Nominal(_, _)))
+				final parent:TyInferenceTerm = sourceTerm(receiver, environment) ?? return;
+				if (!solver.follow(parent).match(Nominal(_, _)))
 					return;
 				final candidate = solver.fork();
-				final projected = candidate.field(parent, name, (owner, member) -> TyStructuralConstraint.inferredMember(index, owner, member));
-				if (projected == null)
-					return;
+				final projected:TyInferenceTerm = candidate.field(parent, name,
+					(owner, member) -> TyStructuralConstraint.inferredMember(index, owner, member)) ?? return;
 				final assigned = sourceTerm(value, environment);
-				final supplied = assigned != null ? assigned : valueType.hasUnknownComponent() ? null : TyInferenceSolver.fromType(valueType);
-				switch supplied {
-					case null:
-					case term
-						if (candidate.constrain(projected, term)
-							|| (!valueType.isNullLiteral()
-								&& candidate.follow(projected).match(Nullable(_))
-								&& candidate.constrainNullableInput(projected, term))):
-						solver.commit(candidate);
-					case _:
-				}
+				if (assigned == null && valueType.hasUnknownComponent())
+					return;
+				final term:TyInferenceTerm = assigned ?? TyInferenceSolver.fromType(valueType);
+				if (candidate.constrain(projected, term)
+					|| (!valueType.isNullLiteral()
+						&& candidate.follow(projected).match(Nullable(_))
+						&& candidate.constrainNullableInput(projected, term)))
+					solver.commit(candidate);
 			case _:
 		}
 	}
@@ -1900,30 +1897,37 @@ class TyFunctionInference {
 		return localGenericSchemes.get(symbol.getIdentity().getCanonicalKey());
 	}
 
-	/** A null-only binder shares one variable with its result, including through local aliases. */
-	public function recordLocalGenericCall(expression:HxExpr, callable:TyType, open:Array<TyTypeParameterId>):TyType {
+	/** Each open binder shares one variable with its result, including through local aliases. */
+	public function recordLocalGenericCall(expression:HxExpr, callable:TyType, open:Array<TyTypeParameterId>, arguments:Array<HxExpr>,
+			scope:TyFunctionEnv):TyType {
 		if (solver.isSealed())
 			return localResult(callable);
 		for (index in 0...localGenericCalls.length) {
 			final entry = localGenericCalls[index];
 			if (entry.expression != expression)
 				continue;
-			switch entry.term {
-				case null:
-					localGenericCalls[index] = {expression: expression, callable: callable};
-				case term:
-					return localResult(solver.preview(term));
-			}
+			if (entry.term != null)
+				return localResult(solver.preview(entry.term ?? throw "missing local call term"));
+			localGenericCalls[index] = {expression: expression, callable: callable};
 			return localResult(callable);
 		}
 		if (open.length == 0) {
 			localGenericCalls.push({expression: expression, callable: callable});
 			return localResult(callable);
 		}
-		final term = instantiate(callable, open, id -> Nullable(solver.freshMethodParameter(id)));
+		final term = instantiate(callable, open, solver.freshMethodParameter);
 		localGenericCalls.push({expression: expression, callable: callable, term: term});
 		return switch term {
-			case Function(_, result, _):
+			case Function(parameters, result, _):
+				// A literal such as [null] owns its own element variable. Link it
+				// before either the operand or the result is published.
+				for (slot in 0...arguments.length) {
+					if (slot >= parameters.length || !solver.preview(parameters[slot]).hasUnknownComponent())
+						continue;
+					final source:TyInferenceTerm = sourceTerm(arguments[slot], scope) ?? continue;
+					if (solver.preview(source).hasUnknownComponent() && !solver.constrain(parameters[slot], source))
+						throw "conflicting open local generic argument";
+				}
 				occurrences.push({expression: expression, term: result});
 				solver.preview(result);
 			case _: throw "generic local requires a callable";
@@ -1931,10 +1935,7 @@ class TyFunctionInference {
 	}
 
 	public static function localResult(callable:TyType):TyType {
-		return switch callable.getFunctionReturn() {
-			case null: throw "generic local requires a result";
-			case result: result;
-		};
+		return callable.getFunctionReturn() ?? throw "generic local requires a result";
 	}
 
 	/** Look up the call-site instantiated callable type for a direct local generic function call. */
@@ -1942,11 +1943,10 @@ class TyFunctionInference {
 		if (expression == null)
 			return null;
 		for (entry in localGenericCalls)
-			if (entry.expression == expression)
-				return switch entry.term {
-					case null: entry.callable;
-					case term: solver.isSealed() ? publishTerm(term) : solver.preview(term);
-				};
+			if (entry.expression == expression) {
+				final term:TyInferenceTerm = entry.term ?? return entry.callable;
+				return solver.isSealed() ? publishTerm(term) : solver.preview(term);
+			}
 		return null;
 	}
 
@@ -2303,17 +2303,16 @@ class TyFunctionInference {
 						if (argument == null && actual[argIndex].hasUnknownComponent())
 							continue;
 						if (actual[argIndex].isNullLiteral()) {
-							final genericSlot = switch signature {
-								case null: false;
-								case declared: slot < declared.getArgs().length && declared.getArgs()[slot].isTypeParameter();
-							};
+							final genericSlot = signature != null
+								&& slot < signature.getArgs().length
+								&& signature.getArgs()[slot].isTypeParameter();
 							switch candidate.follow(parameter) {
 								case Variable(_):
 									candidate.constrain(parameter, Nullable(candidate.freshWithOrigin(parameter)));
 									continue;
 								case Nullable(inner) if (candidate.preview(inner).isUnknown()):
 									continue;
-								case _ if (expected.isPrimitive() || genericSlot):
+								case _ if (TyBasicNullArgument.requiresValue(expected, false, index) || genericSlot):
 									TyBasicNullArgument.check([expected], [false], [actual[argIndex]], ctx, pos, false);
 									continue;
 								case _:
@@ -2784,9 +2783,8 @@ class TyFunctionInference {
 			if (argumentIndex >= expected.length || actual[argumentIndex].isDynamic())
 				continue;
 			if (actual[argumentIndex].isNullLiteral()) {
-				// A constructor's omitted owner argument must remain nullable even
-				// when a later field write supplies a concrete scalar.
-				if (signature.getName() == "new" && expected[argumentIndex].isTypeParameter()) {
+				// Optional and Null<T> slots already admit null without changing T.
+				if (!signature.getArgOptional()[argumentIndex] && expected[argumentIndex].isTypeParameter()) {
 					final input = term(expected[argumentIndex]);
 					if (candidate.follow(input).match(Variable(_))
 						&& !candidate.constrain(input, Nullable(candidate.freshWithOrigin(input))))
@@ -3079,7 +3077,9 @@ class TyFunctionInference {
 			term = Nullable(term);
 		// Reading a nullable result into a written local constrains its content, but
 		// the destination keeps its own type (for example String after a Null<String> call).
-		if (written != null && !written.hasUnknownComponent() && (written.isFunction() || (term.match(Nullable(_)) && !nullable)))
+		if (written != null
+			&& !written.hasUnknownComponent()
+			&& (written.isFunction() || (solver.follow(term).match(Nullable(_)) && !nullable)))
 			term = TyInferenceSolver.fromType(written);
 		if (solver.isSealed()) {
 			// A speculative resolver may allocate temporary declarations in its own

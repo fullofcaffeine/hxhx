@@ -525,7 +525,7 @@ private function value(index:TyperIndex, solver:TyInferenceSolver, actual:TyInfe
 	// known `T` are equal in invariant positions too: a writable `tag:Null<Int>` field matches
 	// `tag:Int` and `?tag:Int` (haxe.macro.ExprTools.map passes such an array as `EObjectDecl`).
 	// A variable on the actual side keeps the nullable type it would bind.
-	if (direction == Exact || (direction == Output && solver.follow(actual).match(Nullable(_)))) {
+	if (direction == Exact || (direction == Output && !expected.isDynamic() && solver.follow(actual).match(Nullable(_)))) {
 		final actualInner:Null<TyInferenceTerm> = switch solver.follow(actual) {
 			case Nullable(inner): inner;
 			case Known(type) if (type.isNullable()): TyInferenceSolver.fromType(type.unwrapNull());

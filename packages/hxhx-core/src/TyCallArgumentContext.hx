@@ -41,14 +41,23 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		final signature = signatures[candidateIndex];
 		final params = methodParameters == null ? [] : methodParameters[candidateIndex];
 		final bindings = new haxe.ds.StringMap<TyType>();
+		var nullableInput = false;
 		if (params.length > 0 && slot > 0) {
 			final inferred = TyMethodGenericBinding.bindings(signature, prefixTypes, slot, params, declarationIndex);
 			if (inferred == null)
 				return null;
 			for (parameter in params) {
 				final key = parameter.getCanonicalKey();
-				final bound = inferred.get(key);
-				bindings.set(key, bound == null ? TyType.unknown() : bound);
+				var bound:TyType = inferred.get(key) ?? TyType.unknown();
+				// A null seed gives a callback input a shape such as Array<Null<?>>.
+				// Its body can then infer the content before the call is selected.
+				if (literalArity >= 0 && bound.isUnknown() && TyMethodGenericBinding.receivesBareNull(signature, prefixTypes, parameter)) {
+					bound = TyType.nullable(bound);
+					for (input in signature.getArgs()[slot].getFunctionArguments())
+						if (Lambda.exists(TyTypeSubstitution.parameterIdentities(input), parameter.equals))
+							nullableInput = true;
+				}
+				bindings.set(key, bound);
 			}
 		} else {
 			for (parameter in params)
@@ -59,7 +68,8 @@ function prefixSpecialized(signatures:Array<TyFunSig>, arity:Int, methodParamete
 		final admissible = if (literalArity >= 0) {
 			if (!acceptsCallback(expected, literalArity, declarationIndex))
 				continue;
-			expected.isFunction() ? expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0 : concreteDestination(expected);
+			expected.isFunction() ? (nullableInput
+				|| expected.getFunctionArguments().filter(type -> !type.hasUnknownComponent()).length > 0) : concreteDestination(expected);
 		} else {
 			TypedCollectionExpectation.context(expected) != null || (!expected.hasUnknownComponent()
 				&& (TyperContext.expectedEnumOwner(declarationIndex, expected) != null

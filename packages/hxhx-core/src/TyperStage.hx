@@ -2968,7 +2968,7 @@ class TyperStage {
 				final literal = literalType(source, context);
 				return literal != null && overloadArgScore(parameter.type, literal, parameters, index) >= 0 ? Compatible : Incompatible;
 			}
-			if (parameter.isOptional && types[source].isNullLiteral())
+			if ((parameter.isOptional || (openReceiver && parameter.type.isUnknown())) && types[source].isNullLiteral())
 				return Compatible;
 			// Admission is directional even when numeric overload ranking assigns
 			// the same distance. The shared assignment owner rejects Float to Int.
@@ -3593,9 +3593,12 @@ class TyperStage {
 				applied = trial.getSignature();
 			}
 			if (declaration != null || applied.getArgs().length > 0) {
-				final expected = order.sourceContexts(declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked,
-					ctx.getIndex(),
-					bound -> boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), owner, boundReceiver, bound)) : applied.getArgs());
+				final parameters = declaration != null ? TyMethodGenericBinding.specializeParameters(declaration, applied, ranked, ctx.getIndex(),
+					bound -> boundReceiver == null ? bound : TyNominalApplication.applyType(ctx.getIndex(), owner, boundReceiver, bound)) : applied.getArgs();
+				// A generic input can be concrete even if the method leaves its result unannotated.
+				if (declaration != null && declaration.getTypeParameterIds().length > 0 && TyBasicNullArgument.isStaticTarget(ctx))
+					TyBasicNullArgument.check(parameters, applied.getArgOptional(), ranked, ctx, pos);
+				final expected = order.sourceContexts(parameters);
 				for (expectedType in expected)
 					ensurePrimitiveProviders(expectedType, ctx);
 				// A complete update result retains its source type until its selected
@@ -4892,12 +4895,9 @@ class TyperStage {
 	**/
 	static function inferLocalGenericCall(callExpr:HxExpr, scheme:TyLocalGenericScheme, args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext,
 			pos:HxPos):TyType {
-		if (scope.getInference().isSealed())
-			switch scope.getInference().localGenericCallType(callExpr) {
-				case null:
-				case callable:
-					return TyFunctionInference.localResult(callable);
-			}
+		final retained = scope.getInference().localGenericCallType(callExpr);
+		if (scope.getInference().isSealed() && retained != null)
+			return TyFunctionInference.localResult(retained ?? throw "missing local call");
 		final argumentTypes = [for (argument in args) inferExprType(argument, scope, ctx, pos)];
 		final bound = scheme.instantiateCall(argumentTypes, ctx.getIndex(), (expected, actual) -> constraintAccepts(expected, actual, ctx.getIndex()),
 			(expected, actual) -> overloadArgScore(expected, actual, [], ctx.getIndex()) >= 0);
@@ -4906,7 +4906,7 @@ class TyperStage {
 			case Bound(callable, open):
 				if (TyBasicNullArgument.isStaticTarget(ctx))
 					TyBasicNullArgument.check(callable.getFunctionArguments(), scheme.getSignature().getArgOptional(), argumentTypes, ctx, pos);
-				scope.getInference().recordLocalGenericCall(callExpr, callable, open);
+				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, scope);
 		};
 	}
 
@@ -4916,12 +4916,9 @@ class TyperStage {
 	**/
 	static function inferStructuralGenericMethodCall(callExpr:HxExpr, fieldName:String, methodParams:Array<TyTypeParameterId>, callableType:TyType,
 			args:Array<HxExpr>, scope:TyFunctionEnv, ctx:TyperContext, pos:HxPos):TyType {
-		if (scope.getInference().isSealed())
-			switch scope.getInference().localGenericCallType(callExpr) {
-				case null:
-				case callable:
-					return TyFunctionInference.localResult(callable);
-			}
+		final retained = scope.getInference().localGenericCallType(callExpr);
+		if (scope.getInference().isSealed() && retained != null)
+			return TyFunctionInference.localResult(retained ?? throw "missing structural call");
 		final callableSig = TyCallableSignature.fromFunctionValue(callableType);
 		final params = callableSig.getParameters();
 		final sig = new TyFunSig(fieldName, false, [for (p in params) p.name], [for (p in params) p.type], [for (p in params) p.isOptional],
@@ -4956,7 +4953,7 @@ class TyperStage {
 			case Bound(callable, open):
 				if (TyBasicNullArgument.isStaticTarget(ctx))
 					TyBasicNullArgument.check(callable.getFunctionArguments(), sig.getArgOptional(), argumentTypes, ctx, pos);
-				scope.getInference().recordLocalGenericCall(callExpr, callable, open);
+				scope.getInference().recordLocalGenericCall(callExpr, callable, open, args, scope);
 		};
 	}
 
@@ -5861,8 +5858,6 @@ class TyperStage {
 						throw "selected generic call lost its typed source operands";
 					final ranked = selection.order.rankedTypes(actual);
 					final contexts = TyMethodGenericBinding.specializeParameters(declaration, signature, ranked, ctx.getIndex());
-					if (TyBasicNullArgument.isStaticTarget(ctx))
-						TyBasicNullArgument.check(contexts, signature.getArgOptional(), ranked, ctx, pos);
 					if (expectedEnum != null
 						|| result.hasUnknownComponent()
 						|| contexts.filter(type -> type.hasUnknownComponent()).length > 0) {
@@ -7946,7 +7941,7 @@ class TyperStage {
 							&& leftType.isNullLiteral() != rightType.isNullLiteral()
 							&& TyBasicNullArgument.isStaticTarget(ctx)) {
 							final other = leftType.isNullLiteral() ? rightType : leftType;
-							if (other.isPrimitive() && TyBasicNullArgument.requiresValue(other, false, ctx.getIndex()))
+							if (TyBasicNullArgument.requiresValue(other, false, ctx.getIndex()))
 								throw TyBasicNullArgument.staticPlatformError(other, ctx, pos);
 						}
 						// Builtin comparison binds unresolved inputs, as in Haxe 4.3.7, including the inner
