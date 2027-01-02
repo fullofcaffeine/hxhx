@@ -994,6 +994,20 @@ class TypedBodyBuilder {
 
 	/** Keep a selected conversion inside its branch so unselected effects never execute. */
 	static function conditionalBranch(value:TypedExpr, result:TyType, resolver:Null<TypedExprTypeResolver>, caller:Null<TyConversionPosition.Site>):TypedExpr {
+		// A literal null binds to Null<T> in its own branch even when the winning field is T.
+		if (value.getTag() == Anonymous && result.isAnonymous() && value.getType().isAnonymous()) {
+			final fields = value.getType().getAnonymousFields();
+			final values = value.getExpressions();
+			for (i in 0...fields.length)
+				if (fields[i].type.isNullLiteral()) {
+					final field = TyStructuralFieldRead.resolveField(result, fields[i].name) ?? continue;
+					final slot = value.getTexts().indexOf(field.name);
+					final bound = TyType.joinField(fields[i].type, field.type, true);
+					fields[i] = TyAnonymousField.withType(fields[i], bound);
+					values[slot] = values[slot].withType(bound);
+				}
+			value = value.withExpressions(values).withType(TyType.declaredAnonymous(fields));
+		}
 		return resolver == null
 			|| result.isUnknown()
 			|| result.isDynamic()
@@ -1137,7 +1151,8 @@ class TypedBodyBuilder {
 				final typedChildren = new Array<TypedExpr>();
 				var completesNormally = true;
 				for (index in 0...children.length) {
-					final context = index == children.length - 1 && completesNormally ? expected : null;
+					final context = index == children.length - 1
+						&& completesNormally ? expected : TyConditionalResult.discarded(children[index]);
 					final child = buildExpr(children[index], null, sourcePosition, environment, typeResolver, callResolver, memberResolver, context);
 					typedChildren.push(child);
 					if (child.getType().isNoNormalCompletion())
@@ -1594,7 +1609,7 @@ class TypedBodyBuilder {
 				//    `name` into a capture variable.
 				// 3. Without a lexical local, resolve members with `matchedType` as expected
 				//    type; only switch-eligible constants restrict matched values, while
-				//    instance fields, methods, mutable static vars, and getter properties
+				//    instance fields, methods, mutable static fields, and getter properties
 				//    (`(get, never)`, `(dynamic, never)`) leave `name` as a capture variable.
 				function isCapture(name:String, matchedType:Null<TyType>):Bool {
 					if (environment == null || memberResolver == null)
@@ -2154,7 +2169,8 @@ class TypedBodyBuilder {
 					|| expected == null ? value : typeResolver.convertValue(value, expected, site(null, environment, diagnosticPosition)),
 					storedPosition);
 			case SExpr(expression, _):
-				TypedStmt.expressionStmt(buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver),
+				TypedStmt.expressionStmt(buildExpr(expression, storedPosition, diagnosticPosition, environment, typeResolver, callResolver, memberResolver,
+					TyConditionalResult.discarded(expression)),
 					storedPosition);
 		};
 	}

@@ -181,7 +181,7 @@ class M14MacroSyntaxWireNativeTest {
 			directory + "/stage3",
 			"-cp",
 			"packages/hxhx-core/src",
-			"-cp",
+			"--hxhx-macro-classpath",
 			directory + "/src",
 			"-main",
 			"Main"

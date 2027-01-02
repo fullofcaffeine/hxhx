@@ -80,6 +80,11 @@ class M14MacroCompilationContextTest {
 
 		final base = new haxe.ds.StringMap<String>();
 		base.set("sys", "1");
+		final expr = "haxe.macro.Expr";
+		final file = "/std/haxe/macro/Expr.hx";
+		require(!ordinary.definesFor(expr, file, base).exists("macro"), "target Position is opaque");
+		require(context.definesFor(expr, file, base).exists("macro"), "macro Position is a record");
+		require(!ordinary.definesFor(null, file, base).exists("macro"), "unnamed target Expr selected macro defines");
 		final macroDefines = context.definesFor("Tool", absolute(macroRoot) + "/Tool.hx", base);
 		require(macroDefines.get("macro") == "1" && macroDefines.get("eval") == "1", "macro module defines lack macro or eval");
 		require(macroDefines.get("sys") == "1", "macro module defines dropped the request defines");

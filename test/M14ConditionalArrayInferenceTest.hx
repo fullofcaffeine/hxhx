@@ -8,6 +8,7 @@ class M14ConditionalArrayInferenceTest {
 		checkOccurrences();
 		checkNullable();
 		checkArrayPeers();
+		checkRecords();
 		final declarations = 'typedef Rows<T>=Array<T>;class Item{public var value:Int;public function new(value:Int){this.value=value;}}'
 			+ 'class Holder{public var rows:Null<Array<Item>>;public function new(rows:Null<Array<Item>>){this.rows=rows;}}'
 			+ 'class Owner<T>{var rows:Rows<T>;public function new(rows:Rows<T>){this.rows=rows;}'
@@ -105,6 +106,121 @@ class M14ConditionalArrayInferenceTest {
 			Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS " + entry.name);
 		}
 		checkRuntime();
+	}
+
+	/** A null field must not erase the element type inferred from a different field. */
+	static function checkRecords():Void {
+		final root = JsRuntimeFixture.reserveOutput();
+		final path = root + "/Main.hx";
+		final prefix = 'enum Kind { Pear; Pair(a:{n:Int},b:{s:String}); } class Box { public final size:Int; public function new(n:Int) size=n; }
+			typedef Read = {final x:Int;}
+			typedef Write = {var x:Int;}
+			typedef Result = {final steps:Array<Int>; final done:Bool; final entry:Null<Int>;}
+			class Main {
+				static function choose(flag:Bool, value:Result) {
+					final selected:Result = flag ? value : {steps:[], done:true, entry:null};
+					return selected.done;
+				}
+				static extern inline function read(row:{final size:Int;}):Int return row.size;
+				static function f1() return {x:1,y:"a"};
+				static function f2() return {x:2,y:3};
+				static function change(row:Write) row.x++;
+			static function f(a:Dynamic,b:{final x:Int;},?c:Int):Void {}
+			static function g(?a:{final x:Int;},?b:Dynamic):Void {}
+			static function h<T>(a:{final x:T;},?b:Int):Void {}
+			static function count(xs:Array<Int>) return xs.length;';
+		final source = prefix
+			+ 'static function main() {
+			final a = true ? {x:1,y:null} : {x:2,y:3};
+			final b = if (true) {x:1,y:"yes"} else {x:2,y:null};
+			final c = switch 1 {case 1: {x:1,y:null}; default: {x:2,y:Pear};};
+			final d = [{x:1,y:new Box(1)}, {x:2,y:null}][0];
+			final e = true ? {x:1,y:null} : {x:2,y:{n:1}};
+			final f = false ? {x:1,y:3} : {x:2,y:null};
+			final g = true ? {x:1,y:"a",z:3} : {x:2,y:null};
+			final h = true ? {x:1,y:2} : {x:2,y:3.5};
+			final i = true ? f : a;
+			final j = true ? a : f;
+			final xs = [a.x,b.x,c.x,d.x,e.x,f.x];
+			count(xs);
+		}}';
+		sys.io.File.saveContent(path, source);
+		upstream(root, true);
+		final typed = M14Stage3RuntimeFixture.typeMain({source: source, path: path, root: root});
+		final payloads = new Array<String>();
+		for (owner in typed.getTypedClasses())
+			for (method in owner.getFunctions())
+				if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
+					for (local in method.getEnvironment().getLocals()) {
+						final type = local.getType();
+						if (local.getName() == "xs")
+							payloads.push(type.getSemanticKey());
+						else {
+							final field = TyStructuralFieldRead.resolveField(type, "y") ?? throw type.getSemanticKey();
+							if (field.isOptional)
+								throw type.getSemanticKey();
+							payloads.push(field.type.getCanonicalDisplay());
+						}
+					}
+		if (payloads.join(",") != "Null<Int>,String,Null<Main.Kind>,Main.Box,Null<{var n:Int;}>,Int,Null<String>,Float,Int,Null<Int>,nominal:Array<primitive:Int>")
+			throw payloads;
+		final effects = prefix
+			+ 'static function main() {
+			var a:Dynamic = [{x:1,y:3},{x:2,y:"a"}]; var b:Any = [{x:1,y:3},{x:2,y:"a"}];
+			var a2:Any = switch 1 { case 1: (null:Null<Read>); default: ({x:2}:Read); };
+			if(true) f1() else f2(); true ? f1() : f2(); final n = { if(true) f1() else f2(); 0; };
+			var rows:Array<{x:Int}> = [{x:7}]; var view:Array<Read> = rows;
+			var setterRows:Array<{var x(default,set):Int;}> = []; var setterView:Array<Read> = setterRows;
+			f(true ? {y:1} : {y:2}, {x:3}); g(true ? {y:1} : {y:2}); h(true ? {x:1} : {x:2});
+			switch 1 { case 1: f1(); default: f2(); }
+			var ro:{var x(default,never):Int;} = {x:1}; var rw:Write = {x:2}; var m = true ? ro : rw;
+			var nro:Null<{var x(default,never):Int;}> = {x:1}; var nr1 = true ? nro : rw; var nr2 = true ? rw : nro;
+			var b2:Any = true ? {x:1,y:3} : {x:2,y:"a"};
+			final fixed:{final size:Int;} = {size:8}; read(true ? {size:7} : fixed);
+			trace(read(new Box(7)));
+		}}';
+		sys.io.File.saveContent(path, effects);
+		upstream(root, true);
+		final checked = M14Stage3RuntimeFixture.typeMain({source: effects, path: path, root: root});
+		for (cls in checked.getTypedClasses())
+			for (method in cls.getFunctions())
+				if (HxFunctionDecl.getName(method.getSourceDeclaration()) == "main")
+					for (local in method.getEnvironment().getLocals())
+						if (local.getName() == "nr1" || local.getName() == "nr2")
+							if (!local.getType().isNullable() || local.getType().unwrapNull().isNullable())
+								throw local.getName() + " double-wrapped: " + local.getType().getSemanticKey();
+		JsRuntimeFixture.assertRuntime(checked, "Main", "7\n");
+		for (body in [
+			'var a:Write={x:1}; var r:Read=true?a:{x:2};',
+			'var s:{x:Int,y:Float}={x:1,y:1.5}; var t:{x:Int,y:Int}={x:3,y:3}; var r=true?(false?{x:2,y:2.5}:s):t;',
+			'var xs:Array<{var x:Int; var y:String;}>=[]; var ys:Array<{@:optional var a:Int; final x:Int;}>=xs;',
+			'var r=true?{y:[1]}:{y:["a"]};',
+			'final r=true?{y:new StringBuf()}:{y:new haxe.ds.List<Int>()};',
+			'var a:{y:Int}={y:2}; var b:{y:Float}={y:3.5}; final r=true?a:b;',
+			'var a:{function f():Int;}=null; var b:{final f:()->Int;}=null; final r=true?a:b;',
+			'var a:{var x(get,never):Int;}=null; var b:Write=null; final r=true?a:b;',
+			'final r = true ? {x:1,y:"a"} : {x:2,y:3};',
+			'final r = [{x:1,y:3},{x:2,y:"a"}];',
+			'final a:Read={x:1}; final b:Write={x:2}; final r=true?a:b;',
+			'final a:Read={x:1}; final b:Write={x:2}; final r=true?b:a;'
+		])
+			reject(root, prefix, body);
+		reject(root, prefix, 'final a:Read={x:1}; change(a);', "No compatible method signature for change");
+		reject(root, prefix, 'var w:Null<Write>={x:1}; var r:Read=w;', "not compatible");
+		final badReturn = 'typedef Read={final x:Int;} typedef Write={var x:Int;} class Main { static function bad():Read { var w:Write={x:1}; return w; } static function main() bad(); }';
+		sys.io.File.saveContent(path, badReturn);
+		upstream(root, false);
+		try {
+			M14Stage3RuntimeFixture.typeMain({source: badReturn, path: path, root: root});
+			throw "accepted Write return for Read";
+		} catch (error:TyperError) {
+			if (error.message.indexOf("not compatible") < 0)
+				throw error;
+		}
+		reject(root, 'import haxe.macro.Expr; class Main {', 'final e:Expr={expr:EConst(CInt("1")),pos:{file:"a",min:"x",max:3}};');
+		for (name in sys.FileSystem.readDirectory(root))
+			sys.FileSystem.deleteFile(root + "/" + name);
+		sys.FileSystem.deleteDirectory(root);
 	}
 
 	/** Only the result can be null. Both the literal and the loop keep the exact element type. */
@@ -248,7 +364,7 @@ class M14ConditionalArrayInferenceTest {
 		Sys.println("CONDITIONAL_ARRAY_INFERENCE:PASS array_peers");
 	}
 
-	static function reject(root:String, declarations:String, body:String):Void {
+	static function reject(root:String, declarations:String, body:String, ?diagnostic:String):Void {
 		final path = root + "/Main.hx";
 		final invalid = declarations + 'static function main() {' + body + '}}';
 		sys.io.File.saveContent(path, invalid);
@@ -257,7 +373,8 @@ class M14ConditionalArrayInferenceTest {
 			M14Stage3RuntimeFixture.typeMain({source: invalid, path: path, root: root});
 			throw "accepted incompatible array branch or loop " + body;
 		} catch (error:TyperError) {
-			if (error.message.indexOf("not compatible") < 0 && error.message.indexOf("no field iterator") < 0)
+			if (diagnostic != null ? error.message.indexOf(diagnostic) < 0 : error.message.indexOf("not compatible") < 0
+				&& error.message.indexOf("no field iterator") < 0)
 				throw error;
 		}
 	}

@@ -955,7 +955,9 @@ class TyType {
 		Disjoint structures (`{a: Int}` vs `{b: String}`) and mismatched field types still
 		return `null`.
 	**/
-	public static function unifyMin(a:TyType, b:TyType):Null<TyType> {
+	public static function unifyMin(a:TyType, b:TyType, freshRecords:Bool = false):Null<TyType> {
+		if (freshRecords && a.isAnonymous() && b.isAnonymous())
+			return unifyStructures(a, b, true, true);
 		return unifyWithMode(a, b, true);
 	}
 
@@ -1065,10 +1067,9 @@ class TyType {
 		to `leq<T>`). Field names, optionality and kinds must match; known field types must be
 		equal or join the same way. When `allowWidth` is true (used by `unifyMin` for map/array
 		literals and alternative branches), one structure whose field set is a subset of the
-		other's joins to that narrower supertype recursively. No variance or numeric widening is
-		granted.
+		other's joins to that narrower shape with its optional flags. Only fresh records widen numeric fields.
 	**/
-	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool):Null<TyType> {
+	static function unifyStructures(a:TyType, b:TyType, allowWidth:Bool, fresh:Bool = false):Null<TyType> {
 		final left = a.getAnonymousFields();
 		final right = b.getAnonymousFields();
 		var narrower = left;
@@ -1094,16 +1095,29 @@ class TyType {
 					other = candidate;
 					break;
 				}
-			if (other == null || other.isOptional != field.isOptional || !Type.enumEq(other.kind, field.kind))
+			if (other == null || (!allowWidth && other.isOptional != field.isOptional) || !Type.enumEq(other.kind, field.kind))
 				return null;
-			final type = if (field.type.isUnknown()) other.type; else if (other.type.isUnknown()
-				|| field.type.getSemanticKey() == other.type.getSemanticKey()) field.type; else if (field.type.isAnonymous() && other.type.isAnonymous())
-				unifyStructures(field.type, other.type, allowWidth); else null;
+			final type = fresh
+				&& field.type.isNumeric()
+				&& other.type.isNumeric() ? unifyMin(field.type, other.type) : joinField(field.type, other.type, allowWidth);
 			if (type == null)
 				return null;
 			merged.push(TyAnonymousField.withType(field, type));
 		}
 		return declaredAnonymous(merged);
+	}
+
+	/** The narrower record wins ties by source order. Only a leading null opens nullable storage. */
+	public static function joinField(left:TyType, right:TyType, peers:Bool):Null<TyType> {
+		if (left.isUnknown())
+			return right;
+		if (right.isUnknown() || left.getSemanticKey() == right.getSemanticKey())
+			return left;
+		if (peers && left.isNullLiteral())
+			return right.isNullable() || right.isDynamic() ? right : nullable(right);
+		if (peers && (right.isNullLiteral() || TyAssignmentCompatibility.sameType(left.unwrapNull(), right.unwrapNull())))
+			return left;
+		return left.isAnonymous() && right.isAnonymous() ? unifyStructures(left, right, peers) : null;
 	}
 
 	public function toString():String

@@ -65,6 +65,7 @@ function probe(buildNative) {
 		checkDisabled()
 		const native = buildNative && buildNative({run, framework, root, minimal})
 		if (process.argv.includes('--module-values')) return checkModuleValues(root, framework, native)
+		if (process.argv.includes('--records')) return checkRecords(root, framework, native)
 		// The full parser pulls in the typer and macro reification. Keep its
 		// slow differential explicit until both compilers can build it in CI.
 		if (process.argv.includes('--parser')) {
@@ -98,6 +99,42 @@ function probe(buildNative) {
 	} finally {
 		fs.rmSync(root, {recursive: true, force: true})
 	}
+}
+
+function checkRecords(root, framework, native) {
+	const combined = ['-cp', 'test/fixtures/record_branch_storage', '-main', 'Main']
+	const runtime = run(interp, [...combined, '--interp'], {env: interpEnv})
+	assert.equal(runtime.toString(), '7\n8\n6\n9\n7\n7\n2\nnull\n3\n2\n3\n3\n2\n')
+	const app = path.join(root, 'combined/app')
+	emitCli(framework, native, [...combined, '--ocaml-output', app])
+	assert.deepEqual(execute(app), runtime)
+
+	// Isolate both field orders from stock switch and inline optimizations.
+	fs.writeFileSync(path.join(root, 'Main.hx'), `class Main {
+		static function choose(flag:Bool):Void {
+			final first = flag ? {x:1,y:null} : {x:2,y:3};
+			final other = if (flag) {x:3,y:"yes"} else {x:4,y:null};
+			Sys.println(first.x); Sys.println(first.y); Sys.println(other.x); Sys.println(other.y);
+		}
+		static function main():Void { choose(true); choose(false); }
+	}`)
+	const flags = ['-cp', root, '-main', 'Main']
+	const expected = run(interp, [...flags, '--interp'], {env: interpEnv})
+	const out = path.join(root, 'app')
+	emitCli(framework, native, [...flags, '--ocaml-output', out])
+	const stock = path.join(root, 'stock/app')
+	run('haxe', [...flags, '-lib', 'reflaxe.ocaml', '-D', 'ocaml_no_build', '-D', 'ocaml_output=' + stock])
+	const files = sources(stock)
+	assert.deepEqual(execute(stock), expected)
+	verify(stock, files, out, expected, 'records')
+
+	fs.writeFileSync(path.join(root, 'Main.hx'), `class Main {
+		static extern inline function read(row:{final size:Int;}):Int return row.size;
+		static function main() { var r:{var size:Int;}={size:7}; read(r); }
+	}`)
+	assert.throws(() => run(interp, [...flags, '--interp'], {env: interpEnv}), /Cannot unify final and non-final fields/)
+	assert.throws(() => emitCli(framework, native, [...flags, '--ocaml-output', out]), /No compatible method signature for read/)
+	console.log('HXHX_RECORD_STORAGE_OK', files.length, 'ML and Dune files byte-identical', JSON.stringify(expected.toString()))
 }
 
 // The second constructor starts below its enclosing call. A statement line

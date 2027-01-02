@@ -353,8 +353,29 @@ class TyImplicitConversionPlan {
 					continue;
 				final revealedCandidate = TyAliasExpansion.revealNonNullable(candidate);
 				final matchesStructural = revealedCandidate.isAnonymous() && sameUnderlyingStorage(index, backing, candidate) && {
+					// In Haxe 4.3.7 an abstract `from {final x:T;}` accepts mutable `{var x:T;}`
+					// while `from {var x:T;}` still rejects `{final x:T;}`.
+					final fields = revealedCandidate.getAnonymousFields();
+					final view = TyType.declaredAnonymous([
+						for (field in fields)
+							switch field.kind {
+								case Variable(true, get, _):
+									{
+										name: field.name,
+										type: field.type,
+										kind: Variable(false, get, "never"),
+										isOptional: field.isOptional,
+										visibility: field.visibility,
+										metadata: field.metadata.copy(),
+										position: field.position
+									};
+								case _:
+									field;
+							}
+					]);
+					final expected = TyAliasExpansion.reveal(candidate).isNullable() ? TyType.nullable(view) : view;
 					final proof = new TyInferenceSolver("abstract-from-structural");
-					TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(actual), candidate);
+					TyStructuralConstraint.constrain(index, proof, TyInferenceSolver.fromType(actual), expected);
 				};
 				final matchesDynamicParam = !matchesStructural
 					&& dynamicElementType(candidate) != null

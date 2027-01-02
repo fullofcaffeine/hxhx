@@ -22,8 +22,8 @@ import haxe.io.Path;
 	- When classpaths are nested, the longest containing classpath decides. For example, with the
 	  macro classpath `/work` and the ordinary classpath `/work/std`, `/work/std/Map.hx` stays in the
 	  target context.
-	- `definesFor` returns the request defines unchanged for an ordinary module, and a copy with
-	  `macro=1` and `eval=1` added (existing values kept) for a macro module.
+	- `definesFor` adds `macro=1` and `eval=1` to a copy for macro modules. The target
+	  view of `haxe.macro.Expr` keeps the request defines so Position stays a record.
 
 	How
 	- `standardMacroModulesOnly()` is the context of every ordinary compile.
@@ -150,9 +150,20 @@ class MacroCompilationContext {
 			&& StringTools.endsWith(slashes(Path.normalize(filePath)), "/packages/hxhx-core/src/CompilerBundledSourcesMacro.hx");
 	}
 
+	/**
+		Expr belongs to the macro API in both contexts. Only the interpreter and
+		plugin compilations need its opaque Position. Target code reads the SDK
+		record, including when the lazy loader resolves a nested type import.
+	**/
+	static function isExpressionModule(modulePath:Null<String>, filePath:Null<String>):Bool {
+		if (modulePath != null && modulePath.length > 0)
+			return modulePath == "haxe.macro.Expr" || StringTools.startsWith(modulePath, "haxe.macro.Expr.");
+		return filePath != null && StringTools.endsWith("/" + slashes(Path.normalize(filePath)), "/haxe/macro/Expr.hx");
+	}
+
 	/** The defines the module's source is filtered with before parsing. */
 	public function definesFor(modulePath:Null<String>, filePath:Null<String>, base:haxe.ds.StringMap<String>):haxe.ds.StringMap<String> {
-		if (!isMacroModule(modulePath, filePath))
+		if (!isMacroModule(modulePath, filePath) || (!hasMacroRoots() && isExpressionModule(modulePath, filePath)))
 			return base;
 		final out = new haxe.ds.StringMap<String>();
 		if (base != null)

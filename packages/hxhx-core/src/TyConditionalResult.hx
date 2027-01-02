@@ -8,8 +8,8 @@
 	conversion from that context. Typed branch construction materializes the selected
 	conversions; this function introduces no target operation or numeric rule.
  */
-function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex):Null<TyType> {
-	var selected = TyType.unifyMin(left, right);
+function join(left:TyType, right:TyType, ?expected:TyType, ?index:TyperIndex, fresh:Bool = false):Null<TyType> {
+	var selected = minimum(left, right, index, fresh);
 	if (selected == null && expected != null && expected.isDynamic())
 		return expected;
 	if ((selected == null || selected.isDynamic()) && fitsDeclaredResult(left, right, expected, index))
@@ -34,13 +34,43 @@ private function fitsDeclaredResult(left:TyType, right:TyType, destination:Null<
 		return false;
 	function fits(source:TyType):Bool {
 		return (source.isNullable() && TyAssignmentCompatibility.sameType(source.unwrapNull(), expected))
+			|| TyStructuralArgument.compatibility(index, expected, source) == Compatible
 			|| converts(source, expected, index);
 	}
 	return fits(left) && fits(right);
 }
 
+/** A compatible property or method may provide a common view even when the field kinds differ. */
+function minimum(left:TyType, right:TyType, index:TyperIndex, fresh:Bool):Null<TyType> {
+	final joined = TyType.unifyMin(left, right, fresh);
+	if (joined != null || index == null)
+		return joined;
+	final a = TyAliasExpansion.revealNonNullable(left);
+	final b = TyAliasExpansion.revealNonNullable(right);
+	if (!a.isAnonymous() || !b.isAnonymous())
+		return null;
+	for (field in a.getAnonymousFields()) {
+		final peer = TyStructuralFieldRead.resolveField(b, field.name) ?? continue;
+		if (field.kind.match(Variable(true, _, _)) != peer.kind.match(Variable(true, _, _)))
+			return null;
+	}
+	final leftNullable = TyAliasExpansion.reveal(left).isNullable();
+	final rightNullable = TyAliasExpansion.reveal(right).isNullable();
+	final nullable = leftNullable || rightNullable;
+	if (TyStructuralArgument.compatibility(index, a, b) == Compatible)
+		return nullable && !leftNullable ? TyType.nullable(left) : left;
+	return TyStructuralArgument.compatibility(index, b, a) == Compatible ? (nullable
+		&& !rightNullable ? TyType.nullable(right) : right) : null;
+}
+
+function checkRecordConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+	if (TyAliasExpansion.revealNonNullable(left).isAnonymous() && TyAliasExpansion.revealNonNullable(right).isAnonymous())
+		throw new TyperError(ctx.getFilePath(), position, right.getDisplay() + " is not compatible with " + left.getDisplay());
+}
+
 /** A failed join must not erase a known scalar/array or invariant element conflict. */
 function checkArrayConflict(left:TyType, right:TyType, ctx:TyperContext, position:HxPos):Void {
+	checkRecordConflict(left, right, ctx, position);
 	if (!TyAliasExpansion.reveal(left).isNullable() && !TyAliasExpansion.reveal(right).isNullable())
 		return;
 	final a = TyAliasExpansion.revealNonNullable(left);
@@ -121,4 +151,13 @@ function converts(source:TyType, target:TyType, index:TyperIndex):Bool {
 	final storage = TyImplicitConversionPlan.select(index, target, source);
 	return (storage != null && storage.isRepresentationPreservingAbstractConversion())
 		|| TyAbstractMethodConversion.select(index, target, source) != null;
+}
+
+/** Only control expressions need to know that their branch values are discarded. */
+function discarded(expr:HxExpr):Null<TyType> {
+	return switch expr {
+		case EParenthesized(inner, _) | EPrivateAccess(inner, _): discarded(inner);
+		case ESourceIf(_, _, _, _) | ETernary(_, _, _) | ESwitch(_, _, _) | ESourceGroup(_, _): TyType.fromHintText("Void");
+		case _: null;
+	};
 }

@@ -133,6 +133,9 @@ class TypedRequiredInlineLowering {
 		// inline parameter must preserve the same enum object and its source type.
 		if (TyEnumValueCompatibility.accepts(semanticIndex, expected, value.getType()))
 			return TypedExpr.castValue(value, "", expected, value.getPosition(), true);
+		// Field compatibility proves the view. The backend still chooses its representation.
+		if (TyStructuralArgument.compatibility(semanticIndex, expected, value.getType()) == Compatible)
+			return TypedExpr.castValue(value, "", expected, value.getPosition());
 		// Ordinary assignment also admits Dynamic inputs and compatible nullable
 		// views. Preserve both types for target storage without adding a runtime
 		// checked cast or treating an unresolved relationship as permission.

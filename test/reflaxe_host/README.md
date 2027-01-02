@@ -263,17 +263,10 @@ callback result against the executable with an empty `PATH`.
 
 #### Slice 13 reproductions
 
-All three probes pass the chain in `TyMethodGenericBinding.collect`.
-Each now stops before writing OCaml files, so none has a Dune build or
-native stdout to compare. Save each reduction as `Main.hx` in its own
-directory. Use the stock and standalone commands from Slice 11.
+Haxe 4.3.7 eval, Node and standalone OCaml print `7`, `2` and `2`. Run
+`nice -n 5 node test/reflaxe_host/hxhx-probe.js --records` for combined output and byte parity on both branch orders.
 
-**ParserProbe** reaches required inline expansion. In
-`TyAliasExpansion.hx:84`, `StringMap.set` receives a record literal for
-`AliasExpansionArgument`. The destination has three `final` fields.
-`TypedRequiredInlineLowering.storedValue` rejects the difference in field
-mutability before the helper enters the expansion stack. A single field
-reproduces the failure without a map or recursive type. Stock prints `7`.
+**ParserProbe** passes a fresh literal to `StringMap.set` in `TyAliasExpansion.hx`. Its fields inherit `final` from the parameter.
 
 ```haxe
 class Main {
@@ -282,15 +275,11 @@ class Main {
 }
 ```
 
-Standalone reports
-`inline storage requires a proven conversion from anonymous:{size:primitive:Int} to anonymous:{size:final:primitive:Int} while expanding`.
+Both compilers reject stored mutable records even in a `final` local. Read them through `{var size(default, null):Int;}`.
+The original parameter accepts a wider `{final size:Int; final extra:String;}`.
 
-**TyperProbe** stops at `TyperStage.hx:3141:4` in `selectIndexedUpdate`.
-The constructor argument `finalSources` fails with
-`value Array<Dynamic> is not compatible with Array<HxExpr>`.
-The switch that builds `operands` sets `right` to null in one branch.
-The smaller example needs neither the constructor nor the array method
-chain. Stock prints `2`.
+**TyperProbe** keeps the other fields of `operands` when one branch sets
+`right` to null in `selectIndexedUpdate`. Here `xs` stays an `Array<Int>`.
 
 ```haxe
 class Main {
@@ -303,13 +292,10 @@ class Main {
 }
 ```
 
-Standalone reports `value Array<Dynamic> is not compatible with Array<Int>`.
-The typer loses the type of `x` when it combines the two records.
-Using an integer for both values of `y` preserves `Array<Int>`.
+Both compilers infer `Null<Int>` for `y` here and `Int` with the branches
+reversed. The narrower record sets the field type. The first wins ties.
 
-**hxhx.Main** stops at `HxhxMacroInterpRunner.hx:89:13` when it builds an
-`Expr` with the position returned by `host.adapter.currentPos()`. Stock
-prints `2` for this example.
+**hxhx.Main** uses the SDK position record in target code and the opaque abstract in macros.
 
 ```haxe
 import haxe.macro.Expr;
@@ -323,8 +309,15 @@ class Main {
 }
 ```
 
-Both the driver and the small program report
-`object literal field pos: {var file:String; var max:Int; var min:Int;} is not compatible with haxe.macro.Expr.Position`.
+#### Slice 14 reproductions
+
+**ParserProbe** reaches `MacroGenerationPatterns.hx:203` and reports
+`macro context: unsupported: invalid constructor observation`.
+
+**TyperProbe** reports `value loop requires a resolved iterator protocol` in
+`TyperStage.resolveIndexedAccess` when iterating over the conditional array.
+
+**hxhx.Main** reports `Enum<hxhxmacrointerp.MacroInterpAccess> has no field charCode` at `MacroTypedExprInterp.hx:330`.
 
 To rerun the large probes, use `nice -n 5 node test/reflaxe_host/hxhx-probe.js --parser`
 for the parser. For the typer, save the following as `$CASE/TyperProbe.hx`.
